@@ -1,0 +1,636 @@
+{
+  "artifacts": {
+    "eager-package.rs": "88d1a2bfada44972a652aeb3bfa1dba1c44895e367820c9fade7c1e3f22047e0",
+    "eager.ll": "a86fb5b603001bd44d1dcfe1bb1d482721358beae5c43e0de09797d1cd65a271",
+    "optimized.ll": "49aaf6040a1a31cdd0afb049ef2e4980868aa568e32c7c482a76c1078c1885d3",
+    "original.ll": "a387c5e234f46d04e357f153a6c20f939604441abf17c2407dffd3be3ea152d8",
+    "package.rs": "cc1e3061e745eab63c148c46818b06b4da763106037005023e9da4fe8cf8b1a3",
+    "wrong-operand.ll": "5a1081cc2efb3e3ae5834e07d9e4a1db0f6ef00a99ef4cd1faa3dc5f83ac7725"
+  },
+  "axioms": [
+    "'CheckedDivIR.preserve' depends on axioms: [propext]",
+    "'CheckedDivIR.source_agreement' depends on axioms: [propext, Quot.sound]",
+    "'CheckedDivIR.divide_counts' depends on axioms: [propext]",
+    "'CheckedDivIR.widened_add_terms' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedDivIR.eager_fault' depends on axioms: [propext]",
+    "'CheckedDivIR.examples' depends on axioms: [propext]"
+  ],
+  "binding": "b69b8d8701205230d71ff57463be91d89fc229242712e6978dbdae96164597d9",
+  "decoded": {
+    "alias_instruction": "  %2 = add i64 %q, 0",
+    "caller": "_ZN14llmlang_native79llmlang_source_e2ecd43f6b8ae3d9fc5c00ce0d4f23b2526f7cfb9dd315438bb1e631f14a615a17h4aa7ae49f5336ad5E",
+    "checked": "_ZN14llmlang_native79llmlang_source_746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a117h879f1e1bfcc4cfceE",
+    "counter_store_block": "bb10",
+    "disabled": "bb1",
+    "dividing_block": "bb8",
+    "entry": "start",
+    "failure": "bb5",
+    "first": "bb3",
+    "original_instruction": "  %2 = call i64 @_ZN14llmlang_native79llmlang_source_746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a117h879f1e1bfcc4cfceE(i32 %x, i32 %d, ptr %count) #7",
+    "replace_true": "bb9",
+    "reuse": "bb10",
+    "reuse_dominators": [
+      "bb10",
+      "bb23",
+      "bb24",
+      "bb26",
+      "bb3",
+      "bb6",
+      "start"
+    ],
+    "success": "bb6"
+  },
+  "eager": {
+    "objects": {
+      "checked": {
+        "body": "{\n    if d == 0i32 { return 4294967296i64; }\n    if x == -2147483648i32 && d == -1i32 { return 4294967297i64; }\n    unsafe { *count += 1u64; }\n    (x / d) as I64\n}",
+        "callees": [],
+        "content": "de13f3e73009900370a97cf607f2445f3b1433cfb7540f8a48cd099767e52ff9",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1",
+        "primitive": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1",
+                "caller_impl_hash": "70c607951e9ca665337297aeb06f6e2bd867a3e392d5b5f8970fc47fce785b68",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4890674b55b853bb212c63f70db0fc49f7dc7d85e366026afc10a49e497918b4",
+                "verification_context_hash": "b3a99d13051ab6de18364ca2b1faf29533e91561a9279a91738e9b5d8f3bcea9"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1",
+            "kind": "primitive_conformance",
+            "primitive": "unsafe_source",
+            "primitive_contract": {
+              "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+            },
+            "primitive_contract_hash": "sha256:7c76992023dad27a341b4ea7e30b299368c7ef4d60e502aa846cdecd2b29c870",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "typed": {
+          "function_signature_content": "(x: I32, d: I32, count: CMutPtr<U64>) -> I64",
+          "function_signature_hash": "9ba49a640c964cb3ac61d6715d3fef1558f8bd45c7df4a8ae54ffcc9d0440e6e"
+        }
+      },
+      "subject": {
+        "body": "{\n    unsafe {\n        *out = 1i64;\n        let q = t49_ir::checked(x, d, count);\n        if q >= 4294967296i64 { return q; }\n        if !enabled {\n            *c_offset(out, 1i64) = 2i64;\n            return x as I64;\n        }\n        *c_offset(out, 1i64) = 3i64;\n        *c_offset(out, 2i64) = q;\n        let r = if replace {\n            t49_ir::checked(x, e, count)\n        } else {\n            t49_ir::checked(x, d, count)\n        };\n        if r >= 4294967296i64 { return r; }\n        *c_offset(out, 3i64) = 4i64;\n        *c_offset(out, 4i64) = r;\n        let sum = q + r;\n        if sum < -2147483648i64 || sum > 2147483647i64 { return 4294967297i64; }\n        sum\n    }\n}",
+        "callees": [
+          "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1"
+        ],
+        "content": "1412e3d2af5a9609fecf3b803033277edb7537b87292131196bbfae3613e49d0",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "70c607951e9ca665337297aeb06f6e2bd867a3e392d5b5f8970fc47fce785b68",
+        "primitive": [
+          {
+            "calls": [],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "70c607951e9ca665337297aeb06f6e2bd867a3e392d5b5f8970fc47fce785b68",
+            "kind": "primitive_conformance",
+            "primitive": "unsafe_source",
+            "primitive_contract": {
+              "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+            },
+            "primitive_contract_hash": "sha256:e0440fedacd91dbee1c4e699a6a39065a84f909047731cdfdd53d03733df388e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "typed": {
+          "function_signature_content": "(x: I32, d: I32, e: I32, enabled: Bool, replace: Bool, out: CMutPtr<I64>, count: CMutPtr<U64>) -> I64",
+          "function_signature_hash": "12c6b874c252add17d3233f71ea99a9e75677e0829719e94d22577a6eab77831"
+        }
+      }
+    },
+    "status": "ASSUMPTIONS_RECORDED"
+  },
+  "observations": {
+    "alphabet": [
+      -2147483648,
+      -2147483647,
+      -1073741824,
+      -7,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      7,
+      1073741824,
+      2147483646,
+      2147483647
+    ],
+    "counts": {
+      "eager": {
+        "cases": 13500,
+        "counter_disagreements": 6270,
+        "divides_0": 960,
+        "divides_1": 6492,
+        "divides_2": 6048,
+        "equal_result_bad_trace": 0,
+        "overflow": 291,
+        "result_disagreements": 480,
+        "semantic_disagreements": 480,
+        "zero": 1109
+      },
+      "optimized": {
+        "cases": 13500,
+        "counter_disagreements": 3135,
+        "divides_0": 7230,
+        "divides_1": 3357,
+        "divides_2": 2913,
+        "equal_result_bad_trace": 0,
+        "overflow": 261,
+        "result_disagreements": 0,
+        "semantic_disagreements": 0,
+        "zero": 659
+      },
+      "original": {
+        "cases": 13500,
+        "counter_disagreements": 0,
+        "divides_0": 7230,
+        "divides_1": 222,
+        "divides_2": 6048,
+        "equal_result_bad_trace": 0,
+        "overflow": 261,
+        "result_disagreements": 0,
+        "semantic_disagreements": 0,
+        "zero": 659
+      },
+      "rustc-native": {
+        "cases": 13500,
+        "counter_disagreements": 0,
+        "divides_0": 7230,
+        "divides_1": 222,
+        "divides_2": 6048,
+        "equal_result_bad_trace": 0,
+        "overflow": 261,
+        "result_disagreements": 0,
+        "semantic_disagreements": 0,
+        "zero": 659
+      },
+      "wrong-operand": {
+        "cases": 13500,
+        "counter_disagreements": 222,
+        "divides_0": 7230,
+        "divides_1": 444,
+        "divides_2": 5826,
+        "equal_result_bad_trace": 31,
+        "overflow": 192,
+        "result_disagreements": 2037,
+        "semantic_disagreements": 2068,
+        "zero": 868
+      }
+    },
+    "examples": {
+      "(-2147483648, -1, 1, True, False)": {
+        "eager": [
+          4294967297,
+          [
+            1
+          ],
+          0
+        ],
+        "optimized": [
+          4294967297,
+          [
+            1
+          ],
+          0
+        ],
+        "original": [
+          4294967297,
+          [
+            1
+          ],
+          0
+        ],
+        "rustc-native": [
+          4294967297,
+          [
+            1
+          ],
+          0
+        ],
+        "wrong-operand": [
+          4294967297,
+          [
+            1
+          ],
+          0
+        ]
+      },
+      "(-7, 3, 0, True, False)": {
+        "eager": [
+          -4,
+          [
+            1,
+            3,
+            -2,
+            4,
+            -2
+          ],
+          2
+        ],
+        "optimized": [
+          -4,
+          [
+            1,
+            3,
+            -2,
+            4,
+            -2
+          ],
+          1
+        ],
+        "original": [
+          -4,
+          [
+            1,
+            3,
+            -2,
+            4,
+            -2
+          ],
+          2
+        ],
+        "rustc-native": [
+          -4,
+          [
+            1,
+            3,
+            -2,
+            4,
+            -2
+          ],
+          2
+        ],
+        "wrong-operand": [
+          4294967296,
+          [
+            1,
+            3,
+            -2
+          ],
+          1
+        ]
+      },
+      "(-7, 3, 0, True, True)": {
+        "eager": [
+          4294967296,
+          [
+            1,
+            3,
+            -2
+          ],
+          1
+        ],
+        "optimized": [
+          4294967296,
+          [
+            1,
+            3,
+            -2
+          ],
+          1
+        ],
+        "original": [
+          4294967296,
+          [
+            1,
+            3,
+            -2
+          ],
+          1
+        ],
+        "rustc-native": [
+          4294967296,
+          [
+            1,
+            3,
+            -2
+          ],
+          1
+        ],
+        "wrong-operand": [
+          4294967296,
+          [
+            1,
+            3,
+            -2
+          ],
+          1
+        ]
+      },
+      "(2147483647, 1, 0, True, False)": {
+        "eager": [
+          4294967297,
+          [
+            1,
+            3,
+            2147483647,
+            4,
+            2147483647
+          ],
+          2
+        ],
+        "optimized": [
+          4294967297,
+          [
+            1,
+            3,
+            2147483647,
+            4,
+            2147483647
+          ],
+          1
+        ],
+        "original": [
+          4294967297,
+          [
+            1,
+            3,
+            2147483647,
+            4,
+            2147483647
+          ],
+          2
+        ],
+        "rustc-native": [
+          4294967297,
+          [
+            1,
+            3,
+            2147483647,
+            4,
+            2147483647
+          ],
+          2
+        ],
+        "wrong-operand": [
+          4294967296,
+          [
+            1,
+            3,
+            2147483647
+          ],
+          1
+        ]
+      },
+      "(7, 0, 0, False, True)": {
+        "eager": [
+          4294967296,
+          [
+            1
+          ],
+          0
+        ],
+        "optimized": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "original": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "rustc-native": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "wrong-operand": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ]
+      },
+      "(7, 3, 1, False, False)": {
+        "eager": [
+          7,
+          [
+            1,
+            2
+          ],
+          1
+        ],
+        "optimized": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "original": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "rustc-native": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "wrong-operand": [
+          7,
+          [
+            1,
+            2
+          ],
+          0
+        ]
+      },
+      "eager": [
+        [
+          -2147483648,
+          -1,
+          -2147483648,
+          false,
+          false
+        ],
+        [
+          -2147483648,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        [
+          4294967297,
+          [
+            1
+          ],
+          0
+        ]
+      ],
+      "wrong-operand": [
+        [
+          -2147483648,
+          -2147483648,
+          -1073741824,
+          true,
+          false
+        ],
+        [
+          2,
+          [
+            1,
+            3,
+            1,
+            4,
+            1
+          ],
+          2
+        ],
+        [
+          3,
+          [
+            1,
+            3,
+            1,
+            4,
+            2
+          ],
+          2
+        ]
+      ]
+    },
+    "stream_sha256": {
+      "eager": "fd329c46bdd0ddac74cec9c6579202e1895adbfe59dd6727b250166726ecefb1",
+      "optimized": "13addef903957145d25d365c99110af20bcc3f94bb9d0f04bd89d0130cbecbe7",
+      "original": "65d567dd2c195a7e0b5c1a7798ff0367b4600438402f729bbbf030726dfcdbd6",
+      "rustc-native": "65d567dd2c195a7e0b5c1a7798ff0367b4600438402f729bbbf030726dfcdbd6",
+      "wrong-operand": "930b7e7a705ace9d91663acb05f52eb8c1213b6690d7a5abb8135e204e830849"
+    }
+  },
+  "python": "3.12.14",
+  "rust_std_sha256": "68e574b3beba84abce3b316dae8fd46d632512d1bdedeb3ba38264607f7afd74",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T49-ir-optimization.md": "91b193371d978bf2d8b9cec03cb771a02b7b25d4dc5ac76ed0727dbad8ed73cf",
+    "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/Proof.lean": "e4e0cf31228ae0511accf3f983266bb4e19fe5003897d0866f9e2770b2c76f50",
+    "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/capture.py": "dba71d2a2d05b81f81953a3ea2323911c972a8f39d38e8521b3d413c2c30c9d3",
+    "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/checked.llmlang": "c3f0f3b2017df0b076003ac4b9962dfe9d92396eb67405bb918379dc294326bf",
+    "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/reuse.py": "140afa784ede16e18603af68ced665c0e974390d3c8b6ba4df52d255ff435dd6",
+    "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/run.py": "e97a80762016928e81b05f0ed1f2883f7b168e2a7602da4955d6056f6aa52b22",
+    "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/subject.llmlang": "6d4bfa0a4de204c9eafe62ec7b69daa6e12936b7143cbc1898bb01334978fbb4"
+  },
+  "stale_operand": "checked-call operands differ from the reuse pattern",
+  "subject": {
+    "objects": {
+      "checked": {
+        "body": "{\n    if d == 0i32 { return 4294967296i64; }\n    if x == -2147483648i32 && d == -1i32 { return 4294967297i64; }\n    unsafe { *count += 1u64; }\n    (x / d) as I64\n}",
+        "callees": [],
+        "content": "de13f3e73009900370a97cf607f2445f3b1433cfb7540f8a48cd099767e52ff9",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1",
+        "primitive": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1",
+                "caller_impl_hash": "e2ecd43f6b8ae3d9fc5c00ce0d4f23b2526f7cfb9dd315438bb1e631f14a615a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "90f2aba191d0402a0c0c0bef71598f11785fe311954a52733831cefdc572d132",
+                "verification_context_hash": "b3a99d13051ab6de18364ca2b1faf29533e91561a9279a91738e9b5d8f3bcea9"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1",
+            "kind": "primitive_conformance",
+            "primitive": "unsafe_source",
+            "primitive_contract": {
+              "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+            },
+            "primitive_contract_hash": "sha256:7c76992023dad27a341b4ea7e30b299368c7ef4d60e502aa846cdecd2b29c870",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "typed": {
+          "function_signature_content": "(x: I32, d: I32, count: CMutPtr<U64>) -> I64",
+          "function_signature_hash": "9ba49a640c964cb3ac61d6715d3fef1558f8bd45c7df4a8ae54ffcc9d0440e6e"
+        }
+      },
+      "subject": {
+        "body": "{\n    unsafe {\n        *out = 1i64;\n        if !enabled {\n            *c_offset(out, 1i64) = 2i64;\n            return x as I64;\n        }\n        let q = t49_ir::checked(x, d, count);\n        if q >= 4294967296i64 { return q; }\n        *c_offset(out, 1i64) = 3i64;\n        *c_offset(out, 2i64) = q;\n        let r = if replace {\n            t49_ir::checked(x, e, count)\n        } else {\n            t49_ir::checked(x, d, count)\n        };\n        if r >= 4294967296i64 { return r; }\n        *c_offset(out, 3i64) = 4i64;\n        *c_offset(out, 4i64) = r;\n        let sum = q + r;\n        if sum < -2147483648i64 || sum > 2147483647i64 { return 4294967297i64; }\n        sum\n    }\n}",
+        "callees": [
+          "746f9b48f53705a8fd0a0603559c2eee8c9939306f1152a44cd14835ed5724a1"
+        ],
+        "content": "1cabf29e3cc8f00ae2513dd104e689f7adfeb4f49680bc015b3dda3cb146031a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "e2ecd43f6b8ae3d9fc5c00ce0d4f23b2526f7cfb9dd315438bb1e631f14a615a",
+        "primitive": [
+          {
+            "calls": [],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e2ecd43f6b8ae3d9fc5c00ce0d4f23b2526f7cfb9dd315438bb1e631f14a615a",
+            "kind": "primitive_conformance",
+            "primitive": "unsafe_source",
+            "primitive_contract": {
+              "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+            },
+            "primitive_contract_hash": "sha256:d5e74222eb537ef8bdbfbb6ecde5c9bf0c561acee67290df58c31569f8afe251",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "typed": {
+          "function_signature_content": "(x: I32, d: I32, e: I32, enabled: Bool, replace: Bool, out: CMutPtr<I64>, count: CMutPtr<U64>) -> I64",
+          "function_signature_hash": "12c6b874c252add17d3233f71ea99a9e75677e0829719e94d22577a6eab77831"
+        }
+      }
+    },
+    "status": "ASSUMPTIONS_RECORDED"
+  },
+  "tools": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "llc": "757877e6d5dd8bd9607a1515284e8ff39c8acb784b5f0ed789187531129cd790",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

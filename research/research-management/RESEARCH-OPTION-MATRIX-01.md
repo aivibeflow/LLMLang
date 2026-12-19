@@ -113,6 +113,9 @@ For a closed two-integer profile, [restricted affine certificates](../formal-ver
 
 ## 4. Integrated candidate vectors
 
+The [common parsed profile comparison](planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks C1–C4 under the same ordered-effects admission, exact evidence and authority gate. Fixed-order candidates share the same observed scope for the chosen order. C3 remains conditional on complete schedule evidence or a justified order constraint. Unmeasured performance and user-effort criteria leave the eligible candidates unranked. See the [feature and interaction assessment](planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) for wider restrictions and unresolved combinations.
+
+
 [RT-05 named record evaluation](../semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md) distinguishes full source-order hashing, a typed field map with explicit observable order, and field-only hashing. The observable-order projection shares a hash for all 177 equivalent pairs with no collisions across distinct fixture behaviors. Field-only hashing collides on 228 distinct pairs. Broader purity, failure, ownership and source-coverage obligations remain open.
 
 These bundles show plausible cross-area combinations for later whole-specification comparison. They are not selections or rankings.
@@ -396,3 +399,5 @@ The [call-cost evidence comparison](../formal-verification/RT-34/RT-34-CALL-COST
 The [shared semantics corpus](../language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md) contains bounded evidence for A/B/D typed calls and private scalar state, A/D resource outcomes, and C actor scripts. The RT-04 call projection covers the typed trees. Source correspondence, cross-profile type and resource validation, the identity envelope, program proofs, the two-backend slice, the threat model, and workload weights remain open.
 
 All four variants agree on the scalar increment workload. Logging and terminal rejection distinguish handlers with the same state interface. In C, cross-sender delivery choices distinguish logs even when the scalar agrees, and can also change the scalar for noncommuting operations. Use these witnesses when assessing handler and protocol dependencies. COR-12 adds a bounded blocking/progress contrast for two actors, but failure, cancellation, competing receivers, and runtime correspondence remain untested.
+
+The [hosted FFI closure recheck](../compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md) narrows the native interoperability option. Static and shared artifacts across all 16 cells establish bounded cross-build closure. Exact provider identity stays part of the chosen profile because a shared consumer's bytes can agree with a replacement provider that omits an observed callback. SDK, hardening and live loader evidence remain profile conditions.

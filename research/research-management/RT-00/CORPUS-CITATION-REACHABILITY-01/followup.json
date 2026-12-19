@@ -1,0 +1,57 @@
+{
+  "lean": {
+    "url": "https://raw.githubusercontent.com/leanprover/lean4/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Lean/Elab/Tactic/BVDecide.lean",
+    "curl_exit": 0,
+    "http_status": 200,
+    "bytes": 12601,
+    "sha256": "353a86ba106ab2919f017e9350a2c0f1e7b54d87747ccf7943559078e0a8d6cd",
+    "witnesses": {
+      "verifies the generated LRAT": true,
+      "adds the result of the compiled check": true
+    }
+  },
+  "zig_dir": {
+    "url": "https://raw.githubusercontent.com/ziglang/zig/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/fs/Dir.zig",
+    "curl_exit": 0,
+    "http_status": 200,
+    "bytes": 115037,
+    "sha256": "46ccade4f81b6bd772459d801a955a7cf417d77d2052fb38ddacfc65b3ed25f6",
+    "witnesses": {
+      "pub fn close(self: *Dir) void": true,
+      "posix.close(self.fd);": true,
+      "self.* = undefined;": true
+    }
+  },
+  "zig_posix": {
+    "url": "https://raw.githubusercontent.com/ziglang/zig/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/posix.zig",
+    "curl_exit": 0,
+    "http_status": 200,
+    "bytes": 290949,
+    "sha256": "668d5a0d8332d10777a1a59bb9a45a4b01dcb2a5fd9e4a25fed9ab9caef9d6c3",
+    "witnesses": {
+      "pub fn close(fd: fd_t) void": true,
+      "indication of failure.": true
+    }
+  },
+  "go_release_index": {
+    "url": "https://go.dev/dl/?mode=json",
+    "curl_exit": 0,
+    "http_status": 200,
+    "bytes": 22898,
+    "sha256": "0f0446ed18ef65dcd404c0ffcbfcec0d9bdd24b9dd32d18b1a75265afdd8dfe5",
+    "release_names": [
+      "go1.27.5",
+      "go1.26.12"
+    ]
+  },
+  "swift_transport_control": {
+    "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/",
+    "curl_exit": 56,
+    "http_status": 0
+  },
+  "posix_transport_control": {
+    "url": "https://man7.org/linux/man-pages/man2/flock.2.html",
+    "curl_exit": 56,
+    "http_status": 0
+  }
+}

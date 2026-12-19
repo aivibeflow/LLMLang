@@ -1,0 +1,27 @@
+{
+    let end = start + len;
+    let mut head = start;
+    let mut passes = 0i64;
+    while head < end {
+        if passes >= budget { return passes; }
+        let mut best = head;
+        let mut scan = head + 1i64;
+        unsafe {
+            while scan < end {
+                if *c_offset(data, scan) < *c_offset(data, best) {
+                    best = scan;
+                }
+                scan += 1i64;
+            }
+            if best != head {
+                let left = *c_offset(data, head);
+                let right = *c_offset(data, best);
+                *c_offset(data, head) = right;
+                *c_offset(data, best) = left;
+            }
+        }
+        head += 1i64;
+        passes += 1i64;
+    }
+    passes
+}

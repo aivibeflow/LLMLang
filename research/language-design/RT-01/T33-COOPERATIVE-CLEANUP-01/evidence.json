@@ -1,0 +1,589 @@
+{
+  "controls_by_optimization": {
+    "0": {
+      "raw-cancel": [
+        "control raw_cancel lost_selected_result"
+      ],
+      "wrong-registration": [
+        "control early_signal refreshed_registration_required",
+        "control refreshed_registration completed_selected_result"
+      ]
+    },
+    "3": {
+      "raw-cancel": [
+        "control raw_cancel lost_selected_result"
+      ],
+      "wrong-registration": [
+        "control early_signal refreshed_registration_required",
+        "control refreshed_registration completed_selected_result"
+      ]
+    }
+  },
+  "counts_per_optimization": {
+    "accepted_parked_body_requests": 18,
+    "cancelled_after_cleanup": 18,
+    "cleanup_requests_refused": 84,
+    "completed_after_cleanup": 18,
+    "destructor_requests_refused": 84,
+    "duplicate_body_requests_refused": 24,
+    "histories": 36,
+    "histories_with_obsolete_wake": 24,
+    "matching_ready_deliveries": 135,
+    "obsolete_wake_deliveries": 60,
+    "terminal_requests_refused": 84
+  },
+  "histories": [
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "finished_cleanup": true,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    }
+  ],
+  "machine": "x86_64",
+  "python": "3.12.14",
+  "raw_output_sha256": "a581f7c9537800c2018e3fb2b2ef8a734dcafca24743de20df300c0895cea0b5",
+  "runtime_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "runtime_sha256": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T33-scheduler-cancellation.md": "92c49ea4b23000ab161e57131edbcd10f63d7da7a9169d56e8a141a7fd4382ba",
+    "research/language-design/RT-01/T33-COOPERATIVE-CLEANUP-01/probe.rs": "9ed82b903a1d2737c0f040f8a700e9523db0325ba1d77ca51dc4d1f10b18e924",
+    "research/language-design/RT-01/T33-COOPERATIVE-CLEANUP-01/run.py": "a9f0613adb87ebc5bea3650b038f2fd0316540eb0134174a5bf9f1efdbb094d0"
+  }
+}

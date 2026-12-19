@@ -1,0 +1,7 @@
+{
+    if negative && magnitude > 0u64 {
+        -((magnitude - 1u64) as I64) - 1i64
+    } else {
+        magnitude as I64
+    }
+}

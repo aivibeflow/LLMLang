@@ -1,0 +1,1259 @@
+{
+  "baseline": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "counts_per_optimization": {
+    "cases": 72,
+    "first_wake_after_return": 36,
+    "first_wake_before_return": 36,
+    "old_unique_cases": 54,
+    "threaded_current_waker_invocations": 336,
+    "threaded_old_invocations_while_parked": 126,
+    "threaded_terminal_waker_invocations": 294
+  },
+  "falsifying_control": {
+    "0": {
+      "exit_status": 101,
+      "wrong_current_interval_refused": true
+    },
+    "3": {
+      "exit_status": 101,
+      "wrong_current_interval_refused": true
+    }
+  },
+  "histories": [
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": false,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_after_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 1,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 2,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 0,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 1,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 2,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 1,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 2,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    },
+    {
+      "first_signal_before_return": true,
+      "first_signal_count": 4,
+      "obsolete_signal_count": 4,
+      "second_signal_count": 4,
+      "trace": [
+        "poll1",
+        "current1_before_return",
+        "poll2",
+        "old_while_second_waits",
+        "current2_after_return",
+        "poll3",
+        "drop_before_ready",
+        "ready_after_drop",
+        "terminal_unchanged"
+      ]
+    }
+  ],
+  "machine": "x86_64",
+  "python": "3.12.14",
+  "raw_transcript_sha256": "73998a72926e7cf0cfa8ecbdfc291d4139a4a55feb4173025262af5e268dbfd5",
+  "runtime_sha256": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T33-scheduler-cancellation.md": "92c49ea4b23000ab161e57131edbcd10f63d7da7a9169d56e8a141a7fd4382ba",
+    "research/language-design/RT-01/T33-THREADED-WAKE-01/probe.rs": "6ff248a92a9559ef0efa2b60b042309ff515edb13c2c470d41981f348b1961a0",
+    "research/language-design/RT-01/T33-THREADED-WAKE-01/run.py": "6ccfa13f4709a94e1cb5c29d1a05a79e9b6e1700098967ae7cdfa9d36b78f279"
+  }
+}

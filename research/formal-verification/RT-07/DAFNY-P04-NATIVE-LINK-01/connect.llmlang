@@ -1,0 +1,7 @@
+{
+    unsafe {
+        *c_offset(arena, left * 2i64 + 1i64) = right;
+        *c_offset(arena, right * 2i64) = left;
+    }
+    0i32
+}

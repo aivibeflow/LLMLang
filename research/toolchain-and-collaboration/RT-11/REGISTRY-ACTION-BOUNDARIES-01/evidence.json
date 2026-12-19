@@ -1,0 +1,501 @@
+{
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py": "e1e0ff0371d6b4f3fc7ef230b82c5498f6c3da8ddfe07f4cf959c95cd7b7195b",
+    "language-components.toml": "cb6d5948122a01dd876d02174151e42c5d8cf6ed43615b7e63a830d4b80731ca",
+    "draft/src/library/language_version.rs": "f2f7864153efb94139e0b04cef35b85f0facbfff793ede4a83b5bcdadb7dce1c",
+    "research/semantic-representation/RT-06/SERVER-CALL-REPLAY-01/run.py": "3a5f6caff29661370529be6c0543d0cd38966feccb8c6824f5b83c62bd1e5776",
+    "draft/build/server/tests/verification_reuse_target.py": "e75a908e028471dc378a34540b32aead62fd78ef4dfbe1b1e11c49ec06f4c26d"
+  },
+  "manifest_checks": {
+    "coordinates": [
+      "syntax",
+      "core_semantics",
+      "type_system",
+      "effects_execution",
+      "modules_packages"
+    ],
+    "registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+    "results": {
+      "current_manifest": {
+        "admitted": true
+      },
+      "different_registry_same_edition": {
+        "admitted": false,
+        "error": "unknown language component registry digest"
+      },
+      "reordered_registry_same_edition": {
+        "admitted": false,
+        "error": "unknown language component registry digest"
+      },
+      "same_registry_but_unrecognized_edition": {
+        "admitted": false,
+        "error": "unsupported language_version 9.9.9.9.9"
+      }
+    },
+    "append_candidate_digest": "6933d1f3eb75e99ac7f502fa9b71673c1f8c8289acecfc95ed05bf22088472ea",
+    "reordered_digest": "285982c800fa6b8c84b9b6144d6131b74cdf7c6d9d7f44798a20efae08c6ed67"
+  },
+  "action_key_checks": {
+    "candidate_actions": {
+      "identical": {
+        "key": "66077f98451e46194671d018365504b6d62ad014365daf6613b6e5060ee3e20b",
+        "matches_baseline": true
+      },
+      "registry_append": {
+        "key": "3ce35ad94977114292265fc29d1bea4f29cbb8fc3ae92b742dfbb090c071f752",
+        "matches_baseline": false
+      },
+      "different_edition": {
+        "key": "a9d8e58d2e9ed23439cbd4eb8c797b669f670d2e2015aa78c107626163505ae8",
+        "matches_baseline": false
+      },
+      "different_tool_subject": {
+        "key": "b0136e12aafb019635b81aba9ca4de1a8cc50f4849fb40f71a1a1f924ad28bad",
+        "matches_baseline": false
+      },
+      "different_closure": {
+        "key": "b157b3cef9d7d1e23f679312c1f8cb21b4c1d148d862fc94a4183fadfb7ecee8",
+        "matches_baseline": false
+      },
+      "different_premises": {
+        "key": "7e28dfb2b7f9399bb28de7d7b40318b0fc6b10a41f7a1928afd48b8889f1eccd",
+        "matches_baseline": false
+      }
+    },
+    "version_only_unsafe_aliases": 4
+  },
+  "maintained_test_journal_counts": {
+    "verification-events.jsonl": [
+      {
+        "category": "backend-detail",
+        "step": "Boogie version",
+        "status": "passed",
+        "count": 11
+      },
+      {
+        "category": "backend-detail",
+        "step": "Z3 version",
+        "status": "passed",
+        "count": 11
+      },
+      {
+        "category": "backend-detail",
+        "step": "assemble Boogie obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "backend-detail",
+        "step": "digest Boogie and .NET files",
+        "status": "passed",
+        "count": 20
+      },
+      {
+        "category": "backend-detail",
+        "step": "discover Boogie and .NET files",
+        "status": "passed",
+        "count": 20
+      },
+      {
+        "category": "backend-detail",
+        "step": "fingerprint Boogie toolchain",
+        "status": "passed",
+        "count": 11
+      },
+      {
+        "category": "backend-detail",
+        "step": "fingerprint Boogie's loaded Z3",
+        "status": "passed",
+        "count": 20
+      },
+      {
+        "category": "backend-detail",
+        "step": "replay Boogie counterexamples",
+        "status": "passed",
+        "count": 9
+      },
+      {
+        "category": "generator",
+        "step": "Boogie function obligations",
+        "status": "passed",
+        "count": 15
+      },
+      {
+        "category": "generator",
+        "step": "resolved call obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "generator",
+        "step": "scalar obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "generator",
+        "step": "workspace obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "generator",
+        "step": "workspace validation obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp",
+        "step": "apply_change_set",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp",
+        "step": "commit_workspace",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "mcp",
+        "step": "create_package",
+        "status": "passed",
+        "count": 6
+      },
+      {
+        "category": "mcp",
+        "step": "import_package",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp",
+        "step": "open_workspace",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp",
+        "step": "tools/list",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp",
+        "step": "verify_workspace",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/apply operations",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/clone candidate",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/hash request",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/persist state",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/stage state",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/validate edited program",
+        "status": "passed",
+        "count": 7
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/check provisional identity",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/clone candidate",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/persist rejected state",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/persist state",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/publish package",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/record verification history",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/resolve publication",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/stage rejected state",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/stage state",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/verify revision",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/write package metadata",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/write package tables",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/write pending journal",
+        "status": "passed",
+        "count": 2
+      },
+      {
+        "category": "mcp-stage",
+        "step": "import_package/check snapshot identity",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "import_package/load package tables",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "import_package/persist state",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "import_package/read metadata",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "import_package/stage state",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "import_package/validate loaded program",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "solver",
+        "step": "Boogie and Z3",
+        "status": "passed",
+        "count": 9
+      }
+    ],
+    "floating.jsonl": [
+      {
+        "category": "backend-detail",
+        "step": "expand floating scalar body",
+        "status": "passed",
+        "count": 11
+      },
+      {
+        "category": "backend-detail",
+        "step": "initialize Z3 solver",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "generator",
+        "step": "floating contract obligations",
+        "status": "passed",
+        "count": 66
+      },
+      {
+        "category": "generator",
+        "step": "floating public caller obligations",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "generator",
+        "step": "resolved call obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "generator",
+        "step": "scalar obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "generator",
+        "step": "workspace obligations",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "generator",
+        "step": "workspace validation obligations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp",
+        "step": "apply_change_set",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp",
+        "step": "commit_workspace",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp",
+        "step": "create_package",
+        "status": "passed",
+        "count": 4
+      },
+      {
+        "category": "mcp",
+        "step": "verify_workspace",
+        "status": "passed",
+        "count": 3
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/apply operations",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/clone candidate",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/hash request",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/persist state",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/stage state",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "apply_change_set/validate edited program",
+        "status": "passed",
+        "count": 8
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/check provisional identity",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/clone candidate",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/persist rejected state",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/record verification history",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/stage rejected state",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "mcp-stage",
+        "step": "commit_workspace/verify revision",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "category": "solver",
+        "step": "Z3",
+        "status": "passed",
+        "count": 62
+      }
+    ]
+  }
+}

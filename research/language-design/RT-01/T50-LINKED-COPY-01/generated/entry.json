@@ -1,0 +1,494 @@
+{
+  "4352": {
+    "bytes": "48 85 d2",
+    "opcode": "test",
+    "operands": "%rdx,%rdx",
+    "successors": [
+      4355
+    ]
+  },
+  "4355": {
+    "bytes": "0f 84 ba 00 00 00",
+    "opcode": "je",
+    "operands": "11c3 <llmlang_c_probe+0xc3>",
+    "successors": [
+      4361,
+      4547
+    ]
+  },
+  "4361": {
+    "bytes": "48 89 d0",
+    "opcode": "mov",
+    "operands": "%rdx,%rax",
+    "successors": [
+      4364
+    ]
+  },
+  "4364": {
+    "bytes": "48 83 e0 03",
+    "opcode": "and",
+    "operands": "$0x3,%rax",
+    "successors": [
+      4368
+    ]
+  },
+  "4368": {
+    "bytes": "74 3b",
+    "opcode": "je",
+    "operands": "114d <llmlang_c_probe+0x4d>",
+    "successors": [
+      4370,
+      4429
+    ]
+  },
+  "4370": {
+    "bytes": "4c 8d 42 ff",
+    "opcode": "lea",
+    "operands": "-0x1(%rdx),%r8",
+    "successors": [
+      4374
+    ]
+  },
+  "4374": {
+    "bytes": "31 c9",
+    "opcode": "xor",
+    "operands": "%ecx,%ecx",
+    "successors": [
+      4376
+    ]
+  },
+  "4376": {
+    "bytes": "0f 1f 84 00 00 00 00 00",
+    "opcode": "nopl",
+    "operands": "0x0(%rax,%rax,1)",
+    "successors": [
+      4384
+    ]
+  },
+  "4384": {
+    "bytes": "44 0f b6 0e",
+    "opcode": "movzbl",
+    "operands": "(%rsi),%r9d",
+    "successors": [
+      4388
+    ]
+  },
+  "4388": {
+    "bytes": "44 88 0f",
+    "opcode": "mov",
+    "operands": "%r9b,(%rdi)",
+    "successors": [
+      4391
+    ]
+  },
+  "4391": {
+    "bytes": "45 31 c9",
+    "opcode": "xor",
+    "operands": "%r9d,%r9d",
+    "successors": [
+      4394
+    ]
+  },
+  "4394": {
+    "bytes": "49 39 c8",
+    "opcode": "cmp",
+    "operands": "%rcx,%r8",
+    "successors": [
+      4397
+    ]
+  },
+  "4397": {
+    "bytes": "41 0f 95 c1",
+    "opcode": "setne",
+    "operands": "%r9b",
+    "successors": [
+      4401
+    ]
+  },
+  "4401": {
+    "bytes": "4c 01 ce",
+    "opcode": "add",
+    "operands": "%r9,%rsi",
+    "successors": [
+      4404
+    ]
+  },
+  "4404": {
+    "bytes": "4c 01 cf",
+    "opcode": "add",
+    "operands": "%r9,%rdi",
+    "successors": [
+      4407
+    ]
+  },
+  "4407": {
+    "bytes": "48 ff c1",
+    "opcode": "inc",
+    "operands": "%rcx",
+    "successors": [
+      4410
+    ]
+  },
+  "4410": {
+    "bytes": "48 39 c8",
+    "opcode": "cmp",
+    "operands": "%rcx,%rax",
+    "successors": [
+      4413
+    ]
+  },
+  "4413": {
+    "bytes": "75 e1",
+    "opcode": "jne",
+    "operands": "1120 <llmlang_c_probe+0x20>",
+    "successors": [
+      4415,
+      4384
+    ]
+  },
+  "4415": {
+    "bytes": "49 89 d0",
+    "opcode": "mov",
+    "operands": "%rdx,%r8",
+    "successors": [
+      4418
+    ]
+  },
+  "4418": {
+    "bytes": "49 29 c8",
+    "opcode": "sub",
+    "operands": "%rcx,%r8",
+    "successors": [
+      4421
+    ]
+  },
+  "4421": {
+    "bytes": "48 83 fa 04",
+    "opcode": "cmp",
+    "operands": "$0x4,%rdx",
+    "successors": [
+      4425
+    ]
+  },
+  "4425": {
+    "bytes": "73 0b",
+    "opcode": "jae",
+    "operands": "1156 <llmlang_c_probe+0x56>",
+    "successors": [
+      4427,
+      4438
+    ]
+  },
+  "4427": {
+    "bytes": "eb 76",
+    "opcode": "jmp",
+    "operands": "11c3 <llmlang_c_probe+0xc3>",
+    "successors": [
+      4547
+    ]
+  },
+  "4429": {
+    "bytes": "49 89 d0",
+    "opcode": "mov",
+    "operands": "%rdx,%r8",
+    "successors": [
+      4432
+    ]
+  },
+  "4432": {
+    "bytes": "48 83 fa 04",
+    "opcode": "cmp",
+    "operands": "$0x4,%rdx",
+    "successors": [
+      4436
+    ]
+  },
+  "4436": {
+    "bytes": "72 6d",
+    "opcode": "jb",
+    "operands": "11c3 <llmlang_c_probe+0xc3>",
+    "successors": [
+      4438,
+      4547
+    ]
+  },
+  "4438": {
+    "bytes": "b8 02 00 00 00",
+    "opcode": "mov",
+    "operands": "$0x2,%eax",
+    "successors": [
+      4443
+    ]
+  },
+  "4443": {
+    "bytes": "4c 29 c0",
+    "opcode": "sub",
+    "operands": "%r8,%rax",
+    "successors": [
+      4446
+    ]
+  },
+  "4446": {
+    "bytes": "66 90",
+    "opcode": "xchg",
+    "operands": "%ax,%ax",
+    "successors": [
+      4448
+    ]
+  },
+  "4448": {
+    "bytes": "0f b6 0e",
+    "opcode": "movzbl",
+    "operands": "(%rsi),%ecx",
+    "successors": [
+      4451
+    ]
+  },
+  "4451": {
+    "bytes": "88 0f",
+    "opcode": "mov",
+    "operands": "%cl,(%rdi)",
+    "successors": [
+      4453
+    ]
+  },
+  "4453": {
+    "bytes": "31 c9",
+    "opcode": "xor",
+    "operands": "%ecx,%ecx",
+    "successors": [
+      4455
+    ]
+  },
+  "4455": {
+    "bytes": "48 83 f8 01",
+    "opcode": "cmp",
+    "operands": "$0x1,%rax",
+    "successors": [
+      4459
+    ]
+  },
+  "4459": {
+    "bytes": "0f 95 c1",
+    "opcode": "setne",
+    "operands": "%cl",
+    "successors": [
+      4462
+    ]
+  },
+  "4462": {
+    "bytes": "48 8d 14 0f",
+    "opcode": "lea",
+    "operands": "(%rdi,%rcx,1),%rdx",
+    "successors": [
+      4466
+    ]
+  },
+  "4466": {
+    "bytes": "44 0f b6 04 0e",
+    "opcode": "movzbl",
+    "operands": "(%rsi,%rcx,1),%r8d",
+    "successors": [
+      4471
+    ]
+  },
+  "4471": {
+    "bytes": "48 01 ce",
+    "opcode": "add",
+    "operands": "%rcx,%rsi",
+    "successors": [
+      4474
+    ]
+  },
+  "4474": {
+    "bytes": "44 88 04 0f",
+    "opcode": "mov",
+    "operands": "%r8b,(%rdi,%rcx,1)",
+    "successors": [
+      4478
+    ]
+  },
+  "4478": {
+    "bytes": "31 c9",
+    "opcode": "xor",
+    "operands": "%ecx,%ecx",
+    "successors": [
+      4480
+    ]
+  },
+  "4480": {
+    "bytes": "48 85 c0",
+    "opcode": "test",
+    "operands": "%rax,%rax",
+    "successors": [
+      4483
+    ]
+  },
+  "4483": {
+    "bytes": "0f 95 c1",
+    "opcode": "setne",
+    "operands": "%cl",
+    "successors": [
+      4486
+    ]
+  },
+  "4486": {
+    "bytes": "4c 8d 04 0a",
+    "opcode": "lea",
+    "operands": "(%rdx,%rcx,1),%r8",
+    "successors": [
+      4490
+    ]
+  },
+  "4490": {
+    "bytes": "0f b6 3c 31",
+    "opcode": "movzbl",
+    "operands": "(%rcx,%rsi,1),%edi",
+    "successors": [
+      4494
+    ]
+  },
+  "4494": {
+    "bytes": "48 01 ce",
+    "opcode": "add",
+    "operands": "%rcx,%rsi",
+    "successors": [
+      4497
+    ]
+  },
+  "4497": {
+    "bytes": "40 88 3c 11",
+    "opcode": "mov",
+    "operands": "%dil,(%rcx,%rdx,1)",
+    "successors": [
+      4501
+    ]
+  },
+  "4501": {
+    "bytes": "31 c9",
+    "opcode": "xor",
+    "operands": "%ecx,%ecx",
+    "successors": [
+      4503
+    ]
+  },
+  "4503": {
+    "bytes": "48 83 f8 ff",
+    "opcode": "cmp",
+    "operands": "$0xffffffffffffffff,%rax",
+    "successors": [
+      4507
+    ]
+  },
+  "4507": {
+    "bytes": "0f 95 c1",
+    "opcode": "setne",
+    "operands": "%cl",
+    "successors": [
+      4510
+    ]
+  },
+  "4510": {
+    "bytes": "0f b6 14 31",
+    "opcode": "movzbl",
+    "operands": "(%rcx,%rsi,1),%edx",
+    "successors": [
+      4514
+    ]
+  },
+  "4514": {
+    "bytes": "42 88 14 01",
+    "opcode": "mov",
+    "operands": "%dl,(%rcx,%r8,1)",
+    "successors": [
+      4518
+    ]
+  },
+  "4518": {
+    "bytes": "31 ff",
+    "opcode": "xor",
+    "operands": "%edi,%edi",
+    "successors": [
+      4520
+    ]
+  },
+  "4520": {
+    "bytes": "48 83 f8 fe",
+    "opcode": "cmp",
+    "operands": "$0xfffffffffffffffe,%rax",
+    "successors": [
+      4524
+    ]
+  },
+  "4524": {
+    "bytes": "40 0f 95 c7",
+    "opcode": "setne",
+    "operands": "%dil",
+    "successors": [
+      4528
+    ]
+  },
+  "4528": {
+    "bytes": "48 01 cf",
+    "opcode": "add",
+    "operands": "%rcx,%rdi",
+    "successors": [
+      4531
+    ]
+  },
+  "4531": {
+    "bytes": "48 01 fe",
+    "opcode": "add",
+    "operands": "%rdi,%rsi",
+    "successors": [
+      4534
+    ]
+  },
+  "4534": {
+    "bytes": "4c 01 c7",
+    "opcode": "add",
+    "operands": "%r8,%rdi",
+    "successors": [
+      4537
+    ]
+  },
+  "4537": {
+    "bytes": "48 83 c0 04",
+    "opcode": "add",
+    "operands": "$0x4,%rax",
+    "successors": [
+      4541
+    ]
+  },
+  "4541": {
+    "bytes": "48 83 f8 02",
+    "opcode": "cmp",
+    "operands": "$0x2,%rax",
+    "successors": [
+      4545
+    ]
+  },
+  "4545": {
+    "bytes": "75 9d",
+    "opcode": "jne",
+    "operands": "1160 <llmlang_c_probe+0x60>",
+    "successors": [
+      4547,
+      4448
+    ]
+  },
+  "4547": {
+    "bytes": "31 c0",
+    "opcode": "xor",
+    "operands": "%eax,%eax",
+    "successors": [
+      4549
+    ]
+  },
+  "4549": {
+    "bytes": "c3",
+    "opcode": "ret",
+    "operands": null,
+    "successors": []
+  }
+}

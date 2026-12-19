@@ -1,0 +1,4216 @@
+{
+  "baseline": "75dbc5799c6b82d2e81448c49f9605ce4f098fde",
+  "seed": 413,
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "wrapper_sha256": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+  "run_sha256": "7db1b73aa41c348073895601bda809349a7d15ba9dace598d70486dfb9b52437",
+  "python": "3.12.14",
+  "kernel": "6.18.64",
+  "affinity": [
+    0,
+    1
+  ],
+  "source_files": {
+    "draft/packages/builtin/bindings.index.json": "fb05608d53c8ec14ee13a347cb58b7882d05054f260f830fb85d1efbc7783f51",
+    "draft/packages/builtin/bindings.json": "720843ff2bb42e7ae544812a94f03e640ba70cb950b9d3fa694bbde979cc691c",
+    "draft/packages/builtin/constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/builtin/constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/builtin/contract_rules.index.json": "1c3b2cdd6040257f27a2bc80cd24bb785499b035f15e33f1b9e886b0a07ec732",
+    "draft/packages/builtin/contract_rules.json": "ed7d9dca671016fe78e5bca356e792c5bdb4169f5e555c77f0949a21169b7963",
+    "draft/packages/builtin/contracts.index.json": "927d5cd7daaedb16ebc171c2992a156fe06c2513b8fa9498222c47926ea0c96b",
+    "draft/packages/builtin/contracts.json": "0241fc232b3b1cef244329a391a8fc0eb61e1f1e35f25ef8d3e29cc6c83ba4c3",
+    "draft/packages/builtin/exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/builtin/exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/builtin/function_signatures.index.json": "c61e6a52f6209027f38c334eba3e34affdc568946151045801e20c859fd1553e",
+    "draft/packages/builtin/function_signatures.json": "c3fb2b7fb22d6079347ab41ceb7f90b96f007bbcca9d699a8e44b5aa90f21e19",
+    "draft/packages/builtin/functions.index.json": "2db266fa0d328f2db3ae2a56e1bc38b66f6d84865172af3c8622458e25d7dd90",
+    "draft/packages/builtin/functions.json": "24fc398af02d6871d06c5291890b1affd64081a49aaba90177d88f8d16c9791c",
+    "draft/packages/builtin/interfaces.index.json": "d1a6582c4d63ee218bf99fd2b438e76e4325079f187944fc576f04d902488959",
+    "draft/packages/builtin/interfaces.json": "3284dd9ed041330604998f08cc24ed1ab37b28a9aac0b920775a56d1102f57f2",
+    "draft/packages/builtin/manifest.json": "df12f2913278f955b6ccd9b615cb2d40deb1e70499c1ea58b56dbcf87ed5213a",
+    "draft/packages/builtin/package.json": "bf1db16a9fbac9fae7f3568b68001c4d565ce747ba5819a191334c7edcb561ab",
+    "draft/packages/builtin/structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/builtin/structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/builtin/structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/builtin/structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/builtin/structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/builtin/structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/builtin/structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/builtin/structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/builtin/verification_obligations.index.json": "0676485a527a4ec11cfa00ca1a2d3ed9aab6ee3ba6f0be2191774ecf2fc1ec7d",
+    "draft/packages/builtin/verification_obligations.json": "e99c969a0be506013c3ddbc4714ac4d1c98bbadc4504a7b948fed70d5281e03e",
+    "draft/packages/builtin/verification_runs.index.json": "f6a2d3e95451bc87b11e43fe2386ca007651e266e5980cfaeeeda7c06661ce14",
+    "draft/packages/builtin/verification_runs.json": "9a38381d52eda90ec4f0bb605449bc6baeed25b2af87e6ba9914391e7200309a",
+    "draft/packages/builtin/versions.index.json": "6831cf27a137f0e1b14e709025f9ed46fd50ffc6f14810695860845f08903832",
+    "draft/packages/builtin/versions.json": "489d67131e596eb653f5b030b51eb46bc6ed3b7ebcda5b975ab5078cf698b0f3",
+    "draft/packages/syscalls/bindings.index.json": "d3d83c779a260237ea9efba19c33043e814235d2593233139a0375a7d382db0f",
+    "draft/packages/syscalls/bindings.json": "999dcd5f620f659a35be592f84942816180fb7dbd830c2db2b71bbc793a240ac",
+    "draft/packages/syscalls/constants.index.json": "3cb0543a5acdcf2a791a9358116b896713618e390e47550131c68dc86b737a73",
+    "draft/packages/syscalls/constants.json": "fa3c3f5ee22dae64836baadf90967148aac06f46dcb5d129bcbb768716f977fd",
+    "draft/packages/syscalls/contract_rules.index.json": "894ca3fde35d9ec37c001dba3b17612aa7cc1f58f3a0a21cf0f0c4d01e92f67d",
+    "draft/packages/syscalls/contract_rules.json": "4b00fa1831044bd9a36659f5e3d397786f63e4bc67cec9f0822cc40b557ee6b9",
+    "draft/packages/syscalls/contracts.index.json": "65a4c3873796a7888a68c2db0e40bc9b0e97ca1521a2cebf50318b8c87ce80af",
+    "draft/packages/syscalls/contracts.json": "cd6717549b872854e6a70f3054e34bdbde52cd4167956eb874fefbbaada7c259",
+    "draft/packages/syscalls/exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/syscalls/exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/syscalls/function_signatures.index.json": "f18afdf417de4332a61d7a6966878425c5ac82078559ccf43b74e6e5380310ce",
+    "draft/packages/syscalls/function_signatures.json": "e10c5de3888ea9091e22785e549a30824cd3d9eddd5b7c8486a6f8a8ab663663",
+    "draft/packages/syscalls/functions.index.json": "ad457ca477154d76ba3511fdd2dc8af4ef1b30983af0ccb1f46b157e2ab0eda9",
+    "draft/packages/syscalls/functions.json": "43175b383adb828ace7f7a30921dbefa98973d8e9183e3b3a65c2a99ba9dc338",
+    "draft/packages/syscalls/interfaces.index.json": "e6abb9f104e5384acb7355b3b4c205d0b698fe436b26b7c73ec0cb46ba9d7643",
+    "draft/packages/syscalls/interfaces.json": "4ed4a89bef64d4108fb9223bd52271858a6ed82aa248d7f90edeb5091924f7a2",
+    "draft/packages/syscalls/manifest.json": "54e941f29f4825511dc529e65f1545de2b4fa164062fc5b4fd76008e431ae5e8",
+    "draft/packages/syscalls/package.json": "1bda731fff5d6f1d4064f26f771ebe73757c9463b1e8d06554e5340e31724693",
+    "draft/packages/syscalls/structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/syscalls/structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/syscalls/structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/syscalls/structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/syscalls/structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/syscalls/structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/syscalls/structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/packages/syscalls/structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/packages/syscalls/verification_obligations.index.json": "2075f946f09c5068bdede84a272351d9191b5fed83bcf91d92574b13023a33cd",
+    "draft/packages/syscalls/verification_obligations.json": "96a0e553cc534d0192bb6761d636a6aac1c09db6bc0baddee4d83607b87aab1e",
+    "draft/packages/syscalls/verification_runs.index.json": "04dd4a36b552f34c062ac3a929748831a431bb21aaa91674497122ae93f08af2",
+    "draft/packages/syscalls/verification_runs.json": "7d1b2a80e3cccd015c0949e8cd9bff49ea9b73e669ab93c2bb17015098e71c35",
+    "draft/packages/syscalls/versions.index.json": "3b5e6d63ca8f69173b1370362e04784d79d963fb0559421fd3ae2e995fe01a23",
+    "draft/packages/syscalls/versions.json": "f6cd276309e8104c105d343ffb475b31cb360c840ff66511d71228e8f65c6302",
+    "draft/examples/0009-syscall-hello-world/bindings.index.json": "30c1be4630e86c3455610af0483d91ff7c333dacff3cc7825b93c4c3b0b380ba",
+    "draft/examples/0009-syscall-hello-world/bindings.json": "b580abb9e81a9d8e6d8e5beefff1c07c5138f5ef016a8c3d3c493c886e8129ef",
+    "draft/examples/0009-syscall-hello-world/constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/contract_rules.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/contract_rules.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/contracts.index.json": "52a9bd8b83993c40846638c013425fdb2892dbad79f3ae085970e332ed1daa14",
+    "draft/examples/0009-syscall-hello-world/contracts.json": "a3733a721622ef2c9ea16b58761abb0d48ea43c81f9aeb4676af7239a4561412",
+    "draft/examples/0009-syscall-hello-world/exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/function_signatures.index.json": "882635c933ee9fc0ee31fb7028e0c4fd65850ed69b69578b4d6d9baac7c61ff7",
+    "draft/examples/0009-syscall-hello-world/function_signatures.json": "81f21367668f63879a36c59260a9e0f4179a73e27a8e34996334d6150a42c1b1",
+    "draft/examples/0009-syscall-hello-world/functions.index.json": "6d58994e54c1d5254ca5ce88c2c7489d65f7c45bb75759a0ccf48e51251bea4d",
+    "draft/examples/0009-syscall-hello-world/functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+    "draft/examples/0009-syscall-hello-world/interfaces.index.json": "8c8bbaf2754cc1768c1d00ab188b105c672d09c52413a8f77d26bbccfcb57cd4",
+    "draft/examples/0009-syscall-hello-world/interfaces.json": "b5d515ad25f7593d40e4deaaa0c56412a4804dc3920b0efeff41382b15f19351",
+    "draft/examples/0009-syscall-hello-world/manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a",
+    "draft/examples/0009-syscall-hello-world/package.json": "0fe8a00b69502cca93a89a49c4ab62206ca28ecc686aefff2c0220c705cee644",
+    "draft/examples/0009-syscall-hello-world/structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "draft/examples/0009-syscall-hello-world/structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "draft/examples/0009-syscall-hello-world/verification_obligations.index.json": "614d3bfc13150e0cb0f9e0306c099feed76069592fa239e012f836af30fabfa2",
+    "draft/examples/0009-syscall-hello-world/verification_obligations.json": "5dd85169274aaf161c6ab5b0fde70964de8c1160523720185541337bb21fd919",
+    "draft/examples/0009-syscall-hello-world/verification_runs.index.json": "8b8b3e5768b62bb4a08893893b2552b6abd1021d05b66fde8fb1bc7e7b9a62e3",
+    "draft/examples/0009-syscall-hello-world/verification_runs.json": "01b8fec32406a2ea388628da7e87848af1a42ceaeb136041340840b1a8ff392a",
+    "draft/examples/0009-syscall-hello-world/versions.index.json": "9a6f7f35cb516c3c5d3a231d1a89ff15dfa15cbe59eb4b6c01c651737031229d",
+    "draft/examples/0009-syscall-hello-world/versions.json": "59e823c2c377a29bf1d9f3eb71eee0a56e565861256396c94065f5a67b206a30"
+  },
+  "pairs": [
+    {
+      "trial": 0,
+      "case": "greeting",
+      "routes": [
+        "primed",
+        "fresh"
+      ],
+      "cells": {
+        "primed": {
+          "edit_ns": 847012649,
+          "verify": {
+            "ns": 542626429,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 144216271,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 542523918,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 461910253,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 259732,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 271808,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 408928940,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1022152,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 243835,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 9218745,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3167272,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 18540564,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2964,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 364893,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 2174,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 461832758,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 940473230,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 198334195,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3387910,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4097177,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 940398831,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "a90cc3a337b71d5310f0ad52b64ef5147b0be79cd904e20d0ecbdebb8947cf8a",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "27951d941612121b344c8212ba53920cafa7929c025e95ba6f51adb5e3a51670",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "fresh": {
+          "edit_ns": 923218856,
+          "verify": {
+            "ns": 787364600,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 142075207,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 787260406,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 497353111,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 119223,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 214752,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 439809015,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 4232176,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 267943,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 13850027,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2612729,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 14572195,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2249,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 350524,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1818,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 497255464,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 971567284,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 179981402,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3530658,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4425512,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 971485363,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "558c66fed57d8e725d3936136c47283d894cf66166d9d1601e7bd2aa60ca0066",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "39bd4fe8dbf4fa61c94441f3e5696f1928b90918a56a5246f5213043c9862fdc",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 0,
+      "case": "unused-dependency-member",
+      "routes": [
+        "primed",
+        "fresh"
+      ],
+      "cells": {
+        "primed": {
+          "edit_ns": 11229872652,
+          "verify": {
+            "ns": 1094319576,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 251824566,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 1093989891,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 920756835,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 261056,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 264201,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 699527022,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 2347411,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 523910,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 18172008,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 5047920,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 93245394,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 4467,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 398707,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 3015,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 920646721,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 1491189928,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 234218811,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 5303604,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 5068009,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 1491115604,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "6475707cd8cd68416a788ba0ed197a7d010e1367ca41cd4f4f0806a43de29e0f",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "5793a2c6b513418738d25f4ac0f8b472722ddd5a615af14bc557ddd6dc05a419",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "388748a5f6159e8d676b2039be9fc590adc6391212e367b482874731488a6fb4",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "fresh": {
+          "edit_ns": 6763851719,
+          "verify": {
+            "ns": 647299808,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 158454942,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 647215832,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 558597646,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 127774,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 245526,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 381897441,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 2669158,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 260375,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 13372900,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2311663,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 75842510,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 3022,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 363246,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 2013,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 558499127,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 962841367,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 148484059,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3612064,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4044129,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 962740131,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "39a2a47932b395d2c054ebaeb2c094bec2ee2460e9bf7df9c44fa8b722c12abb",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "83a08771dfd36e495cfd1b737b818a95098754880a2c12f4c8017927da11743f",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "eb42b5330f22543d7bef310ca4367d6ba54e1be3150aa8b7733c520d3cde7c96",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "case": "greeting",
+      "routes": [
+        "primed",
+        "fresh"
+      ],
+      "cells": {
+        "primed": {
+          "edit_ns": 835902650,
+          "verify": {
+            "ns": 570097461,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 143504830,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 570003318,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 487034955,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 239325,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 209846,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 432442247,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1773348,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 247341,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 10133477,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3070519,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 18812237,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2374,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 363011,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1613,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 486946886,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 924738990,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 155033011,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4087882,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4311167,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 924661060,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "1e83282eeb04fb2f6085e0cd089ece3c077afb5b868b5fb6b76421fa06295e92",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "88d76e083924fc319b72908128a077fbbc7ea6f0907a46eb7b248da01a7afccc",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "fresh": {
+          "edit_ns": 854654165,
+          "verify": {
+            "ns": 784660430,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 146740884,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 784571383,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 581848176,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 163156,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 264593,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 523992190,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1279049,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 759962,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 14054644,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3295096,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 17175091,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2321,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 438700,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1949,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 581758737,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 894575850,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 163742438,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4138189,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4505294,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 894495315,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "a99b1a644f88cfdfe09030a9a4c126c9baa292649957e0ee9e4037e3029fb291",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "aff1687d0ddcc57c2a1593b9c57b5063702060808d61e3a8d3b4fe49f39490e0",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "case": "unused-dependency-member",
+      "routes": [
+        "primed",
+        "fresh"
+      ],
+      "cells": {
+        "primed": {
+          "edit_ns": 8591672596,
+          "verify": {
+            "ns": 1001842160,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 245152194,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 1001749600,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 704744114,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 242615,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 248361,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 528501228,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1966908,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 292211,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 8370513,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2446695,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 89774951,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2479,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 364266,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1597,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 704652051,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 1004937520,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 242446560,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3603881,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4455838,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 1004765062,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "6e24998d336ee3b981829ccb680b76c7ceea6d0ca7504e0ac33aa5d657cafed3",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "4b390e85ad0c7a6c11ff4504945a664596ca45032360658ee795780523f261c5",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "d6cbb226a3f40c52121c3987695aee6b8158b550a295e3ce2724aed4a2d172de",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "fresh": {
+          "edit_ns": 9088381688,
+          "verify": {
+            "ns": 1091429360,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 261651802,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 1091336357,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 937458258,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 222583,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 365284,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 716897997,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 2751709,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 487641,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 11629203,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3338958,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 101312662,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 5322,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 625392,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 3463,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 937366508,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 1672121554,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 307773563,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 5859609,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 5459635,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 1672043898,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "700270acb24c79bf635c962a1e4c77a9f7ab40fbac0469b306d793b31a9fd8f3",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "e411739f693eea99f6afe98dcd1c8ed3b20c0408feb101553eb4c5a68dc8a86d",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "9033931c96020ac9437c496df6c51bb114ff961e256a63871bf1ae5d49eee6fa",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "case": "greeting",
+      "routes": [
+        "fresh",
+        "primed"
+      ],
+      "cells": {
+        "fresh": {
+          "edit_ns": 870456604,
+          "verify": {
+            "ns": 867396235,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 194423164,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 867278901,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 436730074,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 366913,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 311443,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 385424453,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1361530,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 326928,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 6635957,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2503266,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 15000370,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2630,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 241116,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1568,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 436621690,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 879671259,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 143086174,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3514511,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4150644,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 879599456,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "ba04c7012cbde59a6fd2afdf6ba9eafbec75028cc3d17dcef8d06ba680a62d40",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "96c42d6131196f82eac97adf4e213df5f8f3f47d78b0ddd86a3fe2c6b2016199",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "primed": {
+          "edit_ns": 860514350,
+          "verify": {
+            "ns": 554199919,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 145093253,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 554110300,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 496130122,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 223563,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 220919,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 397755717,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 2416739,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 275390,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 6968650,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3872639,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 63682757,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2211,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 126652,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1967,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 496047991,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 905870019,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 149053237,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4035054,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4100727,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 905757726,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "063f3c15c375b4d14105a82c10015201f285dbdc202c76c594f3d711142c519a",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "094fee77ea3a3b768032db8b6257fbdbcdae5a55530553df7e8b550acf610ba4",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "case": "unused-dependency-member",
+      "routes": [
+        "fresh",
+        "primed"
+      ],
+      "cells": {
+        "fresh": {
+          "edit_ns": 6875596332,
+          "verify": {
+            "ns": 622674766,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 143656665,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 622514492,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 516298139,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 376282,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 224165,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 379133933,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 3149805,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 259983,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 6522162,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 1918317,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 55515103,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2478,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 224675,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1966,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 516209792,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 969772721,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 188909245,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3639257,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4092076,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 969702049,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "cc89e623ccbe22d1d9d361de511ed45b483f82f113fb1383df50a28726a20d6e",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "6a28d8f0e7a2c2f6e7cee767056ec92a3e8e2669669a64850ccdc17467591887",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "e911663799e8c52dc8c2a097a69dd3bb866703597e241d0220a64511743b5b92",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "primed": {
+          "edit_ns": 6674894170,
+          "verify": {
+            "ns": 683734821,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 166937280,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 683613158,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 553195417,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 308050,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 256673,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 402174369,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 861644,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 1647248,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 7497498,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3383029,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 62445610,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2601,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 142084,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1644,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 553109167,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 946267413,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 197354081,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3637628,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4505765,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 946195889,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "91439115a16b5a995ecf3ca5e2f9e6082e415f10cba260ed814e03bcce439603",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "b7edcfc4fdaa383e9f7ba5643d42e581d42ed5584d3128df3ff658c1e043080f",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "86315d30526bd618fb2259fa4827375c3f6b9744eacb9caef99350b614f1754a",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "case": "unused-dependency-member",
+      "routes": [
+        "fresh",
+        "primed"
+      ],
+      "cells": {
+        "fresh": {
+          "edit_ns": 6862395616,
+          "verify": {
+            "ns": 654654437,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 160969404,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 654558500,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 527209328,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 165814,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 246931,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 388082253,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1425257,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 250857,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 6418381,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2376287,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 56916832,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2526,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 119544,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1702,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 527117405,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 934865616,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 160191314,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3286131,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4008251,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 934795855,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "7c19abf6808fccd9db3a598b48c431e4948d4e883856f5a40837284557f13369",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "c3421eaeefacf2a2e4920edb4962384a231a94f926176e838d5abc6afe652e76",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "4f54705b2fcaba66d2cae0d945088ae979ac911007190319aef8a38f6e3efca0",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "primed": {
+          "edit_ns": 10765450509,
+          "verify": {
+            "ns": 592035173,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 144287985,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 591954954,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 529856367,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 451905,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 218105,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 392341822,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1584476,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 290008,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 5659954,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2263245,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 55902828,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2286,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 161662,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1527,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 529771229,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 955277988,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 155431934,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4238419,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4008120,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 955208398,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "2df525ef3e739676b469409783232e5c5b65354de71ec4d9d9c72259e19b2e77",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "b7813c9b789bb6888aa2e39b90b72dd24ac2598cacf757f09a1615c998b0c610",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "665a8b28c50b7faec73aafe53269ee41a3341ec53d14001e6da3b512dd5affe0",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "case": "greeting",
+      "routes": [
+        "fresh",
+        "primed"
+      ],
+      "cells": {
+        "fresh": {
+          "edit_ns": 881609360,
+          "verify": {
+            "ns": 782577243,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 145624259,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 782478248,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 457583434,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 143623,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 285141,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 391767137,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 1055294,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 275499,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 4830786,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3459707,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 15693099,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2281,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 158836,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1701,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 457492873,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 912039573,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 146245297,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3100401,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4053051,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 911961681,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "954cbd5c4fb86a4fe7a20ac4aa294de6a2039248bf47faaee914c79fcc5d497d",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "ab0c2c87e7e72c4892bd3f1f1f3a3da8b2823e9237d9e3c07614bd28e85f31a0",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "primed": {
+          "edit_ns": 1311663878,
+          "verify": {
+            "ns": 551792091,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 148894024,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 551700209,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 453622830,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 267216,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 217069,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 391726030,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 2441845,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 251771,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 5108432,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3593088,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 29692991,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2234,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 183388,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1621,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 453535236,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 980429427,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 176421236,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3921028,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4137200,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 980339178,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "a37d1ce03ebbf0e89a28fb729c0d09637a03aaa3217895b9428d95dab883c181",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "2a3b76d8e9145103f96bbcac6dbd2eaf0e64a678b4e9da1a2a7866a5fdd25b77",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "case": "greeting",
+      "routes": [
+        "fresh",
+        "primed"
+      ],
+      "cells": {
+        "fresh": {
+          "edit_ns": 989211235,
+          "verify": {
+            "ns": 784925807,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 145175773,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 784836255,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 439497512,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 128382,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 210966,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 390726066,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 829447,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 260833,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 6396947,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2628230,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 17831445,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 2567,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 191717,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1825,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 439418456,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 938041807,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 180960540,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3673634,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3913866,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 937956915,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "c75efd9065b0abb53a26db308c18539af7661b427128dbc0df05593315436381",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "fa6699a17ead5d75bf49e40c97b4db682a04f77ade0fed520ddbf54f0a7675ca",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "primed": {
+          "edit_ns": 887533179,
+          "verify": {
+            "ns": 573582598,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 167937052,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 573471941,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 445541789,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 139428,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 250705,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 395693207,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 3135511,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 290076,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 8125648,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 3042558,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 15048856,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 1996,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 191420,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1585,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 445458610,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 1009140690,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 172180937,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 17773972,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 5485615,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 1008978026,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "c3a162efc3e97a93e2d6f0581e813633dd2448ed49921851bc479561b63a6541",
+          "dependency": null,
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "39"
+          },
+          "inputs": {
+            "functions.json": "9b09eae5c40f46eff43874f41e38a455037851d3d7c2d8fb3db5006a830236ea",
+            "bindings.json": "2631e700d9bb4abdf1d4d04b056d7b655dc615d7c96eba1f354f5009f7f251c2",
+            "manifest.json": "cb819c548c22f294fd4e590413685b950382eaad2c009a548326b3f69b6bba1a"
+          },
+          "artifact_sha256": "801320f41d727053ae680ff2ff586308c81c1f66cf823ecac0dad42bd0d372de",
+          "observations": {
+            "stdout": "Hello, LLMLang!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "case": "unused-dependency-member",
+      "routes": [
+        "primed",
+        "fresh"
+      ],
+      "cells": {
+        "primed": {
+          "edit_ns": 7124079582,
+          "verify": {
+            "ns": 622426851,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 142772956,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 622328347,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 633566073,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 228698,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 265108,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 394871460,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 3740003,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 275521,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 7675623,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2202243,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 102328005,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 5844,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 209846,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 1560,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 633274823,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 939860397,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 201285405,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 3759369,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4145975,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 939760224,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "506589609886e5748908b05b296385bcd5406f60524444dc70dcb42882add605",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "15b1848efed1659d85809c63e8804a2aff106d5a4f638992f3cebb366937f00c",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "6b8d56a2e988cffd3f7ee81721d456b1c179d0bdef089c0240f6ca5580c5b992",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        },
+        "fresh": {
+          "edit_ns": 11239095537,
+          "verify": {
+            "ns": 1190181147,
+            "server": [
+              {
+                "category": "generator",
+                "step": "workspace obligations",
+                "elapsed_ns": 252722158,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "verify_workspace",
+                "elapsed_ns": 1190058391,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 3,
+                "misses": 1
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "commit": {
+            "ns": 934042249,
+            "server": [
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/clone candidate",
+                "elapsed_ns": 349973,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/check provisional identity",
+                "elapsed_ns": 358289,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/verify revision",
+                "elapsed_ns": 661113412,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/record verification history",
+                "elapsed_ns": 2513111,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/resolve publication",
+                "elapsed_ns": 341720,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package tables",
+                "elapsed_ns": 7648867,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write package metadata",
+                "elapsed_ns": 2886307,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/stage state",
+                "elapsed_ns": 159263693,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/write pending journal",
+                "elapsed_ns": 6527,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/publish package",
+                "elapsed_ns": 366116,
+                "status": "passed"
+              },
+              {
+                "category": "mcp-stage",
+                "step": "commit_workspace/persist state",
+                "elapsed_ns": 3463,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "commit_workspace",
+                "elapsed_ns": 933926238,
+                "status": "passed"
+              }
+            ],
+            "counters": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            }
+          },
+          "native": {
+            "ns": 1579759610,
+            "server": [
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 257206323,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 4949234,
+                "status": "passed"
+              },
+              {
+                "category": "compiler",
+                "step": "rustc",
+                "elapsed_ns": 5005561,
+                "status": "passed"
+              },
+              {
+                "category": "mcp",
+                "step": "build_package",
+                "elapsed_ns": 1579627394,
+                "status": "passed"
+              }
+            ],
+            "counters": null
+          },
+          "verification_status": "ASSUMPTIONS_RECORDED",
+          "snapshot": "4e68635cdbff723387c4e084e3f67b6e0ad7c254ace5ad292d0602b6bfdb42cc",
+          "dependency": {
+            "version": "40",
+            "snapshot_id": "a68632061b4945d9f801979dc8ad689a7e336edd4289622914bd81f38c6e2e4d",
+            "constant": "c9ead6c240a8282fa0cb8024c3c45af2d9e71c413ea2aa311019ad247f5f31dd",
+            "stale_pin": "Conflict"
+          },
+          "registered_dependencies": {
+            "builtin": "0.4.32",
+            "syscalls": "40"
+          },
+          "inputs": {
+            "functions.json": "e41dfe220b72fa7ce9e66a2db35886670b6008711b9c27def04cb0939d2a6ae2",
+            "bindings.json": "59c7ba2597156a12627a78af3ef63fbecb7da1ec92e66b0b1cc10680807b6d68",
+            "manifest.json": "3f3633c9a27dc8b27f10db122251a50f02f1a1570691cdad71af09503be29ff7"
+          },
+          "artifact_sha256": "0df5161db448b499fafcbc49a4f14ccbbf370d5efb3bf13f3b27f47f15204d03",
+          "observations": {
+            "stdout": "Hello, world!\n",
+            "exit": 0,
+            "full_exit": 1
+          }
+        }
+      }
+    }
+  ],
+  "median_fresh_over_primed": {
+    "greeting": {
+      "verify": 1.4182465746867692,
+      "commit": 1.0087310508600285,
+      "native": 0.9673819960808617
+    },
+    "unused-dependency-member": {
+      "verify": 1.0894224695035792,
+      "commit": 0.9950042329112939,
+      "native": 1.024840026906855
+    }
+  }
+}

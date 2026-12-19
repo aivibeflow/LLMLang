@@ -18,6 +18,8 @@ shows why exact obligation binding matters; the [batch comparison](RT-33-WHY3-BO
 shows configuration-specific costs, not native VCG performance. No new
 measurements or checked theorems are reported here.
 
+The [frozen scalar baseline](RT-33-NATIVE-VCG-BASELINE.md) replays selected exact legacy obligations and captures separate historical publication and witness roles for VCG-01.
+
 ## Candidate algorithm and proof work
 
 Compare weakest precondition (WP), strongest postcondition (SP), SSA/passification
@@ -67,6 +69,8 @@ Source proof does not establish machine-code, foreign-provider or temporal
 properties beyond the declared scope. The initial outcome is a fragment-level
 theorem with explicit premises; extend only by proving new semantic rules.
 
+The [checked local path model](RT-33-NATIVE-VCG-PATHS.md) proves complete guarded path selection for a small typed statement tree, including checked addition and separate assumption non-vacuity.
+
 ## Paired benchmark requirements
 
 Use the existing [proof obligation benchmark](PROOF-OBLIGATION-BENCHMARK.md)
@@ -98,6 +102,8 @@ limits, warmups, data and versions; report raw times and ranges rather than
 inventing throughput. Compare cold/warm and incremental/full with same
 source subject and stated supported scope. Separate optional oracle costs
 from mandatory core cost. Never use a green legacy run as sole ground truth.
+
+The [paired scalar experiment](RT-33-NATIVE-VCG-PAIRED.md) compares both routes for exact shared subjects, source-confirmed witnesses, and explicit unsupported coverage.
 
 ## Exit gates and open questions
 

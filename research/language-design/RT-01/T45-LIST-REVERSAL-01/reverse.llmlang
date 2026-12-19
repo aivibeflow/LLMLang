@@ -1,0 +1,17 @@
+{
+    unsafe {
+        let entry_head = *ends;
+        let entry_tail = *c_offset(ends, 1i64);
+        let mut node = entry_head;
+        while node != 0u64 {
+            let slot = ((node - 1u64) * 2u64) as I64;
+            let previous = *c_offset(links, slot);
+            let next = *c_offset(links, slot + 1i64);
+            *c_offset(links, slot) = next;
+            *c_offset(links, slot + 1i64) = previous;
+            node = next;
+        }
+        *ends = entry_tail;
+        *c_offset(ends, 1i64) = entry_head;
+    }
+}

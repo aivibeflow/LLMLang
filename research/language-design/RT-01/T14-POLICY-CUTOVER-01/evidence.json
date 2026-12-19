@@ -1,0 +1,386 @@
+{
+  "checkout_comparisons": 32,
+  "clean_matches_incremental": true,
+  "cutovers": [
+    {
+      "historical_controls_detected": [
+        "deadline_reset",
+        "retrospective_repricing"
+      ],
+      "historical_preserved": true,
+      "mode": "before_activate",
+      "recovered": {
+        "active": 1,
+        "admitted": 0,
+        "consistent": true,
+        "has_policy_column": false,
+        "paused": true
+      },
+      "resume": "old-policy"
+    },
+    {
+      "example": {
+        "expired": [
+          1
+        ],
+        "final": {
+          "deadlines": [
+            6,
+            7,
+            11,
+            1
+          ],
+          "history": [
+            [
+              1,
+              1,
+              4
+            ],
+            [
+              2,
+              6,
+              1
+            ]
+          ],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                2,
+                0
+              ],
+              [
+                1,
+                1112
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                3,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            [
+              3,
+              [
+                0,
+                2,
+                1,
+                2,
+                0
+              ],
+              [
+                1,
+                1212
+              ]
+            ],
+            [
+              4,
+              [
+                0,
+                3,
+                2,
+                6,
+                0
+              ],
+              [
+                1,
+                1350
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              4,
+              1,
+              2,
+              0,
+              1112
+            ],
+            [
+              1,
+              1,
+              2,
+              0,
+              1212
+            ],
+            [
+              1,
+              2,
+              6,
+              0,
+              1350
+            ],
+            [
+              4,
+              2,
+              1,
+              0,
+              250
+            ]
+          ],
+          "stock": [
+            2,
+            2,
+            0,
+            0,
+            6,
+            0
+          ],
+          "tick": 6
+        },
+        "fresh_quotes": [
+          1212,
+          1350
+        ],
+        "historical_replies": {
+          "1": [
+            1,
+            1112
+          ],
+          "2": [
+            3,
+            0
+          ]
+        }
+      },
+      "historical_controls_detected": [
+        "deadline_reset",
+        "retrospective_repricing"
+      ],
+      "historical_preserved": true,
+      "mode": "after_activate",
+      "recovered": {
+        "active": 2,
+        "admitted": 0,
+        "consistent": true,
+        "has_policy_column": true,
+        "paused": true
+      },
+      "resume": "new-policy"
+    },
+    {
+      "example": {
+        "expired": [
+          1
+        ],
+        "final": {
+          "deadlines": [
+            6,
+            7,
+            11,
+            1
+          ],
+          "history": [
+            [
+              1,
+              1,
+              4
+            ],
+            [
+              2,
+              6,
+              1
+            ]
+          ],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                2,
+                0
+              ],
+              [
+                1,
+                1112
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                3,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            [
+              3,
+              [
+                0,
+                2,
+                1,
+                2,
+                0
+              ],
+              [
+                1,
+                1212
+              ]
+            ],
+            [
+              4,
+              [
+                0,
+                3,
+                2,
+                6,
+                0
+              ],
+              [
+                1,
+                1350
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              4,
+              1,
+              2,
+              0,
+              1112
+            ],
+            [
+              1,
+              1,
+              2,
+              0,
+              1212
+            ],
+            [
+              1,
+              2,
+              6,
+              0,
+              1350
+            ],
+            [
+              4,
+              2,
+              1,
+              0,
+              250
+            ]
+          ],
+          "stock": [
+            2,
+            2,
+            0,
+            0,
+            6,
+            0
+          ],
+          "tick": 6
+        },
+        "fresh_quotes": [
+          1212,
+          1350
+        ],
+        "historical_replies": {
+          "1": [
+            1,
+            1112
+          ],
+          "2": [
+            3,
+            0
+          ]
+        }
+      },
+      "historical_controls_detected": [
+        "deadline_reset",
+        "retrospective_repricing"
+      ],
+      "historical_preserved": true,
+      "mode": "normal",
+      "recovered": {
+        "active": 2,
+        "admitted": 0,
+        "consistent": true,
+        "has_policy_column": true,
+        "paused": true
+      },
+      "resume": "new-policy"
+    },
+    {
+      "historical_controls_detected": [
+        "deadline_reset",
+        "retrospective_repricing"
+      ],
+      "historical_preserved": true,
+      "mode": "mixed_activation",
+      "recovered": {
+        "active": 2,
+        "admitted": 0,
+        "consistent": false,
+        "has_policy_column": false,
+        "paused": true
+      },
+      "resume": "refused-mixed-generation"
+    }
+  ],
+  "direct_native_comparisons": 640016,
+  "new": {
+    "call": [
+      {
+        "callee_impl_hash": "05b56324902964bdfcca9641df797326ef0dfcb3b849b970921ee5c69b3761ee",
+        "caller_impl_hash": "9fcb9c750b1e0f0f3d17c361773ab4ddb2e2253e82fdb8e408318214745e7d0d",
+        "required_contract_hash": "e72233933183cbc21c93c5ae385cc49449c348c7b2926d121446573982f875c0"
+      }
+    ],
+    "checkout": {
+      "contract": "a454b6408cfc1a7d9b16ddb1af5c4b6dc195b1b181092edc0415b4b980b5035b",
+      "function": "9fcb9c750b1e0f0f3d17c361773ab4ddb2e2253e82fdb8e408318214745e7d0d",
+      "interface": "aec66c75f0903c31bb4a99cf1132d9ce71aba8c26f30d8a8a1e3a66fe23057cc"
+    },
+    "provider": {
+      "contract": "e72233933183cbc21c93c5ae385cc49449c348c7b2926d121446573982f875c0",
+      "function": "05b56324902964bdfcca9641df797326ef0dfcb3b849b970921ee5c69b3761ee",
+      "interface": "b0edd5c0da98a48ca655effb95b277f8f24d2704411ab067d14f560d5dbd2cf5"
+    },
+    "stale_pin_refusal": "ValidationFailed"
+  },
+  "old_provider": {
+    "contract": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+    "function": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+    "interface": "7a4a618df54bff25d64d9bd701b07f24cf1b234f648de98282394d6495611d5c"
+  },
+  "pricing_inputs_per_provider_and_build": 80002,
+  "python": "3.12.14",
+  "python_hash_seed": "37",
+  "result_sha256": {
+    "1": "7b967daee61e7d7b6efd5574d53e3c4daff49abeb37425f6e320e0146e749b2a",
+    "2": "81991a8bc1d5a5ffc82f7048fd40e28da7ed07a480cccb3f1c4228354f8d1a72"
+  },
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T14-rolling-policy-change.md": "0f419b3a0bd699487f5e854cbec2ec66ecb5715b4b68da8e39593a3f8ea5d6f9",
+    "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py": "e4f0daa081f8d17203d3adf159994674d5073230ed953678963f4be990e0de35",
+    "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/ledger.py": "8a15acf839d3bfeccb7b67989a311bb524de58440b17a6415be1e881911da89d",
+    "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py": "88f5d3ae35f8fed61f3f7b86f7fcef22f638bb0cad6efaeaaa60f9ba4e67b85f",
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/migrate.py": "7b627e11a2c00662b55ef41798636561d7fb9173fce4f7d01d657e437dcecb62",
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/run.py": "80a2f305b33c1688fbd33ae935b42836c0f6cb1a1639916119f11d86727d381f"
+  },
+  "sqlite": "3.53.1"
+}

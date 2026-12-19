@@ -1,0 +1,220 @@
+{
+  "baseline_revision": "67f99e99f0d8c98dd8c9096b2667608f36157886",
+  "candidates": [
+    {
+      "disposition": "conditional proof boundary",
+      "git_blob": "9868a1939c077c085077997555cf94b0b924d616",
+      "line": 154,
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-04-VERIFICATION-REUSE.md",
+      "reason": "Reuse is conditional on exclusion from the semantic subject and on the exact proof premises.",
+      "text": "- A comment or formatting change excluded from semantic hashes may preserve a proof key."
+    },
+    {
+      "disposition": "conditional proof boundary",
+      "git_blob": "5923fa711b1ecf43491cdd56d71c663796067b5b",
+      "line": 139,
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+      "reason": "A rejected byte-equality alternative concerns term/query correspondence. It makes no statement about current ImplHash.",
+      "text": "Rejected. Text equality is sensitive to formatting and does not prove semantic identity. Hash equality only proves equality of the hashed byte strings. Neither binds parsed Lean terms to the canonical query semantics."
+    },
+    {
+      "disposition": "conditional proof boundary",
+      "git_blob": "91dc52c76601e9bf5d7bc57b32c2dc4708e8c7b6",
+      "line": 74,
+      "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+      "reason": "This concerns a canonical contract subject and requires checking equivalence. It says nothing about the source-body identity in the trial.",
+      "text": "Keep distinct identities for function/SPG revision, contract semantic identity and source provenance, implementation identity, proof artifact identity, verification profile, and toolchain identity. Formatting-only edits need not change a canonical semantic contract identity, but equivalence must be established by canonicalization or proof, never guessed. A proof artifact is not interchangeable merely because its human-readable theorem name is unchanged."
+    },
+    {
+      "disposition": "concept design",
+      "git_blob": "2f592de203f5ae38529b8e539f79bf9279b5f1dd",
+      "line": 158,
+      "path": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+      "reason": "The concept describes a canonical semantic entity and distinguishes provenance. Its modality describes the proposed architecture.",
+      "text": "Canonicalization MUST ensure that semantically irrelevant presentation differences\u2014such as whitespace, formatting, source locations, display names, timestamps, authorship, and provenance\u2014do not change the Content Hash. These attributes remain separately addressable metadata. The hash represents canonical structured content and declared graph edges, not general semantic equivalence of arbitrary programs."
+    },
+    {
+      "disposition": "concept design",
+      "git_blob": "afa27041670e0d295bd7e0d9d0a3c96c2c584d62",
+      "line": 157,
+      "path": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md",
+      "reason": "The companion carries the same paragraph. It has the same evidence class as the English concept.",
+      "text": "Canonicalization MUST ensure that semantically irrelevant presentation differences\u2014such as whitespace, formatting, source locations, display names, timestamps, authorship, and provenance\u2014do not change the Content Hash. These attributes remain separately addressable metadata. The hash represents canonical structured content and declared graph edges, not general semantic equivalence of arbitrary programs."
+    },
+    {
+      "disposition": "proposed test",
+      "git_blob": "d1b4b9227f7f3a489edcf43f7f2b96ff6989f247",
+      "line": 67,
+      "path": "research/language-design/RT-31/RESEARCH-SCENARIO-80-COMMENTS-DOCS-AND-LEXICAL-TRIVIA.md",
+      "reason": "The experiment programme requests separate observations at several layers.",
+      "text": "9. Make comment-only edits and measure parse-tree identity, semantic hashes, documentation artifact identity, build selection, and cache invalidation separately."
+    },
+    {
+      "disposition": "context match",
+      "git_blob": "d1b4b9227f7f3a489edcf43f7f2b96ff6989f247",
+      "line": 94,
+      "path": "research/language-design/RT-31/RESEARCH-SCENARIO-80-COMMENTS-DOCS-AND-LEXICAL-TRIVIA.md",
+      "reason": "Prior-art source and version discussion. It supplies no LLMLang ImplHash claim.",
+      "text": "Official language references and tool documentation were consulted 2026-11-19. Rust/Swift references are rolling; Zig master is highly version-sensitive. Go's lexical comment rule is in the language specification, while its doc formatting/directive details are tool contracts. No lexer, formatter, doc generator, or semantic hashing prototype was run."
+    },
+    {
+      "disposition": "shipped observation",
+      "git_blob": "1ab299b14c39c649ea88d5eeb6940d1fcc96fe3a",
+      "line": 29,
+      "path": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+      "reason": "The generated proof procedure identifier and exact stored body change in the scoped callable-effects profile.",
+      "text": "The observed authoring distinction matters for frontend conformance. The structured path produces the same identity as its exact rendered text. A source formatting or comment edit can have the same native behavior and rendered proof structure and still alter `ImplHash` in this profile. The result isolates the current source-form contribution to identity without changing ADR-022. Any proposal to reuse existing proof evidence across those identities needs a separately checked mapping from the exact relevant proof context to the canonical semantic subject. This study does not measure a cache hit, a parser-to-SPG theorem, full dialect coverage, or live model and human outcomes."
+    },
+    {
+      "disposition": "concept design",
+      "git_blob": "72c8d3040c1320082b69e7c39383516101be55b4",
+      "line": 120,
+      "path": "research/packages-and-ecosystem/RT-12/LIBRARIES-AND-TEMPLATES.md",
+      "reason": "A package and template proposal explicitly scopes its recommendation to presentation metadata.",
+      "text": "The canonical encoding MUST be deterministic. Presentation-only metadata such as names, paths, comments that have no semantic effect, timestamps, authorship, and provenance SHOULD be excluded from semantic hashes. Signatures and attestations SHOULD be attached separately to the exact hash they endorse. The initial algorithm may be SHA-256; the digest representation MUST identify its algorithm and permit future algorithm migration."
+    },
+    {
+      "disposition": "proposed test",
+      "git_blob": "9e51dcb94c4b64572b8ef53654d9976042862669",
+      "line": 34,
+      "path": "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+      "reason": "Open alternatives and expected cases, with no adopted lexical comment rules.",
+      "text": "| Comments, documentation, and lexical trivia | **C-A Line comments only; C-B line and nested block comments; C-C line and non-nested block comments.** Treat doc comments as explicit attributes, adjacency-attached declarations, or structured source trivia; choose whether directives are language attributes or tool conventions. | [Scenario 53](../language-design/RT-03/RESEARCH-SCENARIO-53-STATEMENT-TERMINATION-AND-NEWLINES.md) notes comment/newline interaction; [Scenario 80](../language-design/RT-31/RESEARCH-SCENARIO-80-COMMENTS-DOCS-AND-LEXICAL-TRIVIA.md) compares Rust, Go, Swift, and Zig comment/doc/directive rules. Evidence is specification-level. | Exercise nesting, delimiters inside literals, newline-sensitive tokenization, attachment/orphan errors, directive placement and trust, formatter/doc extraction, and source edits. Define retained trivia, source-map stability, and whether comments affect semantic hashes or only source artifacts. |"
+    },
+    {
+      "disposition": "conditional merge",
+      "git_blob": "b7753e8e456739a209d6ab1787307806ba86c40c",
+      "line": 76,
+      "path": "research/toolchain-and-collaboration/RT-14/RESEARCH-SCENARIO-02-CONCURRENT-CHANGES.md",
+      "reason": "The merge recommendation assumes a presentation-only edit under a particular identity rule.",
+      "text": "| Presentation-only overlap | Both change comments or formatting excluded from semantic hash | Merge according to deterministic presentation policy |"
+    },
+    {
+      "disposition": "conditional merge",
+      "git_blob": "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4",
+      "line": 53,
+      "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+      "reason": "A repository representation requirement conditions physical independence on the selected semantic fields.",
+      "text": "Formatting, file ordering, and file placement should not change semantic identity unless a particular field is explicitly defined as semantically relevant."
+    },
+    {
+      "disposition": "proposed test",
+      "git_blob": "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4",
+      "line": 288,
+      "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+      "reason": "The programme requests validation. It records no existing proof.",
+      "text": "- Prove that formatting and file moves do not change semantic hashes."
+    },
+    {
+      "disposition": "candidate observation",
+      "git_blob": "6b1911ea0cea6551cd967662eb847c588b0fe488",
+      "line": 39,
+      "path": "research/toolchain-and-collaboration/RT-21/RT-21-STRUCTURED-DEPENDENCY-BOOTSTRAP-2026-11-25.md",
+      "reason": "The structured-interpreter prototype distinguishes raw source and candidate semantics under its own encoding.",
+      "text": "For each of the three variants, the direct interpreter and generated C still agree with each other. The independent graph reference exposes their defects. Six invalid source controls and two malformed wire inputs refuse. A formatting-only serialization changes the raw source hash while preserving the candidate's canonical semantic identity. The changes that affect behavior change both the semantic identity and the native artifact."
+    },
+    {
+      "disposition": "conditional merge",
+      "git_blob": "899998d825cf15700cf0fb0c188e52a9540590d7",
+      "line": 65,
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+      "reason": "A candidate import/export law is distinct from actual toolchain conformance.",
+      "text": "4. **Physical independence:** formatting, declaration order, and file placement do not alter semantic identity unless explicitly defined as semantic."
+    },
+    {
+      "disposition": "proposed test",
+      "git_blob": "899998d825cf15700cf0fb0c188e52a9540590d7",
+      "line": 275,
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+      "reason": "A listed test for the representation programme. The nearby fixture evidence is scoped to its closed schema.",
+      "text": "3. Formatting, declaration order, and file moves do not alter semantic identity."
+    }
+  ],
+  "disposition_counts": {
+    "candidate observation": 1,
+    "concept design": 3,
+    "conditional merge": 3,
+    "conditional proof boundary": 3,
+    "context match": 1,
+    "proposed test": 4,
+    "shipped observation": 1
+  },
+  "documents_screened": 1351,
+  "exact_sources": [
+    {
+      "anchors": {
+        "**Status** \u2014 Accepted": 3,
+        "including the same `ImplHash` where applicable": 18
+      },
+      "path": "draft/adr/022-syntax-dialects-and-shared-semantics.md",
+      "revision": "67f99e99f0d8c98dd8c9096b2667608f36157886",
+      "sha256": "c910a1f526b0189f9ea708b2758e203ef9025ad59ac0196f51f9120916c4f73e"
+    },
+    {
+      "anchors": {
+        "**Status** \u2014 Accepted": 3,
+        "Canonicalization removes trivia": 26,
+        "Retain historical profile encodings and identities.": 38
+      },
+      "path": "draft/adr/074-bodyhash-and-duplicate-discovery.md",
+      "revision": "67f99e99f0d8c98dd8c9096b2667608f36157886",
+      "sha256": "50b1881169dcb1fa88248582cfadb2d3e208092cb4391856f36a840f73b5c08d"
+    },
+    {
+      "anchors": {
+        "Canonicalization removes trivia and normalizes bound names": 1968,
+        "The canonical AST codec, index and diagnostic wire format require implementation specification.": 1970
+      },
+      "path": "draft/RFC.md",
+      "revision": "67f99e99f0d8c98dd8c9096b2667608f36157886",
+      "sha256": "58ddcc7a14be14ab5d53a1fcde5b2dda2c2d44e3b47a159a748d9032a489e351"
+    },
+    {
+      "anchors": {
+        "\"body\": body, \"provided_contract_hash\": provided": 404,
+        "body = json!(scalar_source::render(&body)?);": 1307,
+        "fn function_identity(": 401,
+        "function_identity(&parsed.typed, &body, &provided, (arch, os))?": 1312,
+        "hash(\"llmlang-server-implementation-v1\", &material)": 409,
+        "let mut body = canonical_body.clone();": 1276
+      },
+      "path": "draft/src/server/changes.rs",
+      "revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+      "sha256": "b518334386628aa83898dadcef356a557195a5df9052b72e1c1bd44f99637566"
+    },
+    {
+      "anchors": {
+        "CALLABLE_EFFECTS_LANGUAGE_VERSION: &str = \"2.5.8.1.1\"": 14
+      },
+      "path": "draft/src/library/language_version.rs",
+      "revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+      "sha256": "f2f7864153efb94139e0b04cef35b85f0facbfff793ede4a83b5bcdadb7dce1c"
+    }
+  ],
+  "git": "git version 2.56.1",
+  "production_control": {
+    "cases": {
+      "branch": {
+        "comment_impl": "01faa32e5da927637ec2ee4c74db3ccdbe3e5297d1a901839fa73847ed27a7da",
+        "compact_impl": "7528f41ef56dd1419ab5ceeb659094a7acd92913051021a267369f3d459b11a9",
+        "native_pairs_equal": 42,
+        "structured_roundtrip_impl": "4c31dcaf35c06bdc346d8698b93b77ff1a96ff238ddae6c523263b898f8a8a15"
+      },
+      "precedence": {
+        "comment_impl": "ece7bca3f153a844b394acaab2d9e83deebb51931172c2feed7fc1733be8c293",
+        "compact_impl": "57fb9303618e5dbd4cfcff89728753c256f30b5d1668ba5a250a739711a0303c",
+        "native_pairs_equal": 42,
+        "structured_roundtrip_impl": "5a1f2e7578a943bdfbf2b0803ac11e99240268fda8d67ff157f65f02c9e4ebfe"
+      },
+      "quotient": {
+        "comment_impl": "3a7fe31d2907ebd4bb599c0d843f649e51bf82229db4399041989a68376e0727",
+        "compact_impl": "b23ddfd9a3151027525797413d3a2dfe56dbcbf507a720c447c527f88f91f97e",
+        "native_pairs_equal": 42,
+        "structured_roundtrip_impl": "dd7c73eef65dfb17fbe378a9ee9e0b61f929a74301cc0c1818c697330065c13c"
+      }
+    },
+    "path": "research/language-design/RT-31/PRODUCTION-SCALAR-PROFILES-01/evidence.json",
+    "sha256": "0b739c79b790e9d6447838aa6eb8c0fc850955446f0b51b99bf31d958518ac5d"
+  },
+  "python": "3.12.14"
+}

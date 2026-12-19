@@ -1,0 +1,20 @@
+{
+    let base = 4294967296u64;
+    let lower = (magnitude % base) * factor;
+    let upper = (magnitude / base) * factor + lower / base;
+    let mut pos = 96u64;
+    let mut q = 0u64;
+    let mut r = 0u64;
+    while pos > 0u64 {
+        pos -= 1u64;
+        let bit = if pos >= 32u64 { (upper >> (pos - 32u64)) & 1u64 } else { (lower >> pos) & 1u64 };
+        r = r * 2u64 + bit;
+        if r >= divisor {
+            r -= divisor;
+            if pos >= 64u64 { return 18446744073709551615u64; }
+            q = q | (1u64 << pos);
+        }
+    }
+    unsafe { *remainder = r; }
+    q
+}

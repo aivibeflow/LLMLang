@@ -1,0 +1,771 @@
+{
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": "5cc6a86d35982524633decb4ebfb85a6a9e737b6e26fe8a3e60a9380d4faec32",
+  "author_fixture_sha256": "ce13af169608ea7d1952b5c65badb4ad0db23b600bb04b1878f3c2bd5347d6bb",
+  "helper_inputs": 80002,
+  "quote_inputs": 80040,
+  "public_development_only": true,
+  "rows": {
+    "divisor/reachable": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 13,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 2960,
+      "control": [
+        12,
+        true,
+        6
+      ],
+      "quote_reachability": true,
+      "reference": {
+        "subject": {
+          "helper_impl": "a601eadad8410aff86292863d9dd4c774547ee3660b33e8ffb1368bbd36f7e9f",
+          "quote_impl": "23ff45d866e7fda592f729e19b023b755e871e04a687f2f51fe17f71fa8a6ae3",
+          "helper_source_sha256": "89061e91cb281675d41f04f6e16f6f8dbd5a648c419ee4b9697cf98c866dc626",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "f0dbc61f7dbcbe6a244a0ac655f1f5f357db51443cea61287177871bb44cab69",
+          "quote_impl": "b251644bcdc19af9bb5e30f77c8c09deb9249bc7a0f035fbaa41189c8f87a7e4",
+          "helper_source_sha256": "dec112248f0e06f09f8455e16781d9915b64b6f9c9eecaa57c14d457bfc153bd",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                12,
+                true,
+                0,
+                6
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 6,
+            "first": [
+              [
+                1,
+                12,
+                true,
+                48,
+                46
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "divisor/helper-only": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 13,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 2960,
+      "control": [
+        2003,
+        true,
+        666
+      ],
+      "quote_reachability": false,
+      "reference": {
+        "subject": {
+          "helper_impl": "a601eadad8410aff86292863d9dd4c774547ee3660b33e8ffb1368bbd36f7e9f",
+          "quote_impl": "23ff45d866e7fda592f729e19b023b755e871e04a687f2f51fe17f71fa8a6ae3",
+          "helper_source_sha256": "89061e91cb281675d41f04f6e16f6f8dbd5a648c419ee4b9697cf98c866dc626",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "70cddc1e51cc9977007607a27682c60daf6c5d7881afafdead2d5d445a437598",
+          "quote_impl": "efe8696cbfafc8886dcb420160651dc2e7ae648a2c18273a316523f8007b398c",
+          "helper_source_sha256": "33a64dd824f5ce6238be51e615e87c30fe6579a2a89119953082b3cc41801581",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                2003,
+                true,
+                618,
+                666
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      }
+    },
+    "rounding/reachable": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 6,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 1398,
+      "control": [
+        6,
+        true,
+        0
+      ],
+      "quote_reachability": true,
+      "reference": {
+        "subject": {
+          "helper_impl": "cd8fa8863ea92ba1a8a31174580318661872dbcb3727600265ed908c6fe480ce",
+          "quote_impl": "a1e535010eb8c48f65ea17b1b76e8babea7f0b33498c7657263a6acad9da7973",
+          "helper_source_sha256": "fcd2525389293aa09245bc0b26aa0f596c70382e4206970f6b4df0a65c6f2aa0",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "bfe76835678fa40705564ed4a69e9ca9b0498acd0f507fb32cc67aa2e9d4460e",
+          "quote_impl": "b9112ed478954db9842129bbb52bdf513475979b1bde0db4f9d17263c5d4ac41",
+          "helper_source_sha256": "89e1bf43811e811edb61a8cc596a92cc38e9302fea0ca832df8f2a7a18f6640c",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                6,
+                true,
+                6,
+                0
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 4,
+            "first": [
+              [
+                1,
+                6,
+                true,
+                22,
+                24
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "rounding/helper-only": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 6,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 1398,
+      "control": [
+        2003,
+        true,
+        666
+      ],
+      "quote_reachability": false,
+      "reference": {
+        "subject": {
+          "helper_impl": "cd8fa8863ea92ba1a8a31174580318661872dbcb3727600265ed908c6fe480ce",
+          "quote_impl": "a1e535010eb8c48f65ea17b1b76e8babea7f0b33498c7657263a6acad9da7973",
+          "helper_source_sha256": "fcd2525389293aa09245bc0b26aa0f596c70382e4206970f6b4df0a65c6f2aa0",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "4df3b556820ee4fb0e48a2d96403bf33c82170feed3732e39a6785299e3c6e4a",
+          "quote_impl": "bdd05b1e7d0c2b227f6234cba167215815fd936571eacd3132893ccea66438cd",
+          "helper_source_sha256": "6c6f382d0b83832076fc34d50a88ef9e5b355b519cd4335a44a280ff5fea8c25",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                2003,
+                true,
+                670,
+                666
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      }
+    },
+    "threshold/reachable": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 2050,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 1262,
+      "control": [
+        1000,
+        false,
+        401
+      ],
+      "quote_reachability": true,
+      "reference": {
+        "subject": {
+          "helper_impl": "3e7e8863cee146b686be6aa33e94489f163b5f510d64528b1cf2d461bd826cff",
+          "quote_impl": "e1c3f0a6cc1ee6c994aafcb4abbabde88fe18da2b0df4a09e666dab994c34202",
+          "helper_source_sha256": "962662da08550c16df3d998c16eca0f7bb59ddf636cbfff833dd4e9aeb0df6d0",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "b8c1f430034e5acbb53971ad4cd7e68823a503caef295efa54afda256b6c8293",
+          "quote_impl": "bfd47bb625a5c99e9540ac61731f0f8303afb43cfaaef819ed131e37b878b4e8",
+          "helper_source_sha256": "44ba75df4543330a1e44b8256c661fa643a62632593119639e94b0bc77013ef2",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                1000,
+                false,
+                0,
+                401
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 7,
+            "first": [
+              [
+                50,
+                20,
+                false,
+                4000,
+                3601
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "threshold/helper-only": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 2050,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 1262,
+      "control": [
+        2003,
+        false,
+        401
+      ],
+      "quote_reachability": false,
+      "reference": {
+        "subject": {
+          "helper_impl": "3e7e8863cee146b686be6aa33e94489f163b5f510d64528b1cf2d461bd826cff",
+          "quote_impl": "e1c3f0a6cc1ee6c994aafcb4abbabde88fe18da2b0df4a09e666dab994c34202",
+          "helper_source_sha256": "962662da08550c16df3d998c16eca0f7bb59ddf636cbfff833dd4e9aeb0df6d0",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "d1bbf3e0507ec38e5abac3d4581039e16c3196be51d9c6ff45d8c06fcac249f3",
+          "quote_impl": "b289f439db347d54f73405046e0c6afb16d18c4bd54e63be589470bb063cfc4b",
+          "helper_source_sha256": "4cc52ceef07f1b41f1ca8a06120a1f5f2c87fd51e4ec0df0329df1431eb4fc28",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                2003,
+                false,
+                0,
+                401
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      }
+    },
+    "cap/reachable": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 247,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 37025,
+      "control": [
+        2976,
+        true,
+        994
+      ],
+      "quote_reachability": true,
+      "reference": {
+        "subject": {
+          "helper_impl": "d2fdf23c6951992c1b45904f17457ae891b64165a9023b953a0011f376b53545",
+          "quote_impl": "256574363b396d056dcb2c5817122695299521898d32af2df95e49e770b6d57f",
+          "helper_source_sha256": "62f323639a3e4f4c916c356479d046b504db9e4f01051e1b959854a72424300a",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "7ef61e5e62fb3f49b862d1d79f9ba4a56a24fbe7850899f44bd78d9e5fb373f2",
+          "quote_impl": "b7fa9c0980327613a1ae32a8ba6fa99a9da23d64a7de819d59561d3e3234dad4",
+          "helper_source_sha256": "a5972385c3a5954cb0c3387b78bb473c0c6433363d69947a5e2723a2fe6987a2",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                2976,
+                true,
+                990,
+                994
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 7,
+            "first": [
+              [
+                186,
+                16,
+                true,
+                10918,
+                10914
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "cap/helper-only": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 247,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "changed_inputs": 37025,
+      "control": [
+        2987,
+        true,
+        994
+      ],
+      "quote_reachability": false,
+      "reference": {
+        "subject": {
+          "helper_impl": "d2fdf23c6951992c1b45904f17457ae891b64165a9023b953a0011f376b53545",
+          "quote_impl": "256574363b396d056dcb2c5817122695299521898d32af2df95e49e770b6d57f",
+          "helper_source_sha256": "62f323639a3e4f4c916c356479d046b504db9e4f01051e1b959854a72424300a",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "a14c8ae0ef6cd7dd26a41d0493e6b0e6b1e5571b7ec75a0cf1ee53174930b478",
+          "quote_impl": "0bffe125afc8cd41b3aa28dad5479e245c915449a93446598d3646b738b24fce",
+          "helper_source_sha256": "844d71ee41082d106219c4ba63fc9310153448a6de5ded29e5574bf8a1fb47f9",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                2987,
+                true,
+                990,
+                994
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      }
+    },
+    "prefer_member/reachable": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 100,
+        "prefer_member": true
+      },
+      "changed_inputs": 12,
+      "control": [
+        1200,
+        true,
+        401
+      ],
+      "quote_reachability": true,
+      "reference": {
+        "subject": {
+          "helper_impl": "900d1a452d6230ffb62cdfed02e7fd81f26bf5831e8e12bbf9c05c0cdde07f74",
+          "quote_impl": "74b244990f9006b0974184b3eded50f59e9452e13ecc96da31b3390064384a62",
+          "helper_source_sha256": "d9cbc9f3084131c5653bd74425f5bafbd4bc113c6a5fd0d935b2d0fcd0633fc8",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "06fed3e5c817cf6556c086171799cef7945ebb3f1630cb50b4acc2f9dff811da",
+          "quote_impl": "311e01612c90e815d05a7202d32a71946ba25854ca72bc9f7ebff4e6c769a0e7",
+          "helper_source_sha256": "9a048586c31fb86e055ac0bf09b250c58686c98b8cd3483c9fd7fb01d0152eed",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                1200,
+                true,
+                402,
+                401
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 12,
+            "first": [
+              [
+                60,
+                20,
+                true,
+                4402,
+                4401
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "prefer_member/helper-only": {
+      "base": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 201,
+        "prefer_member": false
+      },
+      "variant": {
+        "divisor": 12,
+        "rounding": 0,
+        "threshold": 1000,
+        "cap": 250,
+        "amount": 201,
+        "prefer_member": true
+      },
+      "changed_inputs": 12,
+      "control": [
+        2417,
+        true,
+        805
+      ],
+      "quote_reachability": false,
+      "reference": {
+        "subject": {
+          "helper_impl": "53dff685d801314b3bcdfa13af57a33e0cb2f2eaf534580d3b98e9828aa42ef4",
+          "quote_impl": "6b67ac9296bfedac369f63254793f50bb3079ed3d6d37f9789883e176829d65d",
+          "helper_source_sha256": "c097a5a45946d46fde6dba58bf81351a99c9410867a78db349b15b0e41668db1",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 0,
+            "first": []
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      },
+      "fault": {
+        "subject": {
+          "helper_impl": "e92ee99b23f42fac37775e0014afe4fd91516ea13d824dd1986d111df67196f5",
+          "quote_impl": "8caec8d3c9b970dc81d355e326633f8770d7c70fb06111688faf7241c01aef7e",
+          "helper_source_sha256": "5f00a9e479811dd7f07d26f25a3d5cf0013c038f8bb071bd5b18e246d078cfc7",
+          "scope": "VERIFIED"
+        },
+        "observations": {
+          "helper": {
+            "checked": 80002,
+            "differences": 1,
+            "first": [
+              [
+                2417,
+                true,
+                806,
+                805
+              ]
+            ]
+          },
+          "quote": {
+            "checked": 80040,
+            "differences": 0,
+            "first": []
+          }
+        }
+      }
+    }
+  }
+}

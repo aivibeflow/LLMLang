@@ -1,0 +1,22 @@
+{
+  "allowed_site_offsets": {
+    ".note.gnu.build-id": [
+      624,
+      660
+    ],
+    "diagnostic_source_path": [
+      274432,
+      274459
+    ]
+  },
+  "artifact_sha256": [
+    "c78127b50fddbeca6f2e596a0804e45930272ced3a328d28dc345d766460e13c",
+    "06e8366e6c52acc964127fc4747be2814c98abe6482beffa693d91b4a036c712"
+  ],
+  "bytes_per_artifact": 3938568,
+  "changed_bytes": {
+    ".note.gnu.build-id": 20,
+    "diagnostic_source_path": 6
+  },
+  "other_byte_differences": 0
+}

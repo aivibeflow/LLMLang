@@ -1,7 +1,8 @@
 # RT-11 — Instrumented binding action timing
 
 **Date:** 2026-11-24
-**Current-main baseline:** `1b1204056cab9ecdf02d4a13a71fd3d44e86eb1d` (PR #411 merge)
+**Main baseline:** `1b1204016daa6db52cefd311c6abaa4ac37a32d6` (PR #411 merge, as recorded in the original timing receipt)
+**Published timing runner:** `e8a197a84262eca430b4549ee1d28c1cfdd8fbdd` (PR #420). The [baseline audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) repeats the categorical comparisons with this exact runner.
 **Status:** exploratory two-run timing of a synthetic C fixture; no LLMLang speedup claim
 **Question:** what timing evidence can the existing binding invalidation fixture provide, and does the measurement wrapper dominate short actions?
 

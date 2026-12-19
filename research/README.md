@@ -8,6 +8,22 @@ Research documents are exploratory evidence and do not change the candidate or n
 
 For autonomous studies, follow the [research completion checklist](../PLAN.md#autonomous-research) and [report template](templates/REPORT-TEMPLATE.md). Record the finding, its limits and any architecture recommendation separately from project decisions.
 
+The [baseline pin audit](research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks exact research and upstream revisions and distinguishes the RT-11 and RT-24 bases from their later executable publications.
+
+The [corpus-wide ADR wording screen](research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md) checks explicit status cues against 66 pinned decisions and repairs stale or historically unpinned references in four reports.
+
+The [ADR status reference review](research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) reconciles 19 research occurrences with the exact ADR-014 and ADR-015 history and replays the corrected RT-19 source baseline.
+
+The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code.
+
+The [Dafny result-stream audit](research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md) independently reconstructs complete ordered result digests for 465,048 native observations from the five transfer fixtures.
+
+The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently recomputes selected arithmetic, finite coverage and proof outcomes from eight continuation studies.
+
+The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
+
+The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) maps source blocks and observed public acquisition status across 1,249 research documents. Exact retrieval, link presence and verification of the cited claim are separate evidence.
+
 The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) records the current decision baseline for this research snapshot and separates adopted rules from outstanding validation.
 
 [Feasibility summary by research direction](research-management/LLMLANG-FEASIBILITY-SUMMARY.md) ([русская версия](research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md)) — achievable scope, excluded guarantees, and evidence links for RT-01–RT-38.
@@ -35,7 +51,7 @@ The top level is organized by broad research **directions**, not individual RT i
 Shared infrastructure: [cross-direction prototypes](PROTOTYPES/README.md), [preparation](preparation/README.md), [references](references/README.md), [taxonomy](research-management/RESEARCH-TAXONOMY.md), [dependency map](research-management/RESEARCH-DEPENDENCY-MAP.md), and [quality review protocol](research-management/QUALITY-REVIEW-PROTOCOL.md). Corpus-wide registers, templates and frozen archival evidence retain their established locations.
 
 
-The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); reciprocal links support navigation, but translation completeness is not audited.
+The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); the [bilingual review](research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the audited scope and clause differences.
 
 The [eight-report historical Git publication/source provenance audit](research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md) and [exact-blob manifest](quality-audit/2026-11-23-publication-provenance.json) locate archival source snapshots without equating publication with original execution provenance. A separate opt-in CI workflow rechecks five scoped historical experiments; no language policy is selected.
 
@@ -60,6 +76,8 @@ The [RT-33 proof-chain replay](research-management/RT-00/RT-00-QUALITY-RULES-PRO
 The [source-pinned Lean proof verification](research-management/RT-00/RT-00-QUALITY-RULES-PINNED-LEAN-PROOF-2026-11-23.md) and [archival Lean 4.36.0 workflow](../.github/workflows/research-quality-pinned-lean-proof.yml) check the exact RT-07/DEP-007 `ObservableRewrite.lean` Git blob and SHA-256 on a fresh runner and retain the kernel's actual printed assumptions. A passing bounded theorem check **cannot** establish source/SPG/backend correctness or accepted optimizer semantics.
 
 **Verified archival Lean proof observation:** [CI #45264153180](https://github.com/aivibeflow/LLMLang/actions/runs/45264153180) rechecked the exact RT-07 `ObservableRewrite.lean` blob and SHA-256 using Lean **4.36.0**, passed the kernel check, and printed `propext`, `Classical.choice`, and `Quot.sound` for the named preservation/counterexample theorems. [Permanent proof result record](quality-audit/2026-11-23-pinned-lean-proof-observations.json). This bounded formal result does **not** prove source-to-SPG/backend preservation or represent human scientific review.
+
+The [presentation and identity review](research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md) compares 16 corpus passages with the accepted canonical identity design and the exact observed scalar edition.
 
 **Stage 0.2 quality pilot (proposed, not adopted):** [Quality Review Protocol](research-management/QUALITY-REVIEW-PROTOCOL.md) · [Report Template](templates/REPORT-TEMPLATE.md) · [Claim Register](templates/CLAIM-REGISTER-TEMPLATE.md) · [Structural pilot evidence](research-management/RT-00/RT-00-QUALITY-RULES-PILOT-2026-11-23.md). These provide report and claim traceability, experiment-specific reproduction metadata, negative-result reporting, a candidate-draft change map, and warning-only structural checks. A passing template check is not proof of research validity or acceptance of a specification rule.
 
@@ -239,10 +257,10 @@ Keep conclusions scoped to the fixtures and assumptions actually checked. A pass
 
 ## Cross-cutting research references
 
-- [Research Taxonomy](research-management/RESEARCH-TAXONOMY.md) — the 26 research areas and their scope.
-- [Research Dependency Map](research-management/RESEARCH-DEPENDENCY-MAP.md) — the 108 directed cross-area dependencies and documented feedback loops.
+- [Research Taxonomy](research-management/RESEARCH-TAXONOMY.md) — the numbered research areas and their scope.
+- [Research Dependency Map](research-management/RESEARCH-DEPENDENCY-MAP.md) — the directed cross-area dependencies and documented feedback loops.
 - [Semantic Dependency Index](semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md) — candidate immutable dependency-index model; not a canonical schema.
-- [Draft Glossary](../draft/GLOSSARY.md) — provisional hash and semantic terminology; PLAN.md records the unresolved `ImpHash`/`ImplHash` spelling discrepancy.
+- [Draft Glossary](../draft/GLOSSARY.md) — provisional hash and semantic terminology, including the `ImplHash` spelling used in the plan.
 - [Cross-cutting alignment review](research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md) — historical first-pass count reconciliation, candidate/non-normative status, and terminology boundaries; its 24/94 counts are superseded by the current taxonomy and dependency map.
 - [RT-00 A inventory manifest freshness reconciliation (2026-11-21)](research-management/RT-00/RT-00-A-INVENTORY-MANIFEST-FRESHNESS-RECONCILIATION-2026-11-21.md) — exact recursive path/blob/size audit and qualified file-role reconciliation.
 - [RT-00 B4 corpus duplicate and supersession audit (2026-11-21)](research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md) — exact-content grouping and scoped semantic duplicate/supersession review.
@@ -259,6 +277,7 @@ Keep conclusions scoped to the fixtures and assumptions actually checked. A pass
 
 ## Corpus inventory and audit
 
+- [Exact plan-baseline inventory and archived rechecks](research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md) covers the current pinned tree, provenance and local navigation.
 - [RT-00 B5 complete traceability graph audit (2026-11-21)](research-management/RT-00/RT-00-B-05-COMPLETE-TRACEABILITY-GRAPH-AUDIT-2026-11-21.md) — graph model, unresolved corpus-wide edges, and current-main bounded RT-06/09/13/24/26 claim/evidence chains.
 - [RT-00 A current-main inventory freshness reconciliation (2026-11-23)](research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-FRESHNESS-RECONCILIATION-2026-11-23.md) — exact comparison against main `5662fab`: 589 baseline artifacts, two missing manifest records, and one stale taxonomy blob; the refreshed PR tree is subject to the inventory-freshness workflow.
 - [Tracked research corpus inventory snapshot (2026-11-20)](research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json) — 589 records in the refreshed PR tree, including the manifest-excluded audit report; RT-27's traceability mapping remains provisional pending taxonomy/dependency-map registration.

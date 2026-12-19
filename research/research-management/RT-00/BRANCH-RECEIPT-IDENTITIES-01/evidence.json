@@ -1,0 +1,540 @@
+{
+  "branch": "6a39f0b9be086342953920e60bdfc54409863b09",
+  "prior": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "evidence_json_files": 741,
+  "changed_or_new_receipts": 82,
+  "recognized_entries": {
+    "changed-or-unmatched-branch-source": 6,
+    "exact-branch-match": 936,
+    "matching-content-needs-path-evidence": 138,
+    "self-reference-needs-source-binding": 6,
+    "unresolved-fields-or-external": 235
+  },
+  "recognized_continuation_entries": {
+    "changed-or-unmatched-branch-source": 2,
+    "exact-branch-match": 241,
+    "matching-content-needs-path-evidence": 21,
+    "self-reference-needs-source-binding": 4,
+    "unresolved-fields-or-external": 21
+  },
+  "continuation_triage": [
+    {
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+      "receipt_sha256": "f8fa9d6f1f4eca1217714668b85d89a247fd5754471af76a7006404f61993e11",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "abi.h",
+          "expected_sha256": "51554a98baa48a90613c1f316e413bb6d293d9a8c8b6726d602eed0bf099312d",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/abi.h"
+          ]
+        },
+        {
+          "field": "sources",
+          "label": "provider.c",
+          "expected_sha256": "3217c68a235602045a154380546d006401d78a5985c629da84a3f6f28d264d83",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/provider.c"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01/evidence.json",
+      "receipt_sha256": "c3baf80b86d52233070622e1a680dfd7d0e7666625a795d4d060843fd99aa7ec",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "differential_runner",
+          "expected_sha256": "36be515b4f855619c4e7aac077cb85cb54042553d2a143c3ae444afb92a7bb6f",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01/differential_runner"
+        },
+        {
+          "field": "source_sha256",
+          "label": "original_runner",
+          "expected_sha256": "0cd786d00578c78a768ca09cb5a87f3304d376f80890624a4d21f603eedd2a7b",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01/original_runner"
+        }
+      ]
+    },
+    {
+      "receipt": "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/evidence.json",
+      "receipt_sha256": "081bd31b7b02afaf6be9915fccdca747b7e44f37ff6f6deee9089df245a4445e",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "Cases.dfy",
+          "expected_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy"
+          ]
+        },
+        {
+          "field": "source_sha256",
+          "label": "copy.llmlang",
+          "expected_sha256": "a9420b1a67e66f4976a9219938e0ddf527999553a92243eb2e7ebf1e993de654",
+          "status": "changed-or-unmatched-branch-source",
+          "path": "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/copy.llmlang",
+          "branch_sha256": "8994b7aa89f38dbafdb562f432bcf3aa6a68f15fa760a7ad978e30f908824adb"
+        }
+      ]
+    },
+    {
+      "receipt": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/evidence.json",
+      "receipt_sha256": "4734976047f5d17513fecf3db3a9690d48efdbd1837930bb196f2b686cd37ae1",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "Cases.dfy",
+          "expected_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/evidence.json",
+      "receipt_sha256": "f3b3fa581ca0be15ee373fbfd29a69957b20cc6ec2b74fa2c226efc61635a98f",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "evidence.json",
+          "expected_sha256": "42182828c3ab70f1f2e111513159b877116c69b18dd114aa43d4ff487e0f4864",
+          "status": "self-reference-needs-source-binding",
+          "path": "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/evidence.json"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "receipt_sha256": "5a095dd42913f6bdc58287a71f1b4647b9f8c9fa01d569d5393acbfb30e8f921",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "baml_source",
+          "expected_sha256": "f986a7fee1f79c8db3c6f52a780b29d6ea572e8288ec1c5f147dcde258860050",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/baml_source"
+        },
+        {
+          "field": "source_sha256",
+          "label": "runner",
+          "expected_sha256": "85b3c4a1c4f97fc1095a7161cea5bf0947e60e15fd9f7c0373848bbe16a3a096",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/runner"
+        },
+        {
+          "field": "source_sha256",
+          "label": "server",
+          "expected_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/server"
+        },
+        {
+          "field": "source_sha256",
+          "label": "toolchain_control",
+          "expected_sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/toolchain_control"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/CONTRACT-STUDY-HARNESS-01/evidence.json",
+      "receipt_sha256": "255b9f011ebe2eaf78033a8e151ba413a2ce2d945fb35615b3154176a34ad575",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "CONTRACT-STUDY.md",
+          "expected_sha256": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "agent-test-tasks/CONTRACT-STUDY.md"
+          ]
+        },
+        {
+          "field": "sources",
+          "label": "evidence.json",
+          "expected_sha256": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+          "status": "self-reference-needs-source-binding",
+          "path": "research/language-design/RT-01/CONTRACT-STUDY-HARNESS-01/evidence.json"
+        },
+        {
+          "field": "sources",
+          "label": "synthetic.jsonl",
+          "expected_sha256": "d1168e63d061bcb84dff90dd00c95a74bb7394be6b4180b4027b2d6cb15efd4d",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/CONTRACT-STUDY-HARNESS-01/synthetic.jsonl"
+        },
+        {
+          "field": "sources",
+          "label": "trace.py",
+          "expected_sha256": "f2a7be6d6ed9dbe9304a4ca7e3a550a344bbc3c806204626018d46b80a03e8c2",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "agent-test-tasks/trace.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/evidence.json",
+      "receipt_sha256": "4b84a37404456361720f033fcef398e17c741f07af1fa2ba54c5fd3da472f393",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "runner",
+          "expected_sha256": "2d280f5c685f726bbc8bed266f72d7a3d490f3e878936cd75c1841fe4fb2380f",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/runner"
+        },
+        {
+          "field": "sources",
+          "label": "scalar_fixture",
+          "expected_sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/scalar_fixture"
+        },
+        {
+          "field": "sources",
+          "label": "server",
+          "expected_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/server"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/evidence.json",
+      "receipt_sha256": "1930a597ba8b69fb8fc33bf1cf7faa3d1c9c938fbef71db52fdae3742c2090fc",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.go.in",
+          "expected_sha256": "4aef0360b91509316c7e0f39dfc74b6201bc9018e46b3c71948af2e8752c915a",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.go.in"
+        },
+        {
+          "field": "source_sha256",
+          "label": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.rs.in",
+          "expected_sha256": "7f9dfecb3e469a6b740eb7341cb533807915a4e1a41c351a50b72d68c0f36ef0",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.rs.in"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/OUTLINES-SCALAR-REPLAY-01/evidence.json",
+      "receipt_sha256": "2ee659809b26551a19d0a276f39e202bf7999eff4bc8c508b237c44457701aca",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "edit.schema.json",
+          "expected_sha256": "b745373318c3f039d722cd5e29c0fc481bf5851710ad0a97c2c19391f1c57627",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/language-design/RT-01/XGRAMMAR-SCALAR-REPLAY-01/edit.schema.json"
+          ]
+        },
+        {
+          "field": "source_sha256",
+          "label": "evidence.json",
+          "expected_sha256": "7fab453e55720bb02ea44fc415f550e009dc6c92476cadbe96abe41d983278bc",
+          "status": "self-reference-needs-source-binding",
+          "path": "research/language-design/RT-01/OUTLINES-SCALAR-REPLAY-01/evidence.json"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/evidence.json",
+      "receipt_sha256": "a0e7e4276faa941c1a6419a82f0e369416d4103ed7ccf8ab4a68693491841e8e",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "lang/api.py",
+          "expected_sha256": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/lang/api.py"
+        },
+        {
+          "field": "source_sha256",
+          "label": "lang/backend/runtime_endpoint.py",
+          "expected_sha256": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/lang/backend/runtime_endpoint.py"
+        },
+        {
+          "field": "source_sha256",
+          "label": "lang/interpreter.py",
+          "expected_sha256": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/lang/interpreter.py"
+        },
+        {
+          "field": "source_sha256",
+          "label": "lang/ir.py",
+          "expected_sha256": "64d00230c51290620fc84061cab08aa63e9b917eb5fa55d6d095c99d04a7ad87",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/lang/ir.py"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json",
+      "receipt_sha256": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "t04_mutations.py",
+          "expected_sha256": "249f432e65c308ff659d4894fe20a74d12ef42df40c593a93a9b21f73fe77547",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "agent-test-tasks/t04_mutations.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/evidence.json",
+      "receipt_sha256": "4dbe580e902a33929dc1178d06d4c569280c8ac78cadd4c207bb39b9f8d9fe7c",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "evidence.json",
+          "expected_sha256": "5443fde140d3aed9afe12901d399785e3a3d5bd8916a891923cdd9b3dbac4d68",
+          "status": "self-reference-needs-source-binding",
+          "path": "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/evidence.json"
+        },
+        {
+          "field": "sources",
+          "label": "oracle.py",
+          "expected_sha256": "6d6b1eccde7a862b241b3bc411e9d6226ea8afa7fa396554d05c2c40ca70d463",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/language-design/RT-01/T33-SCHEDULER-QUALIFICATION-01/oracle.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json",
+      "receipt_sha256": "632a608086af7b47f623a3bd95b5f8b239775f284910de7e718b09acedf48e82",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "t51_control.py",
+          "expected_sha256": "b223bce8eb874b4490e2164a0731ca7ebf5a1c2f41b4fa0b760061ff63b17e53",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "agent-test-tasks/t51_control.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-04/PLATFORM-ISSUER-01/evidence.json",
+      "receipt_sha256": "6b56fac40c9b45d882cd1d0f1ff81e47f38627b75646a581014219480cb40361",
+      "observations": [
+        {
+          "field": "sources_sha256",
+          "label": "research/language-design/RT-04/PLATFORM-ISSUER-01/start.S",
+          "expected_sha256": "eb6f86a0b2b5d407c5cddf18a198bc6d13545d6491cabb00bb11e68f56502c32",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/language-design/RT-04/PLATFORM-ISSUER-01/start.S"
+        },
+        {
+          "field": "sources_sha256",
+          "label": "research/runtime-and-systems/RT-37/cortex-m3-startup-retention/memory.ld",
+          "expected_sha256": "f70f527b749b58c3ac152d4b041db7927ef35d6339b53ab01bc7b29f751b9845",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/runtime-and-systems/RT-37/cortex-m3-startup-retention/memory.ld"
+        }
+      ]
+    },
+    {
+      "receipt": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/evidence.json",
+      "receipt_sha256": "d9e4f1f308938957ee7de97697165068fb0ca0d25b6995d1896c2224615b1397",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "MCP-ATTRIBUTION-01/run.py",
+          "expected_sha256": "7dbcaf82a7511c3211bcc77f68e5537efaa15c4c8400a92e5af75d52efce0527",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/language-design/RT-31/MCP-ATTRIBUTION-01/run.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "receipt_sha256": "03899134aefd479c16b3ad3258a92e0ff6a65ff79221420d55b8ef805a9b6cf8",
+      "observations": [
+        {
+          "field": "input_sha256",
+          "label": "content_store.py",
+          "expected_sha256": "8f6d7ed6cdae98c752f467accde214e163eb17b0566011be57c941469ff2657c",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+          ]
+        },
+        {
+          "field": "input_sha256",
+          "label": "package_archive.py",
+          "expected_sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+          ]
+        },
+        {
+          "field": "input_sha256",
+          "label": "package_identity.py",
+          "expected_sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+          ]
+        },
+        {
+          "field": "input_sha256",
+          "label": "package_index.py",
+          "expected_sha256": "e03e977aef9a7dd9764854468bf0c43875236dae700bcdc498b2286e1de6ae3c",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+          ]
+        },
+        {
+          "field": "input_sha256",
+          "label": "package_provider.py",
+          "expected_sha256": "09a3ef8a07b38e72590e35d15a468cb7d167b10e59f4f429d072da9499813440",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_provider.py"
+          ]
+        },
+        {
+          "field": "input_sha256",
+          "label": "run.py",
+          "expected_sha256": "9ec239b3fdc1b01b15377c40266d3f59af02a1fca9b60b3ba6a74e422dcbda4d",
+          "status": "changed-or-unmatched-branch-source",
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "branch_sha256": "fff79b7ddb53983e99ba7bf211041f7403fe91141cfb23ac22a8a0bdc9c0f29f"
+        },
+        {
+          "field": "input_sha256",
+          "label": "test_content_store.py",
+          "expected_sha256": "9dad06f160b5107a7cde08b5b0cb22b2e4140b80dcfc2defd25484c87f7df4db",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/test_content_store.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/evidence.json",
+      "receipt_sha256": "28a801b3edd9372789e00687e27a25368ed0f9141402f923ab802509cb1ffb49",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "check.py",
+          "expected_sha256": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/evidence.json",
+      "receipt_sha256": "7441aaddac7113077fdf0a670e4f829495c8381ad1c09bd3172b0adc8bbc3d07",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "BUILD-ATTESTATION-01/run.py",
+          "expected_sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/evidence.json",
+      "receipt_sha256": "692628aa2a49af9540219fee8573bf83eebab7bd341262da0fa9961a4d67489a",
+      "observations": [
+        {
+          "field": "fixture_sha256",
+          "label": "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs",
+          "expected_sha256": "c842b566a055e9e073d0aa41f34821dbab8201b0d9f5fe1c7d856e6929ba3c61",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs"
+        },
+        {
+          "field": "fixture_sha256",
+          "label": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/encode.mjs",
+          "expected_sha256": "38a2558e93b87fcf4a4f4f29999d1cba28e27dc2c54fad5cd63d15f9dcdfa6ae",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/encode.mjs"
+        }
+      ]
+    },
+    {
+      "receipt": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/evidence.json",
+      "receipt_sha256": "685b4ad934919e7a6e6177c3283d289aa74b2b057bd14f3436b976c29de3e374",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "c_import_target.py",
+          "expected_sha256": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "draft/build/server/tests/c_import_target.py"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/evidence.json",
+      "receipt_sha256": "3f98e4fbcc329d0773263ce8a91a348c9b9c0425535cb85aca35b93fe0550b58",
+      "observations": [
+        {
+          "field": "source_sha256",
+          "label": "language-components.toml",
+          "expected_sha256": "cb6d5948122a01dd876d02174151e42c5d8cf6ed43615b7e63a830d4b80731ca",
+          "status": "matching-content-needs-path-evidence",
+          "candidate_paths": [
+            "language-components.toml"
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/evidence.json",
+      "receipt_sha256": "d7b4c5d2569465367a0384358302bb732dbcd8b86dff1c46a27465b9af4eaa54",
+      "observations": [
+        {
+          "field": "sources",
+          "label": "spg.proto",
+          "expected_sha256": "57f28ace16afddbfd5fc97c67e1eec974c95bda52ff06e5ee25b035379661ed1",
+          "status": "unresolved-fields-or-external",
+          "path_candidate": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/spg.proto"
+        }
+      ]
+    }
+  ]
+}

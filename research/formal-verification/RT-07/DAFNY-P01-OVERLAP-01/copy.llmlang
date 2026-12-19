@@ -1,0 +1,19 @@
+{
+    if dst > src {
+        let mut remaining = n;
+        while remaining > 0i64 {
+            remaining -= 1i64;
+            unsafe {
+                *c_offset(data, dst + remaining) = *c_offset(data, src + remaining);
+            }
+        }
+    } else {
+        let mut index = 0i64;
+        while index < n {
+            unsafe {
+                *c_offset(data, dst + index) = *c_offset(data, src + index);
+            }
+            index += 1i64;
+        }
+    }
+}

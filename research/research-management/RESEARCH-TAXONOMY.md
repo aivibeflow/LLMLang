@@ -3,6 +3,41 @@
 **Status:** Working research-management document; not a language specification or an architecture decision  
 **Updated:** 2026-11-23
 
+## Evidence updates for the active research plan
+
+- [Feature compatibility assessment](planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) links all registered features to bounded evidence and design questions. The [parsed publication comparison](planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) joins RT-03, RT-04, RT-15 and RT-19 within one fixed workload.
+- [T33 typed transitions](../language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md), [T42 native copy](../language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md), and [T51 joint receipt](../language-design/RT-01/RT-01-T51-JOINT-LEDGER.md) qualify distinct runtime, native and proof scopes in RT-01/07/33/36.
+- [Shipped length migration](../language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) and [exact native package reuse](../toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md) extend the measured RT-01/11/12/13 workloads.
+- [Lean proof-field replay](../formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md) adds RT-04/07/32/36 applicability comparisons for renderer, verifier, semantic fields and exact closure. [SGLang frontend replay](../language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md) extends scoped RT-01/31 authoring measurements with scripted outputs.
+- [Public assignment roster](../language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md) covers public RT-01 starter and release preflight for all 69 assignments while retaining the separate sealed trial scope.
+- [Ten public T04 variant controls](../language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md) check two observed entry points and seeded faults for the five RT-01 development changes. [Branch receipt provenance](RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md) preserves exact source roles and repaired RT-00 evidence.
+- [Current receipt review](RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) and [relationship delta](RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) record exact evidence and authority under RT-00.
+
+
+| Topics | Scoped evidence |
+| --- | --- |
+| RT-03, RT-04, RT-16 and RT-19 | The shared publication gate binds ordered observations, exact provider and current selection across four finite semantic profiles. [Report](planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) |
+| RT-16 and RT-19 | Signed publication controls distinguish exact subject, current issuer authority and witnessed membership in an isolated ledger. [Report](../security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md) |
+| RT-19, RT-22, RT-23 and RT-24 | Separate Git clients rehearse exact approval, refusal and recovery after updating a local head. [Report](../toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md) |
+| RT-05 and RT-15 | Unison's executed rename and replacement cases preserve namespace-independent term identity and distinguish a symmetric recursive component that fails ordering. [Report](../toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md) |
+| RT-05 and RT-24 | Common Git histories separate mutable names, immutable values, managed scopes and explicitly approved lineage. [Report](../toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md) |
+| RT-06 and RT-11 | Full and primed Toolchain checks agree across exact guarded edits and reject an invalid provider while reusing unchanged proof inputs. [Report](../toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md) |
+| RT-04 and RT-06 | The closed parsed fixture links guarded direct calls with finite effect-row solutions and handler coverage. [Report](../language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md) |
+| RT-05, RT-12 and RT-16 | Independent encoders reproduce package distribution identities, while exact target scope and current roles determine admissibility. [Report](../packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) |
+| RT-12 and RT-27 | The same public snapshot contract produces identical stored archives from a persistent and an in-memory provider at three sizes. [Report](../packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) |
+| RT-02, RT-07 and RT-33 | The corpus closes scoped composition laws for finance and typed pipe histories under the exact modeled premises. [Report](../formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md) |
+| RT-07, RT-33 and RT-36 | Valid and malformed certificate replays preserve the gap between a checked verdict and archived native proof premises. [Report](../formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md) |
+| RT-09 and RT-13 | The LLVM AOT and ORC modes preserve the same finite integer and ordered-effect observations. [Report](../compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md) |
+| RT-01, RT-10 and RT-25 | Dynamic allocator and executable-linked probes preserve the checked owner/release boundary under separate host and link conditions. [Report](../runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md) |
+| RT-01 and RT-08 | The common native T04 contract and value harness compares four build paths and both exact rate versions. [Report](../language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) |
+| RT-01, RT-16 and RT-19 | Clean authoring, native review and staged rollback exercise a scoped Toolchain workflow. [Report](../language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md) |
+| RT-02 and RT-31 | The bounded CNL mutation matrix separates parser fidelity, independent scenario checks and exact packet revision. [Report](../formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md) |
+| RT-14 and RT-19 | Exact context and completion receipts distinguish old authorization and current task scopes across pinned Git sources. [Report](../toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) |
+| RT-16 and RT-31 | A checked omission marker preserves unknown attribution under capture limits, with independently measured retention boundaries. [Report](../language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md) |
+| RT-01, RT-19 and RT-31 | The real grammar matcher and independent Toolchain controls separate output shape, revision authority and verification. [Report](../language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md) |
+
+The [directed register](RESEARCH-DEPENDENCY-MAP.md) links these findings to the affected evidence boundaries. Several integrated comparisons still use narrowed profiles.
+
 The bounded cross-aspect synthesis connects RT-03/04, RT-05/07/08/11/13/16/19 with exact provider binding, ordered observations, current authority and publication preconditions. The cross-product and independent constraint relation preserve scope and withheld cases. [Integrated candidate enumeration](planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
 
 The integrated comparison audit aligns core semantic alternatives with common runtime, identity, verification, authority and adoption requirements. [Candidate comparison evidence](planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
@@ -43,7 +78,7 @@ Scenario 114 isolates release-sequence relay and a C++ version change: before C+
 
 RT-05 compares independent encoders for exact integers, Unicode values and versioned identity namespaces. [Portable identity bytes](../semantic-representation/RT-05/RT-05-PORTABLE-IDENTITY-BYTES.md)
 
-RT-35 varies shortlist length and compares each binding verdict with the complete authorized catalog. [Retrieval cutoffs](../semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md)
+RT-35 varies shortlist length and compares each binding verdict with the complete authorized catalog. [Retrieval cutoffs](../semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md) [Local catalog scale](../semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md) adds scoped coverage and cost across three catalog sizes.
 
 RT-08 measures the portion of a helper’s contract domain that callers can exercise. [T04 reachability](../formal-verification/RT-08/RT-08-HELPER-COVERAGE.md)
 
@@ -84,6 +119,12 @@ RT-11 tests metadata reuse against exact ELF load, artifact and native self-insp
 RT-11 checks typed build input/output roles and exact independent test and proof evidence requests. [Typed action receipts](../toolchain-and-collaboration/RT-11/RT-11-TYPED-ACTION-RECEIPTS-2026-11-25.md)
 RT-11 compares exact startup ELF mappings and ordered lookup prefixes with native action-cache eligibility. [Native runtime closure](../toolchain-and-collaboration/RT-11/RT-11-NATIVE-RUNTIME-CLOSURE-2026-11-25.md)
 RT-11 compares optional cache delivery for five result families with exact package identity, selective read metrics and offline controls. [Package cache delivery](../toolchain-and-collaboration/RT-11/RT-11-PACKAGE-CACHE-DELIVERY-2026-11-25.md)
+RT-01 compares typed and handwritten Outlines scalar constraints against a separate JSON reader and actual Toolchain admission. [Outlines scalar replay](../language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md) The generated BAML client adds a separate comparison of provider failures, parser normalization and Toolchain admission. [BAML scalar replay](../language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md) [Guidance](../language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md) and [LMQL](../language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md) extend the offline comparison to dependent fields and operation-choice scope.
+
+RT-36 checks separate conformance and refinement obligations, assumption dispositions and exact proof-tool applicability at the server boundary. [Toolchain verdict replay](../formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
+
+RT-09 compares a direct typed SPG emitter with normalized ordered IR using native outputs, effect and call obligations, source diagnostics and measured stage costs. [Native lowering boundaries](../compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md)
+
 RT-11 tests authenticated merge, byte-exact artifact admission, and independent native rebuilds. [Signed cache admission](../toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md)
 RT-11 replays persistent cache promotion, offline restart, provenance-preserving fallback, and transactional artifact lifetime. [Persistent cache layers](../toolchain-and-collaboration/RT-11/RT-11-PERSISTENT-LAYERED-CACHE-2026-11-25.md)
 RT-11 checks directional C/Rust compatibility at exact action, closure, input and observation scope. [Cross-language closure receipts](../toolchain-and-collaboration/RT-11/RT-11-CROSS-LANGUAGE-RECEIPTS-2026-11-25.md)

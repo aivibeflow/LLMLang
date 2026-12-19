@@ -22,6 +22,8 @@ The upstream [verified configuration list](https://docs.sel4.systems/projects/se
 
 Pin the source, l4v revision, tool versions, configuration flags and theorem statements at execution time. Start by attempting the existing RT-38 seL4 17.0.0 pins, then justify any changed baseline and recheck upstream status. Record deviations, proof skips, failures and exclusions; never fabricate a successful replay.
 
+The [upstream X64 baseline](RT-38-SEL4-X64-UPSTREAM-BASELINE.md) checks the exact 17.0.0 source and session inputs and records current replay readiness.
+
 ## 2. Reuse and gap audit
 
 Existing [RT-38](README.md) KRN-01–14 and specification reuse stages remain active. The [refined lookup](RT-38-SEL4-REFINED-LOOKUP-2026-11-24.md), [source decoder](RT-38-SEL4-LOOKUP-SOURCE-DECODER-2026-11-25.md) and [transfer controls](RT-38-SEL4-LOOKUP-TRANSFER-AND-CONTROLS-2026-11-25.md) check scoped RISCV64 wrapper evidence using delegated operations and a tiny byte grammar; the x86-64 host is not the verified target. The [SMP/DMA model](RT-38-SCOPED-SMP-DMA-REUSE-2026-11-25.md) has conditional completion receipts, not an x86-64 concurrent kernel theorem.

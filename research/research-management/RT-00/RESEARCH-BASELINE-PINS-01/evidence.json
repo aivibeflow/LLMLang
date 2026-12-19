@@ -1,0 +1,2012 @@
+{
+  "interface_pr": {
+    "common_tree": "f26928ca5f89474548504d6c59c46d5d8936ac1b",
+    "head": "61f434b5e9f3a1cc58876db4b180cedc0ad90780"
+  },
+  "metadata": {
+    "classifications": {
+      "external-sel4-release-reference": 2,
+      "internal-commit": 130,
+      "wrong-internal-reference": 1
+    },
+    "distinct_pins": 133,
+    "markdown_files": 1347,
+    "occurrences": 209,
+    "pins": {
+      "00c170b466380e69f8c66b8600ee7f7c148f31c0": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-FREESTANDING-CLOSURE-2026-11-24.md",
+            "source_sha256": "6319b0b72fb1729fe6ae15d5600708b1362eeb7d77011925b2b7589124e0b992"
+          }
+        ]
+      },
+      "017e64b87c87371309197a392165258b8b088dd1": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/compiler-and-translation/RT-09/RT-09-13-MUTABLE-BYTE-VIEW-PRESERVATION.md",
+            "source_sha256": "823abce9cc0a1ddcae2dd9f364116cb4dff7cf63aa25e94b481e807f251a8874"
+          },
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+            "source_sha256": "3b14f71870baf20958e2524b071ec15454cb3f6c5c5b978fa2f5d9e014379b4c"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-A-INVENTORY-MANIFEST-FRESHNESS-RECONCILIATION-2026-11-21.md",
+            "source_sha256": "468cf7551a640bb00c7123ca1679bdd2b5d2fe21e32102d6bacb0f239ccbeec4"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+            "source_sha256": "dd88d9dcfbb4912e8e211bd3cf7f2de4d3a1cca9316c95a0e421fbde30ad2413"
+          },
+          {
+            "line": 4,
+            "source": "research/runtime-and-systems/RT-10/RT-10-POSIX-NONBLOCKING-PIPE-IO.md",
+            "source_sha256": "6c770ad45fbd5ed8468dec22c840bd45d73217d8a6bb682d2b525285eb6167ff"
+          },
+          {
+            "line": 4,
+            "source": "research/runtime-and-systems/RT-10/RT-10-STRUCTURED-SCOPE-JOIN.md",
+            "source_sha256": "c1f144ca7f465b527914a8c507bfdb234621517fa19cbf15bb4be69eb3c50e8d"
+          },
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-TYPED-SPG-IMPORT-VALIDATION.md",
+            "source_sha256": "ffd5279d3df44ab2fb3021ecdb79f5684ebee69d0d6c5263a4b74e2fbdbf4a8d"
+          },
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-24/RT-24-CLOSED-THREE-WAY-MERGE.md",
+            "source_sha256": "29a34acbaf3350b00e9cc51a12faefca978aacd2ede93466d3db1fb1a0798c55"
+          }
+        ]
+      },
+      "01ce9f847a453c62bcba997137e9a346443368b7": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/compiler-and-translation/RT-13/RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md",
+            "source_sha256": "846b58d50a16eb71e4ade3a199d9427dc3ef023632382d80e871026ad2762153"
+          }
+        ]
+      },
+      "02d0c3d065e160277b498e106646e8a02f2a43fd": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md",
+            "source_sha256": "42b7514b2e18df9b1a61f0b1e879054b7644c731830feec4a77a712de043882c"
+          }
+        ]
+      },
+      "036abba5ca0c90bf74f3e8de7039914822c33e04": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/compiler-and-translation/RT-13/RT-13-DWARF-CALLBACK-SOURCE-ORIGINS-2026-11-24.md",
+            "source_sha256": "d0ebc1a06d1817f49d8bc9cc6f6797fa1a9968f5c6e51fb2fa95f8c0f8030327"
+          },
+          {
+            "line": 4,
+            "source": "research/runtime-and-systems/RT-26/RT-26-LINUX-FILE-BUDGET-SETTLEMENT-2026-11-24.md",
+            "source_sha256": "ad0cad3e7c2269d8dcae7fa291f395070f426a00872aab31ef28264aae37b21e"
+          }
+        ]
+      },
+      "0484953d255684ba7a470218505eb87aae6d6850": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-32/RT-32-LEAN-COMPILED-DEPENDENCIES-2026-11-24.md",
+            "source_sha256": "729e820e91074f30c2102c180fd3fae89e07a9b67a43dbef3081f93b529e3329"
+          }
+        ]
+      },
+      "05602dc32f7ced24fba0111dc643ade42029f210": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-RT04-01-2026-11-20.md",
+            "source_sha256": "467a1962be1afcf47d352f4943c9f3260557c1a48ac750231cde8e83dd14425c"
+          }
+        ]
+      },
+      "07a9585bc839175fce0f51f21b91e0826656194e": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 7,
+            "source": "research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md",
+            "source_sha256": "c8542b3f5717b28496e95c1d241206503937ee94e605c2a2a4f025ff04629f37"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-10/RT-10-SYNCHRONOUS-FILE-IO.md",
+            "source_sha256": "0f478abe216d57d440710d68f88949fb2ee13d28b1e03476a15ea66a3b19a07a"
+          }
+        ]
+      },
+      "07cfa1e9ef24e01eb169d454909076cbd1669ee5": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-SCALAR-PRESERVATION-2026-11-24.md",
+            "source_sha256": "7ce5b8b7dbc29f0008fb1b2c13e3154a01b8f40f740c7c01f2f0df57a2bd74f5"
+          }
+        ]
+      },
+      "089b1ad108907b3f37124b9e4e6537338b84cd02": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-D-CURRENT-MAIN-SNAPSHOT-COMPLETENESS-DELTA-2026-11-23.md",
+            "source_sha256": "e1af53d8477413e1efc28bee4d6105fd05eeebb4ed22902f7bba8ab9fe1aa0ff"
+          }
+        ]
+      },
+      "09db9b75f7ee928285fcfd8005f62ad1513202e7": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-A-PROTOTYPE-ROLE-REVIEW-2026-11-23.md",
+            "source_sha256": "b3d4b77e837f9e03f85f9b18a17299291677ddb6d12011e4dff5d84a1cc86b33"
+          }
+        ]
+      },
+      "0a798bfd14806c6aeddf22393b7efa2981e40d54": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DEP-009-SPG-ADMISSION-RECHECK-2026-11-23.md",
+            "source_sha256": "0676b527363b9f9ace067bf4e8e162ce8828fee2bdc28de285101cf7282f4b4e"
+          }
+        ]
+      },
+      "0aa0527b0df36b94ba3b4ec4a4bd06aca0db2915": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-REPORT-STRUCTURE-RECHECK-2026-11-24.md",
+            "source_sha256": "3b1b2c1f0168b3ea1de7f6a654c49001f5804314b88b4c19fe3d3d7fc8dc310a"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-VOLATILE-COUNTFLAG-2026-11-24.md",
+            "source_sha256": "019cbcca27b7184b5e754b61aec20647fc5f683b8bd1b3d498c3d5e77e64a230"
+          }
+        ]
+      },
+      "0b3bc173fdb1012eac8b822513b031567cad8c1a": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/compiler-and-translation/RT-13/RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md",
+            "source_sha256": "8ad29b456d5f1ed53d29b88212df019e66508e38a755b10a7d2f4742d5397c54"
+          }
+        ]
+      },
+      "0f22a3499b270113c79cdff38b45be0883a56485": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-38/RT-38-RV64-PMP-SV39-TRAP-ISOLATION-2026-11-24.md",
+            "source_sha256": "525c1674d07605490c41366caec8c9021d31714fc55dd09b70ca6e0983ab515b"
+          }
+        ]
+      },
+      "11f469cae4ea87a5fef572c7036bb35c56c6dfdc": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-DMA-LEASE-OWNERSHIP-2026-11-24.md",
+            "source_sha256": "5da2acd78ff297a38ccf941f1cfcbe84d0c04077ae0931767742276ba34491b8"
+          }
+        ]
+      },
+      "1235911958f1fa3cf6f534e314d3dc59bc443ea2": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 6,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md",
+            "source_sha256": "2bd8464e77a29ded43e26f64ace78029543d3ed31eb3cb7938d1eb7adeabc0d3"
+          }
+        ]
+      },
+      "12c300e75bb0ca0c82f76496fafacd7e614c0aba": {
+        "classification": "external-sel4-release-reference",
+        "sources": [
+          {
+            "line": 161,
+            "source": "research/runtime-and-systems/RT-38/README.md",
+            "source_sha256": "e3af2e2c2eb92a5c6c3eb0cf3e047057ce486ee24d24bb0fd6a55e499598cdfd"
+          }
+        ]
+      },
+      "12c4f5cb36e3c0733fc5842894fea28fdd9e0f99": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-ADJUDICATION-2026-11-23.md",
+            "source_sha256": "12f07d81240cd8c8c1d1645174ffa1738408abb4aac8c08004970ecb132c28ea"
+          }
+        ]
+      },
+      "1531d5c18d598fd84c037d27c21c499b675ae2ae": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-VALUATION-BINDING-2026-11-24.md",
+            "source_sha256": "95ed41e917d635d01017f9d69f34b1bf10696940f47488dc6bf1a450350413d5"
+          },
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-11/RT-11-DIRECT-CHILD-TIMING-RECHECK-2026-11-24.md",
+            "source_sha256": "4b0d215828a550e0cf6b40894f7384a769400d784738c07699adacc57bcc2edc"
+          }
+        ]
+      },
+      "1b1204056cab9ecdf02d4a13a71fd3d44e86eb1d": {
+        "classification": "wrong-internal-reference",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-TIMING-INSTRUMENTATION-2026-11-24.md",
+            "source_sha256": "aeeb32246b39fa1e27d3423c6df60d0d68acef913abef9f1c298e13091cd51a2"
+          }
+        ]
+      },
+      "1b292c9a6b18cf64df87e0b1f43d70ad3a648194": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 6,
+            "source": "research/semantic-representation/RT-05/RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md",
+            "source_sha256": "7e2663829622ec00df5aa8081993b9305d8ca51fdda20023ebf3cd876e14b351"
+          }
+        ]
+      },
+      "1c468d6f08b27887654313461a81283aeda99d88": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-NATIVE-LIFECYCLE-REPLAY-2026-11-24.md",
+            "source_sha256": "cc1e6090b0fc15a81235800fc96045b5e60020e63523ddebeba0aef08d562dea"
+          }
+        ]
+      },
+      "1ec32a8c356a1a44c3531a59e25d73a60120313b": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-EVIDENCE-PROTOCOL-AND-AUTHORITY-2026-11-25.md",
+            "source_sha256": "1765de0efd080f083e2970002326c7ec974b8a1c4472e4562bdbfdb318503280"
+          }
+        ]
+      },
+      "1fd75fe3f9d6973b8a3a1ecab726fe948725de50": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-33/RT-33-BUILD-GRAPH-CACHE-OPTIONS-RECHECK-2026-11-23.md",
+            "source_sha256": "e279e7e04c95603f6adce40bf2f86199ba2b5535e1afaccdae4bb5c14bd6de17"
+          }
+        ]
+      },
+      "254352ee8cc635014a139811fd1f68ef2ce09777": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/compiler-and-translation/RT-13/RT-13-ALIVE2-VELLVM-COVERAGE-2026-11-24.md",
+            "source_sha256": "2b3be85d070a076c2170dd65c2acae149d1a8ef3053e834a0ac8723d0ee5eb51"
+          },
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-ORDERED-SCC-CANONICAL-TRAVERSAL-2026-11-24.md",
+            "source_sha256": "f3413476c0512f9293ca7b02afee1c65a12441886876cf05f77599841d8bcbc9"
+          }
+        ]
+      },
+      "283d509986076c47ee945d293bc87be20528e638": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-MODULAR-CALLER-2026-11-24.md",
+            "source_sha256": "a435441d1c4f6eb691e4b9e48f862e433c571d8ada2700d1b9dd0da4db14eef6"
+          }
+        ]
+      },
+      "329f4c2082fe8dfd77f495128f3fa427111eeacd": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-NEGATIVE-RESULT-CURRENT-MAIN-RECHECK-2026-11-25.md",
+            "source_sha256": "4e834c6d0c5d41a0d6229c35a34e42fd27e064263cfc38110ae7ed1a262ac845"
+          }
+        ]
+      },
+      "338c47aee8fc3c8f6780ef1b15b0d249ab0bf63f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-11/RT-11-CACHE-SPEEDUP-MODEL-RECHECK-2026-11-23.md",
+            "source_sha256": "84632747c78e95378a4f197c0ecfc5631a3238e7fed1ad4814c1feb5c732f442"
+          }
+        ]
+      },
+      "345f8b97683de91e31271e2055c44063d4dc1da9": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-EVIDENCE-SHAPE-RECHECK-2026-11-23.md",
+            "source_sha256": "f83ab0188cec7395026d59fc02c7751d085bd829e937df02bae13f0c5abf0d65"
+          }
+        ]
+      },
+      "35078012d728f21b054bc90e4715fd7ffc1104f7": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-PUBLIC-INTERFACE-EVIDENCE-AUDIT-2026-11-24.md",
+            "source_sha256": "bd3cc0bac76b9941b8580d48e127205482397af2a3bf44a6c7b801b0d5bbd3e2"
+          }
+        ]
+      },
+      "3772b558d4980d0bba0af15a19090e4eb545c89d": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+            "source_sha256": "2a12688cdd9638284fbd205ada13c7db6701b4c3f42e1f3ff16c874c6b3da49d"
+          }
+        ]
+      },
+      "3847617bbc48e6e8deb70dd58e6ccfacdf93c769": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DEP-005-EVIDENCE-RECHECK-2026-11-23.md",
+            "source_sha256": "8c6159b5f5988da5302c2a5c5bb0d1ea14ed33773783d5e769d441d00f8792ef"
+          }
+        ]
+      },
+      "394b256670919c191173af2828b8d9852a1ceb9d": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-REPORT-STRUCTURE-CURRENT-MAIN-RECHECK-2026-11-25.md",
+            "source_sha256": "c555988c35a837e764d14a0e4e9fa6cd285bd9f628faa7f3d5a9b13c731d1cd2"
+          }
+        ]
+      },
+      "3a26f405daad72bbe36b478cad026b89513d0034": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-LAYERED-REFINEMENT-EVIDENCE-2026-11-24.md",
+            "source_sha256": "5fd3fa4434302b5506d2bc83ace169a070583f1152ebe8cc56b020e95351ecd1"
+          }
+        ]
+      },
+      "3c0789c364ff4b54bb1d719e3f999b89e1d1ae06": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+            "source_sha256": "11fc257e7dcd73b8021a438403696fc8d470fe7a83278f8f4cc8997d25d16913"
+          }
+        ]
+      },
+      "3fb0a1ac8f652cacf21c486b1b0cc26789b2ad2f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+            "source_sha256": "15329e9b0ba5088d08daaaf4455c528ebcdb5dd827971cdaa078cbc7cb6715f3"
+          }
+        ]
+      },
+      "4108a433b6d60d30e3a0378c17e4e9e5390047c1": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/runtime-and-systems/RT-26/RT-26-LINUX-MAPPING-RESIDENCY-2026-11-24.md",
+            "source_sha256": "2fa2848a0a1978169c82dac3c99351c050e6be87122238a0f1b9135158258fea"
+          }
+        ]
+      },
+      "419ae2c02b27eb52c63eef3a255a83004444222e": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 8,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-NAVIGATION-REMEDIATION-2026-11-23.md",
+            "source_sha256": "d0b133b464c4a48220c92e6c4bebb4b60ee06d9c98b005a9f9ba7c28775d043d"
+          },
+          {
+            "line": 6,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-REAL-REPORT-PILOT-2026-11-23.md",
+            "source_sha256": "68dbffe8de366c6c307c5518ed92f57ba3602c3239955c98f28e44ad9e7c9733"
+          }
+        ]
+      },
+      "41bd03e1f0ce3f93afc52f177aeeab519be5b662": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-09-CURRENT-MAIN-CORPUS-RELATIONSHIP-DELTA-2026-11-24.md",
+            "source_sha256": "81a839e351d242fd21932db3c7aa16032ff7e684d7ddc62b460c3c407d6e5c77"
+          }
+        ]
+      },
+      "422f77d5340ffbfeb1f00d301f8ba1bc86760070": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+            "source_sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b"
+          }
+        ]
+      },
+      "43060fa2fb8bfa8178ce4f444e6e5a210ec94f2f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md",
+            "source_sha256": "76e1ad492ca810c04712c652d9ca0306e44568c70b2dc2cdd229417be53410fb"
+          }
+        ]
+      },
+      "4371dc19a012d111535622d967a43054c762b945": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-32/RT-32-TRANSITIVE-PROOF-CLOSURE-2026-11-24.md",
+            "source_sha256": "4a0b053ca60fadbe42bdef88c43a5f771649046ce8ffd31ddabf7d612f788d12"
+          }
+        ]
+      },
+      "43a84b9ea0375561838d45b80ca822fb02c725df": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md",
+            "source_sha256": "7969dc193f187ce649f3365b79e0380053d899727af01fbd0db9255341e4817f"
+          }
+        ]
+      },
+      "46efc9f7a4afb2b29a6bebcd9643edf96cd3ec4d": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md",
+            "source_sha256": "e66feef98011703ec854a5f29129063f790814ff0d0159012e3240ecd98ede40"
+          }
+        ]
+      },
+      "46f48834abc5da1a10f1fa868e4c15c6151338c2": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-NATIVE-LIFECYCLE-REPLAY-2026-11-24.md",
+            "source_sha256": "cc1e6090b0fc15a81235800fc96045b5e60020e63523ddebeba0aef08d562dea"
+          }
+        ]
+      },
+      "48003c3cf284cc1a66693896172d56d7f8a3ce8f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-REPRODUCTION-BOUNDARY-RECHECK-2026-11-24.md",
+            "source_sha256": "f54318e444a94016556e7a6bb9743c3fc7376d9ed10c277485a6f72d32cafc83"
+          }
+        ]
+      },
+      "492e48fc4031f5cda9f2d607b39fb59f767ee23e": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-TRANSITIVE-ISR-EFFECTS-2026-11-24.md",
+            "source_sha256": "9cc3b9ebda5fc416d48cc12b80f880e5e5a969053765e8b50779214e0c748c4b"
+          }
+        ]
+      },
+      "4b253db7152d58d3859e159fbc3f868fbfd28a77": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-KERNEL-MODEL-WITNESS-2026-11-24.md",
+            "source_sha256": "e821d7bf521e8f3aeae8c1ea16c97d7a7cffa0de9ee060ad0dc04a366613e6f3"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-SYSTICK-GPIO-2026-11-24.md",
+            "source_sha256": "510d59ebfa535b26ad9f164d4787af80db60b9452f38f0808ecce5baf3ea1812"
+          },
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md",
+            "source_sha256": "3e55e3fd296c398a1f68e72991bf777de97b45b8a9264db372cd317e72f348fe"
+          }
+        ]
+      },
+      "4da3fea5f21b851e385286ecbedd7d8ce378166f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-32/RT-32-SPG-LEAN-OBSERVATION-BINDING-2026-11-24.md",
+            "source_sha256": "75071602b5da317d7c02e2ae090d29da11f1d8de06f79fad665f7eb5dd95d3d2"
+          }
+        ]
+      },
+      "4eecc2979853cb449dd296367af32594b800a14a": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 7,
+            "source": "research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md",
+            "source_sha256": "b810fad91d633e5469d23f6befb328193a514e282036f16d8c1659859e62eef3"
+          },
+          {
+            "line": 7,
+            "source": "research/runtime-and-systems/RT-26/RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md",
+            "source_sha256": "0582216731aee430d9b7791ed63eeacc81244ae72b826daacce33ae45e7d7665"
+          }
+        ]
+      },
+      "5434727fae861c42887419f63c06b22cc6c33807": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-NEGATIVE-RESULT-BOUNDARY-RECHECK-2026-11-24.md",
+            "source_sha256": "b3f1064b3c15dc55921a20e42ca75ea1e0bce605b1a9d9f428b76953943dac0b"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-MMIO-METADATA-AND-CAPABILITIES-2026-11-24.md",
+            "source_sha256": "8f719e4a43d630bc46dd97b0b59f24fecfae50515973547473100cdeaa26718f"
+          }
+        ]
+      },
+      "548182a67afac67c0403c7bef5a7cd84cff821f0": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-RECONCILIATION-2026-11-24.md",
+            "source_sha256": "0f516532e7233a9553cb87b2781b57f2ef908a18c9c3b1482ea539485412c04f"
+          }
+        ]
+      },
+      "54fcaec9843ad10399c4bca4b8da446127920cfd": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-PROGRAM-ASSUMPTIONS-2026-11-24.md",
+            "source_sha256": "bf112363bad02744e0cf84a585c4d24b7be9d0dcdfb2e853f14ddd6720ecb36b"
+          }
+        ]
+      },
+      "5662fab189d357cd88037726f05d9ec1dcbb13d8": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-FRESHNESS-RECONCILIATION-2026-11-23.md",
+            "source_sha256": "6551c1291621600c0fdee3b9301418d1772087dc12ddaa3b9f26c639222bcd28"
+          }
+        ]
+      },
+      "570f9544e7b20697364a9c4f4c32c61f51f00d8f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-SINGLE-KERNEL-PROGRAM-2026-11-24.md",
+            "source_sha256": "5f5745203e7ca5e3c8784fbf8b7831f91b77c24e3dc80e68963690f24763dc00"
+          }
+        ]
+      },
+      "5d0d474848bee4b0c4f103af06dd3cfb5f7c6612": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-10-INDEX-REACHABILITY-2026-11-24.md",
+            "source_sha256": "a036f70dc6ba590be585e775b82d920434bba681d794f5b366549e90c9f03264"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-PROVIDER-QUEUE-REPLAY-2026-11-24.md",
+            "source_sha256": "de8eae97d237c8c11757713c3fb02502de648719f3bfbbef8c85a5e46814b367"
+          }
+        ]
+      },
+      "5e96fc6b9ab00d0395cf80e0c1684fd183054fa1": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-EVIDENCE-CLASS-CURRENT-MAIN-RECHECK-2026-11-25.md",
+            "source_sha256": "6aef2e2875bde9a67a6e53da1a4511840a295cba700cd5c1935a55af1454da70"
+          }
+        ]
+      },
+      "61f434b5e9f3a1cc58876db4b180cedc0ad90780": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 7,
+            "source": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+            "source_sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+          }
+        ]
+      },
+      "627c70878863b519a358815f8a96ddbae1303136": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md",
+            "source_sha256": "0b761a4fba497333f1e7fcf11d5b0fabe5729da53363ed7e03cfc0c54e07e858"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-QUEUE-RELOCATION-2026-11-24.md",
+            "source_sha256": "17953620aef3f1a0b4c151d49721057d5a8533724e17095aa83e2af2d6bed4f8"
+          },
+          {
+            "line": 6,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-ROOT-CORPUS-CENSUS-2026-11-23.md",
+            "source_sha256": "b8357a74ef250c780fb8b5d30577c086f2ffaf8be5efe7c6492a11cf576ac84b"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+            "source_sha256": "5d166705e12ef2bca730091f37dde27b075cc86eb552834b5cc983a0961199b2"
+          }
+        ]
+      },
+      "62e345c240a15671484530b4e6e069ce266c28d7": {
+        "classification": "external-sel4-release-reference",
+        "sources": [
+          {
+            "line": 161,
+            "source": "research/runtime-and-systems/RT-38/README.md",
+            "source_sha256": "e3af2e2c2eb92a5c6c3eb0cf3e047057ce486ee24d24bb0fd6a55e499598cdfd"
+          }
+        ]
+      },
+      "66863d1684fa366425c36961d60c57395c0511d0": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 6,
+            "source": "research/toolchain-and-collaboration/RT-24/RT-24-MERGED-TREE-SOURCE-COMPLETENESS.md",
+            "source_sha256": "8090081d50905c794e8ae914a5bfb5632705b0c56694a0455bb3e799511da6ac"
+          }
+        ]
+      },
+      "690ccbbb00ac2a93b5b54871f6d19a2e710eedd6": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md",
+            "source_sha256": "2f28e1066897bf9342cccaa6a0107770a9aeba2d2598d21e88cc7a94133b6f3f"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-RECENT-EVIDENCE-CLASS-RECHECK-2026-11-24.md",
+            "source_sha256": "25466daf327ce8184de6cbffcd58f25f5a463757dc4c43b589f7086bd657a497"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-STACK-BOUND-2026-11-24.md",
+            "source_sha256": "7196ed37da4343dd9fccab734b7b59636d6bb89951e9af32242c7533e1e75128"
+          }
+        ]
+      },
+      "6bf099cc937a95a170cdbcc074122cab13210f0c": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-SOLVER-WORKER-PROTOCOL-AUDIT-2026-11-25.md",
+            "source_sha256": "825cf8e2568dd3f2bb6e47d02e8809fb933fed41cd2659285d4d5f2584fc4239"
+          }
+        ]
+      },
+      "6df9ced732bf41fb800a967ef4273c577bd87250": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DEP-012-CACHE-IDENTITY-RECHECK-2026-11-23.md",
+            "source_sha256": "adae30618914c822a514448ee518c5a3099e3238d4647793e15fbb3b5c1a7069"
+          }
+        ]
+      },
+      "6ea8f0891190b9c3029a879fd1f7fa61fb84d7b8": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-11-CHANGED-ARTIFACT-ROLES-2026-11-24.md",
+            "source_sha256": "570e960ba6da956daa3aa219d9ab02b124a9ebdc254c3f48acfce556673d5762"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-PUBLIC-INTERFACE-EVIDENCE-AUDIT-2026-11-24.md",
+            "source_sha256": "bd3cc0bac76b9941b8580d48e127205482397af2a3bf44a6c7b801b0d5bbd3e2"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-BACKEND-PRESERVATION-REPLAY-2026-11-24.md",
+            "source_sha256": "8d3b2335f45bb6667d111ce4343258082732e418c2aa23e70dd27b9a670c8899"
+          }
+        ]
+      },
+      "71ff5c3de8b182eeb69dc3f723062693e21cdf24": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DEP-006-TYPE-IDENTITY-EVIDENCE-RECHECK-2026-11-23.md",
+            "source_sha256": "6642ca1ca2e5763cdb0b0a3e661ff6db7acd668edff7abbadb517a1d3da91220"
+          }
+        ]
+      },
+      "738853e571b7e04915441b91075cae9046292cb8": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-RESEARCH-DRAFT-BOUNDARY-RECHECK-2026-11-24.md",
+            "source_sha256": "4229e25116feb3725f4d856da4bfa7e3fde98307378324e4f69167cf1cb3ba1e"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-BOUNDED-ALLOCATOR-2026-11-24.md",
+            "source_sha256": "225bbf891cc11a40d026af3ee27856adddd01b8880082634321dd6d935c3182c"
+          }
+        ]
+      },
+      "74a71889bb9c9545a7c3a97997b854ef3cbbbace": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-UPSTREAM-SCALAR-MODEL-2026-11-24.md",
+            "source_sha256": "b74952c6b9f60a086004977159f886fd9baab4cdfcc65bbedcf6d099b613ed61"
+          }
+        ]
+      },
+      "773518c38ce35e0899145e6b1f633be6b6cec592": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-GUARDED-RECURSIVE-TYPE-IDENTITY-2026-11-24.md",
+            "source_sha256": "4021564071dbe907b2eaf8319a8988ef21cc49d68d498ef0ab8a8b7927857d76"
+          }
+        ]
+      },
+      "775d5e8d78ed9a47f7f37d09ff13cbc300be7f03": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/security/RT-16/RT-16-POLICY-RECHECK-2026-11-23.md",
+            "source_sha256": "8e5cb615725c3574915e39392aecd5b723609fbef6dd3afcb00b67dc7ab199a2"
+          }
+        ]
+      },
+      "78047ac60d729ddfcf8ac048d8d2c32d1023cfcd": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-SCALAR-DENOTATION-2026-11-24.md",
+            "source_sha256": "3d3768a17ebf3f2f0e523d6ea081a45d156298bef777e5f3e715b613f7182eef"
+          }
+        ]
+      },
+      "789ff65923d55d6ea803f322b0f261010026b477": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 7,
+            "source": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+            "source_sha256": "79c61f49ab648373052251a0d826f7b9fbb50f65b8ed6d1afdcdf3bf5eef7d3c"
+          }
+        ]
+      },
+      "7cbdd1b6db4c30c617abe784b3bdf36e9ddeba60": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-32/RT-32-INCREMENTAL-INVALIDATION-RECHECK-2026-11-23.md",
+            "source_sha256": "46755d7be58875e08ae7190fd55ddbe0bac4244bf4082511e9c65e91c205d3a0"
+          }
+        ]
+      },
+      "7dd68a30fd720c750f052ab745e4478d42bd76f0": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-SOURCE-REFUTATION-COMPOSITION-2026-11-24.md",
+            "source_sha256": "81e82555ab3a8b93ffb19e01a7b1df4fc044ece7c16ed9a919dd7d5ab60062e3"
+          }
+        ]
+      },
+      "85f54acf6ba9c6e3880d438b22fd7fa5cc482111": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-11/RT-11-BENCHMARK-MEASUREMENT-BOUNDARY-RECHECK-2026-11-23.md",
+            "source_sha256": "9d667459d86c98ff4c6f528285500777baec05d5acf699a351f8b93233061584"
+          }
+        ]
+      },
+      "895a37cd1801d62c17025d20a34f25f634c331b4": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/language-design/RT-04/RT-04-LINUX-OWNED-CLEANUP-2026-11-24.md",
+            "source_sha256": "fc1e49775b6b39e31f9e6cd7e55518fd7588a92b2470199293393bb7bc98d748"
+          }
+        ]
+      },
+      "89ee7062adbd5fda372453ca47ac2e1b72ca7aec": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-DRAFT-BOUNDARY-CURRENT-MAIN-RECHECK-2026-11-25.md",
+            "source_sha256": "f7685924c3aa8321fecc9242dc229c6a608d6604707893fe4955055e5b20a0c7"
+          }
+        ]
+      },
+      "8c114817028f98d74c65bfeb723d5d386d1b17d0": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+            "source_sha256": "96f5d19497172448cef076bacd861ac3d3361d1cc3d1eea829f247bf6627c382"
+          }
+        ]
+      },
+      "8c672288cbb7c9f34b59f7a5d347625683e2e40e": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-24/RT-24-MULTI-COMMIT-REPLAY-PREFIXES-2026-11-24.md",
+            "source_sha256": "e22a38806aca83c1e6bdd302035c520c8b277d90ac7184cdf2f141bcf41b1cc3"
+          }
+        ]
+      },
+      "8fb06122ca7309414a473fdaec741cc023148f4d": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-PROVIDER-QUEUE-REPLAY-2026-11-24.md",
+            "source_sha256": "de8eae97d237c8c11757713c3fb02502de648719f3bfbbef8c85a5e46814b367"
+          }
+        ]
+      },
+      "9135dfbe7724e12f2bbd664b53d860ec2f428d8b": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/language-design/RT-04/RT-04-CONTRACT-VS-IMPLEMENTATION-IDENTITY-RECHECK-2026-11-23.md",
+            "source_sha256": "e42e464a35391f80d3a9842fb992167ac428d93e608d2b5b18eba1bbfac1b3ce"
+          }
+        ]
+      },
+      "9176a0144c43833b77511af6c1c71bdcea6d6797": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 11,
+            "source": "research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md",
+            "source_sha256": "992136649a95442b99ee41b350f76974f4cd7fe1cfa93b300ce9ebc141b9f343"
+          },
+          {
+            "line": 4,
+            "source": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+            "source_sha256": "4e37b07d6b8a96a0782c5f1665da2da15fabe032049f41dc7123f4ae9478988e"
+          },
+          {
+            "line": 9,
+            "source": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+            "source_sha256": "afb03eb32bbf298591be12fc38be7cb530c7414471451e9eb33ad42adc8e5a68"
+          },
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md",
+            "source_sha256": "32d5414fad1b71728ca2375e4daa62dcfc941b273712085515c7a10ddd098254"
+          },
+          {
+            "line": 4,
+            "source": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+            "source_sha256": "0aaf20f3dd436ba0602c09ab51d3214a0a96c08679c9d8da02d57f74293acd1c"
+          },
+          {
+            "line": 4,
+            "source": "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+            "source_sha256": "ef42781e3c017831486fba2153c67c6e0728d34703b17080599074de31550320"
+          },
+          {
+            "line": 4,
+            "source": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+            "source_sha256": "52749af8b359be907563b6de5f4c1ef032ef9e851e160ccbd53cef76ff90efd6"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+            "source_sha256": "f26deca596de80ca2f35be30fae903282c7022deba495314798d2eb7eec4e66e"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+            "source_sha256": "da852b1584e725ffea99d09fd930d68baa3480660720314686cedb058819d71d"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+            "source_sha256": "fcea1a21d060f72cdcb15c3bc41e470dde8a81b57ee6b5669388a8a9d91c6c25"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+            "source_sha256": "daf2a8e4901c53349c9fd4081fc89ba3c514342744c2aafa1dfcdec281e39b80"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md",
+            "source_sha256": "0b761a4fba497333f1e7fcf11d5b0fabe5729da53363ed7e03cfc0c54e07e858"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+            "source_sha256": "889899630d70259f169a70f32200d5fb6ce7e304a9e93ddc3d6054f0f0af0f60"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md",
+            "source_sha256": "bbc378cafc574641c59a2620403a2a51b7217b49293b09b208a57eb5d68c5780"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+            "source_sha256": "dc4c7b75e4e1e7b4f793dfa8b471aacb56f5249c5fd053bf3274d33f0cc8b1a0"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md",
+            "source_sha256": "63933567a0197dc748932705bc02002eacba13f598685d6ac69bdbb30a4bc242"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+            "source_sha256": "5d166705e12ef2bca730091f37dde27b075cc86eb552834b5cc983a0961199b2"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md",
+            "source_sha256": "cd7320c010b859ad760db74adf21116c93c1b85831c26c00fb0f5b4513156e6f"
+          },
+          {
+            "line": 11,
+            "source": "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
+            "source_sha256": "30165bbb1f8bf2f3abe32311cec7e85d1b2b1b3bc911c4c42736c3b6bf89fedf"
+          },
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md",
+            "source_sha256": "05add9f9ef036b1157d48b66a346a0b721a3ac5ddd32457ee123f37188532014"
+          },
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+            "source_sha256": "da2314e1f128ab46aceb8605768a71c4bffc78a6b7f05ac24ee048e8152e0f3c"
+          },
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md",
+            "source_sha256": "ced53072b599e34cf24d8f0c1bd52f158cd3162ad625ecec3822445b4824ea60"
+          },
+          {
+            "line": 11,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
+            "source_sha256": "2e79a3521b3a2aea3adaf21fcda1441d5d075585e58144dbba4902ffb381feea"
+          }
+        ]
+      },
+      "983b2e0e6ee25f53de40ad0a3b5035d584ae3799": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+            "source_sha256": "9bbf77caf725909f11d67488a3f302dcd98bd7fa550b7c892b82faa9f7a282c3"
+          }
+        ]
+      },
+      "98dfae6debdc8d5f16deb7a144d27ed77111e3f4": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-STORAGE-BACKEND-CONTRACT-RECHECK-2026-11-23.md",
+            "source_sha256": "1df7708c442282643b6f641ed6372465665814dfde7ebd2718d9cf6d42549c27"
+          }
+        ]
+      },
+      "99151528f8bcc51ffccb6eaee8213acb0f9905c9": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/QUALITY-REVIEW-PROTOCOL.md",
+            "source_sha256": "8e47955cbcea34b202037ceee4e6375d0d1d4139500b95c8da25e1624ae5c604"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-PILOT-2026-11-23.md",
+            "source_sha256": "91707adae78b9d45db20e2841f42091d3e830fcd2eed058a166021fa72171066"
+          }
+        ]
+      },
+      "9d3dc0e127f8df162831918ae947c927b9a3eb58": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 6,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-ROLLOUT-OPTIONS-2026-11-23.md",
+            "source_sha256": "94fa8220d84a2f06bdb2c5367d4b6b2349cf7d3fed259f89ff74a184c75c4c10"
+          }
+        ]
+      },
+      "9eba7eac2097983f31b5f2ca5274bc7926ed7f99": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-E-CURRENT-MAIN-LINK-AND-INDEX-DELTA-2026-11-23.md",
+            "source_sha256": "87553366fbcb701905c7467335400cc18d994dd5024de38752981daddf998bef"
+          }
+        ]
+      },
+      "9ec0601d2686129d01f1ae87165a83c4efb17215": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-SPG-OBSERVATION-PILOT-2026-11-24.md",
+            "source_sha256": "1d8090bcd099135525ca3a3ce259a47255bbcb9ead49da1de47dc3dadbeeecfa"
+          }
+        ]
+      },
+      "9f0e3a097d6b559310730a4df4885cdaeb121590": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-08-ZERO-INBOUND-CANDIDATE-REVIEW-2026-11-23.md",
+            "source_sha256": "52e69c06e5d5a45caa720e50a6f642ac3701b7111876f81782baa507ae096ef9"
+          }
+        ]
+      },
+      "a396e2709c811ffb1810e2e62d93849c890d8ca6": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-CONCRETE-PAIR-LIFTING-2026-11-24.md",
+            "source_sha256": "4f35cffd6029710b126fa7313da2a37ad4460a86b4c1b3acacaf7ae1130ecd65"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-POST-THEMATIC-INVENTORY-REFRESH-2026-11-24.md",
+            "source_sha256": "fdcb3aba48c8f99a5ed0bbfb80eedf056a49e66fe1f6d7256486e3c972dbe60e"
+          }
+        ]
+      },
+      "a65239db82ecf446fcadb9f81caa86537e528df5": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-CURRENT-MAIN-REPRODUCIBILITY-DELTA-2026-11-23.md",
+            "source_sha256": "ea8786802f71448857e2659efdf13c5cacb9a270a9bf2dee3ed9636d87b86d99"
+          }
+        ]
+      },
+      "a68387ed99ec2e127311f0b39215622cdfdf34b4": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md",
+            "source_sha256": "9ceb9048381865b06452c95a7ea4a548b5929cdaeea8d77ad8a2ba782c0b26e8"
+          }
+        ]
+      },
+      "a80d94e795d8d2b613d01c09687c181df592c7f5": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96B-LLVM-BYTE-VIEW-PRESERVATION.md",
+            "source_sha256": "93db28e3a35c3a3d658bd1966c30444ce3c9281bf440cee607d7076369d82923"
+          }
+        ]
+      },
+      "af1f0cfe121a8ee8ff0a42fe15aa9f4bf3c967f4": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md",
+            "source_sha256": "e50bc0b77cf668d01cacf9022c48fbddd9958a5d0d6f19454bb3a01fd0d606f2"
+          },
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-CONCURRENT-WORKSPACE-CAS-RECHECK-2026-11-24.md",
+            "source_sha256": "bc66ac8e6a425b695688e5c222ab8d4e8d0c7991e00502a30d8327da7f5659bc"
+          }
+        ]
+      },
+      "b0142c27f5632a859c379b78a10cb22f500ebfd8": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/language-design/RT-04/RT-04-ORDERED-CALL-EFFECT-SUMMARIES.md",
+            "source_sha256": "e70446d1298c91f96eea780a7877882df514a51112d763f72402752828b0bd7e"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-05-COMPLETE-TRACEABILITY-GRAPH-AUDIT-2026-11-21.md",
+            "source_sha256": "3b6c87b963981506dbe6cad09757b19760dfc3e6f04b21ef723f43de19c45091"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md",
+            "source_sha256": "51ecb9b1577006daefb953fce015965d84ad2f77124c25122b0d05f60c821e5a"
+          },
+          {
+            "line": 186,
+            "source": "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md",
+            "source_sha256": "51ecb9b1577006daefb953fce015965d84ad2f77124c25122b0d05f60c821e5a"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-E-02-CURATED-EXTERNAL-REFERENCE-REACHABILITY-2026-11-21.md",
+            "source_sha256": "c62975a4a0cfb0f0b56f1ba6dc0c5f02320db44f68db35a2755d3fb25389f130"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-E-GLOBAL-LINK-AND-ANCHOR-AUDIT-2026-11-21.md",
+            "source_sha256": "4a31d84da126227fa63e5735551ee5a7dfb576312480863b147d73f41c78be39"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-F-CROSS-DOCUMENT-ALIGNMENT-AUDIT-2026-11-21.md",
+            "source_sha256": "4248d6144dda12812851afc852d5380152d72441b96087b7b68df528d6dd154f"
+          },
+          {
+            "line": 5,
+            "source": "research/semantic-representation/RT-05/RT-05-PORTABLE-IDENTITY-BYTES.md",
+            "source_sha256": "293884aca6468fe74db326fa5ca5159ddc8ffff058361ca0047c51bc59dde4ec"
+          },
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-24/RT-24-TYPED-TREE-DIFF.md",
+            "source_sha256": "7ffeb247bb22c706502493f72a8ceb7c5bccb1791dc4c524dea651802771610e"
+          }
+        ]
+      },
+      "b10edf42486bb91791af5489c2bf581d6250d8b6": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 6,
+            "source": "research/toolchain-and-collaboration/RT-15/RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md",
+            "source_sha256": "bd4e7cd34ce923dfab96d89b7c046de693b00213b4d86406fc908101a589935a"
+          }
+        ]
+      },
+      "b482dc4415730c16518adeac54b94a8982021a3d": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-DRAFT-EVIDENCE-CROSSWALK-2026-11-25.md",
+            "source_sha256": "0f5f2cb3864d9fb5c928224f90fb02cc017c99f2aaec675c292e4b35959365b8"
+          }
+        ]
+      },
+      "b52ba2fb32e2c315997c74d8924c2c9aaeb177dc": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/compiler-and-translation/RT-09/RT-09-ORDERED-SPG-LOWERING.md",
+            "source_sha256": "e925b802c3de88364ffe13c344e5ea67fbe251beaf0bda22678fa6184629e3cc"
+          },
+          {
+            "line": 4,
+            "source": "research/formal-verification/RT-07/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+            "source_sha256": "ba74a4f72b4a981e196ee862bed666032174f3b330c07e80c3ddd623f9119de6"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-02-SQLITE-IDENTITY-AND-SOURCE-ARCHIVE-INTEGRITY-2026-11-21.md",
+            "source_sha256": "61a7cc121289fd7d0b72a00f81a90ed45ae9b7354f8321e4488ffcf8413c8cfa"
+          },
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md",
+            "source_sha256": "8a025732a60b29dc11a04b27c341a388e3124a71b81ae43ec86e7d0839df8717"
+          },
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-23/RT-23-INTERFACE-MAPPING-MERGE.md",
+            "source_sha256": "b193abb255a73c2e89b41e286705afb46447a58195962dba6e1908e391675fc5"
+          }
+        ]
+      },
+      "b62f7236038bcfa452ad603a93c816e9012c707e": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-C-BACKEND-PRESERVATION-REPLAY-2026-11-24.md",
+            "source_sha256": "8d3b2335f45bb6667d111ce4343258082732e418c2aa23e70dd27b9a670c8899"
+          },
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-THREE-BACKEND-REPLAY-2026-11-24.md",
+            "source_sha256": "1307cc32408f6b112a9a0b63e591b90939645d2cbbd8c3949ca1ae94139f3c91"
+          }
+        ]
+      },
+      "b656c000a3befe7fb609cd1e905711ff64799435": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/semantic-representation/RT-05/RT-05-SPG-OBJECT-GRANULARITY-2026-11-24.md",
+            "source_sha256": "be728e1f38d26a8370dd736dd919db44680e2ffa84088065f205f7ce401f2afa"
+          }
+        ]
+      },
+      "b7a4c0d3ed80eb4dae5c54af1943e00d0d6e78d5": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-VERIFICATION-REBIND-2026-11-24.md",
+            "source_sha256": "4ec2c3ec733d33b09cd77d7afc68512edbcfce8db4357b266d20b23a507c64b2"
+          }
+        ]
+      },
+      "bd6daf5fb2ebfdc384eb00c46a81df3b84be11dc": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md",
+            "source_sha256": "280e4a4f0985fdb175b55bfabb19caf09392a50bb238a88cd2000a146f572f7e"
+          }
+        ]
+      },
+      "bd774c1af4496652169e8d939b6e3dd0b2e6eede": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 14,
+            "source": "research/runtime-and-systems/RT-37/README.md",
+            "source_sha256": "8bc20cf0500f300644a02649f182a0121e2293a6a61b919e39682824cb676222"
+          },
+          {
+            "line": 10,
+            "source": "research/runtime-and-systems/RT-38/README.md",
+            "source_sha256": "e3af2e2c2eb92a5c6c3eb0cf3e047057ce486ee24d24bb0fd6a55e499598cdfd"
+          }
+        ]
+      },
+      "be347c582717020759c73394784dc86ec78c85f4": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-08/RT-08-HELPER-COVERAGE.md",
+            "source_sha256": "43c4a782f0313f68cf4ea799d787a5b81c18f81294ee800a048d4d106c9576cd"
+          },
+          {
+            "line": 5,
+            "source": "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md",
+            "source_sha256": "3fa6b372833144f5d1b58221e885b5fc17c71727abde0b547e68a051c073ae1a"
+          }
+        ]
+      },
+      "c0340243ff1a9789278c14e79076b541b3eaa34f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 7,
+            "source": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+            "source_sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+          }
+        ]
+      },
+      "c06ad1b9c30c806dea0fddb8c362322f8587a5b3": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-CURRENT-MAIN-LINK-ANCHOR-AUDIT-2026-11-25.md",
+            "source_sha256": "d30a7ae3037cd891c55cf98c4930bb6a4dfd2671d967569695295b4a8410d252"
+          }
+        ]
+      },
+      "c2d8e5104f83f2c2c1472416f4102e29efeba016": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/packages-and-ecosystem/RT-12/RT-12-NATIVE-LIBRARY-CONTRACT-CARRIERS-2026-11-26.md",
+            "source_sha256": "932ce48dda68277e73ddba68274619628af1e2689ca27f5280f658470bde399a"
+          }
+        ]
+      },
+      "c35ba93c031684100dcdbc06a34b0e14696c37ab": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md",
+            "source_sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08"
+          }
+        ]
+      },
+      "c3f4d6841759415fb502806e1c3e27db30658433": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-DEP-008-TYPED-PROOF-BOUNDARY-RECHECK-2026-11-23.md",
+            "source_sha256": "9e6fe57fccb250bfff967956614a57574f0275ccd0e89b95e3524460f96b957b"
+          }
+        ]
+      },
+      "c6338994487f76f3f53077c78dd2723d2ac1ae97": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/compiler-and-translation/RT-13/RT-13-GENERATED-RUST-INTEGER-LOWERING-2026-11-24.md",
+            "source_sha256": "017d13e0b7d1e7b971b22b48b7dba5eaa4714ad546aad6d504cebb9d7e0c49b6"
+          }
+        ]
+      },
+      "c6be8eb36ae8cb072ac1099bd00ca1f5e8a6aaaa": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-THREE-BACKEND-REPLAY-2026-11-24.md",
+            "source_sha256": "1307cc32408f6b112a9a0b63e591b90939645d2cbbd8c3949ca1ae94139f3c91"
+          }
+        ]
+      },
+      "c9cb445c6e68ccae45a362e0bcc95fc4a235198d": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-SCENARIO-133-CURRENT-MAIN-REPLAY-2026-11-25.md",
+            "source_sha256": "9cc371c07e8c2ead186b1794fc13ec740e1b243e53bc612a57521656b11818c2"
+          }
+        ]
+      },
+      "cf96386b40604f870f864e8d6bc93dac4d12bbcd": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/preparation/README.md",
+            "source_sha256": "95378593c33c785de51334393a6814e300101d533315abcf29252611fee03bd9"
+          }
+        ]
+      },
+      "d37245f80ade33b2d4d5d0186381beadb75620df": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-QUEUE-RELOCATION-2026-11-24.md",
+            "source_sha256": "17953620aef3f1a0b4c151d49721057d5a8533724e17095aa83e2af2d6bed4f8"
+          }
+        ]
+      },
+      "d5101f8bd7d616c590d910773af698e6c301deb0": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/formal-verification/RT-07/RT-07-LOGOS-MODEL-EXTENSION-2026-11-24.md",
+            "source_sha256": "619e69111fd8fb67ffcf88a11742120725f2a8be50ba9864ebe3c0057c693707"
+          }
+        ]
+      },
+      "d58df1640caa72c1bed4e58f02ef78f89185bc7c": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 9,
+            "source": "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96A-LLVM-INTEGER-PRESERVATION.md",
+            "source_sha256": "171f1fc39889f6bc37a7e94e84940b17fcdd62cc7ffcf93fe9427584fb4e03d8"
+          }
+        ]
+      },
+      "d63ff8c851c0f3520ebe2bc67c772667b717f757": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md",
+            "source_sha256": "04f0965d910b0b53815101630799fb171b295edbbe8e1a961d95ed815259faa1"
+          }
+        ]
+      },
+      "da4e6554ee991a252d7d01b11f40846e32511168": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md",
+            "source_sha256": "cd7320c010b859ad760db74adf21116c93c1b85831c26c00fb0f5b4513156e6f"
+          }
+        ]
+      },
+      "dec70dfe8f603661ef6777d121dbc830ea6818e4": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/language-design/RT-02/RT-02-REQUIREMENT-ASSIGNMENT-BOUND-2026-11-24.md",
+            "source_sha256": "fccc2f3abb4c0efd037d6d34427651dd99182aae29072f3bf2954eef1d6a090a"
+          },
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-MULTIFILE-PUBLICATION-BOUNDARY-RECHECK-2026-11-24.md",
+            "source_sha256": "5108f2fef94bda3ddca346e08e2e9a5b67c1f6976156f9991797695407a2816a"
+          }
+        ]
+      },
+      "e01fe48de50d22fa374ab614675a8c3f03f0cc59": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-PROOF-CHAIN-REPLAY-2026-11-24.md",
+            "source_sha256": "ef5ad5afaac666d82e3f4bfeb6bd8165af16f5c0b7fc338dbb8f2b7a747f63b2"
+          }
+        ]
+      },
+      "e2aa15b8006659f6d256aa61fd294911aa73c21f": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md",
+            "source_sha256": "c1431910a635bb9dc6c71d70eb8df799ab1f7f7ee28b7de2dcbc11aa3543408c"
+          }
+        ]
+      },
+      "e4251f6c88219f35e6df59d889c3af4016b1ef2c": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 6,
+            "source": "research/toolchain-and-collaboration/RT-24/RT-24-MERGED-TREE-SOURCE-COMPLETENESS.md",
+            "source_sha256": "8090081d50905c794e8ae914a5bfb5632705b0c56694a0455bb3e799511da6ac"
+          }
+        ]
+      },
+      "e7d5181f72601f6c5e446beeb3b397bc90241fbc": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/runtime-and-systems/RT-38/RT-38-SEL4-CAPABILITY-LOOKUP-ISABELLE-2026-11-24.md",
+            "source_sha256": "888ce3ae30b7c33fae753560e0da7b1fd790602736d55e44a7fe72a9a59b3589"
+          },
+          {
+            "line": 4,
+            "source": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+            "source_sha256": "1fbbbdd762c9e9dd9df3916eddfda56a19b85b77d052047874b6d02999294809"
+          }
+        ]
+      },
+      "ebaaefe7ceb80fb187d96d54e8428efdfb65b872": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-VERIFICATION-REUSE-IDENTITY-RECHECK-2026-11-24.md",
+            "source_sha256": "029bcc031528b83110e231455467f7fd4e881ce50c9c1afaa147e62df7263f79"
+          }
+        ]
+      },
+      "f09047a65bc77e8756d9d36def836c193a500dfa": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md",
+            "source_sha256": "521868cb974eb59ee49b34969a1774856e73026224038838ad22638cd54ea8f3"
+          },
+          {
+            "line": 5,
+            "source": "research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md",
+            "source_sha256": "6c454e37715fc0603b1303f033c1426cc99f46da94ea64dc719de7268a9c7c78"
+          },
+          {
+            "line": 5,
+            "source": "research/toolchain-and-collaboration/RT-17/RT-17-DIAGNOSTIC-REPLAY.md",
+            "source_sha256": "fff825994d371659e051dc2dfb428c143d2543e322955dc0c0b64e385b2fb947"
+          }
+        ]
+      },
+      "f1401e8f278529deb05674830f12be50c983e655": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md",
+            "source_sha256": "e70491cc852209c0142af5d21179b3b012024d6fa6377276a39d3e30b4506b6b"
+          }
+        ]
+      },
+      "f52b5d0580c589b4aaf8333a237e5bc4ec8df9b3": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-RT28-INVENTORY-FRESHNESS-2026-11-23.md",
+            "source_sha256": "7a88d886fee7e5a6370757fe7a52593289ba48e76695a4cac470a64d6fdb0d23"
+          }
+        ]
+      },
+      "f98df901a0213bd06315dc8878bd5a9f66938f99": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-B-11-CHANGED-ARTIFACT-ROLES-2026-11-24.md",
+            "source_sha256": "570e960ba6da956daa3aa219d9ab02b124a9ebdc254c3f48acfce556673d5762"
+          }
+        ]
+      },
+      "fc170126d36e45b1453f4958c47b9f4d92e5e5cf": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-C-SCENARIO-102-RESULT-POLICY-REPRO-2026-11-23.md",
+            "source_sha256": "bd7410ef9c633948730900a08c9ccf1313ead6bbe68d2d6505e6787736dfb0bb"
+          }
+        ]
+      },
+      "fc717d9c5a69085d7a524fd6dfc27145f0c35a1c": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-A-CONTENT-ROLE-TRIAGE-2026-11-22.md",
+            "source_sha256": "9dda08f1039c1c35465eb81de09a122eb59a010241b53ae09a527128bb0f57b6"
+          }
+        ]
+      },
+      "fe229c3215c42d8bded531d77bbef47761ac5770": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-QUEUE-RELOCATION-2026-11-24.md",
+            "source_sha256": "17953620aef3f1a0b4c151d49721057d5a8533724e17095aa83e2af2d6bed4f8"
+          },
+          {
+            "line": 160,
+            "source": "research/runtime-and-systems/RT-38/README.md",
+            "source_sha256": "e3af2e2c2eb92a5c6c3eb0cf3e047057ce486ee24d24bb0fd6a55e499598cdfd"
+          }
+        ]
+      },
+      "ff1295c1769bfe8546c4b63590c9f607349215ee": {
+        "classification": "internal-commit",
+        "sources": [
+          {
+            "line": 5,
+            "source": "research/quality-audit/2026-11-23-independent-review-handoff.md",
+            "source_sha256": "2782f12aa6f8ea5a6190a800f0c78ef4a5e533808467f4fa0da351c3af609f1d"
+          },
+          {
+            "line": 4,
+            "source": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+            "source_sha256": "889899630d70259f169a70f32200d5fb6ce7e304a9e93ddc3d6054f0f0af0f60"
+          },
+          {
+            "line": 11,
+            "source": "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md",
+            "source_sha256": "bbc378cafc574641c59a2620403a2a51b7217b49293b09b208a57eb5d68c5780"
+          },
+          {
+            "line": 6,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-CLAIM-COHORT2-2026-11-23.md",
+            "source_sha256": "3392477c4debcb98a368aa1f28389dbe20f9ee3433373b8828e745c2e7885243"
+          },
+          {
+            "line": 7,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-CLAIM-COHORT2-RERUN-2026-11-23.md",
+            "source_sha256": "963db132c0b98174cdac163e292745f0157e8eab25df30163b92bbc2a77f0411"
+          },
+          {
+            "line": 6,
+            "source": "research/research-management/RT-00/RT-00-QUALITY-RULES-PINNED-LEAN-PROOF-2026-11-23.md",
+            "source_sha256": "3979e9f44af9b02a8b788e2450318891a59fa9b1415dbe48ead1ee946deb013d"
+          }
+        ]
+      }
+    }
+  },
+  "python": "3.12.14",
+  "research_pin": "fdc0c642d4c8f37252906ffa4d41b28b02063ecd",
+  "rt11": {
+    "base_runner_sha256": "8da49c2a49817ae429a4323b0aee02b8c866ea53cf796ab8c196cb191d745fe4",
+    "base_title": "Add bounded structural and system contract generator (#402 #403) (#411)",
+    "corrected_base": "1b1204016daa6db52cefd311c6abaa4ac37a32d6",
+    "original_reference": "1b1204056cab9ecdf02d4a13a71fd3d44e86eb1d",
+    "per_run_action_counts": [
+      [
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "exact",
+          "phase": "cold",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "exact",
+          "phase": "warm",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 0
+        },
+        {
+          "compile_caller": 12,
+          "compile_provider": 1,
+          "link": 12,
+          "linkage": "exact",
+          "phase": "implementation",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 8,
+          "compile_provider": 1,
+          "link": 8,
+          "linkage": "exact",
+          "phase": "contract",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "exact",
+          "phase": "history",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "exact",
+          "phase": "flags",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "separate",
+          "phase": "cold",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "separate",
+          "phase": "warm",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 0
+        },
+        {
+          "compile_caller": 4,
+          "compile_provider": 1,
+          "link": 12,
+          "linkage": "separate",
+          "phase": "implementation",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "separate",
+          "phase": "contract",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "separate",
+          "phase": "history",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "separate",
+          "phase": "flags",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        }
+      ],
+      [
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "exact",
+          "phase": "cold",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "exact",
+          "phase": "warm",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 0
+        },
+        {
+          "compile_caller": 12,
+          "compile_provider": 1,
+          "link": 12,
+          "linkage": "exact",
+          "phase": "implementation",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 8,
+          "compile_provider": 1,
+          "link": 8,
+          "linkage": "exact",
+          "phase": "contract",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "exact",
+          "phase": "history",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "exact",
+          "phase": "flags",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "separate",
+          "phase": "cold",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "separate",
+          "phase": "warm",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 0
+        },
+        {
+          "compile_caller": 4,
+          "compile_provider": 1,
+          "link": 12,
+          "linkage": "separate",
+          "phase": "implementation",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "separate",
+          "phase": "contract",
+          "verify_projected": 12,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 0,
+          "compile_provider": 0,
+          "link": 0,
+          "linkage": "separate",
+          "phase": "history",
+          "verify_projected": 0,
+          "verify_whole_snapshot": 16
+        },
+        {
+          "compile_caller": 16,
+          "compile_provider": 2,
+          "link": 16,
+          "linkage": "separate",
+          "phase": "flags",
+          "verify_projected": 16,
+          "verify_whole_snapshot": 16
+        }
+      ]
+    ],
+    "published_runner": "e8a197a84262eca430b4549ee1d28c1cfdd8fbdd",
+    "runner_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/binding_build_benchmark.py",
+    "runner_sha256": "7f0b0bb6a272da8a9230f4ceeeedef0b44f041f77b354172d99ab3a7c284c396",
+    "witness": {
+      "cold": {
+        "compile_input": "25bf0dadde8d4674c2b581ac02fd576c1c943cd856af27619a8ccfd84eba2ba4",
+        "outputs": [
+          10,
+          11,
+          10,
+          11
+        ]
+      },
+      "implementation": {
+        "compile_input": "25bf0dadde8d4674c2b581ac02fd576c1c943cd856af27619a8ccfd84eba2ba4",
+        "outputs": [
+          11,
+          12,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  "rt24": {
+    "baseline": "66863d1684fa366425c36961d60c57395c0511d0",
+    "parent": "e4251f6c88219f35e6df59d889c3af4016b1ef2c",
+    "passed": [
+      "test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target)",
+      "test_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree)",
+      "test_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison)",
+      "test_explicitly_retaining_the_old_version_reconstructs_the_exact_call (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_explicitly_retaining_the_old_version_reconstructs_the_exact_call)",
+      "test_inventory_disagreement_cannot_be_interpreted_as_deletion (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_inventory_disagreement_cannot_be_interpreted_as_deletion)",
+      "test_source_comparison_detects_an_omission_shared_by_index_and_payload_audit (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_source_comparison_detects_an_omission_shared_by_index_and_payload_audit)",
+      "test_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges)"
+    ],
+    "test_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py",
+    "test_publication": "017e64b87c87371309197a392165258b8b088dd1",
+    "test_sha256": "cf4f7fd9ffec67b796bb275a07370722d40562393c12cc7af7184b1045af4633"
+  },
+  "upstream": {
+    "l4v": {
+      "path": "README.md",
+      "revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+      "sha256": "0c25141c8a78f325cc6a2f22cf326a991767781a19027359324712af29ab0539"
+    },
+    "manifest_path": "17.0.0.xml",
+    "manifest_revision": "769124de60692b1ad9f52596a1db439f4fccd8f6",
+    "manifest_sha256": "18d3c99282878462b2c863c79f1dad9bb5bb86666329d411f468deb3d7302f3a",
+    "seL4": {
+      "path": "CMakeLists.txt",
+      "revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+      "sha256": "c7ccc24cd4be76d51ae287405bc127089f5c45bb5d3d4b4e70e0db70ac4bfa1a"
+    }
+  }
+}

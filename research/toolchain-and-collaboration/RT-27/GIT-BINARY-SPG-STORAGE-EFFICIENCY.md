@@ -297,7 +297,7 @@ Do not yet:
 4. Which compression/chunking strategy gives the best total cost across Git history and runtime access?
 5. How does Git behave over realistic long histories and independent branches, not just two commits?
 6. Which parts of the container/index should be rewritten on deletion, and which can remain append-only?
-7. How should benchmark results influence the eventual ADR-014 decision without prematurely fixing the SPG serialization?
+7. How should benchmark results inform the encoding work deferred by the accepted ADR-014?
 
 ## 9. References
 
@@ -307,4 +307,4 @@ Do not yet:
 - [Git repack](https://git-scm.com/docs/git-repack)
 - [RT-24 — Canonical Semantic Representation, Diff, and Three-Way Merge](../RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md)
 - [Git Representation and Semantic Merge](../RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md)
-- [ADR-014](../../../draft/adr/014-git-semantic-merge.md) — proposed; not accepted
+- [ADR-014 at report publication](https://github.com/aivibeflow/LLMLang/blob/824c2960aa65dbecdba8aade85175f0c221f1f3f/docs/adr/014-git-semantic-merge.md) — historical Proposed status. The current [ADR-014](../../../draft/adr/014-git-semantic-merge.md) accepts the reconstruction and merge boundary and leaves encoding open.

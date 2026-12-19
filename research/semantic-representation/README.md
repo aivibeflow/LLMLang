@@ -12,6 +12,10 @@ This direction groups related research studies without changing their RT identif
 
 ## Studies
 
+- [Mixed SPG and evidence archive](RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md) compares physical partitions of the same typed values, tests, models and exact receipts.
+- [Deterministic JSON and CBOR identity comparison](RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md) publishes cross-runtime exact bytes, digests and migration vectors.
+- [Integrated SPG and identity recheck](RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) compares graph and evidence layouts and replays the exact identity and lifecycle fixtures.
+
 | ID | Scope |
 |---|---|
 | [RT-05](RT-05/) | Canonical program representation and semantic identity |
@@ -24,6 +28,7 @@ This direction groups related research studies without changing their RT identif
 - [SCC dependency scheduling](RT-06/RT-06-SCC-DEPENDENCY-SCHEDULING-2026-11-25.md) — deterministic cyclic analysis and topology change controls.
 - [Dependency role closures](RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md) — execution, verification and source audit input closures.
 - [Guarded SPG dependency discovery](RT-06/RT-06-SPG-GUARDED-DEPENDENCY-DISCOVERY-2026-11-25.md) — source sites, typed guards, execution witnesses and conservative may sets.
+- [Guarded server call replay](RT-06/RT-06-SERVER-CALL-REPLAY.md) — source verification, graph correspondence, and native lowering across three snapshots.
 - [Typed change-impact planning](RT-06/RT-06-TYPED-CHANGE-IMPACT-2026-11-25.md) — distinct requirement, contract, design, implementation and target paths.
 - [SPG index reconciliation](RT-06/RT-06-SPG-INDEX-RECONCILIATION-2026-11-25.md) — candidate tests and decisions needed for normative adoption.
 - [RT-05 source occurrence evidence after formatting](RT-05/RT-05-SOURCE-OCCURRENCE-EVIDENCE-2026-11-25.md)
@@ -59,6 +64,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-05 normalization boundaries](RT-05/RT-05-NORMALIZATION-BOUNDARIES-2026-11-25.md) distinguishes structural normalization from checked observation-preserving rewrites.
 - [RT-05 nodes, references and selection](RT-05/RT-05-NODES-REFERENCES-AND-SELECTION-2026-11-25.md) checks typed occurrence, archive, reachability, selection and ownership boundaries.
 - [RT-05 typed SPG, layered judgments and artifact boundaries](RT-05/RT-05-LAYER-AUTHORITY-AND-ARTIFACT-BOUNDARIES-2026-11-25.md) specifies separate structural, refinement, source and generated-output evidence.
+- [RT-35 local catalog scale](RT-35/RT-35-LOCAL-CATALOG-SCALE.md) measures retrieval coverage, exact decisions and index updates using separate SQLite catalogs and held-out families.
 - [RT-35 shortlist length](RT-35/RT-35-RETRIEVAL-CUTOFF.md) compares false uniqueness claims at 48 cutoffs across five ranking methods.
 - [RT-35 scoped response and automatic-resolution gates](RT-35/RT-35-RESPONSE-AND-RESOLUTION-GATES-2026-11-25.md) checks scoped field projection and exact evidence before binding.
 - [RT-35 retrieval corpus, channel costs and index lifecycle](RT-35/RT-35-CHANNEL-COST-AND-CORPUS-2026-11-25.md) compares five exact ranking projections, their costs and a separate persistent publication protocol.

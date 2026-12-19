@@ -26,6 +26,7 @@ This direction groups related research studies without changing their RT identif
 - [SGLang and LLMLang](RT-01/COMPARISON-SGLANG-LLMLANG.md) traces a schema-valid proposal through revision checks and contract verification. [Related projects and planned comparisons](../../PLAN.md#41-model-assisted-authoring)
 - [Related-project landscape](RT-01/RESEARCH-RELATED-PROJECTS.md) and [focused comparison](RT-01/RESEARCH-DEEP-COMPARISON.md). The focused study updates the overlapping four-project coverage.
 - [RT-04 finite contract relations](RT-04/RT-04-CONTRACT-RELATIONS-FINITE-COMPARISON-2026-11-25.md) — compares exact identity, full and scoped refinement, and value versus trace equivalence.
+- [RT-02 review packet and withdrawal checks](RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md) compares information across the four views and checks reconstruction on a second source-bound requirement.
 - [RT-02 controlled review protocol](RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md) — four-arm packets and predeclared scoring with a synthetic instrument check.
 - [RT-02 clause reconstruction and mutation pilot](RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md)
 - [RT-02 requirement lifecycle binding](RT-02/RT-02-ARTIFACT-LIFECYCLE-BINDING-2026-11-25.md) — tests exact review and execution evidence against controlled revisions.
@@ -35,13 +36,79 @@ This direction groups related research studies without changing their RT identif
 - [RT-02 fail-closed evidence gates](RT-02/RT-02-FAIL-CLOSED-EVIDENCE-GATES-2026-11-25.md) — composes independent intent, formal-contract and implementation gates.
 - [RT-02 property revision impact](RT-02/RT-02-PROPERTY-REVISION-IMPACT-2026-11-25.md) — distinguishes property evidence reuse and exact package review renewal.
 - [RT-02 requirement class and risk coverage](RT-02/RT-02-REQUIREMENT-CLASS-AND-RISK-COVERAGE-2026-11-25.md) — compares three bounded requirement classes under distinct evidence policies.
+- [RT-01 engine cache structures](RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md) compares the pinned SGLang radix cache and vLLM block pool and request manager over the same finite token grid.
+- [T33 cancellation histories](RT-01/RT-01-T33-CANCELLATION-HISTORIES.md) checks whether observed overlapping request and selection intervals admit a legal sequential witness.
+- [T33 cooperative handoff](RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md) checks phase-aware cancellation and the frozen cleanup result after an actual source-to-destination worker transfer.
+- [T33 cooperative cleanup](RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md) checks phase-aware cancellation, matching ready signals and frozen-outcome publication on the native movable scope.
+- [T33 movable-scope cleanup](RT-01/RT-01-T33-MOVABLE-CLEANUP.md) separates cancellation during a parked cleanup phase from cancellation during the synchronous destructor.
+- [T33 threaded wakes](RT-01/RT-01-T33-THREADED-WAKE.md) checks duplicate and obsolete wakers against the exact native local runtime.
+- [T51 overlapping writers](RT-01/RT-01-T51-OVERLAPPING-WRITERS.md) checks lock refusal, stale retry and atomic receipt visibility over 4,608 controlled publication histories.
+- [T42 operational copy proof](RT-01/RT-01-T42-OPERATIONAL-COPY.md) checks ordered trace equivalence under the exact stored body's scoped interpretation.
+- [Formal pilot recheck](RT-01/RT-01-FORMAL-PILOT-RECHECK.md) reconciles six fresh T33, T42 and T51 executions and records each qualified scope and unsupported claim.
+- [RT-01 formal pilot qualification](RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) checks T33, T42 and T51 reference discriminators and preserves correspondence limits. The [T33 runtime projection](RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) compares local-executor cleanup acknowledgments and flags.
+- [RT-01 shipped length API migration](RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) checks an archived syscall package edit and three matched language controls through one process oracle.
+- [RT-01 native T04 qualification](RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) checks seeded rebate defects through exact contracts, native execution and the independent helper oracle.
+- [RT-01 T05–T06 provider replay](RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) checks two consumers, staged compatibility and clean native builds with exact dependency pins.
+- [RT-01 T07 native stock ledger](RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md) checks every public reachable stock state, detects two transfer faults and records the current state-verifier limit.
+- [RT-01 T08 order composition](RT-01/RT-01-T08-ORDER-COMPOSITION.md) joins the native stock and pricing providers in a bounded host fixture and checks full order records after every transition.
+- [RT-01 T09 idempotent composition](RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md) checks exact replay, conflict and first-reply retention over the public trace and its bounded insertions.
+- [RT-01 T10 basket composition](RT-01/RT-01-T10-BASKET-COMPOSITION.md) separates ordered retry identity from aggregate stock and checks reservation, cancellation and shipment across four-line baskets.
+- [RT-01 T11 expiry composition](RT-01/RT-01-T11-EXPIRY-COMPOSITION.md) checks ordered expiration before repeat submissions and native stock release at exact logical thresholds.
+- [RT-01 T12 durable expiry](RT-01/RT-01-T12-DURABLE-EXPIRY.md) checks committed prefixes, event history and repeat recovery through actual SQLite worker stops.
+- [RT-01 T13 concurrent reservations](RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md) compares replies and reopened durable stock and journal state against permitted serial orders and checks completion separately.
+- [T14 policy cutover](RT-01/RT-01-T14-POLICY-CUTOVER.md) preserves old replies, deadlines and events across an atomic policy activation and rejects a mixed generation.
+- [T15 promotion choice](RT-01/RT-01-T15-PROMOTION-CHOICE.md) checks the complete public tagged price domain and records the exact production contract and caller boundaries.
+- [T16 partial refund](RT-01/RT-01-T16-PARTIAL-REFUND.md) checks cumulative rounding, exact scalar publication and replay of the original refund reply.
+- [T17 discount allocation](RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md) checks position-level remainder allocation and applies the verified refund decision to the original line counters.
+- [T18 currency settlement](RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md) checks nearest-even rounding, exact remainder ordering and compensation against frozen target amounts.
+- [T19 expiring points](RT-01/RT-01-T19-EXPIRING-POINTS.md) checks exact point splits and logical expiration against a labeled-point oracle and the native T11 order path.
+- [T20 split fulfillment](RT-01/RT-01-T20-SPLIT-FULFILLMENT.md) checks 24,742 reachable states and detects two ownership errors that preserve aggregate stock.
+- [T21 nested transactions](RT-01/RT-01-T21-NESTED-TRANSACTIONS.md) checks owner and outsider views through real SQLite savepoints over 155,582 observations.
+- [T22 asynchronous cancellation](RT-01/RT-01-T22-ASYNC-CANCELLATION.md) checks every request subset with real asyncio task cancellation and keeps delivery, publication and lease release observable.
+- [T23 out-of-order events](RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md) checks stream-local prefix application and exact running-total logs against independent replay.
+- [T24 distributed reservations](RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md) checks 1,016 persisted coordinator and participant histories, including loss, duplicate delivery and restart after local commits.
+- [T25 hierarchical quotas](RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md) compares 28,828 sequential observations and 30 real overlapping admissions against ticket-derived subtree usage.
+- [T26 transitive rebate migration](RT-01/RT-01-T26-TRANSITIVE-REBATE.md) checks the shared zero adapter, immutable client guarantees and both transitive native paths.
+- [T27 many consumers](RT-01/RT-01-T27-MANY-CONSUMERS.md) checks exact role-sensitive references and exhaustive native outputs for 36 packages.
+- [T28 historical migration](RT-01/RT-01-T28-HISTORICAL-MIGRATION.md) checks original-policy decomposition, ordered refusal and recovery through 59 real worker exits.
+- [T29 interacting pricing and expiry rules](RT-01/RT-01-T29-INTERACTING-RULES.md) checks the exact pricing contract and strict tie rule, then composes expiry before replay and immutable historical receipts.
+- [T30 longitudinal maintenance](RT-01/RT-01-T30-LONGITUDINAL-MAINTENANCE.md) checks the five public cumulative SQLite releases, including three refused candidates and ten frozen-client regressions.
+- [T31 FIFO mutex](RT-01/RT-01-T31-FIFO-MUTEX.md) checks exact typed guards, FIFO safety, fairness and a separate overlapping host claim trace.
+- [T32 bounded FIFO channel](RT-01/RT-01-T32-BOUNDED-FIFO.md) checks projected put/take guards, temporal safety and fairness, and separate producer and consumer overlap.
+- [T34 readers–writer lock](RT-01/RT-01-T34-READERS-WRITER.md) checks generated eligibility guards, shared reader states, exclusion and per-client fairness.
+- [T35 concurrent bank transfers](RT-01/RT-01-T35-CONCURRENT-TRANSFERS.md) checks all 209,167 states, exact settlement history and finite progress under explicit fairness.
+- [T36 lease fencing](RT-01/RT-01-T36-LEASE-FENCING.md) checks 13,528 authority states and replays fenced writes and immutable receipts through native guards and durable SQLite.
+- [T37 two-phase commit cancellation](RT-01/RT-01-T37-TWO-PHASE-COMMIT.md) checks cancellation, durable abort markers and progress under explicit delivery fairness.
+- [T38 replicated log](RT-01/RT-01-T38-REPLICATED-LOG.md) checks prefix, quorum and application guards, fair progress and a separate SQLite replay.
+- [T39 consensus reconfiguration](RT-01/RT-01-T39-CONSENSUS-RECONFIGURATION.md) checks joint quorum, retained accepted values and delayed durable certificates.
+- [T40 distributed order composition](RT-01/RT-01-T40-DISTRIBUTED-ORDER.md) checks all 2,427 finite states and replays both durable settlement outcomes with journal freeze and a fenced shipment retry.
+- [T41 checked array sum](RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md) checks first-failure read order in Lean, 7,381 arrays per native optimization and protected-suffix controls at both signed limits.
+- [T41 loaded read order](RT-01/RT-01-T41-NATIVE-READ-ORDER.md) traces every load across 2,586 calls to three exact O3 entries.
+- [T41 loaded arithmetic](RT-01/RT-01-T41-LOADED-ARITHMETIC.md) checks the three exact guard layouts and proves both directional predicates and the successful signed addition.
+- [T43 unsigned binary search](RT-01/RT-01-T43-UNSIGNED-SEARCH.md) checks the unsigned source interpretation and 71,375 native probe observations per optimization against interval and membership oracles.
+- [T44 in-place range sort](RT-01/RT-01-T44-UNSIGNED-SORT.md) checks unsigned access bounds, multiplicity and 10,791 subrange cases per optimization with a monitor that catches writes restored by return.
+- [T45 linked-list reversal](RT-01/RT-01-T45-LIST-REVERSAL.md) checks entry-order progress and exact link changes in Lean and compares both native walks over 3,914 cases per optimization.
+- [T46 AVL insertion and traversal](RT-01/RT-01-T46-AVL-TREE.md) checks structural ordering, balance and both-child traversal in Lean and 21,366 native insertion cases per optimization, including all four rotation choices.
+- [T47 wide signed allocation](RT-01/RT-01-T47-WIDE-ALLOCATION.md) checks exact wide arithmetic and nearest-even rounding, then compares 1,863 native quota vectors and their reversals per optimization.
+- [T48 sequential and chunked equivalence](RT-01/RT-01-T48-CHUNK-EQUIVALENCE.md) proves full trace equality for partitioned inputs in Lean and compares 395,950 native account histories per optimization.
+- [T49 checked divide LLVM transformation](RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md) checks a one-call transformation of actual compiler-emitted LLVM IR across 13,500 result, event and divide-count observations.
+- [T50 linked x86-64 copy](RT-01/RT-01-T50-LINKED-COPY.md) checks the exact O3 ELF entry, 4,224 real ordered memory accesses and the separate modeled copy and ABI correspondence limits.
+- [T50 instruction-step replay](RT-01/RT-01-T50-STEP-CORRESPONDENCE.md) reconstructs 61 instructions from bytes and matches register, flag and memory predictions on every observed hardware step.
+- [T52 generation-checked queue](RT-01/RT-01-T52-GENERATION-QUEUE.md) checks 980 states and both consumer races, including stale resolution after slot reuse and pending-head fairness.
+- [T53 hierarchical quota transfers](RT-01/RT-01-T53-QUOTA-TRANSFERS.md) checks 156,832 states and actual threaded schedules for competition, settlement and immutable spending origins.
+- [T54 distributed payment](RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md) checks 960 states, a pending-reply cycle and 13 SQLite process exits per optimization across precommit and postcommit cuts.
+- [T55 scheduler refinement](RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md) checks 3,208 projected states, paired pending-signal continuations and four refinement or progress controls.
+- [T56–T69 public semantic calibration](RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md) checks all seven frozen public pairs, exact body observations and supplied clause witnesses.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
+- [RT-31 production scalar profiles](RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md) compares structured and braced authoring, exact identity and backend/native observations in the shipped Toolchain.
+- [RT-31 exact context tokenization](RT-31/RT-31-CONTEXT-TOKENIZATION.md) compares three reversible public-context renderings with two released token vocabularies.
 - [Token-efficiency notes](RT-31/TOKEN_EFFICIENCY.md). Exploratory options for authoring and context size.
 
 ## Dedicated research artifacts
 
+- [Hosted RT-03/04 semantic evidence recheck](RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) and [native cancellation visibility](RT-04/RT-04-CANCELLATION-VISIBILITY.md) delimit source, authorization and isolation claims.
 - [RT-04 identity and proof boundaries](RT-04/RT-04-IDENTITY-AND-PROOF-BOUNDARIES-2026-11-25.md) checks semantic field roles and exact observation receipts.
 - [RT-04 reconciliation and guard coverage](RT-04/RT-04-RECONCILIATION-AND-GUARD-COVERAGE-2026-11-25.md) checks restored terminal subjects and alias, reentry and effect coverage.
 - [RT-04 source ownership and grant boundaries](RT-04/RT-04-SOURCE-OWNERSHIP-AND-GRANT-BOUNDARIES-2026-11-25.md) checks exact call coverage, ownership paths and current capability ancestry.

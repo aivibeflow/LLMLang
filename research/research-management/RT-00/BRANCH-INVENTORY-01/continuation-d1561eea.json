@@ -1,0 +1,371 @@
+{
+  "prior": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "branch": "d1561eea0ea9af6dca9a6495ffbf5a521141b74a",
+  "exact_inventory_items": 5364,
+  "added": 1098,
+  "changed": 45,
+  "removed": 0,
+  "duplicates": {
+    "1bc7f9dd44a62a87c499c946ed855070b0ce36b8": [
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/preserving_O3_partition.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/reverse_effects_O3_partition.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/store_on_error_O3_partition.lrat"
+    ],
+    "375cca57108e83df9866ab4a8db472523f1601ed": [
+      "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/generated/safety.cfg",
+      "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/generated/sample/sample.cfg"
+    ],
+    "3e31df33f33b517ba4291eb37038e83aa5c54a40": [
+      "research/language-design/RT-01/T14-POLICY-CUTOVER-01/generated/policy-2.words.gz",
+      "research/language-design/RT-01/T27-MANY-CONSUMERS-01/generated/81991a8bc1d5a5ffc82f7048fd40e28da7ed07a480cccb3f1c4228354f8d1a72.words.gz"
+    ],
+    "3f65111b0954e679bfb467ad35ba26124ae2b0e3": [
+      "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/symbolic-smt-results/absolute-stdout.txt",
+      "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/symbolic-smt-results/zero-final-stdout.txt"
+    ],
+    "68f1889000ecfcaf388fb026e35975253462ad99": [
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/preserving_O3_complete_mismatch.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/reverse_effects_O3_status_and_stores_mismatch.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/store_on_error_O3_status_and_effects_mismatch.lrat"
+    ],
+    "6d561f1f1292650defe7db345f5c7a9924389b7e": [
+      "research/runtime-and-systems/RT-26/ACCOUNTING-OVERHEAD-01/evidence/controls/cancellation.json",
+      "research/runtime-and-systems/RT-26/LINUX-IO-CANCEL-01/evidence.json"
+    ],
+    "90908ac537810c38f3eb286af53167f8e181c540": [
+      "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/wider_input.smt2",
+      "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/wrong_body.smt2"
+    ],
+    "96aefd1e590246f8575f1b1df484259213f315da": [
+      "research/language-design/RT-01/T14-POLICY-CUTOVER-01/generated/policy-1.words.gz",
+      "research/language-design/RT-01/T26-TRANSITIVE-REBATE-01/generated/t26_adapter.words.gz",
+      "research/language-design/RT-01/T26-TRANSITIVE-REBATE-01/generated/t26_receipt.words.gz",
+      "research/language-design/RT-01/T27-MANY-CONSUMERS-01/generated/7b967daee61e7d7b6efd5574d53e3c4daff49abeb37425f6e320e0146e749b2a.words.gz"
+    ],
+    "99875447fbe8c2532e8195c90d15c15a76517a8b": [
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/preserving_O0_partition.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/reverse_effects_O0_partition.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/store_on_error_O0_partition.lrat"
+    ],
+    "a16ac1b71b2692ad8e4033cc90488ff119e4955a": [
+      "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/Abstract.tla",
+      "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/generated/Abstract.tla"
+    ],
+    "bcace1cf8add1b731faa9662584a8292c5e05ca3": [
+      "research/runtime-and-systems/RT-26/ACCOUNTING-OVERHEAD-01/evidence/controls/socket.json",
+      "research/runtime-and-systems/RT-26/LINUX-SOCKET-BUDGET-01/evidence.json"
+    ],
+    "c4957062cf68454f28ff3b5432a647b3f9cb3b50": [
+      "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/Cargo.lock",
+      "research/compiler-and-translation/RT-13/cranelift-checked-add/Cargo.lock"
+    ],
+    "d645695673349e3947e8e5ae42332d0ac3164cd7": [
+      "research/references/snapshots/OCI/LICENSE-APACHE-2.0.txt",
+      "research/references/snapshots/REAPI/LICENSE-APACHE-2.0.txt"
+    ],
+    "eb93e3ea755fd179abf4a1bfe55d72d09647f96b": [
+      "research/runtime-and-systems/RT-26/ACCOUNTING-OVERHEAD-01/evidence/controls/migration.json",
+      "research/runtime-and-systems/RT-26/MIGRATING-CPU-01/evidence.json"
+    ],
+    "fde0f7671c8f08d8f86f09c0695dbb1d53f416bc": [
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/preserving_O0_complete_mismatch.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/reverse_effects_O0_status_and_stores_mismatch.lrat",
+      "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/lrat/store_on_error_O0_status_and_effects_mismatch.lrat"
+    ]
+  },
+  "navigation": {
+    "roots": [
+      "research/README.md",
+      "PLAN.md"
+    ],
+    "summary": {
+      "artifacts": 5364,
+      "markdown_mdx_documents": 1443,
+      "artifacts_reachable_by_document_links": 3786,
+      "documents_reachable_by_document_links": 1364,
+      "artifacts_reachable_with_directory_links": 5364,
+      "documents_reachable_with_directory_links": 1443,
+      "documents_without_a_direct_index_link": 353,
+      "documents_without_an_incoming_document_link": 67
+    },
+    "artifacts_unreachable_with_directory_links": [],
+    "unresolved_local_path_occurrences": [
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/alive2.png"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/google.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/nlnet.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/woven.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/matterlabs.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "BugList.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "annotations.md#rules"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "image-index.md#image-index-property-descriptions"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "considerations.md#ebnf"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "considerations.md#canonicalization"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "layer.md#applying-changesets"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "config.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "annotations.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "conversion.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md#compatibility-matrix"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md#compatibility-matrix"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "config.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "config.md#imageid"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#applying-changesets"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#file-attributes"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#gzip-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "./layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#gzip-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "./layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#zstd-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "annotations.md#rules"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "annotations.md#pre-defined-annotation-keys"
+      }
+    ]
+  },
+  "snapshot_files": [
+    {
+      "source": "LICENSE",
+      "local": "research/references/snapshots/MCP/LICENSE.md",
+      "upstream_blob_sha": "4a93985763241755401a10678395303de4e720ba",
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "docs/specification/2026-07-28/basic/index.mdx",
+      "local": "research/references/snapshots/MCP/basic-index.mdx",
+      "upstream_blob_sha": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "docs/specification/2026-07-28/basic/authorization/index.mdx",
+      "local": "research/references/snapshots/MCP/authorization.mdx",
+      "upstream_blob_sha": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "docs/specification/2026-07-28/basic/transports/index.mdx",
+      "local": "research/references/snapshots/MCP/transports.mdx",
+      "upstream_blob_sha": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "schema/2026-07-28/schema.json",
+      "local": "research/references/snapshots/MCP/schema.json",
+      "upstream_blob_sha": "213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8",
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "LICENSE",
+      "local": "research/references/snapshots/OCI/LICENSE-APACHE-2.0.txt",
+      "upstream_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "repository": "opencontainers/image-spec",
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "descriptor.md",
+      "local": "research/references/snapshots/OCI/descriptor.md",
+      "upstream_blob_sha": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "repository": "opencontainers/image-spec",
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "manifest.md",
+      "local": "research/references/snapshots/OCI/manifest.md",
+      "upstream_blob_sha": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "repository": "opencontainers/image-spec",
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "image-layout.md",
+      "local": "research/references/snapshots/OCI/image-layout.md",
+      "upstream_blob_sha": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "repository": "opencontainers/image-spec",
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "LICENSE",
+      "local": "research/references/snapshots/Alive2/LICENSE-MIT.txt",
+      "upstream_blob_sha": "82e50dda93fcfb77e6ba072106019c323d015681",
+      "repository": "AliveToolkit/alive2",
+      "commit": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "README.md",
+      "local": "research/references/snapshots/Alive2/README.md",
+      "upstream_blob_sha": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "repository": "AliveToolkit/alive2",
+      "commit": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "LICENSE",
+      "local": "research/references/snapshots/REAPI/LICENSE-APACHE-2.0.txt",
+      "upstream_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "repository": "bazelbuild/remote-apis",
+      "commit": "e0c0554bfc8a37abf336c3e78070684367738e1d",
+      "local_matches_manifest": true
+    },
+    {
+      "source": "build/bazel/remote/execution/v2/remote_execution.proto",
+      "local": "research/references/snapshots/REAPI/remote_execution.proto",
+      "upstream_blob_sha": "67615206f8386fd412bae02e5b2abe75a87160cc",
+      "repository": "bazelbuild/remote-apis",
+      "commit": "e0c0554bfc8a37abf336c3e78070684367738e1d",
+      "local_matches_manifest": true
+    }
+  ],
+  "translation_candidates": [
+    {
+      "russian": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+      "english_same_stem": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md"
+    },
+    {
+      "russian": "research/formal-verification/VERIFICATION-COVERAGE.ru.md",
+      "english_same_stem": "research/formal-verification/VERIFICATION-COVERAGE.md"
+    },
+    {
+      "russian": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md",
+      "english_same_stem": "research/language-design/RT-01/LLMLang-CONCEPT.md"
+    },
+    {
+      "russian": "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md",
+      "english_same_stem": "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.md"
+    }
+  ]
+}

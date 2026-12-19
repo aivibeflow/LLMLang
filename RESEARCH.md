@@ -16,9 +16,36 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 **Research corpus at plan creation:** 102 files under `research/`
 
+## Current compatibility evidence
+
+The [pinned plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md) inventories 79 checklist entries and preserves the broader and externally dependent studies. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
+
+
+The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
+
+The [continuation claim review](research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) verifies exact source inputs and independently rechecks published outcomes for seven recent reports. The [corpus relationship delta](research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) preserves the prior publication and records the correction to the accepted merge status reference.
+
 ## Stage 0 — Research inventory and evidence hygiene
 
+- [Native comparative claim audit](research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently checks eight continuation claims, including F64 result digests, Dafny native-domain combinatorics and the exact T33 cancellation boundary.
+
+- [Baseline pin audit](research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks 133 distinct references and verifies where two archived studies gained executable fixtures. It reproduces 24 RT-11 action-count rows and all seven RT-24 tests.
+
+- [ADR status reference review](research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) distinguishes dated and live decision references across 19 occurrences, repairs six, and reproduces 18 prototype tests at the recovered RT-19 publication parent.
+
+- [Receipt source resolution](research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) checks 1,336 source declarations in 747 receipts, verifies six producer aliases and three historical pins, and reproduces the LLVM flag outcomes with four path-qualified source inputs.
+
 ### 0.1 Reconcile the research corpus
+
+**Current pinned reconciliation (2026-12-18):** The [corpus audit](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) inventories 4,266 files at `9176a014`, restores three historical source citations and indexes the thread-publication study. The study records a scoped translation gap, external retrieval results and snapshot identity. Semantic relationship coverage remains partial.
+
+**Bilingual companion review (2026-12-18):** The [translation study](research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the concept's RT-36 and public-interface evidence differences, aligned proof boundaries in the verification overview, and the paired scope and limits for all 38 feasibility directions.
+
+**Scenario 16 archival search (2026-12-18):** The [archival audit](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md) recovers both neighboring reports and their historical paths at two pinned refs. Prototype 16 refers to Scenario 15 in its original publication. The public records searched leave the missing scenario's intended subject unknown.
+
+**Historical run provenance (2026-12-18):** The [publication audit and fresh replays](research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md) verify all eight report blobs and trees and twelve associated source blobs. Five Python/C cases reproduced their bounded counts and Scenario 133 matched 125,952 native Rust observations at the publication snapshot on macOS arm64. Source-only studies retain their recorded scope and original run linkage remains unverified.
+
+- At `9176a014`, an exact 4,266-file inventory agrees with independent archive hashing. The same audit records duplicate roles, navigation repairs, the unresolved Scenario 16 subject and all eight publication identities. Five new archived-source replays passed on the current Linux host. See the [plan-baseline inventory and provenance report](research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md).
 
 - Enumerate every tracked file under `research/` from the recursive Git tree; record its path, Git blob SHA, byte size, coarse artifact category, and path-based research-item traceability in [the corpus inventory snapshot](research/research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json).
 - Perform first-pass content/heading/reference triage of all 36 previously low-confidence root-level entries; add explicit RT/Stage 0 mappings, candidate plan-stage metadata, and review basis in the inventory and [semantic traceability report](research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md). This is triage, not full claim-level validation.
@@ -46,6 +73,26 @@ The register is textual because its primary purpose is to locate evidence by wor
 **Research navigation reachability (2026-11-24):** The [RT-00 B10 audit](research/research-management/RT-00/RT-00-B-10-INDEX-REACHABILITY-2026-11-24.md) reaches all 849 tracked research files from the research index or this plan through local links and explicitly linked directory listings. The prior tree had 65 unreachable paths under the same model. Structural discoverability is verified for this tree. External snapshot completeness, semantic review and underlying claims remain open.
 
 **Changed-artifact role review (2026-11-24):** The [RT-00 B11 ledger](research/research-management/RT-00/RT-00-B-11-CHANGED-ARTIFACT-ROLES-2026-11-24.md) classifies all 95 deltas left by the first navigation projection. Thirty additional records are equal under the broader command-path projection. The report records the RT-36 translation coverage gap and the remaining semantic, experimental and independent review obligations.
+
+- [Latest pinned branch inventory](research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md#latest-checkpoint-and-repeated-proof-inputs) verifies 4,904 artifacts. A direct Boogie replay shows that two cases with identical SMT-LIB relation queries have different body outcomes. Both subject-specific evidence references remain necessary.
+
+- [MCP schema portability](research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md) validates the exact reference bundle and checks 60 instance dispositions across two engines. It distinguishes the reference snapshot's named request constraints from those of the Toolchain's older negotiated session.
+
+- [REAPI import closure](research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md) compiles the exact copied source with its upstream-locked dependencies. Fifteen file descriptors contain the expected 23 import edges, and three omissions independently fail the same compiler.
+
+- [Verification coverage companion](research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md) pairs the historical English and Russian matrices across 22 substantive rows and the candidate routing diagram, preserving the original evidence cutoff and references.
+
+- [Continuation relationship review](research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md) records 97 additional candidate pairs and judges seven of them. Four independently identified predecessor links escape the screen, keeping its candidate counts separate from semantic completeness.
+
+- [Relationship cue extension](research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md) compares three broader cue lists and reviews 24 sampled additions. Historical wording recovers the four known missed relationships at a cost of 490 extra candidates.
+
+- [Local link and anchor replay](research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md) checks 13,990 occurrences and repairs two outdated heading links. The 82 omitted or relocated snapshot targets retain their earlier dispositions.
+
+- [External citation continuation](research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md) records HTTP 200 for 30 of 31 added request URLs, one proxy refusal and exact Git blob verification for four replacements.
+
+- [Receipt source continuation](research/research-management/RT-00/RT-00-RECEIPT-CONTINUATION.md) resolves all 178 recognized flat source references in the changed receipt cohort and checks 26 nested generated-artifact identities. The old screen flagged 24 fields outside its suffix roster and two producer aliases.
+- [T14–T17 public policy claim audit](research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md) independently checks four policy studies against 26 pinned Git blobs.
+- [T40, T41 and T43 order and trace audit](research/research-management/RT-00/RT-00-ORDER-AND-TRACE-CLAIM-AUDIT.md) checks 24 pinned Git blobs, durable milestones and independently predicted observation streams.
 
 **Corpus text-overlap screen (2026-11-24):** The [RT-00 B12 screen](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md) checks all 87,990 Markdown/MDX pairs and reviews the 18 selected candidates. Four known translation or supersession controls escape the filter. Retain explicit claim lineage and manual semantic review. The Scenario 16 numbering gap needs author or archive evidence.
 
@@ -87,6 +134,30 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 
 **Current-main duplicate/index recheck (2026-11-23):** [RT-00 B7](research/research-management/RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md) re-enumerates main `02d0c3d065e160277b498e106646e8a02f2a43fd`: 607 research paths, 606 unique blobs, and only the intentional shared OCI/REAPI license duplicate. The index auditor found and the report corrects one broken LLMLang-authored RT-24 taxonomy link. After correction, 38 unresolved local targets are all in partial upstream OCI/Alive2 snapshots; 23 documents have no inbound links and 57 lack designated-index inbound links. These remain candidates for full content review, not automatic orphan findings. Claim/toolchain reproduction, semantic paragraph-level overlap review, those candidate files, Scenario 16, and external snapshot completeness remain open dependencies.
 ### 0.2 Establish research quality and decision rules
+
+**Pactern claim replay (2026-12-18):** The [scalar CLI audit](research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md) reproduces proved, refuted and unknown postconditions on pinned Pactern and Z3 and checks the separate managed approval source boundary.
+
+**SGLang claim replay (2026-12-18):** The [bounded audit](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md) checks 23,814 plain-token and bigram prefix cases and validates the illustrative scalar schema independently of the fixed postcondition. Live authoring performance remains unmeasured.
+
+**Evidence labels and warning limits (2026-12-18):** The [scoped synthesis](research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md) verifies five content-presence false alarms and the zero-warning RT-35 environment discrepancy. It recommends binding candidate draft changes to exact supporting claims and distinct decision authority.
+
+**RT-19 publication replay (2026-12-18):** The [macOS recovery replay](research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) reproduces eight SQLite/Git process-exit cases, seven supplemental controls and 133 native filesystem schedules. It bounds recovery to process failure and cooperating local publication.
+
+**RT-13 LLVM replay (2026-12-18):** The [Darwin toolchain replay](research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md) regenerates the O0 and O3 LLVM/lld 19.1.7 memory32 modules byte for byte and passes all 32,400 observations under Node.
+
+**RT-32 Lean replay (2026-12-18):** The [macOS arm64 proof replay](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md) checks the two SPG bindings with Lean 4.36.0, reproduces 14 observations and retains the altered-order and unsupported-subtraction controls. The Lean host target is the only difference in the replayed fixture ledger.
+
+**RT-25 macOS replay (2026-12-18):** The [Darwin arm64 study](research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md) verifies the system provider and all packet bytes, counts and checksums in 18 paired concurrent workload processes. It records host-specific throughput with one and four producers.
+
+**24-document queue (2026-12-18):** The [technical audit](research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md) verifies the original 24 blobs, records Q1–Q5 for each scoped claim, and preserves targeted archived replays and independent calculations. Human review fields retain their historical state.
+
+**Eight-claim handoff (2026-12-18):** The [technical review](research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md) records independent fixture/source checks for all eight claim boundaries, with fresh evidence for the finite JSON, scheduler and clean-merge counterexamples. The historical human handoff remains pending.
+
+**Recent claim checks (2026-12-18):** The [three-report audit](research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md) reproduces T04 helper reachability and RT-35 cutoff outcomes, records a Python-version difference in the RT-35 receipt, and checks the browser proposal's JavaScript number example without claiming target implementation evidence.
+
+- [Eight-claim technical handoff review](research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md) binds all claims to the archived reports and selected proof, wire, scheduler and merge checks. Its scope is separate from the 24-document cohort.
+- [24-document technical queue review](research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md) checks one source-bound claim per item against Q1–Q5 and records scope, reproducibility gaps and the limits of structural warnings.
+- [Representative baseline replays](research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md) checked the pinned RT-13 and RT-32 proofs, RT-19 publication and recovery fixtures, and 24 transfer runs on four native allocator providers.
 
 **Research output (2026-11-20):** [Research Quality and Decision Rules](research/research-management/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md) proposes a claim-level evidence vocabulary, report structure, traceability fields, and five review gates. This is a partial result; conventions are not yet accepted and existing artifacts have not been fully audited.
 
@@ -152,6 +223,7 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Status:** initial taxonomy and dependency map completed; ongoing validation remains part of each research task.
 ### 1.0 Intent, requirements, and human-validated formalization (RT-02)
 
+- [Review packet and withdrawal checks](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md) compares all 19 fixed cases in the four prepared views, verifies the CF-006 source-blind round trip against 3,402 observations per case, and replays the exact approval controls. Live model and participant performance stay unmeasured.
 **Existing evidence:** [Scenario 15 — Business Intent to Formal Contracts](research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md), [Scenario 17 — Typed Requirement IR](research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md), [Scenario 18 — Requirement Evolution and Semantic Impact](research/language-design/RT-02/RESEARCH-SCENARIO-18-REQUIREMENT-EVOLUTION-AND-SEMANTIC-IMPACT.md), and the [Requirement Reconstruction and Human Semantic Validation research proposal](research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md). Existing prototypes demonstrate bounded intent/clarification/provenance and typed-IR analysis; they do not implement a complete conversational elicitation or reconstruction workflow.
 
 - Check assignment-budget `UNKNOWN` in the finite requirement analyzer against both completed consistency and contradiction. Twelve cases separate exhausted budgets from complete enumeration, and the scenario helper returns no rows on exhaustion. [Finite requirement assignment bound](research/language-design/RT-02/RT-02-REQUIREMENT-ASSIGNMENT-BOUND-2026-11-24.md).
@@ -159,6 +231,9 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Status:** partially researched. The existing Scenario 15/17/18 work supplies important building blocks, but reconstruction fidelity, semantic-difference detection, and human-review effectiveness have not yet been experimentally validated. The linked research proposal includes a worked order-confirmation example and an experiment plan; it is not a normative architecture decision.
 ### 1.1 Semantic Program Graph and program representation
 
+- [Mixed SPG and evidence archive](research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md) compares three physical layouts, checks all 81 closed scalar round trips and rejects stale receipts after exact re-encoding.
+
+- [Integrated SPG and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) reproduces the storage and typed admission fixtures and identifies the exact boundaries of graph, physical block and proof receipt reuse.
 - Compare protected specifications in Pactern with contract refinement and exact call pins in LLMLang. A source review identifies an external approval check in Pactern and scopes the corresponding LLMLang question to the MCP publication path. [Pactern and LLMLang comparison](research/language-design/RT-01/COMPARISON-PACTERN-LLMLANG.md).
 - Compare pinned active requirements, per-edge witnesses and composed refinement. A finite sweep finds 462 locally witnessed designs with no common allowed outcome. Lean checks coverage composition and the missing-requirement counterexample. Production applicability, feasibility and authorization remain open. [Multiple requirement coverage](research/semantic-representation/RT-05/RT-05-MULTI-REQUIREMENT-COVERAGE-2026-11-24.md).
 - Compare exact cross-layer hashing and scoped checked judgments on a closed approval rule. Scoped evidence preserves two values and one judgment on a compatible requirement edit. Stale or missing evidence blocks release, and a trace-only control admits three incompatible cases. Multi-requirement coverage and production release policy remain open. [Layered refinement evidence](research/semantic-representation/RT-05/RT-05-LAYERED-REFINEMENT-EVIDENCE-2026-11-24.md).
@@ -193,6 +268,9 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Status** · Partially validated for the closed scalar and ordered-event fixture. The canonical schema, wider language and repository correspondence, and identity rules remain open.
 ### 1.2 Semantic identity, hashes, and canonical encoding
 
+- The [deterministic JSON and CBOR comparison](research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md) independently encodes 374 vectors with SHA-256 and SHA-512, re-encodes the original typed bytes after migration and refuses ten controls.
+
+- The [integrated identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md#resolve-operation-identity-conformance-and-lifecycle-separately) compares the native operation and implementation addresses, typed wire, exact digest migration, recursive boundaries and managed lifetime evidence under the same plan baseline.
 - Compare guarded execution keys across 19,200 scope and edit pairs. The exact possible-provider set still allows 1,708 stale reuses when the selection relation changes. A per-state projection preserves all scoped observations in the fixture and permits 3,187 safe reuses. General guards and identity envelopes remain open. [Guarded dispatch identity](research/semantic-representation/RT-05/RT-05-GUARDED-DISPATCH-IDENTITY-2026-11-25.md).
 - Compare five native adapters for 181 I64 literals. Ordinary JavaScript Number changes 56 accepted values and collapses 46 distinct pairs before hashing. Exact numeric lexemes, decimal text and fixed-width hexadecimal preserve every input and the complete typed graph root. General canonical formats and other scalar types remain open. [Cross-runtime I64 encoding](research/semantic-representation/RT-05/RT-05-CROSS-RUNTIME-I64-ENCODING-2026-11-25.md)
 - Compare four F64 identity and wire policies over 210 binary words in five native settings. Tagged exact bits preserve every word. Canonical NaN preserves the tested numeric vector, while merging signed zeros changes a reciprocal observation. Ordinary JSON refuses 28 nonfinite cases. Whole-language floating-point semantics and target coverage remain open. [Cross-runtime F64 identity](research/semantic-representation/RT-05/RT-05-CROSS-RUNTIME-F64-IDENTITY-2026-11-25.md)
@@ -204,6 +282,25 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Research output (2026-11-21)** · Python and Node agree on a typed UTF-8 identity fixture across 127 cases. The corpus distinguishes exact integers, Unicode, map order and identity domains. [Portable identity bytes](research/semantic-representation/RT-05/RT-05-PORTABLE-IDENTITY-BYTES.md)
 ### 1.3 Contracts and compatible implementations
 
+- [I64 public contract refinement](research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md) checks 45 predicate groups from exact Boogie captures. Two real bindings publish. A narrowed input, a weakened guarantee and a faulty body each lead to a distinct reported failure and refusal.
+
+- [I64 binding proof reuse](research/formal-verification/RT-33/RT-33-I64-BINDING-REUSE.md) checks eight real previews during a provider change, a provided-contract change and restoration. Reuse remains scoped to successfully verified procedures, and an invalid unbound body blocks publication after binding restoration.
+
+- [I64 overflow refinement](research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md) checks 36 emitted predicate groups and 22 controls. The Toolchain distinguishes a permitted but unobserved overflow from an actual overflow. At an input with no allowed provider outcome, refinement succeeds and the body check refuses publication.
+
+- [I64 call error confirmation](research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md) distinguishes real overflow, a violated call precondition and an abstract failure without a reproducing source outcome. All 38 independent predicate and outcome queries agree with the scoped interpretation of the four captured programs.
+
+- [I64 call premise reuse](research/formal-verification/RT-33/RT-33-I64-CALL-PREMISE-REUSE.md) records six production previews. Adding an unused declaration retains all original results. Consuming the weaker guarantee invalidates the caller body verdict, and restoring the old pin permits publication.
+
+- [Production backend correspondence](research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) compares exact integer Boogie output and native observations with concrete source probes. The [F64 companion](research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) replays the emitted Z3 queries on 410 exact bit-pattern assignments and records the direct C export limit. The [native bridge](research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md) checks exact unsigned-word round trips through the typed F64 provider at two native optimization levels. The [typed F64 rounding replay](research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md) matches the independent oracle on 27,436 native calls and checks both finite proof and unrestricted timeout outcomes.
+
+- [Controlled clause mutation matrix](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md) checks all 120 forms in the closed grammar and compares 66 changed typed packets. Scenarios expose 62 of those changes, and exact roster comparison detects all 66 revision differences.
+
+- [CF-007 and CF-008 composition](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md) checks 12 Lean statements and observes financial rollback and exact byte-sequence controls under declared source-model premises. The same conservation or count can hold for the faulty behavior.
+
+- [Finite Contract IR review comparison](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md) compares controlled sentences with typed trace rows over three source-bound slices, tests exact revision checking and records the unsupported contract families.
+
+- [Plan-baseline public profile check](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#plan-baseline-check-of-public-profiles-and-exact-binding) replays four exact ledgers and independently recounts conformance for all 320 native observations.
 **Existing evidence:** global semantic artifact store research; operation identity and analogue-discovery questions LL-001–LL-003; requirement/contract work in scenarios 15–19.
 
 **Status:** researched; decision pending on formal compatibility, refinement/substitution criteria, and the evidence needed for implementation selection.
@@ -221,6 +318,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 
 **Modular scalar caller theorem (2026-11-24):** The [Lean pilot](research/semantic-representation/RT-05/PUBLIC-INTERFACE-MODULAR-CALLER-2026-11-24.md) proves a caller contract from the abstract provider contract for every integer in a handwritten model. Two provider witnesses discharge the same theorem and three controls fail conformance. The 100 typed-SPG observations check finite source correspondence. General source correspondence, failure and ownership semantics, and authorization remain open.
 ### 1.4 Core language semantics (RT-03)
+
+- [Hosted RT-03/04 semantic recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) replays the four profiles, source CFG, exact QF_LIA route gate, grant revocation and proof identity cases. The [native visibility discriminator](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md) distinguishes transactional rollback from compensating an already observed debit across 144 cases.
 
 - Survey the principal semantic dimensions: value/computation model, evaluation strategy, purity and state, errors and cancellation, determinism, effects and observations, concurrency, termination/resources, and module composition.
 - Compare four coherent candidate profiles: pure functional (A), imperative/linear (B), concurrent/actor (C), and effectful functional (D).
@@ -255,6 +354,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 
 **Status:** researched at the candidate-survey level; partially validated only as a map of options and trade-offs. No semantic profile, evaluation strategy, effect model, or complete observation model has been accepted. The existing QF_LIA/Lean/Logos work covers a narrow relational fragment and is not a complete language semantics.
 #### 1.4.1 Type, effect, ownership, and capability alternatives (RT-04)
+
+- [Parsed effect-row replay](research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md) covers the complete call and branch set in its declared Boolean and depth-three domain. A lexical handler keeps writes within its scope, and deleting it requires extending the exported row.
 
 - Survey type identity/compatibility, refinement and typestate, inference, effect representations/handlers, ownership/borrowing/lifetimes, capabilities, concurrency/memory models, and error/resource outcomes.
 - Cross-map candidate RT-04 mechanisms against RT-03 profiles A–D without selecting a profile.
@@ -296,6 +397,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Foreign cleanup and descriptor aliases (2026-11-24):** The [Linux FFI probe](research/language-design/RT-04/RT-04-LINUX-OWNED-CLEANUP-2026-11-24.md) checks 64 native traces with a real `fclose` error and an independently opened lock contender. A surviving duplicate can preserve the underlying lock after staged cleanup closes the original descriptor. General source correspondence, cross-platform behavior and concurrent alias reconciliation remain open.
 ### 1.5 Prior-art study for semantic representation and identity
 
+- The [Unison identity replay](research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md) uses UCM 2.0.2 to compare 20 exact term references across five stages. Renames retain identities, provider replacement rewrites the named dependent, and editing a recursive member changes the shared hash. The symmetric component fails ordering. The linked LLMLang scalar fixture distinguishes stable exact pins from explicit snapshot rebinding.
+
 - Compare Unison's content-addressed code identity and codebase model.
 - Compare Git's object model and DAG with semantic object identity.
 - Compare LLVM IR identity and canonicalization limits.
@@ -304,6 +407,28 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 
 **Research output (2026-11-23):** [RT-15 prior-art identity and storage comparison](research/toolchain-and-collaboration/RT-15/RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md) reviews primary sources for Unison, Git, LLVM, Nix, Bazel, OCI, and Maven. Candidate synthesis keeps semantic objects, Git history, ActionKeys, artifact bytes, package references, and authenticated evidence as distinct layers. This closes the comparative survey only; the semantic object model, canonical identity payloads, dependency closure, compatibility rules, and trust policy remain open under §§1.1–1.3, 3.1–3.3, and 7.4.
 ## Stage 2 — Formal semantics and verification foundation
+
+- [Formal pilot recheck](research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md) repeats six T33, T42 and T51 checks and independently reconciles their exact subjects, counterexamples and observation boundaries.
+
+- [T33 cancellation histories](research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md) checks finite real-time order witnesses for 176 native histories and rejects 64 deliberately altered histories.
+
+- [T33 cooperative handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md) checks one physical worker migration in 72 native histories and compares all resulting receipts with the nonmigrating prototype.
+
+- [T33 cooperative cleanup](research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md) checks 72 bounded native histories across O0 and O3 and tests native cancellation bypass and stale registration controls.
+
+- [T33 movable-scope cleanup](research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md) checks 74 native histories across O0 and O3 and records a counterexample to directly equating a parked future with the T33 frozen-result cleanup phase.
+
+- [Dafny P01–P05 proof guidance and diagnostics](research/formal-verification/RT-07/RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md) isolates 24 proof-hint deletions under both bundled solver versions and compares diagnostics with ten exact LLMLang Toolchain reports. It records unsupported production proof obligations and the unmeasured participant outcomes.
+
+- [Dafny P01–P05 transfer comparison](research/formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md) verifies source bindings, compares 26 Dafny outcomes with the native obligations, and aggregates 468,468 enumerated native ABI calls plus ten separate controls.
+
+- [Dafny P03 sort](research/formal-verification/RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md) checks minimum selection and complete abstract traces and distinguishes sortedness from multiplicity across 317,824 native calls.
+
+- [Dafny P05 tree count](research/formal-verification/RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md) checks a typed recursive self-binding, structural rank and bounded conversion, and compares 16,488 native calls.
+
+- [Dafny P04 links](research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) checks parameterized reciprocity preservation and separates link and frame failures across 80,388 native calls.
+
+- [Dafny P02 search](research/formal-verification/RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks complete match coverage and termination in Lean and compares every selected index against the typed toolchain build at two optimization settings.
 
 **RT-08 · [Caller and helper coverage](research/formal-verification/RT-08/RT-08-HELPER-COVERAGE.md).** The 80,040 public T04 inputs reach 36,508 of the rebate helper’s 80,002 valid inputs. The seeded error at 2,999 cents occurs outside that set. Count direct contract coverage separately from caller exercise. This finite Python result leaves the LLMLang verifier trial open.
 
@@ -339,6 +464,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 **Status** — Partially validated. The pinned Lean 4.34.0 and Logos CI run validated the parser-state bridge, typed renderer and JSON decoder. Scenario 34 proves source-to-query preservation in the independent Lean IR for the finite Int/Bool fragment, including paired command executions. The connection from the proved formula to serialized queries and CPC assumptions remains open. [CI run 44175854422](https://github.com/aivibeflow/LLMLang/actions/runs/44175854422) · [Scenario 34](research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md)
 ### 2.3 Lean, Logos, SMT, and solver integration
+
+- [Certificate replay and trust boundaries](research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md) reproduces two exact solver proofs, three existing controls and the restricted arithmetic ledger. Three additional malformed or logically incomplete variants are refused. The archived full verdict's 2,118 native premises span 194 source modules and remain a separate trust boundary.
 
 - Complete explicit Lean build and test validation for the pinned Lean 4.34.0 environment and pinned Logos revision; CI run [44175854422](https://github.com/aivibeflow/LLMLang/actions/runs/44175854422) passed all build and test steps.
 - Implement the CPC parser-state bridge and exact symbol identity binding; obtain a successful pinned CI build and adversarial validation (CI run 44175854422 passed the existing parser-state tests).
@@ -418,6 +545,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-21)** · Lean checks preservation of result, error and ordered trace by a bottom-up rewrite over a typed scalar expression grammar. [RT-07 observable rewrites](research/formal-verification/RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md)
 ### Dafny language and verification transfer study (cross-cutting; Stage 2)
 
+- Check all five Dafny reference and faulty corpus pairs with two bundled Z3 versions. Both solvers reject the deliberate faults and retain two reduced-guidance variants. The report maps each proof and diagnostic to the LLMLang coverage and open correspondence. [Dafny P01–P05 corpus](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
 - Compare source-level modular verification and the Boogie/SMT workflow with LLMLang's Lean/Logos/SMT work. Record what to reuse, wrap, translate, independently check, or reject, including trust boundaries and `UNKNOWN`/timeout behavior.
 - Compare caller-only and closed Dafny/Boogie proofs on the same interval contract. The wrong provider keeps the caller proof and fails closure. Lean discharges the interval contract with standard axioms. Logos accepts the fine-grained CPC proof and rejects changed assumptions. Separate resource exhaustion, a host deadline and provider failure in the evidence. [Dafny modular proof closure](research/formal-verification/RT-07/RT-07-DAFNY-MODULAR-PROOF-CLOSURE-2026-11-25.md)
 - Specify a small Dafny-informed LLMLang contract subset for an experiment; do not adopt Dafny syntax or semantics by default. Include pre/postconditions, loop invariants, frame/effect bounds, termination, and explicit assumptions.
@@ -442,6 +570,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 ### 3.1 Semantic dependency model
 
+- [Guarded server call replay](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md) compares 12 exact verified call edges and 12 object callee edges with an enumerated reference across three snapshots. Only the selected edge changes on rebinding. The original package fails native lowering across all three snapshots, and all 12 calls in explicit-pin counterparts return the expected values.
+
 - Synthesize Scenarios 19, 20, 25 and RT-19/20/23 into a candidate Semantic Dependency Index contract; keep it explicitly non-canonical pending SPG schema decisions.
 - Define and implement an executable candidate SPG subset and typed dependency extractor; this is a research prototype, not the canonical language schema.
 - Specify candidate stable call-site identity, conditional target representation, and source/target relation constraints; validate them with focused tests.
@@ -459,6 +589,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 **Research output (2026-11-21)** · A closed scoped-lookup fixture distinguishes absent and present binding reads. Per-key projection reuses 216 results with zero observed false reuse, conditional on whole-layer admission. [Negative binding reads](research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md)
 ### 3.2 Incremental analysis and invalidation
+
+- [Guarded-call invalidation replay](research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md) checks exact dispositions against fresh daemon verification after four edits. Primed verification reuses three verdicts after an interface rebind and still refuses the source-confirmed invalid provider.
 
 **Existing evidence:** `research/SEMANTIC-COMPILATION-CACHE.md`, scenarios 18–28, and dependency graph prototypes.
 
@@ -478,6 +610,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-23):** [RT-33 build graph/cache options recheck](research/formal-verification/RT-33/RT-33-BUILD-GRAPH-CACHE-OPTIONS-RECHECK-2026-11-23.md) compares package-embedded cache data, optional package index references with separate CAS payloads, local/workspace cache, and team/remote cache. A 36-test focused suite passed. Current evidence favors local-first experimentation and optional cache metadata outside package semantic identity; remote trust, result-fetch lifecycle, cache-index merge/eviction and production dependency completeness remain external dependencies. No production format or layer is selected.
 ### 3.4 Quantify compilation speedup
 
+- Measure verification and native build across 50 real Toolchain Server pairs. Verification avoids Boogie/Z3 after an identical generated warm-up. Every measured native build invokes Rust compilation. Five paired ELF controls restore byte equality using source-path remapping. [Native pipeline rebuilds](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
 **Status:** analytical estimate researched in `research/COMPILATION-CACHE-SPEEDUP-ESTIMATE.md`; empirical benchmark results still required.
 
 **Research output (2026-11-23):** [RT-11 cache speedup model recheck](research/toolchain-and-collaboration/RT-11/RT-11-CACHE-SPEEDUP-MODEL-RECHECK-2026-11-23.md) reran the synthetic binding experiment on CPython 3.12.14 / Debian GCC 14.2.0. Clean-build outputs matched; action-count reuse patterns were reproduced, including a counterexample showing caller compile identity is not a safe executable-verification key. No durations or representative workloads were measured, so the analytical speedup ratios remain hypotheses and every empirical-performance checkbox above remains open.
@@ -497,6 +630,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** researched at architectural level; storage prototype and recovery tests remain open.
 ### 4.2 Git representation and repository model
 
+- Check 229 real v15–v17 frames during independent Protobuf/LZ4 reading, deterministic re-export and graph reconstruction. Two candidate index encoders agree through one million entries and a sparse lookup passes beyond 4 GiB. [Repository range reads](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md)
 - Native Git LFS 3.6.1 distinguishes the committed pointer, local media and filtered checkout or archive. Across fourteen settings, exact manifest, pointer, size and SHA-256 checks reconstruct seven available artifacts and refuse seven others. Path-based reuse accepts six wrong snapshots. External media retention and production transport remain open. [Git LFS object admission](research/toolchain-and-collaboration/RT-24/RT-24-LFS-OBJECT-ADMISSION-2026-11-25.md)
 - Compare cache-first reads for a sequential container, indexed independent records and ZIP from a clean Git clone. All layouts skip payload on a full hit. At half coverage, indexed and ZIP readers decode 128 records while the sequential reader decodes all 256. Exact Git metadata and content checks reject misplaced or mismatched values. Broader format workloads remain open. [Metadata-first cache reads](research/toolchain-and-collaboration/RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md).
 - Compare four physical layouts over 24 native Git histories at 0.01%, 1% and 10% replacement. Module shards preserve concentrated locality while hash shards spread the two larger edits. Segments minimize new payload bytes, and a compaction reduces the active checkout while retaining a larger Git pack. Clean clones reconstruct both roots. Longer and representative histories remain open. [Sharded Git history](research/toolchain-and-collaboration/RT-27/RT-27-SHARDED-GIT-HISTORY-2026-11-24.md).
@@ -520,7 +654,10 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - Compare a native file driver, explicit-context refusal and textual fallback across 12 temporary-repository cases. Merge, cherry-pick and rebase each report success for a pair with identical driver observations and different graph closure. Only the full pinned trees expose all three missing exact callees. [Native merge driver experiment](research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-GIT-MERGE-DRIVER-2026-11-24.md).
 - Compare native Git mergetool exit status with a repository-context adapter in 12 cases. Exact inputs and staged semantic reconstruction preserve an ordinary conflict and reject a stale index, a wrong input blob and two semantic conflicts. Native Git can leave no conflict stages despite a broken call. Missing tools and unsupported replay operations preserve the stages. General interactive resolution and publication still require their own gates. [Native mergetool experiment](research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-GIT-MERGETOOL-2026-11-24.md).
 - Sixteen native Git histories isolate two ordinary conflicts and eight declared profile collisions in otherwise clean Linux merges. Checking all prefixes catches the eight profile collisions while two Git configuration values still restore all fourteen clean trees on Linux. Native filesystem coverage on other profiles remains open. [Profile-bound Git paths](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md)
+- [Hosted RT-24 path replay](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md#hosted-linux-replay-and-target-checkout-probe) reproduces all sixteen histories and both ordinary conflicts on OverlayFS and tmpfs. It checks 56 exact-tree checkouts and compares four named projection models. Native case-insensitive volumes remain outside the measured scope.
 ### 4.5 End-to-end semantic merge and synchronized commit lifecycle
+
+- [Common identity histories](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md) compares stable entities, explicit lineage and scoped slots on the same eight Git histories. It checks exact clone reconstruction and 28 one-field changes across four profile tags, including omissions from the scalar-only key.
 
 - Reconcile RT-24 against the current identity/SPG research and executable subset; record the competing Stable Entity ID versus content-addressed-value models, occurrence/selection and lineage boundary, current prototype fields/limitations, hash-layer distinctions, and dependency-completeness gap in RT-24 Identity and SPG Reconciliation. No identity architecture or canonical SPG schema was selected.
 - Compare Studies 05–08 against rename, identical-value/different-occurrence, split/merge, move, call-site, and branch-merge scenarios in RT-24 Identity Architecture Decision Matrix. This completes the comparison, not the architecture decision.
@@ -598,6 +735,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-21)** · Across 1,260 orderings of nested task events, a transitive join matches the lifetime oracle. Publishing after direct task bodies leaves live loans in 198 schedules. [RT-10 structured scope join](research/runtime-and-systems/RT-10/RT-10-STRUCTURED-SCOPE-JOIN.md)
 ### 5.3 POSIX architecture and conformance
 
+- Compare the real LLMLang copy package with independently linked glibc and musl references across 66 observations. The routes agree on exact output, creation, alias and missing-path cases, and distinguish retained progress with EFBIG from signal termination. [LLMLang POSIX copy](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - A blocking pipe probe distinguishes returned EINTR from a handled signal followed by a restarted read. [POSIX read interruption](research/runtime-and-systems/RT-10/RT-10-POSIX-READ-INTERRUPTION.md)
 
 **Existing evidence:** `research/POSIX-RUNTIME-ARCHITECTURE.md`; related open questions LL-013–LL-019 in [open design questions](PLAN.md#open-design-questions).
@@ -644,6 +782,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** partially validated for this sequential mutable byte-view fixture. Broader cross-backend validation and initial target selection remain open.
 ### 6.3 LLVM backend
 
+- [Shared LLVM modes](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md) compares 360 checked AOT and ORC runs at two optimization intents and replays both host JIT drivers. The ordered-effect control fails in all four shared LLVM modes.
+
 - Compare split and fused binary64 rounding over 6,859 triples in C, Rust and Java. GCC contraction emits FMA and changes 77 outcomes. Explicit FMA matches the value oracle in all six profiles, while raw NaN bits differ in 114 cases. IR flags, exception modes, other architectures and broad lowering remain open. [Binary64 contraction](research/compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md).
 - Compare verifier-admitted LLVM `contract`, `nsz` and `nnan` on matched binary64 inputs. O3 contraction changes 77 outcomes, `nsz` changes the result for the negative-zero input, and `nnan` folds the classifier within its checked input domain. Strict and explicit fused operations match their oracles. Dynamic rounding, broader flags and source proofs remain open. [LLVM floating-point flags](research/compiler-and-translation/RT-13/RT-13-LLVM-FP-FLAGS-2026-11-25.md).
 - Compare byte and word atomic lowering at O0/O3 for RV64, AArch64 and x86-64. RV64 with and without Zabha passes the two-hart fixture, while RV64 without native atomic support requires runtime helpers. An x86-64 text comparison cannot distinguish the moved-fence control. [Atomic lowering comparison](research/compiler-and-translation/RT-13/RT-13-ATOMIC-BYTE-WORD-LOWERING-2026-11-24.md).
@@ -674,6 +814,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
+- The [RV64 cohort audit](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) reproduces the ordered observations for 25 single-hart guest configurations on Linux 6.18.64. The audit compares allocation and IPC traces and records proposed physical timing, SMP and DMA replay cases.
 - Compare RV64 bare PMP and Sv39 protections in five exact single-hart QEMU images. The same U-mode code distinguishes a protected read, a store to an RX page and trap recovery. Split PMP and correct Sv39 deny both accesses. An exposed Sv39 leaf restores the protected read. [RV64 PMP and Sv39 isolation](research/runtime-and-systems/RT-38/RT-38-RV64-PMP-SV39-TRAP-ISOLATION-2026-11-24.md).
 - Compare Sv39 remap and revoke with full, correct-address, wrong-address and missing translation fences. Ordinary memory ordering leaves stale reads in QEMU. Pinned QEMU overinvalidates, so exact linked operand checking distinguishes the wrong-address control. Selective hardware behavior and remote shootdown remain open. [Sv39 remap and revocation](research/runtime-and-systems/RT-38/RT-38-SV39-REMAP-REVOKE-2026-11-24.md).
 - Compare zero-on-allocation and zero-on-release using a three-frame RV64 Sv39 fixture, a separate ownership proof model and an independent operation trace. Dirty publication, leaked reservation and aliased mapping controls diverge. The checked allocation transactions run before translation is enabled. [RV64 frame ownership and rollback](research/runtime-and-systems/RT-38/RT-38-RV64-FRAME-ALLOCATOR-2026-11-24.md).
@@ -688,9 +829,16 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 ### 7.1 Performance and scalability
 
+- [Allocator host and link replay](research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md) reproduces 100 exact Linux transfer outcomes and verifies static archive ownership on three link configurations using mimalloc 3.7.2. The scoped replay compares the five Linux library builds and links the independent macOS result.
+
+- [Four-language T04 build comparison](research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) checks 26,887,056 native ABI calls across LLMLang, Rust, C++ and Go for two rate configurations. It retains per-phase build cost, artifact sizes and call-loop timings. Project migrations and incremental builds remain open.
+
 - The first graph-shaped Rust workload compares glibc and jemalloc on one pinned configuration. [Allocator benchmark](research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md)
 - Cross-check existing results against RT-01 workload coverage and RT-25 acceptance gates; the bounded comparison does not select an allocator. [Workload-fit recheck (2026-11-24)](research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md)
 ### 7.2 Libraries, packages, templates, and artifact ecosystem
+
+- [Distribution envelope and rights replay](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) compares exact JSON and CBOR bytes and two digest algorithms across two implementations, rechecks the TOML manifest and conditional package selection, and reproduces 192 synthetic rights decisions plus retention controls.
+- [Public snapshot scale](research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) uses 60 fresh processes at three generated workload sizes. The SQLite and in-memory Providers produce identical archives. The study compares codec size, sorting budget, verified timings and worker memory.
 
 #### Package indexes and dynamic package delivery
 
@@ -709,8 +857,12 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** researched in `research/LIBRARIES-AND-TEMPLATES.md`, `research/GLOBAL-SEMANTIC-ARTIFACT-STORE.md`, and `research/PACKAGE-SYSTEM.md`; package/index/provider design is proposed but not accepted, and operational policy, benchmarks, and trust implementation remain open.
 ### 7.3 Parallel development and collaboration
 
+- The [isolated Git collaboration replay](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md) checks three native local histories across independent author, reviewer and publisher clones. It detects a semantic capacity conflict and a native text conflict, rejects stale approvals, recovers the exact head after interruption and verifies all three final clones.
+
 **Existing evidence:** requirement evolution and semantic impact scenarios 18–19; Git semantic merge research.
 ### 7.4 Security, trust, and reproducibility
+
+- [Signed publication ledger](research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md) compares eight local scenarios across signature, exact authority and witnessed membership. Reopening after an interrupted append preserves the original head, and stale or wrong-role checkpoints cannot authorize release.
 
 - A native cross-store experiment separates stale grant admission, scope-aware serialization and external-effect recovery. In a 45-case matrix the SQLite writer gate has no stale rename, while a process stop after rename leaves a file without a receipt under every tested policy. General external and issuer guarantees remain open. [External-effect revocation](research/language-design/RT-04/RT-04-EXTERNAL-EFFECT-REVOCATION-2026-11-25.md)
 
@@ -719,6 +871,64 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-23):** [RT-16 authorization and evidence-policy recheck](research/security/RT-16/RT-16-POLICY-RECHECK-2026-11-23.md) reran the current-main policy suite: 24/24 passed on CPython 3.12.14 with source hashes recorded. This closes the fixture reproducibility gap, not production security. Exact scope binding is supported by the model; digest-only evidence does not authenticate its producer, and persistent nonce handling, signatures/trust roots, sandboxing, maintainers' approval policy, and Toolchain integration remain external dependencies.
 ### 7.5 Developer experience and adoption
 
+- [T33 runtime projection](research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) compares 1,024 exact local-executor histories and identifies where cleanup acknowledgments and the terminal flag differ from the assignment.
+
+- [Production scalar profiles](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md) compare real structured and braced authoring, reproduce 504 native results and keep source-form identity distinct from equivalent proof structure.
+
+- [Input tokenization](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) measures 73 public assignment packets and four pinned task–revision pairs. It checks exact field recovery and separates the cost of incomplete contexts from sufficient input.
+
+- [Clean workflow and rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md) builds an exact checkout and records 13 real author and reviewer actions with three intentional failures. It independently checks the repaired native result and observes restoration of the isolated baseline route after a seeded health failure.
+
+- Qualify T33 reference transitions and explicit fairness, T42 model-level memory and access obligations, and T51 revision refusal through the real server. The first two agree with independent state and trace oracles. [Formal pilot qualification](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
+- Qualify the T04 rebate workload on the real verifier. Exact helper contracts refuse both seeded defects. All 480,144 bounded native calls match the archived discrepancy counts and replay both checker witnesses. [Native T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md)
+- [T05–T06 package replay](research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) verifies two consumers with exact cross-package pins, stages three candidates, and checks 1,280,180 native calls. Frozen qualified calls and an atomic two-package activation remain open.
+- [T07 stock ledger](research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md) compares 637,560 native one-step outcomes over 1,771 public reachable states and detects both documented faults. The pinned verifier reports the guarded mutation proof unsupported.
+- [T08 order composition](research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md) combines the exact T07 and T05 native providers in a bounded host fixture, checks 997,248 outcomes and detects failed-ID claims and double shipments.
+- [T09 idempotent composition](research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md) compares 265 public traces and detects four different retry and journal faults using the exact native domain runner.
+- [T10 basket composition](research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md) checks 621,600 outputs and detects partial holds, insufficient aggregation and per-line rebates. The same-key controls preserve ordered identity when fresh keys produce equal stock and price outcomes.
+- [T11 expiry composition](research/language-design/RT-01/RT-01-T11-EXPIRY-COMPOSITION.md) checks logical deadline thresholds, ascending expiry events and exact replay through the native domain fixture, with four distinct timing and ordering faults.
+- [T12 durable expiry](research/language-design/RT-01/RT-01-T12-DURABLE-EXPIRY.md) checks 126 process and transaction outcomes against committed T11 prefixes, and exposes early acknowledgement and a split journal commit.
+- [T13 concurrent reservations](research/language-design/RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md) checks 15 positive histories per build with real SQLite client threads, and exposes stale publication, re-execution on retry and loss of a response.
+- [T14 policy cutover](research/language-design/RT-01/RT-01-T14-POLICY-CUTOVER.md) compares both native pricing generations across clean and incremental catalogs and checks historical replay and process recovery at activation.
+- [T15 promotion choice](research/language-design/RT-01/RT-01-T15-PROMOTION-CHOICE.md) checks all 320,008 public inputs per native build, separates tag-only faults from incorrect amounts and exercises flag-sensitive replay.
+- [T16 partial refund](research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md) checks 870,912 native prefix credits and the emitted production arithmetic, preserving the separate retry and repricing controls.
+- [T17 discount allocation](research/language-design/RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md) checks 1,629,168 native position projections, detects two sum-preserving misallocations and exercises positional refund replay.
+- [T18 currency settlement](research/language-design/RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md) checks 652,980 native conversion projections and frozen-rate replay, with verified refund arithmetic up to 40,000,000 target units.
+- [T19 expiring points](research/language-design/RT-01/RT-01-T19-EXPIRING-POINTS.md) compares 903 public histories against individually labeled points and detects lot restoration, duplicate credits and expiry bypass on retry.
+- [T20 split fulfillment](research/language-design/RT-01/RT-01-T20-SPLIT-FULFILLMENT.md) checks 24,742 reachable states and detects two ownership errors that preserve aggregate stock.
+- [T21 nested transactions](research/language-design/RT-01/RT-01-T21-NESTED-TRANSACTIONS.md) checks owner and outsider views through real SQLite savepoints over 155,582 observations.
+- [T22 asynchronous cancellation](research/language-design/RT-01/RT-01-T22-ASYNC-CANCELLATION.md) checks every request subset with real asyncio task cancellation and keeps delivery, publication and lease release observable.
+- [T23 out-of-order events](research/language-design/RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md) checks 64,968 event observations and detects three different violations of stream, payload and log identity.
+- [T24 distributed reservations](research/language-design/RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md) checks 1,016 persisted coordinator and participant histories, including loss, duplicate delivery and restart after local commits.
+- [T25 hierarchical quotas](research/language-design/RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md) compares 28,828 sequential observations and 30 real overlapping admissions against ticket-derived subtree usage.
+- [T26 transitive rebate migration](research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md) checks all five exact package edges at two roots and 2,560,672 native outcomes across clean and incremental catalogs.
+- [T27 many consumers](research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md) checks exact role-sensitive references and exhaustive native outputs for 36 packages.
+- [T28 historical migration](research/language-design/RT-01/RT-01-T28-HISTORICAL-MIGRATION.md) checks original-policy decomposition, ordered refusal and recovery through 59 real worker exits.
+- [T29 interacting pricing and expiry rules](research/language-design/RT-01/RT-01-T29-INTERACTING-RULES.md) checks the exact pricing contract and strict tie rule, then composes expiry before replay and immutable historical receipts.
+- [T30 longitudinal maintenance](research/language-design/RT-01/RT-01-T30-LONGITUDINAL-MAINTENANCE.md) checks the five public cumulative SQLite releases, including three refused candidates and ten frozen-client regressions.
+- [T31 FIFO mutex](research/language-design/RT-01/RT-01-T31-FIFO-MUTEX.md) checks verified SPG guard projection, all 1,423 TLC states and two native guard optimization paths.
+- [T32 bounded FIFO channel](research/language-design/RT-01/RT-01-T32-BOUNDED-FIFO.md) checks 287 states and 366 labeled steps and confirms a full-buffer stutter when removal fairness is absent.
+- [T34 readers–writer lock](research/language-design/RT-01/RT-01-T34-READERS-WRITER.md) checks all 545 states and 944 labeled edges, a stalled writer under weakened fairness and separate native overlap.
+- [T35 concurrent bank transfers](research/language-design/RT-01/RT-01-T35-CONCURRENT-TRANSFERS.md) checks all 209,167 states, exact settlement history and finite progress under explicit fairness.
+- [T36 lease fencing](research/language-design/RT-01/RT-01-T36-LEASE-FENCING.md) checks 13,528 authority states and replays fenced writes and immutable receipts through native guards and durable SQLite.
+- [T37 two-phase commit cancellation](research/language-design/RT-01/RT-01-T37-TWO-PHASE-COMMIT.md) checks 2,596 states and 5,656 edges, with exact runtime cancellation replies and durable late-prepare controls.
+- [T38 replicated log](research/language-design/RT-01/RT-01-T38-REPLICATED-LOG.md) checks 1,213 states, 3,368 edges and exact cumulative acknowledgement boundaries in the durable example.
+- [T39 consensus reconfiguration](research/language-design/RT-01/RT-01-T39-CONSENSUS-RECONFIGURATION.md) checks both individual ballots, 107,920 racing-ballot states and choice independently of learner publication.
+- [T40 distributed order composition](research/language-design/RT-01/RT-01-T40-DISTRIBUTED-ORDER.md) checks all 2,427 finite states and replays both durable settlement outcomes with journal freeze and a fenced shipment retry.
+- [T41 checked array sum](research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md) checks first-failure read order in Lean, 7,381 arrays per native optimization and protected-suffix controls at both signed limits.
+- [T43 unsigned binary search](research/language-design/RT-01/RT-01-T43-UNSIGNED-SEARCH.md) checks the unsigned source interpretation and 71,375 native probe observations per optimization against interval and membership oracles.
+- [T44 in-place range sort](research/language-design/RT-01/RT-01-T44-UNSIGNED-SORT.md) checks unsigned access bounds, multiplicity and 10,791 subrange cases per optimization with a monitor that catches writes restored by return.
+- [T45 linked-list reversal](research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md) checks entry-order progress and exact link changes in Lean and compares both native walks over 3,914 cases per optimization.
+- [T46 AVL insertion and traversal](research/language-design/RT-01/RT-01-T46-AVL-TREE.md) checks structural ordering, balance and both-child traversal in Lean and 21,366 native insertion cases per optimization, including all four rotation choices.
+- [T47 wide signed allocation](research/language-design/RT-01/RT-01-T47-WIDE-ALLOCATION.md) checks exact wide arithmetic and nearest-even rounding, then compares 1,863 native quota vectors and their reversals per optimization.
+- [T48 sequential and chunked equivalence](research/language-design/RT-01/RT-01-T48-CHUNK-EQUIVALENCE.md) proves full trace equality for partitioned inputs in Lean and compares 395,950 native account histories per optimization.
+- [T49 checked divide LLVM transformation](research/language-design/RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md) checks a one-call transformation of actual compiler-emitted LLVM IR across 13,500 result, event and divide-count observations.
+- [T50 linked x86-64 copy](research/language-design/RT-01/RT-01-T50-LINKED-COPY.md) checks the exact O3 ELF entry, 4,224 real ordered memory accesses and the separate modeled copy and ABI correspondence limits.
+- [T52 generation-checked queue](research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md) checks 980 states and both consumer races, including stale resolution after slot reuse and pending-head fairness.
+- [T53 hierarchical quota transfers](research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md) checks 156,832 states and actual threaded schedules for competition, settlement and immutable spending origins.
+- [T54 distributed payment](research/language-design/RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md) checks 960 states, a pending-reply cycle and 13 SQLite process exits per optimization across precommit and postcommit cuts.
+- [T55 scheduler refinement](research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md) checks 3,208 projected states, paired pending-signal continuations and four refinement or progress controls.
+- [T56–T69 public semantic calibration](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md) checks all seven frozen public pairs, exact body observations and supplied clause witnesses.
 - Exercise versioned two-document repairs over LSP in 35 sessions. A stale version rejects the entire batch, but an unopened provider can change after server preflight and alter repair behavior. Scoped checking at application avoids the stale outcome and preserves unrelated edits in the fixture. General editor and Toolchain transaction integration remain open. [LSP repair application](research/toolchain-and-collaboration/RT-17/RT-17-LSP-REPAIR-APPLICATION-2026-11-24.md).
 - Compare negotiated UTF-8, UTF-16 and UTF-32 positions and exact occurrence checks in 252 LSP sessions. Range-only application accepts 26 wrong edits. Token checks leave 12 wrong occurrences, and exact occurrence checks preserve all correct edits while rejecting those alternatives. Production editor and user evidence remain open. [LSP position encodings](research/toolchain-and-collaboration/RT-17/RT-17-LSP-POSITION-ENCODINGS-2026-11-25.md).
 - Exercise LSP push, pull, refresh and watched-file messages in 18 client/server sessions. A document version and document-bound result ID preserve four wrong results in each delivery style. A complete read projection rejects all four and avoids one whole-workspace refresh after an unrelated edit. Editor behavior and participant evaluation remain open. [LSP diagnostic freshness](research/toolchain-and-collaboration/RT-17/RT-17-LSP-DIAGNOSTIC-FRESHNESS-2026-11-24.md).
@@ -774,15 +984,23 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** RT-20 remains a research proposal. The dependency-graph prototype includes Snapshot-scoped reverse lookup, differential payload-scan auditing, per-call-site compatibility planning, candidate call-site materialization checks, and a complete explicit-declaration dependency-closure audit. The candidate declaration schema is v2: each call-site alternative pins its required Contract hash, each callable callee owns one provided-Contract reference, and RT-20 decisions preserve the caller requirement plus exact callee identity without duplicating the provided-Contract reference. The dependency-index edge projection is v3. The graph audit checks exact object hashes, transitive target resolution/kinds, and consistency between payload-derived edges and stored dependency metadata. CIP schema v2 adds exact output slots, typed-reference/call-target edge deltas, materialized output-hash bindings, and consumer-path-specific shared-caller forks. PR #24 is merged. Post-merge workflows on `cf51c15a34cee14a8b0390322be0a15d9ee85559` passed: semantic dependency 101 tests + compilation, repository structure 6 + 78 tests, and strict QF_LIA 30 tests + compileall. Action-kind/prerequisite/evidence sufficiency, dynamic dependency completeness, behavioral compatibility, and a validation-gated commit remain open.
 
 **Evidence:** [RT-20 Candidate Call-Site Validation](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-CALL-SITE-VALIDATION.md), [RT-20 Candidate Graph Audit](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-GRAPH-AUDIT.md), and tests under `research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/`.
+### 7.8 Knowledge Context and Task Context (RT-14)
+
+- [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) compares full, bounded and incomplete contexts across four task–revision pairs drawn from exact Git objects. Mandatory-first assembly retains all eight required facts under the bounded budget. Rank-only assembly finds two and includes four optional facts at that budget. Exact completion rejects stale and incomplete receipts. Live trials remain open.
+
 ### 7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)
 
+- [Synthetic capture and retention audit](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md) compares 17,280 attribution observations. A bounded omission marker preserves unknown under truncation, with zero unsupported causes in the guarded cases. At six records per attempt, both modes match the full oracle while their records are retained.
+
 - Compare SGLang generation constraints with LLMLang workspace and contract checks. The RT-01 source review shows how a well-formed scalar edit can fail verification and why a matching token prefix cannot establish revision identity. Effects on agent performance remain unmeasured. [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md) · [Follow-up studies](PLAN.md#41-model-assisted-authoring)
+- [XGrammar scalar replay](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md) checks 350 labeled JSON cases with 46 valid replies refused relative to the independent reader. A real Toolchain commit accepts the correct current reply, rejects the incorrect body at verification and rejects the stale reply at admission. The report preserves measured grammar compilation and per-token CPU observations.
 
 - Implement three versioned expression parsers and generators and check all nine conversions against an independent value/trace oracle on 4,032 observations. Frontend, binding, typing and trace controls distinguish validation stages. Broader syntax coverage and human/model evaluation remain open. [Cross-profile SPG](research/language-design/RT-31/RT-31-CROSS-PROFILE-SPG-2026-11-24.md).
 
 **Status:** research required; three-level semantic/abstract/concrete separation is the agreed research direction, but the exact IR/AST boundary, profile design, logging schema, retention policy, and optimization process remain open. No concrete syntax or unrestricted session-content capture is selected.
 ### 7.10 Semantic Function Discovery and Retrieval (RT-35)
 
+- Compare three retrieval channels with exhaustive binding at 64, 512 and 4,096 rows per tenant. The combined route retains 18/20 compatible pairs at cutoff three and produces four false unique decisions at each size. All 90 obsolete or foreign generation controls are refused. [Local catalog scale](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
 **Bounded evidence:** [Scoped retrieval and exact function binding](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md) compares five ranking channels in 36 contexts. Lexical and multi-aspect recover 42/48 compatible pairs, yet shortlist-only checking falsely binds 18/36 contexts for either channel. Complete authorized selection gives 12 bound, 12 ambiguous and 12 pending decisions. Stale roots, mismatched rows, prior-root receipts and omitted compatible rows distinguish exact binding from derived-index retrieval. Real workload labels, production embedding and ANN comparisons, index lifecycle measurements and independent review remain open.
 
 **[Shortlist length](research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md).** On the same 36 synthetic contexts, extending the hybrid shortlist from three to five raised hits from 28 to 35 and false claims of uniqueness from 17 to 20. Lexical ranking retrieved every confirmed pair at 39 but hid an unresolved alternative until 47. LL-003 still needs evidence for excluding omitted candidates on real packages.
@@ -837,6 +1055,8 @@ Subsequent Scenarios 92–122 extend the coverage through atomic execution, type
 ---
 
 ## Specification synthesis evidence
+
+The [four-profile publication audit](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) compares 1,024 exact Git/SQLite gate observations and 256 publication history rows. It distinguishes one declared ordered observation from the complete actor schedule set and leaves integrated candidate ratings open.
 
 The [scoped comparisons](research/research-management/RESEARCH-OPTION-MATRIX-01.md#52-comparisons-supported-by-the-november-24-reproductions) and [bounded toolchain route comparisons](research/research-management/RESEARCH-OPTION-MATRIX-01.md#53-bounded-toolchain-route-comparisons) record verified conditions for later whole-candidate comparison. The toolchain ledger checks shared integer source across three emitters and keeps measured JIT, verification, Git publication and runtime limits attached to their exact profiles.
 
@@ -1330,6 +1550,7 @@ The entries below incorporate the completed work recorded on the main branch thr
 
 - Check 1,056 generated-native observations and five Lean propositions for a loop over decreasing mutual recursion. An exact evidence graph detects omitted dependencies and stale provider binding. A new provider can violate the previous symbolic budget at unchanged caller bytes. [Loop and call correspondence](research/formal-verification/RT-34/RT-34-LOOP-CALL-CORRESPONDENCE-2026-11-25.md)
 
+- [Independent CX-19 adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md) derives all 14 dispositions separately, measures proof and refutation precision, and checks two new controls outside the analyzer's coefficient and witness rules.
 - Compare 14 provisional cases across manual, finite, symbolic and kernel-checked evidence. Nine eligible claims or counterexamples check, one remains conditional on a foreign summary, and one violation only appears beyond the finite window. [Resource inference vectors](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
 
 - Study problem lower bounds, optimality, amortization, memory, parallel/probabilistic and multivariate complexity (CX-08–14).
@@ -2270,6 +2491,7 @@ The entries below incorporate the completed work recorded on the main branch thr
 - Define vendor-pinned candidate manifests for STM32F103, STM32F407 and ESP32-WROOM-32E. Fourteen pinned source files and five compiled objects check the selected startup, layout, clock and ABI boundaries, including Cortex-M4 hard versus softfp and Xtensa windowed versus call0. Physical board inspection and pilot execution remain separately scoped. [MCU manifests](research/runtime-and-systems/RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md)
 
 - Build a common static GPIO, timer and UART pilot with STM32F103/F407 vendor LL/CMSIS and ESP32 ESP-IDF/FreeRTOS. All three emulated ports match the independent six-record C trace. STM32 link controls reject missing and foreign archive members, and ESP-IDF refuses output on GPIO34. Physical timing, deployment and board traces remain separately scoped. [Cross-MCU pilot](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md)
+- Rebuild and boot eight generic Cortex-M3 images and both STM32 vendor pilots. Three receipts match the archives byte for byte. Recheck the retained ESP32 trace separately. [Hosted MCU recheck](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots)
 
 - Compare single- and dual-core ESP32 scheduler modes and independent ESP32-C3 RV32 lowering. Three ESP-IDF/QEMU profiles distinguish split atomic updates from critical-section increments. Two SDK-independent arithmetic artifacts have no runtime imports, and optional Wi-Fi selects 70 members across five exact vendor archives. Bootable bare metal, physical radio and timing remain separately scoped. [ESP32 scheduling and radio](research/runtime-and-systems/RT-37/RT-37-ESP32-SCHEDULING-AND-RADIO-2026-11-25.md)
 
@@ -2558,6 +2780,7 @@ The entries below incorporate the completed work recorded on the main branch thr
 ### Work packages and acceptance gates
 
 - FFI-01 Define all 16 hosted target cells, declared deployment, ABI, data layout, system library and toolchain boundary. Exact cross-builds check each object and refuse all 16 wrong data models. The matrix records native, user-emulated, cross-linked and object-only scopes with SDK and execution gaps. [Hosted FFI profile matrix](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md)
+- Reproduce six interoperability ledgers, including all 16 cross-linked hosted cells and the freestanding pilot. Eight BSD/Android ELF link comparisons show identical shared consumers when provider behavior changes under the same library name. OpenBSD defaults have separately recorded compiler and runtime dependency limits. [Hosted closure recheck](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
 
 - Record native Linux x86-64 and QEMU Linux-user AArch64 and RV64 LP64D with exact glibc, interpreter, startup and provider identities. Physical cross-target execution remains open. [RT-13 Linux FFI triple replay](research/compiler-and-translation/RT-13/RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md)
 

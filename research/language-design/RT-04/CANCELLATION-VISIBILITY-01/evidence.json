@@ -1,0 +1,5712 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "cases": [
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        1
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          0,
+          1
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        3
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          0,
+          3
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        2,
+        1
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          2,
+          1
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          2
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          2
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        2,
+        3
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          2,
+          3
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        4
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          2
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          1,
+          4
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "transaction",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          2
+        ]
+      ],
+      "mode": "transaction",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        0,
+        1
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          0,
+          1
+        ],
+        "before-settlement": [
+          0,
+          1
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        0,
+        3
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          0,
+          3
+        ],
+        "before-settlement": [
+          0,
+          3
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        2,
+        1
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          2,
+          1
+        ],
+        "before-settlement": [
+          2,
+          1
+        ],
+        "between-writes": [
+          2,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        3,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          2,
+          0
+        ],
+        "between-writes": [
+          2,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          2
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        3,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          2
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        2,
+        3
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          2,
+          3
+        ],
+        "before-settlement": [
+          2,
+          3
+        ],
+        "between-writes": [
+          2,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        3,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          1
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          2,
+          2
+        ],
+        "between-writes": [
+          2,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        1,
+        4
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          2
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          1,
+          4
+        ],
+        "before-settlement": [
+          1,
+          4
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "compensate",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        3,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          true
+        ],
+        [
+          "rollback",
+          2
+        ]
+      ],
+      "mode": "compensate",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          0,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        0,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          0,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        0,
+        1
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          0,
+          1
+        ],
+        "before-settlement": [
+          0,
+          1
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        0,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          0,
+          0
+        ],
+        "before-settlement": [
+          0,
+          0
+        ],
+        "between-writes": [
+          0,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": false
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          1,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        0,
+        3
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          0,
+          3
+        ],
+        "before-settlement": [
+          0,
+          3
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        0,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          0,
+          2
+        ],
+        "before-settlement": [
+          0,
+          2
+        ],
+        "between-writes": [
+          0,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": false
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        1,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "underflow",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          1,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        2,
+        1
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          2,
+          1
+        ],
+        "before-settlement": [
+          2,
+          1
+        ],
+        "between-writes": [
+          2,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        2,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          2,
+          0
+        ],
+        "before-settlement": [
+          2,
+          0
+        ],
+        "between-writes": [
+          2,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": false
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          2
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        0
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          0
+        ],
+        "before-settlement": [
+          3,
+          0
+        ],
+        "between-writes": [
+          3,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        1,
+        0
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        0
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          true
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          1,
+          0
+        ],
+        "before-settlement": [
+          1,
+          0
+        ],
+        "between-writes": [
+          1,
+          0
+        ],
+        "initial": [
+          3,
+          0
+        ]
+      },
+      "restored_if_cancelled": false
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        2,
+        3
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          1
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          2,
+          3
+        ],
+        "before-settlement": [
+          2,
+          3
+        ],
+        "between-writes": [
+          2,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 1,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        2,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          1
+        ],
+        [
+          "cancel-check",
+          true
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          2,
+          2
+        ],
+        "before-settlement": [
+          2,
+          2
+        ],
+        "between-writes": [
+          2,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": false
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": false,
+      "early_visibility": true,
+      "final": [
+        1,
+        4
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          false
+        ],
+        [
+          "credit",
+          2
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "committed",
+      "reader": {
+        "after-settlement": [
+          1,
+          4
+        ],
+        "before-settlement": [
+          1,
+          4
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": false,
+      "final": [
+        3,
+        2
+      ],
+      "granted": false,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [],
+      "mode": "skip-compensation",
+      "outcome": "denied",
+      "reader": {
+        "after-settlement": [
+          3,
+          2
+        ],
+        "before-settlement": [
+          3,
+          2
+        ],
+        "between-writes": [
+          3,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": true
+    },
+    {
+      "amount": 2,
+      "cancelled": true,
+      "early_visibility": true,
+      "final": [
+        1,
+        2
+      ],
+      "granted": true,
+      "initial": [
+        3,
+        2
+      ],
+      "internal_trace": [
+        [
+          "debit",
+          2
+        ],
+        [
+          "cancel-check",
+          true
+        ]
+      ],
+      "mode": "skip-compensation",
+      "outcome": "cancelled",
+      "reader": {
+        "after-settlement": [
+          1,
+          2
+        ],
+        "before-settlement": [
+          1,
+          2
+        ],
+        "between-writes": [
+          1,
+          2
+        ],
+        "initial": [
+          3,
+          2
+        ]
+      },
+      "restored_if_cancelled": false
+    }
+  ],
+  "platform": "Linux x86_64 6.18.64",
+  "protocol_sha256": "1db621db5449632f6f816abfdc4b7272faa8b00a5626b09711d2082de25dea3c",
+  "python": "3.12.14",
+  "runner_sha256": "1353c69bda157d1246ecf54ddf90c1345b4890b6cf741f51e87c1ac2f9d561b7",
+  "sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "summary": {
+    "compensate": {
+      "cancelled": 6,
+      "cases": 48,
+      "early_visibility": 12,
+      "failed_restoration": 0
+    },
+    "skip-compensation": {
+      "cancelled": 6,
+      "cases": 48,
+      "early_visibility": 12,
+      "failed_restoration": 6
+    },
+    "transaction": {
+      "cancelled": 6,
+      "cases": 48,
+      "early_visibility": 0,
+      "failed_restoration": 0
+    }
+  }
+}

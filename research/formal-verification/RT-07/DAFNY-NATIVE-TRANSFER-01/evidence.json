@@ -1,0 +1,392 @@
+{
+  "dafny": {
+    "counts": {
+      "fault": 10,
+      "reduced-guidance": 4,
+      "reference": 12,
+      "refuted": 10,
+      "verified": 16
+    },
+    "observations": 26,
+    "removed_guidance_by_case": {
+      "P01": 0,
+      "P02": 2,
+      "P03": 1,
+      "P04": 0,
+      "P05": 0
+    }
+  },
+  "native": {
+    "P01-overlap": {
+      "forward": {
+        "cases_per_optimization": 855,
+        "projection": {
+          "cases": 855,
+          "first_fault": {
+            "actual": [
+              0,
+              0,
+              0,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "count": 2,
+            "dst": 1,
+            "expected": [
+              0,
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "initial": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "src": 0
+          },
+          "output_sha256": "dcdeff5436b33e74f3bb8682eba6483e97ddd24a584b4a738f451f8658e2bfb6",
+          "right_overlap_cases": 102,
+          "wrong_value_cases": 68
+        }
+      },
+      "reference": {
+        "cases_per_optimization": 855,
+        "projection": {
+          "cases": 855,
+          "first_fault": null,
+          "output_sha256": "173c8347cd1a4eaaf4383e994ad190b202219096ec1fe371b38369a0fb75c6a9",
+          "right_overlap_cases": 102,
+          "wrong_value_cases": 0
+        }
+      }
+    },
+    "P01-snapshot": {
+      "reference": {
+        "cases_per_optimization": 885,
+        "projection": {
+          "counts": {
+            "cases": 885,
+            "destination_failures": 0,
+            "frame_failures": 0,
+            "padding_changed": 0,
+            "wrong_result": 0
+          },
+          "dafny_input": {
+            "expected": [
+              8,
+              8,
+              0,
+              251
+            ],
+            "initial": [
+              8,
+              1,
+              0,
+              251
+            ],
+            "observed": [
+              8,
+              8,
+              0,
+              251
+            ]
+          },
+          "null_empty": true,
+          "output_sha256": "baefa0e20bbd9b5f98e28e0ff3689ce9ea4dcd529e49b0bbb682c5423adf190d"
+        }
+      },
+      "shifted": {
+        "cases_per_optimization": 885,
+        "projection": {
+          "counts": {
+            "cases": 885,
+            "destination_failures": 403,
+            "frame_failures": 399,
+            "padding_changed": 114,
+            "wrong_result": 458
+          },
+          "dafny_input": {
+            "expected": [
+              8,
+              8,
+              0,
+              251
+            ],
+            "initial": [
+              8,
+              1,
+              0,
+              251
+            ],
+            "observed": [
+              8,
+              1,
+              8,
+              251
+            ]
+          },
+          "null_empty": true,
+          "output_sha256": "0509080b7903ebf95a9ac66c7fe1ecf9eff48454fd70634f392377d97f85df32"
+        }
+      }
+    },
+    "P02": {
+      "discard_lower": {
+        "cases_per_optimization": 11702,
+        "projection": {
+          "contract_failures": 1315,
+          "executions": 11702,
+          "first": {
+            "key": -1,
+            "model": 2,
+            "observed": -1,
+            "values": [
+              -3,
+              -3,
+              -1
+            ]
+          },
+          "outputs_sha256": "b4b86f3e8a430f13876f371d378b70bca124facf50bc66c781236ae50e6eca3c"
+        }
+      },
+      "reference": {
+        "cases_per_optimization": 11702,
+        "projection": {
+          "contract_failures": 0,
+          "executions": 11702,
+          "first": null,
+          "outputs_sha256": "83e708081259272e05d77f8d20a672016fc35eb84041afe61c99dd23ec9dd9da"
+        }
+      },
+      "stalled_lower": {
+        "cases_per_optimization": 0,
+        "projection": {
+          "deadline_ms": 1000,
+          "key": 2,
+          "termination": "deadline-after-native-entry",
+          "values": [
+            1
+          ]
+        }
+      }
+    },
+    "P03": {
+      "duplicate_write": {
+        "cases_per_optimization": 79456,
+        "projection": {
+          "counts": {
+            "complete": 27262,
+            "complete_multiplicity_failures": 8697,
+            "executions": 79456,
+            "multiplicity_failures": 29791,
+            "proper_prefix": 52194
+          },
+          "first_fault": {
+            "correct_range": [
+              -1,
+              0
+            ],
+            "entry": [
+              0,
+              -1
+            ],
+            "length": 2,
+            "observed": [
+              -1,
+              -1
+            ],
+            "passes": 1,
+            "start": 0
+          },
+          "result_sha256": "f06bcc2bfbc85fed1179dd85c77cedf782a0c237c1522a2f730dc347a02828d2"
+        }
+      },
+      "reference": {
+        "cases_per_optimization": 79456,
+        "projection": {
+          "counts": {
+            "complete": 27262,
+            "complete_multiplicity_failures": 0,
+            "executions": 79456,
+            "multiplicity_failures": 0,
+            "proper_prefix": 52194
+          },
+          "first_fault": null,
+          "result_sha256": "60c46faa8a3aae5373dafd8d338a3cab9cf26b955f041b8534af2986a32818af"
+        }
+      }
+    },
+    "P04": {
+      "delete_unrelated": {
+        "cases_per_optimization": 13398,
+        "projection": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 8688,
+            "frame_failures": 8688,
+            "reciprocity_failures": 0
+          },
+          "first_failure": {
+            "expected": [
+              2,
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            "initial": [
+              2,
+              -1,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "2b6eea234e03b173c4ddcba2f5e22ff849869608b3de4aadca73f4dedefeee4f"
+        }
+      },
+      "reference": {
+        "cases_per_optimization": 13398,
+        "projection": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 0,
+            "frame_failures": 0,
+            "reciprocity_failures": 0
+          },
+          "first_failure": null,
+          "result_words_sha256": "a5f5009b5170c1550090115f90d02313f84e09266a7ff71018e6f67525d718b2"
+        }
+      },
+      "unilateral": {
+        "cases_per_optimization": 13398,
+        "projection": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 13398,
+            "exact_result_failures": 13398,
+            "frame_failures": 0,
+            "reciprocity_failures": 13398
+          },
+          "first_failure": {
+            "expected": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "initial": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "3d9d10f43feb0e43528c5cf77a8187330b85b9cc4e4f2c020e12637c930b35f8"
+        }
+      }
+    },
+    "P05": {
+      "reference": {
+        "cases_per_optimization": 4122,
+        "projection": {
+          "cases": 4122,
+          "counts_sha256": "432ee214c051ed8cd962cfdb251e010b047e31a76dd930426542d28068b7b808",
+          "deep_inputs": 10,
+          "first_wrong_count": null,
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 0
+        }
+      },
+      "wrong_child": {
+        "cases_per_optimization": 4122,
+        "projection": {
+          "cases": 4122,
+          "counts_sha256": "cc8c7e8e0ce54e2496fc6b524f2ccc835723b64603acd27a5339e66157b9da61",
+          "deep_inputs": 10,
+          "first_wrong_count": {
+            "cells": [
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "expected": 2,
+            "observed": 1,
+            "root": 1
+          },
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 3934
+        }
+      }
+    }
+  },
+  "native_enumerated_calls": 468468,
+  "native_extra_controls": {
+    "empty_null_copy": 8,
+    "stalled_search": 2
+  },
+  "receipt_sha256": {
+    "Dafny": "2b9e80a17e0d9a2e830d7aff4edae7d089b711b4d78e3bebeb950a07a6180146",
+    "P01-overlap": "9a1cf997b41370a80589ae1c64832fb6535e36bcf9656dd40dc257f5d2cfcef9",
+    "P01-snapshot": "e01885d59ddaefc6c53486fccef6647056ed2462fb3e3b59ac1c991fcfb0b275",
+    "P02": "5aa568ac692995cc8c79a6b46eb30db1fd0d1b5616621c906d6727d2650bc3a6",
+    "P03": "4dc298ee9a16a6fb82b8f8838a9c9485f6fb0e5794c7238ba95ad5d36c6ea157",
+    "P04": "9e5c3b825742722a5356952402de4a82612671c7ba2460f2db37e0ccc28df62c",
+    "P05": "9ab8804014f857b3b55727aee99b87f9c24ad34f3853ad8f6b70c2ff728e9581"
+  }
+}

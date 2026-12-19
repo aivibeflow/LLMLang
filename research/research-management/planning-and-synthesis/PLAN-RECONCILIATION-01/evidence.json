@@ -1,0 +1,1117 @@
+{
+  "baseline": "f2aacb1349c6acb4c5b099ae87ce4bbe84791424",
+  "plan_blob": "556879b4bb57a5e2c2a4d461288f2d997dff803b",
+  "checklist_entries": 79,
+  "plan_checked": 62,
+  "open_classifications": {
+    "bounded": 5,
+    "external": 9,
+    "audit deliverable": 3
+  },
+  "recommendation_questions": [
+    "LL-001",
+    "LL-002",
+    "LL-003",
+    "LL-004",
+    "LL-005",
+    "LL-006",
+    "LL-007",
+    "LL-008",
+    "LL-009",
+    "LL-010",
+    "LL-011",
+    "LL-012",
+    "LL-013",
+    "LL-014",
+    "LL-015",
+    "LL-016",
+    "LL-017",
+    "LL-018",
+    "LL-019",
+    "LL-020",
+    "LL-021",
+    "LL-022",
+    "LL-023",
+    "LL-024",
+    "LL-026",
+    "LL-027",
+    "LL-028",
+    "LL-029",
+    "LL-030"
+  ],
+  "accepted_adr_inputs": {
+    "draft/adr/014-git-semantic-merge.md": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+    "draft/adr/015-toolchain-server-semantic-api.md": "36952d4bba2bb6f14b0dcafdcf7ea1b489f00763",
+    "draft/adr/018-formal-verification-backends.md": "27d5f24a729674ccb3f8211b491f64e84defd976",
+    "draft/adr/020-immutable-objects-and-implhash-calls.md": "d23c5ef57913910bd64b61e815e79cae59921563",
+    "draft/adr/024-package-directory-and-protobuf-dumps.md": "6d1f17935cce7435cc7243cacc4361525e6ca7fe",
+    "draft/adr/030-per-table-package-dumps.md": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+    "draft/adr/039-unified-compilation-and-contract-verification.md": "5cf90642154a314d2ba4994c0cfce6c6ae5b03d5",
+    "draft/adr/061-exact-package-dependency-versions.md": "eb09a03b54b7b7d2c7121fff3a688e13994c3169",
+    "draft/adr/076-target-profile-capability-bitset.md": "a9b73db49dc540c57b120e7fa74fe609c36a5511"
+  },
+  "unchanged_rfc_blob": "4a207c36c2676fa2657f0e86caa4bc2d1dd93374",
+  "items": [
+    {
+      "line": 75,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.1 Reconcile the research corpus",
+      "text": "Rebuild the inventory from a pinned Git tree. Check duplicate and superseded material, missing links, contradictions, translation parity, external URLs and upstream snapshot completeness. Identify the revision and the claims affected by each discrepancy or inaccessible source. See the [pinned inventory and scoped discrepancy review](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md). The [bilingual companion review](research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) compares all three named pairs at the pinned tree. The [corpus citation audit](research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) indexes 1,205 distinct HTTP(S) targets, repairs two source references and records endpoints the current host could not validate. The [relationship replay](research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) compares 683 candidates at the research branch pin, corrects a stale ADR-014 status and links three detached items. Full clause-level coverage of the concept and corpus-wide semantic review remain open.",
+      "plan_checked": false,
+      "links": [
+        "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+      ],
+      "scope": {
+        "disposition": "bounded",
+        "sources": {
+          "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": "fcea1a21d060f72cdcb15c3bc41e470dde8a81b57ee6b5669388a8a9d91c6c25",
+          "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": "971edb7faa441980b4edda244987718a76a74e986f8a0aa0a53ab48f8ddfb00b",
+          "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md": "f26deca596de80ca2f35be30fae903282c7022deba495314798d2eb7eec4e66e",
+          "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md": "e60046fdc6bb1f64ccdd05f09d49251882e2aa279cbb4d648ab86765dbbe9f6f"
+        },
+        "questions": [
+          "LL-001",
+          "LL-002",
+          "LL-009"
+        ],
+        "remaining_or_scope": "Pinned inventory, exact local bytes, link recovery and selected semantic/translation adjudications. Corpus-wide semantic adjudication and unacquired upstream content remain outstanding."
+      }
+    },
+    {
+      "line": 76,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.1 Reconcile the research corpus",
+      "text": "Search available history, references and archives for [Scenario 16](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md). The two pinned histories and the GitHub archive yielded no authoritative subject assignment. The numbering gap remains open.",
+      "plan_checked": true,
+      "links": [
+        "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md"
+      ]
+    },
+    {
+      "line": 77,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.1 Reconcile the research corpus",
+      "text": "Audit the [eight historical records](research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md). Verify publication and source identities, preserve the two source-only dispositions and give the six executable replays fresh run identities. Original run linkage remains unverified. Consult the [broader provenance census](research/research-management/RT-00/RT-00-STRUCTURED-PROVENANCE-CENSUS-2026-11-25.md) for other residual corpus gaps.",
+      "plan_checked": true,
+      "links": [
+        "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-STRUCTURED-PROVENANCE-CENSUS-2026-11-25.md"
+      ]
+    },
+    {
+      "line": 85,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.2 Establish research quality and decision rules",
+      "text": "Map each material claim in the pinned corpus to its source, evidence class, reproduction result, limits, falsifiers and affected decisions. Include reports without structural warnings. Check that the source actually supports the claim and that proposed designs remain distinct from accepted decisions. The [current three-report pilot](research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md) maps two reproduced finite experiments and a browser proposal control. The [SGLang comparison audit](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md) checks source capabilities, bounded prefix matching and the schema/contract distinction. The [Pactern comparison audit](research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md) reproduces scalar verdicts and verifies the source boundary for managed approval. The [seven-study continuation review](research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) independently recomputes published counts, outcomes and scoped falsifiers from exact receipts.",
+      "plan_checked": false,
+      "links": [
+        "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md"
+      ],
+      "scope": {
+        "disposition": "bounded",
+        "sources": {
+          "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md": "d690b78c742f51dea776910c38da0c2f1b0818ad3df0098409ef8c0b1ac99d8d",
+          "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md": "0b761a4fba497333f1e7fcf11d5b0fabe5729da53363ed7e03cfc0c54e07e858",
+          "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md": "889899630d70259f169a70f32200d5fb6ce7e304a9e93ddc3d6054f0f0af0f60"
+        },
+        "questions": [
+          "LL-008",
+          "LL-029",
+          "LL-030"
+        ],
+        "remaining_or_scope": "Separate historical and fresh review cohorts. Read and verify remaining material claims at their exact source scope; no independent human acceptance has been obtained."
+      }
+    },
+    {
+      "line": 86,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.2 Establish research quality and decision rules",
+      "text": "Review the [24-document queue](research/quality-audit/2026-11-23-root-census-observations.json) and [eight-claim handoff](research/quality-audit/2026-11-23-independent-review-handoff.md) as two separate technical audits. Have another agent or an independently implemented check assess the underlying evidence against Q1–Q5 of the [proposed protocol](research/research-management/QUALITY-REVIEW-PROTOCOL.md#5-quality-gates-and-authority). Record per-item findings, disagreements and shared assumptions. Preserve the historical human review fields unchanged. The [24-document technical audit](research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md) records the first disposition. The [eight-claim technical audit](research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md) records the second disposition. Historical human review remains open.",
+      "plan_checked": true,
+      "links": [
+        "research/quality-audit/2026-11-23-root-census-observations.json",
+        "research/quality-audit/2026-11-23-independent-review-handoff.md",
+        "research/research-management/QUALITY-REVIEW-PROTOCOL.md#5-quality-gates-and-authority",
+        "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md"
+      ]
+    },
+    {
+      "line": 87,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.2 Establish research quality and decision rules",
+      "text": "Replay representative parallel allocator workloads on available targets, RT-32 with Lean 4.36.0, RT-13 with the pinned LLVM tools and RT-19 crash recovery and concurrent publication. Where a persistent implementation is unavailable, exercise failure schedules on the model and identify which implementation claims remain untested. The [RT-25 macOS replay](research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md) adds the bounded producer/consumer fixture on a second target. The [RT-32 Lean replay](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md) adds the two SPG observation bindings on macOS arm64. The [RT-13 LLVM replay](research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md) regenerates both memory32 artifacts on macOS arm64. The [RT-19 macOS replay](research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) reproduces the local coordinator exits and filesystem schedules. Representative end-to-end allocator workloads and production recovery remain open. The [five-provider Linux replay](research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md) checks native ownership and bounded pressure on the current host. The linked macOS, Lean, LLVM and publication results record their narrower platform boundaries.",
+      "plan_checked": true,
+      "links": [
+        "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
+        "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+        "research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md",
+        "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
+        "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md"
+      ]
+    },
+    {
+      "line": 88,
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "section": "0.2 Establish research quality and decision rules",
+      "text": "Compare the proposed evidence labels and review rules against the audit findings. Report false alarms, missed issues and a recommendation on linking proposed specification changes to exact claims. Leave policy adoption separate. The [scoped warning and evidence synthesis](research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md) records five selected false alarms, a zero-warning reproduction discrepancy and the claim-transfer recommendation.",
+      "plan_checked": true,
+      "links": [
+        "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md"
+      ]
+    },
+    {
+      "line": 213,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.3.2.3 Review and verification gates",
+      "text": "Use the [contract formalization corpus](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md) to test fidelity to requirements and the [proof-obligation benchmark](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md) to test obligation generation, routing and evidence admission. [Scoped corpus and composition qualification](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md).",
+      "plan_checked": true,
+      "links": [
+        "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md"
+      ]
+    },
+    {
+      "line": 214,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.3.2.3 Review and verification gates",
+      "text": "For every supported clause form, test omitted and inserted clauses, changed quantifiers or polarity, shifted deadlines, wrong pre-state or post-state references, swapped assumptions and guarantees, and silently weakened effects. Reject partial or lossy rendering as a complete review packet. A correct rendering of a wrong contract must still fail any applicable comparison with approved requirements or scenario oracles. [Bounded grammar and automated review matrix](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md).",
+      "plan_checked": true,
+      "links": [
+        "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md"
+      ]
+    },
+    {
+      "line": 215,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.3.2.3 Review and verification gates",
+      "text": "Verify implementation conformance and refinement separately. Check that the provider accepts all inputs and states admitted by the public contract, preserves its guarantees, and carries applicable assumptions. Bind evidence to both Contracts, the interface revision, the selected `ImplHash`, the semantic profile and relevant tool versions. The [Toolchain verdict replay](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md) checks both obligations independently on the bounded F64 domain and pins the accepted receipt inputs.",
+      "plan_checked": true,
+      "links": [
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md"
+      ]
+    },
+    {
+      "line": 216,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.3.2.3 Review and verification gates",
+      "text": "Keep `UNKNOWN`, `UNSUPPORTED`, tool errors, conditional evidence and source-confirmed counterexamples distinguishable. Require a checked correspondence between each backend translation and the source claim. Test invalidation after changes to the contract, binding, assumptions and applicable renderer or verifier versions. The [Toolchain verdict replay](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md) distinguishes these outcomes and independently checks timeout reuse. The [Lean proof-field replay](research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md) checks fresh output of two candidate renderers and two exact Lean versions. General source-to-backend correspondence and production renderer integration remain open.",
+      "plan_checked": false,
+      "links": [
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md"
+      ],
+      "scope": {
+        "disposition": "bounded",
+        "sources": {
+          "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md": "0cd26bfbc3aca9e9b1cf8f61eb06c85cb141c3223cfa13413d6f2588abbda69f",
+          "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md": "a819e9cdd8d7e691f29ce59931bcd5dd38e35f6fe8c1ca2de58fe3c5ee318a9f"
+        },
+        "questions": [
+          "LL-008",
+          "LL-028",
+          "LL-030"
+        ],
+        "remaining_or_scope": "Actual verdict and fresh tool changes exercised. General correspondence across each production renderer and verifier, and proof transfer between those layers, remain open."
+      }
+    },
+    {
+      "line": 217,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.3.2.3 Review and verification gates",
+      "text": "Use the §1.0 comparison to isolate the effect of adding scenarios and provenance to controlled prose. Report false acceptance, missed defects, abstentions and elapsed time by requirement class and method. Reserve claims of human benefit for participant data gathered under the [controlled review protocol](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md). [Bounded grammar and automated review matrix](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md).",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md",
+        "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md"
+      ]
+    },
+    {
+      "line": 225,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.4 Core language semantics (RT-03)",
+      "text": "Compare profiles A–D on identical programs. For each profile, connect typed calls, resource returns, cleanup, bounded recursion, actor progress and branch conditions to the parsed source. Check branch coverage against the extracted control flow and expose effect order and payloads. [Bounded parsed source comparison](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md).",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md"
+      ]
+    },
+    {
+      "line": 232,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.4.1 Type, effect, ownership, and capability alternatives (RT-04)",
+      "text": "Compare candidate capability issuers and trust policies on platform-specific grant, transfer and concurrent revocation scenarios. Identify operations each policy would admit or reject. [Linux descriptor and Cortex-M3 revocation replay](research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md"
+      ]
+    },
+    {
+      "line": 233,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.4.1 Type, effect, ownership, and capability alternatives (RT-04)",
+      "text": "Test complete parsed call graphs, control flow and path conditions jointly with effect-row unification and handler coverage. The [native cancellation visibility comparison](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md) completes the bounded before/after rollback discriminator, and the [hosted semantics recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) records current source and scope evidence. [Bounded parsed effect-row fixture](research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md).",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+        "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+        "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md"
+      ]
+    },
+    {
+      "line": 234,
+      "area": "Stage 1 — Semantic foundation and identity",
+      "section": "1.4.1 Type, effect, ownership, and capability alternatives (RT-04)",
+      "text": "Vary candidate hash-bearing fields one at a time. Compare proof reuse against fresh checks and report unsafe reuse or unnecessary invalidation. Reconcile the findings with RT-05 identity and RT-07 proof boundaries, then recommend which fields and proof-transfer rules to retain. The [scoped action replay](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md) covers registry, edition, proof tool, local edits and bound premises. The [proof-field matrix](research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md) compares 14 one-field changes with fresh proof checks and a finite observation oracle. It recommends exact identities and scoped transfer evidence, with general production transfer rules still open.",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+        "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md"
+      ]
+    },
+    {
+      "line": 313,
+      "area": "Stage 2 — Formal semantics and verification foundation",
+      "section": "2.6 Dafny language and verification transfer study (cross-cutting; Stage 2)",
+      "text": "Use [P01–P05](plan-dafny.md#3-shared-acceptance-corpus) to compare equivalent obligations and proof guidance. Run matched agent trials with pinned settings where available. Always compare the required annotations, diagnostics and ability to reject the supplied mutations. Record unsupported cases. Report agent performance separately. Leave human readability unmeasured. The [Dafny reference corpus](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md) checks all five cases and their faults with both bundled Z3 versions. The [P02–P05 transfer boundary study](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md) checks 15 Lean obligations and witnesses, plus four native comparisons. Complete proofs from LLMLang source and matched agent comparisons remain open.",
+      "plan_checked": false,
+      "links": [
+        "plan-dafny.md#3-shared-acceptance-corpus",
+        "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md"
+      ],
+      "scope": {
+        "disposition": "bounded",
+        "sources": {
+          "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md": "f4a9b678aedd21d7dce632dea9ebb3ba60fb2a4bbe5d262f807838e70c8a1a7c",
+          "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md": "33c68f56a90d0beda0e9b4f6dcce3c36c3e1cf3a68b1123c941309af094182cb",
+          "research/formal-verification/RT-07/RT-07-DAFNY-P01-NATIVE-OVERLAP.md": "936c5277dc0568602950ab1d0ee8dc88a991220ad7e0599e29f91cd9d95c8635"
+        },
+        "questions": [
+          "LL-008",
+          "LL-028",
+          "LL-029"
+        ],
+        "remaining_or_scope": "Dafny reference review and scoped Lean/native checks exist. Complete LLMLang source proof, backend and annotation correspondence, and matched agent runs remain open."
+      }
+    },
+    {
+      "line": 328,
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "section": "3.1 Semantic dependency model",
+      "text": "Pin the applicable accepted SPG rules and version each candidate identity envelope and observation profile for unresolved cases. Compare dependencies extracted from source and graph for static, indirect, recursive and external calls. Test missing and stale edges against a separate enumeration and report incomplete coverage explicitly. The [call dependency boundary replay](research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md) adds bounded recursive closure and native import and indirect-call observations.",
+      "plan_checked": true,
+      "links": [
+        "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md"
+      ]
+    },
+    {
+      "line": 329,
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "section": "3.1 Semantic dependency model",
+      "text": "Check the Toolchain integration against full recomputation. Document the soundness argument and its limits for each profile, then recommend a dependency policy. The [native link recomputation](research/semantic-representation/RT-06/RT-06-NATIVE-INPUT-RECOMPUTATION.md) compares retained and cold production catalogs, combines the earlier pin, selection and recursion evidence, and records refusal conditions for opaque and unsupported scopes.",
+      "plan_checked": true,
+      "links": [
+        "research/semantic-representation/RT-06/RT-06-NATIVE-INPUT-RECOMPUTATION.md"
+      ]
+    },
+    {
+      "line": 349,
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "section": "3.4 Quantify compilation speedup",
+      "text": "Run the LLMLang pipeline on pinned repository workloads and scripted edits covering clean builds, warm rebuilds, local body changes and shared contract changes. Include generated workloads for scale and label them separately. The [shipped edit replay](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md) tests actual package revisions and compares five fresh and primed pairs per edit.",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md"
+      ]
+    },
+    {
+      "line": 350,
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "section": "3.4 Quantify compilation speedup",
+      "text": "Compare incremental and full builds under the same recorded machine, toolchain and concurrency settings. Repeat each case, report timing spread, calibrate stage weights from measured costs and check output agreement. On shared hosts report contention and use work counts to cross-check timing. Restrict conclusions to measured conditions. The [exact native package cache prototype](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md) compares 21 real native build pairs and records a conservative miss after each changed package action. Production native reuse within edited packages remains open.",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md"
+      ]
+    },
+    {
+      "line": 386,
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "section": "4.2 Git representation and repository model",
+      "text": "Document the versioned wire schema, record framing, index encoding, canonical profile and file partitioning for each candidate. Distinguish the existing codecs from the proposed rollout of `index-v1`. Validate reconstruction, deterministic export, and independent range reads against the SPG identity and lineage model. [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](draft/adr/030-per-table-package-dumps.md) define the repository profile. Report which versions pass each check and which policy questions remain. The [repository range replay](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md) checks 229 real v15–v17 frames and compares independent candidate encoders and positional reads. Production profile registration, migration publication and Git delta costs for the new index remain open.",
+      "plan_checked": true,
+      "links": [
+        "draft/adr/024-package-directory-and-protobuf-dumps.md",
+        "draft/adr/030-per-table-package-dumps.md",
+        "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md"
+      ]
+    },
+    {
+      "line": 390,
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "section": "4.4 Git integration workflow",
+      "text": "Replay [RT-24 path histories](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) in disposable repositories. Record Git, OS and filesystem versions, checkout results and conflicts. For unavailable filesystems, evaluate case and Unicode collisions against declared naming rules and supply native replay cases. Report modeled and native observations separately. The [hosted replay and checkout probe](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md#hosted-linux-replay-and-target-checkout-probe) complete the bounded Linux replay and supply a native target procedure. APFS and NTFS conformance remain unmeasured.",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md",
+        "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md#hosted-linux-replay-and-target-checkout-probe"
+      ]
+    },
+    {
+      "line": 410,
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "section": "4.5 End-to-end semantic merge and synchronized commit lifecycle",
+      "text": "Compare stable entity IDs plus content hashes with content-addressed values using explicit lineage or scoped slots. Use the same rename, duplicate, split, merge and divergent-edit histories for each alternative in the matrix. [ADR-014](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/014-git-semantic-merge.md) and [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) separate Git and semantic identities and require immutable implementation pins. The general lineage model remains open. [Bounded common histories and typed projections](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/014-git-semantic-merge.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md",
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      ]
+    },
+    {
+      "line": 411,
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "section": "4.5 End-to-end semantic merge and synchronized commit lifecycle",
+      "text": "Derive candidate hash inputs and SPG object and edge schemas under the RT-03/04 profiles. Trace how changes in types, effects and ownership affect identity, caller checks and conflict classification. Report the cases that distinguish the alternatives and recommend a lineage model or explain what prevents a ranking. [Bounded common histories and typed projections](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      ]
+    },
+    {
+      "line": 412,
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "section": "4.5 End-to-end semantic merge and synchronized commit lifecycle",
+      "text": "Assemble versioned repository examples and generated histories with expected snapshots, conflicts and recovery states. Record the platform, workload sizes and measurement procedure for the deferred benchmarks. [Bounded common histories and typed projections](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      ]
+    },
+    {
+      "line": 460,
+      "area": "Stage 5 — Types, execution model, runtime, and POSIX",
+      "section": "5.3 POSIX architecture and conformance",
+      "text": "Compare candidate POSIX editions and profiles under LL-013–019. Map each requirement to a contract, a test or a documented gap. Recommend an initial subset and explain its portability limits. The scoped Linux syscall and synchronous regular-file decisions in [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) and [ADR-060](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md) do not select a POSIX edition.",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md"
+      ]
+    },
+    {
+      "line": 461,
+      "area": "Stage 5 — Types, execution model, runtime, and POSIX",
+      "section": "5.3 POSIX architecture and conformance",
+      "text": "Select Linux x86-64 as the first native Linux architecture. The [first delivery milestone](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/PLAN.md#L949) names Linux x86-64; [ADR-040](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md), [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) establish its native primitive and exact syscall ABI boundaries. This does not claim support for AArch64 or RV64.",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/PLAN.md#L949",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md"
+      ]
+    },
+    {
+      "line": 523,
+      "area": "Stage 5 — Types, execution model, runtime, and POSIX",
+      "section": "5.4 Freestanding embedded and real-time firmware (RT-37)",
+      "text": "Pin a device, ABI and SDK profile per required family. Compare startup dependencies, link maps and peripheral contracts against vendor sources. Run the Cortex-M3 timer/GPIO firmware pilot on a pinned emulator and check traces against an independent model. If the emulator is unavailable, recheck [recorded emulator traces](research/runtime-and-systems/RT-37/MCU-GPIO-TIMER-UART-01/arm-emulator-evidence.json) against the model and identify missing observations. Separate generic Cortex-M results from device-specific results. Use available board observations only within their documented scope. For unavailable boards, supply a replay procedure with calibration inputs and expected observations for timing, DMA, peripherals and deployment. The [hosted replay](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots) reproduces generic QEMU and STM32 Renode evidence, checks the archived ESP32 trace and supplies the physical replay procedure. A device replay remains necessary for physical conformance claims.",
+      "plan_checked": true,
+      "links": [
+        "research/runtime-and-systems/RT-37/MCU-GPIO-TIMER-UART-01/arm-emulator-evidence.json",
+        "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots"
+      ]
+    },
+    {
+      "line": 545,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.1 Translation architecture",
+      "text": "Compare direct lowering from typed SPG with lowering through a normalized target-independent IR. Track source locations, errors, ordered effects and proof obligations on identical inputs. Report divergences and the cost of each translation step. [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts shared resolved typed SPG semantics but leaves the internal layout of the lowering boundary open. [Bounded direct and normalized native lowering](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md",
+        "research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md"
+      ]
+    },
+    {
+      "line": 565,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.3 LLVM backend",
+      "text": "Build a reproducible workload set from repository examples and generated boundary cases. Pin compiler versions, flags, target and machine details. Measure compile time, runtime and artifact size over repeated runs and report variability and limits on generalization. [Scoped native backend study](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md).",
+      "plan_checked": true,
+      "links": [
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      ]
+    },
+    {
+      "line": 566,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.3 LLVM backend",
+      "text": "Compare a shared backend with mode-specific alternatives for Debug, Release and JIT. Report correctness against the reference before comparing performance, portability and maintenance costs. For unavailable modes, document the missing capabilities and reproducible test inputs. [Scoped native backend study](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md).",
+      "plan_checked": true,
+      "links": [
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      ]
+    },
+    {
+      "line": 567,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.3 LLVM backend",
+      "text": "Recommend an initial configuration and fallback behavior. List non-goals, unsupported target combinations and evidence that would change the recommendation. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) establishes the Rust bootstrap route and calls for fallback investigation. The production backend configuration remains open. [Scoped native backend study](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md",
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      ]
+    },
+    {
+      "line": 581,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.5 OS kernels and verified microkernel feasibility (RT-38)",
+      "text": "Document which RT-37 assumptions transfer and run the pinned single-core RV64 emulator pilot. If the emulator is unavailable, audit the build inputs and recheck [archived traces](research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json). Compare frame allocation, isolation and IPC traces with an independent model. Analyze ordering under symmetric multiprocessing (SMP) and DMA in separate bounded models. Supply hardware replay cases for timing, cross-core visibility and device effects where native measurements are unavailable.",
+      "plan_checked": true,
+      "links": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json"
+      ]
+    },
+    {
+      "line": 643,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.6.3 Work packages and acceptance gates",
+      "text": "Inventory SDKs, compilers and runners by target and mode. Exercise imports and exports on available systems with independently compiled callers and negative ABI checks. Where native execution is unavailable, inspect cross-compiled artifacts, run emulated cases or compare versioned ABI specifications. Record the strongest evidence obtained for each direction.",
+      "plan_checked": true,
+      "links": []
+    },
+    {
+      "line": 644,
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "section": "6.6.3 Work packages and acceptance gates",
+      "text": "Audit the matrix against all 16 hosted pairs and the separate freestanding profiles. For every unavailable or restricted mode, record the reason, required SDK or device and a concrete validation procedure. Recommend priorities for production evaluation. The [hosted closure recheck](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md) reproduces the 16-cell matrix and the freestanding pilot, adds eight BSD/Android ELF closure and dependency controls, and supplies target-specific SDK and loader follow-ups. Full platform execution and production admission remain open.",
+      "plan_checked": true,
+      "links": [
+        "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md"
+      ]
+    },
+    {
+      "line": 666,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.1 Performance and scalability",
+      "text": "Derive matched build, edit and migration tasks from [RT-01 workloads](research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md) and available project histories. State why each project fits. Compare LLMLang with Rust, Go and C++ under the same behavior checks. Record unsupported comparisons. The [four-language T04 build comparison](research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) covers the scalar provider workload and a controlled rate change. The [shipped syscall length migration](research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) replays both archived revisions, the later Toolchain's targeted refusal of the retired builtin, and matched C++, Rust and Go controls through one native process oracle.",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md",
+        "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md",
+        "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md"
+      ]
+    },
+    {
+      "line": 667,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.1 Performance and scalability",
+      "text": "Extend the [scalability measurements](research/research-management/SCALABILITY-METRICS-2026-11-25.md) to package operations, cold and warm caches and concurrent Toolchain requests. Control the workload and run order. Record hardware, limits, repetitions, peak memory, throughput, latency distributions and uncertainty. Separate generated scale tests from project measurements. The [snapshot benchmark](research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) supplies the package operation, codec and local scale slice. The [concurrent Toolchain benchmark](research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md) adds 90 production batches with cold and primed verification at three generated sizes and three client counts.",
+      "plan_checked": true,
+      "links": [
+        "research/research-management/SCALABILITY-METRICS-2026-11-25.md",
+        "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md",
+        "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md"
+      ]
+    },
+    {
+      "line": 668,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.1 Performance and scalability",
+      "text": "Compare [allocator candidates](research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md) by target and link mode. Check allocation and release across component boundaries before comparing performance. Recommend integration options for the measured workloads and identify results that would change the ranking. [Allocator host and link replay](research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md",
+        "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md"
+      ]
+    },
+    {
+      "line": 678,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.2.1 Package indexes and dynamic package delivery",
+      "text": "Compare distribution manifest schemas, canonical encodings and digest algorithms with independently generated byte and hash vectors. Keep the accepted repository format and exact version pins ([ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md), [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md)) as constraints. [Distribution and rights replay](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md",
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      ]
+    },
+    {
+      "line": 679,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.2.1 Package indexes and dynamic package delivery",
+      "text": "Compare conditional dependency rules for distribution packages on targets with shared, missing and conflicting dependencies. Check build bindings and exact package versions against [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md), [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md) and [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md). [Distribution and rights replay](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md",
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      ]
+    },
+    {
+      "line": 680,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.2.1 Package indexes and dynamic package delivery",
+      "text": "Prototype a persistent immutable-object store and a public snapshot contract for enumeration, dependency edges and streaming payloads. Benchmark wire formats, codecs, provider protocols and cache indexes on small, medium and large workloads under §7.1. Retain raw results and propose thresholds. Label CI timings exploratory. [Public snapshot benchmark](research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md).",
+      "plan_checked": true,
+      "links": [
+        "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md"
+      ]
+    },
+    {
+      "line": 681,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.2.1 Package indexes and dynamic package delivery",
+      "text": "Use fixture publishers, licensing metadata and retention schedules to compare rights and distribution policies. Report unresolved authority and licensing questions before any real publication. [Distribution and rights replay](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      ]
+    },
+    {
+      "line": 685,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.3 Parallel development and collaboration",
+      "text": "Assign separate author, reviewer and publisher roles to isolated clients. Replay concurrent changes, conflicts, review, rejection, publication to a local repository and recovery after interruption. Compare final snapshots and recorded actions against the expected history. [Isolated local collaboration replay](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+      ]
+    },
+    {
+      "line": 686,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.3 Parallel development and collaboration",
+      "text": "Rehearse upstream submission and migration locally. Measure detected conflicts, lost edits and recovery steps. Reserve claims about real team effectiveness for observations of actual participants. [Isolated local collaboration replay](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+      ]
+    },
+    {
+      "line": 692,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.4 Security, trust, and reproducibility",
+      "text": "Compare candidate trust roots, evidence issuers, signing and transparency policies using local test identities. Exercise persistent multi-client authorization, concurrent updates, revocation, sandbox isolation and recovery after interruption. Report which approval rules each design enforces and which assumptions require separate operational validation. [Signed publication ledger and composed isolation checks](research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md).",
+      "plan_checked": true,
+      "links": [
+        "research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md"
+      ]
+    },
+    {
+      "line": 700,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Run the [agent pilot](agent-test-tasks/README.md) on the first independently preflighted tasks. Freeze the reasoning level, baselines, tool and instruction revisions, checks and splits. Compare semantic and text workflows separately from language differences. Record sanitized traces, failure counts, cost per independently accepted change and paired uncertainty. Re-test a single tool or instruction intervention on held-out variants before recommending it. The [pricing pilot preflight](research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md) and [T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) supply independent executable controls for the initial four tasks.",
+      "plan_checked": false,
+      "links": [
+        "agent-test-tasks/README.md",
+        "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+        "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md": "c0f6ea12c016fe9e9e2e42fb444d15d5e960a3d972d3b22c428be21792c0f1ef",
+          "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md": "0ba63466ca44c1b3051bdec3f321790cb37b718455d83b7bb8b994650ed08ae8"
+        },
+        "questions": [
+          "LL-023",
+          "LL-026",
+          "LL-027"
+        ],
+        "remaining_or_scope": "Technical preflight and independent workload oracles complete for T01–T04. Isolated agents, a pinned live model, assigned roles and scored attempts are missing."
+      }
+    },
+    {
+      "line": 708,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Evaluate contract authors and auditors separately on [existing projects](agent-test-tasks/CONTRACT-ONLY.md). Keep implementations frozen. Measure coverage of independently reconstructed and checked rules, false alarms, missed defects and accurate identification of faulty bodies. The [contract-only preflight](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md) qualifies all fourteen workspace roles and separately checks the exhaustive pricing author and auditor controls. Live author and auditor trials remain open.",
+      "plan_checked": false,
+      "links": [
+        "agent-test-tasks/CONTRACT-ONLY.md",
+        "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": "54d7cab711c5d574fc383461955d7024a421baa5aaa73213c3d6c4c1f43a1fce"
+        },
+        "questions": [
+          "LL-008",
+          "LL-023",
+          "LL-029"
+        ],
+        "remaining_or_scope": "Fourteen frozen role packets and reference gates exercised. Independent recruited author/auditor trials and blinded outcomes are missing."
+      }
+    },
+    {
+      "line": 711,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Calibrate the [69 assignments](agent-test-tasks/examples/README.md#workload-map) on disjoint development cases. Prepare [10–20 sealed variants per task](agent-test-tasks/VARIANTS.md), review starter projects and independently test reference solutions and negative controls.",
+      "plan_checked": false,
+      "links": [
+        "agent-test-tasks/examples/README.md#workload-map",
+        "agent-test-tasks/VARIANTS.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": "54d7cab711c5d574fc383461955d7024a421baa5aaa73213c3d6c4c1f43a1fce",
+          "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md": "c0f6ea12c016fe9e9e2e42fb444d15d5e960a3d972d3b22c428be21792c0f1ef",
+          "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": "de01226670dc167442759d3167bea2029e32190fba853cd7ebaa2f12a8201dda"
+        },
+        "questions": [
+          "LL-027",
+          "LL-029"
+        ],
+        "remaining_or_scope": "Public 690-cell design and starter preflights do not count as 690 sealed and independently reviewed task variants. No scored private cohort was opened."
+      }
+    },
+    {
+      "line": 714,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Qualify the [formal agent pilots](agent-test-tasks/FORMAL.md) independently. Check T33 scheduler projection and progress, T42 source copy correctness and T51 joint ledger refinement. Reproduce the stale publication control through the actual toolchain. Require replay, nonvacuity, rejection of stale evidence and independent correspondence checks before expanding to the other formal tasks. The [reference qualifications](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) compare the full finite T33 graph, replay T42 source-model proofs and check the real T51 stale publication gate. The [T42 typed copy replay](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md) adds a real SPG subject, guarded native execution and a checked pointer-walk abstraction. The [T51 joint ledger replay](research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md) matches every finite TLC edge against a SQLite transaction adapter and the exact verified native decision. The [T33 typed native replay](research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md) checks every finite transition, invalid and ignored requests, and the separate shipped runtime suite. General SPG-to-Lean and a full projection of the concurrent runtime remain open.",
+      "plan_checked": false,
+      "links": [
+        "agent-test-tasks/FORMAL.md",
+        "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md",
+        "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md",
+        "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+        "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md"
+      ],
+      "scope": {
+        "disposition": "bounded",
+        "sources": {
+          "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md": "d77b1b0ad6bb44c2731f81bb615f49d5ffd92adf11f7a01897c8572fff1d2199",
+          "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md": "b26b279ce11032829914f2e5b9191e590f6fa28175da3b9cb8644018fbf04aa6",
+          "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": "a54440269d3c0b3c0c56658e1e67bf081690f05dcaf105497ed1fbd758c2afaa"
+        },
+        "questions": [
+          "LL-017",
+          "LL-018",
+          "LL-028",
+          "LL-029",
+          "LL-030"
+        ],
+        "remaining_or_scope": "Reference and native discriminators available. Missing T33 SPG-to-TLC translation and production concurrency correspondence, wider T42 raw memory proofs, and general joint source/model refinement."
+      }
+    },
+    {
+      "line": 719,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Run the [A–F contract study](agent-test-tasks/CONTRACT-STUDY.md). Evaluate authored contracts against business rules, capture the first complete implementation before feedback and report detection, escapes, unknowns, repair costs, regressions and mutation scores. Replicate the [T04 control](agent-test-tasks/T04-MUTATIONS.md) via the real verifier before claiming automated detection. The [native T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) detects both seeded defects with exact helper contracts and reproduces the native enumeration. The [A–F accounting rehearsal](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md) checks synthetic trial accounting against the pinned native controls. Live contract authoring comparisons remain open.",
+      "plan_checked": false,
+      "links": [
+        "agent-test-tasks/CONTRACT-STUDY.md",
+        "agent-test-tasks/T04-MUTATIONS.md",
+        "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": "54d7cab711c5d574fc383461955d7024a421baa5aaa73213c3d6c4c1f43a1fce"
+        },
+        "questions": [
+          "LL-008",
+          "LL-023",
+          "LL-029"
+        ],
+        "remaining_or_scope": "Synthetic A–F events pass scoring and defect checks. Matched live samples, external evaluators and confirmed retained failures/repairs are still needed."
+      }
+    },
+    {
+      "line": 727,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Replay setup, first edit, diagnostic repair and review from a clean checkout. Count required steps, failed checks and seeded defects exposed by diagnostics. Prepare a study protocol for learning time and review accuracy. Report human outcomes only from documented participant data. [Clean setup and staged rollback replay](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md).",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+      ]
+    },
+    {
+      "line": 728,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.5 Developer experience and adoption",
+      "text": "Check that [independent validation](research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md) rejects unsupported success claims and evidence for another candidate. Rehearse staged deployment and rollback in an isolated environment. Propose thresholds and list the evidence needed before rollout. [Clean setup and staged rollback replay](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md).",
+      "plan_checked": true,
+      "links": [
+        "research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md",
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+      ]
+    },
+    {
+      "line": 762,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.8.1 Knowledge Context — LL-026",
+      "text": "Derive required facts and permitted sources for each task independently of the context generator. Measure precision and recall on pinned snapshots. Include stale, irrelevant and missing facts. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ]
+    },
+    {
+      "line": 770,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.8.2 Task Context — LL-027",
+      "text": "Replay task delegation, revisions and cancellation. Check that outdated scopes and incomplete evidence cannot satisfy the current task. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ]
+    },
+    {
+      "line": 776,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.8.3 Joint integration and exit criteria",
+      "text": "Compare full, bounded and deliberately incomplete contexts on the same task revisions. Check which constraints each context exposes and whether missing facts trigger recovery. For live trials under §7.5, measure task success, missed constraints, scope violations, token usage, cost and recovery. Attribute review effort to the actual evaluator. The [pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) covers the bounded comparisons and recovery. Live measurements remain open.",
+      "plan_checked": false,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md": "ced76abae648130464a1fe62c596013e6e6097b4f2bfc0c64470ee390451be95"
+        },
+        "questions": [
+          "LL-026",
+          "LL-027"
+        ],
+        "remaining_or_scope": "Same-revision fact recall and missing-fact recovery are checked. Live trials need approved inference, isolated arms and scored review/token/cost data."
+      }
+    },
+    {
+      "line": 777,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.8.3 Joint integration and exit criteria",
+      "text": "Report schema, syntax and lifecycle alternatives for LL-026 and LL-027, their joint failure cases and the architectural questions that affect the recommendation. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ]
+    },
+    {
+      "line": 785,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)",
+      "text": "Compare profiles on matched tasks under §7.5. Change one syntax, instruction or Toolchain variable per comparison. Use the same independent semantic checks across profiles and record unsupported tasks.",
+      "plan_checked": false,
+      "links": [],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md": "c32a7547da804f15045b88c641576fbcc70eb3abc4ea9ecb80e9bc0625c2b446",
+          "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md": "ecc89ff86f89fdc0503d74bcdf6cb53e3760fbe5c85b9eef88858c7b53171c54",
+          "research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md": "45da3dde9f88f860aa516c08523e84833359861b73f6c9b165984f84c02de7ca"
+        },
+        "questions": [
+          "LL-023",
+          "LL-026",
+          "LL-027"
+        ],
+        "remaining_or_scope": "Independent scalar behaviors and synthetic scoring are available. Live single-variable syntax and tool/assurance effects in paired sessions remain unmeasured."
+      }
+    },
+    {
+      "line": 786,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)",
+      "text": "Test metadata-only and redacted MCP logs with synthetic sessions. Check that failures can be attributed to the model, tools or environment, retaining unknown causes explicitly. Compare capture limits and retention options. [Synthetic capture and retention audit](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md).",
+      "plan_checked": true,
+      "links": [
+        "research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md"
+      ]
+    },
+    {
+      "line": 798,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.10 Semantic Function Discovery and Retrieval (RT-35)",
+      "text": "Replay [scoped retrieval](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md) in isolated local tenants. Compare shortlist decisions with exhaustive selection over each authorized snapshot. Include ambiguous, missing and stale candidates and record any isolation failures.",
+      "plan_checked": true,
+      "links": [
+        "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md"
+      ]
+    },
+    {
+      "line": 799,
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "section": "7.10 Semantic Function Discovery and Retrieval (RT-35)",
+      "text": "Measure recall, false unique selections, latency and index update costs across catalog sizes and held-out query families. Recommend quality and coverage thresholds with deployment assumptions and unresolved trade-offs. The [local catalog study](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md) checks three sizes, two isolated fixtures and five held-out families. Production authorization and performance thresholds remain open.",
+      "plan_checked": true,
+      "links": [
+        "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md"
+      ]
+    },
+    {
+      "line": 844,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[SGLang](https://github.com/sgl-project/sglang) — Compare free generation plus local validation with schema-constrained replies. Separately compare independent requests with DSL branches at equal attempt budgets. Count malformed replies, distinct candidates, stale submissions and verified edits. The [SGLang frontend replay](research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md) measures the pinned DSL routes, shape controls and Toolchain outcomes with scripted responses. Live generation remains open.",
+      "plan_checked": false,
+      "links": [
+        "https://github.com/sgl-project/sglang",
+        "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md": "65470a3103fe38bac707343868a81c5d47dc8db0b36811c116c995109f4a4b4d"
+        },
+        "questions": [
+          "LL-023",
+          "LL-026",
+          "LL-027"
+        ],
+        "remaining_or_scope": "Real frontend and schema/Toolchain admissions run with fixed replies. Live prefix, decode and repair behavior can change relative model and branch outcomes."
+      }
+    },
+    {
+      "line": 845,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[LMQL](https://github.com/eth-sri/lmql) — Constrain intermediate operation choices with a `where` clause versus checking the completed proposal. Count invalid operations prevented and valid alternatives excluded. [Bounded LMQL operation replay](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/eth-sri/lmql",
+        "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md"
+      ]
+    },
+    {
+      "line": 846,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[BAML](https://github.com/BoundaryML/baml) — Generate typed client results for the same edits as a direct JSON client. Compare parsed values with raw replies. Separate call, parsing and verification failures. [Generated client and loopback transport replay](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/BoundaryML/baml",
+        "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md"
+      ]
+    },
+    {
+      "line": 847,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[Guidance](https://github.com/guidance-ai/guidance) — Select an operation first, then generate its dependent fields. Compare with generating the entire operation at once. Measure inconsistent field combinations and extra model calls. [Bounded Guidance Mock comparison](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md). Live inference cost remains unmeasured.",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/guidance-ai/guidance",
+        "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md"
+      ]
+    },
+    {
+      "line": 848,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[Outlines](https://github.com/dottxt-ai/outlines) — Derive output constraints from typed models and compare them with a hand-written schema for the same edit subset. Check missing fields, extra fields and enum choices against an independent parser. [Typed and handwritten scalar replay](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/dottxt-ai/outlines",
+        "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md"
+      ]
+    },
+    {
+      "line": 849,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[XGrammar](https://github.com/mlc-ai/xgrammar) — Compare grammar acceptance with the reference parser on valid, truncated and mutated replies in a bounded corpus. Record false acceptance and rejection, grammar compilation time and per-token overhead. [Scalar replay](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md).",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/mlc-ai/xgrammar",
+        "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md"
+      ]
+    },
+    {
+      "line": 850,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[DSPy](https://github.com/stanfordnlp/dspy) — Optimize instructions on development tasks only. Compare the frozen result with the original prompt on unseen edits. Report first-pass and repaired success separately, including optimization cost and regressions. The [COPRO harness](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md) checks development separation, first-pass and repaired counts, and a per-case regression through the real Toolchain with scripted outputs. A matched live comparison remains open.",
+      "plan_checked": false,
+      "links": [
+        "https://github.com/stanfordnlp/dspy",
+        "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md": "ecc89ff86f89fdc0503d74bcdf6cb53e3760fbe5c85b9eef88858c7b53171c54"
+        },
+        "questions": [
+          "LL-023",
+          "LL-027"
+        ],
+        "remaining_or_scope": "Real instruction optimizer and exact publication trials exercise scripted outcomes. Live developer/held-out task performance and provider costs remain unmeasured."
+      }
+    },
+    {
+      "line": 851,
+      "area": "4. Cross-cutting prior-art research",
+      "section": "4.1 Model-assisted authoring",
+      "text": "[vLLM](https://github.com/vllm-project/vllm) — Replay the same request traces on vLLM and SGLang with cold and warm prefixes. Fix hardware, concurrency, model, tokenizer and decoding settings. Measure time to first token, throughput and cache reuse. Identify shared grammar engines and unsupported configurations. The [matched engine trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md) verifies transport accounting and records the unavailable live configuration. No timing comparison was run.",
+      "plan_checked": false,
+      "links": [
+        "https://github.com/vllm-project/vllm",
+        "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md"
+      ],
+      "scope": {
+        "disposition": "external",
+        "sources": {
+          "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md": "3582c5263d957a06410e905bbf15022c398c13eee04c3d114810a6f675ec632d",
+          "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md": "65470a3103fe38bac707343868a81c5d47dc8db0b36811c116c995109f4a4b4d"
+        },
+        "questions": [
+          "LL-026",
+          "LL-027"
+        ],
+        "remaining_or_scope": "Matched local stream/reset harness rehearsed. No available matched accelerator and exact model/tokenizer runtime pair, so no measured engine ratio."
+      }
+    },
+    {
+      "line": 976,
+      "area": "8. Immediate execution order",
+      "section": "8. Immediate execution order",
+      "text": "Reconcile the planned work with its reports. List the evidence, technical review, unresolved premises and relevant LL questions for each item. Finish any missing feasible work first. Evaluate each unresolved design alternative conditionally. Keep implementation, external validation and adoption outside this prerequisite.",
+      "plan_checked": false,
+      "links": [],
+      "scope": {
+        "disposition": "audit deliverable",
+        "sources": {
+          "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md": "a6e1001482b733229b5931520bd427112f25e987bb6125d098a05a3c124e5962"
+        },
+        "questions": [
+          "LL-008",
+          "LL-023",
+          "LL-029",
+          "LL-030"
+        ],
+        "remaining_or_scope": "This checklist and the feature audit deliver the scoped reconciliation. Outstanding technical and external premises remain the rows above."
+      }
+    },
+    {
+      "line": 988,
+      "area": "8. Immediate execution order",
+      "section": "8. Immediate execution order",
+      "text": "Summarize the findings by feature and LL question. Link the evidence and counterexamples, alternatives, recommendation, confidence, consequences for connected decisions, and conditions that would change the advice. Where no coherent candidate survives, explain the minimal conflicts and possible relaxations.",
+      "plan_checked": false,
+      "links": [],
+      "scope": {
+        "disposition": "audit deliverable",
+        "sources": {
+          "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md": "060cc39a95836e42a6772a29718dc9e0328448deffa3f7a5e64bfb21c8e2c142",
+          "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md": "a6e1001482b733229b5931520bd427112f25e987bb6125d098a05a3c124e5962"
+        },
+        "questions": [
+          "LL-001",
+          "LL-020",
+          "LL-021",
+          "LL-030"
+        ],
+        "remaining_or_scope": "The recommendation contains every actual LL item in §9.1 and links qualified evidence; no architecture approval follows."
+      }
+    },
+    {
+      "line": 989,
+      "area": "8. Immediate execution order",
+      "section": "8. Immediate execution order",
+      "text": "Cross-check the report against the audit and current ADRs, link it from the research register and leave pending choices in §9.1. Preserve [ADR-014](draft/adr/014-git-semantic-merge.md) deferrals. Finish the programme for this revision without selecting a baseline, issuing an ADR or changing `draft/RFC.md`.",
+      "plan_checked": false,
+      "links": [
+        "draft/adr/014-git-semantic-merge.md"
+      ],
+      "scope": {
+        "disposition": "audit deliverable",
+        "sources": {
+          "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md": "060cc39a95836e42a6772a29718dc9e0328448deffa3f7a5e64bfb21c8e2c142",
+          "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md": "e35365844b9501b436bd34e014bc583b92eeb9c47cb8fcafa7936a44c96905fb"
+        },
+        "questions": [
+          "LL-002",
+          "LL-009",
+          "LL-024"
+        ],
+        "remaining_or_scope": "Verify exact accepted ADR and RFC inputs against this phase and preserve the scoped merge and storage deferrals."
+      }
+    },
+    {
+      "line": 1005,
+      "area": "8. Immediate execution order",
+      "section": "8.1.1 Ownership and integration boundary",
+      "text": "Freeze the [versioned scalar Contract IR](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/CONTRACT-IR.md) with typed input and diagnostics, numeric and overflow rules, callable signatures, scoped clauses, outcomes and canonical contract identity.",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/CONTRACT-IR.md"
+      ]
+    },
+    {
+      "line": 1006,
+      "area": "8. Immediate execution order",
+      "section": "8.1.1 Ownership and integration boundary",
+      "text": "Integrate the typed interchange with the frontend, SPG, execution and verification and reject unsupported schemas and profiles explicitly. [Contract IR roadmap](#contract-ir-and-controlled-natural-language-rendering)",
+      "plan_checked": true,
+      "links": [
+        "#contract-ir-and-controlled-natural-language-rendering"
+      ]
+    },
+    {
+      "line": 1025,
+      "area": "8. Immediate execution order",
+      "section": "8.1.3 MVP acceptance",
+      "text": "A clean checkout produces a native Calculator executable through the documented commands, and the frontend reconstructs the same canonical SPG on repeated runs.",
+      "plan_checked": true,
+      "links": []
+    },
+    {
+      "line": 1026,
+      "area": "8. Immediate execution order",
+      "section": "8.1.3 MVP acceptance",
+      "text": "The interpreter and native executable agree with the applicable RT-01 reference cases for Calculator. Hello and Echo pass the documented smoke tests. The conformance report lists every case in scope and the remaining exclusions.",
+      "plan_checked": true,
+      "links": []
+    },
+    {
+      "line": 1027,
+      "area": "8. Immediate execution order",
+      "section": "8.1.3 MVP acceptance",
+      "text": "A reviewer can see the full controlled rendering of the MVP contract, with checked round-trip fidelity and exact revision identity.",
+      "plan_checked": true,
+      "links": []
+    },
+    {
+      "line": 1028,
+      "area": "8. Immediate execution order",
+      "section": "8.1.3 MVP acceptance",
+      "text": "One conforming provider binds successfully. Stronger preconditions and body violations fail separate checks. An old `ImplHash` binding stays unchanged when a replacement is published. Stale approval or a mismatched binding blocks admission.",
+      "plan_checked": true,
+      "links": []
+    },
+    {
+      "line": 1029,
+      "area": "8. Immediate execution order",
+      "section": "8.1.3 MVP acceptance",
+      "text": "The [release record](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md) states the supported profiles and links the reproducible checks.",
+      "plan_checked": true,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      ]
+    }
+  ]
+}

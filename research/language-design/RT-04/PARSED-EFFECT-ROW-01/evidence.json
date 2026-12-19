@@ -1,0 +1,1549 @@
+{
+  "python": "3.12.14",
+  "source_sha256": {
+    "fixture.effect.py": "796dd1e46b264942bfbcd2da57bf9b6f859306391994baa6e1041f22d81a56df",
+    "run.py": "e7ba5f6066b521337e272a19d73270fbb2a997847e216b37fc03307f37628cc2"
+  },
+  "effect_universe": [
+    "acquire",
+    "release",
+    "write",
+    "net"
+  ],
+  "observations": {
+    "handled": {
+      "graph": {
+        "calls": [
+          [
+            "service",
+            5,
+            "service",
+            "depth - 1"
+          ],
+          [
+            "task",
+            14,
+            "service",
+            "depth"
+          ]
+        ],
+        "effects": [
+          [
+            "service",
+            3,
+            "write",
+            7,
+            null
+          ],
+          [
+            "task",
+            11,
+            "acquire",
+            1,
+            null
+          ],
+          [
+            "task",
+            16,
+            "release",
+            1,
+            null
+          ]
+        ],
+        "predicates": [
+          [
+            "service",
+            2,
+            "flag"
+          ],
+          [
+            "service",
+            4,
+            "depth"
+          ],
+          [
+            "service",
+            6,
+            "not flag"
+          ]
+        ]
+      },
+      "executions": [
+        {
+          "input": [
+            false,
+            0
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            false,
+            1
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            false,
+            2
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            false,
+            3
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            0
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            1
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            2
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            3
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "write",
+                7,
+                true
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                14,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        }
+      ],
+      "visible_effects": [
+        "acquire",
+        "release"
+      ],
+      "closed_scope_substitutions": [
+        []
+      ],
+      "write_extended_substitutions": [
+        []
+      ]
+    },
+    "handler-removed": {
+      "graph": {
+        "calls": [
+          [
+            "service",
+            5,
+            "service",
+            "depth - 1"
+          ],
+          [
+            "task",
+            13,
+            "service",
+            "depth"
+          ]
+        ],
+        "effects": [
+          [
+            "service",
+            3,
+            "write",
+            7,
+            null
+          ],
+          [
+            "task",
+            11,
+            "acquire",
+            1,
+            null
+          ],
+          [
+            "task",
+            15,
+            "release",
+            1,
+            null
+          ]
+        ],
+        "predicates": [
+          [
+            "service",
+            2,
+            "flag"
+          ],
+          [
+            "service",
+            4,
+            "depth"
+          ],
+          [
+            "service",
+            6,
+            "not flag"
+          ]
+        ]
+      },
+      "executions": [
+        {
+          "input": [
+            false,
+            0
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            false,
+            1
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            false,
+            2
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            false,
+            3
+          ],
+          "status": "error",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                false
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            0
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            1
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            2
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        },
+        {
+          "input": [
+            true,
+            3
+          ],
+          "status": "success",
+          "trace": {
+            "effects": [
+              [
+                "acquire",
+                1,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "write",
+                7,
+                false
+              ],
+              [
+                "release",
+                1,
+                false
+              ]
+            ],
+            "calls": [
+              [
+                "task",
+                13,
+                "service",
+                "depth"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ],
+              [
+                "service",
+                5,
+                "service",
+                "depth - 1"
+              ]
+            ],
+            "predicates": [
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                true
+              ],
+              [
+                "service",
+                2,
+                "flag",
+                true
+              ],
+              [
+                "service",
+                4,
+                "depth",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ],
+              [
+                "service",
+                6,
+                "not flag",
+                false
+              ]
+            ]
+          }
+        }
+      ],
+      "visible_effects": [
+        "acquire",
+        "release",
+        "write"
+      ],
+      "closed_scope_substitutions": [],
+      "write_extended_substitutions": [
+        [
+          "write"
+        ]
+      ]
+    }
+  },
+  "unsupported": {
+    "unsupported_handler": "handler is outside the supported vocabulary",
+    "wrong_call_signature": "unresolved or incompatible direct call",
+    "nondecreasing_recursion": "recursive calls have to decrease the budget"
+  }
+}

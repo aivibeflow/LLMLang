@@ -79,6 +79,8 @@ individual certificate. Completeness and termination require a precisely
 stated decidable profile and no unsupported cutoff. Even a correctly
 checked proof of the query cannot bypass the VCG/source correspondence.
 
+The [Alethe closure cohort](RT-33-ALETHE-CERTIFICATE-SCOPE.md) checks 48 external exports from twelve independently rederived scalar queries and identifies unresolved holes and rewrite rules.
+
 ## Required solver and checker benchmark cohort
 
 Derive oracle labels independently: exhaustive finite enumeration for

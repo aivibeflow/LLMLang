@@ -31,3 +31,7 @@ python3 -B agent-test-tasks/t04_mutations.py | diff -u agent-test-tasks/examples
 python3 -B agent-test-tasks/t04_mutations.py --table
 python3 -B -m unittest discover -s agent-test-tasks -p test_t04_mutations.py
 ```
+
+## Toolchain qualification
+
+The [native LLMLang replay](../research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) verifies the reference and refuses both faulty bodies under the exact helper contract. The compiled range-only variants reproduce all original finite counts and independently replay both verifier witnesses. Agent and human performance remain unmeasured.

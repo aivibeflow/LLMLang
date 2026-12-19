@@ -1,0 +1,986 @@
+{
+  "alternate_lean_version": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+  "cases": {
+    "different-actual-checker": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": null,
+      "wire_only_hit": true
+    },
+    "different-actual-transport": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar-spaced/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "\n(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": null,
+      "wire_only_hit": false
+    },
+    "different-evidence-policy": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/2",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": null,
+      "wire_only_hit": true
+    },
+    "different-generator-revision": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/2",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": null,
+      "wire_only_hit": true
+    },
+    "different-source-envelope": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "16d885b924bb95e760aabc66dec3cc43a354c45fd0b9f8dbc780c0545509e416",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": null,
+      "wire_only_hit": true
+    },
+    "different-target-premise": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "x86_64-model-only"
+      },
+      "scope_witness": null,
+      "wire_only_hit": true
+    },
+    "domain-widened": {
+      "exact_cache_hit": false,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": true,
+      "fresh": {
+        "axioms": "'fresh_claim' does not depend on any axioms",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim : query (9223372036854775807 : Int) := by\n  unfold query\n  decide\n#print axioms fresh_claim\n",
+        "proof_sha256": "8602ffa637c072ba8d7272916d68b3f68f5bd12e4ad69dddbffe60addda7f505",
+        "status": "checked-witness"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775807,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": 9223372036854775807,
+      "wire_only_hit": false
+    },
+    "exact-repeat": {
+      "exact_cache_hit": true,
+      "formula_only_hit": true,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem fresh_claim (n : Int) : \u00ac query n := by\n  unfold query\n  intro h\n  simp_all <;> omega\n#print axioms fresh_claim\n",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "status": "checked-refutation"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "public overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": null,
+      "wire_only_hit": true
+    },
+    "polarity-reversed": {
+      "exact_cache_hit": false,
+      "formula_only_hit": false,
+      "formula_only_retains_wrong_verdict": false,
+      "fresh": {
+        "axioms": "'fresh_claim' does not depend on any axioms",
+        "proof": "import Std\ndef query (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))\ntheorem fresh_claim : query (0 : Int) := by\n  unfold query\n  decide\n#print axioms fresh_claim\n",
+        "proof_sha256": "9b97e15a3640c40893fe09906b7e8bde00be5c2b4de373c983182f09f8cddbff",
+        "status": "checked-witness"
+      },
+      "incremental_agrees_with_fresh": true,
+      "request": {
+        "checker_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "generator": "research-vir/1",
+        "policy": "independent-lean/1",
+        "renderer": "qf-lia-scalar/1",
+        "schema": "research-vcg-checked-cache/1",
+        "scope": {
+          "formula": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": -9223372036854775808,
+                            "op": "int",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 1,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "add",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "le",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 1,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "add",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 9223372036854775807,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "le",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "lower": -9223372036854775808,
+          "polarity": "negated overflow witness",
+          "upper": 9223372036854775806,
+          "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n"
+        },
+        "source_subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "target": "linux-x86_64-sysv"
+      },
+      "scope_witness": 0,
+      "wire_only_hit": false
+    }
+  },
+  "predecessor_sha256": {
+    "NATIVE-VCG-DIRECT-SMT-01": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482",
+    "NATIVE-VCG-INDEPENDENT-01": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471"
+  },
+  "python": "3.12.14",
+  "scope": "candidate arithmetic theorem cache; no production policy or source admission",
+  "source_revision": "ebee7f6e4886527ea8682be3cb4711ded4517bf9",
+  "stored_proof_integrity_control": {
+    "changed_proof_sha256": "c860d0c99505aeb432e609632d180be4f194a30a6dd5dafb9030afb16891cc6b",
+    "proof_integrity_rejected": true
+  }
+}

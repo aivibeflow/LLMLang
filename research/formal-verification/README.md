@@ -4,9 +4,12 @@
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
 
+- [RT-33 Why3 and Boogie scalar batches](RT-33/RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md) compares the pinned standalone command-line routes and their solver launches.
+
 ## Browse by topic
 
 - [Formal semantics and program verification](program-semantics-and-verification/README.md) · RT-07, RT-32
+- [RT-32 SPG observation replay on macOS](RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md) checks exact bindings and trace correspondence with Lean 4.36.0.
 - [Proof methods, evidence and trust](proof-methods-and-trust/README.md) · RT-08, RT-33, RT-36
 - [Complexity and resource guarantees](complexity-and-resource-guarantees/README.md) · RT-34
 - [Resource-aware lowering](RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md) · Native budget regressions, exact foreign binding and Lean inequalities
@@ -14,6 +17,7 @@ This direction groups related research studies without changing their RT identif
 - [Parallel, expected and output costs](RT-34/RT-34-PARALLEL-EXPECTED-OUTPUT-2026-11-25.md) · Work, span, distribution-dependent probes and multivariate output
 - [Typed resource contracts](RT-34/RT-34-RESOURCE-CONTRACT-IR-2026-11-25.md) · Affine size constraints and exact Lean evidence identity
 - [Loop and call correspondence](RT-34/RT-34-LOOP-CALL-CORRESPONDENCE-2026-11-25.md) · Generated loops, decreasing recursion and exact proof dependencies
+- [Independent CX-19 adjudication](RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md) · Pointwise labels, analytic witnesses and analyzer completeness controls
 - [Resource inference vectors](RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md) · Provisional comparison with exact kernel claims and an explicit finite-sample limit
 
 The [native VCG research protocol](RT-33/NATIVE-VCG-RESEARCH.md) implements the research direction from [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md): canonical VIR, native obligation generation, direct solver adapters, independent proof checking, and a gated migration. Existing studies and pinned source revisions remain intact.
@@ -35,10 +39,31 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 
 - [T04 helper coverage](RT-08/RT-08-HELPER-COVERAGE.md) measures which rebate inputs exhaustive checks of the caller can exercise.
 
-- [ADR-018 — Formal verification backends (Accepted)](../../draft/adr/018-formal-verification-backends.md) · [Матрица проверок и границ поддержки](VERIFICATION-COVERAGE.ru.md)
+- [ADR-018 — Formal verification backends (Accepted)](../../draft/adr/018-formal-verification-backends.md) · [Verification coverage matrix](VERIFICATION-COVERAGE.md) · [Матрица проверок и границ поддержки](VERIFICATION-COVERAGE.ru.md)
 - [Dafny syntax and invariant receipts](RT-07/RT-07-DAFNY-SYNTAX-AND-INVARIANT-RECEIPTS-2026-11-25.md) checks a shared typed affine-loop subset and exact receipt reuse.
+- [Dafny P01–P05 corpus](RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md) checks five fixed contracts and deliberate implementation faults, with two solver profiles and a scoped LLMLang transfer matrix.
 - [Dafny construct transfer](RT-07/RT-07-DAFNY-CONSTRUCT-TRANSFER-2026-11-25.md) compares thirteen documented constructs with candidate LLMLang obligations and evidence boundaries.
 - [Multi-backend integration and verification artifact cache](RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) — candidate adapters, persistent proof and certificate reuse, exact admission and VAC-01–15 execution plan.
+- [Dafny P01 snapshot proof](RT-07/RT-07-DAFNY-P01-SNAPSHOT-PROOF.md) checks the exact disjoint-scratch copy and shifted-write subjects over the scoped byte-memory model.
+- [Dafny proof guidance and diagnostics](RT-07/RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md) checks 24 individual proof-hint deletions on two solver profiles and compares generated Dafny errors with fresh exact Toolchain assumption reports.
+- [Dafny P01–P05 verification comparison](RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md) compares the five exact fault mechanisms, production native observations and candidate proof interfaces.
+- [Dafny P03 ordered-pass proof](RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md) binds the exact typed sort subjects to checked minimum selection, ordered physical stores and a budgeted trace.
+- [Dafny P03 range sort](RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md) checks minimum preservation, complete abstract traces and every native pass boundary, including the duplicate-write control.
+- [Dafny P05 recursive tree count](RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md) checks the postorder rank and count bound in Lean and the actual recursive binding and native mutation.
+- [Dafny P02 signed-loop proof](RT-07/RT-07-DAFNY-P02-SIGNED-LOOP.md) binds exact signed binary-search subjects to progress, range-checked read traces, and witnesses for false misses and stalling.
+- [Dafny P04 flat-store proof](RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md) links the two exact published subjects to a signed physical arena and checks the intermediate reciprocity failure and the completed update.
+- [Dafny P04 native link update](RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) proves reciprocity and frame preservation on the abstract update and exercises both independent counterexamples in the typed native arena.
+- [Dafny P02 native search](RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks a complete search recurrence and compares its exact decisions with 11,702 native inputs per optimization.
+- [F64 native bridge](RT-33/RT-33-F64-NATIVE-BRIDGE.md) verifies the typed F64 path through an unsigned C ABI and compares every selected raw value at O0 and O3.
+- [Shipped scalar verdict reuse](RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md) checks generation, procedure reuse and fresh proof search across spelling, body and verifier-image changes.
+- [Full-range scalar commands](RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md) checks six captured Boogie bodies over I64, independently characterizes signed division in Lean and exercises widened native contracts.
+- [I64 public contract refinement](RT-33/RT-33-I64-PUBLIC-REFINEMENT.md) compares 45 emitted predicate groups with independent relations and checks publication across five real bindings.
+- [I64 binding proof reuse](RT-33/RT-33-I64-BINDING-REUSE.md) tests actual verifier work, partial reuse and publication across five revisions of the same workspace.
+- [I64 error refinement](RT-33/RT-33-I64-ERROR-REFINEMENT.md) checks the emitted overflow relations, source and contract counterexamples, and the interaction between body verification and compatibility when a provider outcome is missing.
+- [I64 two-error order](RT-33/RT-33-I64-TWO-ERROR-ORDER.md) independently checks captured overflow and division-by-zero precedence and compares source with contract witnesses.
+- [I64 call error confirmation](RT-33/RT-33-I64-CALL-ERROR.md) replays four source-pinned calls and distinguishes confirmed violations from an unconfirmed counterexample under a weaker required guarantee.
+- [I64 call premise reuse](RT-33/RT-33-I64-CALL-PREMISE-REUSE.md) distinguishes adding an unused declaration from changing the exact declaration consumed by the caller.
+- [Production backend correspondence replays](RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) — exact scalar Boogie capture with native checks and a [direct Z3 F64 companion](RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) with a finite bit-pattern oracle.
 
 - [Proof and test execution costs](PROOF-OBLIGATION-BENCHMARK/PROOF-AND-TEST-COST-2026-11-25.md) compares pinned proof and finite-oracle phases across three evidence packages.
 - [RT-32 recursive proof discharge](RT-32/RT-32-RECURSIVE-PROOF-DISCHARGE-2026-11-25.md) — distinguishes checked recursive induction from unsupported conditional cycles.
@@ -69,6 +94,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [RT-07 checked-byte proof routes](RT-07/RT-07-CHECKED-BYTE-PROOF-ROUTES-2026-11-25.md) — compares theorem, solver, specialized checker and native evidence for an exact observable claim.
 - [RT-07 proof format receipts](RT-07/RT-07-PROOF-FORMAT-RECEIPTS-2026-11-25.md) — compares format-specific checks and exact reuse under a shared typed query identity.
 - [RT-07 claim trust crosswalk](RT-07/RT-07-CLAIM-TRUST-CROSSWALK-2026-11-25.md) — records the exact basis of kernel, conditional, solver witness, CPC runtime and native claims.
+- [Finite Contract IR review comparison](CONTRACT-CNL-REVIEW-PROFILE.md) checks three typed slices with controlled sentences and hybrid trace rows.
 - [CONTRACT-FORMALIZATION-CORPUS](CONTRACT-FORMALIZATION-CORPUS/)
 - [PROOF-OBLIGATION-BENCHMARK](PROOF-OBLIGATION-BENCHMARK/)
 

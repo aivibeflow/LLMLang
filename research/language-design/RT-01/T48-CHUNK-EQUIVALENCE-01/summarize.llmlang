@@ -1,0 +1,30 @@
+{
+    let mut credited = 0u64;
+    let mut debited = 0u64;
+    let mut deficit = 0u64;
+    let mut surplus = 0u64;
+    let mut cursor = start;
+    unsafe {
+        while cursor < stop {
+            let delta = *c_offset(commands, cursor as I64);
+            if delta < 0i64 {
+                debited += (-delta) as U64;
+            } else {
+                credited += delta as U64;
+            }
+            if credited >= debited {
+                let excess = credited - debited;
+                if excess > surplus { surplus = excess; }
+            } else {
+                let excess = debited - credited;
+                if excess > deficit { deficit = excess; }
+            }
+            cursor += 1u64;
+        }
+        *credits = credited;
+        *debits = debited;
+        *minimum = deficit;
+        *maximum = surplus;
+    }
+    0i32
+}

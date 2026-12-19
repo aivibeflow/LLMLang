@@ -1,0 +1,57 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "openssl": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+  "source_sha256": {
+    "run.py": "1025f3c5e266948f720e5e8e69e53ae2761247b3f353617837011ea077f3215b",
+    "BUILD-ATTESTATION-01/run.py": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef"
+  },
+  "cases": {
+    "uncommitted_append_reopened": {
+      "subject_signature": true,
+      "exact_current_authority": true,
+      "exact_and_witnessed_in_log": false
+    },
+    "committed_with_current_checkpoint": {
+      "subject_signature": true,
+      "exact_current_authority": true,
+      "exact_and_witnessed_in_log": true
+    },
+    "retained_exact_claim": {
+      "subject_signature": true,
+      "exact_current_authority": true,
+      "exact_and_witnessed_in_log": true
+    },
+    "prior_checkpoint_on_new_head": {
+      "subject_signature": true,
+      "exact_current_authority": true,
+      "exact_and_witnessed_in_log": false
+    },
+    "checkpoint_from_builder": {
+      "subject_signature": true,
+      "exact_current_authority": true,
+      "exact_and_witnessed_in_log": false
+    },
+    "known_key_wrong_issuer_role": {
+      "subject_signature": true,
+      "exact_current_authority": false,
+      "exact_and_witnessed_in_log": false
+    },
+    "recorded_recipe_mismatch": {
+      "subject_signature": true,
+      "exact_current_authority": false,
+      "exact_and_witnessed_in_log": false
+    },
+    "old_authority_epoch": {
+      "subject_signature": true,
+      "exact_current_authority": false,
+      "exact_and_witnessed_in_log": false
+    }
+  },
+  "stale_append_refused": true,
+  "uncommitted_head_rolled_back": true,
+  "reopened_head": {
+    "sequence": 2,
+    "sha256": "893556c2e1760ceea5f48e459d57fbe5fca61d17b939c5602358152f046ae04a"
+  }
+}

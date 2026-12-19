@@ -11,6 +11,11 @@
 | Which integrated bindings can serve a scoped source-to-publication request? | [Integrated candidate enumeration](INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md) |
 | Can the local release gate safely replace the exact provider and roll back? | [Native release admission](EXACT-PROVIDER-RELEASE-2026-11-25.md) |
 | What happens when revocation or a second publication races with admission? | [Concurrent release admission](CONCURRENT-RELEASE-2026-11-25.md) |
+| Can all four source profiles use a common exact publication boundary? | [Four-profile publication compatibility audit](PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) |
+| What can a common typed source and publication experiment check across four profiles? | [Parsed profile comparison](PARSED-PROFILE-PUBLICATION-COMPARISON.md) |
+| Which plan studies are scoped, open, or externally dependent? | [Plan reconciliation](PLAN-RECONCILIATION.md) |
+| Which conditional recommendations follow from the current audit and accepted decisions? | [Architecture recommendations](ARCHITECTURE-RECOMMENDATIONS.md) |
+| What evidence supports each current registry feature and representative interaction? | [Feature compatibility audit](FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) |
 | Which requirements remain before directly comparing all four integrated candidates? | [Candidate comparison evidence](CANDIDATE-COMPARISON-2026-11-25.md) |
 
 ## Related evidence and topics

@@ -6,6 +6,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Browse by topic
 
+- [RT-19 macOS recovery and publication replay](RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) checks local SQLite/Git process recovery and generation schedules.
 - [Build, cache and bootstrap](build-and-bootstrap/README.md) · RT-11, RT-21
 - [Git, worktrees and semantic storage](git-and-storage/README.md) · RT-15, RT-22, RT-23, RT-24, RT-27
 - [Toolchain API, diagnostics and agent workflows](api-and-workflows/README.md) · RT-14, RT-17, RT-19, RT-20
@@ -28,7 +29,9 @@ This direction groups related research studies without changing their RT identif
 
 ## Recent bounded rechecks
 
+- [RT-27 repository range reads](RT-27/RT-27-REPOSITORY-RANGE-READS.md) reproduces deployed v15–v17 records, candidates for fixed-width addressing and bounded warm lookup costs.
 - [RT-27 SPG dump format comparison](RT-27/RT-27-DUMP-FORMAT-COMPARISON.md) compares six record formats in one indexed Git container. The [LZ4 recheck](RT-27/RT-27-DUMP-FORMAT-LZ4.md) repeats the comparison with independent compression per record.
+- [RT-24 profile-bound Git paths](RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) separates exact native checkout evidence on two Linux filesystems from four declared name-projection models.
 - [RT-24 repository lifecycle benchmark](RT-24/RT-24-REPOSITORY-LIFECYCLE-COST-2026-11-25.md) records native merge, import, export, incremental writes and cache rebuild with the same exact graphs.
 - [RT-24 synchronized worktree and recovery](RT-24/RT-24-SYNCHRONIZED-WORKTREE-AND-RECOVERY-2026-11-25.md) checks staged publication, clone recovery and process interruption across SHA-1 and SHA-256.
 - [RT-24 effective merge attributes](RT-24/RT-24-EFFECTIVE-MERGE-ATTRIBUTES-2026-11-25.md) distinguishes the tracked fallback, effective Git rule and whole-graph outcome.
@@ -50,6 +53,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-11 cache artifact lifetime](RT-11/RT-11-CACHE-ARTIFACT-LIFETIME-2026-11-25.md) — checks use of verified bytes across native maintenance and eviction.
 - [RT-11 multi-action cache hits](RT-11/RT-11-MULTI-ACTION-CACHE-HITS-2026-11-25.md) — checks action-type reuse, exact native bytes and a verifier-policy counterexample.
 - [RT-11 build phase overhead](RT-11/RT-11-BUILD-PHASE-OVERHEAD-2026-11-25.md) — measures discovery, hashing, scheduling, recovery of cached bytes and verification separately.
+- [RT-11 native rebuilds](RT-11/RT-11-NATIVE-REBUILD-REPLAY.md) measures actual LLMLang verification reuse, native compilation and binary reproducibility inputs.
 - [RT-11 paired cache speedups](RT-11/RT-11-PAIRED-CACHE-SPEEDUP-2026-11-25.md) — recomputes the analytical estimate and compares paired speedups against forced and incremental builds.
 - [RT-11 upstream build baselines](RT-11/RT-11-UPSTREAM-BUILD-BASELINES-2026-11-25.md) — measures clean, warm and edited builds of pinned Rust, Go and C++ libraries.
 - [RT-11 upstream content cache](RT-11/RT-11-UPSTREAM-CONTENT-CACHE-2026-11-25.md) — compares whole-project executable reuse with both conventional baselines and retains slower cases.

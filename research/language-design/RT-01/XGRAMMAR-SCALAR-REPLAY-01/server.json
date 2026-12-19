@@ -1,0 +1,35 @@
+{
+  "baseline": "6c5241cd98c42f4d2e5cc346fae43f213aebecf6",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "grammar_receipt_sha256": "7fab453e55720bb02ea44fc415f550e009dc6c92476cadbe96abe41d983278bc",
+  "runner_sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+  "observations": {
+    "current_correct": {
+      "reply": {
+        "op": "replace_body",
+        "body": "{ return 42; }",
+        "expected_revision": "r1"
+      },
+      "edit": "accepted",
+      "commit": "published"
+    },
+    "current_wrong": {
+      "reply": {
+        "op": "replace_body",
+        "body": "{ return 41; }",
+        "expected_revision": "r1"
+      },
+      "edit": "accepted",
+      "commit": "VerificationFailed"
+    },
+    "stale_correct": {
+      "reply": {
+        "op": "replace_body",
+        "body": "{ return 42; }",
+        "expected_revision": "r0"
+      },
+      "edit": "StaleRevision",
+      "commit": null
+    }
+  }
+}
