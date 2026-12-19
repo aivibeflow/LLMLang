@@ -33,6 +33,8 @@ The last projection keeps the recorded readiness and final result. It needs the 
 
 The results cover sequentially arranged phase requests on the hosted local executor, an immediate return, and a single pending checkpoint with a wake. Worker migration, queued and overlapping rights, cleanup parking, hardware timing and fairness remain open. A full T33-to-runtime proof still needs a source-bound occurrence analysis, a linearization argument for overlapping operations, and a joint progress model.
 
+The [threaded-waker follow-up](RT-01-T33-THREADED-WAKE.md) checks the hosted runtime with external signals from multiple threads, two distinct body-poll intervals and an explicit obsolete-signal discriminator.
+
 ## Reproduce
 
 Use the exact runtime source at `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, CPython 3.12.14 and Linux x86-64. The [Rust harness](T33-RUNTIME-CANCELLATION-PROJECTION-01/probe.rs), [model and replayer](T33-RUNTIME-CANCELLATION-PROJECTION-01/run.py) and [evidence](T33-RUNTIME-CANCELLATION-PROJECTION-01/evidence.json) retain all 512 raw histories, comparison counts, first witnesses, and source and compiler digests. Python hash seeds 37 and 91 agree. These are categorical observations. The diagram was compared with the fixture. Hosted rendering was not tested.
