@@ -1869,6 +1869,7 @@ fn ast_pins<'a>(
                             ast_package_pins(reference, declared, pins)?;
                         }
                     }
+                    "file_release" => ast_package_pins(&ir["close"], declared, pins)?,
                     "record_literal" => {
                         let hash = object.get("type_hash").and_then(Value::as_str)
                             .ok_or_else(|| invalid("the record literal carries no type hash"))?;

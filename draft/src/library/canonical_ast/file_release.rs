@@ -69,10 +69,21 @@ impl FileRelease {
     }
 }
 
-/// Keep the comparison out of FUNCTIONS until full cleanup admission is available.
-pub(crate) fn check_admission(ast: &Value) -> Result<()> {
-    if ast["body"]["kind"] == "file_release" {
-        return Err(invalid("functions: File release is comparison-only until ownership admission"));
+/// Admit the exact named draft form while keeping archives gated on executable cleanup.
+pub(crate) fn check_admission(
+    manifest: &crate::Manifest, function: &crate::semantic_identity::SemanticFunction, published: bool,
+) -> Result<()> {
+    if function.canonical_body["body"]["kind"] != "file_release" {
+        return Ok(());
+    }
+    if published {
+        return Err(invalid("functions: File release publication requires executable cleanup admission"));
+    }
+    if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+        || function.named_text.is_none()
+    {
+        return Err(invalid("functions: File release drafts require exact named Linux x86-64 cleanup"));
     }
     Ok(())
 }
@@ -129,6 +140,11 @@ mod tests {
             .unwrap().unwrap();
         assert!(text.text.contains("| handle |"));
         text.check_signature(&cleanup_signature).unwrap();
+        let renamed = crate::named_function_text::NamedFunctionText::from_file_release(
+            &source.replace("handle", "fd"), &cleanup_signature, &release,
+        ).unwrap().unwrap();
+        assert_ne!(text.text, renamed.text);
+        assert_eq!(text.project(&contract).unwrap(), renamed.project(&contract).unwrap());
         let mut function = SemanticFunction::new(&cleanup_pin, body, &contract, "x86_64", "linux").unwrap();
         function.named_text = Some(text.clone());
         let row = serde_json::to_value(&function).unwrap();
@@ -150,10 +166,10 @@ mod tests {
         wrong_receiver.named_text.as_mut().unwrap().scalar_signature =
             Some(prototype.replace(&release.record_impl_hash, &"ff".repeat(32)));
         assert!(wrong_receiver.validate().is_err());
-        for published in [false, true] {
-            let error = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
-                "functions", &function.impl_hash, &row, published).unwrap_err();
-            assert!(error.to_string().contains("File release is comparison-only"), "{error}");
-        }
+        crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+            "functions", &function.impl_hash, &row, false).unwrap();
+        let error = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+            "functions", &function.impl_hash, &row, true).unwrap_err();
+        assert!(error.to_string().contains("requires executable cleanup admission"), "{error}");
     }
 }

@@ -638,14 +638,23 @@ fn check_file_cleanup_provider(
     let body = "{ let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) }); }";
     let proposal = |source: &str| json!({"op": "put_function", "id": "dispose", "signature": signature,
         "canonical_body": source, "provided_contract": prepared["identities"]["plain"], "arch": "x86_64", "os": "linux"});
-    let request = |key: &str, operations: Vec<Value>| json!({
-        "workspace_id": id, "expected_revision": layout["revision"], "idempotency_key": key, "operations": operations,
+    let request = |revision: &Value, key: &str, operations: Vec<Value>| json!({
+        "workspace_id": id, "expected_revision": revision, "idempotency_key": key, "operations": operations,
     });
-    let rejected = server.call("apply_change_set", request("cleanup-exact", vec![proposal(body)])).unwrap_err();
-    let report = rejected.verification.as_ref()
-        .map(|verification| &verification["file_cleanup"])
-        .unwrap_or_else(|| panic!("cleanup verification diagnostic: {rejected}"));
-    assert_eq!(report["status"], "REQUIRES_OWNERSHIP_PROOF");
+    let staged = server.call("apply_change_set", request(&layout["revision"], "cleanup-exact", vec![
+        proposal(body),
+        json!({"op": "put_interface", "id": "dispose_interface", "name": "stdlib.dispose",
+            "signature": signature, "public_contract": prepared["identities"]["plain"]}),
+        json!({"op": "bind", "interface": {"local": "dispose_interface"}, "implementation": {"local": "dispose"},
+            "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
+    ]))?;
+    let revision = &staged["revision"];
+    let cleanup = staged["identities"]["dispose"].as_str().expect("cleanup identity");
+    let verify = server.call("verify_workspace", json!({"workspace_id": id, "expected_revision": revision}))?;
+    assert_eq!(verify["report"]["ok"], false, "{verify}");
+    assert_eq!(verify["report"]["message"], "File release publication requires executable cleanup admission");
+    let report = &verify["report"]["report"]["file_cleanup"][cleanup];
+    assert_eq!(report["status"], "STAGED", "{report}");
     assert_eq!(report["ownership"]["status"], "CHECKED_HELPER");
     assert_eq!(report["ownership"]["record_impl_hash"], pin);
     let candidate = &report["canonical_candidate"];
@@ -704,25 +713,16 @@ fn check_file_cleanup_provider(
     for field in ["obligation_hash", "primitive_contract_hash", "correspondence"] {
         assert_eq!(evidence[field], expected[field]);
     }
-    let renamed = server.call("apply_change_set", request("cleanup-renamed", vec![
+    let renamed = server.call("apply_change_set", request(revision, "cleanup-renamed", vec![
         proposal(&body.replace("|fd|", "|handle|").replace("close(fd)", "close(handle)")),
     ])).unwrap_err();
-    let renamed = &renamed.verification.expect("renamed cleanup diagnostic")["file_cleanup"];
-    for field in ["body_hash", "impl_hash", "canonical_body"] {
-        assert_eq!(renamed["canonical_candidate"][field], candidate[field]);
-    }
+    assert!(renamed.message.contains("conflicting immutable implementation"), "{renamed}");
     assert!(candidate["named_text"]["text"].as_str().unwrap().contains("| fd |"));
-    assert!(renamed["canonical_candidate"]["named_text"]["text"].as_str().unwrap().contains("| handle |"));
-    assert_ne!(renamed["source_digest"], report["source_digest"]);
-    assert_eq!(renamed["provider"]["call_compatibility"], *call);
-    let stale = server.call("apply_change_set", request("cleanup-unavailable", vec![
-        import(&"ff".repeat(32)), proposal(body),
+    let stale = server.call("apply_change_set", request(revision, "cleanup-unavailable", vec![
+        import(&"ff".repeat(32)),
     ])).unwrap_err();
-    let unavailable = &stale.verification.expect("unavailable close diagnostic")["file_cleanup"]["provider"];
-    assert_eq!(unavailable["status"], "REJECTED");
-    assert_eq!(unavailable["code"], "MissingDependency");
-    assert!(unavailable.get("call_compatibility").is_none());
-    let strengthened = server.call("apply_change_set", request("cleanup-strengthened-contract", vec![
+    assert_eq!(stale.code, "MissingDependency", "{stale}");
+    let strengthened = server.call("apply_change_set", request(revision, "cleanup-strengthened-contract", vec![
         json!({"op": "put_contract", "id": "stronger", "rules": [{"kind": "ensures", "predicate": "false"}]}),
         {
             let mut operation = proposal(body);
@@ -734,18 +734,34 @@ fn check_file_cleanup_provider(
     assert_eq!(stronger["status"], "UNCHECKED");
     assert_ne!(stronger["obligation_hash"], call["obligation_hash"]);
     assert!(stronger.get("query_hash").is_none());
-    let wrong = server.call("apply_change_set", request("cleanup-wrong-operation", vec![
+    let wrong = server.call("apply_change_set", request(revision, "cleanup-wrong-operation", vec![
         proposal(&body.replace("syscalls::close", "syscalls::fcntl")),
     ])).unwrap_err();
     assert!(wrong.message.contains("single exact syscalls.close call"), "{wrong}");
     assert!(wrong.verification.is_none());
-    let async_callback = server.call("apply_change_set", request("cleanup-async", vec![
+    let async_callback = server.call("apply_change_set", request(revision, "cleanup-async", vec![
         proposal(&body.replace("|fd|", "async |fd|")),
     ])).unwrap_err();
     assert!(async_callback.message.contains("exact unmodified release callback"), "{async_callback}");
     assert!(async_callback.verification.is_none());
+    let unpublished = server.call("commit_workspace", json!({"workspace_id": id, "expected_revision": revision})).unwrap_err();
+    assert_eq!(unpublished.code, "VerificationFailed", "{unpublished}");
+    assert!(unpublished.message.contains("requires executable cleanup admission"), "{unpublished}");
+    assert!(server.active_unified("stdlib")?.is_none());
     let workspace = server.workspace(id.as_str().expect("workspace id"))?;
-    assert_eq!(workspace.revision, layout["revision"].as_u64().expect("layout revision"));
+    assert_eq!(workspace.revision, revision.as_u64().expect("cleanup revision"));
+    let obligation_id = row["obligation_hash"].as_str().expect("cleanup obligation identity");
+    assert_eq!(workspace.program.tables["verification_obligations"][obligation_id], *row);
+    let mut tampered = workspace.program.clone();
+    let rows = tampered.tables.get_mut("verification_obligations").expect("verification table");
+    let mut changed = rows.remove(obligation_id).expect("staged cleanup obligation");
+    changed.as_object_mut().expect("obligation row").remove("obligation_hash");
+    changed["verification_context_hash"] = json!("ff".repeat(32));
+    let changed_id = crate::hash(&("llmlang-verification-obligation/v1", &changed))?;
+    changed["obligation_hash"] = json!(changed_id);
+    rows.insert(changed_id, changed);
+    let rejected = server.validate(&tampered).err().expect("re-keyed obligation must be rejected");
+    assert!(rejected.message.contains("call obligations disagree with the resolved source"), "{rejected}");
     let package = workspace.program.package();
     let layouts = crate::changes::exact_layouts(&package, &[])?;
     let layout_pin = layout["identities"]["layout"].as_str().expect("File layout identity");

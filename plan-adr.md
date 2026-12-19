@@ -3775,7 +3775,7 @@ checks that a missing publication or a different resource operation
 supplies no conditional premise. The workspace revision is preserved on
 all refusal paths.
 
-The rejected candidate now goes through the ordinary verification
+The candidate now goes through the ordinary verification
 closure walk as an isolated root. The walk extracts the exact close
 reference from the canonical File body, resolves the proposed import
 and follows the selected close implementation to the raw builtin.
@@ -3800,6 +3800,19 @@ no-return-interposition premises remain open. The diagnostic labels
 this evidence `CHECKED_CONDITIONAL`. A caller contract with rules stays
 `UNCHECKED` under this checker, including the negative control with a
 false postcondition. Neither case creates a stored verification run.
+
+The exact named, rule-free Linux File cleanup can be staged in a
+workspace. The ordinary graph records its declaration and close
+requirement, and change-set validation replays the checked binding before
+storing its compatibility obligation. Workspace verification replays
+the check on the staged row and compares it with that exact stored
+obligation. A stale import rejects the change set. A spelling change
+with the same implementation identity preserves the stored row and
+is rejected as an immutable conflict. Verification reports the
+conditional evidence and denies publication while executable cleanup
+admission remains open. The workspace replay selects a direct function
+root for the publication attempt. Associating the automatic cleanup
+binding with a selected exact structure remains a separate step.
 
 The diagnostic also checks the [emitted descriptor helper](draft/src/server/native_record.rs)
 against a bounded [affine transition](draft/src/server/native_resource/affine/release.rs).
@@ -3903,10 +3916,9 @@ checked cleanup returns Ok. Exiting a scope holding a socket produces
 peer EOF and an invalid descriptor. Automatic cleanup of a slot whose
 descriptor was already closed also completes on a returned EBADF.
 The Unit wrapper's assertion belongs to the probe and supplies no
-general cleanup-error policy. The FUNCTIONS codec keeps the comparison
-outside workspace and publication records. Production admission still
-requires binding automatic cleanup to the published body and verifying
-the package closure.
+general cleanup-error policy. The archive codec still rejects File
+release rows. Production admission requires binding automatic cleanup
+to the published body and verifying the package closure.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

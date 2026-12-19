@@ -1744,7 +1744,8 @@ impl Server {
             return self.exact_call_rows(program, package);
         }
         let catalogs = self.native_catalogs(program)?;
-        let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
+        let local = program.package();
+        let (mut calls, package_calls) = obligations::from_ir(&local)?;
         let dependent: BTreeSet<_> = package_calls.keys().filter(|caller| {
             native::dependent_tail::is_body(&program.tables["functions"][*caller]["canonical_body"])
         }).map(String::as_str).collect();
@@ -1905,7 +1906,16 @@ impl Server {
                 );
             }
         }
-        obligations::rows(package, &calls)
+        let mut rows = obligations::rows(package, &calls)?;
+        for (implementation, row) in &program.tables["functions"] {
+            if let Some(replay) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
+                let obligation = &replay["provider"]["call_compatibility"]["row"];
+                let id = obligation["obligation_hash"].as_str()
+                    .ok_or_else(|| validation("missing staged File release obligation identity"))?;
+                rows.insert(id.into(), obligation.clone());
+            }
+        }
+        Ok(rows)
     }
 
     fn exact_call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
@@ -3212,6 +3222,33 @@ impl Server {
             Some(attempt) => json!({"report": attempt.caller_report}),
             None => self.backend("verify", program, &package, None)?,
         };
+        // File release rows are verified as drafts and remain closed to the executable path.
+        let mut local = None;
+        let mut staged_cleanups = BTreeMap::new();
+        for (implementation, row) in &program.tables["functions"] {
+            if row["canonical_body"]["body"]["kind"] != "file_release" {
+                continue;
+            }
+            let local = local.get_or_insert_with(|| program.package());
+            if let Some(replay) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
+                let obligation = &replay["provider"]["call_compatibility"]["row"];
+                let mut stored = local.tables["verification_obligations"].values().filter(|row| {
+                    row["kind"] == "call_compatibility" && row["caller_impl_hash"] == *implementation
+                });
+                if stored.next() != Some(obligation) || stored.next().is_some() {
+                    return Err(validation("staged File release differs from its exact stored obligation"));
+                }
+                staged_cleanups.insert(implementation, replay);
+            }
+        }
+        if !staged_cleanups.is_empty() {
+            report["report"]["file_cleanup"] = json!(staged_cleanups);
+            if report["ok"] == true {
+                report["ok"] = json!(false);
+                report["report"]["status"] = json!("UNSUPPORTED");
+                report["message"] = json!("File release publication requires executable cleanup admission");
+            }
+        }
         if report["ok"] == true
             && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
         {

@@ -281,6 +281,41 @@ pub(crate) fn with_close_selection(server: &Server, caller: &Program, mut error:
     error
 }
 
+/// Recheck a staged File release using its owning package and the current exact dependency closure.
+pub(crate) fn replay_staged(
+    server: &Server, owner: &Program, package: &Package, key: &str, row: &Value,
+) -> Result<Option<Value>> {
+    let Some(reference) = FileRelease::close_requirement(&row["canonical_body"]).map_err(validation)? else {
+        return Ok(None);
+    };
+    let candidate = SemanticFunction::from_row(key, row).map_err(validation)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let operation = FileRelease::from_body(&candidate.canonical_body).map_err(validation)?;
+    let declaration = native_record::declaration(package, &operation.record_impl_hash)?;
+    if candidate.named_text.is_none() || !has_file_cleanup_receiver(package, &signature.typed)?
+        || declaration.name.rsplit_once('.').map(|(package, _)| package) != Some(owner.name.as_str())
+    {
+        return Err(validation("staged File release requires its owning File and exact named signature"));
+    }
+    let ownership = check_cleanup_helper(package, &signature.typed)?;
+    let imports = unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, &reference.package_slot, ImportType::NativePackage)
+        .map_err(validation)?;
+    let mut request = json!({
+        "status": "STAGED",
+        "canonical_candidate": candidate,
+        "retained_import": import,
+        "required_release": reference,
+        "ownership": ownership,
+    });
+    let evidence = close_selection(server, owner, &request)?;
+    if evidence["call_compatibility"]["status"] != "CHECKED_CONDITIONAL" {
+        return Err(validation("staged File release requires exact checked conditional compatibility"));
+    }
+    request["provider"] = evidence;
+    Ok(Some(request))
+}
+
 /// Replay the selected ordinary close body's exact obligation and conditional syscall premise.
 fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result<Value> {
     let import: Import = serde_json::from_value(request["retained_import"].clone())?;

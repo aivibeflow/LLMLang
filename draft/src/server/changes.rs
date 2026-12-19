@@ -1595,13 +1595,18 @@ fn put_unified_function(
             field: string(&ownership, "field")?.into(),
             close: reference.clone(),
         };
+        let named = llmlang_spg::named_function_text::NamedFunctionText::from_file_release(source, parsed, &operation)
+            .map_err(crate::validation)?;
+        let empty = contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?;
+        let ast = operation.canonical_body().map_err(crate::validation)?;
+        if named.is_some() && provided == empty && reference.required_contract_hash == empty {
+            return stage_unified_function(package, parsed, ast, provided, (arch, os), named);
+        }
         let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
         let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
-            &signature, operation.canonical_body().map_err(crate::validation)?, provided, arch, os,
+            &signature, ast, provided, arch, os,
         ).map_err(crate::validation)?;
-        candidate.named_text = llmlang_spg::named_function_text::NamedFunctionText::from_file_release(
-            source, parsed, &operation,
-        ).map_err(crate::validation)?;
+        candidate.named_text = named;
         candidate.validate().map_err(crate::validation)?;
         let source_digest = crate::hash(&("llmlang-file-cleanup-source/v1", owner,
             &package.manifest.language_version, &package.manifest.language_component_registry_digest,
