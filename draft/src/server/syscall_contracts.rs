@@ -2,7 +2,7 @@
 #[cfg(test)]
 pub(crate) mod projection;
 
-use super::{hash, native, primitive_contracts, validation, BTreeMap, BTreeSet, Package, Result};
+use super::{hash, native, obligations, primitive_contracts, validation, BTreeMap, BTreeSet, Package, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::ops::Range;
@@ -727,6 +727,8 @@ pub(super) struct PrimitiveCallEvidence {
     pub caller_required_contract_hash: String,
     pub obligation_hash: String,
     pub verification_context_hash: String,
+    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub builtin_version_hash: Option<String>,
 }
 
 /// Resolve the selected wrapper's own ABI premise for diagnostics. Imported
@@ -768,7 +770,7 @@ pub(super) fn selected_transfer_premise(
     let primitives = primitive_contracts::resolve(&package, &reachable, &edges, target)?;
     let wrappers = BTreeSet::from([implementation]);
     resolve(&package, &reachable, &wrappers, &primitives, &catalogs)?
-        .byte_transfer_premise(&package, implementation)
+        .byte_transfer_premise(&package, implementation, calls.get(implementation))
 }
 
 impl ReturnDomain {
@@ -1225,6 +1227,7 @@ impl Boundaries<'_> {
     /// byte-count model. The ABI assumption remains an open premise.
     fn byte_transfer_premise(
         &self, package: &Package, implementation: &str,
+        resolved_calls: Option<&BTreeSet<obligations::ResolvedCall>>,
     ) -> Result<Option<ByteTransferPremise>> {
         let Some(model) = self.models.get(implementation) else { return Ok(None) };
         let ReturnDomain::ByteCount { result, successful_read } = &model.domain else { return Ok(None) };
@@ -1259,6 +1262,26 @@ impl Boundaries<'_> {
         let (Some(call), None) = (outgoing.next(), outgoing.next()) else {
             return Err(validation("resolved byte transfer requires one primitive call"));
         };
+        let mut primitive_call: PrimitiveCallEvidence = serde_json::from_value(call.clone())?;
+        if let Some(calls) = resolved_calls {
+            let mut ordered = calls.iter();
+            let (Some(resolved), None) = (ordered.next(), ordered.next()) else {
+                return Err(validation("byte transfer requires one selected primitive"));
+            };
+            let expected = obligations::rows(package, &BTreeMap::from([(implementation.into(), calls.clone())]))?;
+            if expected.get(&primitive_call.obligation_hash) != Some(call) {
+                return Err(validation("selected primitive binding differs from the transfer obligation"));
+            }
+            if let Some(binding) = &resolved.binding {
+                if binding.interface.name != "builtin.syscall" {
+                    return Err(validation("byte transfer requires the builtin syscall interface"));
+                }
+                primitive_call.builtin_version_hash = Some(binding.interface.version_hash.clone());
+            }
+        }
+        if package.is_unified_profile() && primitive_call.builtin_version_hash.is_none() {
+            return Err(validation("unified byte transfer requires an exact builtin version"));
+        }
         Ok(Some(ByteTransferPremise {
             subject: TransferSubject {
                 implementation_hash: implementation.into(),
@@ -1275,7 +1298,7 @@ impl Boundaries<'_> {
             syscall_contract_hash: model.assumption_hash.clone(),
             primitive_contract_hash: row["primitive_contract_hash"].as_str()
                 .ok_or_else(|| validation("missing transfer primitive assumption"))?.into(),
-            primitive_call: serde_json::from_value(call.clone())?,
+            primitive_call,
         }))
     }
 
@@ -1410,7 +1433,7 @@ mod tests {
             let model = &exact.models[id.as_str()];
             assert_eq!(exact.rows[0]["syscall_contract_hash"], model.assumption_hash);
             let cap = 0x7fff_f000;
-            let premise = exact.byte_transfer_premise(&package, id).unwrap().unwrap();
+            let premise = exact.byte_transfer_premise(&package, id, None).unwrap().unwrap();
             assert_eq!(premise.syscall_contract_hash, model.assumption_hash);
             assert_eq!(exact.rows[0]["primitive_contract_hash"], premise.primitive_contract_hash);
             assert_eq!((premise.buffer_parameter, premise.count_parameter), (1, 2));
@@ -1458,14 +1481,15 @@ mod tests {
                 "version_hash": "dd".repeat(32), "implementation_hash": id,
                 "interface_hash": interface_hash,
                 "provided_contract_hash": premise.subject.provided_contract_hash,
-                "provider_imports": {"builtin:native_package": "ee".repeat(32)},
             });
             let query = TransferQuery { scope, site: &site, provider: &provider, premise: &premise };
             let evidence = query.identity(&attributed).unwrap();
             query.check(&attributed, &evidence).unwrap();
             let mut repinned = provider.clone();
             repinned["provider_imports"]["builtin:native_package"] = json!("ff".repeat(32));
-            assert!(TransferQuery { provider: &repinned, ..query }.check(&attributed, &evidence).is_err());
+            let repinned = TransferQuery { provider: &repinned, ..query };
+            assert!(repinned.check(&attributed, &evidence).is_err());
+            assert!(repinned.check(&attributed, &repinned.identity(&attributed).unwrap()).is_err());
             assert!(TransferQuery { scope: SiteScope { call_site: 1, ..scope }, ..query }
                 .check(&attributed, &evidence).is_err());
             let foreign = TransferQuery { scope: SiteScope { arch: "aarch64", os: "macos", ..scope }, ..query };
@@ -1549,7 +1573,7 @@ mod tests {
             let unselected = resolve_with_registry(&package, &reachable, &wrappers, &primitives,
                 |_| None).unwrap();
             assert!(!unselected.read_preserves_byte(id, 8, 6, 6));
-            assert!(unselected.byte_transfer_premise(&package, id).unwrap().is_none());
+            assert!(unselected.byte_transfer_premise(&package, id, None).unwrap().is_none());
         }
     }
 

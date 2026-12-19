@@ -130,11 +130,12 @@ pub(super) fn comparison(
         let premise = premises.get(&resolved.implementation)
             .ok_or_else(|| validation("missing approved transfer premise for the selected implementation"))?;
         assert_eq!(premise.primitive_call.callee_impl_hash, builtin_impl);
+        assert_eq!(premise.primitive_call.builtin_version_hash.as_deref(), Some(version));
         let provider = json!({
             "implementation_hash": resolved.implementation,
             "interface_hash": resolved.site.requirement.required_interface_hash,
             "provided_contract_hash": resolved.site.requirement.required_contract_hash,
-            "builtin_version_hash": version,
+            "provider_imports": {"builtin:native_package": version},
         });
         let query = TransferQuery { scope, site: &resolved.site, provider: &provider, premise };
         let outcome = forward_premise(premise, &resolved.site.argument_parameters, &resolved.site.extent_obligations)?;
@@ -157,6 +158,14 @@ pub(super) fn comparison(
         wrong_interface["interface_hash"] = json!(requirements[1 - ordinal].required_interface_hash);
         let wrong_query = TransferQuery { provider: &wrong_interface, ..query };
         assert!(wrong_query.check(&outcome, &wrong_query.identity(&outcome)?).is_err());
+        for version in [Value::Null, json!("ff".repeat(32))] {
+            let mut repinned = provider.clone();
+            repinned["provider_imports"]["builtin:native_package"] = version;
+            let repinned = TransferQuery { provider: &repinned, ..query };
+            let evidence = repinned.identity(&outcome)?;
+            let error = repinned.check(&outcome, &evidence).expect_err("changed builtin pin");
+            assert!(error.message.contains("different builtin version"), "{error}");
+        }
         let mut wrong_loan: dependent_call::CallSite = serde_json::from_value(serde_json::to_value(&resolved.site)?)?;
         wrong_loan.extent_obligations[0].requires = if ordinal == 0 {
             ExtentAccess::InitializedReadableRange

@@ -3435,6 +3435,16 @@ premise subject. A changed wrapper, target or loan role fails replay
 even after recomputing the witness digest. The substituted outcomes
 remain conditional on the provider facts and entry capabilities.
 
+The transfer premise also retains the builtin VersionHash from the
+resolved primitive edge. The checker reconstructs the exact obligation
+and verification context from that edge before extracting the version.
+Substitution then compares it with the selected wrapper's declared
+builtin import. Both approved transfers reproduce the cold builtin
+version. A changed primitive binding, absent import or substituted
+version fails replay, including when the caller's substitution query is
+hashed again. Historical evidence without a resolved builtin version
+carries no version premise.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

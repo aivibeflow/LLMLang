@@ -127,7 +127,7 @@ fn replay_approved_transfers(
     let edges = roots.iter().map(|&wrapper| (wrapper, vec![primitive])).collect();
     let primitives = primitive_contracts::resolve(&linked, &reachable, &edges, TARGET)?;
     syscall_contracts::projection::check_approved_transfer_models(
-        &linked, &roots, &reachable, &primitives,
+        &linked, &roots, &reachable, &primitives, &calls,
     )
 }
 

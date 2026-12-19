@@ -432,6 +432,9 @@ impl TransferQuery<'_> {
         {
             return Err(validation("dependent transfer premise belongs to a different resolved wrapper"));
         }
+        if self.provider["provider_imports"]["builtin:native_package"] != json!(premise.primitive_call.builtin_version_hash) {
+            return Err(validation("dependent transfer premise belongs to a different builtin version"));
+        }
         let operand = |slot| self.site.argument_parameters.get(slot).copied()
             .ok_or_else(|| validation("dependent transfer requires the selected provider operand"));
         let buffer = operand(premise.buffer_parameter)?;

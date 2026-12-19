@@ -407,6 +407,7 @@ pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
 pub(crate) fn check_approved_transfer_models(
     linked: &Package, roots: &BTreeSet<&str>, reachable: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
+    calls: &crate::obligations::CallsByCaller,
 ) -> Result<BTreeMap<String, super::ByteTransferPremise>> {
     let mut catalogs = super::Catalogs::default();
     catalogs.insert(&linked.tables["functions"], &linked.tables["contract_rules"])?;
@@ -429,8 +430,16 @@ pub(crate) fn check_approved_transfer_models(
     let mut premises = BTreeMap::new();
     for &wrapper in roots {
         let read = linked.tables["functions"][wrapper]["canonical_body"]["body"]["number_operand"] == 0;
-        let premise = resolved.byte_transfer_premise(linked, wrapper)?
+        let premise = resolved.byte_transfer_premise(linked, wrapper, calls.get(wrapper))?
             .ok_or_else(|| validation("missing approved transfer result and buffer model"))?;
+        let mut repinned = calls[wrapper].clone();
+        let mut primitive = repinned.pop_first().ok_or_else(|| validation("missing approved primitive edge"))?;
+        primitive.binding.as_mut().ok_or_else(|| validation("missing approved primitive binding"))?
+            .interface.version_hash = "ff".repeat(32);
+        repinned.insert(primitive);
+        if resolved.byte_transfer_premise(linked, wrapper, Some(&repinned)).is_ok() {
+            return Err(validation("transfer evidence accepted a different primitive binding"));
+        }
         if premise.requires_writable_buffer != read || premise.successful_read_prefix != read
             || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
         {
