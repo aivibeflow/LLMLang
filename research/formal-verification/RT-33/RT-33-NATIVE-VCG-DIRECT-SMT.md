@@ -41,6 +41,7 @@ An option that merely compares both solver replies would detect adapter disagree
 
 The [independent kernel follow-up](RT-33-NATIVE-VCG-INDEPENDENT.md) checks the exact wire statements and re-derives the refutations and replayed witnesses in Lean without importing the solver proofs.
 The [process follow-up](RT-33-NATIVE-VCG-PROCESS.md) tests wall-clock deadline, worker signal, abnormal exit, malformed response and cold recovery on the same typed route.
+The [incremental-context follow-up](RT-33-NATIVE-VCG-INCREMENTAL.md) binds active frames and repeated resets to exact typed cases and checks every persistent reply against a fresh process.
 
 ## Reproduction
 
