@@ -86,9 +86,10 @@
     {
       "id": "llvm-workload-coverage",
       "goal": "Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md"
       },
       "criteria": [
         {
@@ -110,8 +111,10 @@
         {
           "id": "c3",
           "test": "Run actual LLMLang repository examples alongside the generated boundary cases. Pin their source and expected behavior, repeat the matched builds and executions and report variability, artifact sizes and unsupported paths.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

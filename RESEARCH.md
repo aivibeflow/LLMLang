@@ -3781,6 +3781,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 source correspondence and archival verification boundaries](research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md)
   - [RT-00 final adjudication of the frozen strong-cue queue](research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md)
   - [RT-00 numbered Scenario relations in the adjacency queue](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md)
+  - [RT-00 exact endpoint recovery from unbound cue blocks](research/research-management/RT-00/RT-00-UNBOUND-CUE-RECOVERY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3853,9 +3854,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-05 — Integrated SPG storage and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md)
   - [RT-05 Recursive Identity Experiment](research/semantic-representation/RT-05/RT-05-RECURSIVE-IDENTITY-EXPERIMENT.md)
   - [RT-05 — Recursive addresses across group splits and merges](research/semantic-representation/RT-05/RT-05-RECURSIVE-TOPOLOGY-EDITS-2026-11-25.md)
-- **public-provider-binding** (partial) — Test exact provider binding against incompatible signatures, stronger preconditions, changed effects and stale evidence under ADR-020.
+- **public-provider-binding** (completed) — Test exact provider binding against incompatible signatures, stronger preconditions, changed effects and stale evidence under ADR-020.
   - [Public interfaces — stable names and verified contract refinement](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md)
   - [RT-05/20 independent finite public-interface correspondence](research/semantic-representation/RT-05/RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md)
+  - [RT-05 public provider progress and resource lifetimes](research/semantic-representation/RT-05/RT-05-PUBLIC-PROVIDER-LIFETIMES.md)
 - **contract-corpus-routing** (partial) — Check requirement fidelity, obligation generation, backend selection and evidence admission against the two reference corpora.
   - [Contract Formalization Debug Corpus](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md)
   - [Proof Obligation Benchmark — seed corpus and infrastructure](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md)
@@ -4007,6 +4009,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Cold package import in the mandatory scalar authoring fixture](research/formal-verification/RT-33/RT-33-VCG-SCALAR-COLD-IMPORT.md)
   - [RT-33 — Migration coverage of the eight managed required CI instances](research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md)
   - [RT-33 evidence strength of the mandatory independent libc I/O leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md)
+  - [RT-33 managed verifier discovery on the retained independent libc route](research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
@@ -4101,6 +4104,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **firmware-target-replay** (partial) — Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.
   - [RT-37 GPIO, timer and UART pilot across three MCU profiles](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md)
+  - [RT-37 DMA replay cases for three MCU boards](research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md)
 - **direct-and-normalized-lowering** (completed) — Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.
   - [RT-09 — Native comparison of direct SPG lowering and ordered IR](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md)
 - **bidirectional-translation** (partial) — Identify which importer and exporter guarantees survive a round trip through another language.
@@ -4111,8 +4115,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Common-subset backend delivery and evidence](research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md)
   - [Ordered commit and rollback across hosted backends](research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md)
   - [RT-13 — Backend target support evidence matrix](research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md)
-- **llvm-workload-coverage** (partial) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
+- **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
+  - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
 - **backend-mode-alternatives** (partial) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.

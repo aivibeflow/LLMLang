@@ -1,5 +1,7 @@
 # Compilers, backends and translation
 
+- [RT-13 repository workloads and generated LLVM boundaries](RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md) compares actual package and generated AOT runs at matched optimization intents and documents the supported build entry points.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.

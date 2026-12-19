@@ -1,0 +1,734 @@
+{
+  "fixture_source_sha256": {
+    "check.py": "d8c43543520dfc6643c3f2baa61cd88c28efa5a64c58068365cbab4ef7b53d32",
+    "provider.c": "63380bc7650adf1fe37715b6a19b9790ee9626f9227240cee548eccae7908024"
+  },
+  "pin": "392073a00dc38b816ed86e3ba59c2dc0d38447de",
+  "preregister_sha256": "2f5e34ab8044283e2f1397b5fc024cc5bbcec5a389edca83213ba7009aaf41b6",
+  "profiles": {
+    "missing_commit": {
+      "0": {
+        "archive_sha256": "a560c56b4be9e2cb16acbee064726e0e428d833c39363f1db03ffa1337fa9b4d",
+        "linked_artifact_sha256": "4def841c3cb50723678ccafb34996b6249fa6d8979a78dbf48718258cee69e69",
+        "linked_profile": 2,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "R",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XR",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYR",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZR",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      },
+      "3": {
+        "archive_sha256": "a560c56b4be9e2cb16acbee064726e0e428d833c39363f1db03ffa1337fa9b4d",
+        "linked_artifact_sha256": "8eb868cc1eddc074e84c7812c7eafef4a375fdf025421f5b485531cdf2d901bf",
+        "linked_profile": 2,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "R",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XR",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYR",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": false,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZR",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      }
+    },
+    "retained_read_end": {
+      "0": {
+        "archive_sha256": "9c0f71adb016392ea9356322df51ccba75d1954244a7179e1916e71eb316e8d6",
+        "linked_artifact_sha256": "06f42ff295bb444862abe03cbe9a46505e10f693a410205c94541c325cef0e68",
+        "linked_profile": 3,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      },
+      "3": {
+        "archive_sha256": "9c0f71adb016392ea9356322df51ccba75d1954244a7179e1916e71eb316e8d6",
+        "linked_artifact_sha256": "a0d842797f12125502cd884c3573d6edb9c86f4fff8e56960d1217952cb16428",
+        "linked_profile": 3,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": false,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      }
+    },
+    "retained_write_end": {
+      "0": {
+        "archive_sha256": "aacc787090115b8936f4e8e11e32c39bb67f4eea604a555aed207daa0e746a3a",
+        "linked_artifact_sha256": "a10139b99376cf2109d3fd94ceed1ca5e92f1aa6d91a17a4558061f0a7bf11ad",
+        "linked_profile": 4,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": false,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": false
+          },
+          {
+            "end_of_file": false,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": false
+          },
+          {
+            "end_of_file": false,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": false
+          },
+          {
+            "end_of_file": false,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": false
+          }
+        ]
+      },
+      "3": {
+        "archive_sha256": "aacc787090115b8936f4e8e11e32c39bb67f4eea604a555aed207daa0e746a3a",
+        "linked_artifact_sha256": "c16a0b77cbedfb6550c58c2fb341f00b6172321fe5f9ceafdac3358bab3d16f2",
+        "linked_profile": 4,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": false,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": false
+          },
+          {
+            "end_of_file": false,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": false
+          },
+          {
+            "end_of_file": false,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": false
+          },
+          {
+            "end_of_file": false,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": false,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": false
+          }
+        ]
+      }
+    },
+    "single_write": {
+      "0": {
+        "archive_sha256": "982eae6ece416e973ea09fd1a15c115351c6a4255f34b18c7c7d1a6e86fb8dbf",
+        "linked_artifact_sha256": "5ee0eea9557e1a93eb8ea57ab32ecdca6c0a90bacae27b4e7a8e428484688318",
+        "linked_profile": 1,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      },
+      "3": {
+        "archive_sha256": "982eae6ece416e973ea09fd1a15c115351c6a4255f34b18c7c7d1a6e86fb8dbf",
+        "linked_artifact_sha256": "96609a4d3822e5ec17d65357d9931912ae4eaba4051d35b6edf9559415f1ce7e",
+        "linked_profile": 1,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      }
+    },
+    "split_writes": {
+      "0": {
+        "archive_sha256": "294bf06c4d95bb92bf165525410345a030963897cebb655302d4a7f5f34c08b3",
+        "linked_artifact_sha256": "8d942e51b9ebe0513506700f1867cab7204a2011937eab8c1df527202298312b",
+        "linked_profile": 0,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      },
+      "3": {
+        "archive_sha256": "294bf06c4d95bb92bf165525410345a030963897cebb655302d4a7f5f34c08b3",
+        "linked_artifact_sha256": "686a03204afec7ec75aa3997f244b87f3eb74d65bc88721069ef86d89095d021",
+        "linked_profile": 0,
+        "native_import": {
+          "abi": "linux-x86_64-sysv",
+          "library": "public_lifetime",
+          "linkage": "static_archive",
+          "symbol": "settle_pipe"
+        },
+        "rows": [
+          {
+            "end_of_file": true,
+            "prefix": "",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "RC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "X",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XY",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYRC",
+            "value": 42,
+            "write_end_closed": true
+          },
+          {
+            "end_of_file": true,
+            "prefix": "XYZ",
+            "public_disposition": {
+              "cleanup": true,
+              "progress": true,
+              "value": true
+            },
+            "read_end_closed": true,
+            "stream": "XYZRC",
+            "value": 42,
+            "write_end_closed": true
+          }
+        ]
+      }
+    }
+  },
+  "public_boundary": {
+    "caller": [
+      [
+        "Callee",
+        "functions/20c73fb2d7b77151c7890ffb1b2ae0ce80f4603c3d9e68c339b6cdb18bb01c39"
+      ],
+      [
+        "RequiredContract",
+        "contracts/64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      ]
+    ],
+    "identities": {
+      "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "run": "9dd5a2abd5857415a2e00c919836cd9981210f92ac2c264ae264a771ee6fa161",
+      "run_api": "6190c6bff85a5f62b6cf06b4c278c9fe9a773533d3a4629cf3dd3ac7131e4ef5",
+      "transfer": "20c73fb2d7b77151c7890ffb1b2ae0ce80f4603c3d9e68c339b6cdb18bb01c39",
+      "transfer_api": "870a35fb285610a5653a4c5a3ed8877d66646f6b93ee34bdbc97b60012e76f62"
+    },
+    "primitive_contract": "sha256:48ca34973a68876bfbea18ef076ef4e1fc0296a816ab45b75d1a7da666c0e9ec",
+    "verdict": "ASSUMPTIONS_RECORDED"
+  },
+  "python": "3.12.14",
+  "satisfied_counts_of_eight": {
+    "missing_commit": {
+      "cleanup": 8,
+      "progress": 0,
+      "value": 8
+    },
+    "retained_read_end": {
+      "cleanup": 0,
+      "progress": 8,
+      "value": 8
+    },
+    "retained_write_end": {
+      "cleanup": 0,
+      "progress": 8,
+      "value": 8
+    },
+    "single_write": {
+      "cleanup": 8,
+      "progress": 8,
+      "value": 8
+    },
+    "split_writes": {
+      "cleanup": 8,
+      "progress": 8,
+      "value": 8
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/evidence.json": "685b4ad934919e7a6e6177c3283d289aa74b2b057bd14f3436b976c29de3e374"
+  },
+  "target": "linux-x86_64",
+  "tools": {
+    "ar": "GNU ar (GNU Binutils for Debian) 2.44",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.44"
+  }
+}

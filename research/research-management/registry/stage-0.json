@@ -38,7 +38,8 @@
         "r30": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
         "r31": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md",
         "r32": "research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md",
-        "r33": "research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md"
+        "r33": "research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md",
+        "r34": "research/research-management/RT-00/RT-00-UNBOUND-CUE-RECOVERY.md"
       },
       "criteria": [
         {
@@ -79,7 +80,8 @@
           "status": "open",
           "evidence": [
             "r32",
-            "r33"
+            "r33",
+            "r34"
           ]
         },
         {
@@ -88,7 +90,8 @@
           "status": "open",
           "evidence": [
             "r32",
-            "r33"
+            "r33",
+            "r34"
           ]
         }
       ]

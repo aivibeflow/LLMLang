@@ -144,7 +144,8 @@
       "goal": "Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.",
       "status": "partial",
       "reports": {
-        "r1": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md"
+        "r1": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md",
+        "r2": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md"
       },
       "criteria": [
         {
@@ -167,7 +168,9 @@
           "id": "c3",
           "test": "Supply a reproducible DMA case for each applicable board with the channel, buffer contents, transfer count, cache policy, calibration inputs and expected completion and readback observations. Include a control for premature buffer reuse.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     }

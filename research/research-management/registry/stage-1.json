@@ -251,10 +251,11 @@
     {
       "id": "public-provider-binding",
       "goal": "Test exact provider binding against incompatible signatures, stronger preconditions, changed effects and stale evidence under ADR-020.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
-        "r2": "research/semantic-representation/RT-05/RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md"
+        "r2": "research/semantic-representation/RT-05/RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-05/RT-05-PUBLIC-PROVIDER-LIFETIMES.md"
       },
       "criteria": [
         {
@@ -278,8 +279,10 @@
         {
           "id": "c3",
           "test": "Extend the observation model to protocol progress and resource lifetimes. Test whether a provider can preserve the returned value while violating a promised progress or cleanup obligation.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

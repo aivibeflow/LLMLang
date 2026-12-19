@@ -599,7 +599,8 @@
         "r5": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md",
         "r6": "research/formal-verification/RT-33/RT-33-VCG-SCALAR-COLD-IMPORT.md",
         "r7": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md",
-        "r8": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md"
+        "r8": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md",
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md"
       },
       "criteria": [
         {
@@ -642,7 +643,9 @@
           "id": "c5",
           "test": "Demonstrate clean required build, installation, verification and publication without .NET, JVM, Boogie or Why3. Keep legacy checks required until migration acceptance.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r9"
+          ]
         }
       ]
     },
