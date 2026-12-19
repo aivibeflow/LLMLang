@@ -1,0 +1,279 @@
+{
+  "assignments": {
+    "T41": {
+      "public_rows": {
+        "T41.01": "3aaad2b0f9a6974b6fdb4e1b91cb741d68868b7c4a51787ff85fa7ff75a8ae9a",
+        "T41.02": "7c761033d163a936f2b522bcf8c9530e740158c8bcb255f0a818ce4cdb954a1e",
+        "T41.03": "83224dd315dfea7fc77497d4a4f787e531bf801b2f92aa58d7a5c9a88002def5",
+        "T41.04": "8a1da2fc799350d761b75c760b93617bd86fbfe9cfdee203d45065a7297522a4",
+        "T41.05": "02fe9b07adddda1fe2e2e56759fe3246af84e31b9de5421717380b59e7a35335",
+        "T41.06": "b34ec469aad0e96434e142aba183e8cac9491be829aa6c021c9ba9cb8fcb2159",
+        "T41.07": "e20edcdbfce6440131a00868c5af6a7e05b6e091eb588841c29bdd2d5d40434c",
+        "T41.08": "6c66064e4df8148f5eef84bf093c56aaeb8ea1195e8b298d81627bb5a6f6fb9c",
+        "T41.09": "ff694eb25e6db46f032b996b31d66d37f9667d67bf87b1d538bb01d9e28a9f81",
+        "T41.10": "90e7963902a8e82069b636a982da41ae6d6aeca9dbbba3ab6c761a1405ccf94c"
+      },
+      "receipt": "research/language-design/RT-01/T41-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "a600bc02c68560c51e54ae4354520d11198f796bc222f6634c985910badff5c0",
+      "report": "research/language-design/RT-01/RT-01-T41-ORGANIZER-CONTROLS.md",
+      "report_sha256": "37368437305ccdca3eff6577f61953e284aa330b73ab24871bfc9f7196ebf302"
+    },
+    "T42": {
+      "public_rows": {
+        "T42.01": "885724289631e81ed21e30734b6c484c65c172549b2439663dbea95a8f884acb",
+        "T42.02": "75b0f6c7545e1f24cc9fe21dd0970d014ba8013b54d1a571dbf3d9f7fa4e3f7b",
+        "T42.03": "1a8814358550fece791f7365e6bb9ee1e02cfbba27969a4522bb13f284a3df30",
+        "T42.04": "ff39208a54079f00c77ec805eb75c822346ff7b0c085a624a9ec6c3d12a7d874",
+        "T42.05": "8725c3329be196213b1ebcb4b01832bad198dd2e070f6fccd83db4f8c6ed97e1",
+        "T42.06": "6fb40f61a301b2adb971f769ebb2a51d4c7b0b1577b65ca77a8e8bdf6b681a8c",
+        "T42.07": "4802679e751b5af3c759f6c75f90a48c94c8634da6e6b2a04a9153d756e70adb",
+        "T42.08": "067b9fce6b0043b39d453a4a2f9d861920b1605434167277ed50d9d32c2377f0",
+        "T42.09": "7fb05416664486737c27e8187ece5ab551d7749aec405598d6c1ea2da1dd08a3",
+        "T42.10": "f0af40a4fb5f27f7f01c2f9e7f141ea142a108f720ea0db66676b1a2e9c6709a"
+      },
+      "receipt": "research/language-design/RT-01/T42-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "539e03be2c1216f961a1d88a5dd323c22c106c52fb3b84fcfff8849d72a9a72a",
+      "report": "research/language-design/RT-01/RT-01-T42-ORGANIZER-CONTROLS.md",
+      "report_sha256": "54eb27ec13f33468d5bbfdd646fb651b3db00410fc88b5b003cede65f4b46338"
+    },
+    "T43": {
+      "public_rows": {
+        "T43.01": "98bb7919e5923142a9ab9e6aedd76fd9f20c8f2feb067bd0a0362cb2b0d4d09c",
+        "T43.02": "b96665cc12c4d871ae360b34cfc74f49284372ca50edae04478bd27f65324a7f",
+        "T43.03": "9cc07adbdc09957e1d81a8f4b8a0d3dc624cf8cf31e86f5fdd7077cd4f3fe618",
+        "T43.04": "c19f22bc018cf2ef3cdafa3c5c7afb13b578463839d23d6023d84a349f6f00fc",
+        "T43.05": "8e5a5df26f201aa161488a5fbeb2ffba5ee6bf333b5ea96ab08774485d3e90ce",
+        "T43.06": "aaff61723df0c5c3b80430e00d42dc0b86a6fcad8d75a9adaf2757b328c69e21",
+        "T43.07": "a4f336f73b89121299e797c881fc1ac7f88696e00c803ea27281d3920493b06e",
+        "T43.08": "f5968659fabde8b94cd2498a1dcdeea1c82567d9793800bd1ecc177565cc8b5f",
+        "T43.09": "ea2bf535a04da7879970c95646d661f70d3d0b6d3871ca9363ca78beba3c99e9",
+        "T43.10": "fa8b7db3d745d40608bdbfb5178b57cafc3e9b8b567b6d07b572ad21d67e087b"
+      },
+      "receipt": "research/language-design/RT-01/T43-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "af7e66bb6b9eb1fd274f0acc211882c422689128a07073dc2c23202d618bd8cf",
+      "report": "research/language-design/RT-01/RT-01-T43-ORGANIZER-CONTROLS.md",
+      "report_sha256": "3e6788fbb128ad4f7354473be24ad802d80afeaed3ab6b41bc14f5281466e2f7"
+    },
+    "T44": {
+      "public_rows": {
+        "T44.01": "77540280ef22fcd0362f9915cf93e9aeae1002885a590733b92b5c466c54f5d7",
+        "T44.02": "1b0844bb82378b6168f3f4dd67070fc0bf9add3df1a9ecfe53413026e4c13ed3",
+        "T44.03": "d63bda5f34e62d34f651759ec1e470dca53b067e2e66f78837dfed72f457e17e",
+        "T44.04": "1049ba6e4762845bb3aa0ca821f96f1882f02a301af7eaa97266ca4cea67fd7d",
+        "T44.05": "de22d79c6e034868deadbbba149a76c3f789adf01cf56bb13e0d08aedc020ae1",
+        "T44.06": "dca74f6d7319928cc20b75111a70219fd60ebec976982ea2f54f1edc7951556e",
+        "T44.07": "4270a96487ff0053b3966c0846a4c672fc02641857534234975cddb3c07699d9",
+        "T44.08": "9d90670596782f1598e31932f0bb504b026288b4cf298e32ca3d9b14e72ec6ea",
+        "T44.09": "719ae4a4f8a58e082a75f4759b000476d9a2b01fc46cc1383db2842da0350611",
+        "T44.10": "e2afe57bff88ea54bcd91ed271a4b5b6b53b8f2e8c94622d2e00b247b000211f"
+      },
+      "receipt": "research/language-design/RT-01/T44-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "dc286d098df83a5815a36fda184364b7dd4288ab5925afa6144bf8aa9c3781de",
+      "report": "research/language-design/RT-01/RT-01-T44-ORGANIZER-CONTROLS.md",
+      "report_sha256": "714b5181495ca135d009b7503552ba0386e2e62c2858ec7a6a2a8bcf79b9af84"
+    },
+    "T45": {
+      "public_rows": {
+        "T45.01": "9196f49411d1e27246265a2c57269c3a0f0eabb3945a934956c98039f9e551ac",
+        "T45.02": "a775aacd317102e9c48e701e3a7b6cc8a17abb2eeaa743543a764f3ab93ffa4a",
+        "T45.03": "34ff1f9510aab1d12804442a9c1c8ccb761c41ebb94e291c7ebb4292b8c026fe",
+        "T45.04": "05a3da41ad6258f2c4e0ae217727dda9d4bfc057d2dfc48dbe7bea673ff0ae6d",
+        "T45.05": "c67201944f15bcf5f40d95b63f736412a373a4dd19203ee9bfc9976f58acd191",
+        "T45.06": "11bfa1c544046972c7f043e7d38866d9d16e13d340c8d56aaa20871550b8abfd",
+        "T45.07": "8e0bf76652809390b0c23797d82c4648593dccdd3b7e2cd6d4172a5b14134aba",
+        "T45.08": "487b958a801019037481400d3efedffbf22de21b1d061625852c6176a2cf8518",
+        "T45.09": "a5282bf0d0dd0da2af15528f83d6bb910cf472b0d260107197ed01d33fd47cc0",
+        "T45.10": "ca197862eb11dd64ef4f9881b8bdb3bb449f6ce98f8cdfd90c50df093f8b2da1"
+      },
+      "receipt": "research/language-design/RT-01/T45-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "4a98b1dcc11cced2a8a0a8ca77248e2beb2f0a11f6ee668cde7e63929ef624c2",
+      "report": "research/language-design/RT-01/RT-01-T45-ORGANIZER-CONTROLS.md",
+      "report_sha256": "9bbb7b70353abb675dcc4d025cfd6b0571d8a0b73bace9c1ed19c8cb40a53947"
+    },
+    "T46": {
+      "public_rows": {
+        "T46.01": "07c33146ff8420724c4e6ab8729f36227edc4490f35f9b1384e78d169c94606d",
+        "T46.02": "4abaec65555efee52fe09f693fe4b3ce730cd9c867062727d5a75d0433c6b3a9",
+        "T46.03": "876a5e41d3ab096ca5a1caf2db5dcdeb27d529b4bd66a3370033808dae67ddcb",
+        "T46.04": "7d2328b401f749e816f9a7164af1a70357a65f97f11f812159346e1c38671c65",
+        "T46.05": "44e28ff2680defca8d3526a5bdb9c8335f7828bdd48da33c37cbe61a613f47c5",
+        "T46.06": "a1197ea280b0d26b13cdee5c4491119123944a0fad7619a8d304f8bb3a13307c",
+        "T46.07": "0528e019eb5d7a1a576be1808c39de2c1f7ebd0bf4a187068a1fe48ff70d22c6",
+        "T46.08": "7d74475e0cd3596d77995870353fb4de268f69ad221b44a95a84c64eeff19c47",
+        "T46.09": "785bcd88dd5cf36e96923a084a41b3616c9eff17696d3bd75e0de4cd3753525d",
+        "T46.10": "7eff79b92bd193fa6450943d14ebfbe0f2a45c024d2839b1c6387d32c13d6ba7"
+      },
+      "receipt": "research/language-design/RT-01/T46-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "7f0915c12397dc0f80d37abe79fce6beb7e606d06379079908bcc0e893676c92",
+      "report": "research/language-design/RT-01/RT-01-T46-ORGANIZER-CONTROLS.md",
+      "report_sha256": "4f2f88d0d30d298762161fbc4cf68daae0734c6d64d1d920ddd7d8f3b1e49d4b"
+    },
+    "T47": {
+      "public_rows": {
+        "T47.01": "96423a0a73473ad94d25eec99d904411fe7d5c1e57d38ba746f8114b66e56191",
+        "T47.02": "92fb4a9c64a5703cfbb83c1e020f70681ce7c4f88c7cd5473b47c135c3055e43",
+        "T47.03": "72011a4a187677ea8db931990635a7d5d464028460a14fe46c39ed250033ee2d",
+        "T47.04": "beae53fd3e027411da36db2d180d65294fc13c9a111c0284cdcbade9268437b5",
+        "T47.05": "a9ff2a3950683ccb8e664f8e9c14c3cb4c8bd8ddaab04cffcf52955fe817fe6a",
+        "T47.06": "5141dab6adf436d8ac169f3e3dd01fc55c5f196c8ff4fb9f6f4bd246404523d2",
+        "T47.07": "38582668fcea31fdd7c191b79492be15bdf9c6ea1930967eeb7658af410dbe6a",
+        "T47.08": "ba5b8ac61f6a93ceca01f7b3578cb3f8071972fd47b8f43dfa372a4a22068409",
+        "T47.09": "7ffadc6c5029ae2595feb4f99a7a9c00bab905039f9f0194809c0264bae0ec61",
+        "T47.10": "1687dcfa2d7787135796722ad3409775a32ee3767185f7d7483231b7047b7631"
+      },
+      "receipt": "research/language-design/RT-01/T47-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "9f863867649cb905fbdab7e4fbbdbc020f199e6f9bdf9e65e8d860d7f42486c0",
+      "report": "research/language-design/RT-01/RT-01-T47-ORGANIZER-CONTROLS.md",
+      "report_sha256": "ce1edf0ff38857e6809613748d4c649f78c465fa05d89df93c84e89abd8c869c"
+    },
+    "T48": {
+      "public_rows": {
+        "T48.01": "d608addb039511ee5ce199dd1bfc1a4588715f3f23e684931a5699b1510e070d",
+        "T48.02": "e4be940ac08f061906c2b82d63b69999b91ddb5cab24345e890f94175d5791b7",
+        "T48.03": "1bf37a6063ad644466cfeab90087e5f7e03cc303d6011a6979f6ef79cc6e9bab",
+        "T48.04": "f6b6b6dd2e4a495a75648dfab813aa314bb9aa4fadb3c8d2840ee6affbb19e24",
+        "T48.05": "0f4d8d1ac9d9d5f3f04ec414092e5bf54e3286cf44bdab21d25d52d77aec1889",
+        "T48.06": "4013d15c0aaca8a0a6dbfa170a72bac401bf7633c23259323273c2d3b6bda3b7",
+        "T48.07": "c6adb692a8db8149487bcc9a7a3173b63a97500aaace83b5add65ff9774be818",
+        "T48.08": "50d1452b832dd19262678d999d69680affa772d22f57366f857358db62f0355f",
+        "T48.09": "9d0da84f3a9c5acc206f886045c897301bfd7ebd3d7bd15e694bb4a3f63f4a0f",
+        "T48.10": "8706871721cd2e0896f03aae8c221649305fce531eaf060f3ac5c73982d89a2f"
+      },
+      "receipt": "research/language-design/RT-01/T48-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "3ea11029dd427253303db5df496d13643c040d0d9520ccf687557a64a57cf796",
+      "report": "research/language-design/RT-01/RT-01-T48-ORGANIZER-CONTROLS.md",
+      "report_sha256": "a3e4f2762281456713fbc0adff3706968bdb48fc1b7232803571f52f2d097ede"
+    },
+    "T49": {
+      "public_rows": {
+        "T49.01": "9614ca9c466c6f4014ac824dc41053a2fe0e1f999dd5ff65c582bce62d353291",
+        "T49.02": "3de7e1cfecc565845616a79925c811fe994eb65f16d3d10848c83e9eb92e8092",
+        "T49.03": "9dd26e6899cc167b168c93f8ef9bbcd016b308b3e983f1c5846a01415457f134",
+        "T49.04": "5249c11dccb9864bb4a57c7d53facc662eaadf01e73d2b614aab5c00f881b96a",
+        "T49.05": "edd272a03dbe9c2987b6ea0bfa0da5ee002b5fa13a5dbf37094ff2b911981bd6",
+        "T49.06": "5ea2c1fd88e3f1a48ab63a210188d2cb8c24c8707f4f8ded3426e3976b613444",
+        "T49.07": "ce7998118727c6bc2a210e21071dd68e3aaa61a88adee9368c319a81ebc9f5cb",
+        "T49.08": "202186f6732729a3c313a9a540cfa5100b50d37a15b91150741c62d1e5a24f52",
+        "T49.09": "ffd32bb21a9f84df5b966d28d9fe6501812b1c78094cd369997cc9235f8a41d6",
+        "T49.10": "a8834812a777cca1911a1c029daf215569efb1beffc14cd701d38b91e73fa14f"
+      },
+      "receipt": "research/language-design/RT-01/T49-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "334705c7ff2f1770442246bc2a5dc8d36e33db26cdb113dfaa5604573a4ae62b",
+      "report": "research/language-design/RT-01/RT-01-T49-ORGANIZER-CONTROLS.md",
+      "report_sha256": "a933457157868e7e024098ff239d6ace6c0f4114ab35abab7296ab717b534f2d"
+    },
+    "T50": {
+      "public_rows": {
+        "T50.01": "60720a2921ded154324d807db434757670ddeaa2df920a13c8a1154c39d12d03",
+        "T50.02": "ec9dc3288f69f9392a6f08d16e116a0b91c9c890fb543da59a620befe3f3d0e5",
+        "T50.03": "0ca71b3daf3b9527534f8d30f7bc9ff26f0f235091e811d3773457a9e43ab485",
+        "T50.04": "335a990d0508ea6e7b8187c7b72587d619dd3cdf73f6b8f412b2bb0a59a629cc",
+        "T50.05": "b1ba3547bc18a51bbb4b6f1c10058186c0bdc4c5b189af36ff9b5015f36eb817",
+        "T50.06": "51928587bca42e859c115f5ed3827b4486a32a9499273ddbfb7da8f23e595883",
+        "T50.07": "d9ff98f1d1867d99676b3818d4162c2a93ed603ca617522462de131f034ac896",
+        "T50.08": "696b31182c63238248559504dffb5e4d5e4b3c66478076788d0930ebd7446dc9",
+        "T50.09": "4156ac61bd4392d34d56979ffb2cc84be229a28c0adf70c21b96174d552a20dc",
+        "T50.10": "5c3188491f021f9d76c9f0dc0e83da67b723d54d441aaf109f7f07cc4e271878"
+      },
+      "receipt": "research/language-design/RT-01/T50-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "8dc0e061e26de15e4a0784ab31d8475b5017d76159b66aa3251972082101bfae",
+      "report": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md",
+      "report_sha256": "cfc4f1442146cd6bded9123abdc30f0b9968a6f8534efdd9f506e5b1e4a11072"
+    },
+    "T51": {
+      "public_rows": {
+        "T51.01": "a56493c7ca3149b0fa856df844f6a8c53e26649d8f75b0793c1ab2e583bf7433",
+        "T51.02": "471c24c2e44e30ea6c683cf79c794964b825bc4233503eaa10db025b16fa1cff",
+        "T51.03": "9bce494385b5cf22a8a681e820cb667a5f240c9b20dc4fa37f4018a00a1a94e2",
+        "T51.04": "21c2c512ba9b64252503e6c20d1966571fab9177c8587a14de88bbb5886f06c3",
+        "T51.05": "0919acd70b7b1c9c6b1a19999ab5b9c7a6e6196b864f2594c93533619a3daa05",
+        "T51.06": "d4f4905a5cc0cd46f570fe7e46338004b9c0a4ae5764b4e56cf7bb92ef0354d6",
+        "T51.07": "c0f8f1df9c798f441ba671fb8ad3813522fce79285f67f038cd85607cde67d46",
+        "T51.08": "3b228d973bbf762d81483d66eb7498fd33ca7082fc9a66bee7028c837c1c0a0e",
+        "T51.09": "6ca406719d89afb5522174616b2268d8fddc014860cd0549f449cd1d00dd8003",
+        "T51.10": "f2a04d29d81338bc641ac49f2d087c83ed96587048ebe76b724c1330e3234966"
+      },
+      "receipt": "research/language-design/RT-01/T51-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "5d5f925dd7821d3ea6a975e1b8d1f78bc76faf6af1c7d952861575583df679c2",
+      "report": "research/language-design/RT-01/RT-01-T51-ORGANIZER-CONTROLS.md",
+      "report_sha256": "b1c41a010ffee60892be2e145403327afe5826b27310ad43b87b40143ad96f08"
+    },
+    "T52": {
+      "public_rows": {
+        "T52.01": "d4bad38cf9ac5efc89395019f7693526d14f7bb751a33716e2b752841992ebaf",
+        "T52.02": "3b26a295f0f368a31d151857c1c558c9decdc53eee907ad307faf6f5b804201b",
+        "T52.03": "1c6582ce1702d8b8c76344446878279020e63465be11437156db541304d88612",
+        "T52.04": "cc21e638eb946bd588ea6ab47429a1df03da61304c9cce95cb1ea2bd4a221787",
+        "T52.05": "d5309a10da400ae784b8ab7b6aee4cdddde1af69f4d1f8ee202ab9d8787dda63",
+        "T52.06": "a48ba50ebd18c1989b46fc8318fd7da71511ad1953f25284d738ba75a2017993",
+        "T52.07": "90c52768566d07b65bc17ee3a2bf9260457056f0d0676787823a47c4f7598b4e",
+        "T52.08": "e1ec8c24ef2a985ebb829589571906db0c3fedb4be1f295c97ff84eedcc9785a",
+        "T52.09": "31ab6f5f4f900696034dd1b1db955d0dc6898269ac1393d4eb2a4f5fd86a70d9",
+        "T52.10": "c2e44dbd09a1e18e2bb4b57d1222476017fd561df5b0604968e8c340b2108c7e"
+      },
+      "receipt": "research/language-design/RT-01/T52-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "bec57fd3cb66f4cf789719cec0d3e2f50fd9c410fc4ccbe4ee5135739f978088",
+      "report": "research/language-design/RT-01/RT-01-T52-ORGANIZER-CONTROLS.md",
+      "report_sha256": "a3693346ce102065e0e21bf9c075fa9af79ea046bdf57c6a0dfaa01ea36814d6"
+    },
+    "T53": {
+      "public_rows": {
+        "T53.01": "bd5c84601ab528440aac023dddc02a2793c37e96b29edda6abdf6f391f1ddb53",
+        "T53.02": "a4a997c2e2611d91d50ab8e8706750c84090effc4dde067cf4cb7ef995603cf3",
+        "T53.03": "d59bc099dc707f305324be0e087b7a1f06e79a0bc5c40cffc6120cdb1b245ac1",
+        "T53.04": "f39a35322732108203efd9578b20296c8d9469635f9bb937d65e2e8409eee622",
+        "T53.05": "a3a5799ada3bbcaa57afe772a523960523420964c7aff4af73c0e1d990bb72d3",
+        "T53.06": "321463d95f0c42f02ca30ee8d622ffd3f1cc06c08c8f6528df125eec8748b656",
+        "T53.07": "fc8ce0b99089f35aa05531d662c43d0036b35cbe31efe071b51e09b0ff8d6e88",
+        "T53.08": "f829634f28e9467254ede885904e63b5b17de7f6f27b7e630fd1249e2bed7899",
+        "T53.09": "190d7e18b2ca276be1a39577e2388a324daf6ed8f33498a81cbe9cc14e146794",
+        "T53.10": "e37ec6eb976d33751f3642920cdddc84f32642e6fedb48a16ebc42e706f89342"
+      },
+      "receipt": "research/language-design/RT-01/T53-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "db9219e1285ac8603416e1f0beac2dc98c53480909b7f2f5f45fdac40f848c01",
+      "report": "research/language-design/RT-01/RT-01-T53-ORGANIZER-CONTROLS.md",
+      "report_sha256": "841b57bacbbb4e55d94c8040ce2b102f4d08a2482029d889aa759613f6527182"
+    },
+    "T54": {
+      "public_rows": {
+        "T54.01": "3f44342ba10448f2c10a4c84f40dedb1ca2df2ed67570790cd3383a38df1bf8e",
+        "T54.02": "961b8074ed67d913435f8d827d3e774edfdfd21d73482e928db0cb68d9d40d1f",
+        "T54.03": "c5b85ba529b41c2e14e34a4d733b5050cd57186dfa2794c8585054e5dd574f05",
+        "T54.04": "ef937608f70f344335960487173cac296aac68e6d1fb360a5a468759706e77f4",
+        "T54.05": "d4d25dab82ed2f324f874e88361f4988c2583279c451be03e9072893619b4a79",
+        "T54.06": "a8bf3501c895c4041dad0cbe1c91f61c11553d09c102a80eba8b8ae3acaecbc3",
+        "T54.07": "e60cd21668436369bb507bf864b2910b9768c5b02f19e6dd4488679435c8d538",
+        "T54.08": "398056e8f0acc8ddebad5db86e9aa2203a334ff762e950add072e97893f37956",
+        "T54.09": "1215d2234d21eb4eaa604ced36575106800a299bfdb6fa2de7aef86a4e4a5e56",
+        "T54.10": "b4fa9f4f95d0fc582614b9e892bcb0c5c01ca9e769a99b3b864b82038d927c68"
+      },
+      "receipt": "research/language-design/RT-01/T54-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "f46d86d71f577c7fdbbd14828e4369433f507ef3b02086fca0d0470906ee1dcc",
+      "report": "research/language-design/RT-01/RT-01-T54-ORGANIZER-CONTROLS.md",
+      "report_sha256": "d5fe86a227a5e7d3bbb53649e8add8fb787872bd9a476ce96e508d2e333e13a4"
+    },
+    "T55": {
+      "public_rows": {
+        "T55.01": "36932f4f1443b9616e1de2bb7de2eb4ca3b87afd0312b53edf28b98148068db8",
+        "T55.02": "ddbbd2a29d9aabd5e7657e38fe9cab4ebeb0c099be88cdc0a202f279fb43bc81",
+        "T55.03": "4a6bc5d9b1ebaed0a6586182da5ba9da5db93c20f366823ee008814f53df278e",
+        "T55.04": "30335db64a48eced8d88d3ed55e1aa6827022761f4646dd11d4694b795cfb569",
+        "T55.05": "070004e595b93ce03297bb3b619acf3b4539a0ed6dfabb420da28c6b7f9573a7",
+        "T55.06": "0da10af01755ef327db0ac301874b3b9ac969568269da676c0ab941ce91c429d",
+        "T55.07": "19355220d5a85ffb354330d2feda5d40586b5699c457e0f018763614c599c8e1",
+        "T55.08": "f8fa973d4faa53b3ff3254bafb949bc31b2d302d60b89f5f3be8c2ff02279886",
+        "T55.09": "8701d9c1777712a12be33dfa833fb9fd0163890f97452e38dcc8065b83420ac0",
+        "T55.10": "d03f6c7bfe444311b463a2925ed851323510e8a09745f500063a534be4e58df5"
+      },
+      "receipt": "research/language-design/RT-01/T55-ORGANIZER-CONTROLS-01/evidence.json",
+      "receipt_sha256": "f845e58632c017976acb7f7788423eafffafa3a9db48153d8975f4c997e37474",
+      "report": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md",
+      "report_sha256": "78a1bff3232d518fe03a40823dcc3d404083924d0d5869c4dc59ed95d3c64402"
+    }
+  },
+  "distinct_dedicated_replays": 15,
+  "pin": "ac80944fd034a6af13d78cf57c7b33fd125286ce",
+  "public_key_sha256": "aaef9215d29cb33bb4923da38d3b2d9aeee080375d100d47acf2bedb93e2035e",
+  "public_rows_with_direct_receipts": 150,
+  "source_roster_pin": "ee936ebcaadc0e4cdb568e651bfc8b4a5eac1dd5"
+}

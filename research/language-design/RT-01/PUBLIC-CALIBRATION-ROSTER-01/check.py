@@ -1,5 +1,6 @@
 """Reconcile all public LLMLang assignment rows with exact development evidence."""
 
+import argparse
 from collections import Counter
 from functools import cache
 from hashlib import sha256
@@ -27,9 +28,9 @@ def git(*arguments):
 
 
 @cache
-def raw(path):
+def raw(path, pin=PIN):
     """Fetch the exact pinned bytes of one input."""
-    return git("show", f"{PIN}:{path}")
+    return git("show", f"{pin}:{path}")
 
 
 def identity(path):
@@ -37,10 +38,10 @@ def identity(path):
     return sha256(raw(path)).hexdigest()
 
 
-def organizer_rows():
+def organizer_rows(pin=PIN):
     """Verify a complete ordered public case grid and retain each line identity."""
     result = {task: {} for task in TASKS}
-    for row in raw(KEY).splitlines():
+    for row in raw(KEY, pin).splitlines():
         match = re.match(rb"^\| (T\d\d)\.(\d\d) \| ", row)
         if match:
             task, case = (value.decode() for value in match.groups())
@@ -93,8 +94,50 @@ def direct_controls(task, rows):
     return {"path": receipt_path, "sha256": identity(receipt_path), "public_rows_with_outcomes": len(outcomes)}
 
 
+def control_checkpoint(pin):
+    """Bind all public T41–T55 case replays without rewriting the historical roster."""
+    resolved = git("rev-parse", "--verify", f"{pin}^{{commit}}").decode().strip()
+    rows = organizer_rows(resolved)
+    assert rows == organizer_rows()
+    result = {}
+    for task in TASKS[40:55]:
+        report = f"{RT}RT-01-{task}-ORGANIZER-CONTROLS.md"
+        path = f"{RT}{task}-ORGANIZER-CONTROLS-01/evidence.json"
+        receipt = json.loads(raw(path, resolved))
+        expected = {f"{task}.{case}": value for case, value in rows[task].items()}
+        report_raw = raw(report, resolved)
+        assert f"]({task}-ORGANIZER-CONTROLS-01/evidence.json)".encode() in report_raw
+        if "builds" in receipt:
+            assert set(receipt["builds"]) == {"O0", "O3"}
+            assert receipt["builds"]["O0"] == receipt["builds"]["O3"]
+            cases = receipt["builds"]["O0"]
+        else:
+            section, = [name for name in ("controls", "observations", "cases") if name in receipt]
+            cases = receipt[section]
+        if task == "T49":
+            keys = {name: case["public_key_sha256"] for name, case in cases.items()}
+        else:
+            section, = [name for name in ("public_key_rows_sha256", "key_row_sha256", "public_rows_sha256")
+                        if name in receipt]
+            keys = receipt[section]
+        assert cases.keys() == keys.keys() and keys == expected
+        result[task] = {"report": report, "report_sha256": sha256(report_raw).hexdigest(),
+                        "receipt": path, "receipt_sha256": sha256(raw(path, resolved)).hexdigest(),
+                        "public_rows": keys}
+    checks = sum(len(row["public_rows"]) for row in result.values())
+    assert len(result) == 15 and checks == 150
+    return {"pin": resolved, "source_roster_pin": PIN, "public_key_sha256": sha256(raw(KEY, resolved)).hexdigest(),
+            "distinct_dedicated_replays": len(result), "public_rows_with_direct_receipts": checks, "assignments": result}
+
+
 def main():
     """Bind every public task, packet, primary source and separately replayed control."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--control-checkpoint", metavar="REVISION")
+    args = parser.parse_args()
+    if args.control_checkpoint:
+        print(json.dumps(control_checkpoint(args.control_checkpoint), sort_keys=True, indent=2))
+        return
     preflight = RT + "PUBLIC-ASSIGNMENT-PREFLIGHT-01/evidence.json"
     preflight_data = json.loads(raw(preflight))
     prior = preflight_data["records"]
