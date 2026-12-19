@@ -108,6 +108,18 @@ pub(super) fn project_guarded_byte_read(
     project_body(package, signature, source, &BTreeMap::new(), true, "USize")
 }
 
+/// Compare the signed lane widening and truncation in the archived SIMD multiply.
+#[cfg(test)]
+pub(super) fn project_archived_simd_multiply(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+) -> Result<canonical::ScalarBody> {
+    project_body_with_syntax(package, signature, &BTreeMap::new(), false, "Usize", None, true, || {
+        syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
+    })
+}
+
 pub(super) fn project_byte_collection(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
@@ -133,7 +145,7 @@ fn project_body(
     bootstrap_comparison: bool,
     size_cast: &'static str,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, None, || {
+    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, None, false, || {
         syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
     })
 }
@@ -143,7 +155,7 @@ pub(super) fn project_named_byte_body(
     signature: llmlang_spg::FunctionSignature,
     syntax: &Block,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", None, || Ok(syntax.clone()))
+    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", None, false, || Ok(syntax.clone()))
 }
 
 pub(super) fn project_named_record_field(
@@ -153,7 +165,7 @@ pub(super) fn project_named_record_field(
     records: canonical::ScalarRecordCatalog,
 ) -> Result<canonical::ScalarBody> {
     project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize",
-        Some(records), || Ok(syntax.clone()))
+        Some(records), false, || Ok(syntax.clone()))
 }
 
 fn project_body_with_syntax(
@@ -163,6 +175,7 @@ fn project_body_with_syntax(
     bootstrap_comparison: bool,
     size_cast: &'static str,
     exact_records: Option<canonical::ScalarRecordCatalog>,
+    archived_signed_lanes: bool,
     parse: impl FnOnce() -> Result<Block>,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -283,6 +296,7 @@ fn project_body_with_syntax(
     let result = parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?;
     let syntax = parse()?;
     let mut lower = Lower {
+        archived_signed_lanes,
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters,
@@ -445,6 +459,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 }
 
 struct Lower<'a> {
+    archived_signed_lanes: bool,
     bootstrap_comparison: bool,
     size_cast: &'static str,
     package: &'a Package,
@@ -1414,6 +1429,21 @@ impl Lower<'_> {
                     source: ScalarType::U8, target: ScalarType::I32,
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::I32)))
+            }
+            Expr::Cast(cast) if self.archived_signed_lanes && cast.attrs.is_empty()
+                && matches!(cast.ty.as_ref(), syn::Type::Path(p)
+                    if p.qself.is_none() && (p.path.is_ident("I32") || p.path.is_ident("I64"))) =>
+            {
+                use canonical::WordType;
+                let (operand, actual) = self.expr(&cast.expr)?;
+                let wide = matches!(cast.ty.as_ref(), syn::Type::Path(p) if p.path.is_ident("I64"));
+                let (source, target, result) = match (actual, wide) {
+                    (BodyType::Scalar(ScalarType::I32), true) => (WordType::I32, WordType::I64, ScalarType::I64),
+                    (BodyType::Scalar(ScalarType::I64), false) => (WordType::I64, WordType::I32, ScalarType::I32),
+                    _ => return Err(diagnostic(cast.span(), "expected I32 to I64 or I64 to I32")),
+                };
+                Ok((AuthoredExpression::WordCast { source, target, operand: Box::new(operand) },
+                    BodyType::Scalar(result)))
             }
             // Keep the index type distinct from U64. The bootstrap comparison
             // also uses the lossless conversion from a U64 word to Usize.

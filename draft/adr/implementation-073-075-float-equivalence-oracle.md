@@ -271,7 +271,7 @@ historical witness checks the complete emitted function, including the
 mutable borrow, whole-array write and Unit result. The canonical path
 uses the same typed store projection as unified authoring.
 
-The [archived SIMD byte shuffle](../src/server/simd_byte_shuffle_comparison.rs)
+The [archived SIMD byte shuffle](../src/server/simd_dispatch_comparison.rs)
 checks the full dispatch and original U8 block provider bindings.
 The historical emission and canonical comparison retain the SSSE3
 guard, the two register operands and the scalar fallback. Its
@@ -280,8 +280,19 @@ selector's high bit selects zero and the low four bits select the
 input lane otherwise. The native witness checks all selector
 values at every lane position at O0 and O3 against a fixed
 independent input pattern, including a test-only copy of the
-dispatcher that enters the fallback. Other dispatch bodies require
-their own comparisons.
+dispatcher that enters the fallback.
+
+The matching [archived I32 multiply](../src/server/simd_dispatch_comparison.rs)
+checks the SSE4.1 guard, packed instruction, original register
+operands, and the exact I32 block load and store requirements.
+The scalar fallback sign-extends each pair of I32 lanes to I64,
+multiplies at that width, then retains the low 32 bits and
+restores the original lane order. The products fit in signed
+I64 for every signed I32 operand pair. The comparison reader
+uses the existing same-signed word casts for both directions.
+Native tests exercise boundary products in the original dispatch
+and forced fallback. Other dispatch bodies require their own
+comparisons.
 
 For [five stdlib operations](../src/server/stdlib_projection.rs),
 match the complete lowered functions to independent typed trees.

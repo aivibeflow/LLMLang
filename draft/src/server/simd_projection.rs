@@ -322,9 +322,10 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate SIMD implementation"));
         }
     }
-    let (id, projection) = super::simd_byte_shuffle_comparison::compare(package)?;
-    if pairs.insert(id, projection).is_some() {
-        return Err(validation("duplicate SIMD shuffle implementation"));
+    for (id, projection) in super::simd_dispatch_comparison::compare(package)? {
+        if pairs.insert(id, projection).is_some() {
+            return Err(validation("duplicate SIMD dispatch implementation"));
+        }
     }
     Ok(pairs)
 }
@@ -335,7 +336,7 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), OPERATIONS.len() + 1);
+    assert_eq!(pairs.len(), OPERATIONS.len() + 2);
     for (id, (old, new)) in &pairs {
         assert_eq!(old, new, "{id}");
     }
