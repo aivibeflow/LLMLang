@@ -36,6 +36,8 @@ The existing [relational query IR and source correspondence study](../RT-07/RESE
 
 This study introduces no normative syntax, persistent identities or publication policy. It leaves general AST extraction from resolved SPG, contract-to-VIR correspondence, encoded query validation, effects/calls, and proof of the compiler correspondence open.
 
+The [direct scalar SMT replay](RT-33-NATIVE-VCG-DIRECT-SMT.md) carries the exact three candidate envelopes into typed path-coverage, overlap, and outcome queries with independently replayed witnesses.
+
 ## Reproduction
 
 Use Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`, CPython 3.12.14 and the [locked Toolchain environment](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [checker](NATIVE-VIR-SPG-01/check.py) binds the exact stored object fields, generates the checked Lean terms and reads both normal ABI builds. The [receipt](NATIVE-VIR-SPG-01/evidence.json) retains the envelopes, tool identities, generated theorem text, observed and unsupported cases, with the baseline at `31a373fbef295421980d19d8aeef02a22ad869ed`.
