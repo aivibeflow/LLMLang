@@ -2063,10 +2063,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9be45f8588d8ecb92584606d27ebbe67889c993f60211519f4ade9c359ae2f52",
       "impl_hash": "6c62e86fad64f5b29a0c3fe524d8161cb1dea4c51f5e35b8cc526052f1de2c85",
       "package": "packages/stdlib",
-      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "9ca4849f23853ac3537b48a27f0130ab5c7aa484bfb5e751ebd028b25ce34b20",
@@ -3461,10 +3462,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "615ecdc84a80d8339c3968850e979f59540a0b453df610b46a5df6305681ebbc",
       "impl_hash": "b2e22a1bf66f2680bd78c436f2c352f15df7f6f32bffe5a0597fa199d2374436",
       "package": "packages/stdlib",
-      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "8c283295887785a69c1acfae7b3c00e72e3d22f0ae78c410e333d3518198b6ec",
@@ -3701,10 +3703,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c92654325630bde5ef63037e7a0952d77cd6749858708d6373ff8d472dfcc649",
       "impl_hash": "c0440759f7fe6c8a783e09fd80ffe8afdbe0ae6e351648100b8d8b8547320b02",
       "package": "packages/stdlib",
-      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "e3de5773ce98f53b552518da80ff32cceb106ac4f770716f889cbf0e75bda09c",

@@ -66,6 +66,8 @@ mod layout_projection;
 #[cfg(test)]
 mod framing_projection;
 #[cfg(test)]
+mod fixed_integer_comparison;
+#[cfg(test)]
 mod framing_decimal_comparison;
 #[cfg(test)]
 mod framing_json_comparison;

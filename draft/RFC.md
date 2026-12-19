@@ -2627,6 +2627,15 @@ comparison preserves both append sites, the U8 counter and the exact
 direct and stdlib argument roles. The bounded views and specialized
 appends still require separate unified admission and proof.
 
+The generic checked-arithmetic comparison uses the
+`fixed_integer_option` callable form for the published add, subtract
+and multiply wrappers. Position zero reads a shared `FixedInteger<T>`
+receiver after argument evaluation. Position one supplies a value of
+the same fixed-width integer type `T`. The result is `Option<T>`,
+with overflow mapped to `None`. The comparison keeps the ordered
+return operands and requires the selected generic contract and
+prototype. FUNCTIONS admission for this form remains gated.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

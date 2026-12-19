@@ -14,6 +14,7 @@ pub mod owned_text;
 pub mod utf8_transfer;
 pub mod syscall_adapter;
 pub mod dependent_call;
+pub mod fixed_integer_comparison;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
 pub mod framing_decimal;
@@ -2322,6 +2323,7 @@ pub enum ScalarCallableForm {
     Ordinary,
     Total,
     OverflowOption,
+    FixedIntegerOption,
 }
 
 impl ScalarCallableForm {
@@ -7401,6 +7403,9 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if self.callable_form == ScalarCallableForm::FixedIntegerOption {
+            return fixed_integer_comparison::validate(self);
+        }
         if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. })) {
             return dependent_call::validate_body(self);
         }

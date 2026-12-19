@@ -737,6 +737,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     if !pairs.contains_key(EXTEND_ID) || pairs.insert(JOIN_ID.into(), hashes(package, JOIN_ID, &old)?).is_some() {
         return Err(validation("missing append or duplicate join"));
     }
+    pairs.extend(super::fixed_integer_comparison::compare(package)?);
     Ok(pairs)
 }
 
@@ -746,7 +747,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 8);
+    assert_eq!(pairs.len(), 11);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }

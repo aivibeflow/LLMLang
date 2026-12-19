@@ -395,6 +395,22 @@ encoder preserves the invalid-input empty return, the prefix copy,
 ordered short escapes, lower-case hexadecimal escapes and fallback
 byte output. The archived callers still have their own classifications.
 
+The [generic fixed-integer comparison](../src/server/fixed_integer_comparison.rs)
+checks the three exact portable `stdlib` bindings for checked addition,
+subtraction and multiplication against independently encoded canonical
+bodies. The comparison envelope uses `callable_form` equal to
+`fixed_integer_option`, synchronous callable kind, parameters
+`["T", "T"]` and result type `"T"`. The form means the first
+parameter reads a shared `FixedInteger<T>` receiver, the second
+passes `T` by value and the callable wraps the arithmetic result in
+`Option<T>`. The type variable ranges over signed and unsigned
+fixed-width integer types of 8, 16, 32 and 64 bits. A single returning
+checked add, subtract or multiply may reference the two parameters by
+position. The order of those positions remains in BodyHash. The Rust
+emission check covers the receiver read and the mapping of arithmetic
+overflow to `None`. The unified FUNCTIONS gate rejects this comparison
+form for both staged and published rows.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and
