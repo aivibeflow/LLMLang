@@ -176,7 +176,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
-        "r2": "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md"
+        "r2": "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md",
+        "r3": "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md"
       },
       "criteria": [
         {
@@ -192,7 +193,9 @@
           "id": "c2",
           "test": "Against the same histories check snapshot mapping, required caller changes and recovery after each interrupted update across RT-19, RT-20, RT-22 and RT-23. Preserve unresolved conflicts in synthesis and respect the ADR-014 implementation deferral.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     }

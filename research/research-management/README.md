@@ -47,6 +47,7 @@ This direction groups related research studies without changing their RT identif
 - [Extended archived producer maps](RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md) check 49 complete digest maps and establish 86 further source roles.
 - [Historical producer input identities](RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md) establish the final 42 roles in the original 189-field provenance set.
 - [Recent verification claims](RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md) independently recheck six groups against 196 exact Git input identities.
+- [Scenario adjacency audit](RT-00/RT-00-SCENARIO-ADJACENCY.md) checks 83 exact scenario-bearing pairs from the frozen adjacency screen.
 - [Strong-cue queue closure](RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md) checks the final 32 priority pairs and publishes the exact unresolved denominators.
 - [Full corpus artifact roster](RT-00/RT-00-FULL-CORPUS-INVENTORY.md) verifies every file identity at a pinned tree and preserves historical manifest applicability. The [verification boundary audit](RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md) adjudicates 51 more pairs, replays the historical process fixture and distinguishes checked source correspondence from checker and acceptance gates.
 - [SMT and X64 claim audit](RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reconstructs archived scopes and witnesses, confirms X64 status counts, and reconciles two C digests by regenerating the underlying stock artifact.

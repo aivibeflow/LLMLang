@@ -22,6 +22,8 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) recorded 103 checklist entries at `ed47c9fd`, including 77 checked rows and 26 open rows after the SMT-01–06 exit review. The [live plan](PLAN.md) and [study registry](research/research-management/registry/README.md) include restored tasks and reopened criteria for VCG-04 and VCG-08. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
+The [scenario adjacency audit](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md) adjudicates 83 scenario-bearing pairs from the frozen adjacency queue and replays the pinned contrast fixtures.
+
 The [late verification claim audit](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently rederives the DIMACS, scalar cache and Bochs observations against their pinned evidence. The [changed-role queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md) resolves the historic 24-record review and identifies eight stale identities at the later checkpoint. The [verification archive audit](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md) checks 32 structured public archive routes and records the exact X64 and VCG tool boundaries. The [streamed inventory checkpoint](research/research-management/RT-00/RT-00-STREAMED-INVENTORY-CHECKPOINT.md) verifies 5,770 artifacts and explicit-link reachability for all 1,536 documents at the pinned revision. The [independent external verification replay](research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md) checks package-member identity, named Boogie query results, historical Carcara format refusals and complete model labels for three public SMT-LIB submissions. The [supersession and contradiction audit](research/research-management/RT-00/RT-00-CORPUS-SUPERSESSION-CONTRADICTION.md) screens 1,544 documents and records adjudication and unresolved candidate links separately. The [independent kernel replay](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md) checks two exact affine proof roots and refuses an unqualified report axiom and a removed foundation. The [plan authority relationship audit](research/research-management/RT-00/RT-00-PLAN-AUTHORITY-RELATIONSHIPS.md) adjudicates 26 of the previously queued strong-cue pairs and retains the remaining 112. The [runtime gate relationship audit](research/research-management/RT-00/RT-00-RUNTIME-GATE-RELATIONSHIPS.md) reviews 29 more strong-cue pairs and independently replays both historical RT-04 test cohorts. The [full pinned artifact roster](research/research-management/RT-00/RT-00-FULL-CORPUS-INVENTORY.md) materializes and verifies the byte identities of all 5,928 tracked research paths at its checkpoint. The [verification boundary audit](research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md) adjudicates 51 more pairs, replays the historical process fixture and distinguishes checked source correspondence from checker and acceptance gates. The [final strong-cue tranche](research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md) adjudicates the remaining 32 cases in the pinned strong-cue queue and isolates one archival attribution discrepancy.
 
 
@@ -594,6 +596,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 The [ordered LLMLang propagation follow-up](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md) exhausts the three-variable assignment and clause profile at both native optimizations and matches the established checker on all 13 certificate inputs.
 
 The [native typed trace](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md) checks the compact whole-stream LLMLang checker at O0 and O3 against an independent literal interpreter and separately replays its abstract Lean soundness theorem.
+
+The [wrapper guard lemmas](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md) derive the exact formula and proof bounds and rule out a satisfying valuation of any accepted decoded input.
 
 The [exact resource boundary replay](research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md) tests the prototype at and just above the clause, action and proof byte limits.
 
@@ -3731,6 +3735,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
 - **baml-client-parsing** (partial) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
+  - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
 - **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
 - **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
@@ -3775,6 +3780,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Inventory and provenance at the research plan baseline](research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md)
   - [RT-00 source correspondence and archival verification boundaries](research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md)
   - [RT-00 final adjudication of the frozen strong-cue queue](research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md)
+  - [RT-00 numbered Scenario relations in the adjacency queue](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4000,6 +4006,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Separating the proof roles in the mandatory scalar authoring fixture](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md)
   - [RT-33 — Cold package import in the mandatory scalar authoring fixture](research/formal-verification/RT-33/RT-33-VCG-SCALAR-COLD-IMPORT.md)
   - [RT-33 — Migration coverage of the eight managed required CI instances](research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md)
+  - [RT-33 evidence strength of the mandatory independent libc I/O leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
@@ -4025,6 +4032,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — External state certificate replay from a cold proof cache](research/formal-verification/RT-33/RT-33-SMT-EXTERNAL-CERTIFICATE-CACHE.md)
   - [RT-33 a whole bounded typed LRAT trace in LLMLang](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md)
   - [RT-33 exact resource boundaries in the initial DIMACS and LRAT text checker](research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md)
+  - [RT-33 necessary guards for admission of an exact DIMACS and LRAT pair](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
@@ -4045,8 +4053,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **compiler-invalidation** (partial) — Test whether partial compiler recomputation preserves the outcome of a clean build after a dependency change.
   - [RT-11 — Real Toolchain proof invalidation after provider and unrelated edits](research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
+  - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
+  - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4073,6 +4083,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **snapshot-mapping-recovery** (partial) — Test how each lineage alternative composes with the worktree and synchronized commit contracts.
   - [RT-24 — Common histories for semantic value, lineage and occurrence identity](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md)
   - [RT-23 — Recovery after publishing a validated Git tree](research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md)
+  - [RT-24 — Snapshot mapping recovery across common lineage histories](research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)

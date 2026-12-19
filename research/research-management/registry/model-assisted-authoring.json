@@ -74,7 +74,8 @@
       "goal": "Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.",
       "status": "partial",
       "reports": {
-        "r1": "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md"
+        "r1": "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md"
       },
       "criteria": [
         {
@@ -89,7 +90,9 @@
           "id": "c2",
           "test": "Compare both clients on identical live replies for held-out staged edits. Track changes to binding, scope and effect order after normalization, independent acceptance and cost including retries.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

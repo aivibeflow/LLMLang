@@ -37,7 +37,8 @@
         "r29": "research/research-management/RT-00/RT-00-FULL-CORPUS-INVENTORY.md",
         "r30": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
         "r31": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md",
-        "r32": "research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md"
+        "r32": "research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md",
+        "r33": "research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md"
       },
       "criteria": [
         {
@@ -77,7 +78,8 @@
           "test": "Review the remaining 32 flagged pairs and check for semantic conflicts beyond the text screen.",
           "status": "open",
           "evidence": [
-            "r32"
+            "r32",
+            "r33"
           ]
         },
         {
@@ -85,7 +87,8 @@
           "test": "Record each outstanding discrepancy or inaccessible source against its revision and affected claims, including any unresolved translation, citation or upstream coverage gaps.",
           "status": "open",
           "evidence": [
-            "r32"
+            "r32",
+            "r33"
           ]
         }
       ]

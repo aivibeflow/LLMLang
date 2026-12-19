@@ -62,7 +62,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md",
-        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md",
+        "r3": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md"
       },
       "criteria": [
         {
@@ -78,7 +79,9 @@
           "id": "c2",
           "test": "Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },
@@ -87,7 +90,8 @@
       "goal": "Establish which build inputs and authorities allow an action result to be shared remotely.",
       "status": "partial",
       "reports": {
-        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md"
+        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md"
       },
       "criteria": [
         {
@@ -102,7 +106,9 @@
           "id": "c2",
           "test": "Classify actions by determinism. Compare action encodings and dependency discovery against a clean rebuild and test remote reuse after changing an input, registry order, tool identity or authority.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

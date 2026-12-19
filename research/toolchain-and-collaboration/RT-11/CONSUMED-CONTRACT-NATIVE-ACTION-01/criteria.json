@@ -1,0 +1,28 @@
+{
+  "study_id": "RT11-CONSUMED-CONTRACT-NATIVE-ACTION-01",
+  "registry_anchor": ["compiler-invalidation.c2", "build-action-authority.c2"],
+  "scope": "Ordinary Toolchain API, two small pure I64 packages, one constant provider and pinned caller, Linux x86-64 Rust archive output. No additional production API or trusted remote service.",
+  "criteria": [
+    {
+      "id": "C1",
+      "test": "Hold the provider body, implementation, provided contract and callable interface fixed. Bind the consumer to separately published dependency versions and a genuinely consumed old or changed required contract. Check exact graph and verification edges.",
+      "falsifier": "Only an unreferenced contract changes, a body or provider binding changes, or the actual call edge cannot establish the selected premise."
+    },
+    {
+      "id": "C2",
+      "test": "Compare unprimed and baseline-primed native builds of the changed consumer under matched inputs and a finite native source oracle. Record exact compiler invocations and input bytes, archive and ELF object identities, and elapsed request samples. Isolate genuine compiler reuse from proof reuse and evaluate any representational variability separately.",
+      "falsifier": "Prime and fresh route disagree on subject, linked behavior or expected action, or no compiler invocation evidence exists to interpret the comparison."
+    },
+    {
+      "id": "C3",
+      "test": "Test a stale dependency/required pin and a consumed premise too weak for the unchanged caller guarantee. Record verification, publication and artifact availability separately.",
+      "falsifier": "A stale result is admitted as current or an unproved caller publishes as an executed verified result."
+    },
+    {
+      "id": "C4",
+      "test": "Trace the observed production build action fields and compare exact versus incomplete candidate encodings after changing a consumed contract, selection scope, compiler identity or claimed authority. Probe the ordinary build interface for a proposed remote action offer. Keep actual remote admission open unless the route is supported and exercised.",
+      "falsifier": "A successful local build, candidate key or rejected request is treated as authenticated remote reuse."
+    }
+  ],
+  "measurement": "Three serial fresh/primed pairs, with alternating order, same pinned source and tools. Timing covers only the build_package request boundary. Compiler work is independently counted. Raw and categorical evidence are separate."
+}
