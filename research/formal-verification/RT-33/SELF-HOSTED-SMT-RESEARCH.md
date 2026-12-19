@@ -83,6 +83,7 @@ The [Alethe closure cohort](RT-33-ALETHE-CERTIFICATE-SCOPE.md) checks 48 externa
 The [bounded LRAT checker baseline](RT-33-LRAT-CHECKER-BASELINE.md) compares three exact certificate action streams against a verified Lean checker and independent kernel truth-table proofs.
 The [matched CPC study](RT-33-CPC-SCALAR-CLOSURE.md) checks two external exports per frozen scalar query under exact ordered assumption binding and records the separate upstream native-computation trust boundary.
 The [solver and proof-format inventory](RT-33-SMT-PROOF-INVENTORY.md) checks pinned source, licenses and exact binary interfaces and compares LRAT, DRAT, CPC, Alethe and LFSC evidence boundaries for the selected cohort.
+The [array frame baseline](RT-33-SMT-ARRAY-FRAME.md) compares eight QF_AX cases with separate Lean update proofs and keeps final-array equality distinct from transient access observations.
 
 ## Required solver and checker benchmark cohort
 
