@@ -943,6 +943,16 @@ fn check_stdio_acquisition_cases(
         let refused = server.call("apply_change_set", proposal(&source)).unwrap_err();
         let diagnostic = &refused.verification.expect("acquisition diagnostic")["file_acquisition"];
         assert_eq!(diagnostic["source"]["duplicate_operands"], json!([fd, 1030, 3]));
+        let candidate: SemanticFunction = serde_json::from_value(diagnostic["canonical_candidate"].clone())?;
+        candidate.validate().map_err(validation)?;
+        let operation = llmlang_spg::canonical_ast::file_acquisition::FileAcquisition::from_body(&candidate.canonical_body)
+            .map_err(validation)?;
+        assert_eq!(operation.standard_descriptor, fd);
+        assert_eq!(operation.record_impl_hash, file);
+        assert_eq!(operation.access_constant_hash, access);
+        assert_eq!(operation.error_constant_hash, error);
+        assert_eq!(serde_json::to_value(operation.fcntl)?, diagnostic["required_fcntl"]);
+        assert_eq!(diagnostic["provider"]["caller_impl_hash"], candidate.impl_hash);
         assert_eq!(diagnostic["provider"]["status"], "CONDITIONAL", "{diagnostic}");
         assert_eq!(diagnostic["provider"]["fcntl"]["callee_impl_hash"], fixture.fcntl);
         assert_eq!(diagnostic["provider"]["fcntl"]["binding"]["interface"]["version_hash"], version);

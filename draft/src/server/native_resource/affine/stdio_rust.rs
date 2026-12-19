@@ -71,8 +71,8 @@ fn emit(source: &Source, fcntl: &str) -> ItemFn {
     let wanted = i64::from(source.requested_access);
     let status: Ident = parse_quote!(status);
     let flags: Ident = parse_quote!(flags);
-    let duplicate_error = super::super::stdio_shape::errno_projection(&status, &error);
-    let flags_error = super::super::stdio_shape::errno_projection(&flags, &error);
+    let duplicate_error = llmlang_spg::canonical_ast::file_acquisition::errno_projection(&status, &error);
+    let flags_error = llmlang_spg::canonical_ast::file_acquisition::errno_projection(&flags, &error);
     parse_quote! {
         pub(crate) fn #name() -> core::result::Result<core::result::Result<#record, #error>, LlmlangError> {
             let duplicate = #call(#descriptor, 1030u32, 3u64)?;

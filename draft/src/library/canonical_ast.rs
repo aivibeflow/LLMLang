@@ -13,6 +13,7 @@ pub mod decimal_text;
 pub mod owned_text;
 pub mod utf8_transfer;
 pub mod syscall_adapter;
+pub mod file_acquisition;
 pub mod file_release;
 pub mod dependent_call;
 pub mod fixed_integer_comparison;
@@ -106,6 +107,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_release" {
         file_release::FileRelease::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == "file_acquisition" {
+        file_acquisition::FileAcquisition::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "generic_vector_extend" {
         vector_extend_body()
     } else if ast["body"]["kind"] == "generic_vector_push" {

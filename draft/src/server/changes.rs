@@ -1690,9 +1690,17 @@ fn put_unified_function(
             let projection = super::native_resource::stdio_shape::check_acquisition(package, &parsed.typed, source)?;
             let reference = pinned_package_requirement(package, "syscalls", "syscalls.fcntl")?;
             let import = pinned_native_import(package, "syscalls")?;
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_acquisition(source, parsed, reference.clone())
+                .map_err(crate::validation)?;
+            let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
+            let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(&signature, body, provided, arch, os)
+                .map_err(crate::validation)?;
+            candidate.named_text = Some(named);
+            candidate.validate().map_err(crate::validation)?;
             return Err(invalid("File acquisition requires checked ownership and native lowering")
                 .with_verification(json!({"file_acquisition": {
                     "status": "REQUIRES_OWNERSHIP_AND_LOWERING", "source": projection,
+                    "canonical_candidate": candidate,
                     "required_fcntl": reference, "retained_import": import,
                     "provided_contract_hash": provided, "target": [arch, os],
                 }})));

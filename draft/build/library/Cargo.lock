@@ -223,6 +223,7 @@ dependencies = [
  "prost",
  "prost-build",
  "protoc-bin-vendored",
+ "quote",
  "serde",
  "serde_json",
  "sha2",

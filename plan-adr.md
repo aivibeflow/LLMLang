@@ -4024,6 +4024,18 @@ conditional kernel evidence. The comparison is available in the
 diagnostic. It still needs a canonical acquisition row and the ordinary
 authoring, publication and dependent-package build route.
 
+The proposal now carries an exact canonical `file_acquisition` body and
+the named FUNCTIONS row that reconstructs it. The body pins the owned
+File declaration, its access enum, the IoError enum and the exact
+`syscalls.fcntl` requirement. It records the fixed duplicate operands,
+the flag query on a shared duplicate, the access mode and all four exits.
+The fcntl selection query binds the candidate implementation identity.
+Named local renames preserve BodyHash while the exact named text
+round-trips through the FUNCTIONS codec. The codec rejects modified
+commands, exits or nominal pins, and published admission requires the
+remaining executable checks. This extends the named projection using
+the existing storage fields and Protobuf row format.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the
