@@ -319,6 +319,11 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if let Some(close) = llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])
+        .map_err(validation)?
+    {
+        return Ok(json!({"package_call": close}));
+    }
     if super::native::dependent_tail::is_body(&row["canonical_body"]) {
         if let Some(reference) = super::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
             return Ok(json!({"package_call": reference}));

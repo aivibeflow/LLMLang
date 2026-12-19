@@ -667,6 +667,16 @@ fn check_file_cleanup_provider(
     assert_eq!(provider["caller_impl_hash"], candidate["impl_hash"]);
     assert_eq!(provider["release"]["callee_impl_hash"], close);
     assert_eq!(provider["primitive_call"]["callee_impl_hash"], builtin);
+    let call = &provider["call_compatibility"];
+    assert_eq!(call["status"], "UNCHECKED");
+    let row = &call["row"];
+    assert_eq!(row["kind"], "call_compatibility");
+    assert_eq!(row["caller_impl_hash"], candidate["impl_hash"]);
+    assert_eq!(row["callee_impl_hash"], close);
+    assert_eq!(row["caller_required_contract_hash"], prepared["identities"]["plain"]);
+    assert_eq!(row["obligation_hash"], call["obligation_hash"]);
+    let binding = &provider["release"]["binding"];
+    assert_eq!(binding["interface"]["version_hash"], version);
     assert_eq!(provider["checked_close_return"], json!({
         "if_raw_returns": "Ok(I64)", "body_check_hash": close_return,
     }));
@@ -690,12 +700,14 @@ fn check_file_cleanup_provider(
     assert!(candidate["named_text"]["text"].as_str().unwrap().contains("| fd |"));
     assert!(renamed["canonical_candidate"]["named_text"]["text"].as_str().unwrap().contains("| handle |"));
     assert_ne!(renamed["source_digest"], report["source_digest"]);
+    assert_eq!(renamed["provider"]["call_compatibility"], *call);
     let stale = server.call("apply_change_set", request("cleanup-unavailable", vec![
         import(&"ff".repeat(32)), proposal(body),
     ])).unwrap_err();
     let unavailable = &stale.verification.expect("unavailable close diagnostic")["file_cleanup"]["provider"];
     assert_eq!(unavailable["status"], "REJECTED");
     assert_eq!(unavailable["code"], "MissingDependency");
+    assert!(unavailable.get("call_compatibility").is_none());
     let wrong = server.call("apply_change_set", request("cleanup-wrong-operation", vec![
         proposal(&body.replace("syscalls::close", "syscalls::fcntl")),
     ])).unwrap_err();

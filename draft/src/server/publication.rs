@@ -209,7 +209,12 @@ fn row_call_pins(
     let mut pins = BTreeSet::new();
     let mut package_calls = BTreeSet::new();
     if unified_source::is_unified_row(package, row) {
-        unified_ast_pins(&row["canonical_body"], &mut pins, &mut package_calls)?;
+        let ast = &row["canonical_body"];
+        if let Some(close) = llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(ast).map_err(validation)? {
+            package_calls.insert(close);
+        } else {
+            unified_ast_pins(ast, &mut pins, &mut package_calls)?;
+        }
     } else {
         let body = scalar_source::obligation_body(package, row)?;
         let mut calls = BTreeSet::new();
@@ -606,7 +611,9 @@ fn visit_implementation<'a>(
         let implementation = selected.implementation_hash;
         if provider.unified {
             let key = (impl_hash.to_owned(), reference.clone());
-            if super::native::dependent_tail::is_body(&function["canonical_body"]) {
+            if super::native::dependent_tail::is_body(&function["canonical_body"])
+                || function["canonical_body"]["body"]["kind"] == "file_release"
+            {
                 let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
                 if members.dependent_bindings.insert(key.clone(), binding.clone())
                     .is_some_and(|earlier| earlier != binding)

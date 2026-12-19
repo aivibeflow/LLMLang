@@ -3775,6 +3775,18 @@ checks that a missing publication or a different resource operation
 supplies no conditional premise. The workspace revision is preserved on
 all refusal paths.
 
+The rejected candidate now goes through the ordinary verification
+closure walk as an isolated root. The walk extracts the exact close
+reference from the canonical File body, resolves the proposed import
+and follows the selected close implementation to the raw builtin.
+The diagnostic derives the normal call-compatibility obligation between
+File.dispose and that close implementation. Its context includes both
+contracts, the Linux target binding and the fingerprint of the selected
+publication's version and imports. The obligation is reported as
+`UNCHECKED`. Renaming the callback parameter preserves the obligation
+identity. A stale proposed version produces no obligation and cannot
+fall back to the current workspace import.
+
 The diagnostic also checks the [emitted descriptor helper](draft/src/server/native_record.rs)
 against a bounded [affine transition](draft/src/server/native_resource/affine/release.rs).
 The exact record must forbid copying and expose its signed descriptor
@@ -3829,6 +3841,10 @@ flowchart LR
     Body --> Replay["Conditional diagnostic query"]
     Helper["Checked helper and exact descriptor field"] --> Replay
     Close["Selected close interface and raw syscall premises"] --> Replay
+    Body --> Closure["Verification closure from the proposed import"]
+    Closure --> Close
+    Closure --> Obligation["Unchecked caller compatibility obligation"]
+    Obligation --> Replay
     Body --> Rust["Checked Rust comparison"]
     Helper --> Rust
     Close --> Rust

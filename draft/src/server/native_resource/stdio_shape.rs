@@ -1,10 +1,10 @@
 //! Check the shipped File boundary up to exact provider admission.
 use super::{native, native_record, validation, Operation, Package, Result};
-use crate::{dependent_syscall, hash, obligations::ResolvedCall, primitive_contracts, publication,
-    syscall_contracts, unified_resolution::RequiredPins, Program, Server, ServerError};
+use crate::{dependent_syscall, hash, obligations::{self, ResolvedCall}, primitive_contracts, publication,
+    syscall_contracts, Program, Server, ServerError};
 use llmlang_spg::{canonical_ast::{file_release::FileRelease, PackageCall}, semantic_identity::SemanticFunction,
     structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
-    unified_imports::Import};
+    unified_imports::{self, Import, ImportType}};
 use quote::{quote, ToTokens};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -296,15 +296,23 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     {
         return Err(validation("File release candidate differs from its checked ownership or retained close requirement"));
     }
-    let mut pins = RequiredPins::default();
-    pins.path.push(caller.name.clone());
-    let (_, provider) = pins.select(server, caller, &import)?
-        .ok_or_else(|| pins.missing.expect("unresolved exact close pin"))?;
-    let selection = publication::select_package_binding(provider, &reference, "syscalls.close", target)?;
-    let inputs = provider.publication_inputs()?;
-    let binding = selection.resolved_dependent_binding(target, &inputs)?;
-    let close = selection.implementation_hash;
-    let row = &provider.tables["functions"][close];
+    let proposed = cleanup_candidate(caller, &candidate, &reference, import)?;
+    let (direct, requirements) = obligations::from_ir(&proposed.package())?;
+    if !direct.is_empty() || requirements != BTreeMap::from([(
+        candidate.impl_hash.clone(), BTreeSet::from([reference.clone()]),
+    )]) {
+        return Err(validation("File release verification references differ from the exact retained call"));
+    }
+    let mut members = publication::verification_members(server, &proposed, target, &BTreeSet::from([candidate.impl_hash.as_str()]))?;
+    let key = (candidate.impl_hash.clone(), reference.clone());
+    let close = members.links.remove(&key).ok_or_else(|| validation("missing linked File release"))?;
+    let binding = members.dependent_bindings.remove(&key)
+        .ok_or_else(|| validation("missing exact File release binding"))?;
+    let (_, provider) = server.active_unified(&reference.package_slot)?
+        .filter(|(id, _)| members.providers.contains(*id))
+        .ok_or_else(|| validation("missing reached File release publication"))?;
+    let close = close.as_str();
+    let row = provider.tables["functions"].get(close).ok_or_else(|| validation("missing reached close implementation"))?;
     if binding.interface.name != reference.qualified_interface
         || binding.interface.interface_hash != reference.required_interface_hash
         || binding.interface.required_contract_hash != reference.required_contract_hash
@@ -315,7 +323,6 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     let raw_requirement = dependent_syscall::scoped_requirement(&row["canonical_body"])?
         .ok_or_else(|| validation("selected close has no reviewed ordinary syscall body"))?;
     let linked = server.combined_package(provider)?;
-    let members = publication::verification_members(server, provider, target, &BTreeSet::from([close]))?;
     let native_bindings = native::CallBindings {
         package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
     };
@@ -335,16 +342,32 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     }
     let release = ResolvedCall { callee_impl_hash: close.into(),
         required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
+    let (obligation_hash, obligation) = obligations::compatibility_row(&caller.manifest, &candidate.impl_hash,
+        &candidate.provided_contract_hash, &release.required_contract_hash, &release)?;
     let rust = super::affine::checked_release::comparison(&candidate, &operation, &release, ownership)?;
     Ok(json!({
         "status": "CONDITIONAL",
-        "query_hash": hash(&("llmlang-file-cleanup-provider/v4", request, &release, &raw, &evidence, &rust, &close_result))?,
+        "query_hash": hash(&("llmlang-file-cleanup-provider/v5", request, &obligation, &raw, &evidence, &rust, &close_result))?,
         "caller_body_hash": candidate.body_hash,
         "caller_impl_hash": candidate.impl_hash,
         "release": release,
+        "call_compatibility": {"status": "UNCHECKED", "obligation_hash": obligation_hash, "row": obligation},
         "primitive_call": raw,
         "provider_evidence": evidence,
         "checked_close_return": {"if_raw_returns": "Ok(I64)", "body_check_hash": close_result},
         "rust_comparison": rust,
     }))
+}
+
+/// Build the isolated verification root for a refused change set using its proposed import.
+fn cleanup_candidate(caller: &Program, candidate: &SemanticFunction, reference: &PackageCall, import: Import) -> Result<Program> {
+    if import.library != reference.package_slot || import.kind != ImportType::NativePackage || import.version.is_none() {
+        return Err(validation("File cleanup requires its exact retained native import"));
+    }
+    let mut package = Package::empty(caller.manifest.clone()).as_unified_profile().map_err(validation)?;
+    package.tables.insert("imports".into(), unified_imports::to_rows(&[import], false).map_err(validation)?);
+    package.tables.get_mut("functions").expect("unified functions table")
+        .insert(candidate.impl_hash.clone(), serde_json::to_value(candidate)?);
+    Ok(Program { name: caller.name.clone(), selection: Default::default(), manifest: package.manifest,
+        tables: package.tables, unified: true })
 }

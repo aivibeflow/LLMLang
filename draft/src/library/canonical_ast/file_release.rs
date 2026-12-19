@@ -15,6 +15,14 @@ pub struct FileRelease {
 }
 
 impl FileRelease {
+    /// Recover the retained package call from the closed File release form.
+    pub fn close_requirement(ast: &Value) -> Result<Option<PackageCall>> {
+        if ast["body"]["kind"] != "file_release" {
+            return Ok(None);
+        }
+        Ok(Some(Self::from_body(ast)?.close))
+    }
+
     /// Build the closed operation with an exclusive receiver and discarded callback status.
     pub fn canonical_body(&self) -> Result<Value> {
         crate::check_hash(&self.record_impl_hash)?;
