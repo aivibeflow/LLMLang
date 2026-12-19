@@ -1878,8 +1878,10 @@ positions, including empty names. An isolated typed scan step checks
 cursor advance, tag order and byte accounting from the exact
 wire-field reader's packed result. Two further fragments track
 ordered field punctuation, required and repeated fields, and
-default values. The complete rows remain open in the canonical
-BodyHash inventory pending composition with shared views and value
+default values. The value fragments check scalar selection and one
+packed-varint transition under the original value dispatch. The
+complete rows remain open in the canonical BodyHash inventory
+pending composition with shared views, successive reads and nested
 rendering.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions

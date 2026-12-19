@@ -12,6 +12,7 @@ use quote::{quote, ToTokens};
 use syn::{parse_quote, visit_mut::VisitMut, Expr, Lit, Stmt};
 
 mod cardinality;
+mod values;
 
 // The third column counts all outgoing provider obligations, including the
 // clone, append and push operations shared by the renderers.
@@ -471,6 +472,7 @@ pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) 
         check_schema_tables(package, &archive, &stored)?;
         check_scan(package, &archive, &stored)?;
         cardinality::check(package, &archive, &stored)?;
+        values::check(package, &archive, &stored)?;
         let stored = stored.to_token_stream().to_string();
         let archive = archive.to_token_stream().to_string();
         if archive != stored {
@@ -503,6 +505,8 @@ fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
         ("cursor = end", "cursor = start"),
         ("if mode == 1", "if mode == 0"),
         ("mode != 2 && mode != 3", "mode != 2 || mode != 3"),
+        ("numeric > 4294967295", "numeric >= 4294967295"),
+        ("shift >= 35", "shift > 35"),
     ] {
         let mut file = file.clone();
         let item = file.items.iter_mut().find_map(|item| match item {

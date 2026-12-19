@@ -1456,6 +1456,7 @@ flowchart LR
     S --> C["U018 typed scan and accounting checks"]
     S --> R["Render values with exact providers"]
     R --> P["U018 typed cardinality and punctuation checks"]
+    R --> V["U018 typed scalar and packed-value checks"]
     R --> O["Output bytes or empty rejection"]
 ```
 
@@ -1527,9 +1528,28 @@ array and object fields, defaults and failed name rendering.
 Mutation checks change the required mode and the condition for
 repeated values.
 
+The [value comparison](draft/src/server/framing_schema_comparison/values.rs)
+checks the original value dispatch, the exact provider calls for
+string, varint, decimal and map data, and the renderer-specific
+nested calls. One typed fragment selects unsigned decimal, signed
+decimal, false or true from the decoded scalar and rejects the
+out-of-range U32 and Boolean values. Two further fragments observe
+the accumulator and completion flag of one packed-varint byte
+transition. A missing byte, exhausted shift width, overlong zero
+terminator or out-of-range completed U32 rejects that transition.
+
+The three typed BodyHash values agree for each of the ten renderers.
+The evaluator checks 330 results, including the U32 boundary, the
+full unsigned input to the signed decimal renderer, Boolean
+limits, a continued varint and the first disallowed shift. Mutation
+checks change the scalar bound and packed shift limit. The packed
+projection receives one byte with its cursor, previously decoded
+prefix and shift. The full native correspondence check retains
+the loop, byte read and output operations.
+
 The complete projection still needs shared views, composition of
-successive wire reads and value rendering under the exact nested
-calls.
+successive wire and packed reads, and the rendering effects of the
+exact nested calls.
 
 ## Archived enum declaration comparison (018)
 

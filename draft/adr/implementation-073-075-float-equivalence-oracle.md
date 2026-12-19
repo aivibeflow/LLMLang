@@ -387,8 +387,11 @@ and byte accounting under the packed result of the archived wire-field
 reader. It also checks the input cap and final byte count. Separate
 typed cardinality fragments track ordered punctuation and defaults
 for the exact archived branches, with name rendering success supplied
-as an input. The complete bodies remain open in the BodyHash inventory
-pending composition of the scan with shared views and value rendering.
+as an input. The value dispatch checks the original provider calls
+and compares typed scalar selection and packed-varint transitions
+against boundary cases. The complete bodies remain open in the
+BodyHash inventory pending composition of the scan with shared views,
+successive reads and nested rendering.
 
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
