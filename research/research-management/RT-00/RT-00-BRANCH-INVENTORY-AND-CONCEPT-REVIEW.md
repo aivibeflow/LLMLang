@@ -52,6 +52,21 @@ PYTHONHASHSEED=91 python3 -B "$check/check.py" "$BOOGIE" "$Z3" > "$out"
 cmp "$check/evidence.json" "$out"
 ```
 
+## T69 checkpoint
+
+Revision `d1561eea0ea9af6dca9a6495ffbf5a521141b74a` contains 5,364 research artifacts, including 1,443 Markdown and MDX documents. The base-to-checkpoint delta has 1,098 additions, 45 changed paths and zero removals. Document links alone reach 3,786 artifacts, and browsing linked directories reaches all 5,364. The same 38 relative-path occurrences remain confined to the intentionally partial OCI and Alive2 snapshots. The 13 selected upstream copies still match their declared bytes. The [independent anchor checkpoint](RT-00-LATEST-LINK-ANCHOR-REPLAY.md#t69-checkpoint) checks file fragments separately.
+
+The 15 exact-byte groups include four additions since the previous checkpoint. Each new group has a distinct reason for retaining its paths.
+
+| Repeated bytes | Roles confirmed from the report and replay inputs |
+| --- | --- |
+| T14, T26 and T27 legacy rebate stream | The identical finite values recur across policy transition, transitive re-verification and consumer routing. The callers, published bindings and outcome gates still differ. |
+| T14 and T27 current rebate stream | The identical values support the current-policy route in each study. The graph observations remain specific to the individual cutover and multi-consumer runs. |
+| T53 safety and sample configurations | The same safety predicate and invariant are used with different model input directories. The bounded sample graph cannot stand in for the full enumerated graph. |
+| T55 authored and instantiated abstract modules | The runner copies the exact abstract specification into the generated replay inputs. Equality confirms the intended model is instantiated and supports local model replay. |
+
+See the [checkpoint receipt](BRANCH-INVENTORY-01/continuation-d1561eea.json) and [reconstructible delta](BRANCH-INVENTORY-01/continuation-d1561eea-delta.tsv). Both reproduce byte for byte at Python hash seeds 37 and 91 with the inventory command below and `--branch d1561eea0ea9af6dca9a6495ffbf5a521141b74a`. For the substantive formal claims, see the [separate eleven-study review](RT-00-FORMAL-PUBLIC-CLAIMS.md). Analysis of every near-duplicate, supersession relationship and substantive conflict remains open.
+
 ## Concept clauses and consequences
 
 The concept source blobs are unchanged from the latest main-tree companion pass. The new structure check pairs all 85 shared numbered sections or stages and compares all 22 fenced examples exactly. The Russian concept uses English prose for §3.4. The following review reads the technical claims across the shared sections and records significant scope or modality differences. It does not attempt stylistic localization.

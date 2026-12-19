@@ -40,6 +40,7 @@ This direction groups related research studies without changing their RT identif
 - [Technical review of the eight handoff claims](RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md)
 - [T14–T17 public policy claim audit](RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md) independently checks four policy studies against 26 pinned Git blobs.
 - [T40, T41 and T43 order and trace audit](RT-00/RT-00-ORDER-AND-TRACE-CLAIM-AUDIT.md) checks 24 pinned Git blobs, durable milestones and independently predicted observation streams.
+- [Public verification claim audit](RT-00/RT-00-FORMAL-PUBLIC-CLAIMS.md) reconciles eleven T44–T55 studies against 111 pinned Git blobs.
 - [Technical pass over the 24-document queue](RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md)
 - [Draft evidence crosswalk](RT-00/RT-00-C-DRAFT-EVIDENCE-CROSSWALK-2026-11-25.md) — checks the current glossary and accepted architecture decision against their linked RT/Scenario research, and records where the linked work remains proposal-level or bounded.
 - [RT-06 path replay and conditional-call boundary](RT-00/RT-00-C-RT06-PATH-COMPLETENESS-REPLAY-2026-11-25.md)
