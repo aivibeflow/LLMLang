@@ -37,6 +37,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-02 property revision impact](RT-02/RT-02-PROPERTY-REVISION-IMPACT-2026-11-25.md) — distinguishes property evidence reuse and exact package review renewal.
 - [RT-02 requirement class and risk coverage](RT-02/RT-02-REQUIREMENT-CLASS-AND-RISK-COVERAGE-2026-11-25.md) — compares three bounded requirement classes under distinct evidence policies.
 - [RT-01 engine cache structures](RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md) compares the pinned SGLang radix cache and vLLM block pool and request manager over the same finite token grid.
+- [T33 cancellation histories](RT-01/RT-01-T33-CANCELLATION-HISTORIES.md) checks whether observed overlapping request and selection intervals admit a legal sequential witness.
 - [T33 cooperative handoff](RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md) checks phase-aware cancellation and the frozen cleanup result after an actual source-to-destination worker transfer.
 - [T33 cooperative cleanup](RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md) checks phase-aware cancellation, matching ready signals and frozen-outcome publication on the native movable scope.
 - [T33 movable-scope cleanup](RT-01/RT-01-T33-MOVABLE-CLEANUP.md) separates cancellation during a parked cleanup phase from cancellation during the synchronous destructor.

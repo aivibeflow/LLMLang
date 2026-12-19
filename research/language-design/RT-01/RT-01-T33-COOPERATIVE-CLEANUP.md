@@ -40,7 +40,7 @@ The early-signal control drives the current cleanup waker before the independent
 
 Compared with direct raw cancellation, the gate adds application-owned lifecycle state and a mutex shared by requesters and the child. It also requires control over which cancellation handle is exposed. Integrating the phase distinction into the runtime could make the constraint intrinsic to a single handle, at a larger implementation and correspondence cost. The prototype gives evidence for the cooperative boundary and its counterexamples. It does not select a runtime architecture or qualify full T33 execution.
 
-The [native worker-handoff follow-up](RT-01-T33-COOPERATIVE-HANDOFF.md) repeats the same grid across a distinct destination worker and compares the projected receipts.
+The [cancellation histories follow-up](RT-01-T33-CANCELLATION-HISTORIES.md) checks overlapping request and selection intervals in the same single-worker configuration. The [native worker-handoff follow-up](RT-01-T33-COOPERATIVE-HANDOFF.md) repeats the same grid across a distinct destination worker and compares the projected receipts.
 
 ## Reproduce
 

@@ -1,0 +1,300 @@
+--- a/probe.rs
++++ b/probe.rs
+@@ -1,7 +1,7 @@
+ include!(env!("LLMLANG_T33_RUNTIME"));
+
+ use __llmlang_local_tasks::{
+-    task_cancel_movable_child_i64, task_completion_block_for, task_completion_is_ready,
++    task_completion_block_for, task_completion_is_ready,
+     task_movable_child_completion, task_run_movable_scope_i64, task_submit_movable_child_i64,
+     task_submit_movable_i64, task_take_movable_result_i64, MovableScope, TaskCompletion,
+ };
+@@ -10,6 +10,7 @@
+ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::sync::{mpsc, Arc, Barrier, Mutex, OnceLock};
+ use std::task::{Context, Poll, Waker};
++use std::thread;
+ use std::time::Duration;
+
+ const DEADLINE: Duration = Duration::from_secs(5);
+@@ -48,6 +49,19 @@
+     }
+ }
+
++#[derive(Default)]
++struct Trace(Mutex<Vec<String>>);
++
++impl Trace {
++    fn invoke(&self, id: &str) {
++        self.0.lock().unwrap().push(format!("{id}:start"));
++    }
++
++    fn respond(&self, id: &str, value: i64) {
++        self.0.lock().unwrap().push(format!("{id}:end:{value}"));
++    }
++}
++
+ enum Event {
+     Body(Waker),
+     Cleanup(i64, Waker),
+@@ -60,6 +74,7 @@
+     body_ready: Arc<AtomicBool>,
+     cleanup_ready: Arc<AtomicBool>,
+     completion: Arc<OnceLock<TaskCompletion>>,
++    trace: Arc<Trace>,
+     sent: mpsc::Sender<Event>,
+     release: mpsc::Receiver<()>,
+ }
+@@ -72,8 +87,10 @@
+         match &mut *lifecycle {
+             Lifecycle::Body { requested, waker } => {
+                 if *requested || self.body_ready.load(Ordering::Acquire) {
++                    self.trace.invoke("select");
+                     let selected = if *requested { CANCELLED } else { COMPLETED };
+                     *lifecycle = Lifecycle::Cleanup { selected };
++                    self.trace.respond("select", selected);
+                     self.sent.send(Event::Cleanup(selected, cx.waker().clone())).unwrap();
+                 } else {
+                     assert!(waker.is_none(), "unexpected body repoll");
+@@ -108,31 +125,6 @@
+     }
+ }
+
+-fn run_group<T: Send>(count: usize, action: impl Fn() -> T + Sync) -> Vec<T> {
+-    if count == 0 {
+-        return Vec::new();
+-    }
+-    let barrier = Barrier::new(count);
+-    std::thread::scope(|threads| {
+-        let mut workers = Vec::new();
+-        for _ in 0..count {
+-            workers.push(threads.spawn(|| {
+-                barrier.wait();
+-                action()
+-            }));
+-        }
+-        workers.into_iter().map(|worker| worker.join().unwrap()).collect()
+-    })
+-}
+-
+-fn accepted(gate: &Gate, count: usize) -> usize {
+-    run_group(count, || gate.request()).into_iter().filter(|result| *result).count()
+-}
+-
+-fn wake(waker: &Waker, count: usize) {
+-    run_group(count, || waker.wake_by_ref());
+-}
+-
+ fn checkpoint(scope: &MovableScope<'_>) {
+     let (sent, observed) = mpsc::sync_channel(0);
+     assert!(task_submit_movable_i64(scope, async move {
+@@ -149,24 +141,43 @@
+     });
+ }
+
++/// Readiness is logged outside the store and delivery, so either can interleave with cancellation.
++fn body_ready(trace: &Trace, ready: &AtomicBool, waker: &Waker) {
++    trace.invoke("ready");
++    ready.store(true, Ordering::Release);
++    waker.wake_by_ref();
++    trace.respond("ready", 0);
++}
++
+ #[derive(Clone, Copy, PartialEq, Eq)]
+-enum Control {
+-    None,
+-    WrongRegistration,
+-    RawCancel,
+-}
+-
+-fn run(cancel_body: bool, requesters: usize, old: usize, current: usize, control: Control) {
++enum Schedule {
++    Race,
++    CancelFirst,
++    SelectFirst,
++}
++
++impl Schedule {
++    fn name(self) -> &'static str {
++        match self {
++            Self::Race => "race",
++            Self::CancelFirst => "cancel_first",
++            Self::SelectFirst => "select_first",
++        }
++    }
++}
++
++fn run(schedule: Schedule, requesters: usize, repeat: usize) {
+     let result = task_run_movable_scope_i64(|scope| {
+         let gate = Arc::new(Gate::new());
+-        let body_ready = Arc::new(AtomicBool::new(false));
++        let trace = Arc::new(Trace::default());
++        let body_ready_flag = Arc::new(AtomicBool::new(false));
+         let cleanup_ready = Arc::new(AtomicBool::new(false));
+         let completion = Arc::new(OnceLock::new());
+         let (sent, observed) = mpsc::channel();
+         let (released, release) = mpsc::sync_channel(0);
+         let future = Target {
+-            gate: gate.clone(), body_ready: body_ready.clone(), cleanup_ready: cleanup_ready.clone(),
+-            completion: completion.clone(), sent, release,
++            gate: gate.clone(), trace: trace.clone(), body_ready: body_ready_flag.clone(),
++            cleanup_ready: cleanup_ready.clone(), completion: completion.clone(), sent, release,
+         };
+         let mut child = task_submit_movable_child_i64(scope, future).unwrap();
+         let handle = task_movable_child_completion(&child);
+@@ -176,87 +187,90 @@
+         };
+         checkpoint(scope);
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+-        let body_accepts = if cancel_body {
+-            accepted(&gate, requesters)
+-        } else {
+-            body_ready.store(true, Ordering::Release);
+-            wake(&body_waker, current);
+-            0
+-        };
+-        let Event::Cleanup(selected, mut cleanup_waker) = observed.recv_timeout(DEADLINE).expect("cleanup registered") else {
++
++        let choice = thread::scope(|threads| {
++            if schedule == Schedule::Race {
++                let barrier = Barrier::new(requesters + 1);
++                thread::scope(|actors| {
++                    for requester in 0..requesters {
++                        let barrier = &barrier;
++                        let gate = &gate;
++                        let trace = &trace;
++                        actors.spawn(move || {
++                            let id = format!("cancel{requester}");
++                            trace.invoke(&id);
++                            barrier.wait();
++                            trace.respond(&id, i64::from(gate.request()));
++                        });
++                    }
++                    barrier.wait();
++                    body_ready(&trace, &body_ready_flag, &body_waker);
++                });
++                observed.recv_timeout(DEADLINE).expect("race choice")
++            } else {
++                let (entered, begun) = mpsc::sync_channel(0);
++                let (resume, paused) = mpsc::sync_channel(0);
++                let gate = &gate;
++                let trace = &trace;
++                threads.spawn(move || {
++                    trace.invoke("cancel0");
++                    if schedule == Schedule::CancelFirst {
++                        let accepted = gate.request();
++                        entered.send(()).unwrap();
++                        paused.recv_timeout(DEADLINE).expect("return released");
++                        trace.respond("cancel0", i64::from(accepted));
++                    } else {
++                        entered.send(()).unwrap();
++                        paused.recv_timeout(DEADLINE).expect("request released");
++                        trace.respond("cancel0", i64::from(gate.request()));
++                    }
++                });
++                begun.recv_timeout(DEADLINE).expect("request started");
++                body_ready(trace, &body_ready_flag, &body_waker);
++                let selected = observed.recv_timeout(DEADLINE).expect("forced choice");
++                resume.send(()).unwrap();
++                selected
++            }
++        });
++        let Event::Cleanup(selected, cleanup_waker) = choice else {
+             panic!("cleanup registration expected");
+         };
+         assert!(!body_waker.will_wake(&cleanup_waker));
+         checkpoint(scope);
++        trace.invoke("late");
++        trace.respond("late", i64::from(gate.request()));
++        body_waker.wake_by_ref();
++        checkpoint(scope);
++        assert!(matches!(observed.try_recv(), Err(mpsc::TryRecvError::Empty)));
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+-        let cleanup_accepts = accepted(&gate, requesters);
+-        if control == Control::WrongRegistration {
+-            wake(&cleanup_waker, 1);
+-            checkpoint(scope);
+-            let Event::CleanupRepoll(replacement) = observed.try_recv().expect("cleanup re-poll") else {
+-                panic!("cleanup re-poll expected");
+-            };
+-            assert!(!cleanup_waker.will_wake(&replacement));
+-            assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+-            cleanup_ready.store(true, Ordering::Release);
+-            wake(&cleanup_waker, 1);
+-            checkpoint(scope);
+-            assert!(matches!(observed.try_recv(), Err(mpsc::TryRecvError::Empty)));
+-            assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+-            cleanup_waker = replacement;
+-            println!("control early_signal refreshed_registration_required");
+-        } else {
+-            wake(&body_waker, old);
+-            checkpoint(scope);
+-            assert!(matches!(observed.try_recv(), Err(mpsc::TryRecvError::Empty)));
+-        }
+-        assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+-        if control == Control::RawCancel {
+-            assert!(task_cancel_movable_child_i64(&child));
+-        } else {
+-            cleanup_ready.store(true, Ordering::Release);
+-            wake(&cleanup_waker, current);
+-        }
++        cleanup_ready.store(true, Ordering::Release);
++        cleanup_waker.wake();
+         let Event::Drop(finished) = observed.recv_timeout(DEADLINE).expect("destructor reached") else {
+             panic!("destructor entry expected");
+         };
++        assert!(finished);
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+-        let destructor_accepts = accepted(&gate, requesters);
+         released.send(()).unwrap();
+         wait_for_terminal(&handle);
+         let result = task_take_movable_result_i64(&mut child).unwrap().expect("terminal receipt");
+         assert!(task_take_movable_result_i64(&mut child).is_err());
+-        let late_accepts = accepted(&gate, requesters);
+-        if control == Control::RawCancel {
+-            assert_eq!((selected, finished, result), (COMPLETED, false, None));
+-            println!("control raw_cancel lost_selected_result");
+-        } else if control == Control::WrongRegistration {
+-            assert_eq!((selected, finished, result), (COMPLETED, true, Some(COMPLETED)));
+-            println!("control refreshed_registration completed_selected_result");
+-        } else {
+-            println!("{} {requesters} {old} {current} {body_accepts} {selected} {cleanup_accepts} {} {destructor_accepts} {} {late_accepts}",
+-                u8::from(cancel_body), u8::from(finished), result.unwrap());
+-        }
++        assert_eq!(result, Some(selected));
++        println!("{} {requesters} {repeat} {selected} {}",
++            schedule.name(), trace.0.lock().unwrap().join(","));
+         13
+     });
+     assert_eq!(result, Some(13));
+ }
+
+ fn main() {
+-    match std::env::args().nth(1).as_deref() {
+-        Some("--wrong-registration") => run(false, 1, 0, 1, Control::WrongRegistration),
+-        Some("--raw-cancel") => run(false, 1, 0, 1, Control::RawCancel),
+-        Some(_) => panic!("unknown control"),
+-        None => {
+-            for cancel_body in [false, true] {
+-                for requesters in [1, 2, 4] {
+-                    for old in [0, 1, 4] {
+-                        for current in [1, 4] {
+-                            run(cancel_body, requesters, old, current, Control::None);
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-    }
+-}
++    for requesters in [1, 2, 4] {
++        for repeat in 0..12 {
++            run(Schedule::Race, requesters, repeat);
++        }
++    }
++    for schedule in [Schedule::CancelFirst, Schedule::SelectFirst] {
++        for repeat in 0..4 {
++            run(schedule, 1, repeat);
++        }
++    }
++}
