@@ -30,6 +30,8 @@ All 66 concrete source probes pass for the generated bodies. The 66 public probe
 
 The source and public verdicts distinguish a wrongly implemented function from faulty rendering. If a concrete backend source probe fails while the native reference and independent arithmetic agree, inspect exact renderer applicability before drawing a proof conclusion. If the generated body and independent reference agree but the public clause is false for a faulty source, report the source-confirmed defect. Extend the approach with signed/numeric and conversion cases before generalizing to all scalar lowering. F64 receipt correspondence, arbitrary stateful translation, logical completeness, and general renderer qualification remain separate. [Verifier status study](../RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md) · [Proof-field applicability](../RT-32/RT-32-PROOF-FIELD-REPLAY.md)
 
+The [full-range follow-up](RT-33-SCALAR-WIDE-CORRESPONDENCE.md) checks the same captured byte-level commands over the entire I64 range and separately widens the verified reference packages for native checks.
+
 ## Reproduce
 
 Use the selected Toolchain server at repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, CPython 3.12.14, Rust 1.85.1, Boogie 3.5.5, .NET 8.0.419 and Z3 4.13.3-1 on Linux x86-64. The [runner](SCALAR-BACKEND-CORRESPONDENCE-01/run.py), [captured backend sources](SCALAR-BACKEND-CORRESPONDENCE-01/captured/) and [receipt](SCALAR-BACKEND-CORRESPONDENCE-01/evidence.json) retain exact tool, source and result identities. Both Python hash-seed replays reproduce the ledger and all six captured files. These are exact categorical observations. The Mermaid flow was checked against the two actual verification routes. Hosted rendering remains unverified.

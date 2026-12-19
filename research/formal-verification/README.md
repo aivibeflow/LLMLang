@@ -47,6 +47,7 @@ This direction groups related research studies without changing their RT identif
 - [Dafny P02 native search](RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks a complete search recurrence and compares its exact decisions with 11,702 native inputs per optimization.
 - [F64 native bridge](RT-33/RT-33-F64-NATIVE-BRIDGE.md) verifies the typed F64 path through an unsigned C ABI and compares every selected raw value at O0 and O3.
 - [Shipped scalar verdict reuse](RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md) checks generation, procedure reuse and fresh proof search across spelling, body and verifier-image changes.
+- [Full-range scalar commands](RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md) checks six captured Boogie bodies over I64, independently characterizes signed division in Lean and exercises widened native contracts.
 - [Production backend correspondence replays](RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) — exact scalar Boogie capture with native checks and a [direct Z3 F64 companion](RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) with a finite bit-pattern oracle.
 
 - [Proof and test execution costs](PROOF-OBLIGATION-BENCHMARK/PROOF-AND-TEST-COST-2026-11-25.md) compares pinned proof and finite-oracle phases across three evidence packages.
