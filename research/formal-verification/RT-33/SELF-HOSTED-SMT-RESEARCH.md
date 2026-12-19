@@ -24,10 +24,10 @@ existing VCG/legacy verification gates. The following prior art motivates
 research choices; pin tool versions and licenses during SMT-01:
 
 - [Z3](https://github.com/Z3Prover/z3), [cvc5](https://github.com/cvc5/cvc5), [veriT](https://www.verit-solver.org/): comparison engines, architectures and evidence support.
-- [SMTCoq](https://smtcoq.github.io/): certified checking of external proof witnesses in its supported fragments.
-- [cvc5 proof production](https://cvc5.github.io/docs/latest/proofs/proofs.html), [CPC](https://cvc5.github.io/docs/latest/proofs/output_cpc.html), [Alethe](https://cvc5.github.io/docs/latest/proofs/output_alethe.html): proof formats, including documented incomplete/trust steps; never admit an unsupported rule as proof under strict policy.
+- [SMTCoq](https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md) describes certified checking of external proof witnesses in its supported fragments.
+- Pinned cvc5 documentation covers proof production, CPC, Alethe and incomplete or trusted steps. A strict evidence policy requires a supported rule for each step. [Proof production](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst) · [CPC](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst) · [Alethe](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst)
 - [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.
-- [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) and [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13): scoped formally verified arithmetic solver research.
+- The AFP entry describes the executable incremental Simplex formalization and its total correctness proof. The original bibliographic references remain listed. [AFP Simplex](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml) · [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) · [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13)
 - [SMT-LIB](https://smt-lib.org/): standard logics and benchmarks; pin versions, licenses and corpus splits. Standard conformance must be checked per declared profile.
 
 ## Research approach

@@ -59,6 +59,10 @@ The [checkpoint at `960d8fad`](LATEST-LINK-ANCHORS-01/continuation-960d8fad.json
 
 The [checkpoint at `6a60db54`](LATEST-LINK-ANCHORS-01/continuation-6a60db54.json) covers all 1,504 research documents plus the two root pages and 15,309 link occurrences. It finds zero first-party path or fragment errors and preserves the same 82 historical third-party occurrences. Both hash seeds reproduce the receipt. This is an offline check for the pinned tree. Reproduce it using the command below with commit `6a60db5417993af5228468d3016c129a69503170`.
 
+## Certificate-stream continuation checkpoint
+
+At `e80332e5c07acb492cf51fe142cb7d6bda26ba95`, the [offline receipt](LATEST-LINK-ANCHORS-01/continuation-e80332e5.json) covers 1,512 research documents and the two root pages, with 15,400 link occurrences and zero first-party path or fragment errors. The same 82 retained upstream snapshot errors are attributed to exact paths and spans. Both seeds reproduce the output. The [external citation delta](RT-00-VERIFICATION-CITATION-DELTA.md) separately checks the new HTTP(S) requests at this pin.
+
 ## Reproduction
 
 Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.

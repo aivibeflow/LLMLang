@@ -77,6 +77,10 @@ The [inventory at `6a60db54`](BRANCH-INVENTORY-01/continuation-6a60db54.json) ve
 
 The archive verifier now streams the same Git tar format into the extractor instead of writing a second copy of the archive to disk. Exact byte verification against Git object framing follows the same process described above. An empty or truncated stream fails because the extracted paths must equal the pinned roster and each byte count and blob identity must match. The two outputs agree across seeds 37 and 91. The updated runner also reproduces both files at the previous `960d8fad` pin byte for byte. Use the inventory command below at commit `6a60db5417993af5228468d3016c129a69503170`.
 
+## Certificate-stream continuation checkpoint
+
+At `e80332e5c07acb492cf51fe142cb7d6bda26ba95`, the [exact inventory](BRANCH-INVENTORY-01/continuation-e80332e5.json) and [reconstructible delta](BRANCH-INVENTORY-01/continuation-e80332e5-delta.tsv) independently verify 5,657 tracked research artifacts. Explicit document links reach all 1,512 Markdown and MDX documents. The same fifteen exact repetition groups, thirteen manifest-bound snapshots and four translation candidates persist. Every selected snapshot still matches its manifest. Both seed runs reproduce the complete outputs. [Offline anchor check](RT-00-LATEST-LINK-ANCHOR-REPLAY.md#certificate-stream-continuation-checkpoint) · [External citation delta](RT-00-VERIFICATION-CITATION-DELTA.md)
+
 ## Concept clauses and consequences
 
 The concept source blobs are unchanged from the latest main-tree companion pass. The new structure check pairs all 85 shared numbered sections or stages and compares all 22 fenced examples exactly. The Russian concept uses English prose for §3.4. The following review reads the technical claims across the shared sections and records significant scope or modality differences. It does not attempt stylistic localization.
