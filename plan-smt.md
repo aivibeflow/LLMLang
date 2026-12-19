@@ -12,10 +12,10 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 | --- | --- |
 | SMT-01 | Inventory Z3/cvc5/veriT and verified SAT/SMT research, pin versions, licenses, algorithm and proof boundaries; document reuse versus independent implementation. |
 | SMT-02 | Formalize Boolean, numeric, bit-vector and initial theory semantics, sorted terms, total/partial operations and mathematical versus machine arithmetic; audit unsupported cases. [Checked four-bit semantics](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md). |
-| SMT-03 | Specify typed query interfaces from canonical VCs, formula polarity, declaration and context identity; reuse the relational query IR instead of introducing an unrelated canonical model. |
+| SMT-03 | Specify typed query interfaces from canonical VCs, formula polarity, declaration and context identity; reuse the relational query IR instead of introducing an unrelated canonical model. [Frozen evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md). |
 | SMT-04 | Compare LRAT, DRAT, CPC, Alethe, LFSC and internal proof rules for supported scope, parser requirements, elaboration, trust steps and replay; select a narrow initial format. |
-| SMT-05 | Map the TCB, checkers, parsers, axioms, compiler/runtime, external solvers, and exact artifact dependencies; identify independent root and open assumptions. |
-| SMT-06 | Freeze independently labelled SAT/UNSAT and adversarial fixtures, SMT-LIB profiles and native VCG obligations with limits, oracle methods, reproducibility and measurement protocol. |
+| SMT-05 | Map the TCB, checkers, parsers, axioms, compiler/runtime, external solvers, and exact artifact dependencies; identify independent root and open assumptions. [Frozen evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md). |
+| SMT-06 | Freeze independently labelled SAT/UNSAT and adversarial fixtures, SMT-LIB profiles and native VCG obligations with limits, oracle methods, reproducibility and measurement protocol. [Frozen evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md). |
 
 ## B. Independently certified checker
 

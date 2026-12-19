@@ -88,6 +88,8 @@ The [array interval combination study](RT-33-SMT-ARRAY-INTERVALS.md) checks the 
 
 ## Required solver and checker benchmark cohort
 
+The [frozen exact evidence cohort](RT-33-SMT-EXACT-COHORT.md) records 297 queries in five explicitly bounded fragments and their exact source, model or refutation and trust roles.
+
 Derive oracle labels independently: exhaustive finite enumeration for
 small Boolean/bit-vector cases, explicit models/refutations, separately
 checked Lean theorems or independent proof validation for other fragments.

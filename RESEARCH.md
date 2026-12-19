@@ -20,7 +20,7 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries. With the initial VCG-01 through VCG-09 profiles checked, 76 items are checked and 27 are open. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
-The [late verification claim audit](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently rederives the DIMACS, scalar cache and Bochs observations against their pinned evidence. The [changed-role queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md) resolves the historic 24-record review and identifies eight stale identities at the later checkpoint.
+The [late verification claim audit](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently rederives the DIMACS, scalar cache and Bochs observations against their pinned evidence. The [changed-role queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md) resolves the historic 24-record review and identifies eight stale identities at the later checkpoint. The [verification archive audit](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md) checks 32 structured public archive routes and records the exact X64 and VCG tool boundaries.
 
 
 The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
@@ -580,6 +580,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - The [checked rational combination](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md) establishes one exact QF_LRA certificate rule and independently compares two UNSAT and three SAT inputs.
 - The [required migration gate audit](research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md) checks the eight managed-tool job instances and the existing production byte-prefix publication route.
 - The [four-bit checked boundary](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md) checks signed and unsigned arithmetic and positive and negative exact QF_BV model bindings.
+- The [frozen exact evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md) reconciles query identities, independently checked labels, trust and controls across 297 queries in five fragments.
 - The [deadline publication replay](research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md) distinguishes original UNKNOWN attempts, verified retry, publication and eligibility for reusable local receipts.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
