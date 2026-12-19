@@ -78,7 +78,7 @@ fn archived_close(record: &str, error: &str) -> Result<ArchivedClose> {
     })
 }
 
-/// Publish the exact owned close, restore it in a cold catalog and call the built Linux symbol.
+/// Publish the exact owned close and replay its proof, receipts and Linux symbol from clean Git.
 pub(super) fn check_mcp(
     server: &mut Server,
     record: &str,
@@ -193,17 +193,19 @@ pub(super) fn check_mcp(
     let close = native::source_symbol(implementation);
 
     let directory = crate::tests::private_state_directory();
-    let mut cold = Server::open_with_store(directory.path(), crate::StateStore::File)?;
-    let archive = json!({"path": published["package_path"]});
-    assert_eq!(
-        cold.call("import_package", archive.clone())
-            .unwrap_err()
-            .code,
-        "MissingDependency"
+    let archive = std::path::Path::new(
+        published["package_path"]
+            .as_str()
+            .expect("owned close archive"),
     );
-    for dependency in dependencies {
-        cold.call("import_package", json!({"path": dependency}))?;
-    }
+    let checkout = super::stdio_entry_probe::git_package_checkout(
+        directory.path(),
+        &[
+            ("builtin", dependencies[0]),
+            ("syscalls", dependencies[1]),
+            ("stdlib", archive),
+        ],
+    )?;
     let mut stale = active.clone();
     let rows = stale
         .tables
@@ -230,18 +232,20 @@ pub(super) fn check_mcp(
     )
     .map_err(validation)?;
     crate::publication_storage::write_package_metadata(&substitute, &stale)?;
-    let refused = cold
-        .call("import_package", json!({"path": substitute}))
-        .unwrap_err();
-    assert!(
-        refused
-            .message
-            .contains("call obligations disagree with the resolved source"),
-        "{refused}"
-    );
-    assert!(cold.active_unified("stdlib")?.is_none());
-    let restored = cold.call("import_package", archive)?;
-    assert_eq!(restored["version_hash"], published["version_hash"]);
+    let build = |optimize| {
+        json!({
+            "package_name": "stdlib", "target": "linux-x86_64", "optimize": optimize,
+            "expected_version_hash": published["version_hash"],
+            "expected_imports": {"syscalls:native_package": evidence["query"]["close_inputs"]["version_hash"]},
+        })
+    };
+    let receipts = [
+        server.call("build_package", build(false))?["build_inputs"].clone(),
+        server.call("build_package", build(true))?["build_inputs"].clone(),
+    ];
+    for receipt in &receipts {
+        assert!(receipt["generated_source_sha256"].is_string(), "{receipt}");
+    }
 
     let source = directory.path().join("owned-close-consumer.rs");
     let executable = directory.path().join("owned-close-consumer");
@@ -263,40 +267,94 @@ pub(super) fn check_mcp(
         .to_string(),
     )?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    for optimize in [false, true] {
-        let built = cold.call("build_package", json!({
-            "package_name": "stdlib", "target": "linux-x86_64", "optimize": optimize,
-            "expected_version_hash": published["version_hash"],
-            "expected_imports": {"syscalls:native_package": evidence["query"]["close_inputs"]["version_hash"]},
-        }))?;
-        fs::copy(
-            built["artifact"]
-                .as_str()
-                .expect("restored owned-close library"),
-            &library,
-        )?;
-        native::run_build_tool(
-            Command::new(&rustc)
-                .args([
-                    "--edition=2021",
-                    "--target",
-                    "x86_64-unknown-linux-gnu",
-                    "--extern",
-                ])
-                .arg(format!("restored_close={}", library.display()))
-                .arg(&source)
-                .arg("-o")
-                .arg(&executable),
-        )?;
-        let (input, _peer) = UnixStream::pair()?;
-        let run = Command::new(&executable)
-            .stdin(Stdio::from(OwnedFd::from(input)))
-            .output()?;
-        assert!(
-            run.status.success(),
-            "owned close consumer: {}",
-            String::from_utf8_lossy(&run.stderr)
+    for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
+        let root = crate::tests::private_state_directory();
+        let mut cold = Server::open_with_store(root.path(), store)?;
+        let archive = json!({"path": checkout.join("stdlib")});
+        assert_eq!(cold.call("inspect_spg", json!({}))?["packages"], json!([]));
+        assert_eq!(
+            cold.call("import_package", archive.clone())
+                .unwrap_err()
+                .code,
+            "MissingDependency"
         );
+        for name in ["builtin", "syscalls"] {
+            cold.call("import_package", json!({"path": checkout.join(name)}))?;
+        }
+        let refused = cold
+            .call("import_package", json!({"path": substitute}))
+            .unwrap_err();
+        assert!(
+            refused
+                .message
+                .contains("call obligations disagree with the resolved source"),
+            "{refused}"
+        );
+        assert!(cold.active_unified("stdlib")?.is_none());
+
+        let restored = cold.call("import_package", archive)?;
+        assert_eq!(restored["version_hash"], published["version_hash"]);
+        assert_eq!(restored["imports"], published["imports"]);
+        let (_, restored) = cold
+            .active_unified("stdlib")?
+            .expect("cold owned close publication");
+        let row = &restored.tables["functions"][implementation];
+        let decoded = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+        assert_eq!(decoded.named_text, candidate.named_text);
+        assert_eq!(decoded.canonical_body, candidate.canonical_body);
+        assert_eq!(decoded.body_hash, candidate.body_hash);
+        assert_eq!(decoded.impl_hash, candidate.impl_hash);
+
+        let workspace = cold.call("open_workspace", json!({"package_name": "stdlib"}))?;
+        let rechecked = cold.call("verify_workspace", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
+        }))?;
+        assert_eq!(rechecked["report"]["ok"], true, "{rechecked}");
+        assert_eq!(
+            &rechecked["report"]["report"]["file_close"][implementation],
+            evidence
+        );
+
+        for (optimize, receipt) in [false, true].into_iter().zip(&receipts) {
+            let mut request = build(optimize);
+            request["expected_build_inputs"] = receipt.clone();
+            let mut stale = request.clone();
+            stale["expected_build_inputs"]["generated_source_sha256"] = json!("ff".repeat(32));
+            assert_eq!(
+                cold.call("build_package", stale).unwrap_err().code,
+                "MissingDependency"
+            );
+            let built = cold.call("build_package", request)?;
+            assert_eq!(&built["build_inputs"], receipt);
+            fs::copy(
+                built["artifact"]
+                    .as_str()
+                    .expect("restored owned-close library"),
+                &library,
+            )?;
+            native::run_build_tool(
+                Command::new(&rustc)
+                    .args([
+                        "--edition=2021",
+                        "--target",
+                        "x86_64-unknown-linux-gnu",
+                        "--extern",
+                    ])
+                    .arg(format!("restored_close={}", library.display()))
+                    .arg(&source)
+                    .arg("-o")
+                    .arg(&executable),
+            )?;
+            let (input, _peer) = UnixStream::pair()?;
+            let run = Command::new(&executable)
+                .stdin(Stdio::from(OwnedFd::from(input)))
+                .output()?;
+            assert!(
+                run.status.success(),
+                "owned close consumer: {}",
+                String::from_utf8_lossy(&run.stderr)
+            );
+        }
     }
     Ok(())
 }

@@ -257,7 +257,7 @@ pub(super) fn run(
 }
 
 /// Commit only the generated package archives and extract their tracked bytes into a clean tree.
-fn git_package_checkout(
+pub(super) fn git_package_checkout(
     directory: &Path,
     packages: &[(&str, &Path)],
 ) -> Result<std::path::PathBuf> {

@@ -4593,11 +4593,16 @@ reviewed close premise and the recorded Rust operations.
 The controls refuse a changed descriptor, a rehashed interface with a
 substituted required contract, a function outside the File owner and
 duplicate definitions inside it. Cold import refuses a missing provider
-and a rehashed but substituted obligation. The [cold build and consumer
-test](draft/src/server/native/adapter_probe/owned_close_probe.rs) calls
-the published symbol at O0 and O3, observes that the owned descriptor
-closes and confirms that the original standard input descriptor remains
-open.
+and a rehashed but substituted obligation. The [Git replay and consumer
+test](draft/src/server/native/adapter_probe/owned_close_probe.rs) commits
+the three generated package archives and restores the tracked bytes in
+empty File and SQLite catalogs. Both restores recover the same named
+text, canonical AST, BodyHash and ImplHash. Verification reproduces the
+same conditional obligation evidence. Both catalogs reject a substituted
+source digest and require the original O0 and O3 build receipts. The
+consumer calls the published symbol in both builds, observes that the
+owned descriptor closes and confirms that the original standard input
+descriptor remains open.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
