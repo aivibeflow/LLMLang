@@ -377,6 +377,16 @@ continuations, every Unicode scalar and each encoded scalar with its
 last byte removed. It compares results at O0 and O3. The callers
 remain separate inventory entries.
 
+The [framing decimal emitter](../src/server/framing_decimal_comparison.rs)
+matches the complete historical Rust body, eleven incoming direct
+obligations and the exact outgoing U8 vector clone and push bindings.
+Its [independent encoder](../build/server/tests/framing_decimal_reference.py)
+preserves the signed magnitude calculation, array writes, descending
+digit reads and both push sites. The [assembled native
+witness](../build/server/tests/unified_first_block_e2e.py) separately
+compares the active emitter with signed and unsigned formatting over
+its boundary words and arbitrary prefix bytes.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

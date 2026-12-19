@@ -21,7 +21,7 @@ pub(super) const EXTEND: &str = "729888786a26312b7a48f4f9b94054d1e15eb2d20ea743e
 pub(super) const FIELD_BYTES: &str = "5afdaf521125f45334465401962548574ecb08fed2642580764b07f167987c37";
 const FIELD_BYTES_HASH: &str = "8bf276cbf32f5ab687e7ff11664e05ca525b66ae9edbc5eeb61c030b10988a62";
 pub(super) const VERIFICATION_RECORD: &str = "f6045add4c817073f1fa4da5e1ed56e5131d2efe516fb486d51604c821f3aa76";
-const PUSH: &str = "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5";
+pub(super) const PUSH: &str = "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5";
 const VERIFICATION_RECORD_HASH: &str = "5793a0f82f99ddb46659668a44f216d4022d91fe05f65066ed5308e6b9220860";
 
 /// Compare the full caller of the packed field-span helper.
@@ -411,7 +411,7 @@ pub(super) fn check_private(
 
 // The historical interface binds a name and public contract. Recover the
 // generic signature from the selected function before forming the v2 pin.
-fn requirement(bootstrap: &Bootstrap, caller: &str, id: &str, name: &str, signature: &str) -> Result<PackageCall> {
+pub(super) fn requirement(bootstrap: &Bootstrap, caller: &str, id: &str, name: &str, signature: &str) -> Result<PackageCall> {
     let edge = bootstrap.output.calls[caller]
         .iter()
         .find(|edge| edge.callee_impl_hash == id)

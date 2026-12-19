@@ -2627,6 +2627,13 @@ comparison preserves both append sites, the U8 counter and the exact
 direct and stdlib argument roles. The bounded views and specialized
 appends still require separate unified admission and proof.
 
+The framing decimal comparison retains eleven incoming call
+obligations and the two exact outgoing U8 vector bindings for
+`stdlib.to_vec` and `stdlib.push_value`. It preserves the signed
+magnitude calculation, the twenty initialized digit slots and the
+descending digit output. The sign push and digit push are distinct
+body sites sharing the same retained package requirement.
+
 The framing UTF-8 scanner comparison retains the exact historical
 lead-byte ranges, remaining-length check, first continuation
 restrictions and counted continuation loop. It compares the normalized

@@ -66,6 +66,8 @@ mod layout_projection;
 #[cfg(test)]
 mod framing_projection;
 #[cfg(test)]
+mod framing_decimal_comparison;
+#[cfg(test)]
 mod bootstrap_calls;
 #[cfg(test)]
 mod bootstrap_path;
