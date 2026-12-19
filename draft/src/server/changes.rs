@@ -3635,6 +3635,33 @@ mod tests {
             &package.manifest, "(data: WriteBuffer<size>, fd: U32, size: USize, other: USize, choose: Bool) -> I64",
             |_| unreachable!(),
         ).unwrap();
+        let named: llmlang_spg::named_function_text::NamedFunctionText =
+            serde_json::from_value(comparison["named"].clone()).unwrap();
+        assert_eq!(named.text, "{\n    if choose {\n        org::io::first(size, data, fd)\n    } else {\n        org::io::second(fd, data, size)\n    }\n}");
+        let restore = |named: &llmlang_spg::named_function_text::NamedFunctionText| {
+            named.dependent_comparison_body(&caller_signature, |reference| {
+                exact_package_requirement_admission(&package)(reference)?;
+                let row = &package.tables["function_signatures"][&reference.function_signature_hash];
+                llmlang_spg::resolve_function_signature(&package.manifest, &reference.function_signature_hash,
+                    row["function_signature_content"].as_str().unwrap())
+            })
+        };
+        let restored = serde_json::to_value(restore(&named).unwrap()).unwrap();
+        assert_eq!(restored, *ast);
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(&restored).unwrap(), comparison["body_hash"]);
+        let mut altered_text = named.clone();
+        altered_text.text = named.text.replace("first(size, data, fd)", "first(other, data, fd)");
+        assert!(restore(&altered_text).is_err());
+        altered_text.text = named.text.replace("    if", "  if");
+        assert!(restore(&altered_text).is_err());
+        let mut altered_metadata = named.clone();
+        altered_metadata.package_references.swap(0, 1);
+        assert!(restore(&altered_metadata).is_err());
+        altered_metadata.package_references.pop();
+        assert!(restore(&altered_metadata).is_err());
+        let mut altered_metadata = named;
+        altered_metadata.package_references[0].function_signature_hash = "12".repeat(32);
+        assert!(restore(&altered_metadata).is_err());
         let derive_calls = |ast: &Value| {
             let envelope: llmlang_spg::canonical_ast::AstEnvelope = serde_json::from_value(ast.clone()).unwrap();
             llmlang_spg::canonical_ast::dependent_call::call_sites(&envelope.body, &caller_signature, |reference| {

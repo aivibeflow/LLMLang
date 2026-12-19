@@ -13,6 +13,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod ordinary_scalar;
+mod dependent;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod binary_helpers;
 mod shared_order;

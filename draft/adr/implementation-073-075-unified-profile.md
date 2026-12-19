@@ -1320,6 +1320,18 @@ identity rule requires the premise.
 | `canonical_candidate.extent_checks` | Array in call-site order. Each element is an array of `{query_hash, entry_loan_index}` objects in that site's extent-obligation order. The index selects a premise from `entry_loans`. |
 | `canonical_candidate.entry_separation` | Literal `disjoint_if_writable`. For any two distinct entry loans, their half-open byte ranges are disjoint if at least one requires exclusive writable access. A range of length zero is empty. |
 | `canonical_candidate.separation_checks` | Array of objects containing only a lowercase SHA-256 `query_hash`, one per decoded call site in order. |
+| `canonical_candidate.named` | Version 1 named text comparison record with UTF-8 `text`, the exact canonical caller signature in `scalar_signature`, and `package_references` as a nonempty array of exact `PackageCall` requirements sorted by unique qualified interface name. Other reference fields are absent. |
+
+The comparison renders each direct return as a qualified tail
+expression and each Boolean choice as two blocks using the ordinary
+compound formatter. Qualified call names use `::` in text. Parameter
+operands retain the names from the exact caller signature. Replay
+requires canonical formatting, uses qualified names only to locate
+carried requirements, and resolves their exact signatures against the
+retained rows. Missing, unused, ambiguous or reordered requirements
+fail. Replay rebuilds the Boolean branch and call tree with the original
+argument order and requires equality to the decoded semantic body.
+The `named` field is evidence in the authoring diagnostic.
 
 The query for separation is the positive implication from entry loans
 and their separation to separation of simultaneously forwarded loans.

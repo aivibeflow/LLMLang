@@ -2553,6 +2553,14 @@ or frame operand fails replay. The independent historical read/write
 oracle covers short results, EOF, an excessive count and suffix bytes.
 Provider conformance remains an open premise.
 
+The authoring comparison also renders the direct-return fragment as
+canonical LLMLang text and restores it using the retained exact
+package requirements. The round trip preserves the caller parameter
+names, both branch bodies, each operand order and BodyHash. Tests
+refuse changed count operands, noncanonical whitespace and missing,
+reordered or stale requirements. Canonical text comparison leaves
+FUNCTIONS admission gated.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

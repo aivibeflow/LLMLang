@@ -1915,6 +1915,15 @@ their exact prototypes. Verification also requires the selected provider.
 FUNCTIONS admission requires checked extent, outcome and frame
 evidence for this body form.
 
+The dependent-call comparison also renders the decoded body as
+version 1 canonical LLMLang text. It preserves the exact caller's
+parameter names and carries the required package interfaces in
+qualified-name order. Restoration resolves the signatures of those
+carried interfaces, reconstructs the ordered argument bindings and
+Boolean arms, and requires the same decoded body and BodyHash. The
+comparison is available in the authoring diagnostic while admission
+still requires verified extent, outcome and frame evidence.
+
 The call-site array follows the decoded body in depth-first branch
 order, then arm before else arm. Each entry carries the ordered path
 conditions, the exact retained `PackageCall`, caller parameter indices

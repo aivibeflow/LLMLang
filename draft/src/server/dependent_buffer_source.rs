@@ -70,13 +70,22 @@ pub(super) fn project_forwarding<'a>(
             let ast = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body })?;
             let bytes = encode_body(&ast).map_err(validation)?;
             let decoded: AstEnvelope = serde_json::from_value(decode_body(&bytes).map_err(validation)?)?;
-            let call_sites = dependent_call::call_sites(&decoded.body, signature, |reference| {
+            let resolve_requirement = |reference: &PackageCall| {
                 super::changes::exact_package_requirement_admission(package)(reference)?;
                 retained_signature(package, reference)
-            }).map_err(validation)?;
+            };
+            let call_sites = dependent_call::call_sites(&decoded.body, signature, resolve_requirement)
+                .map_err(validation)?;
             let mut sites = call_sites.iter();
             if !transfer.matches_sites(&mut sites) || sites.next().is_some() {
                 return Err(validation("dependent call obligations differ between source and decoded body"));
+            }
+            let named = llmlang_spg::named_function_text::NamedFunctionText::from_dependent_comparison(
+                &decoded, signature,
+            ).map_err(validation)?;
+            let restored = named.dependent_comparison_body(signature, resolve_requirement).map_err(validation)?;
+            if restored != decoded {
+                return Err(validation("dependent named text changes the decoded body"));
             }
             let body_hash = decoded.body.body_hash().map_err(validation)?;
             let entry_loans = extent::entry_loans(signature).map_err(validation)?;
@@ -103,7 +112,7 @@ pub(super) fn project_forwarding<'a>(
             let (path_checks, memory_checks): (Vec<_>, Vec<_>) = checks.into_iter().unzip();
             let (extent_checks, separation_checks) = memory_checks.into_iter().unzip();
             Some(ComparisonBody {
-                body_hash, ast: decoded, call_sites, path_checks, entry_loans, extent_checks, separation_checks,
+                body_hash, ast: decoded, named, call_sites, path_checks, entry_loans, extent_checks, separation_checks,
                 entry_separation: extent::ENTRY_SEPARATION,
             })
         }
@@ -138,6 +147,7 @@ pub(super) struct ForwardingProjection<'a> {
 struct ComparisonBody {
     body_hash: String,
     ast: AstEnvelope,
+    named: llmlang_spg::named_function_text::NamedFunctionText,
     call_sites: Vec<CallSite>,
     path_checks: Vec<reachability::Evidence>,
     entry_loans: Vec<extent::EntryLoan>,
