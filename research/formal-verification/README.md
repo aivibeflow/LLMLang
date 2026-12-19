@@ -43,6 +43,7 @@ This direction groups related research studies without changing their RT identif
 - [Dafny P01–P05 verification comparison](RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md) compares the five exact fault mechanisms, production native observations and candidate proof interfaces.
 - [Dafny P03 range sort](RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md) checks minimum preservation, complete abstract traces and every native pass boundary, including the duplicate-write control.
 - [Dafny P05 recursive tree count](RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md) checks the postorder rank and count bound in Lean and the actual recursive binding and native mutation.
+- [Dafny P04 flat-store proof](RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md) links the two exact published subjects to a signed physical arena and checks the intermediate reciprocity failure and the completed update.
 - [Dafny P04 native link update](RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) proves reciprocity and frame preservation on the abstract update and exercises both independent counterexamples in the typed native arena.
 - [Dafny P02 native search](RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks a complete search recurrence and compares its exact decisions with 11,702 native inputs per optimization.
 - [F64 native bridge](RT-33/RT-33-F64-NATIVE-BRIDGE.md) verifies the typed F64 path through an unsigned C ABI and compares every selected raw value at O0 and O3.

@@ -34,6 +34,8 @@ The reference matches the independent full observation in all 13,398 cases per o
 
 The Lean proof checks the logical update and bounded cell placement. Source-to-code preservation relies on the pinned implementation and the native observations. General reference identity, allocation provenance, concurrent access, atomic publication of the pair of writes and proof attachment in the production Toolchain remain open. No live authoring or participant outcomes were measured.
 
+The [flat-store follow-up](RT-07-DAFNY-P04-ARENA-PROOF.md) binds the reference and unilateral subjects to a sequential physical arena model and checks the intermediate reciprocity failure. The source shape recognizer and memory premises scope that result.
+
 ## Reproduce
 
 Use the locked server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [typed source](DAFNY-P04-NATIVE-LINK-01/connect.llmlang), [Lean proof](DAFNY-P04-NATIVE-LINK-01/Links.lean), [runner](DAFNY-P04-NATIVE-LINK-01/run.py) and [receipt](DAFNY-P04-NATIVE-LINK-01/evidence.json) retain exact source, tool, premise, result and checked axiom information. Each result digest takes the observed cells in order as signed big-endian I64 words. Python hash seeds 37 and 91 give identical results. The flow was inspected against the experiment. Hosted rendering was not tested.
