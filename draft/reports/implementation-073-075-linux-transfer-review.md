@@ -50,14 +50,26 @@ flowchart LR
     Operands --> Compare["Compare reconstructed adapter bytes"]
     Binding["Exact selected builtin"] --> Diagnostic["ABI correspondence diagnostic"]
     Compare --> Diagnostic
-    Operands --> Probe["Native comparison emission at O0 and O3"]
+    Operands --> Probe["Native package lowering and compilation at O0 and O3"]
     Compare --> Probe
     Binding --> Probe
     Probe --> Replay["Check captured result and read suffix"]
     Query["Exact resolved caller query and conditional outcome"] --> Replay
 ```
 
-The comparison emitter consumes the typed operands and lends the slice
+The native package lowerer starts from the comparison caller export,
+emits both reached wrappers and the selected builtin, and returns the
+call edges it emitted. An isolated test supplies the reviewed byte-transfer
+comparisons to the lowerer. It checks the emitted edges against authoring
+and assumption evidence and refuses a missing publication fingerprint.
+The dependent-call fixture recompiles the selected builtin in the same
+translation unit. The archived-wrapper fixture links the library built
+from the cold builtin import and exercises that artifact separately.
+The native wrappers carry the signed syscall word in the success branch
+of the compiler's checked result. For example, `-9` is an observed raw
+errno word inside that branch. The dependent forwarder propagates the
+checked result from its selected callee.
+The wrapper emitter consumes the typed operands and lends the slice
 only for the selected call. It checks the requested extent at the Rust
 entry boundary. The independent operand test fixes the expected register
 order and refuses a changed operation number, buffer role, extent or

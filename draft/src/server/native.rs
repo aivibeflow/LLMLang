@@ -458,6 +458,8 @@ pub(super) struct CallBindings {
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
+    #[cfg(test)]
+    pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
     pub syscall_contracts: super::syscall_contracts::Catalogs,
 }
@@ -3418,6 +3420,12 @@ fn lower_body(
     cleanup_owners: &BTreeMap<String, Option<String>>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    #[cfg(test)]
+    if let Some(edge) = row["impl_hash"].as_str().and_then(|id| bindings.byte_transfer_comparisons.get(id)) {
+        let body = dependent_tail::lower_transfer_comparison(package, row, edge, target)?;
+        pending.insert(edge.callee_impl_hash.clone());
+        return Ok((body, BTreeSet::from([edge.clone()])));
+    }
     if let Some(graph) = exact_graph {
         if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
             requirements.requires_std = true;
@@ -4847,7 +4855,11 @@ pub(super) fn lower(
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
         let unified = !wrapper && super::unified_source::is_unified_row(package, row);
-        let dependent_prototype = if unified && dependent_tail::is_body(&row["canonical_body"]) {
+        #[cfg(test)]
+        let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
+        #[cfg(not(test))]
+        let transfer_comparison = false;
+        let dependent_prototype = if unified && (transfer_comparison || dependent_tail::is_body(&row["canonical_body"])) {
             llmlang_spg::canonical_ast::dependent_call::prototype(&llmlang_spg::FunctionSignature {
                 typed: signature.clone(),
             }).map_err(validation)?
@@ -4934,7 +4946,7 @@ pub(super) fn lower(
                 && !super::unified_source::is_vector_push(row)
                 && !super::unified_source::is_vector_clone(row)
                 && super::unified_source::prefix_rewrite(package, row)?.is_none()
-                && !super::unified_source::is_total_row(package, row)?
+                && (transfer_comparison || !super::unified_source::is_total_row(package, row)?)
         } else if scalar {
             !super::scalar_source::is_total_source(package, row)
                 && !super::scalar_source::is_overflow_option(package, row)

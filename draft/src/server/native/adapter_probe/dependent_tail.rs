@@ -6,7 +6,7 @@ use crate::syscall_contracts::ByteCountResult;
 use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunctionText};
 
 pub(super) struct Comparison {
-    pub source: TokenStream,
+    pub source: String,
     pub sites: [ObservedSite; 2],
 }
 
@@ -87,7 +87,13 @@ pub(super) fn comparison(
 ) -> Result<Comparison> {
     let mut package = provider.package();
     let mut links = BTreeMap::new();
-    let mut bridges = TokenStream::new();
+    let mut primitive_calls = BTreeMap::new();
+    let builtin = &server.state.snapshots[&unified_key(BUILTIN)];
+    let primitive = &builtin.tables["functions"][builtin_impl];
+    let signature_hash = primitive["function_signature_hash"].as_str().expect("primitive signature hash");
+    package.tables.get_mut("function_signatures").expect("signature table")
+        .insert(signature_hash.into(), builtin.tables["function_signatures"][signature_hash].clone());
+    package.tables.get_mut("functions").expect("function table").insert(builtin_impl.into(), primitive.clone());
     let approved: Value = serde_json::from_str(include_str!(
         "../../../../reports/implementation-073-075-linux-transfer-review.json"
     ))?;
@@ -124,7 +130,6 @@ pub(super) fn comparison(
             return Err(validation("selected transfer differs from the reviewed canonical body"));
         }
         let call = AbiCall::from_comparison(&package, selected)?;
-        let builtin = &server.state.snapshots[&unified_key(BUILTIN)];
         let edge = crate::dependent_syscall::resolve_builtin(builtin, &call.requirement)?;
         let diagnostic = call.diagnostic(&package.manifest, selected, &edge)?;
         assert_eq!(diagnostic["matching_reviewed_catalog"], approved["proposed_catalog"]["digest"]);
@@ -151,8 +156,7 @@ pub(super) fn comparison(
             forged.arguments[slot] = changed;
             assert!(forged.check_comparison(&selected_function.canonical_body).is_err());
         }
-        let signature = package.function_signature(selected).map_err(validation)?;
-        bridges.extend(emit_abi_call(&function.impl_hash, builtin_impl, &call, &signature)?);
+        primitive_calls.insert(function.impl_hash, edge);
     }
 
     let signature = llmlang_spg::parse_authored_function_signature(&package.manifest,
@@ -233,6 +237,7 @@ pub(super) fn comparison(
     let bindings = CallBindings {
         package_links: members.links,
         dependent_bindings: members.dependent_bindings,
+        byte_transfer_comparisons: primitive_calls,
         ..CallBindings::default()
     };
     package.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
@@ -241,7 +246,7 @@ pub(super) fn comparison(
     use dependent_call::{extent, reachability::{Assignment, Witness}, BooleanOperand, BranchCondition, ExtentAccess, SiteScope};
     assert_eq!(projection.sites.len(), 2);
     let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
-    let (tail, emitted) = lower(&bindings, LINUX_X86_64)?;
+    let (_, emitted) = lower(&bindings, LINUX_X86_64)?;
     let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
     assert_eq!(server.call_rows(&program, &package)?, obligations);
     let mut observed_sites = Vec::new();
@@ -412,7 +417,7 @@ pub(super) fn comparison(
     }
     let obligation = |edges| crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), edges)]));
     let original = obligation(resolved.clone())?;
-    let repinned = resolved.into_iter().map(|mut edge| {
+    let repinned = resolved.iter().cloned().map(|mut edge| {
         edge.binding.as_mut().expect("transfer binding").interface.version_hash = "ff".repeat(32);
         edge
     }).collect();
@@ -447,53 +452,29 @@ pub(super) fn comparison(
     let refused = super::super::dependent_tail::resolve(&stale, &row, &bindings, LINUX_X86_64)
         .err().expect("stale provider row");
     assert!(refused.message.contains("semantic function identity mismatch"), "{refused}");
+    let exports = BTreeMap::from([(name.into(), caller.impl_hash.clone())]);
+    let native = super::super::lower(&program.name, &package, &exports, &bindings, &BTreeMap::new(),
+        LINUX_X86_64, None, None, None)?;
+    assert_eq!(native.calls[&caller.impl_hash], resolved);
+    for (wrapper, primitive) in &bindings.byte_transfer_comparisons {
+        assert_eq!(native.calls[wrapper], BTreeSet::from([primitive.clone()]));
+        let mut missing_inputs = primitive.clone();
+        missing_inputs.binding.as_mut().expect("primitive binding").provider_inputs_hash = None;
+        let refused = super::super::dependent_tail::lower_transfer_comparison(
+            &package, &package.tables["functions"][wrapper], &missing_inputs, LINUX_X86_64,
+        ).err().expect("native lowering accepted missing reviewed primitive inputs");
+        assert!(refused.message.contains("requires the reviewed provider inputs"), "{refused}");
+    }
     let mut substituted = bindings;
+    substituted.byte_transfer_comparisons.clear();
+    assert!(super::super::lower(&program.name, &package, &exports, &substituted, &BTreeMap::new(),
+        LINUX_X86_64, None, None, None).is_err());
     substituted.package_links.insert((caller.impl_hash, requirements[0].clone()), links[&requirements[1]].clone());
     assert!(lower(&substituted, LINUX_X86_64).is_err());
 
-    let prototype = dependent_call::prototype(&signature).map_err(validation)?.expect("native comparison prototype");
-    let types = prototype.parameters.iter().map(super::super::dependent_tail::parameter_type)
-        .collect::<Result<Vec<_>>>()?;
-    let parameters = ["dst", "input", "n", "pick_read", "fd"].map(|name| format_ident!("{name}"));
+    let symbol = native.exports[name].as_str().ok_or_else(|| validation("missing lowered comparison export"))?;
     Ok(Comparison {
-        source: quote!(#bridges fn transfer(#(#parameters: #types),*) -> i64 #tail),
+        source: format!("mod dependent_comparison {{\n{}\n}}\nuse dependent_comparison::{symbol} as transfer;", native.source),
         sites: observed_sites.try_into().map_err(|_| validation("expected two observed comparison sites"))?,
-    })
-}
-
-/// Emit the comparison bridge from the typed operands and their buffer extents.
-fn emit_abi_call(
-    implementation: &str, builtin: &str, call: &AbiCall, signature: &llmlang_spg::FunctionSignature,
-) -> Result<TokenStream> {
-    let prototype = dependent_call::prototype(signature).map_err(validation)?
-        .ok_or_else(|| validation("missing ABI call prototype"))?;
-    let parameters: Vec<_> = (0..prototype.parameters.len()).map(|index| format_ident!("arg{index}")).collect();
-    let types = prototype.parameters.iter()
-        .map(super::super::dependent_tail::parameter_type)
-        .collect::<Result<Vec<_>>>()?;
-    let parameter = |index: u8| parameters.get(usize::from(index))
-        .ok_or_else(|| validation("byte-transfer ABI operand is out of scope"));
-    let mut guards = Vec::new();
-    let arguments = call.arguments.iter().map(|operand| Ok(match *operand {
-        Operand::Literal { value } => quote!(#value as usize),
-        Operand::Unsigned { parameter: slot, .. } => {
-            let value = parameter(slot)?;
-            quote!(#value as usize)
-        }
-        Operand::BufferAddress { parameter: slot, extent_parameter, writable } => {
-            let buffer = parameter(slot)?;
-            let count = parameter(extent_parameter)?;
-            guards.push(quote!(assert!(#count <= #buffer.len() as u64);));
-            if writable { quote!(#buffer.as_mut_ptr() as usize) }
-            else { quote!(#buffer.as_ptr() as usize) }
-        }
-    })).collect::<Result<Vec<_>>>()?;
-    let symbol = source_symbol(implementation);
-    let builtin = source_symbol(builtin);
-    Ok(quote! {
-        fn #symbol(#(#parameters: #types),*) -> i64 {
-            #(#guards)*
-            unsafe { #builtin(#(#arguments),*) }
-        }
     })
 }

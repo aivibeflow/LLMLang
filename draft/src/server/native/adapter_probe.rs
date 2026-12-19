@@ -288,7 +288,7 @@ fn exercise_io(
             let mut observations = Vec::new();
             let mut observe = |buffer: &mut [u8; 8], requested, pick_read, fd| {
                 let before = if pick_read { *buffer } else { *outgoing };
-                let result = transfer(buffer, outgoing, requested, pick_read, fd);
+                let result = transfer(buffer, outgoing, requested, pick_read, fd).unwrap();
                 let after = if pick_read { *buffer } else { *outgoing };
                 let query_hash = if pick_read { #read_site } else { #write_site };
                 observations.push(format!(

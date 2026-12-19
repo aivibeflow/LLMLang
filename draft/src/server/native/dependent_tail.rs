@@ -25,6 +25,69 @@ pub(super) fn parameter_type(ty: &BodyType) -> Result<Type> {
     }
 }
 
+/// Emit the reviewed comparison through the native body path without admitting its storage form.
+#[cfg(test)]
+pub(super) fn lower_transfer_comparison(
+    package: &Package, row: &Value, edge: &ResolvedCall, target: Target<'_>,
+) -> Result<syn::Block> {
+    use crate::dependent_syscall::{Call, Operand};
+
+    let call = Call::from_comparison(package, row)?;
+    let binding = edge.binding.as_ref().ok_or_else(|| validation("missing comparison primitive binding"))?;
+    let requirement = &call.requirement;
+    let callee = package.tables["functions"].get(&edge.callee_impl_hash)
+        .ok_or_else(|| validation("missing comparison primitive implementation"))?;
+    let function = SemanticFunction::from_row(&edge.callee_impl_hash, callee).map_err(validation)?;
+    if target != LINUX_X86_64
+        || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
+        || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != target
+        || (function.arch.as_str(), function.os.as_str()) != target
+        || binding.interface.name != requirement.qualified_interface
+        || binding.interface.interface_hash != requirement.required_interface_hash
+        || binding.interface.required_contract_hash != requirement.required_contract_hash
+        || edge.required_contract_hash != requirement.required_contract_hash
+        || function.function_signature_hash != requirement.function_signature_hash
+        || function.provided_contract_hash != requirement.required_contract_hash
+        || crate::unified_source::primitive_name(callee)? != Some(builtin::SYSCALL)
+    {
+        return Err(validation("native comparison requires the exact primitive edge"));
+    }
+    if crate::syscall_contracts::approved_byte_transfer_catalog(
+        row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
+    )?.is_none() {
+        return Err(validation("native comparison requires the reviewed provider inputs"));
+    }
+
+    let signature = package.function_signature(row).map_err(validation)?;
+    let parameters = signature.typed["parameters"].as_array().ok_or_else(|| validation("missing ABI call parameters"))?;
+    let parameters = parameters.iter().map(|parameter| {
+        let name = parameter["name"].as_str().ok_or_else(|| validation("missing ABI operand name"))?;
+        syn::parse_str::<syn::Ident>(name).map_err(validation)
+    }).collect::<Result<Vec<_>>>()?;
+    let parameter = |slot: u8| parameters.get(usize::from(slot))
+        .ok_or_else(|| validation("byte-transfer ABI operand is out of scope"));
+    let mut guards = Vec::new();
+    let arguments = call.arguments.iter().map(|operand| Ok(match *operand {
+        Operand::Literal { value } => quote!(#value as usize),
+        Operand::Unsigned { parameter: slot, .. } => {
+            let value = parameter(slot)?;
+            quote!(#value as usize)
+        }
+        Operand::BufferAddress { parameter: slot, extent_parameter, writable } => {
+            let buffer = parameter(slot)?;
+            let count = parameter(extent_parameter)?;
+            guards.push(quote!(assert!(#count <= #buffer.len() as u64);));
+            if writable { quote!(#buffer.as_mut_ptr() as usize) }
+            else { quote!(#buffer.as_ptr() as usize) }
+        }
+    })).collect::<Result<Vec<_>>>()?;
+    let builtin = source_symbol(&edge.callee_impl_hash);
+    Ok(parse_quote!({
+        #(#guards)*
+        core::result::Result::Ok(unsafe { #builtin(#(#arguments),*) })
+    }))
+}
+
 /// One typed call occurrence paired with the target walk's selected implementation.
 pub(super) struct ResolvedSite {
     pub site: CallSite,

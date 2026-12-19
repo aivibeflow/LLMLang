@@ -3632,6 +3632,13 @@ authoring diagnostic reports the candidate obligation and any matching
 catalog digest. The obligation is unchecked, and the dedicated adapter
 body remains outside admission.
 
+The native comparison now emits the forwarder and its reached wrappers
+and builtin through the native package entry point. The test supplies the
+two reviewed comparison bodies explicitly and checks the emitted edges
+against the call-obligation inputs. A missing builtin publication
+fingerprint fails lowering. The generated module is compiled at O0 and
+O3 and exercised by the existing socket fixture.
+
 ```mermaid
 flowchart LR
     Source["Typed caller and ordered operand slots"] --> Entry["Replay entry loans at the decoded occurrence"]
