@@ -627,7 +627,7 @@ fn exact_layout_edition(package: &Package) -> bool {
     package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
 }
 
-fn check_expected<T: PartialEq + std::fmt::Debug>(
+fn check_expected<T: PartialEq + std::fmt::Debug + ?Sized>(
     current: Option<&T>,
     expected: Option<&T>,
     what: &str,
@@ -747,7 +747,7 @@ fn authoring_catalog(
             Operation::UnbindStructure { name, arch, os, .. } => {
                 local.remove(&(name.clone(), arch.clone(), os.clone()));
             }
-            Operation::BindStructureType { name, chosen_type, .. } => {
+            Operation::BindStructureType { name, chosen_type, .. } if exact_layout_edition(package) => {
                 local.insert((name.clone(), "x86_64".into(), "linux".into()), chosen_type.clone());
             }
             _ => {}
@@ -758,6 +758,14 @@ fn authoring_catalog(
         for binding in tables["structure_bindings"].values() {
             let (name, hash, (arch, os)) = if exact_layout_edition(package) {
                 (string(binding, "structure_name")?, string(binding, "type_hash")?, ("x86_64", "linux"))
+            } else if binding.get("target_abi_profile").is_some() {
+                let selected = string(binding, "type_hash")?;
+                let selected = tables["structure_types"].get(selected)
+                    .ok_or_else(|| missing("missing imported exact structure type"))?;
+                let layout = tables["structure_layouts"].get(string(selected, "layout_hash")?)
+                    .ok_or_else(|| missing("missing imported exact structure layout"))?;
+                let declaration = string(layout, "struct_impl_hash")?;
+                (string(binding, "structure_name")?, declaration, native::LINUX_X86_64)
             } else {
                 (string(binding, "name")?, string(binding, "struct_impl_hash")?,
                  llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?)
@@ -2743,10 +2751,13 @@ pub(super) fn apply_with_provider_check<'a>(
     for operation in &operations {
         let layout_operation = matches!(operation, Operation::PutStructureLayout { .. }
             | Operation::PutStructureType { .. } | Operation::BindStructureType { .. });
-        if !exact && layout_operation && (!candidate.is_unified_profile()
-            || matches!(operation, Operation::BindStructureType { .. }))
-        {
+        if !exact && layout_operation && !candidate.is_unified_profile() {
             return Err(invalid("exact layout operations require the exact layouts edition"));
+        }
+        if !exact && matches!(operation, Operation::BindStructureType { name, .. }
+            if owner != "stdlib" || name != "stdlib.File")
+        {
+            return Err(invalid("unified exact structure selection currently supports stdlib.File"));
         }
         if exact && !layout_operation && !matches!(operation, Operation::PutStructure { .. } | Operation::PutStateContract { .. }
             | Operation::SetVersion { .. } | Operation::PinDependency { .. } | Operation::UnpinDependency { .. }
@@ -3037,7 +3048,10 @@ pub(super) fn apply_with_provider_check<'a>(
             | Operation::PutConstant { .. }
             | Operation::PutEnum { .. }
             | Operation::PutStructureLayout { .. } | Operation::PutStructureType { .. } => {}
-            Operation::BindStructureType { .. } => unreachable!("checked edition"),
+            Operation::BindStructureType { name, target_abi_profile, chosen_type, expected_type } => {
+                let pin = locals.resolve(&chosen_type, Table::StructureTypes)?;
+                stage_unified_file_type(&mut candidate, &name, &target_abi_profile, &pin, expected_type.as_deref())?;
+            }
         }
     }
     for ((_, identity), table) in removed {
@@ -3096,6 +3110,32 @@ pub(super) fn apply_with_provider_check<'a>(
         affected_functions,
         proposed_functions,
     })
+}
+
+/// Stage a local File layout selection for the ordinary unified publication stamp.
+fn stage_unified_file_type(
+    package: &mut Package, name: &str, profile: &TargetAbiProfile, pin: &str, expected: Option<&str>,
+) -> Result<()> {
+    let selected = row(package, Table::StructureTypes, pin)?;
+    let layout = row(package, Table::StructureLayouts, string(selected, "layout_hash")?)?;
+    let declaration = &row(package, Table::Structures, string(layout, "struct_impl_hash")?)?["canonical_declaration"];
+    let target = serde_json::to_value(profile)?;
+    if profile.abi != llmlang_spg::LINUX_X86_64_C_ABI || profile.version != 1
+        || layout["target_abi_profile"] != target || declaration["name"] != name
+        || declaration["cleanup"] != "dispose" || declaration["resource"]["profile"] != "linux_file_descriptor"
+    {
+        return Err(invalid("File structure selection requires its exact Linux descriptor layout"));
+    }
+    let rows = package.tables.get_mut("structure_bindings").expect("structure binding table");
+    let current = rows.iter().find(|(_, row)| row["structure_name"] == name && row["target_abi_profile"] == target);
+    let current_type = current.map(|(_, row)| string(row, "type_hash")).transpose()?;
+    check_expected(current_type, expected, "File type selection")?;
+    if let Some(key) = current.map(|(key, _)| key.clone()) {
+        rows.remove(&key);
+    }
+    rows.insert(profile.binding_key("", name).map_err(crate::validation)?,
+        json!({"structure_name": name, "target_abi_profile": profile, "type_hash": pin}));
+    Ok(())
 }
 
 fn select_exact_structures(

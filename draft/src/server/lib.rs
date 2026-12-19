@@ -1341,15 +1341,21 @@ impl Server {
             ) {
                 let version = binding["version_hash"].as_str().unwrap();
                 let scope = llmlang_spg::target_scope(binding).map_err(validation)?;
-                let selected = llmlang_spg::structure::select_target(scope, |arch, os| {
-                    let mut key = format!("{version}:{structure}");
-                    if !arch.is_empty() || !os.is_empty() {
-                        key.push_str(&format!(":{arch}:{os}"));
-                    }
-                    Ok(local.tables["structure_bindings"].get(&key))
-                }).map_err(validation)?
-                    .and_then(|binding| binding["struct_impl_hash"].as_str())
-                    .ok_or_else(|| validation(format!("associated operation {name} requires a selected structure")))?;
+                let selected = if function["canonical_body"]["body"]["kind"] == "file_release" {
+                    native_resource::stdio_shape::selected_file_layout(&local, version, structure, scope)?
+                        .declaration_hash().to_owned()
+                } else {
+                    llmlang_spg::structure::select_target(scope, |arch, os| {
+                        let mut key = format!("{version}:{structure}");
+                        if !arch.is_empty() || !os.is_empty() {
+                            key.push_str(&format!(":{arch}:{os}"));
+                        }
+                        Ok(local.tables["structure_bindings"].get(&key))
+                    }).map_err(validation)?
+                        .and_then(|binding| binding["struct_impl_hash"].as_str())
+                        .ok_or_else(|| validation(format!("associated operation {name} requires a selected structure")))?
+                        .to_owned()
+                };
                 let parameters = signature.typed["parameters"].as_array().expect("canonical parameters");
                 let receiver = parameters.first().filter(|parameter| parameter["name"] == "self")
                     .and_then(|parameter| llmlang_spg::structure::receiver_type(&parameter["type"]))

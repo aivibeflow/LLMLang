@@ -4,6 +4,7 @@ use crate::{dependent_syscall, hash, obligations::{self, ResolvedCall}, primitiv
     syscall_contracts, Program, Server, ServerError};
 use llmlang_spg::{canonical_ast::{file_release::FileRelease, PackageCall}, semantic_identity::SemanticFunction,
     structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
+    structure_layout::{ExactLayout, TargetAbiProfile},
     unified_imports::{self, Import, ImportType}};
 use quote::{quote, ToTokens};
 use serde_json::{json, Value};
@@ -298,6 +299,31 @@ pub(crate) fn replay_staged(
         return Err(validation("staged File release requires its owning File and exact named signature"));
     }
     let ownership = check_cleanup_helper(package, &signature.typed)?;
+    let cleanup_name = format!("{}.dispose", declaration.name);
+    let mut selected = None;
+    for binding in owner.tables["bindings"].values().filter(|binding| binding["impl_hash"] == key) {
+        let interface = binding["interface_hash"].as_str().ok_or_else(|| validation("missing File cleanup interface"))?;
+        if package.tables["interfaces"][interface]["name"] != cleanup_name {
+            continue;
+        }
+        let version = binding["version_hash"].as_str().ok_or_else(|| validation("missing File cleanup binding version"))?;
+        let target = llmlang_spg::target_scope(binding).map_err(validation)?;
+        let layout = selected_file_layout(package, version, &declaration.name, target)?;
+        if selected.is_some() || layout.declaration_hash() != operation.record_impl_hash
+            || package.tables["interfaces"][interface]["public_contract_hash"] != candidate.provided_contract_hash
+        {
+            return Err(validation("File cleanup requires its selected structure revision and exact public contract"));
+        }
+        selected = Some(json!({
+            "interface_hash": interface,
+            "impl_hash": key,
+            "version_hash": version,
+            "public_contract_hash": candidate.provided_contract_hash,
+            "type_hash": layout.type_hash().map_err(validation)?,
+            "layout_hash": layout.layout_hash(),
+            "target_abi_profile": layout.target_abi_profile(),
+        }));
+    }
     let imports = unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
     let import = unified_imports::resolve_import(&imports, &reference.package_slot, ImportType::NativePackage)
         .map_err(validation)?;
@@ -308,12 +334,34 @@ pub(crate) fn replay_staged(
         "required_release": reference,
         "ownership": ownership,
     });
+    if let Some(selection) = selected {
+        request["selected_cleanup"] = selection;
+    }
     let evidence = close_selection(server, owner, &request)?;
     if evidence["call_compatibility"]["status"] != "CHECKED_CONDITIONAL" {
         return Err(validation("staged File release requires exact checked conditional compatibility"));
     }
     request["provider"] = evidence;
     Ok(Some(request))
+}
+
+/// Recover the ABI layout selected by the owning version for a Linux File cleanup.
+pub(crate) fn selected_file_layout(
+    package: &Package, version: &str, name: &str, target: native::Target<'_>,
+) -> Result<ExactLayout> {
+    if target != native::LINUX_X86_64 {
+        return Err(validation("File cleanup binding requires exact Linux x86-64 scope"));
+    }
+    let profile = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let key = profile.binding_key(version, name).map_err(validation)?;
+    let binding = package.tables["structure_bindings"].get(&key)
+        .ok_or_else(|| validation("File cleanup requires a selected exact structure type"))?;
+    let type_hash = binding["type_hash"].as_str().ok_or_else(|| validation("missing selected File type"))?;
+    let layout_hash = package.tables["structure_types"].get(type_hash)
+        .and_then(|row| row["layout_hash"].as_str())
+        .ok_or_else(|| validation("missing selected File layout"))?;
+    crate::changes::exact_layouts(package, &[])?.remove(layout_hash)
+        .ok_or_else(|| validation("missing checked File layout"))
 }
 
 /// Replay the selected ordinary close body's exact obligation and conditional syscall premise.

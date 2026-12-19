@@ -3810,9 +3810,13 @@ obligation. A stale import rejects the change set. A spelling change
 with the same implementation identity preserves the stored row and
 is rejected as an immutable conflict. Verification reports the
 conditional evidence and denies publication while executable cleanup
-admission remains open. The workspace replay selects a direct function
-root for the publication attempt. Associating the automatic cleanup
-binding with a selected exact structure remains a separate step.
+admission remains open. The unified workspace can select an exact
+`stdlib.File` type through `bind_structure_type` for Linux x86-64
+System V ABI version 1. The associated `stdlib.File.dispose` binding
+then requires that layout's declaration as its exclusive receiver and
+the exact public contract. Verification binds the stamped version,
+type, layout and interface to its cleanup evidence. Rebinding to a
+different File revision under the existing method fails atomically.
 
 The diagnostic also checks the [emitted descriptor helper](draft/src/server/native_record.rs)
 against a bounded [affine transition](draft/src/server/native_resource/affine/release.rs).
@@ -3893,8 +3897,9 @@ items and rejects a different callee, descriptor operand or checked
 error path. The exact kernel and environment premises remain conditional.
 
 The O0 and O3 probe stages the exact File declaration and ABI layout
-through the workspace API and compiles the comparison using the ordinary
-record emitter. It uses the generated private descriptor slot, the
+through the workspace API and compiles the comparison from the layout
+selected for the associated method using the ordinary record emitter.
+It uses the generated private descriptor slot, the
 FileAccess enum, the native acquisition method and the independently
 lowered ordinary close export. The layout checks cover offsets 0 and 4,
 size 8 and alignment 4, and Rust checks the emitted geometry again during

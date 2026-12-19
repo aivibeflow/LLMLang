@@ -643,7 +643,10 @@ fn check_file_cleanup_provider(
     });
     let staged = server.call("apply_change_set", request(&layout["revision"], "cleanup-exact", vec![
         proposal(body),
-        json!({"op": "put_interface", "id": "dispose_interface", "name": "stdlib.dispose",
+        json!({"op": "bind_structure_type", "name": "stdlib.File",
+            "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+            "chosen_type": layout["identities"]["record_type"], "expected_type": null}),
+        json!({"op": "put_interface", "id": "dispose_interface", "name": "stdlib.File.dispose",
             "signature": signature, "public_contract": prepared["identities"]["plain"]}),
         json!({"op": "bind", "interface": {"local": "dispose_interface"}, "implementation": {"local": "dispose"},
             "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
@@ -655,6 +658,11 @@ fn check_file_cleanup_provider(
     assert_eq!(verify["report"]["message"], "File release publication requires executable cleanup admission");
     let report = &verify["report"]["report"]["file_cleanup"][cleanup];
     assert_eq!(report["status"], "STAGED", "{report}");
+    let selection = &report["selected_cleanup"];
+    assert_eq!(selection["interface_hash"], staged["identities"]["dispose_interface"]);
+    assert_eq!(selection["impl_hash"], cleanup);
+    assert_eq!(selection["type_hash"], layout["identities"]["record_type"]);
+    assert_eq!(selection["layout_hash"], layout["identities"]["layout"]);
     assert_eq!(report["ownership"]["status"], "CHECKED_HELPER");
     assert_eq!(report["ownership"]["record_impl_hash"], pin);
     let candidate = &report["canonical_candidate"];
@@ -722,6 +730,20 @@ fn check_file_cleanup_provider(
         import(&"ff".repeat(32)),
     ])).unwrap_err();
     assert_eq!(stale.code, "MissingDependency", "{stale}");
+    let different_layout = server.call("apply_change_set", request(revision, "cleanup-replace-selected-type", vec![
+        json!({"op": "put_structure", "id": "replacement", "name": "stdlib.File", "parents": [],
+            "copy_policy": "forbidden", "cleanup": "dispose", "resource": {"field": "fd", "profile": "linux_file_descriptor"},
+            "fields": [{"name": "fd", "type": "I32"}, {"name": "access", "type": {
+                "constant_hash": prepared["identities"]["access"]
+            }}, {"name": "tag", "type": "U32"}]}),
+        json!({"op": "put_structure_layout", "id": "replacement_layout", "structure": {"local": "replacement"},
+            "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1}, "fields": []}),
+        json!({"op": "put_structure_type", "id": "replacement_type", "layout": {"local": "replacement_layout"}}),
+        json!({"op": "bind_structure_type", "name": "stdlib.File",
+            "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+            "chosen_type": {"local": "replacement_type"}, "expected_type": layout["identities"]["record_type"]}),
+    ])).unwrap_err();
+    assert!(different_layout.message.contains("requires its selected structure revision"), "{different_layout}");
     let strengthened = server.call("apply_change_set", request(revision, "cleanup-strengthened-contract", vec![
         json!({"op": "put_contract", "id": "stronger", "rules": [{"kind": "ensures", "predicate": "false"}]}),
         {
@@ -763,16 +785,15 @@ fn check_file_cleanup_provider(
     let rejected = server.validate(&tampered).err().expect("re-keyed obligation must be rejected");
     assert!(rejected.message.contains("call obligations disagree with the resolved source"), "{rejected}");
     let package = workspace.program.package();
-    let layouts = crate::changes::exact_layouts(&package, &[])?;
-    let layout_pin = layout["identities"]["layout"].as_str().expect("File layout identity");
-    let file_layout = &layouts[layout_pin];
+    let file_layout = crate::native_resource::stdio_shape::selected_file_layout(&package,
+        Server::unified_version_hash(&workspace.program)?, "stdlib.File", LINUX_X86_64)?;
     assert_eq!(file_layout.declaration_hash(), pin);
     assert_eq!(file_layout.type_hash().map_err(validation)?, layout["identities"]["record_type"]);
     assert_eq!(file_layout.geometry().field_offsets, [0, 4]);
     assert_eq!(file_layout.geometry().size, 8);
     assert_eq!(file_layout.geometry().alignment, 4);
     let access = prepared["identities"]["access"].as_str().expect("File access enum identity");
-    emit_file_cleanup_probe(&package, access, file_layout, rust)
+    emit_file_cleanup_probe(&package, access, &file_layout, rust)
 }
 
 /// Assemble the diagnostic caller with the emitted exact record and private release helper.
