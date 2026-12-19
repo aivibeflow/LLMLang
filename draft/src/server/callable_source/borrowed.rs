@@ -105,7 +105,16 @@ impl Lower<'_> {
         let hex_validator = implementation == "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c"
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice"][..], "Bool");
-        if !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+        let render_json = implementation == canonical::BOOTSTRAP_JSON_RENDERER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "ByteVec");
+        let render_decimal = implementation == canonical::BOOTSTRAP_DECIMAL_RENDERER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["U64", "Bool", "ByteSlice"][..], "ByteVec");
+        let decode_varint = implementation == canonical::BOOTSTRAP_VARINT
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice"][..], "U64");
+        if !render_decimal && !decode_varint && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
@@ -150,6 +159,28 @@ impl Lower<'_> {
                     return Err(diagnostic(operand.span(), "byte order requires a bounded shared signature window"));
                 }
                 arguments.push(window);
+                continue;
+            }
+            let bounded_json_window = render_json && matches!(operand, Expr::Reference(view)
+                if matches!(unparenthesized(&view.expr), Expr::Index(index)
+                    if matches!(unparenthesized(&index.index), Expr::Range(range)
+                        if range.start.is_some() && range.end.is_some())));
+            if (bounded_json_window || decode_varint) && position == 0 {
+                let (window, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end, .. }
+                    if end.is_some() == render_json)
+                {
+                    return Err(diagnostic(operand.span(), "expected the archived framing input window"));
+                }
+                arguments.push(window);
+                continue;
+            }
+            if render_decimal && position == 1 {
+                let (signed, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(signed, AuthoredExpression::Bool(_)) {
+                    return Err(diagnostic(operand.span(), "expected a literal signedness flag"));
+                }
+                arguments.push(signed);
                 continue;
             }
             if verification_material && position == 0

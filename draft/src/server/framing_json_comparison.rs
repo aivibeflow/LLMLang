@@ -11,7 +11,7 @@ use llmlang_spg::{
 };
 use quote::{quote, ToTokens};
 
-pub(super) const EMITTER: &str = "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4";
+pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_JSON_RENDERER as EMITTER;
 // Rebuild with tests/framing_json_reference.py.
 const HISTORICAL_BODY_HASH: &str = "bff621dc07b581c19a80cbccb51346dd4a491e16581fb7d75ccb12b22f44e6e0";
 

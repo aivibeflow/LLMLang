@@ -18,6 +18,13 @@ pub const BOOTSTRAP_FIELD_SPAN: &str =
 /// The archived framing reader that returns a packed field descriptor.
 pub const BOOTSTRAP_WIRE_FIELD: &str =
     "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89";
+/// Exact producers used by the archived framing map entry.
+pub const BOOTSTRAP_JSON_RENDERER: &str =
+    "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4";
+pub const BOOTSTRAP_DECIMAL_RENDERER: &str =
+    "4c2f64de640216bbd3c57a0ecac833be1c9a451b5f44e930c5d116e0b6d36e5c";
+pub const BOOTSTRAP_VARINT: &str =
+    "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086";
 /// The historical verifier that consumes a shared key and serialized material.
 pub const BOOTSTRAP_VERIFY_MATERIAL: &str =
     "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7";
@@ -85,7 +92,10 @@ impl DirectCallSignature {
             [a, b, c, d, e, BodyType::Scalar(ScalarType::Bool)]
                 if [a, b, c, d, e].into_iter().all(shared_bytes) && byte_vector(&result)
                 => vec![Shared, Shared, Shared, Shared, Shared, Value],
-            [input] if shared_bytes(input) && (byte_vector(&result) || result == BodyType::boolean()) => vec![Shared],
+            [input] if shared_bytes(input) && (byte_vector(&result) || result == BodyType::boolean()
+                || result == BodyType::Scalar(ScalarType::U64)) => vec![Shared],
+            [BodyType::Scalar(ScalarType::U64), BodyType::Scalar(ScalarType::Bool), prefix]
+                if shared_bytes(prefix) && byte_vector(&result) => vec![Value, Value, Shared],
             [input, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
                 if shared_bytes(input) && **element == BodyType::Scalar(ScalarType::U8)
                     && result == BodyType::boolean() => vec![Shared, Exclusive],
@@ -174,6 +184,7 @@ impl DirectCallSignature {
         }
         if *result == BodyType::Scalar(ScalarType::U64) {
             let expected = match parameters.as_slice() {
+                [_] => BOOTSTRAP_VARINT,
                 [_, BodyType::Scalar(ScalarType::U8)] => BOOTSTRAP_FIELD_SPAN,
                 [_, BodyType::Scalar(ScalarType::Usize)] => BOOTSTRAP_WIRE_FIELD,
                 _ => return Err(invalid("unsupported borrowed U64 signature")),
@@ -181,6 +192,13 @@ impl DirectCallSignature {
             if reference.impl_hash != expected || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT {
                 return Err(invalid("unsupported borrowed packed-field pin or contract"));
             }
+        }
+        let exact_decimal = reference.impl_hash == BOOTSTRAP_DECIMAL_RENDERER
+            && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT;
+        if matches!(parameters.as_slice(), [BodyType::Scalar(ScalarType::U64), BodyType::Scalar(ScalarType::Bool), _])
+            && !exact_decimal
+        {
+            return Err(invalid("unsupported borrowed decimal-renderer pin or contract"));
         }
         if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::I32)]) {
             let [Expression::Binding { id: input }, offset] = arguments else {
@@ -237,6 +255,18 @@ impl DirectCallSignature {
                         && matches!(elements.as_slice(), [Expression::Binding { id }]
                         if active.get(id) == Some(&BodyType::Scalar(ScalarType::U8)))
                 }
+                Expression::Bool { .. } if exact_decimal => {
+                    *role == ArgumentRole::Value && *ty == BodyType::boolean()
+                }
+                Expression::RangeSlice { base, end, .. }
+                    if position == 0 && *role == ArgumentRole::Shared
+                    && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT
+                    && ((reference.impl_hash == BOOTSTRAP_JSON_RENDERER && end.is_some())
+                        || (reference.impl_hash == BOOTSTRAP_VARINT && parameters.len() == 1 && end.is_none()))
+                    && matches!(base.as_ref(), Expression::Binding { id } if active.get(id).is_some_and(shared_bytes)) =>
+                {
+                    super::expr_type(argument, active, ids)? == *ty
+                }
                 Expression::RangeSlice { .. } if (ids.checked_link_join || ids.checked_link_validator) && *role == ArgumentRole::Shared => {
                     let actual = super::expr_type(argument, active, ids)?;
                     shared_bytes(&actual) && role_compatible(ty, &actual, *role)
@@ -262,6 +292,16 @@ impl DirectCallSignature {
         }
         Ok(result.clone())
     }
+}
+
+/// The exact JSON renderer reads the destination as a prefix and returns a fresh owned buffer.
+pub(super) fn replaces_framing_vector(id: u32, value: &Expression) -> bool {
+    matches!(value, Expression::DirectCall {
+        reference, signature: DirectCallSignature::Borrowed { result, .. }, arguments,
+    } if reference.impl_hash == BOOTSTRAP_JSON_RENDERER
+        && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT
+        && byte_vector(result)
+        && matches!(arguments.as_slice(), [Expression::RangeSlice { end: Some(_), .. }, Expression::Binding { id: prefix }] if *prefix == id))
 }
 
 // Mark constructs needing a separate admission check. The closed guarded
@@ -324,6 +364,49 @@ mod tests {
             .unwrap_err();
             assert!(error.to_string().contains("comparison-only"), "{error}");
         }
+    }
+
+    /// Keep the JSON renderer's fresh result and borrowed prefix comparison-only.
+    #[test]
+    fn framing_vector_replacement_is_pin_and_operand_checked() {
+        let input = json!({"kind":"binding","id":0});
+        let output = json!({"kind":"binding","id":1});
+        let index = |value| json!({"kind":"integer","ty":"usize","value":value});
+        let body = json!({"encoding_version":1, "body":{
+            "parameters":["Sequence<U8>"], "result":"Vector<U8>",
+            "statements":[
+                {"kind":"let","id":1,"ty":"Vector<U8>","initializer":{
+                    "kind":"package_call","reference":{"package_slot":"stdlib","qualified_interface":"stdlib.to_vec",
+                        "required_contract_hash":"77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f",
+                        "function_signature_hash":"e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f"},
+                    "signature":{"parameters":["Sequence<U8>"],"argument_roles":["shared"],"result":"Vector<U8>","type_arguments":["u8"]},
+                    "arguments":[input.clone()]
+                }},
+                {"kind":"assign","place":{"kind":"local","id":1},"value":{
+                    "kind":"direct_call","reference":{"impl_hash":BOOTSTRAP_JSON_RENDERER,"required_contract_hash":BOOTSTRAP_LENGTH_CONTRACT},
+                    "signature":{"parameters":["Sequence<U8>","Sequence<U8>"],"argument_roles":["shared","shared"],"result":"Vector<U8>"},
+                    "arguments":[{"kind":"range_slice","base":input.clone(),"start":index("0"),"end":index("1")},output.clone()]
+                }},
+                {"kind":"return","value":output}
+            ]
+        }});
+        let mut body = body;
+        let package = &mut body["body"]["statements"][0]["initializer"]["reference"];
+        package["required_interface_hash"] = json!(crate::semantic_identity::interface_hash(
+            "stdlib.to_vec", package["required_contract_hash"].as_str().unwrap(),
+            package["function_signature_hash"].as_str().unwrap(),
+        ).unwrap());
+        assert!(body_hash(&body).is_ok());
+        for (path, value) in [
+            ("/arguments/1", input),
+            ("/reference/impl_hash", json!(BOOTSTRAP_DECIMAL_RENDERER)),
+            ("/signature/argument_roles/1", json!("exclusive")),
+        ] {
+            let mut changed = body.clone();
+            *changed["body"]["statements"][1]["value"].pointer_mut(path).unwrap() = value;
+            assert!(body_hash(&changed).is_err());
+        }
+        check_blocked(body);
     }
 
     /// Keep the two packed-field shapes tied to their respective providers.

@@ -3893,13 +3893,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 9, column 155: expected a complete byte view or Usize input"
-      },
+      "body_hash": "c109627a271e88b19d08d5d4bd8c7f6db58c45766631ca3e08989f561d46c010",
       "impl_hash": "c9fc831d7d10dcf0d454dabcf877c0cf2dd5d8a1fb6e5b1c7f8fb3cb9b492a7e",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "7286da471e43a66e974d17a6208b9c825eefdddeae37559dbc59419e2b4bcbff",

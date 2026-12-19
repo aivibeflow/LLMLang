@@ -2696,6 +2696,14 @@ order. It checks the length and continuation validation, preserves
 the three exact vector requirements, and uses the existing unsigned
 U64 remainder node with a nonzero literal divisor.
 
+The archived map-entry comparison preserves the string and unsigned
+number paths and their original call obligations. The exact JSON
+renderer reads a bounded shared input and the complete prefix before
+its owned result replaces that prefix. The varint reader takes the
+original shared suffix, and the decimal emitter takes the decoded
+number by value, a false signedness flag and the shared prefix.
+Those borrowed calls remain comparison-only.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

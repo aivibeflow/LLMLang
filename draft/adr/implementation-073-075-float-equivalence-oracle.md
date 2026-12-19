@@ -470,6 +470,17 @@ one incoming and three outgoing obligations under the archived vector
 bindings. The unsigned U64 remainder uses the existing canonical
 node with a nonzero literal divisor.
 
+The [archived map-entry renderer](../src/server/framing_map_comparison.rs)
+keeps the original string and unsigned number paths and all their
+stored call obligations. Its JSON call borrows a bounded shared
+input window and the complete current byte vector as the prefix.
+The fresh result then replaces that same local. This replacement
+is allowed in the comparison only under the exact JSON implementation
+and contract. The varint reader retains its shared suffix argument,
+and the decimal emitter retains the unsigned number, false signedness
+flag and shared prefix. The model keeps borrowed direct calls
+outside unified FUNCTIONS admission.
+
 The [archived field-type renderer](../src/server/framing_type_comparison.rs)
 has full historical emission and exact call-obligation checks plus
 native observations for literal and constant-reference encodings.

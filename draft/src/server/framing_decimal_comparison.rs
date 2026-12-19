@@ -10,7 +10,7 @@ use llmlang_spg::{
 };
 use quote::{quote, ToTokens};
 
-pub(super) const EMITTER: &str = "4c2f64de640216bbd3c57a0ecac833be1c9a451b5f44e930c5d116e0b6d36e5c";
+pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_DECIMAL_RENDERER as EMITTER;
 // Rebuild with tests/framing_decimal_reference.py.
 const HISTORICAL_BODY_HASH: &str = "98f06b03d8e4d363edfffba7b330de1a872dcb4843902f1c5e5328370ed5dc82";
 

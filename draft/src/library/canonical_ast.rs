@@ -30,7 +30,7 @@ pub mod guard_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
     DirectCallSignature, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
-    BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD, BOOTSTRAP_VERIFY_MATERIAL, BOOTSTRAP_WIRE_FIELD,
+    BOOTSTRAP_DECIMAL_RENDERER, BOOTSTRAP_JSON_RENDERER, BOOTSTRAP_VARINT, BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD, BOOTSTRAP_VERIFY_MATERIAL, BOOTSTRAP_WIRE_FIELD,
 };
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
@@ -7200,7 +7200,9 @@ fn validate_block(
             }
             Statement::Assign { place, value } => {
                 let place_type = match place {
-                    Place::Local { id } if next.original_vector(id) => {
+                    Place::Local { id } if next.original_vector(id)
+                        && (next.checked_link_join || !direct_call::replaces_framing_vector(*id, value)) =>
+                    {
                         return Err(invalid("cannot replace a byte vector in this projection"));
                     }
                     Place::Local { id } => active.get(id).cloned().ok_or_else(|| {
