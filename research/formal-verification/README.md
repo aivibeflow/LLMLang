@@ -40,6 +40,7 @@ This direction groups related research studies without changing their RT identif
 - [Dafny P01–P05 corpus](RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md) checks five fixed contracts and deliberate implementation faults, with two solver profiles and a scoped LLMLang transfer matrix.
 - [Dafny construct transfer](RT-07/RT-07-DAFNY-CONSTRUCT-TRANSFER-2026-11-25.md) compares thirteen documented constructs with candidate LLMLang obligations and evidence boundaries.
 - [Multi-backend integration and verification artifact cache](RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) — candidate adapters, persistent proof and certificate reuse, exact admission and VAC-01–15 execution plan.
+- [Dafny P05 recursive tree count](RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md) checks the postorder rank and count bound in Lean and the actual recursive binding and native mutation.
 - [Dafny P04 native link update](RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) proves reciprocity and frame preservation on the abstract update and exercises both independent counterexamples in the typed native arena.
 - [Dafny P02 native search](RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks a complete search recurrence and compares its exact decisions with 11,702 native inputs per optimization.
 - [Production backend correspondence replays](RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) — exact scalar Boogie capture with native checks and a [direct Z3 F64 companion](RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) with a finite bit-pattern oracle.
