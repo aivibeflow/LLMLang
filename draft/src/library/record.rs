@@ -633,6 +633,29 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn named_errno_slot_rejects_the_other_slot_reference() {
+        use crate::named_function_text::NamedFunctionText;
+        let contract = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+        let task = "builtin__libc_task_errno_slot";
+        let thread = "builtin__libc_thread_errno_slot";
+        let text = NamedFunctionText::from_primitive(
+            "{ /* caller trivia */ builtin__libc_task_errno_slot() }".parse().unwrap(), contract,
+        ).unwrap();
+        assert_eq!(text.text, "{ builtin__libc_task_errno_slot() }");
+        let ast = crate::primitive::wrapper_body(task, contract).unwrap();
+        let mut function = new_function(&"ab".repeat(32), &ast, contract, "x86_64", "linux");
+        function.named_text = Some(text);
+        let row = function.to_row().unwrap();
+        let raw = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let mut wire = wire::SemanticFunctionRecord::decode(raw.as_slice()).unwrap();
+        assert!(wire.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&raw).unwrap(), (function.impl_hash, row));
+        wire.canonical_text.as_mut().unwrap().primitive_reference =
+            Some(crate::primitive::reference(thread, contract).unwrap());
+        assert!(decode_unified_function_row(&wire.encode_to_vec()).is_err());
+    }
+
+    #[test]
     fn named_read_write_wire_commits_the_adapter_and_exact_requirement() {
         use crate::canonical_ast::{syscall_adapter::SyscallTail, PackageCall};
         use crate::named_function_text::NamedFunctionText;

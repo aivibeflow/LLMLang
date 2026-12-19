@@ -4334,6 +4334,11 @@ publication. Those templates have no implementation, so restamping
 them keeps the selected VersionHash. Exact ADR-059 wrapper
 facts still govern errno, byte counts, buffer obligations and continuation
 modes. Legacy `AbiResult` publications retain their exact stored identities.
+Within the unified text encoding, the four builtin wrappers carry the
+exact registered tail and a primitive reference. On restore, the reader
+resolves that reference with the provided contract, checks the complete
+canonical tail and checks the registered signature. An existing AST-only
+row can be reused when all semantic fields agree.
 Verification resolves the reference against
 the reader's registration, records the `primitive_contract_hash` in the
 run and reports the wrapper as `ASSUMED`. The run stays outside

@@ -69,6 +69,12 @@ use byte_control::ByteControl;
 const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
 const SYSCALL: &str = "builtin__syscall";
+const PRIMITIVE_TAILS: [(&str, &str, &str); 4] = [
+    (SYSCALL, SYSCALL_TAIL, crate::primitive::SYSCALL_I64_SIGNATURE),
+    ("builtin__trap", "{ builtin__trap() }", "() -> Never"),
+    ("builtin__libc_task_errno_slot", "{ builtin__libc_task_errno_slot() }", "() -> CMutPtr<I32>"),
+    ("builtin__libc_thread_errno_slot", "{ builtin__libc_thread_errno_slot() }", "() -> CMutPtr<I32>"),
+];
 
 #[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
@@ -1540,16 +1546,27 @@ impl NamedFunctionText {
                 "named syscall text changes the registered tail or operand order",
             ));
         }
-        let body = crate::primitive::wrapper_body(SYSCALL, contract)?;
-        let reference = body["body"]["statements"][0]["value"]["reference"]
-            .as_str()
-            .ok_or_else(|| invalid("missing registered syscall reference"))?;
+        Self::registered_primitive_text(SYSCALL, SYSCALL_TAIL, contract)
+    }
+
+    /// Format the complete tail of an existing registered primitive wrapper.
+    pub fn from_primitive(tokens: TokenStream, contract: &str) -> Result<Self> {
+        let (primitive, tail, _) = PRIMITIVE_TAILS.into_iter().find(|(_, tail, _)| {
+            let expected = tail.parse().expect("fixed primitive tail syntax");
+            match_tokens(expected, tokens.clone(), &mut BTreeMap::new())
+        }).ok_or_else(|| invalid("named primitive text changes the registered tail or operand order"))?;
+        Self::registered_primitive_text(primitive, tail, contract)
+    }
+
+    /// Store only the canonical text and the reference derived from its registration.
+    fn registered_primitive_text(primitive: &str, tail: &str, contract: &str) -> Result<Self> {
+        let reference = crate::primitive::reference(primitive, contract)?;
         let text = Self {
             version: TEXT_VERSION,
             record_field_type: None,
             record_constructor_type_hash: None,
-            text: SYSCALL_TAIL.to_owned(),
-            primitive_reference: Some(reference.into()),
+            text: tail.to_owned(),
+            primitive_reference: Some(reference),
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
@@ -1560,13 +1577,20 @@ impl NamedFunctionText {
         Ok(text)
     }
 
-    fn syscall_source(&self) -> Result<()> {
-        if self.version != TEXT_VERSION || self.text != SYSCALL_TAIL {
-            return Err(invalid(
-                "named syscall text changes the registered tail or operand order",
-            ));
+    /// Reconstruct a primitive wrapper using its exact registration and canonical tail.
+    fn primitive_body(&self, reference: &str, contract: &str) -> Result<Value> {
+        if self.version != TEXT_VERSION || self.adapter_reference.is_some()
+            || self.vector_clone_trap.is_some() || !self.package_references.is_empty()
+            || self.scalar_signature.is_some() || !self.scalar_references.is_empty()
+            || self.record_field_type.is_some() || self.record_constructor_type_hash.is_some()
+        {
+            return Err(invalid("invalid named primitive text envelope"));
         }
-        Ok(())
+        let primitive = crate::primitive::resolve(reference, contract)?;
+        if !PRIMITIVE_TAILS.iter().any(|(name, tail, _)| *name == primitive && *tail == self.text) {
+            return Err(invalid("named primitive text differs from the registered tail"));
+        }
+        crate::primitive::wrapper_body(primitive, contract)
     }
 
     pub fn from_foreign(declaration: &crate::unified_imports::ForeignDeclaration) -> Result<Self> {
@@ -1720,6 +1744,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(reference) = &self.primitive_reference {
+            return self.primitive_body(reference, contract);
+        }
         if let Some(body) = self.owned_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_write()? { return Ok(serde_json::to_value(body)?); }
@@ -1764,16 +1791,6 @@ impl NamedFunctionText {
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_body();
         }
-        if let Some(reference) = &self.primitive_reference {
-            self.syscall_source()?;
-            let body = crate::primitive::wrapper_body(SYSCALL, contract)?;
-            if body["body"]["statements"][0]["value"]["reference"] != *reference {
-                return Err(invalid(
-                    "named syscall text carries the wrong primitive reference",
-                ));
-            }
-            return Ok(body);
-        }
         if self.text.starts_with("extern ") {
             return self.foreign()?.canonical_body();
         }
@@ -1815,6 +1832,16 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.primitive_reference.is_some() {
+            let signature = crate::function_signature_text(&signature.typed)?;
+            return if PRIMITIVE_TAILS.iter().any(|(_, tail, prototype)| {
+                *tail == self.text && *prototype == signature
+            }) {
+                Ok(())
+            } else {
+                Err(invalid("named primitive text disagrees with its registered signature"))
+            };
+        }
         if self.record_constructor_type_hash.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named record constructor disagrees with its exact signature"));
@@ -1859,17 +1886,6 @@ impl NamedFunctionText {
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_tail()?.check_byte_transfer_signature(&signature.typed);
         }
-        if self.primitive_reference.is_some() {
-            if crate::function_signature_text(&signature.typed)?
-                != crate::primitive::SYSCALL_I64_SIGNATURE
-            {
-                return Err(invalid(
-                    "named syscall text disagrees with its registered I64 signature",
-                ));
-            }
-            return Ok(());
-        }
-
         if self.text.starts_with("extern ") {
             self.foreign()?;
             return Ok(());

@@ -104,6 +104,27 @@ pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str)
     llmlang_spg::primitive::wrapper_body(&name, provided).map(Some).map_err(validation)
 }
 
+/// Format an already projected registered primitive for Protobuf storage.
+pub(super) fn named_primitive(
+    source: &str, provided: &str,
+) -> Result<llmlang_spg::named_function_text::NamedFunctionText> {
+    use quote::ToTokens;
+    let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
+    llmlang_spg::named_function_text::NamedFunctionText::from_primitive(
+        syntax.to_token_stream(), provided,
+    ).map_err(validation)
+}
+
+/// Match a newly formatted primitive against a byte-preserved AST-only row.
+pub(super) fn same_primitive_with_existing_ast(existing: &Value, candidate: &Value) -> bool {
+    if existing.get("named_text").is_some() || !candidate["named_text"]["primitive_reference"].is_string() {
+        return false;
+    }
+    let mut ast_row = candidate.clone();
+    ast_row.as_object_mut().expect("semantic function row").remove("named_text");
+    &ast_row == existing
+}
+
 /// Resolve the registered primitive from a unified wrapper's immutable inputs.
 /// Check the exact selected implementation for a registered builtin
 /// requirement. A package name or a compatible scalar prototype alone

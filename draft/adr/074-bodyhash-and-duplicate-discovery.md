@@ -64,6 +64,12 @@ BodyHash and ImplHash before admission. This must succeed from clean Git
 without a persisted AST cache. A malformed body, noncanonical spelling,
 unsupported version, unresolved pin or mismatched identity fails closed.
 
+The unified text encoding for the four registered builtin wrappers stores
+one exact tail and its primitive reference. Restore resolves the reference
+with the provided contract and checks the full tail and exact registered
+signature before admission. An existing AST-only wrapper can be reused
+when all semantic fields agree.
+
 Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050.
 Retain target selectors in BINDINGS. The same semantic identity must retain any
 already stored immutable row. A local rename can produce different text

@@ -1220,6 +1220,16 @@ fn convert_package(
     } else {
         FunctionConversions::default()
     };
+    if let Some(current) = server.state.snapshots.get(&unified_key(&name)) {
+        let existing = &current.tables["functions"];
+        for (id, row) in converted.tables.get_mut("functions").expect("unified table set") {
+            if let Some(prior) = existing.get(id).filter(|prior| {
+                unified_source::same_primitive_with_existing_ast(prior, row)
+            }) {
+                row.clone_from(prior);
+            }
+        }
+    }
     for old in signature_map.keys() {
         if converted.tables["functions"].values().any(|row| row["function_signature_hash"] == *old)
             || converted.tables["interfaces"].values().any(|row| row["function_signature_hash"] == *old)
@@ -1817,16 +1827,14 @@ fn convert_local_source_body(
         }
         let body = unified_source::project_primitive(&source, &active.typed, &provided)?
             .ok_or_else(|| validation("missing registered Linux syscall body"))?;
-        use quote::ToTokens;
-        let named: syn::Block = syn::parse_str(&source).map_err(validation)?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_syscall(
-            named.to_token_stream(), &provided,
-        ).map_err(validation)?;
+        let text = unified_source::named_primitive(&source, &provided)?;
         return finish_local_conversion(tables, old_impl, &active_hash, provided, scope, body, Some(text));
     }
     if let Some(ast) = unified_source::project_primitive(&source, &signature.typed, &provided)
         .map_err(|error| unadmitted(old_impl, error.message))? {
-        return finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, None);
+        let text = unified_source::named_primitive(&source, &provided)
+            .map_err(|error| unadmitted(old_impl, error.message))?;
+        return finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, Some(text));
     }
     // The callable-form boundary of the production authoring projection: the
     // total and overflow-option forms are outside the unified increment, so

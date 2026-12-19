@@ -3097,6 +3097,17 @@ fn the_shipped_builtin_records_exact_primitive_assumptions() {
     let converted = &reopened.state.snapshots[&new_id];
     let functions = &converted.tables["functions"];
     assert_eq!(functions.len(), 4);
+    let restored = llmlang_spg::load(
+        &reopened.package_path(converted).unwrap(),
+        &llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+        llmlang_spg::LoadOptions::default(),
+    ).unwrap();
+    for (key, row) in functions {
+        let primitive = unified_source::primitive_name(row).unwrap().unwrap();
+        let name = row["named_text"]["text"].as_str().unwrap();
+        assert!(name.starts_with(&format!("{{ {primitive}(")), "{name}");
+        assert_eq!(&restored.tables["functions"][key], row);
+    }
     let syscall = mapping_impl(directory.path(), &syscall_old);
     let row = &functions[&syscall];
     assert_eq!(unified_source::primitive_name(row).unwrap(), Some("builtin__syscall"));

@@ -1518,15 +1518,8 @@ fn put_unified_function(
     }
     super::startup_frame::check_requirements(package, &parsed.typed, source, provided, (arch, os))?;
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
-        let named_text = if parsed.typed["result"] == "I64" {
-            let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
-            Some(llmlang_spg::named_function_text::NamedFunctionText::from_syscall(
-                named.to_token_stream(), provided,
-            ).map_err(crate::validation)?)
-        } else {
-            None
-        };
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
+        let named_text = super::unified_source::named_primitive(source, provided)?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named_text));
     }
     if !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty() {
         use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
@@ -2022,7 +2015,9 @@ fn stage_unified_function(
     // second row is staged, and a conflicting payload under an existing
     // identity fails closed.
     if let Some(existing) = package.tables["functions"].get(&identity) {
-        if existing != &row {
+        // An already stored primitive AST is the immutable representation
+        // for that identity. Reuse it only when every semantic field agrees.
+        if existing != &row && !super::unified_source::same_primitive_with_existing_ast(existing, &row) {
             return Err(invalid("conflicting immutable implementation"));
         }
         return Ok(identity);
@@ -3425,6 +3420,23 @@ mod tests {
     fn apply_imports(package: &mut Package, operations: Value) -> Result<ChangeResult> {
         let mut selection = Selection::default();
         apply("test", package, &mut selection, operations, |_| Ok(Vec::new()))
+    }
+
+    #[test]
+    fn named_primitive_authoring_reuses_an_exact_ast_only_row() {
+        let mut package = unified_package();
+        let contract = super::super::bootstrap_path::CONTRACT;
+        let source = "{ builtin__trap() }";
+        let signature = llmlang_spg::parse_function_signature(&package.manifest, "() -> Never").unwrap();
+        let body = llmlang_spg::primitive::wrapper_body("builtin__trap", contract).unwrap();
+        let id = stage_unified_function(&mut package, &signature, body.clone(), contract, ("", ""), None).unwrap();
+        let existing = package.tables["functions"][&id].clone();
+        let named = super::super::unified_source::named_primitive(source, contract).unwrap();
+        assert_eq!(
+            stage_unified_function(&mut package, &signature, body, contract, ("", ""), Some(named)).unwrap(),
+            id,
+        );
+        assert_eq!(package.tables["functions"][&id], existing);
     }
 
     #[test]

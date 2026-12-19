@@ -1,8 +1,10 @@
-"""Restore the named I64 primitive wrapper and exercise real Linux read/write."""
+"""Restore the four named builtin wrappers and exercise the Linux syscall ABI."""
 
 import argparse
 import os
 from pathlib import Path
+import resource
+import signal
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -17,6 +19,11 @@ SIGNATURE = ("(number: USize, arg0: USize, arg1: USize, arg2: USize, "
 BODY = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }"
 TARGET = {"arch": "x86_64", "os": "linux"}
 BUILD = {"target": "linux-x86_64", "package_name": "builtin"}
+WRAPPERS = (
+    ("trap", "() -> Never"),
+    ("libc_thread_errno_slot", "() -> CMutPtr<I32>"),
+    ("libc_task_errno_slot", "() -> CMutPtr<I32>"),
+)
 
 
 def exercise(server, work):
@@ -28,6 +35,13 @@ def exercise(server, work):
             operations = public_function("builtin", "syscall", SIGNATURE, body)
             operations[0].update(TARGET)
             operations[2].update(TARGET)
+            if key == "exact":
+                for name, signature in WRAPPERS:
+                    wrapper = public_function("builtin", name, signature, f"{{ builtin__{name}() }}")
+                    if name != "trap":
+                        wrapper[0].update(TARGET)
+                        wrapper[2].update(TARGET)
+                    operations.extend(wrapper)
             changes = [{"op": "put_contract", "id": "plain", "rules": []}, *operations]
             result = apply(client, workspace, key, changes, succeeds=key == "exact")
             if key != "exact":
@@ -41,6 +55,15 @@ def exercise(server, work):
         assert row["primitiveReference"] == tail["reference"]
         assert tail["arguments"] == [{"kind": "binding", "id": i} for i in range(7)]
         assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+        for name, _ in WRAPPERS:
+            wrapper = records[result["identities"][name]]
+            assert wrapper["canonicalBody"] == f"{{ builtin__{name}() }}"
+            assert wrapper["canonicalTextVersion"] == 1
+            tail = wrapper["semanticBody"]["body"]["statements"][0]
+            assert tail["kind"] == ("discard" if name == "trap" else "return")
+            assert wrapper["primitiveReference"] == tail["value"]["reference"]
+            assert "arguments" not in tail["value"]
+            assert wrapper["bodyHash"] == digest("llmlang-semantic-ast/v1", wrapper["semanticBody"])
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
@@ -50,7 +73,7 @@ def exercise(server, work):
         assert client.call("inspect_spg", {})["packages"] == []
         restored = client.call("import_package", {"path": str(path)})
         assert restored["version_hash"] == package["version_hash"]
-        assert client.call("inspect_spg", {"package_name": "builtin", "mode": "raw"})["tables"]["functions"][pin] == row
+        assert client.call("inspect_spg", {"package_name": "builtin", "mode": "raw"})["tables"]["functions"] == records
         wrong = client.call("build_package", {**BUILD, "expected_version_hash": "f" * 64}, succeeds=False)
         assert wrong["code"] == "MissingDependency", wrong
         for level, receipt in receipts.items():
@@ -59,11 +82,15 @@ def exercise(server, work):
             })
             assert built["build_inputs"] == receipt
             execute(work, built, level)
-    print(f"Restored {pin} with {row['primitiveReference']} and observed real read/write, EOF and errno at O0/O3")
+    print(f"Restored four named builtin wrappers including {pin} and ran Linux syscall O0/O3 controls")
 
 
 def execute(work, built, level):
-    symbol = built["exports"]["builtin.syscall"]
+    exports = built["exports"]
+    # The two errno slots are source operations instantiated in LLMLang callers.
+    assert set(exports) == {"builtin.syscall", "builtin.trap"}, exports
+    symbol = exports["builtin.syscall"]
+    trap = exports["builtin.trap"]
     source = work / f"io_{level}.rs"
     source.write_text(f"""
 use std::io::{{Read, Write}};
@@ -72,6 +99,9 @@ use std::os::fd::AsRawFd;
 use std::os::unix::net::UnixStream;
 
 fn main() {{
+    if std::env::args().nth(1).as_deref() == Some("trap") {{
+        unsafe {{ llmlang_native::{trap}() }}
+    }}
     let (own, mut peer) = UnixStream::pair().unwrap();
     let fd = own.as_raw_fd() as usize;
     let syscall = |number, a, b, c| {{
@@ -101,6 +131,11 @@ fn main() {{
     ], capture_output=True, timeout=60)
     assert compilation.returncode == 0, compilation.stderr.decode()
     subprocess.run([executable], check=True, timeout=10)
+    def disable_core_dump():
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    aborted = subprocess.run([executable, "trap"], timeout=10, preexec_fn=disable_core_dump)
+    assert aborted.returncode == -signal.SIGABRT, aborted.returncode
 
 
 if __name__ == "__main__":
