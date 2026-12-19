@@ -56,6 +56,8 @@ These observations cover the selected profiles on Linux x86-64, one fixed declar
 
 The comparison advances the [production correspondence gate](../../../PLAN.md#review-and-verification-gates), keeping source identity, backend disposition and executed behavior distinct. The test uses the existing [ABI boundary decision](../../../draft/adr/019-bidirectional-native-library-abi.md) and observes the separation in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) between checked source claims and linked target evidence. It makes no change to the required profile or proof gate.
 
+The [subsequent Rust metadata study](RT-33-EXACT-RUST-METADATA-PATH.md) replays one exact O3 output and independently varies the input path, working directory and output path.
+
 ## Reproduction
 
 Use the locked Toolchain, CPython 3.12.14, Rust 1.85.1, GCC 14.2.0-19 and GNU binutils 2.44 on x86-64 Linux. Run with the normal server replay environment for these tools. The [runner](EXACT-LAYOUT-DUAL-ABI-01/run.py) pins the exact server binary and relevant implementation sources and emits the reproducible [receipt](EXACT-LAYOUT-DUAL-ABI-01/evidence.json). The [raw Rust archive samples](EXACT-LAYOUT-DUAL-ABI-01/observed-rust-archives.json) preserve the whole-file and metadata-member identities actually obtained at seeds 37 and 91. A fresh copy of those samples can differ. The diagram was checked against the runner. Hosted rendering was not tested.
