@@ -19,6 +19,12 @@ The scanner reaches all 1,338 research documents when linked directories are bro
 
 Ten groups of equal bytes retain distinct tracked path roles and sources. The structural inventory does not decide supersession between near copies. The previous branch relationship audit separately identifies the scoped correction to stale ADR-014 guidance. Roles of repeated result/fixture bytes and substantive claim equivalence require review of the linked evidence.
 
+## Continuation checkpoint
+
+At `b2cb970399eda57fe1e1068fb2eb1df60107374b` the same archive and content check verifies 4,813 artifacts, including 1,365 Markdown/MDX documents. The base-to-checkpoint delta has 547 added paths, 40 changed paths and zero removals. With directory browsing all 4,813 artifacts are reachable. Document links alone reach 3,468 artifacts, including 1,286 Markdown/MDX documents. The 38 unresolved local-path occurrences are confined to the original partial upstream snapshots: 32 in OCI and six in Alive2. The 13 selected upstream files still match their declared snapshot bytes.
+
+The [checkpoint receipt](BRANCH-INVENTORY-01/continuation-b2cb9703.json) and [reconstructible delta](BRANCH-INVENTORY-01/continuation-b2cb9703-delta.tsv) reproduced byte for byte at Python hash seeds 37 and 91. Run the same inventory command below with `--branch b2cb970399eda57fe1e1068fb2eb1df60107374b`. This checkpoint measures reachability of tracked contents and leaves claim-level semantic relationships to the separate corpus reports.
+
 ## Concept clauses and consequences
 
 The concept source blobs are unchanged from the latest main-tree companion pass. The new structure check pairs all 85 shared numbered sections or stages and compares all 22 fenced examples exactly. The Russian concept uses English prose for §3.4. The following review reads the technical claims across the shared sections and records significant scope or modality differences. It does not attempt stylistic localization.

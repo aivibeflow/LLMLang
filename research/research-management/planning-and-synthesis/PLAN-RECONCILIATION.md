@@ -30,7 +30,7 @@ The result is a complete index of the pinned checklist and its recorded evidence
 
 ## Continuation evidence and external prerequisites
 
-The checklist observed at `e34d93958c22dfa72187c9ec8c3233f743794c6c` has 65 checked rows and 14 open rows. The counts apply to the same 79 entry scopes. The follow-ups expand the evidence supporting the open rows.
+The checklist contains 65 checked rows and 14 open rows at both the original continuation pin `e34d93958c22dfa72187c9ec8c3233f743794c6c` and the later checkpoint `b2cb970399eda57fe1e1068fb2eb1df60107374b`. The counts apply to the same 79 entry scopes. The later inventory verifies 4,813 browsable research artifacts. [Checkpoint receipt](../RT-00/BRANCH-INVENTORY-01/continuation-b2cb9703.json)
 
 | Scope | Additional continuation evidence |
 | --- | --- |
