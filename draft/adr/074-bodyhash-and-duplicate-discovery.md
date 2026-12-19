@@ -83,6 +83,13 @@ parameter names and types and reconstructs the same counted loop, including
 its bound and progress measure. The framing verifier still checks the
 reconstructed body.
 
+Guarded byte range text preserves explicit `USize` declarations for
+slice lengths and accepts grouping parentheses around the shared
+window and its bounds. For the inline literal form, the writer renders
+the canonical comparison from the checked window and exact literal.
+Both routes reconstruct the ordered bounds checks before the slice
+comparison.
+
 Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050.
 Retain target selectors in BINDINGS. The same semantic identity must retain any
 already stored immutable row. A local rename can produce different text

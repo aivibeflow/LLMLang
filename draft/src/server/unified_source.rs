@@ -124,12 +124,12 @@ pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> boo
     let store = candidate["named_text"]["scalar_signature"].is_string()
         && candidate["canonical_body"]["body"]["result"] == "Unit"
         && candidate["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "simd_store";
-    let scan = candidate["canonical_body"]["body"]["result"] == "Bool"
+    let guarded = candidate["canonical_body"]["body"]["result"] == "Bool"
         && candidate.get("named_text").is_some_and(|text| {
             serde_json::from_value::<llmlang_spg::named_function_text::NamedFunctionText>(text.clone())
-                .is_ok_and(|text| text.is_framing_scan())
+                .is_ok_and(|text| text.is_framing_scan() || text.is_guarded_range())
         });
-    if !(primitive || store || scan) {
+    if !(primitive || store || guarded) {
         return false;
     }
     let mut ast_row = candidate.clone();

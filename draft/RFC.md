@@ -2605,6 +2605,9 @@ The admitted bounded byte guard also accepts an inline byte literal
 after checking `start <= end <= len(input)` on the same buffer. The
 stored named text keeps the three parameter names and round-trips the
 complete literal bytes and short-circuit guard order.
+The inline writer renders that form from the checked range and literal.
+For a bound declared as `USize` or a window with grouping parentheses,
+named text restores the same ordered checks and shared read.
 For a scanner's conditional initializer, two complete immutable U8
 literal views bind a shared sequence temporary through the existing
 `if` and `temp_let` nodes. Keep the exact bytes and length in each arm

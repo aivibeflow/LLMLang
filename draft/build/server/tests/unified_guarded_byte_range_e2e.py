@@ -40,6 +40,9 @@ SUFFIX_SOURCE = BOUNDED_SOURCE.replace("start > end || end >", "start >").replac
 EMPTY_SUFFIX_SOURCE = SUFFIX_SOURCE.replace(r"\0\xff\x00", "")
 EMPTY_SOURCE = BOUNDED_SOURCE.replace(r'\0\xff\x00', '')
 INLINE_SOURCE = BOUNDED_SOURCE.replace(r'    let marker = b"\0\xff\x00";' + "\n", "").replace("!= marker", '!= b"linux"')
+INLINE_AUTHOR = INLINE_SOURCE.replace("&source[start..end]", "source[(start)..(end)]").replace("    true\n", "    return true;\n")
+PREFIX_AUTHOR = PREFIX_SOURCE.replace("let width =", "let width: USize =").replace("&source[..width]", "&(source[(0)..(width)])")
+SUFFIX_AUTHOR = SUFFIX_SOURCE.replace("&source[start..]", "&(source[(start)..])")
 BUILD = {"target": "linux-x86_64", "package_name": PACKAGE}
 
 
@@ -141,11 +144,11 @@ def author(client):
     workspace = create(client, PACKAGE)
     controls(client, workspace)
     staged = apply(client, workspace, "author", [
-        PLAIN, *public_function(PACKAGE, "prefix", PREFIX_SIG, PREFIX_SOURCE),
+        PLAIN, *public_function(PACKAGE, "prefix", PREFIX_SIG, PREFIX_AUTHOR),
         *public_function(PACKAGE, "bounded", BOUNDED_SIG, BOUNDED_SOURCE),
-        *public_function(PACKAGE, "inline", BOUNDED_SIG, INLINE_SOURCE),
+        *public_function(PACKAGE, "inline", BOUNDED_SIG, INLINE_AUTHOR),
         *public_function(PACKAGE, "empty", BOUNDED_SIG, EMPTY_SOURCE),
-        *public_function(PACKAGE, "suffix", SUFFIX_SIG, SUFFIX_SOURCE),
+        *public_function(PACKAGE, "suffix", SUFFIX_SIG, SUFFIX_AUTHOR),
         *public_function(PACKAGE, "empty_suffix", SUFFIX_SIG, EMPTY_SUFFIX_SOURCE),
     ])
     verify(client, staged)
@@ -163,7 +166,7 @@ def inspect(client, identities):
     guard["condition"]["right"]["right"] = init["initializer"]
     inline["body"]["statements"].pop(0)
     bodies["inline"] = inline
-    hashes = {}
+    hashes, texts = {}, {}
     for name, body in bodies.items():
         row = graph["functions"][identities[name]]
         assert row["canonicalTextVersion"] == 1
@@ -172,9 +175,12 @@ def inspect(client, identities):
             assert row["canonicalBody"] == INLINE_SOURCE
         else:
             assert "source[" in row["canonicalBody"] and "return false;" in row["canonicalBody"]
+            if name == "prefix":
+                assert "let width: USize =" in row["canonicalBody"]
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert row["bodyHash"] == hashes[name]
-    return hashes
+        texts[name] = row["canonicalBody"]
+    return hashes, texts
 
 
 def check_native(work, built, level):
@@ -236,7 +242,7 @@ def exercise(server, work, store):
     check_original_guard()
     with session(server, work / "author", store) as client:
         package, identities = author(client)
-        hashes = inspect(client, identities)
+        hashes, texts = inspect(client, identities)
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
@@ -245,7 +251,7 @@ def exercise(server, work, store):
         assert client.call("inspect_spg", {})["packages"] == []
         imported = client.call("import_package", {"path": str(checkout)})
         assert imported["version_hash"] == package["version_hash"]
-        assert inspect(client, identities) == hashes
+        assert inspect(client, identities) == (hashes, texts)
         error = client.call("build_package", {**BUILD, "expected_version_hash": "f" * 64}, succeeds=False)
         assert error["code"] == "MissingDependency", error
         for level, receipt in receipts.items():

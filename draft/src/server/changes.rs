@@ -1745,10 +1745,17 @@ fn put_unified_function(
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
         let range = llmlang_spg::canonical_ast::GuardedByteRange::check(&body);
-        let inline = matches!(range, Some(llmlang_spg::canonical_ast::GuardedByteRange::BoundedInline(_)));
+        let inline = match range {
+            Some(llmlang_spg::canonical_ast::GuardedByteRange::BoundedInline(bytes)) =>
+                Some(llmlang_spg::named_function_text::NamedFunctionText::from_inline_guarded_range(parsed, bytes)
+                    .map_err(crate::validation)?),
+            _ => None,
+        };
         let guarded_window = range.is_some();
         let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
-        let named_text = if inline || super::guarded_byte_read::is_field_end(&parsed.typed)
+        let named_text = if let Some(inline) = inline {
+            Some(inline)
+        } else if super::guarded_byte_read::is_field_end(&parsed.typed)
             || super::guarded_byte_read::is_framing_header(&parsed.typed)
             || super::guarded_byte_read::is_token_scan(&parsed.typed)
             || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {

@@ -668,6 +668,32 @@ impl NamedFunctionText {
         }))
     }
 
+    /// Render the existing inline comparison form from its checked literal and signature.
+    pub fn from_inline_guarded_range(signature: &FunctionSignature, bytes: &[u8]) -> Result<Self> {
+        let (parameters, _) = Form::BoundedLiteral.prototype();
+        let actual = signature.typed["parameters"].as_array()
+            .filter(|values| values.len() == parameters.len())
+            .ok_or_else(|| invalid("expected the inline guarded range signature"))?;
+        let mut names = parameters.iter().zip(actual).map(|((placeholder, _), parameter)| {
+            let name = parameter["name"].as_str().ok_or_else(|| invalid("missing guarded range parameter"))?;
+            syn::parse_str::<syn::Ident>(name).map_err(|error| invalid(error.to_string()))?;
+            Ok(((*placeholder).to_owned(), name.to_owned()))
+        }).collect::<Result<BTreeMap<_, _>>>()?;
+        names.insert("__bounded_literal".into(), proc_macro2::Literal::byte_string(bytes).to_string());
+        let source = Form::BoundedLiteral.render(&names)?;
+        let text = Self::from_source_tokens(source.parse().map_err(|_| invalid("invalid guarded range text"))?)?;
+        text.check_signature(signature)?;
+        Ok(text)
+    }
+
+    /// Identify named text that records an already checked shared-byte window.
+    pub fn is_guarded_range(&self) -> bool {
+        match self.scalar_signature.as_deref() {
+            Some(signature) => matches!(context::Context::parse(signature), Ok(Some(context::Context::Range(_)))),
+            None => self.parse().is_ok_and(|(form, _)| matches!(form, Form::BoundedLiteral)),
+        }
+    }
+
     pub fn from_frame_layout(
         tokens: TokenStream, signature: &FunctionSignature,
     ) -> Result<Option<Self>> {

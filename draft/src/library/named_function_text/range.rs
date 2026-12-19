@@ -4,7 +4,7 @@ use crate::canonical_ast::{
     Comparison, GuardedByteRange, ScalarBody, ScalarType,
 };
 use crate::{invalid, Result};
-use syn::{BinOp, Block, Expr, Ident, Lit, Pat, RangeLimits, Stmt};
+use syn::{BinOp, Block, Expr, ExprIndex, Ident, Lit, Pat, RangeLimits, Stmt, Type};
 
 fn unsupported() -> crate::Error {
     invalid("unsupported named guarded range expression or statement")
@@ -16,6 +16,35 @@ fn word() -> BodyType {
 
 fn bytes() -> BodyType {
     BodyType::Sequence { element: Box::new(BodyType::Scalar(ScalarType::U8)), role: BorrowRole::Shared }
+}
+
+/// Skip grouping parentheses when identifying a shared window.
+fn unparenthesized(mut expr: &Expr) -> &Expr {
+    while let Expr::Paren(paren) = expr {
+        if !paren.attrs.is_empty() {
+            break;
+        }
+        expr = &paren.expr;
+    }
+    expr
+}
+
+/// Lower a half-open window behind a shared reference.
+fn window(index: &ExprIndex) -> Result<E> {
+    let Expr::Range(range) = unparenthesized(&index.index) else { return Err(unsupported()); };
+    if !index.attrs.is_empty() || !range.attrs.is_empty()
+        || !matches!(range.limits, RangeLimits::HalfOpen(_))
+        || (range.start.is_none() && range.end.is_none())
+    {
+        return Err(unsupported());
+    }
+    let start = range.start.as_deref().map(expression).transpose()?
+        .unwrap_or_else(|| E::Integer { ty: ScalarType::Usize, value: "0".into() });
+    Ok(E::RangeSlice {
+        base: Box::new(expression(&index.expr)?),
+        start: Box::new(start),
+        end: range.end.as_deref().map(expression).transpose()?.map(Box::new),
+    })
 }
 
 fn expression(value: &Expr) -> Result<E> {
@@ -40,19 +69,9 @@ fn expression(value: &Expr) -> Result<E> {
             }
             E::SliceLen { operand: Box::new(expression(&call.args[0])?) }
         }
-        Expr::Reference(reference) if reference.mutability.is_none() => {
-            let Expr::Index(index) = reference.expr.as_ref() else { return Err(unsupported()) };
-            let Expr::Range(range) = index.index.as_ref() else { return Err(unsupported()) };
-            if !matches!(range.limits, RangeLimits::HalfOpen(_)) {
-                return Err(unsupported());
-            }
-            let start = range.start.as_deref().map(expression).transpose()?
-                .unwrap_or_else(|| E::Integer { ty: ScalarType::Usize, value: "0".into() });
-            E::RangeSlice {
-                base: Box::new(expression(&index.expr)?),
-                start: Box::new(start),
-                end: range.end.as_deref().map(expression).transpose()?.map(Box::new),
-            }
+        Expr::Reference(reference) if reference.attrs.is_empty() && reference.mutability.is_none() => {
+            let Expr::Index(index) = unparenthesized(&reference.expr) else { return Err(unsupported()); };
+            return window(index);
         }
         Expr::Binary(binary) => {
             let left = Box::new(expression(&binary.left)?);
@@ -74,8 +93,14 @@ fn statements(block: &Block) -> Result<Vec<S>> {
     block.stmts.iter().enumerate().map(|(index, statement)| {
         Ok(match statement {
             Stmt::Local(local) => {
-                let Pat::Ident(binding) = &local.pat else { return Err(unsupported()) };
-                if binding.mutability.is_some() {
+                let (pat, annotation) = match &local.pat {
+                    Pat::Type(typed) if typed.attrs.is_empty() => (typed.pat.as_ref(), Some(typed.ty.as_ref())),
+                    pat => (pat, None),
+                };
+                let Pat::Ident(binding) = pat else { return Err(unsupported()); };
+                if !binding.attrs.is_empty() || binding.mutability.is_some()
+                    || binding.by_ref.is_some() || binding.subpat.is_some()
+                {
                     return Err(unsupported());
                 }
                 let initializer = expression(&local.init.as_ref().ok_or_else(unsupported)?.expr)?;
@@ -84,6 +109,13 @@ fn statements(block: &Block) -> Result<Vec<S>> {
                     E::SliceLen { .. } => word(),
                     _ => return Err(unsupported()),
                 };
+                if let Some(annotation) = annotation {
+                    if ty != word() || !matches!(annotation,
+                        Type::Path(path) if path.qself.is_none() && path.path.is_ident("USize"))
+                    {
+                        return Err(invalid("named guarded range local annotation disagrees with its initializer"));
+                    }
+                }
                 S::Let { name: binding.ident.to_string(), ty, initializer }
             }
             Stmt::Expr(Expr::If(branch), None) if branch.else_branch.is_none() => S::If {
@@ -108,4 +140,27 @@ pub(super) fn project(block: &Block, parameters: &[Ident]) -> Result<ScalarBody>
         return Err(invalid("named guarded range requires the ordered bounds and exact shared window"));
     }
     Ok(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn annotated_bound_and_grouped_window_replay_the_same_checked_prefix() {
+        let source = r#"{
+            let prefix = b"a";
+            let width: USize = slice::len(prefix);
+            if slice::len(input) <= width || &(input[(0)..(width)]) != prefix {
+                return false;
+            }
+            true
+        }"#;
+        let input = syn::parse_str("input").unwrap();
+        let replay = |source: &str| project(&syn::parse_str(source).unwrap(), std::slice::from_ref(&input));
+        let expected = source.replace("width: USize", "width").replace("&(input[(0)..(width)])", "&input[..width]");
+        assert_eq!(replay(source).unwrap(), replay(&expected).unwrap());
+        assert!(replay(&source.replace("width: USize", "width: U64")).is_err());
+        assert!(replay(&source.replace("slice::len(input) <= width || ", "")).is_err());
+    }
 }

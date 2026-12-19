@@ -87,8 +87,13 @@ reuse of a consumed binding and compares independent ASTs and BodyHashes.
 The [bounded append replay](draft/build/server/tests/unified_stdlib_bounded_append_e2e.py)
 uses the original stdlib contract and tests the preflight, early returns
 and contents. The [range replay](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
-covers proper prefixes, bounded windows, open suffixes and empty literals
-without changing the stored inline-literal form. The [scalar replay](draft/build/server/tests/unified_size_spelling_e2e.py)
+covers proper prefixes, bounded windows, open suffixes and empty literals.
+An explicit `USize` length local and parenthesized window operands restore
+the same AST and preserve authored names. The inline reader's existing
+canonical spelling can also be produced from an inline authoring form with
+explicit return and grouped bounds. The File and SQLite replays derive the
+existing publication VersionHash and check 4,129 results per build at O0 and
+O3 with the existing verification path. The [scalar replay](draft/build/server/tests/unified_size_spelling_e2e.py)
 covers USize literals and casts, typed lets, nested branches, explicit
 failure and runtime narrowing. The exact signatures and required call
 references remain part of replay context.
