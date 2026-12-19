@@ -647,6 +647,13 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == "owned_c_string" {
                     return Err(invalid("functions: owned C-string conversion is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == "checked_c_string"
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none())
+                {
+                    return Err(invalid("functions: checked C-string requires exact named Linux x86-64 source"));
+                }
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
                 if function.canonical_body["body"]["kind"] == "stdio_entry" {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

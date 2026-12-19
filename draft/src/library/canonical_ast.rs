@@ -15,7 +15,7 @@ pub mod utf8_transfer;
 pub mod syscall_adapter;
 pub mod file_acquisition;
 pub(crate) mod file_close;
-pub(crate) mod c_string;
+pub mod c_string;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
@@ -117,6 +117,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_close::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {
         c_string::canonical_body(ast)?
+    } else if ast["body"]["kind"] == "checked_c_string" {
+        c_string::canonical_active_body(ast)?
     } else if ast["body"]["kind"] == "file_acquisition" {
         file_acquisition::FileAcquisition::from_body(ast)?.canonical_body()?
     } else if file_transfer::Mode::from_body(ast).is_some() {

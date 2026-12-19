@@ -153,6 +153,7 @@ mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
 mod owned_text;
+mod owned_c_string;
 mod utf8_transfer;
 mod primitive_contracts;
 mod proof_certificates;
@@ -1326,6 +1327,14 @@ impl Server {
                     return Err(validation("File transfer requires its exact Linux contract and ordinary binding"));
                 }
             }
+            if owned_c_string::covers(function)
+                && (name != "stdlib.cstring_from_bytes" || program.name != "stdlib"
+                    || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("checked C-string requires its exact Linux contract and ordinary binding"));
+            }
             if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(function)
                 && (name != "stdlib.io.write_all" || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1913,7 +1922,12 @@ impl Server {
             &program.tables["functions"][caller]));
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
-            if owned_text::form(row).is_some() {
+            if owned_c_string::covers(row) {
+                let (calls, _) = owned_c_string::checked_row(package, row)?;
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing C-string binding catalog"))?;
+                *references = owned_c_string::select(package, catalog, calls)?.into_iter().collect();
+            } else if owned_text::form(row).is_some() {
                 let (shape, call, _) = owned_text::checked_row(package, row)?;
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing UTF-8 ownership binding catalog"))?;
@@ -1997,6 +2011,9 @@ impl Server {
                     unified_source::vector_clone_call(row, &self.dependency_packages(program)?)?;
                 } else if decimal_text::applies(row) {
                     let (_, trap) = decimal_text::checked_row(package, row)?;
+                    decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
+                } else if owned_c_string::covers(row) {
+                    let (_, trap) = owned_c_string::checked_row(package, row)?;
                     decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
                 } else if owned_text::form(row).is_some() {
                     if let Some(trap) = owned_text::checked_row(package, row)?.2 {
@@ -2324,6 +2341,9 @@ impl Server {
                 } else if owned_text::form(row).is_some() {
                     owned_text::checked_row(package, row)?.2
                         .map(|trap| decimal_text::verify_trap(trap, dependencies)).transpose()?
+                } else if owned_c_string::covers(row) {
+                    let (_, trap) = owned_c_string::checked_row(package, row)?;
+                    Some(decimal_text::verify_trap(trap, dependencies)?)
                 } else {
                     None
                 };

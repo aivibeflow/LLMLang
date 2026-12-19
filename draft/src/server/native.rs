@@ -3610,6 +3610,12 @@ fn lower_body(
             requirements.requires_std = true;
             return Ok((body, BTreeSet::new()));
         }
+        if super::owned_c_string::covers(row) {
+            let (body, resolved) = super::owned_c_string::lower(package, row, bindings)?;
+            pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, resolved.into_iter().collect()));
+        }
         if super::owned_text::form(row).is_some() {
             let (body, resolved) = super::owned_text::lower(package, row, bindings)?;
             pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));

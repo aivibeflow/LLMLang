@@ -380,6 +380,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if primitive_name(row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
+    if super::owned_c_string::covers(row) {
+        return super::owned_c_string::reference_ir(package, row);
+    }
     if super::owned_text::form(row).is_some() {
         return super::owned_text::reference_ir(package, row);
     }
@@ -505,7 +508,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
-        || super::owned_text::form(row).is_some()
+        || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
         || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
     {
         return Ok(false);

@@ -2516,6 +2516,12 @@ pub(super) fn job(
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
     }
+    if let ([rule], Some(catalog), true) = (rules, catalog, super::owned_c_string::covers(row)) {
+        let (calls, _) = super::owned_c_string::checked_row(package, row)?;
+        super::owned_c_string::select(package, catalog, calls)?;
+        let source = row["named_text"]["text"].as_str().ok_or_else(unsupported)?;
+        return c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog);
+    }
     if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
         use llmlang_spg::canonical_ast::owned_text::Form;
         let (form, provider, _) = super::owned_text::checked_row(package, row)?;

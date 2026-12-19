@@ -1665,6 +1665,13 @@ fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::canonical_ast::c_string::is_signature(parsed) {
+        if owner != "stdlib" {
+            return Err(invalid("checked C-string authoring requires its stdlib owner"));
+        }
+        let (text, body) = super::owned_c_string::project(package, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::canonical_ast::owned_text::Form::of_signature(parsed).is_some() {
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));

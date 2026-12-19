@@ -888,7 +888,8 @@ impl Gate<'_> {
                             || (super::decimal_text::applies(row) && matches!(path.as_str(),
                                 "/canonical_body/body/statements/4/then_branch/0"
                                 | "/canonical_body/body/statements/5/arms/1/statements/0"
-                            )) || super::owned_text::form(row).is_some_and(|form| form.abort_site(&path));
+                            )) || super::owned_text::form(row).is_some_and(|form| form.abort_site(&path))
+                            || (super::owned_c_string::covers(row) && path == "/canonical_body/body/on_append_failure");
                         if checked_trap {
                             return prove_registered_trap(owner, &call, provider, implementation, target, &mut check);
                         }

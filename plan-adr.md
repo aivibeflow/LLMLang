@@ -4626,7 +4626,8 @@ bracket the 18-word buffer. The observed ENOENT and EBADF cases leave it
 unchanged. These host observations establish a baseline for the migration.
 The reviewed `openat` assumption does not cover the metadata writes or
 field layout of `stat` and `fstat`. Those calls need their own scoped
-evidence. The owned C-string dependency has the named comparison below.
+evidence. The owned C-string dependency has the named comparison and
+scoped publication path below.
 The `stdlib.io.open` BodyHash comparison and unified publication remain
 open.
 
@@ -4648,10 +4649,9 @@ five over `00`, `01`, `80` and `ff` at O0 and O3. An independent
 byte scan and byte-by-byte comparison check the result branch, NUL
 position and contents. The named projection refuses changes to the
 allocation size, scanned byte, terminator and error position. The
-unified package reader refuses this comparison body. Executable
-admission still needs a checked owned C-string result and its call
-boundary. The finite corpus does not establish allocation or lifetime
-properties for arbitrary inputs.
+unified package reader refuses this comparison body. The finite corpus
+does not establish allocation or lifetime properties for arbitrary
+inputs.
 
 The [proof input replay](draft/src/server/c_string_proof.rs) independently
 extracts the conversion parameters from archived source and from the
@@ -4662,8 +4662,25 @@ interface with a substituted append contract fails selection. The
 optional Z3 test replays the query and checks counterexamples for a
 changed capacity, scan byte, terminator and error position. The queries
 remain conditional on the checked providers and the hosted allocation
-and Rust C-string operations. This replay covers the comparison body
-while unified publication still requires an admitted owned result.
+and Rust C-string operations.
+
+The [unified route](draft/src/server/owned_c_string.rs) admits the exact
+Linux x86-64 `stdlib.cstring_from_bytes` contract with its ordinary
+binding and retained named source. It threads the resolved
+`first_byte` and `append_bytes` implementations and contracts through
+verification and native lowering, with the exact package requirement
+for `builtin.trap`. Both byte providers must verify for the
+`owns_c_string(input)` obligation. The checked result owns the copied
+bytes on each branch. Its error carries the first NUL position and its
+success contains one terminating NUL. This route adds no kernel
+premises.
+
+The [first-block replay](draft/build/server/tests/unified_first_block_e2e.py)
+checks the body and public obligations, rejects a changed terminator
+and restores the named function from clean Git. Its native witness
+checks both outcome branches after dropping the input allocation,
+including empty input, non-UTF-8 bytes and multiple NULs. The cold
+builds require the original O0 and O3 receipts in File and SQLite.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 

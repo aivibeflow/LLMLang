@@ -219,7 +219,12 @@ impl Source {
         let needle_name = needle["name"].as_str().ok_or_else(unsupported)?;
         if bytes["type"] != "ByteSlice"
             || needle["type"] != "U8"
-            || signature["result"] != "Option<Usize>"
+            || signature["result"]
+                != if package.is_unified_profile() {
+                    "Option<USize>"
+                } else {
+                    "Option<Usize>"
+                }
             || find_rule["predicate"] != format!("first_byte({bytes_name}, {needle_name})")
         {
             return Err(unsupported());

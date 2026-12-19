@@ -254,7 +254,11 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
     let (canonical_body, named_text) = match (record.canonical_body, record.canonical_text) {
         (Some(ast), None) => (logical_ast(ast)?, None),
         (None, Some(text)) => {
-            let typed_text = text.scalar_signature.as_deref().is_some_and(|signature| signature.ends_with(") -> Text") || crate::canonical_ast::owned_text::Form::of_prototype(signature).is_some());
+            let typed_text = text.scalar_signature.as_deref().is_some_and(|signature| {
+                signature.ends_with(") -> Text")
+                    || crate::canonical_ast::owned_text::Form::of_prototype(signature).is_some()
+                    || signature == crate::canonical_ast::c_string::SIGNATURE
+            });
             let text = crate::named_function_text::NamedFunctionText {
                 version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,
                 text: text.text.ok_or_else(|| invalid("functions: missing named text"))?,

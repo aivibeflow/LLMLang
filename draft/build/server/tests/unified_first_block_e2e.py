@@ -155,10 +155,14 @@ def author_stdlib(client):
         for check in trap_checks
     ), trap_checks
     assert all(row["status"] == "VERIFIED" for row in text_proof["sequence_checks"]), text_proof
-    refusal = apply(client, text, "unified-ownership-gate-owned-c-string",
-                    shipped_value("cstring_from_bytes", "b4199476"), succeeds=False)
-    assert refusal["code"] in ("InvalidArguments", "ValidationFailed") and "CStringResult" in refusal["message"], refusal
-    print(f"Shipped b4199476 refusal: {refusal['message']}", flush=True)
+    c_string = shipped_value("cstring_from_bytes", "b4199476")
+    changed = c_string[1]["canonical_body"].replace("&[0u8]", "&[1u8]")
+    assert changed != c_string[1]["canonical_body"]
+    refused = apply(client, text, "changed-c-string-terminator",
+                    [c_string[0], {**c_string[1], "canonical_body": changed}], succeeds=False)
+    assert "changed its allocation, calls or outcomes" in refused["message"], refused
+    text = apply(client, text, "stock-owned-c-string", c_string)
+    c_string_pin = text["identities"]["cstring_from_bytes"]
     owned = shipped_value("to_owned", "a99aa235")
     append_text = shipped_value("push_str", "a7cedd43")
     append_char = shipped_value("push_char", "fa1dcbe1")
@@ -197,6 +201,15 @@ def author_stdlib(client):
         "fa1dcbe1": (text_caller["identities"]["push_char"], text_append_pin),
     }
     assembled = verify(client, text_caller)
+    c_string_checks = [check for check in assembled["report"]["report"]["sequence_checks"]
+                       if check["implementation_hash"] == c_string_pin]
+    assert {(check["kind"], check["status"]) for check in c_string_checks} == {
+        ("body_conformance", "VERIFIED"), ("public_refinement", "VERIFIED"),
+    }, c_string_checks
+    for check in c_string_checks:
+        assert {edge["implementation_hash"] for edge in check["c_string_providers"]} == {
+            result["identities"]["first_byte"], result["identities"]["append_bytes"],
+        }, check
     for archived_pin, (current, provider) in text_ids.items():
         sequence_checks = [check for check in assembled["report"]["report"]["sequence_checks"]
                            if check["implementation_hash"] == current]
@@ -364,6 +377,7 @@ def execute_stdlib(work, artifact, level):
                                      for name in ("first_byte", "append_byte", "result_ok", "write_decimal", "to_string", "push_value")]
     copy, append_text, append_char = [artifact["exports"][f"{STDLIB}.{name}"]
                                      for name in ("to_owned", "push_str", "push_char")]
+    c_string = artifact["exports"]["stdlib.cstring_from_bytes"]
     check_vectors(work, artifact, level)
     run_native_witness(work, artifact, level, "text-self-alias", f"""
 use llmlang_native::{append_text} as append;
@@ -374,9 +388,24 @@ fn main() {{
 }}
 """, expected_error="E0502")
     run_native_witness(work, artifact, level, "assembled-stdlib", fr"""
-use llmlang_native::{{{first} as first, {append} as append, {result} as result_ok, {decimal} as decimal, {text} as decimal_text, {push} as push,
+use llmlang_native::{{{first} as first, {append} as append, {result} as result_ok, {decimal} as decimal, {text} as decimal_text, {push} as push, {c_string} as c_string,
     {copy} as copy, {append_text} as append_text, {append_char} as append_char}};
 fn main() {{
+    for input in [&b""[..], &b"borrowed\xff"[..], &b"a\0b\0"[..], &b"\0tail"[..]] {{
+        let result = {{
+            let owner = input.to_vec();
+            c_string(&owner).unwrap()
+        }};
+        if let Some(position) = input.iter().position(|byte| *byte == 0) {{
+            let error = result.unwrap_err();
+            assert_eq!(error.nul_position(), position);
+            assert_eq!(error.into_vec(), input);
+        }} else {{
+            let mut expected = input.to_vec();
+            expected.push(0);
+            assert_eq!(result.unwrap().into_bytes_with_nul(), expected);
+        }}
+    }}
     assert_eq!(result_ok(Ok::<u64, u8>(7)), Some(7));
     assert_eq!(result_ok(Err::<u64, u8>(12)), None);
     let mut bytes = vec![5u8, 6];

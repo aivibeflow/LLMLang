@@ -77,7 +77,7 @@ def exercise(server, work):
         missing = apply(client, workspace, "unselected-writer", wrapper(wrapper_source), succeeds=False)
         assert "missing exact stdlib.write_decimal_digits binding" in missing["message"], missing
         for label, archive_pin, expected in (
-            ("owned-c-string", "b4199476", "the unified profile does not admit the CStringResult type"),
+            ("owned-c-string-unbound", "b4199476", "missing exact stdlib.first_byte binding"),
             ("owned-decimal-text-unbound", "12fb5c46", "missing exact stdlib.write_decimal binding"),
         ):
             blocked_signature, blocked_body, blocked_contract = stock_body(archive_pin)

@@ -77,6 +77,11 @@ pub(crate) fn canonical_body(ast: &Value) -> Result<Value> {
 
 /// Check the whole named conversion, including ownership transfer and both trap branches.
 pub(crate) fn project(source: &str, calls: &[PackageCall; 3]) -> Result<(String, Value)> {
+    Ok((check_source(source)?, body(calls)?))
+}
+
+/// Normalize only the closed named source that the comparison and active forms share.
+pub(crate) fn check_source(source: &str) -> Result<String> {
     let expected: Block = parse_quote!({
         let mut buffer: Allocation<U8> = allocation::values(slice::len(input) + 1);
         let nul_position = stdlib::first_byte(input, 0u8);
@@ -101,5 +106,77 @@ pub(crate) fn project(source: &str, calls: &[PackageCall; 3]) -> Result<(String,
             "named C-string conversion changed its allocation, calls or outcomes",
         ));
     }
-    Ok((canonical, body(calls)?))
+    Ok(canonical)
+}
+
+/// Recognize the exact authoring surface of the hosted owned conversion.
+pub fn is_signature(signature: &crate::FunctionSignature) -> bool {
+    crate::function_signature_text(&signature.typed).is_ok_and(|text| text == SIGNATURE)
+}
+
+/// Keep both local implementations and the builtin package requirement in the active body.
+pub fn active_body(
+    scan: super::DirectCall,
+    append: super::DirectCall,
+    trap: PackageCall,
+) -> Result<Value> {
+    scan.validate()?;
+    append.validate()?;
+    super::vector_clone_body(trap.clone())?;
+    Ok(json!({
+        "encoding_version": AST_ENCODING_VERSION,
+        "body": {
+            "kind": "checked_c_string",
+            "parameters": ["Sequence<U8>"],
+            "result": "CStringResult",
+            "capacity": {"input_length": 0, "extra_bytes": 1},
+            "scan": {"kind": "interface_call", "reference": scan, "needle": 0, "position": "first"},
+            "copy": {"kind": "interface_call", "reference": append, "input": 0},
+            "on_append_failure": {"kind": "package_call", "reference": trap},
+            "outcomes": [
+                {"kind": "nul_error", "input": "original_bytes", "position": "first_match"},
+                {"kind": "terminated", "append": [0], "move": "allocation"}
+            ],
+        },
+    }))
+}
+
+/// Rebuild the active body before accepting its closed shape and retained references.
+pub(super) fn canonical_active_body(ast: &Value) -> Result<Value> {
+    let node = &ast["body"];
+    let canonical = active_body(
+        serde_json::from_value(node["scan"]["reference"].clone())?,
+        serde_json::from_value(node["copy"]["reference"].clone())?,
+        serde_json::from_value(node["on_append_failure"]["reference"].clone())?,
+    )?;
+    if canonical != *ast {
+        return Err(invalid("noncanonical checked C-string body"));
+    }
+    Ok(canonical)
+}
+
+/// Describe both exact local provider surfaces for named-source replay.
+pub fn provider_signatures() -> [super::RecordCallSignature; 2] {
+    use super::{BodyType, BorrowRole, OwnerBorrow, OwnerKind, RecordCallSignature, ScalarType};
+    let byte_slice = BodyType::Sequence {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        role: BorrowRole::Shared,
+    };
+    [
+        RecordCallSignature {
+            parameters: vec![byte_slice.clone(), BodyType::Scalar(ScalarType::U8)],
+            result: BodyType::Option(Box::new(BodyType::Scalar(ScalarType::Usize))),
+        },
+        RecordCallSignature {
+            parameters: vec![
+                BodyType::Owner {
+                    kind: OwnerKind::Allocation,
+                    borrow: OwnerBorrow::Exclusive,
+                    element: Box::new(BodyType::Scalar(ScalarType::U8)),
+                },
+                byte_slice,
+            ],
+            result: BodyType::Scalar(ScalarType::Bool),
+        },
+    ]
 }
