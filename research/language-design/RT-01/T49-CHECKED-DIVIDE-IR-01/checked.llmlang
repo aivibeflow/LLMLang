@@ -1,0 +1,6 @@
+{
+    if d == 0i32 { return 4294967296i64; }
+    if x == -2147483648i32 && d == -1i32 { return 4294967297i64; }
+    unsafe { *count += 1u64; }
+    (x / d) as I64
+}

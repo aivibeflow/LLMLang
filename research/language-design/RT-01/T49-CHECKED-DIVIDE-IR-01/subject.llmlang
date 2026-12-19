@@ -1,0 +1,24 @@
+{
+    unsafe {
+        *out = 1i64;
+        if !enabled {
+            *c_offset(out, 1i64) = 2i64;
+            return x as I64;
+        }
+        let q = t49_ir::checked(x, d, count);
+        if q >= 4294967296i64 { return q; }
+        *c_offset(out, 1i64) = 3i64;
+        *c_offset(out, 2i64) = q;
+        let r = if replace {
+            t49_ir::checked(x, e, count)
+        } else {
+            t49_ir::checked(x, d, count)
+        };
+        if r >= 4294967296i64 { return r; }
+        *c_offset(out, 3i64) = 4i64;
+        *c_offset(out, 4i64) = r;
+        let sum = q + r;
+        if sum < -2147483648i64 || sum > 2147483647i64 { return 4294967297i64; }
+        sum
+    }
+}
