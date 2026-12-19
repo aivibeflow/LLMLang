@@ -209,16 +209,6 @@ pub(super) fn run(
         .call("import_package", archive)
         .expect("restore verified hello-world");
     assert_eq!(restored["version_hash"], published["version_hash"]);
-    let restored_workspace = cold.call(
-        "open_workspace",
-        json!({"package_name": "0001-hello-world"}),
-    )?;
-    let tested = cold.call(
-        "verify_workspace",
-        json!({"workspace_id": restored_workspace["workspace_id"],
-        "expected_revision": restored_workspace["revision"], "run_process_cases": true}),
-    )?;
-    assert_process_cases(&tested, &rules);
     let request = |pin| {
         json!({"package_name": "0001-hello-world", "target": "linux-x86_64",
         "expected_version_hash": restored["version_hash"], "expected_imports": {"stdlib:native_package": pin}})
@@ -231,12 +221,155 @@ pub(super) fn run(
     let built = cold
         .call("build_package", request(version.clone()))
         .expect("build restored LLMLang main");
-    let artifact = Path::new(
-        built["artifact"]
-            .as_str()
-            .expect("restored hello-world artifact"),
-    );
-    observe(artifact)
+    let release = cold.call("build_package", {
+        let mut release = request(version.clone());
+        release["optimize"] = json!(true);
+        release
+    })?;
+    let packages = [
+        ("builtin", dependencies[0]),
+        ("syscalls", dependencies[1]),
+        (
+            "stdlib",
+            Path::new(
+                stdlib["package_path"]
+                    .as_str()
+                    .expect("published stdlib path"),
+            ),
+        ),
+        (
+            "0001-hello-world",
+            Path::new(
+                published["package_path"]
+                    .as_str()
+                    .expect("published hello-world path"),
+            ),
+        ),
+    ];
+    let checkout = git_package_checkout(directory, &packages)?;
+    replay_git(
+        &checkout,
+        &published,
+        version,
+        &rules,
+        [&built["build_inputs"], &release["build_inputs"]],
+    )
+}
+
+/// Commit only the generated package archives and extract their tracked bytes into a clean tree.
+fn git_package_checkout(
+    directory: &Path,
+    packages: &[(&str, &Path)],
+) -> Result<std::path::PathBuf> {
+    let parent = tempfile::tempdir_in(directory)?;
+    let source = parent.path().join("source");
+    fs::create_dir(&source)?;
+    let git = || {
+        let mut command = Command::new("git");
+        command.current_dir(&source).args([
+            "-c",
+            "core.hooksPath=/dev/null",
+            "-c",
+            "core.autocrlf=false",
+            "-c",
+            "core.attributesFile=/dev/null",
+            "-c",
+            "commit.gpgsign=false",
+        ]);
+        command
+    };
+    run_build_tool(git().args(["init", "--quiet", "--template="]))?;
+    for (name, archive) in packages {
+        crate::upgrade::copy_package_entry(archive, &source.join(name))?;
+    }
+    run_build_tool(git().args(["add", "--force", "--", "."]))?;
+    run_build_tool(git().args([
+        "-c",
+        "user.name=LLMLang",
+        "-c",
+        "user.email=llmlang@example.invalid",
+        "commit",
+        "--quiet",
+        "-m",
+        "Record the Linux I/O package archives",
+    ]))?;
+    let archive = parent.path().join("packages.tar");
+    run_build_tool(
+        git()
+            .args(["archive", "--format=tar"])
+            .arg("--output")
+            .arg(&archive)
+            .arg("HEAD"),
+    )?;
+    let checkout = directory.join("stdio-git-checkout");
+    fs::create_dir(&checkout)?;
+    run_build_tool(
+        Command::new("tar")
+            .args(["-xf"])
+            .arg(&archive)
+            .current_dir(&checkout),
+    )?;
+    Ok(checkout)
+}
+
+/// Restore the Git archives into both empty stores, replay exact receipts, and run the published program.
+fn replay_git(
+    checkout: &Path,
+    published: &Value,
+    stdlib_version: &Value,
+    rules: &[Value],
+    receipts: [&Value; 2],
+) -> Result<()> {
+    for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
+        let root = crate::tests::private_state_directory();
+        let mut cold = Server::open_with_store(root.path(), store)?;
+        let entry = json!({"path": checkout.join("0001-hello-world")});
+        assert_eq!(cold.call("inspect_spg", json!({}))?["packages"], json!([]));
+        assert_eq!(
+            cold.call("import_package", entry.clone()).unwrap_err().code,
+            "MissingDependency"
+        );
+        for name in ["builtin", "syscalls", "stdlib"] {
+            cold.call("import_package", json!({"path": checkout.join(name)}))?;
+        }
+        let restored = cold.call("import_package", entry)?;
+        assert_eq!(restored["version_hash"], published["version_hash"]);
+        assert_eq!(restored["imports"], published["imports"]);
+
+        let workspace = cold.call(
+            "open_workspace",
+            json!({"package_name": "0001-hello-world"}),
+        )?;
+        let tested = cold.call(
+            "verify_workspace",
+            json!({"workspace_id": workspace["workspace_id"],
+            "expected_revision": workspace["revision"], "run_process_cases": true}),
+        )?;
+        assert_process_cases(&tested, rules);
+
+        for (optimize, expected) in [false, true].into_iter().zip(receipts) {
+            let request = json!({
+                "package_name": "0001-hello-world", "target": "linux-x86_64", "optimize": optimize,
+                "expected_version_hash": restored["version_hash"],
+                "expected_imports": {"stdlib:native_package": stdlib_version},
+                "expected_build_inputs": expected,
+            });
+            let mut stale = request.clone();
+            stale["expected_build_inputs"]["generated_source_sha256"] = json!("ff".repeat(32));
+            assert_eq!(
+                cold.call("build_package", stale).unwrap_err().code,
+                "MissingDependency"
+            );
+            let built = cold.call("build_package", request)?;
+            assert_eq!(&built["build_inputs"], expected);
+            observe(Path::new(
+                built["artifact"]
+                    .as_str()
+                    .expect("restored hello-world artifact"),
+            ))?;
+        }
+    }
+    Ok(())
 }
 
 /// Compare the observed process case identities and their declared predicates with the original rules.
