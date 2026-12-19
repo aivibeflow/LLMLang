@@ -36,7 +36,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-02 fail-closed evidence gates](RT-02/RT-02-FAIL-CLOSED-EVIDENCE-GATES-2026-11-25.md) — composes independent intent, formal-contract and implementation gates.
 - [RT-02 property revision impact](RT-02/RT-02-PROPERTY-REVISION-IMPACT-2026-11-25.md) — distinguishes property evidence reuse and exact package review renewal.
 - [RT-02 requirement class and risk coverage](RT-02/RT-02-REQUIREMENT-CLASS-AND-RISK-COVERAGE-2026-11-25.md) — compares three bounded requirement classes under distinct evidence policies.
-- [RT-01 formal pilot qualification](RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) checks T33, T42 and T51 reference discriminators and preserves correspondence limits.
+- [RT-01 formal pilot qualification](RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) checks T33, T42 and T51 reference discriminators and preserves correspondence limits. The [T33 runtime projection](RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) compares local-executor cleanup acknowledgments and flags.
 - [RT-01 shipped length API migration](RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) checks an archived syscall package edit and three matched language controls through one process oracle.
 - [RT-01 native T04 qualification](RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) checks seeded rebate defects through exact contracts, native execution and the independent helper oracle.
 - [RT-01 T05–T06 provider replay](RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) checks two consumers, staged compatibility and clean native builds with exact dependency pins.
