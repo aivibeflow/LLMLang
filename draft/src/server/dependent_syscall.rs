@@ -144,6 +144,48 @@ pub(super) fn ordinary_review(
     Ok(Some(evidence))
 }
 
+/// Extract the retained edge from an ordinary scoped ABI body before target selection.
+pub(super) fn scoped_requirement(ast: &Value) -> Result<Option<PackageCall>> {
+    let call = &ast["body"]["statements"][0]["value"];
+    if call["kind"] != "package_call" || call["signature"].get("abi_operands").is_none() {
+        return Ok(None);
+    }
+    let body: AstEnvelope = serde_json::from_value(ast.clone())?;
+    Ok(Some(Call::from_ordinary(&body)?.requirement))
+}
+
+/// Rebuild the reviewed primitive obligation from the ordinary body and target walk.
+pub(super) fn resolved_scoped_call(
+    package: &Package, row: &Value, requirement: PackageCall, bindings: &native::CallBindings,
+) -> Result<obligations::ResolvedCall> {
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing ordinary ABI caller"))?;
+    let function = SemanticFunction::from_row(caller, row).map_err(validation)?;
+    let key = (caller.to_owned(), requirement.clone());
+    let implementation = bindings.package_links.get(&key)
+        .ok_or_else(|| validation("missing selected ordinary ABI implementation"))?;
+    let binding = bindings.dependent_bindings.get(&key)
+        .ok_or_else(|| validation("missing selected ordinary ABI binding"))?;
+    let callee = package.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("missing linked ordinary ABI implementation"))?;
+    let primitive = SemanticFunction::from_row(implementation, callee).map_err(validation)?;
+    if (primitive.arch.as_str(), primitive.os.as_str()) != native::LINUX_X86_64
+        || primitive.function_signature_hash != requirement.function_signature_hash
+        || primitive.provided_contract_hash != requirement.required_contract_hash
+        || unified_source::primitive_name(callee)? != Some("builtin__syscall")
+    {
+        return Err(validation("ordinary ABI call requires the registered primitive and exact prototype"));
+    }
+    let edge = obligations::ResolvedCall {
+        callee_impl_hash: implementation.clone(),
+        required_contract_hash: requirement.required_contract_hash,
+        binding: Some(binding.clone()),
+    };
+    if ordinary_review(package, &function, &edge)?.is_none() {
+        return Err(validation("ordinary ABI call requires the reviewed primitive publication"));
+    }
+    Ok(edge)
+}
+
 impl Call {
     /// Recover every native word from a validated ordinary call without consulting named text.
     fn from_ordinary(ordinary: &AstEnvelope) -> Result<Self> {

@@ -61,6 +61,10 @@ pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsB
         // derive from the same AST→scalar-IR converter the compiler
         // consumes, never from source text (plan item 037).
         let body = if super::unified_source::is_unified_row(package, row) {
+            if let Some(reference) = super::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+                packages.insert(caller.clone(), BTreeSet::from([reference]));
+                continue;
+            }
             std::borrow::Cow::Owned(super::unified_source::reference_ir(package, row)?)
         } else {
             scalar_source::obligation_body(package, row)?

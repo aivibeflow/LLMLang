@@ -179,6 +179,12 @@ pub(super) fn resolve(
 pub(crate) fn resolved_calls(
     package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
 ) -> Result<BTreeSet<ResolvedCall>> {
+    if let Some(reference) = crate::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+        if target != LINUX_X86_64 {
+            return Err(validation("ordinary ABI call requires Linux x86-64"));
+        }
+        return Ok(BTreeSet::from([crate::dependent_syscall::resolved_scoped_call(package, row, reference, bindings)?]));
+    }
     Ok(resolve(package, row, bindings, target)?.sites.iter().map(ResolvedSite::call).collect())
 }
 

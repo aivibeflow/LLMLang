@@ -138,7 +138,54 @@ fn replay_approved_transfers(
     let premises = syscall_contracts::projection::check_approved_transfer_models(
         &linked, &roots, &reachable, &primitives, &calls,
     )?;
+    replay_ordinary_transfer_obligations(&server, &program, &linked, &calls)?;
     Ok((program, premises))
+}
+
+/// Recheck ordinary wrapper obligations through graph membership and the normal source validator.
+fn replay_ordinary_transfer_obligations(
+    server: &Server, comparison: &Program, linked: &Package, calls: &CallsByCaller,
+) -> Result<()> {
+    let mut ordinary = comparison.package();
+    for table in ["functions", "versions", "bindings"] {
+        ordinary.tables.get_mut(table).expect("comparison table").clear();
+    }
+    let mut expected = BTreeMap::new();
+    for (implementation, row) in &comparison.tables["functions"] {
+        let edge = calls[implementation].first().ok_or_else(|| validation("missing comparison call edge"))?;
+        let call = crate::dependent_syscall::Call::from_comparison(linked, row)?;
+        let diagnostic = call.diagnostic(linked, row, edge)?;
+        let candidate = &diagnostic["ordinary_candidate"];
+        let function = SemanticFunction::new(
+            field(row, "function_signature_hash")?, candidate["body"].clone(),
+            field(row, "provided_contract_hash")?, TARGET.0, TARGET.1,
+        ).map_err(validation)?;
+        let obligation = &candidate["call_compatibility"];
+        expected.insert(field(obligation, "obligation_hash")?.into(), obligation.clone());
+        ordinary.tables.get_mut("functions").expect("function table")
+            .insert(function.impl_hash.clone(), serde_json::to_value(function)?);
+    }
+    // The old registry entries remain bound to the comparison rows and do
+    // not become package-supplied assumptions for the ordinary identities.
+    let boundary_contracts: BTreeSet<_> = ordinary.tables["contract_rules"].values()
+        .filter(|row| row["kind"] == "syscall_boundary")
+        .map(|row| field(row, "contract_hash").map(str::to_owned)).collect::<Result<_>>()?;
+    ordinary.tables.get_mut("contract_rules").expect("rule table")
+        .retain(|_, row| !row["contract_hash"].as_str().is_some_and(|hash| boundary_contracts.contains(hash)));
+    ordinary.tables.get_mut("contracts").expect("contract table")
+        .retain(|key, _| !boundary_contracts.contains(key));
+    stamp_transfer_comparison(&mut ordinary)?;
+    let mut program = Program { tables: ordinary.tables, manifest: ordinary.manifest, ..comparison.clone() };
+    let dependencies = server.resolve_unified_dependencies(&program)?;
+    let linked_ordinary = server.combine_selected(&program, &dependencies)?;
+    server.authorize_call_membership(&program, &linked_ordinary)?;
+    assert_eq!(server.call_rows(&program, &linked_ordinary)?, expected);
+    assert!(server.validate_sources(&program, &linked_ordinary).is_err());
+    program.tables.insert("verification_obligations".into(), expected);
+    server.validate_sources(&program, &linked_ordinary)?;
+    program.tables.get_mut("verification_obligations").expect("obligation table").pop_first();
+    assert!(server.validate_sources(&program, &linked_ordinary).is_err());
+    Ok(())
 }
 
 /// Derive a comparison-only publication with the two approved active
@@ -148,7 +195,11 @@ fn stamp_transfer_comparison(package: &mut Package) -> Result<()> {
     let mut bindings = Vec::new();
     let mut interfaces = BTreeMap::new();
     for (implementation, row) in &package.tables["functions"] {
-        let name = match row["canonical_body"]["body"]["number_operand"].as_u64() {
+        let body = &row["canonical_body"]["body"];
+        let number = body["number_operand"].as_u64().or_else(|| {
+            body["statements"][0]["value"]["arguments"][0]["value"].as_str()?.parse().ok()
+        });
+        let name = match number {
             Some(0) => "syscalls.read",
             Some(1) => "syscalls.write",
             _ => return Err(validation("unexpected transfer in the comparison provider")),

@@ -3635,6 +3635,15 @@ obligation. A stale builtin publication loses the conditional
 correspondence even when its implementation hash stays the same.
 Publication for the ordinary candidate still requires its own checks.
 
+The graph membership and source verification paths now recover the
+ordinary scoped call requirement from its decoded body and resolve the
+registered primitive through the normal target walk. The source
+validator derives the obligation under the ordinary ImplHash and
+compares it against the stored obligation set. A transient comparison
+with both ordinary wrappers reproduces the authoring obligation
+identities. The validator refuses an empty or incomplete set. This
+comparison does not enable storage of the candidate FUNCTIONS rows.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the
