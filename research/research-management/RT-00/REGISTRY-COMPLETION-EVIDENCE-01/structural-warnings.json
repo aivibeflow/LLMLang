@@ -1,0 +1,81 @@
+{
+  "scope": "structural heuristic only; not claim validation or policy adoption",
+  "reports_checked": 6,
+  "warnings": 45,
+  "reports": [
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md",
+      "warnings": []
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability"
+      ]
+    },
+    {
+      "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-PROVIDER-LIFETIMES.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    },
+    {
+      "path": "research/semantic-representation/RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status"
+      ]
+    }
+  ]
+}

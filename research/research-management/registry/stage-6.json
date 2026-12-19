@@ -63,7 +63,8 @@
         "r1": "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md",
         "r3": "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md",
-        "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md"
+        "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md"
       },
       "criteria": [
         {
@@ -81,7 +82,8 @@
           "test": "Run the same extended effect and resource cases on two backends across the target matrix. Compare trace and rejection outcomes, distinguish artifact inspection from execution and prioritize unresolved disagreements.",
           "status": "open",
           "evidence": [
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -183,7 +185,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md",
-        "r2": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md"
+        "r2": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md"
       },
       "criteria": [
         {
@@ -199,7 +202,9 @@
           "id": "c2",
           "test": "Interleave selection, contract edits and binding under each policy. Compare against exhaustive resolution on the active revision and record stale, ambiguous or incompatible selections and their diagnostics.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

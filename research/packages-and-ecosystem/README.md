@@ -1,5 +1,7 @@
 # Packages, libraries and ecosystem
 
+- [RT-12 matched snapshot protocols and cache indexes](RT-12/RT-12-SNAPSHOT-PROTOCOL-INDEX.md) measures verified loopback delivery through three request profiles on the same three package workloads.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.

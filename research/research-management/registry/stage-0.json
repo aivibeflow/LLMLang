@@ -343,7 +343,8 @@
       "goal": "Test whether structural warnings and evidence labels support decisions about proposed specification changes.",
       "status": "completed",
       "reports": {
-        "r1": "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md"
+        "r1": "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md",
+        "r2": "research/research-management/RT-00/RT-00-REGISTRY-COMPLETION-EVIDENCE.md"
       },
       "criteria": [
         {
@@ -351,7 +352,8 @@
           "test": "The review identified five false alarms and a warning-free report whose replay differed in recorded Python version.",
           "status": "met",
           "evidence": [
-            "r1"
+            "r1",
+            "r2"
           ]
         },
         {
@@ -359,7 +361,8 @@
           "test": "It recommended linking each proposed change to the exact claim, evidence class and reproducibility limits while leaving policy adoption separate.",
           "status": "met",
           "evidence": [
-            "r1"
+            "r1",
+            "r2"
           ]
         }
       ]

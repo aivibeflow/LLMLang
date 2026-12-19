@@ -1,5 +1,7 @@
 # Compilers, backends and translation
 
+- [RT-13 real descriptor lifecycle under Linux user emulation](RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md) matches AArch64 and RV64GC guest effects with native Linux results.
+
 - [RT-13 real descriptor lifecycle](RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md) compares real descriptor effects on native Linux and Wasm32/WASI.
 
 - [RT-13 repository workloads and generated LLVM boundaries](RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md) compares actual package and generated AOT runs at matched optimization intents and documents the supported build entry points.

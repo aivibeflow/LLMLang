@@ -3829,6 +3829,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Replay representative allocator, proof and publication studies](research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md)
 - **evidence-label-review** (completed) — Test whether structural warnings and evidence labels support decisions about proposed specification changes.
   - [RT-00 — Evidence labels and structural warning disagreements](research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md)
+  - [RT-00 independent review of recent registry completion evidence](research/research-management/RT-00/RT-00-REGISTRY-COMPLETION-EVIDENCE.md)
 - **requirement-clause-provenance** (completed) — Trace formal clauses to frozen requirements and clarifications for order confirmation and CF-006 withdrawal.
   - [RT-02 — Clause reconstruction and semantic mutation on a finite order contract](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
@@ -3922,9 +3923,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **proof-reuse-fields** (completed) — Identify which fields must govern proof reuse and which changes can support a narrower transfer rule.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-32 — Fresh proof checks across single-field changes](research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md)
-- **recursive-identity-transfer** (partial) — Determine which published identity rules preserve LLMLang references through rename, recursion and replacement.
+- **recursive-identity-transfer** (completed) — Determine which published identity rules preserve LLMLang references through rename, recursion and replacement.
   - [RT-15 — Rename, recursion and replacement across identity models](research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)
+  - [RT-15 matching Unison identity cases on the LLMLang candidate](research/toolchain-and-collaboration/RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md)
 - **conditional-proof-authority** (partial) — Determine when a conditional theorem can support a claim about the selected implementation.
   - [RT-36 — Provider contracts and Toolchain verdict boundaries](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
@@ -4068,12 +4070,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **incremental-build-comparison** (completed) — Measure the cost and correctness of reuse under matched build conditions.
   - [RT-11 — Full native builds and exact local package reuse](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
-- **verification-artifact-cache** (partial) — Measure when reuse of stored proof artifacts remains sound across verification engines.
+- **verification-artifact-cache** (completed) — Measure when reuse of stored proof artifacts remains sound across verification engines.
   - [RT-32 — Persistent modular and closed proof caching](research/formal-verification/RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md)
   - [RT-33 — Shipped scalar proof reuse across spelling and verifier changes](research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md)
   - [RT-32 — Incremental invalidation of modular and closed proof evidence](research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md)
-- **replica-object-recovery** (partial) — Determine which SPG object envelopes support exact reconstruction of a replica from Git.
+  - [RT-33 cold and scoped replay of Lean and SMT verification artifacts](research/formal-verification/RT-33/RT-33-LEAN-SMT-ARTIFACT-CACHE.md)
+- **replica-object-recovery** (completed) — Determine which SPG object envelopes support exact reconstruction of a replica from Git.
   - [Recovering publication to two Git repositories](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md)
+  - [RT-19 — Rebuild each SPG archive envelope from a pinned Git replica](research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md)
 - **repository-index-round-trip** (completed) — Check that deployed dumps and the proposed index preserve record identity and lineage during reconstruction, export and range reads.
   - [Independent range reads for deployed SPG packages and a fixed-width index](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md)
   - [RT-27 version selections and Git ancestry through repository range reads](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md)
@@ -4120,6 +4124,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordered commit and rollback across hosted backends](research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md)
   - [RT-13 — Backend target support evidence matrix](research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md)
   - [RT-13 real descriptor lifecycle across native Linux and WASI](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md)
+  - [RT-13 real descriptor lifecycle on AArch64 and RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4130,6 +4135,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
   - [RT-35 hard compatibility and explicit ambiguity](research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md)
   - [Persistent discovery index generations in SQLite](research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md)
+  - [RT-35 provider selection across contract edits and binding](research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
@@ -4184,8 +4190,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-12 — Distribution envelope encoding, exact pins and rights](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md)
 - **conditional-package-closure** (completed) — Determine how target conditions and exact dependency pins affect package selection.
   - [RT-12 — Distribution envelope encoding, exact pins and rights](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md)
-- **snapshot-delivery-benchmarks** (partial) — Compare delivery formats, provider protocols and cache indexes for immutable package snapshots.
+- **snapshot-delivery-benchmarks** (completed) — Compare delivery formats, provider protocols and cache indexes for immutable package snapshots.
   - [RT-12 — Persistent snapshot packaging at three workload sizes](research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md)
+  - [RT-12 matched provider protocols and cache indexes](research/packages-and-ecosystem/RT-12/RT-12-SNAPSHOT-PROTOCOL-INDEX.md)
 - **package-rights-and-retention** (completed) — Compare release, access and retention policies using fixture publishers and declared rights.
   - [RT-12 — Distribution envelope encoding, exact pins and rights](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md)
 - **isolated-collaboration** (completed) — Check whether concurrent edits can survive review, local publication and interruption without losing the approved history.

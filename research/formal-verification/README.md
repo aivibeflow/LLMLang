@@ -1,5 +1,7 @@
 # Formal verification and evidence
 
+- [Lean and SMT verification artifact cache](RT-33/RT-33-LEAN-SMT-ARTIFACT-CACHE.md) compares exact independent checking on cold and retained artifact routes, including stale receipts and a valid proof of a different claim.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.

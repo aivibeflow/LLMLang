@@ -169,11 +169,12 @@
     {
       "id": "verification-artifact-cache",
       "goal": "Measure when reuse of stored proof artifacts remains sound across verification engines.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/formal-verification/RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md",
         "r2": "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
-        "r3": "research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md"
+        "r3": "research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md",
+        "r4": "research/formal-verification/RT-33/RT-33-LEAN-SMT-ARTIFACT-CACHE.md"
       },
       "criteria": [
         {
@@ -188,8 +189,10 @@
         {
           "id": "c2",
           "test": "Compare cold verification and reuse with independently replayable Lean and SMT artifacts. Document temporal scope, trusted components and costs, and resolve every false admission on the adversarial corpus.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
         },
         {
           "id": "c3",

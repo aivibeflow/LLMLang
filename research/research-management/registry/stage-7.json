@@ -145,9 +145,10 @@
     {
       "id": "snapshot-delivery-benchmarks",
       "goal": "Compare delivery formats, provider protocols and cache indexes for immutable package snapshots.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md"
+        "r1": "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md",
+        "r2": "research/packages-and-ecosystem/RT-12/RT-12-SNAPSHOT-PROTOCOL-INDEX.md"
       },
       "criteria": [
         {
@@ -169,8 +170,10 @@
         {
           "id": "c3",
           "test": "Benchmark alternative provider protocols and cache indexes on the same three workloads with fixed payloads and independent integrity checks. Report timings, resource costs and workload-specific thresholds, labeling any CI timings exploratory.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

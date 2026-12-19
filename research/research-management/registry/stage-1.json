@@ -719,10 +719,11 @@
     {
       "id": "recursive-identity-transfer",
       "goal": "Determine which published identity rules preserve LLMLang references through rename, recursion and replacement.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
-        "r2": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md"
+        "r2": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md",
+        "r3": "research/toolchain-and-collaboration/RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md"
       },
       "criteria": [
         {
@@ -737,8 +738,10 @@
         {
           "id": "c2",
           "test": "Run the matching recursive and rename cases on LLMLang candidates, including symmetric members. Compare encodings and check that each member and affected caller resolves as expected.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     }

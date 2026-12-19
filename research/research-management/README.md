@@ -49,6 +49,7 @@ This direction groups related research studies without changing their RT identif
 - [Extended archived producer maps](RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md) check 49 complete digest maps and establish 86 further source roles.
 - [Historical producer input identities](RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md) establish the final 42 roles in the original 189-field provenance set.
 - [Recent verification claims](RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md) independently recheck six groups against 196 exact Git input identities.
+- [Registry completion audit](RT-00/RT-00-REGISTRY-COMPLETION-EVIDENCE.md) checks six recent study completions separately from structural warnings.
 - [Unbound cue recovery](RT-00/RT-00-UNBOUND-CUE-RECOVERY.md) reviews the exact unbound queue and adjudicates eight uniquely recovered references.
 - [Scenario adjacency audit](RT-00/RT-00-SCENARIO-ADJACENCY.md) checks 83 exact scenario-bearing pairs from the frozen adjacency screen.
 - [Strong-cue queue closure](RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md) checks the final 32 priority pairs and publishes the exact unresolved denominators.

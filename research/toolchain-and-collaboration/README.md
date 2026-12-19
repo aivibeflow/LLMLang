@@ -1,5 +1,8 @@
 # Toolchain, build, storage and collaboration
 
+- [RT-15 recursive identity transfer](RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md) compares archived observations and exact callers across recursive candidate encodings.
+- [RT-19 replica envelope recovery](RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) checks three object layouts under interrupted writes and communication loss.
+
 - [RT-27 selected version and index lineage](RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md) checks range identity and exact Git ancestry separately.
 - [RT-24 pinned upstream migration](RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md) retains three local edits across an exact upstream change and checks recovery with declared controls.
 

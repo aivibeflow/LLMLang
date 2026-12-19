@@ -4,9 +4,10 @@
     {
       "id": "replica-object-recovery",
       "goal": "Determine which SPG object envelopes support exact reconstruction of a replica from Git.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md"
+        "r1": "research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md",
+        "r2": "research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md"
       },
       "criteria": [
         {
@@ -20,8 +21,10 @@
         {
           "id": "c2",
           "test": "Rebuild derived stores under each candidate envelope after interrupted writes and communication loss. Compare the recovered object graph and references with the pinned source and list untested power-loss guarantees.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

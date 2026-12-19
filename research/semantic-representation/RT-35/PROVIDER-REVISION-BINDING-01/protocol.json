@@ -1,0 +1,24 @@
+{
+  "study": "provider-selection-races",
+  "criterion": "c2",
+  "id": "RT-35-PROVIDER-REVISION-BINDING-01",
+  "baseline": "bd7f6cf381af991ed3a581e63bd2b18b12bad3f0",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does the real MCP Toolchain bind an old selection across a provider edit, and what happens when the active target rows are now ambiguous or contract-incompatible?",
+  "scope": "Controlled schedules through the existing MCP discovery, authoring, verification and publication routes. Distinguish active-revision retry, explicit retained immutable snapshot, and advisory ranked-candidate policies. A local, single-server interleaving is the experimental boundary.",
+  "criteria": {
+    "revision": {
+      "test": "Client A discovers a public selection at a known revision, B edits the provider and contract to advance the revision, A attempts original discovery and bind at the stale revision and retries against current input.",
+      "falsifier": "A stale request succeeds or changes the active row, or a successful current rebind differs from independent exhaustive resolution."
+    },
+    "target": {
+      "test": "Enumerate active rows for the target and verify unique, overlapping partial, and exact replacement cases through discovery and an ordinary native build where the endpoint supports it.",
+      "falsifier": "The Toolchain selects an arbitrary partial row when both are equally specific, changes the retained old snapshot result, or the output exposes a different exact provider."
+    },
+    "contract": {
+      "test": "Introduce an exact provider selection whose provided postcondition disagrees with the revised public contract and compare discovery with verification and publication.",
+      "falsifier": "An incompatible exact provider is accepted or published, or an unknown/incompatible candidate silently becomes a valid binding on another row."
+    }
+  },
+  "independent_check": "Read the authoritative SPG rows and exhaustively enumerate wildcard-matching rows by number of explicit selectors. Check exact retained versus active identities. Derive refinements and expected outputs from constant-provider results and numeric public bounds independently of Boogie or the MCP helper."
+}
