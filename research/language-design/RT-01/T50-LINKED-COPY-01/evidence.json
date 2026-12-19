@@ -231,7 +231,7 @@
     "buffer_accesses": 4224,
     "cases": 63,
     "instructions": 17004,
-    "stream_sha256": "1e3a90f7952e910081b350333635f3943db02e5d3ce72b846f602242d781d153"
+    "stream_sha256": "7529350807a006e54b1a2e8bfdbbe01595dc4882174d476cd286d5c10f1f113e"
   },
   "observations": {
     "0-0": {
@@ -252,6 +252,7 @@
         4547,
         4549
       ],
+      "loaded_entry_verified": true,
       "return_slot_reads": 1,
       "return_stack_restored": true,
       "status": "returned",
@@ -555,6 +556,7 @@
         4547,
         4549
       ],
+      "loaded_entry_verified": true,
       "return_slot_reads": 1,
       "return_stack_restored": true,
       "status": "returned",
@@ -650,6 +652,7 @@
         4547,
         4549
       ],
+      "loaded_entry_verified": true,
       "return_slot_reads": 1,
       "return_stack_restored": true,
       "status": "returned",
@@ -703,7 +706,7 @@
     "research/language-design/RT-01/T50-LINKED-COPY-01/observer.S": "64a920cdd7f2f6ae793b8d1df7eae098ab6b68ed1cb4a798235e27e2475c92da",
     "research/language-design/RT-01/T50-LINKED-COPY-01/observer.c": "0c33976df429629c06337ab94a5374acf1e06506b8902fd152a337b0f72e3f4e",
     "research/language-design/RT-01/T50-LINKED-COPY-01/run.py": "2befae64af9401acf9656451e05ca103d3de8432c76d410b6acd56e247e2dea5",
-    "research/language-design/RT-01/T50-LINKED-COPY-01/trace.py": "17704b6e099f39f5e84d20f0e11639bf7d745e2b66c0a41562245e66e1cbf428"
+    "research/language-design/RT-01/T50-LINKED-COPY-01/trace.py": "d6bc78509fac20cff079c76bea504265131360c0bb2b51339ecec7c20af14848"
   },
   "static": {
     "bulk_entry": 4448,

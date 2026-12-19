@@ -80,6 +80,10 @@ def run_trace(observer: Path, file: Path, entry, decoded, count, placement, cont
         trapped(child.pid)
         start = registers(child.pid)
         assert start.rip == before.rax and start.rsp + 8 == before.rsp
+        expected_code = b"".join(bytes.fromhex(decoded[pc]["bytes"]) for pc in sorted(decoded))
+        loaded_code = b"".join((ptrace(2, child.pid, start.rip + offset) & MASK).to_bytes(8, "little")
+                               for offset in range(0, len(expected_code), 8))
+        assert loaded_code[:len(expected_code)] == expected_code
         return_address = ptrace(2, child.pid, start.rsp) & MASK
         assert return_address == before.rip + 2
         observed, flow, steps = [], [], 0
@@ -124,7 +128,8 @@ def run_trace(observer: Path, file: Path, entry, decoded, count, placement, cont
         assert child.returncode == 0 and out == b"copy verified\n", (child.returncode, err)
         return {"status": "returned", "steps": steps, "flow": flow, "accesses": observed,
                 "entry_stack_alignment": start.rsp % 16, "return_stack_restored": True,
-                "return_slot_reads": 1, "callee_saved_preserved": list(PRESERVED), "direction_flag_clear": True}
+                "return_slot_reads": 1, "callee_saved_preserved": list(PRESERVED),
+                "direction_flag_clear": True, "loaded_entry_verified": True}
     finally:
         if child.returncode is None:
             child.kill()

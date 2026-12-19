@@ -19,7 +19,7 @@ The binding identifies exact ELF bytes, source objects and model dependencies. A
 
 ## Linked observations and controls
 
-The fixture uses the operating system to single-step only its own test child while running the real linked export. The observer shim sets known callee-saved registers and clears DF before the call. It checks that the loaded entry and saved return address are the expected ones, records each effective buffer address and recognizes the final return by the saved program counter. On return it checks stack restoration, the original RBX, RBP and R12–R15 values, and the clear direction flag. The shim is a separate caller. It does not replace any part of the copied routine.
+The fixture uses the operating system to single-step only its own test child while running the real linked export. The observer shim sets known callee-saved registers and clears DF before the call. It reads back all 198 loaded entry bytes from the test child and checks the saved return address, records each effective buffer address and recognizes the final return by the saved program counter. On return it checks stack restoration, the original RBX, RBP and R12–R15 values, and the clear direction flag. The shim is a separate caller. It does not replace any part of the copied routine.
 
 Across 63 native cases, including inaccessible zero-length pointers, byte-offset-three and byte-offset-seven unaligned buffers and right-edge guards, the observer matches 4,224 ordered buffer accesses across 17,004 stepped instructions. Every successful case restores the caller's stack position and callee-saved state. The C harness checks the copied result, read-only source and untouched destination surroundings. This is a finite sample of the actual load route.
 
