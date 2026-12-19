@@ -629,6 +629,16 @@ Compare implementation selection policies under concurrent updates. Include stal
 
 **Dependencies:** RT-37, RT-03/04/07/08/09/10/13/16/32/33/34/36, Stage 6 lowering, native VCG and certified checking, Lean and trusted Toolchain plans. M0 and M1 enable M2/M3; M3 precedes M4; M4 precedes M5/M6; M7 requires composition. See the roadmap for exact exit criteria and SEL4-X64-B01–B12 mutations. A source proof or emulator success is not a binary or hardware theorem.
 
+### 6.5.2 Sail-based machine-code verification (deferred)
+
+**Start only after both milestones:** the LLMLang compiler demonstrably rebuilds itself, and a seL4 port implemented in LLMLang boots and passes its functional smoke tests on a named configuration. Record the exact evidence for both. This study is not a prerequisite for either milestone and does not replace the existing RT-38 or X64 roadmap.
+
+- [ ] SAIL-01: Verify one RV64 function in the final linked ELF against its LLMLang contract and a pinned Sail ISA model, including an overflow path and a deliberately wrong code-generation control.
+- [ ] SAIL-02: On the working seL4 port, verify one synchronous trap entry and return with explicit register, privilege and memory conditions. Keep component evidence separate from whole-kernel refinement.
+- [ ] SAIL-03: Audit gaps per target profile and instruction form before proposing any additions to ISA models. Extend only what the experiments actually need.
+
+See the [RT-38 protocol](research/runtime-and-systems/RT-38/README.md#10-deferred-sail-experiments) for evidence, non-claims and exit criteria.
+
 ## 6.6 Cross-platform native interoperability and bidirectional FFI (cross-cutting)
 
 [ADR-019 — Bidirectional native library interoperability](draft/adr/019-bidirectional-native-library-abi.md) records the accepted architecture for this requirement.
