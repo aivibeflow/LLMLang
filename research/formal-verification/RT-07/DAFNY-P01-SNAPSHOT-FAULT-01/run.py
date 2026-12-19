@@ -95,7 +95,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=lambda path: Path(path).resolve(strict=True))
     args = parser.parse_args()
-    source = (HERE / "copy.llmlang").read_text().strip()
+    source = json.loads((HERE / "copy.body.json").read_bytes())["canonicalBody"].strip()
     assert source.count(TARGET) == 1
     mutants = {"reference": source, "shifted": source.replace(TARGET, "*c_offset(data, dst + i + 1i64)")}
     results = {}
@@ -113,7 +113,7 @@ def main():
                     results[name] = {"subject": subject, "native": outcomes}
         finally:
             shutdown_suite_daemons()
-    sources = (Path(__file__), HERE / "copy.llmlang", HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy",
+    sources = (Path(__file__), HERE / "copy.body.json", HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy",
                TESTS / "mcp_e2e.py", TESTS / "c_import_target.py", TESTS / "c_pointer_target.py")
     print(json.dumps({"python": platform.python_version(), "machine": platform.machine(),
                       "server_sha256": digest(args.server),

@@ -4,7 +4,7 @@
 
 ## Mechanism
 
-The partial assignment and each clause have three ternary digits. Assignment digits mean unassigned, false and true. Clause digits mean absent, negative and positive. A hint literal is eligible if it occurs in the clause and its variable is unassigned or already has the matching value. The [LLMLang function](LLMLANG-LRAT-ORDERED-01/propagate.llmlang) returns a new assignment when exactly one literal is eligible, including unchanged state for a satisfied unit. It returns separate conflict and non-unit markers for zero and multiple eligible literals, respectively. The host starts by negating the proposed clause, resolves the ordered live hint identifiers and calls the native rule once per usable hint, stopping at the first conflict or non-unit result.
+The partial assignment and each clause have three ternary digits. Assignment digits mean unassigned, false and true. Clause digits mean absent, negative and positive. A hint literal is eligible if it occurs in the clause and its variable is unassigned or already has the matching value. The [LLMLang function](LLMLANG-LRAT-ORDERED-01/propagate.body.json) returns a new assignment when exactly one literal is eligible, including unchanged state for a satisfied unit. It returns separate conflict and non-unit markers for zero and multiple eligible literals, respectively. The host starts by negating the proposed clause, resolves the ordered live hint identifiers and calls the native rule once per usable hint, stopping at the first conflict or non-unit result.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,11 @@ The [bounded stream proof](RT-33-LLMLANG-LRAT-TRACE.md) checks the abstract acti
 
 ## Reproduction
 
-Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and the [pinned research Toolchain environment](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](LLMLANG-LRAT-ORDERED-01/check.py) checks exact fixture and helper inputs at `f1347aa72a414223383bac524d60f6dc222686ac`, compiles the proof, runs the established Lean checker on the same text and uses the ordinary local Toolchain to build both optimizations. Its two Lean results report `propext`. ELF identities use the [previous normalization rule](RT-33-LLMLANG-LRAT-MASK.md#observations) for the GNU note and the diagnostic scratch suffix. Both seed runs produce identical receipts. The flowchart was checked against the replay and terminal scopes. Hosted rendering was outside local validation.
+Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and the [pinned research Toolchain environment](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](LLMLANG-LRAT-ORDERED-01/check.py) checks exact fixture and helper inputs at `f1347aa72a414223383bac524d60f6dc222686ac`, compiles the proof, runs the established Lean checker on the same text and uses the ordinary local Toolchain to build both optimizations. Its two Lean results report `propext`. ELF identities use the [previous normalization rule](RT-33-LLMLANG-LRAT-MASK.md#observations) for the GNU note and the diagnostic scratch suffix. Both original seed runs produced identical receipts. The flowchart was checked against the replay and terminal scopes. Hosted rendering was outside local validation.
+
+The [original body and runner](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01) are preserved at `e6e13777`. The [JSON record](LLMLANG-LRAT-ORDERED-01/propagate.body.json) retains the entire original body, including its final line feed. As in the original replay, `native_source_sha256` covers the trimmed UTF-8 body submitted to the Toolchain.
+
+The ordered runner uses the ELF reader from the [mask runner](LLMLANG-LRAT-MASK-01/check.py). It checks that the only changes from the pinned helper are the switch to the JSON record, extraction of `canonicalBody` and hashing of the decoded source. The receipt records the actual helper digest in `inputs["mask-check.py"]`. The comparison below verifies the historical digest, substitutes the current digest in memory and requires all other fields to match. This final comparison assumes the original tool binaries. If a local rebuild changes tool digests, inspect and report those differences separately.
 
 ```sh
 study=research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01
@@ -38,6 +42,21 @@ out=$(mktemp -d)
 for seed in 37 91; do
   PYTHONHASHSEED="$seed" python3 -B "$study/check.py" "$LLMLANG_SERVER_RESEARCH" "$LEAN" \
     > "$out/lrat-ordered-$seed.json" || exit 1
-  cmp "$study/evidence.json" "$out/lrat-ordered-$seed.json" || exit 1
 done
+cmp "$out/lrat-ordered-37.json" "$out/lrat-ordered-91.json" || exit 1
+python3 -B - "$study" "$out/lrat-ordered-37.json" <<'PYTHON'
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+study, replay = map(Path, sys.argv[1:])
+expected = json.loads((study / "evidence.json").read_bytes())
+helper = study.parent / "LLMLANG-LRAT-MASK-01/check.py"
+original = subprocess.check_output(["git", "show", f"{expected['revision']}:{helper}"])
+assert sha256(original).hexdigest() == expected["inputs"]["mask-check.py"]
+expected["inputs"]["mask-check.py"] = sha256(helper.read_bytes()).hexdigest()
+assert json.loads(replay.read_bytes()) == expected
+PYTHON
 ```

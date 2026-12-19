@@ -57,7 +57,7 @@ def build(executable, work, output):
     """Build the unchanged reference T42 package and compare its exact archived subject."""
     tools = runpy.run_path(str(T42 / "run.py"))
     fixture = json.loads((T42 / "evidence.json").read_bytes())["observations"]["reference"]
-    body = (T42 / "copy.llmlang").read_text().strip()
+    body = json.loads((T42 / "copy.body.json").read_bytes())["canonicalBody"].strip()
     try:
         with tools["server"](executable, work) as client:
             published, subject, primitive = tools["author"](client, "copy_reference", body, 0)
@@ -173,7 +173,7 @@ def main():
             args.session.write_text(json.dumps({"publication_snapshot": snapshot, "elf": metadata["artifact"]},
                                                indent=2, sort_keys=True) + "\n")
     files = (Path(__file__), HERE / "elf.py", HERE / "trace.py", HERE / "observer.c", HERE / "observer.S",
-             *MODELS, T42 / "copy.llmlang", SOURCE_MODEL / "evidence.json",
+             *MODELS, T42 / "copy.body.json", SOURCE_MODEL / "evidence.json",
              ROOT / "agent-test-tasks/examples/T50-linked-range-copy.md")
     stream = identity(encoded(samples))
     base = {"exact_source": source, "linked_subject": metadata, "proof": replay,

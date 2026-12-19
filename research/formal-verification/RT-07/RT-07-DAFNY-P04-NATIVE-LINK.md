@@ -38,10 +38,12 @@ The [flat-store follow-up](RT-07-DAFNY-P04-ARENA-PROOF.md) binds the reference a
 
 ## Reproduce
 
-Use the locked server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [typed source](DAFNY-P04-NATIVE-LINK-01/connect.llmlang), [Lean proof](DAFNY-P04-NATIVE-LINK-01/Links.lean), [runner](DAFNY-P04-NATIVE-LINK-01/run.py) and [receipt](DAFNY-P04-NATIVE-LINK-01/evidence.json) retain exact source, tool, premise, result and checked axiom information. Each result digest takes the observed cells in order as signed big-endian I64 words. Python hash seeds 37 and 91 give identical results. The flow was inspected against the experiment. Hosted rendering was not tested.
+Use the locked server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [typed source](DAFNY-P04-NATIVE-LINK-01/connect.body.json), [Lean proof](DAFNY-P04-NATIVE-LINK-01/Links.lean), [runner](DAFNY-P04-NATIVE-LINK-01/run.py) and [receipt](DAFNY-P04-NATIVE-LINK-01/evidence.json) retain exact source, tool, premise, result and checked axiom information. Each result digest takes the observed cells in order as signed big-endian I64 words. Python hash seeds 37 and 91 give identical results. The flow was inspected against the experiment. Hosted rendering was not tested.
+
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
 
 ~~~sh
 fixture=research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01
 PYTHONHASHSEED=91 python3 -B "$fixture/run.py" "$LLMLANG_SERVER" "$LEAN" > dafny-p04.json
-cmp "$fixture/evidence.json" dafny-p04.json
+python3 -B research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01/check.py --compare "$fixture/evidence.json" dafny-p04.json
 ~~~

@@ -34,7 +34,16 @@ WEIGHTS = (1, 3, 9)
 def exact(path):
     """Load exact prior artifacts and verified helper identities."""
     data = path.read_bytes()
-    assert data == subprocess.check_output(["git", "show", f"{PIN}:{path.relative_to(ROOT)}"], cwd=ROOT)
+    expected = subprocess.check_output(["git", "show", f"{PIN}:{path.relative_to(ROOT)}"], cwd=ROOT)
+    if path == MASK:
+        # The ELF helper is unchanged. Only its runner's input representation changed.
+        expected = expected.replace(
+            b'body_file = HERE / "entails.llmlang"',
+            b'source = json.loads((HERE / "entails.body.json").read_bytes())["canonicalBody"]',
+        ).replace(b'body_file.read_text().strip()', b'source.strip()').replace(
+            b'body_file.read_bytes()', b'source.encode("utf-8")')
+    if data != expected:
+        raise ValueError(f"unexpected change in {path}")
     return data
 
 
@@ -191,7 +200,7 @@ def main():
     assert reordered != positives["four"]
     examples = ({name: (name, proof, "checked") for name, proof in positives.items()} | negatives |
                 {"order_only": ("four", reordered, "checker-refused")})
-    body = (HERE / "propagate.llmlang").read_text().strip()
+    body = json.loads((HERE / "propagate.body.json").read_bytes())["canonicalBody"].strip()
     theorems = subprocess.check_output([args.lean, "-DwarningAsError=true", HERE / "Ordered.lean"],
                                        text=True, timeout=120).splitlines()
     assert theorems == [f"'LRATOrdered.{name}' depends on axioms: [propext]"

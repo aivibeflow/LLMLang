@@ -1,6 +1,8 @@
 # <Research item / question>
 
-**Research item:** RT-XX / Scenario N / PLAN §X.Y  
+**Registry study ID:** `<stable-id>` from the [plan](../../PLAN.md)
+
+**Research item:** RT-XX / Scenario N / PLAN §X.Y / local experiment ID
 **Status:** Not started / In progress / Completed for current scope
 
 **Outcome:** Supported within scope / Refuted within scope / Conditional / Inconclusive
@@ -25,7 +27,7 @@ remains open after a bounded check.
 
 | Criterion ID and observable test | Expected outcome or falsifier | Observed result and scope | Evidence link and independent check | Remaining work and next test |
 | --- | --- | --- | --- | --- |
-| C1 · ... | ... | ... | ... | ... |
+| c1 · ... | ... | ... | ... | ... |
 
 Recompute every summary from the archived data. Check values, units,
 denominators, sign and range against the prose and chart. Record the exact

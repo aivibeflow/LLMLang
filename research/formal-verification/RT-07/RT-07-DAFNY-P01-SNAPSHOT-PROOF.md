@@ -31,12 +31,14 @@ The [native ledger](DAFNY-P01-SNAPSHOT-FAULT-01/evidence.json) reproduced byte-f
 
 Use the locked server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, CPython 3.12.14 and Lean 4.36.0. Hash seeds 37 and 91 produce byte-identical proof receipts. Mermaid source was inspected against the stages and the flow is described above. Hosted rendering remains unchecked. General compiler correspondence, pointer lifetime and model-assisted proof guidance remain open.
 
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
+
 ~~~sh
 root=research/formal-verification/RT-07
 proof="$root/DAFNY-P01-SNAPSHOT-PROOF-01"
 PYTHONHASHSEED=91 python3 -B "$proof/run.py" "$LLMLANG_SERVER" "$LEAN" --generated p01-subjects.lean > p01-proof.json
-cmp "$proof/evidence.json" p01-proof.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$proof/evidence.json" p01-proof.json
 cmp "$proof/Subjects.lean" p01-subjects.lean
 PYTHONHASHSEED=91 python3 -B "$root/DAFNY-P01-SNAPSHOT-FAULT-01/run.py" "$LLMLANG_SERVER" > p01-native.json
-cmp "$root/DAFNY-P01-SNAPSHOT-FAULT-01/evidence.json" p01-native.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$root/DAFNY-P01-SNAPSHOT-FAULT-01/evidence.json" p01-native.json
 ~~~

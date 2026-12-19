@@ -134,8 +134,8 @@ def main():
     tools = {name: digest(getattr(args, name)) for name in ("server", "lean")}
     assert tools == archived["tools_sha256"]
     native = runpy.run_path(str(NATIVE / "run.py"))
-    body_path = NATIVE / "connect.llmlang"
-    reference = body_path.read_text().strip()
+    body_path = NATIVE / "connect.body.json"
+    reference = json.loads(body_path.read_bytes())["canonicalBody"].strip()
     assert reference.count(REVERSE) == 1
     unilateral = reference.replace("        " + REVERSE + "\n", "")
     with TemporaryDirectory(prefix="llmlang-p04-arena-") as temp:

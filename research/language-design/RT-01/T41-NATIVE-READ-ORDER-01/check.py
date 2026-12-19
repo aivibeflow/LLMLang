@@ -161,9 +161,9 @@ def main():
     tools = args.parse_args()
     tools.generated.mkdir()
     t41 = runpy.run_path(str(PRIOR / "run.py"))
-    raw = (PRIOR / "sum.llmlang").read_text().strip().replace("@PACKAGE@", "t41_reference")
+    raw = json.loads((PRIOR / "sum.body.json").read_bytes())["canonicalBody"].strip().replace("@PACKAGE@", "t41_reference")
     prior = json.loads((PRIOR / "evidence.json").read_bytes())
-    files = [Path(__file__), HERE / "observer.c", PRIOR / "run.py", PRIOR / "sum.llmlang", PRIOR / "evidence.json",
+    files = [Path(__file__), HERE / "observer.c", PRIOR / "run.py", PRIOR / "sum.body.json", PRIOR / "evidence.json",
              T50 / "observer.S", T50 / "trace.py"]
     with TemporaryDirectory(prefix="llmlang-t41-load-trace-") as folder:
         work = Path(folder)

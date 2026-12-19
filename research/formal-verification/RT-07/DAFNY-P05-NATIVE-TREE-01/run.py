@@ -153,7 +153,7 @@ def main():
     for name in ("server", "lean"):
         parser.add_argument(name, type=lambda p: Path(p).resolve(strict=True))
     opts = parser.parse_args()
-    template = (HERE / "count.llmlang").read_text().strip()
+    template = json.loads((HERE / "count.body.json").read_bytes())["canonicalBody"].strip()
     proof = subprocess.check_output([opts.lean, "-DwarningAsError=true", HERE / "Tree.lean"],
                                     text=True, timeout=60).splitlines()
     assert len(proof) == 5 and all("sorryAx" not in line for line in proof)
@@ -172,7 +172,7 @@ def main():
                     runs[name] = {"subject": subject, "native": outcomes}
         finally:
             shutdown_suite_daemons()
-    sources = (Path(__file__), HERE / "Tree.lean", HERE / "count.llmlang",
+    sources = (Path(__file__), HERE / "Tree.lean", HERE / "count.body.json",
                HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy", TESTS / "mcp_e2e.py",
                TESTS / "c_import_target.py", TESTS / "c_pointer_target.py")
     print(json.dumps({"python": platform.python_version(), "architecture": platform.machine(), "proof": proof,

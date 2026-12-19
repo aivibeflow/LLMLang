@@ -37,6 +37,8 @@ The [threaded-waker follow-up](RT-01-T33-THREADED-WAKE.md) checks the hosted run
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use the exact runtime source at `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, CPython 3.12.14 and Linux x86-64. The [Rust harness](T33-RUNTIME-CANCELLATION-PROJECTION-01/probe.rs), [model and replayer](T33-RUNTIME-CANCELLATION-PROJECTION-01/run.py) and [evidence](T33-RUNTIME-CANCELLATION-PROJECTION-01/evidence.json) retain all 512 raw histories, comparison counts, first witnesses, and source and compiler digests. Python hash seeds 37 and 91 agree. These are categorical observations. The diagram was compared with the fixture. Hosted rendering was not tested.
 
 ~~~sh

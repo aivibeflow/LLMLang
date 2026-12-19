@@ -27,6 +27,8 @@ Both optimizations give the same ten dispositions. These are exact native observ
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Rust 1.85.1 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [runner](T47-ORGANIZER-CONTROLS-01/check.py) and [receipt](T47-ORGANIZER-CONTROLS-01/evidence.json) preserve exact source and tool identities, helper bindings and observations. Both hash seeds produce identical receipts. The diagram was inspected against the report and implementation. Hosted rendering was not exercised.
 
 ```sh

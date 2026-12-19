@@ -32,6 +32,8 @@ The seven reference traces use the exact archived entry, and the actual shifted 
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Rust 1.85.1, GCC 14.2.0, GNU objdump 2.44 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [runner and monitor](T42-ORGANIZER-CONTROLS-01/), and the [receipt](T42-ORGANIZER-CONTROLS-01/evidence.json) preserve the exact inputs, subject digests, addresses and outcomes. Both hash seeds reproduce the receipt. The diagram was inspected against the monitor and caller. Hosted rendering was not exercised.
 
 ```sh

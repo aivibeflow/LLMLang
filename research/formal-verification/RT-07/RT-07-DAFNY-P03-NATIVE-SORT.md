@@ -39,10 +39,12 @@ The [ordered-pass follow-up](RT-07-DAFNY-P03-ORDERED-PASSES.md) relates the exac
 
 ## Reproduce
 
-Use the locked Toolchain server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [typed body](DAFNY-P03-NATIVE-SORT-01/sort.llmlang), [Lean proof](DAFNY-P03-NATIVE-SORT-01/Range.lean), [runner](DAFNY-P03-NATIVE-SORT-01/run.py) and [ledger](DAFNY-P03-NATIVE-SORT-01/evidence.json) retain the tools, exact bodies, checked assumptions and finite observations. The result digest encodes length, start, end and completed passes as big-endian U32 values, followed by the observed signed I32 cells. Two Python hash seeds reproduce the ledger. The diagram was checked against the runner, and hosted rendering was not tested.
+Use the locked Toolchain server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [typed body](DAFNY-P03-NATIVE-SORT-01/sort.body.json), [Lean proof](DAFNY-P03-NATIVE-SORT-01/Range.lean), [runner](DAFNY-P03-NATIVE-SORT-01/run.py) and [ledger](DAFNY-P03-NATIVE-SORT-01/evidence.json) retain the tools, exact bodies, checked assumptions and finite observations. The result digest encodes length, start, end and completed passes as big-endian U32 values, followed by the observed signed I32 cells. Two Python hash seeds reproduce the ledger. The diagram was checked against the runner, and hosted rendering was not tested.
+
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
 
 ~~~sh
 fixture=research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01
 PYTHONHASHSEED=91 python3 -B "$fixture/run.py" "$LLMLANG_SERVER" "$LEAN" > dafny-p03.json
-cmp "$fixture/evidence.json" dafny-p03.json
+python3 -B research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01/check.py --compare "$fixture/evidence.json" dafny-p03.json
 ~~~

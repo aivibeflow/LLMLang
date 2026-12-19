@@ -134,7 +134,7 @@ def main():
         parser.add_argument(tool, type=lambda path: Path(path).resolve(strict=True))
     args = parser.parse_args()
     inputs = list(vectors())
-    original = (HERE / "search.llmlang").read_text().strip()
+    original = json.loads((HERE / "search.body.json").read_bytes())["canonicalBody"].strip()
     correct = "lo = middle + 1i64;"
     assert original.count(correct) == 1
     variants = {"reference": original, "discard_lower": original.replace(correct, "lo = hi;"),
@@ -160,7 +160,7 @@ def main():
                     output[name] = {"subject": subject, "native": results}
         finally:
             shutdown_suite_daemons()
-    sources = (Path(__file__), HERE / "Search.lean", HERE / "Evaluate.lean", HERE / "search.llmlang",
+    sources = (Path(__file__), HERE / "Search.lean", HERE / "Evaluate.lean", HERE / "search.body.json",
                HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy", TESTS / "mcp_e2e.py", TESTS / "c_import_target.py",
                TESTS / "c_pointer_target.py")
     print(json.dumps({"python": platform.python_version(), "machine": platform.machine(),

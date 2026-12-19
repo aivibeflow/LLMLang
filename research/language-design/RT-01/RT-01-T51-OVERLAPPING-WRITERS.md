@@ -44,6 +44,8 @@ This replay qualifies the chosen SQLite lock and visibility mechanism under the 
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use CPython 3.12.14, SQLite 3.53.1 and the locked server with Rust 1.85.1, Boogie 3.5.5 and Z3 4.13.3-1 from the [joint ledger reference](RT-01-T51-JOINT-LEDGER.md#scope-and-reproduction). The new build's inspected native subject, content hashes, contracts and verification records agree with that reference. The experiment records semantic observations independently of the fresh ELF bytes. The [receipt](T51-OVERLAPPING-WRITERS-01/evidence.json) pins the exact source files and aggregate outcomes. The [compressed observation grid](T51-OVERLAPPING-WRITERS-01/observations.json.gz) contains initial balances, both signed instructions, the winning client and the ordered receipt pair for every history. Its two seed runs agree byte for byte. The sequence diagram was checked against the observed stages. Hosted rendering was not exercised.
 
 ```sh

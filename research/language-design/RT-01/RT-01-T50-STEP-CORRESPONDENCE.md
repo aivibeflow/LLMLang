@@ -39,6 +39,8 @@ The [public organizer-control replay](RT-01-T50-ORGANIZER-CONTROLS.md) uses this
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, kernel 6.18.64, CPython 3.12.14, GCC 14.2.0 and Lean 4.36.0. The [decoder and step model](T50-STEP-CORRESPONDENCE-01/isa.py), [runner](T50-STEP-CORRESPONDENCE-01/check.py) and [receipt](T50-STEP-CORRESPONDENCE-01/evidence.json) retain exact source and tool hashes, frequency counts, observations and the Lean axiom list. The runs at hash seeds 37 and 91 reproduce byte-identical receipts. The diagram was inspected against the actual stages. Hosted rendering was not exercised.
 
 ```sh

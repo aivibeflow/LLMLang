@@ -32,6 +32,8 @@ The two variants each retain their captured exact self-edge and use the same req
 
 Use CPython 3.12.14 and Lean 4.36.0 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`). The [runner](NATIVE-VCG-RECURSION-01/check.py) obtains the exact source and proof inputs from the pinned repository revision and checks the [rules](NATIVE-VCG-RECURSION-01/Recursion.lean). The [receipt](NATIVE-VCG-RECURSION-01/evidence.json) records source identities, the two occurrence selections, tool hashes and the transitive axiom reports. Both hash seeds produced byte-identical receipts.
 
+The current runner checks the complete UTF-8 `canonicalBody` from the [count template](../RT-07/DAFNY-P05-NATIVE-TREE-01/count.body.json) against the original source bytes at `5497d31d` before trimming and specialization. It compares the [arena helper](../RT-07/DAFNY-P05-ARENA-PROOF-01/run.py) with that revision after applying only the two changes needed to locate and decode the JSON record. The occurrence offsets, subject hashes and proof inputs retain their original meaning.
+
 ```sh
 study=research/formal-verification/RT-33/NATIVE-VCG-RECURSION-01
 out=$(mktemp -d)

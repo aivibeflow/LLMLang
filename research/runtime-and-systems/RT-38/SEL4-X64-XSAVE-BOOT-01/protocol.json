@@ -1,0 +1,25 @@
+{
+  "id": "RT-38-X64-XSAVE-BOOT-01",
+  "baseline": "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "scope": "Pinned PC99 single-core default and fast-path-disabled ELF identities, known Bochs Haswell boot route, read-only debugger observation of XSAVE admission and XCR0 write. No physical target, changed kernel, user FPU use, crypto payload or theorem replay.",
+  "criteria": {
+    "C1": {
+      "test": "Pin exact ELF and source identities, locate Arch_initFpu CPUID leaf-one check and XSETBV by independent ELF load-byte extraction and disassembly.",
+      "expected": "Both images contain the configured XSAVE branch and match the intended instruction encodings in the file-backed load segment.",
+      "falsifier": "A reused image hash differs, a selected code byte differs from its disassembly, or feature admission and XSETBV cannot be bound to Arch_initFpu."
+    },
+    "C2": {
+      "test": "Replay the known media in Bochs, observe the XSAVE feature advertisement and the linked XSETBV before and after one step, then reach the existing user marker.",
+      "expected": "Leaf 1 advertises XSAVE, CR4.OSXSAVE is set before XSETBV, the operands select XCR0 and the configured feature mask, and XCR0 acquires that mask at the linked successor. The unchanged user endpoint follows.",
+      "falsifier": "Missing XSAVE in the positive route, different operands, missing expected state transition, wrong successor, wrong code/media or missing endpoint.",
+      "fallback": "If fresh execution cannot fit, bind the static route and the prior raw user endpoint separately. Do not claim that XSETBV was observed."
+    },
+    "C3": {
+      "test": "Try a feature-restricted Bochs control with the same kernel and media only if the model exposes a distinct ordinary settings switch. Independently challenge local observation records with changed feature bit, XCR0 or retirement PC.",
+      "expected": "The observation matcher refuses the altered records. If the feature-off profile boots to Arch_initFpu with XSAVE clear, it follows the linked refusal branch before XSETBV.",
+      "falsifier": "An altered positive record passes, or an exact feature-off control reaches the positive XSETBV checkpoint.",
+      "fallback": "Record an unavailable separate feature negative and distinguish the earlier QEMU diagnostic refusal with different kernel bytes."
+    }
+  }
+}

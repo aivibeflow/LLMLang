@@ -39,6 +39,8 @@ The [public organizer-control replay](RT-01-T51-ORGANIZER-CONTROLS.md) checks ex
 
 ## Scope and reproduction
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 The joint result combines checked model properties with exhaustive local decision equality and concrete graph replay. The packed decider and receipt fields bind the common observation. The replay restores predecessors independently. The WAL control separately observes one overlapping read. Broader concurrent physical histories, power-loss durability, a general SPG-to-Lean theorem and deployment suitability remain open. No agent submissions were evaluated.
 
 Use CPython 3.12.14, SQLite 3.53.1, Lean 4.36.0, OpenJDK 21.0.13, TLC 2.19 from TLA+ 1.7.4 and the locked Toolchain with Rust 1.85.1, Boogie 3.5.5 and Z3 4.13.3. The [runner](T51-JOINT-LEDGER-01/run.py) pins the inputs and checks the actual exported graph. The [ledger](T51-JOINT-LEDGER-01/evidence.json) retains source, proof and contract digests, graph counts and complete normalized fault traces. Hash seeds 7 and 37 agree after excluding the fresh ELF digest. No timing was measured. The Mermaid flow was inspected against the implementation. GitHub rendering remains unverified.

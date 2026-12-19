@@ -40,10 +40,12 @@ The [signed-loop follow-up](RT-07-DAFNY-P02-SIGNED-LOOP.md) matches the exact st
 
 ## Reproduce
 
-Use the locked Toolchain server at repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Set the pinned Boogie and Z3 environment for the server. The [typed body](DAFNY-P02-NATIVE-SEARCH-01/search.llmlang), [Lean theorem](DAFNY-P02-NATIVE-SEARCH-01/Search.lean), [evaluator](DAFNY-P02-NATIVE-SEARCH-01/Evaluate.lean), [runner](DAFNY-P02-NATIVE-SEARCH-01/run.py) and [evidence](DAFNY-P02-NATIVE-SEARCH-01/evidence.json) preserve input and result digests, exact body identities, and proof assumptions. The diagram was checked against the two execution routes. Hosted rendering was not tested.
+Use the locked Toolchain server at repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Set the pinned Boogie and Z3 environment for the server. The [typed body](DAFNY-P02-NATIVE-SEARCH-01/search.body.json), [Lean theorem](DAFNY-P02-NATIVE-SEARCH-01/Search.lean), [evaluator](DAFNY-P02-NATIVE-SEARCH-01/Evaluate.lean), [runner](DAFNY-P02-NATIVE-SEARCH-01/run.py) and [evidence](DAFNY-P02-NATIVE-SEARCH-01/evidence.json) preserve input and result digests, exact body identities, and proof assumptions. The diagram was checked against the two execution routes. Hosted rendering was not tested.
+
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
 
 ~~~sh
 fixture=research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01
 PYTHONHASHSEED=91 python3 -B "$fixture/run.py" "$LLMLANG_SERVER" "$LEAN" > dafny-p02.json
-cmp "$fixture/evidence.json" dafny-p02.json
+python3 -B research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01/check.py --compare "$fixture/evidence.json" dafny-p02.json
 ~~~

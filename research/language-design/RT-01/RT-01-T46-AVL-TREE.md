@@ -40,6 +40,8 @@ The [public organizer-control replay](RT-01-T46-ORGANIZER-CONTROLS.md) checks ea
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [source templates](T46-AVL-TREE-01/), [runner](T46-AVL-TREE-01/run.py) and [receipt](T46-AVL-TREE-01/evidence.json) retain exact tool and subject identities, the recursive dependency graph, proof axioms, denominators, representative rotation cases and ordered observation digests. The axioms are `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive in the finite matrix.
 
 ```sh

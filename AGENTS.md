@@ -9,7 +9,8 @@ Before making any project change, including adding or modifying functionality, r
 ## Research handoff and completion
 
 Before running a study, read [the completion rules](PLAN.md#autonomous-research)
-and use the [report template](research/templates/REPORT-TEMPLATE.md). Work from
+and the [registry guide](research/research-management/registry/README.md).
+Use the [report template](research/templates/REPORT-TEMPLATE.md). Work from
 a named commit and check the current plan, research register, applicable ADRs
 and other agents' recent changes. On a shared branch use an isolated worktree,
 stage only your files and fetch again before publishing. Integrate concurrent
@@ -36,11 +37,21 @@ else's work. Keep updates local to your study.
    study record, checklist and report synchronized. Preserve evidence for
    partial results. Leave the checkbox open while any required check remains.
    A negative answer can complete a question if the planned test was performed.
-5. Run the registry checker when present, the study's own reproduction and
+5. Run `python3 -B tools/check_research_registry.py --write-index` after
+   updating the JSON. Keep manual text outside the generated block. Stage
+   new reports and run `python3 -B tools/check_research_registry.py --base
+   "$(git rev-parse origin/main)"` against the PR base. After integrating
+   parallel changes, regenerate from both sets of records. Run the study's
+   own reproduction and
    applicable repository checks. Describe blocked checks and what remains.
    Review the evidence behind each verdict separately from document structure.
    Count checklist rows only as tracking data. Report work added, reopened
    and completed separately, including the scope and revision of any totals.
+
+Keep experimental body templates in JSON records with a `canonicalBody`
+field. Preserve the exact text and line endings used for the experiment.
+Never commit standalone `.llmlang` files. Store package sources in SPG records
+as specified by [the source storage rule](CONTRIBUTING.md#package-source-storage).
 
 ## Project language
 

@@ -54,6 +54,8 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Dafny P04 flat-store proof](RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md) links the two exact published subjects to a signed physical arena and checks the intermediate reciprocity failure and the completed update.
 - [Dafny P04 native link update](RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) proves reciprocity and frame preservation on the abstract update and exercises both independent counterexamples in the typed native arena.
 - [Dafny P02 native search](RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks a complete search recurrence and compares its exact decisions with 11,702 native inputs per optimization.
+- [Exact DIMACS and LRAT resource boundaries](RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md) check three pairs of otherwise valid traces at and just above the profile limits.
+- [Native typed LRAT trace](RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md) checks the complete compact typed path at O0 and O3 with an independent interpreter and a separate Lean theorem.
 - [F64 native bridge](RT-33/RT-33-F64-NATIVE-BRIDGE.md) verifies the typed F64 path through an unsigned C ABI and compares every selected raw value at O0 and O3.
 - [Shipped scalar verdict reuse](RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md) checks generation, procedure reuse and fresh proof search across spelling, body and verifier-image changes.
 - [Full-range scalar commands](RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md) checks six captured Boogie bodies over I64, independently characterizes signed division in Lean and exercises widened native contracts.

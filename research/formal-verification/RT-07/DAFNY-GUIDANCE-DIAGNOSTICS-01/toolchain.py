@@ -11,15 +11,15 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 CASES = {
-    "P01": ("SNAPSHOT-FAULT", "variants", "p01_snapshot", "shifted", "copy.llmlang",
+    "P01": ("SNAPSHOT-FAULT", "variants", "p01_snapshot", "shifted", "copy.body.json",
             "*c_offset(data, dst + i)", "*c_offset(data, dst + i + 1i64)"),
-    "P02": ("NATIVE-SEARCH", "cases", "p02", "stalled_lower", "search.llmlang",
+    "P02": ("NATIVE-SEARCH", "cases", "p02", "stalled_lower", "search.body.json",
             "lo = middle + 1i64;", "lo = middle;"),
-    "P03": ("NATIVE-SORT", "variants", "p03", "duplicate_write", "sort.llmlang",
+    "P03": ("NATIVE-SORT", "variants", "p03", "duplicate_write", "sort.body.json",
             "*c_offset(data, best) = left;", "*c_offset(data, best) = right;"),
-    "P04": ("NATIVE-LINK", "variants", "p04", "unilateral", "connect.llmlang",
+    "P04": ("NATIVE-LINK", "variants", "p04", "unilateral", "connect.body.json",
             "        *c_offset(arena, right * 2i64) = left;\n", ""),
-    "P05": ("NATIVE-TREE", "runs", "p05", "wrong_child", "count.llmlang", None, None),
+    "P05": ("NATIVE-TREE", "runs", "p05", "wrong_child", "count.body.json", None, None),
 }
 
 
@@ -85,13 +85,14 @@ def main():
         archived_tool = archive.get("server_sha256") or (
             archive.get("tools_sha256") or archive["binary_sha256"])["server"]
         assert digest == archived_tool
+        original = json.loads(source.read_bytes())["canonicalBody"].strip()
         module = runpy.run_path(str(runner))
         with TemporaryDirectory(prefix="llmlang-dafny-report-") as temp:
             try:
                 with module["server"](args.server, Path(temp) / "catalog") as client:
                     results = {}
                     for label in ("reference", fault):
-                        record, report = subject(client, case, config, module, source.read_text().strip(), label)
+                        record, report = subject(client, case, config, module, original, label)
                         assert record == archive[key][label]["subject"]
                         results[label] = {"subject": record, "report": report}
             finally:

@@ -13,6 +13,38 @@ flowchart LR
 
 The [scoped disposition inputs](PLAN-RECONCILIATION-01/open-items.json) identify evidence and remaining work. The [machine reconciliation](PLAN-RECONCILIATION-01/evidence.json) preserves all 79 pinned checkbox entries, heading, line and scope. Of those, 62 already had a checked status. The other 17 contain five broader technical claims, nine external-evidence studies and three final synthesis deliverables. The [feature audit](FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses all 144 registry entries, 18 pairs and 26 groups. The [architecture recommendations](ARCHITECTURE-RECOMMENDATIONS.md) explain the trade-offs and tests that could change the guidance for every one of the 29 numbered open design questions. The [parsed comparison](PARSED-PROFILE-PUBLICATION-COMPARISON.md) uses the same finite source workload and exact publication cases for four policy bundles. It cannot rank fully implemented candidate languages in the absence of shared performance, interoperability, evolution and usability evidence.
 
+## Live study coverage
+
+The [registry](../registry/README.md) and [report index](../../../RESEARCH.md#study-reports-by-id)
+track the current plan. Earlier receipts below describe their own pinned inputs.
+The migration starts with 103 rows at `ed47c9fd` and accounts for 141 rows
+after the review. The counts include seven archived CLI delivery checks.
+They measure bookkeeping coverage. Workload, importance and evidence quality
+differ across studies.
+
+| Change | Rows | Scope |
+| --- | ---: | --- |
+| Retained checked | 58 | Includes the seven historical delivery checks |
+| Retained open | 26 | Existing follow-ups with explicit tests |
+| Reopened | 19 | Bounded results with outstanding requirements |
+| Restored or made explicit | 38 | Thirteen former checklist items, §§7.6–7.7 and 23 other investigations previously described in prose, including synthesis |
+
+The 19 reopened rows retain the original reports. The remaining tests cover
+allocator replays, proof routing, round-trip mutations, evidence quality,
+capability issuance, VCG-04 and VCG-08, object lineage, type and caller effects,
+DMA, two LLVM tasks, two package and migration tasks, and five held-out
+comparisons for LMQL, BAML, Guidance, Outlines and XGrammar. The 38 added
+rows include eight scoped completions. This yields 66 completed, 74 partial
+and one unstarted record after incorporating the X64-M4 audit and the
+SMT-01–06 exit review. Later totals come from the checker.
+
+Run `python3 -B tools/check_research_registry.py` at the repository root
+to check live links and verdicts. In a full clone, run
+`python3 -B research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/check.py --pin HEAD`
+for a new receipt from the committed tree. The checker uses stable IDs for
+registry revisions and preserves the earlier matching rules for historical
+pins. Keep each historical receipt with its original evidence.
+
 ## Remaining studies and premises
 
 | Plan scope | Work present and next missing evidence |
@@ -88,9 +120,45 @@ The [state and native route inventory](../../formal-verification/RT-33/RT-33-NAT
 
 The [PC99 boot qualification](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) adds reproducible feature refusals for both pinned images and a monitor-checked ring-three observation in a separate diagnostic build. X64-M1 and the upstream Isabelle replay stay open. At [`9deb9f2d`](PLAN-CONTINUATION-01/continuation-9deb9f2d.json), the plan resolves 279 distinct local targets. The [bounded DIMACS text binding](../../formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md) checks the exact accepted signed rows against the ordered certificate checker. The broader SMT-07–12 group remains open. At [`0a025ddf`](PLAN-CONTINUATION-01/continuation-0a025ddf.json) 280 distinct local targets resolve. The [Bochs PCID-enabled handoff](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md) adds checked runtime observations for both exact PC99 ELF files while leaving the broader X64-M1 requirements open. The [seL4_Yield replay](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md) adds one exact ABI and trap/context transition with a matched no-call control. The [Bochs boot checkpoint](PLAN-CONTINUATION-01/continuation-8e56c4b1.json) resolves 281 local plan targets. The [Yield checkpoint](PLAN-CONTINUATION-01/continuation-f073ba9a.json) resolves 282 local plan targets. The independent follow-ups [audit archived claims](../RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md), [check the current migration gate](../../formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md) and [validate an exact rational certificate rule](../../formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). The wider plan entries remain open. The [next checkpoint](PLAN-CONTINUATION-01/continuation-9681fe44.json) resolves 285 local targets. Later evidence covers [physical paging words](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md), [four-bit semantics](../../formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md), [deadline publication](../../formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md) and the [historical changed-role queue](../RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md). The [four-study checkpoint](PLAN-CONTINUATION-01/continuation-d2b334e1.json) resolves 289 local plan targets. The [frozen solver and checker cohort](../../formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md) links 297 bounded query labels to exact scope and evidence without closing the wider SMT-01–06 group. The [verification archive route audit](../RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md) adds structured package reachability and scope comparisons to Stage 0.1. The [linked INVPCID replay](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-INVPCID.md) observes the type-2 instruction complete at boot on both exact images, with cache effects still open.
 
+## Verification authority
+
+The [recommendation update](ARCHITECTURE-RECOMMENDATIONS.md#verification-decisions-and-remaining-work) evaluates the verification decisions at `a8e39b3b93aea8b4dde7aded2c316946b741ad01`. Between the synthesis publication and that revision the [RFC](../../../draft/RFC.md) changed from blob `4a207c36c2676fa2657f0e86caa4bc2d1dd93374` to `ad14581d4bc67663a564846340f297e65d47d795`. Of the nine ADRs in the historical check, only ADR-018 changed. Applying the original unchanged-file test to today's checkout would reject the documented amendment.
+
+| Review point | Reading of the RFC at the review revision | Remaining limit |
+|---|---|---|
+| ADR-018 and ADR-082, accepted | The scalar target and verification architecture sections assign generation to LLMLang and preserve legacy checks until migration. The amendment changes generation and backend priority while retaining capability and evidence policy. | The RFC expresses VER-ARCH requirements in prose. The table below records the scope and limits for each requirement. |
+| ADR-037 and ADR-040, accepted | RFC lines 665–668 preserve legacy scalar verification during migration, supported counterexample replay and revision identity. Lines 3289–3292 retain the primitive trust boundary and modeled digests. | ADR-037 lines 243 and 256 change the route description and diagram. ADR-040 line 120 extends the ban on silently assuming primitive conformance to the native generator. Neither edit establishes provider correctness. |
+| ADR-083, accepted | All 16 SMT-ARCH rows match the decision verbatim. The RFC allows external solvers and requires independent checking under strict policy. | Matching text supplies no evidence of checker soundness, source correspondence or implementation coverage. |
+| ADR-084, proposed | The Sources entry and the open seL4 research section keep the PC99 target provisional. | No adopted kernel profile or end-to-end proof follows from the proposal. |
+
+### Native verification coverage
+
+The following manual comparison uses [ADR-082 lines 29–40](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/adr/082-native-verification-ir-and-vcg.md#L29-L40) and the [RFC at the same revision](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/RFC.md#L2904-L2967). Each row identifies a passage and the interpretation used in the recommendation. Where the RFC compresses a rule, retain the more specific ADR condition.
+
+| Requirement | RFC lines | Reading and qualification |
+|---|---|---|
+| VER-ARCH-001 | 2906–2914 | LLMLang owns the versioned typed VIR derived from the resolved graph. The ADR explicitly requires formal semantics. The passage describes shared semantics and typed models. |
+| VER-ARCH-002 | 2906–2914, 2916–2921 | Native generation identifies all required obligations with provenance. The core path excludes reliance on external generators. |
+| VER-ARCH-003 | 2916–2921 | External frameworks cannot define core semantics. The RFC names Boogie and Why3. Apply the ADR restriction also to Viper, Dafny and equivalent frameworks. |
+| VER-ARCH-004 | 2910–2914, 2920–2921 | Solver-independent obligations and versioned capability interfaces support direct adapters. Keep solver-specific syntax confined to transport as stated in the ADR. |
+| VER-ARCH-005 | 2906–2910 | Compilation and verification share the resolved identities and target profile. VIR remains derived. |
+| VER-ARCH-006 | 2923–2931 | Independent checking binds the certificate to the query. Strict admission rejects unsupported evidence. Trusted-solver policy is a separate case. |
+| VER-ARCH-007 | 2923–2929, 2933–2942 | The trust base, premises, provider closure and query correspondence bound each result. The ADR requires recording evidence strength per claim. |
+| VER-ARCH-008 | 2940–2942 | The RFC names invalidation inputs and a full recomputation reference. Compare both generation and admission under changes. |
+| VER-ARCH-009 | 2918–2921, 2923–2931 | Optional research, differential and replay routes remain subject to evidence checks. Tool agreement alone cannot close a claim. |
+| VER-ARCH-010 | 2933–2939 | The theorem target includes source correspondence and implementation binding. ADR-082 identifies Lean as the initial proof environment. |
+| VER-ARCH-011 | 2923–2931 | Distinguish solver reports, checked evidence, conditional and bounded findings, replayed violations and unresolved evidence. |
+| VER-ARCH-012 | 2916–2918, 2959–2967 | The post-migration dependency rule covers direct and transitive dependencies. Keep legacy checks until parity, review and clean build, install and CI evidence exist. |
+
+The [authority check](PLAN-RECONCILIATION-01/check_authority.py) compares six decision files and the RFC byte for byte with the review revision. It verifies the changed ADR roster since publication, status, amendment links, selected RFC passages, all twelve VER-ARCH identifiers and their cited line ranges, sixteen SMT rows, and the checkout’s LL question coverage and LL-019/028/030 citations. A changed authority file requires fresh review. Range checks establish traceability only. Interpretation, including differences in wording, is manual. The review does not establish semantic equivalence, migration readiness, or renewed applicability of every unchanged decision.
+
+```sh
+python3 -B research/research-management/planning-and-synthesis/PLAN-RECONCILIATION-01/check_authority.py
+```
+
 ## Verification
 
-The [reconciliation script](PLAN-RECONCILIATION-01/check.py) checks all checklist links for local target existence, the explicitly reviewed open sources, recommendation coverage of the 29 exact LL items, and the accepted states of nine cited ADRs. It now reads the named evidence sources from the synthesis publication tree, `1b131a3fe48c22c14acbe30be4007a3c86adeae5`. Later additions to linked reports therefore leave the original evidence receipt reproducible. It also verifies that the current copies of these ADRs and the RFC match their corresponding pinned inputs. ADR-014 deferrals for remaining representation, graph merge, recovery and performance work remain scoped in the recommendation. The machine receipt records bibliography and exact relevant inputs from the pinned tree. The two Python hash-seed executions matched under Git 2.56.1 and CPython 3.12.14. Mermaid source was inspected against the reporting paths. Hosted rendering and review of every linked document's entire contents remain open.
+The [historical reconciliation](PLAN-RECONCILIATION-01/check.py) reads the baseline plan, nine accepted ADRs and RFC from `f2aacb1349c6acb4c5b099ae87ce4bbe84791424`. It reads classifications, recommendations, local checklist targets and evidence sources from the synthesis publication `1b131a3fe48c22c14acbe30be4007a3c86adeae5`. It compares the nine decision files and RFC across those two trees and checks coverage of all 29 LL questions. Reproduction requires both Git commits. Local path checks exclude URL and fragment validation. ADR-014 deferrals for remaining representation, graph merge, recovery and performance work remain scoped in the recommendation. The machine receipt records bibliography and exact relevant inputs from the pinned tree. The two Python hash-seed executions matched under Git 2.56.1 and CPython 3.12.14. Mermaid source was inspected against the reporting paths. Hosted rendering and review of every linked document's entire contents remain open.
 
 ```sh
 fixture=research/research-management/planning-and-synthesis/PLAN-RECONCILIATION-01

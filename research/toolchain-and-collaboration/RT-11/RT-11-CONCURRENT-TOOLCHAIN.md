@@ -32,7 +32,11 @@ The design covers 18 cells with five seeded-order batches each, for 360 timed re
 
 The top panels show every batch throughput and the cell median. Throughput divides four completed requests by elapsed time from the batch release to receipt of the last batch response. The bottom panels show median and nearest-rank p10–p90 latency pooled over 20 requests per cell. Individual latency includes time queued after submission. The ledger records 95% percentile bootstrap intervals over five whole-batch observations using 5,000 resamples and seed 332. At 64 functions, the cold one-client and four-client intervals are 0.51–0.64 and 0.56–0.63 requests/s. The intervals are coarse estimates of within-profile variability. They do not model independent variation across hosts or workloads.
 
-Increasing clients from one to four raises p90 latency in all six size and cache combinations while changing median throughput by at most 0.09 requests/s. This is consistent with the service lock and indicates no sustained throughput improvement in these finite batches. Priming changes the work done within the dispatch, yielding about four to five times the median throughput of the respective cold profiles. At a 64-function size the highest observed daemon high-water RSS was 72.5 MiB. Linux `VmHWM` is lifetime peak process RSS after the batch and includes authoring and any priming. It excludes child solvers and the measurement clients. Those boundaries matter when estimating a full host budget.
+Increasing the client count from one to four raised p90 latency in all six size and cache combinations. The largest median throughput gain was 0.09 requests/s for four functions with a cold cache. The largest decline was 0.25 requests/s for 64 functions with a primed cache, from 2.49 to 2.24 requests/s. These batches show no consistent throughput benefit from adding clients, which is compatible with serialized dispatch. Priming yielded about four to five times the median throughput of the corresponding cold profiles.
+
+**Correction.** The [earlier report](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md#L35) used the largest increase as a bound on changes in either direction. Recomputing the six differences from the original batch times gives a range of −0.249 to +0.091 requests/s, rounded after subtraction. The measurements, table and chart are unchanged.
+
+At a 64-function size the highest observed daemon high-water RSS was 72.5 MiB. Linux `VmHWM` is lifetime peak process RSS after the batch and includes authoring and any priming. It excludes child solvers and the measurement clients. Those boundaries matter when estimating a full host budget.
 
 Use these observed rates as bounded scheduling evidence for one daemon on this workload. The isolated proof cache comparison supports warming exact workspaces when available. Project workloads, mixed read and write traffic, sustained admission, simultaneous loaded daemons, and full solver process-tree memory remain unmeasured.
 
@@ -45,4 +49,31 @@ fixture=research/toolchain-and-collaboration/RT-11/CONCURRENT-TOOLCHAIN-01
 PYTHONHASHSEED=37 taskset -c 2,3,4 python3 -B "$fixture/run.py" "$LLMLANG_SERVER" > concurrent.json
 python3 -B "$fixture/chart.py" "$fixture/evidence.json" concurrency.svg
 cmp "$fixture/concurrency.svg" concurrency.svg
+```
+
+To check the correction without running a server, execute the following from the repository root. It derives the one-to-four-client changes directly from the archived requests and elapsed times, independently of the summary rows.
+
+```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+from statistics import median
+
+ledger = Path("research/toolchain-and-collaboration/RT-11/CONCURRENT-TOOLCHAIN-01/evidence.json")
+records = json.loads(ledger.read_text())["records"]
+changes = {}
+for size in (4, 16, 64):
+    for cache in ("cold", "primed"):
+        medians = {}
+        for clients in (1, 4):
+            batches = [r for r in records if (r["functions"], r["cache"], r["clients"]) == (size, cache, clients)]
+            assert len(batches) == 5 and all(len(r["requests"]) == 4 for r in batches)
+            medians[clients] = median(4e9 / r["elapsed_ns"] for r in batches)
+        changes[size, cache] = round(medians[4] - medians[1], 3)
+assert changes == {
+    (4, "cold"): 0.091, (4, "primed"): 0.059,
+    (16, "cold"): 0.035, (16, "primed"): -0.076,
+    (64, "cold"): 0.023, (64, "primed"): -0.249,
+}
+PY
 ```

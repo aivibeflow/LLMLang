@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "synthesis-aspect-coverage",
+      "goal": "Establish which aspect results apply to an integrated language candidate.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The parsed comparison connected four restricted source profiles to a common publication gate.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "synthesis-vector-compatibility",
+      "goal": "Normalize candidate vectors and assess interactions beyond the first feature audit.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "r2": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The audit assessed 144 features, 18 individual pairs and 26 higher-order interactions, leaving other pairs unresolved by default.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Link each normalized vector to its supporting scope and dependency edges. Recheck material interactions on integrated profiles and document compatible, conflicting and unresolved combinations with their assumptions.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "synthesis-specification-space",
+      "goal": "Construct complete candidate specifications from compatible vectors.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The bounded model enumerated 576 combinations for one owned-result workflow and cross-checked the outcomes of eight scenarios.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Extend enumeration to the remaining language vectors. Document constraints, sampling or equivalence classes and preserve reasons for excluding each family of combinations.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "synthesis-candidate-comparison",
+      "goal": "Determine whether complete candidates can be ranked on common workloads.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md",
+        "r2": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Four candidate vectors have explicit evidence requirements for ten shared criteria. The assessment distinguishes bounded comparisons, component evidence and prepared protocols.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Pin workloads and weights before scoring. Compare integrated implementations with independent checks and show how missing observations or changed weights affect any ranking.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "synthesis-recommendations",
+      "goal": "Derive whole-language recommendations from integrated evidence.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The scoped recommendation report associates the 29 LL questions with candidate approaches, alternatives and evidence limits.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Revisit each affected question after integrated comparison. Publish supported trade-offs, conditions that reverse the recommendation and unresolved ties with the smallest distinguishing test.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "feature-audit-snapshot",
+      "goal": "Reconcile the published feature audit with its evidence, interactions and unresolved questions.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "r2": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The audit classified all 144 features, 18 representative pairs and 26 groups. Other pairs remained unresolved.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The reconciliation identifies the evidence, review scope and unresolved studies at the audited revisions.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-recommendations",
+      "goal": "Publish conditional recommendations for each design question in the audited feature set.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The recommendations cover 29 numbered LL questions and identify their evidence, assumptions and failure cases.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-review",
+      "goal": "Check the historical recommendations against changed verification decisions and the RFC.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "r2": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The historical comparison reproduces the original nine decisions and RFC from fixed inputs.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The updated review covers the six changed ADRs, 12 native verification requirements and 16 SMT requirements. It separates accepted decisions from the kernel proposal.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    }
+  ]
+}

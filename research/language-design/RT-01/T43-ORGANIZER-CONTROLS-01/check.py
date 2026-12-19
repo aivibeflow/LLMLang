@@ -141,7 +141,7 @@ def main():
         finally:
             source["shutdown_suite_daemons"]()
     assert builds["O0"] == builds["O3"] and builds["O0"].keys() == rows.keys()
-    files = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", SOURCE / "search.llmlang",
+    files = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", SOURCE / "search.body.json",
              SOURCE / "Unsigned.lean", source["P02"])
     print(json.dumps({
         "python": platform.python_version(), "baseline": pin, "public_key_rows_sha256": rows,

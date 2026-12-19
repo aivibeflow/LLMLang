@@ -39,7 +39,7 @@ def clauses(path):
     return result
 
 
-def row(case, config):
+def row(case, config, replay_sources):
     """Cross-check the proof artifact and its typed subjects against the native records."""
     proof_slug, native_slug, native_key, name = config
     proof = HERE.parent / f"DAFNY-{case}-{proof_slug}-01"
@@ -50,7 +50,7 @@ def row(case, config):
     generated = proof / "Subjects.lean"
     assert digest(generated) == receipt["generated_sha256"]
     assert receipt["server_revision"] == "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
-    assert all(digest(ROOT / path) == value for path, value in receipt["sources_sha256"].items())
+    replay_sources(receipt["sources_sha256"])
     source = generated.read_text()
     named = [line.rsplit(" ", 1)[-1] for line in source.splitlines() if line.startswith("-- Exact inspected implementation ")]
     axioms = receipt["proof"].get("Subjects") or receipt["proof"]["pinned_instances"]
@@ -102,7 +102,7 @@ def main():
         assert any(clause["kind"] == "requires" for clause in contract)
         assert any(clause["kind"] == "ensures" for clause in contract)
         assert any(clause["kind"] == "decreases" for clause in contract) == (case != "P04")
-        rows[case] = row(case, config) | {"dafny_clauses": contract}
+        rows[case] = row(case, config, native_audit["replay_sources"]) | {"dafny_clauses": contract}
     count = sum(len(case["subjects"]) for case in rows.values())
     assert count == len({subject["implementation"] for case in rows.values()
                          for subject in case["subjects"].values()}) == 11

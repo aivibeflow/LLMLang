@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 P02 = ROOT / "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean"
 PROOF = HERE / "Unsigned.lean"
-TEMPLATE = HERE / "search.llmlang"
+TEMPLATE = HERE / "search.body.json"
 PACKAGE = "t43_search"
 NORMAL_SIG = "(values: CConstPtr<I64>, n: U64, key: I64)"
 TRACE_SIG = "(values: CConstPtr<I64>, n: U64, key: I64, trace: CMutPtr<U64>)"
@@ -61,7 +61,7 @@ def check_lean(lean, folder):
 
 def sources():
     """Create a trace-only extension and an explicitly stalled native control."""
-    body = TEMPLATE.read_text().strip().replace("@PACKAGE@", PACKAGE)
+    body = json.loads(TEMPLATE.read_bytes())["canonicalBody"].strip().replace("@PACKAGE@", PACKAGE)
     start = "    while lo < hi"
     read = "        let value"
     instrumented = body.replace(start, "    let mut out = trace;\n" + start, 1).replace(read, """        unsafe {

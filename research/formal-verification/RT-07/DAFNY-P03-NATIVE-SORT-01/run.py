@@ -111,7 +111,7 @@ def main():
     for name in ("server", "lean"):
         parser.add_argument(name, type=lambda path: Path(path).resolve(strict=True))
     args = parser.parse_args()
-    original = (HERE / "sort.llmlang").read_text().strip()
+    original = json.loads((HERE / "sort.body.json").read_bytes())["canonicalBody"].strip()
     assert original.count(SWAP) == 1
     proof = subprocess.check_output([args.lean, "-DwarningAsError=true", HERE / "Range.lean"],
                                     text=True, timeout=60).splitlines()
@@ -132,7 +132,7 @@ def main():
                     runs[name] = {"native": levels, "subject": subject}
         finally:
             shutdown_suite_daemons()
-    sources = (Path(__file__), HERE / "Range.lean", HERE / "sort.llmlang",
+    sources = (Path(__file__), HERE / "Range.lean", HERE / "sort.body.json",
                HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy", TESTS / "mcp_e2e.py",
                TESTS / "c_import_target.py", TESTS / "c_pointer_target.py")
     print(json.dumps({"python": platform.python_version(), "machine": platform.machine(), "proof": proof,

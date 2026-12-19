@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 PROOF = HERE / "Chain.lean"
-TEMPLATE = HERE / "reverse.llmlang"
+TEMPLATE = HERE / "reverse.body.json"
 PACKAGE = "t45_reverse"
 IDS = (1, 2, 4, 6, 8, 9)
 BASE = "ends: CMutPtr<U64>, links: CMutPtr<U64>"
@@ -38,7 +38,7 @@ def encoded(value):
 
 def sources():
     """Add a separate monitor and create the next-only variant of the instrumented loop."""
-    ordinary = TEMPLATE.read_text().strip()
+    ordinary = json.loads(TEMPLATE.read_bytes())["canonicalBody"].strip()
     begin = "        let mut node = entry_head;"
     first = "            *c_offset(links, slot) = next;"
     last = "            node = next;"

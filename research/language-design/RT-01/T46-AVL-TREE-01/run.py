@@ -109,7 +109,7 @@ def expected_insert(tree, item, controls, lose_middle=False):
 def publish(client, variant):
     """Publish typed bodies, then compare their exact graph edges as well as source bytes."""
     operations = [VERSION, PLAIN]
-    bodies = {name: (HERE / f"{name}.llmlang").read_text().strip() for name in SIGNATURES}
+    bodies = {name: json.loads((HERE / f"{name}.body.json").read_bytes())["canonicalBody"].strip() for name in SIGNATURES}
     if variant == "lost_middle":
         body = bodies["rotate"]
         assert body.count("= middle;") == 1
@@ -308,7 +308,7 @@ def main():
     assert first["subject"]["objects"]["insert"]["body"] == changed["subject"]["objects"]["insert"]["body"]
     assert first["subject"]["objects"]["rotate"]["implementation"] != changed["subject"]["objects"]["rotate"]["implementation"]
     assert first["binding"] != changed["binding"] and first["binding"] != variants["omitted_child"]["binding"]
-    source_paths = [HERE / f"{name}.llmlang" for name in SIGNATURES]
+    source_paths = [HERE / f"{name}.body.json" for name in SIGNATURES]
     print(json.dumps({"axioms": axioms, "keys": KEYS, "capacity": LIMIT, "variants": variants,
                       "python": platform.python_version(), "lean": subprocess.check_output([str(args.lean), "--version"], text=True).strip(),
                       "tools": {name: digest(path.read_bytes()) for name, path in vars(args).items()},

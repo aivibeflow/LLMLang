@@ -35,10 +35,12 @@ The Toolchain still reports `ASSUMPTIONS_RECORDED` for the raw pointer boundary.
 
 Use CPython 3.12.14, Lean 4.36.0 and the locked Toolchain at `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the compiler environment of the [original replay](RT-07-DAFNY-P05-NATIVE-TREE.md#reproduce). The [runner](DAFNY-P05-ARENA-PROOF-01/run.py) checks the typed object receipts, [flat-arena proof](DAFNY-P05-ARENA-PROOF-01/Arena.lean) and [generated theorem instances](DAFNY-P05-ARENA-PROOF-01/Subjects.lean). The [machine receipt](DAFNY-P05-ARENA-PROOF-01/evidence.json) retains source, premise and implementation identities plus the kernel's axiom report. Python seeds 37 and 91 reproduce both files byte for byte. The data are theorem checks and categorical results, with no timings. Mermaid source was checked against the proof and execution steps. Hosted rendering was not exercised.
 
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
+
 ```sh
 p=research/formal-verification/RT-07/DAFNY-P05-ARENA-PROOF-01
 PYTHONHASHSEED=37 python3 -B "$p/run.py" "$LLMLANG_SERVER" "$LEAN" \
   --generated /tmp/p05-arena-subjects.lean > /tmp/p05-arena.json
-cmp "$p/evidence.json" /tmp/p05-arena.json
+python3 -B research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01/check.py --compare "$p/evidence.json" /tmp/p05-arena.json
 cmp "$p/Subjects.lean" /tmp/p05-arena-subjects.lean
 ```

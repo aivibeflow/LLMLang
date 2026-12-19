@@ -175,7 +175,7 @@ def main():
         results = {level: controls(fixture, libraries) for level, libraries in profiles.items()}
     keys = rows()
     assert results["O0"] == results["O3"] and results["O0"].keys() == keys.keys()
-    paths = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", *sorted(SOURCE.glob("*.llmlang")))
+    paths = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", *sorted(SOURCE.glob("*.body.json")))
     print(json.dumps({
         "baseline": PIN, "python": platform.python_version(), "key_row_sha256": keys, "builds": results,
         "shared_omission": exact["shared_omission"]["subjects"]["process"],

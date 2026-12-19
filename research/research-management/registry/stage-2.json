@@ -1,0 +1,957 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "conditional-proof-authority",
+      "goal": "Determine when a conditional theorem can support a claim about the selected implementation.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The Toolchain preserved explicit native assumptions and refused a changed wrapper. A caller model distinguished a checked modular theorem from discharge of its active dependencies.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Independently replay premise discharge and revocation against exact bindings under competing policies. Record local proof, transitive closure and publication outcomes separately for stale, missing and conflicting evidence.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "cx19-independent-labels",
+      "goal": "Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md",
+        "r2": "research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The independent table agrees with all 14 recorded dispositions, retaining conditional, excluded and unknown cases. Both derivations share the abstract cost rules. Neither derives them from arbitrary LLMLang programs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cx19-inference-comparison",
+      "goal": "Compare cost inference methods on independently labeled cases and distinguish finite agreement from proof over the stated input domain.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The 14-case matrix separates proof and refutation precision, false proofs, missed violations, conditional results, abstentions and exclusions. Treating finite agreement as proof would yield four false proofs.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The delayed violation first appears at 33, beyond the sample ending at 12. Two separate Lean controls expose an unproved valid inequality and a first violation at 71 beyond the symbolic search limit of 64.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fragment-composition",
+      "goal": "Check that composing verified fragments preserves the observations of the original program.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The CF-007 and CF-008 comparison checked model composition laws and exposed source mutations, including early reporting of a full write.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "For the same composed inputs compare the reference trace with the lowered program through short writes, failure and retry. Isolate any mismatch and identify which foreign contracts the result assumes.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "logos-proof-dependencies",
+      "goal": "Identify the trust needed for the pinned Logos verdict and a restricted affine proof.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md",
+        "r2": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The resumed build reproduced the full source verdict and its native axioms. The restricted checker used only standard Lean axioms, identified unsupported controls and documented the resulting policy choice.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "certificate-source-correspondence",
+      "goal": "Check how far each certificate verdict establishes the source claim.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+        "r2": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-SMT-QUERY.md",
+        "r3": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+        "r4": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The CPC replay distinguished valid, mismatched, truncated and altered proofs. Three trust policies gave different admission outcomes for the full verdict.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "For each admitted certificate profile trace source terms through the encoder and parser. Replay valid proofs and malformed or mismatched controls with each required premise withheld, and identify unsupported translations.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "SCW-31 through SCW-33 cover accepted Int/Bool JSON, Logos term interpretation and exact CPC assumption binding. The review inspected archived terms and logs.",
+          "status": "met",
+          "evidence": [
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Resolve SCW-34 verdict trust for the exact Logos rules. Complete SCW-35 through SCW-41 with adversarial fixtures, an axiom audit and a pinned proof CI run, then publish its receipts.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "spg-lean-translation",
+      "goal": "Verify that the Lean proof applies to the exact program represented by the SPG.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md",
+        "r2": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+        "r3": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Lean checked generated mutually recursive functions and their termination. The Darwin replay linked two scalar bodies to exact observation certificates.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Generate contract and termination obligations directly from a production SPG example. Check source correspondence and kernel acceptance for the declared profile, with a changed body as a negative control.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "Replay stale, rotated and revoked issuer evidence against the same caller. Withhold closure while any exact callee obligation lacks compatible evidence.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "optimization-preservation",
+      "goal": "Determine when an optimization preserves source values, errors and ordered effects.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The checked-add experiment compared symbolic and certificate proofs for exact O0 and O3 predicates. Three deliberately incorrect claims failed.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Connect the source and graph to the optimized artifact on the same executable reference cases. Reproduce an independent end-to-end proof in CI, list trusted steps and report which effect-changing controls each policy rejects.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "dafny-proof-guidance",
+      "goal": "Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md",
+        "r2": "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md",
+        "r3": "research/formal-verification/RT-07/RT-07-DAFNY-P01-NATIVE-OVERLAP.md",
+        "r4": "research/formal-verification/RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md",
+        "r5": "research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md",
+        "r6": "research/formal-verification/RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md",
+        "r7": "research/formal-verification/RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md",
+        "r8": "research/formal-verification/RT-07/RT-07-DAFNY-P05-ARENA-PROOF.md",
+        "r9": "research/formal-verification/RT-07/RT-07-DAFNY-P01-SNAPSHOT-PROOF.md",
+        "r10": "research/formal-verification/RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md",
+        "r11": "research/formal-verification/RT-07/RT-07-DAFNY-P02-SIGNED-LOOP.md",
+        "r12": "research/formal-verification/RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md",
+        "r13": "research/formal-verification/RT-07/RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md",
+        "r14": "research/formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The comparison traced each reference and fault through both Dafny solver profiles and the corresponding LLMLang checks, including unsupported behavioral guarantees.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The technical alternative tested 24 individual hint deletions and recorded solver disagreements. The study documented the unavailable live setup and left agent performance and human readability unmeasured.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-01-baseline",
+      "goal": "Freeze the initial scalar, state and native obligations and their expected publication outcomes.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-BASELINE.md",
+        "r2": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The scalar baseline replayed 25 exact legacy inputs against independent source expectations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Seven maintained scenarios linked the production routes to verification, publication and build outcomes, including refusals.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-02-typed-vir",
+      "goal": "Derive a versioned typed Verification IR from the stored scalar SPG and define its rejection boundary.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md",
+        "r2": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md",
+        "r3": "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Three exact bodies retained source and contract identities and checked I64 outcomes. The study compared those outcomes with the relational query representation.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The checked decoder refused division outside the fragment. Nineteen additional controls challenged identity, typing, version, scope and source projection.",
+          "status": "met",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-03-local-generation",
+      "goal": "Generate complete local scalar obligations and check their relationship to execution.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PATHS.md",
+        "r2": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-TRANSFORMERS.md",
+        "r3": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-SYMBOLIC-PATHS.md",
+        "r4": "research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Lean checked weakest preconditions, strongest postconditions and a guarded single-assignment join against the local semantics, including vacuous validity and complete path selection.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Independent replay matched 246 observations. Source attribution covered eight emitted paths for three stored subjects and tested four fault controls.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-04-modular-generation",
+      "goal": "Generate modular call, refinement, frame, effect and termination obligations for the admitted profiles.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-CALL.md",
+        "r2": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-LOOP.md",
+        "r3": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-RECURSION.md",
+        "r4": "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md",
+        "r5": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Lean checked a pinned forwarding call, projected writes and frame preservation on fixed examples. The projected-call study matched 39 Toolchain verification rows.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r4",
+            "r5"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Separate loop and recursive models tested decreasing ranks, progress and functional behavior, including faults that still terminate.",
+          "status": "met",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Exercise the native generator on the admitted call, loop and recursion inputs. Compare its emitted obligations with the checked rules for provider conformance, public refinement, frames, effects and separate termination checks.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c4",
+          "test": "Verify that a missing obligation or a changed provider, write path or rank invalidates the corresponding result.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "vcg-05-direct-smt",
+      "goal": "Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md",
+        "r2": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md",
+        "r3": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-SYMBOLIC-SMT.md",
+        "r4": "research/formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The wire audit reconstructed 40 query bindings, including assumptions and polarity, and checked 34 returned witness projections.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Process controls distinguished solver unknown, timeout, abnormal exit, malformed replies and incorrect witnesses. Cold recovery retained the reference request identities.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-06-independent-checking",
+      "goal": "Check exact scalar queries independently and trace the assumptions needed to close each proof dependency graph.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INDEPENDENT.md",
+        "r2": "research/formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The independent route checked 23 exact query bindings and closed 12 refutation graphs. The 24 external CPC checks retained the native computation premise.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Missing trust edges, stale or unsupported bindings, incorrect provenance and solver-only verdicts prevented closure.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-07-generation-cache",
+      "goal": "Compare incremental generation and proof reuse with clean regeneration and checking.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-REUSE.md",
+        "r2": "research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The first experiment exposed unsafe formula-only reuse after a domain change.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Ten requests matched fresh generation, query construction and Lean replay. Separate generation and proof keys recorded six generation hits and three proof hits.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-08-paired-benchmark",
+      "goal": "Compare native verification with Boogie and Why3 against an independent semantic oracle across the required benchmark families.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PAIRED.md",
+        "r2": "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md",
+        "r3": "research/formal-verification/RT-33/RT-33-BOOGIE-355-NUGET-REPLAY.md",
+        "r4": "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Three pairs of reference and faulty scalar bodies were compared across four routes using independent arithmetic checks. Division exposed a separate unsupported case.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The timing study recorded 72 command invocations and distinguished diagnostics, solver replies and replayed witnesses.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Extend the matched comparison to all required families, including composition, termination, missing obligations, evidence admission, incremental reuse and deployment. Count omissions, unsupported cases, disagreements and false decisions.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c4",
+          "test": "Measure generation, encoding, solving, certificate checking, total elapsed time and peak memory separately. Report obligation sizes, cache behavior and diagnostics under matched cold and warm conditions.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "vcg-09-fragment-soundness",
+      "goal": "Prove soundness of the supported scalar fragment against the exact emitted artifacts.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md",
+        "r2": "research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Lean related eight emitted paths for three stored subjects to full observations, including final cells and error tags, and checked postcondition transfer.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The study audited axioms and trusted dependencies, confirmed refusal of division and checked counterexamples for missing or altered overflow artifacts.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcg-10-migration",
+      "goal": "Qualify the required verification workflow for migration without weakening existing evidence or publication checks.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-CLEAN.md",
+        "r2": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md",
+        "r3": "research/formal-verification/RT-33/RT-33-VCG-STATE-CERTIFICATE-DEADLINE.md",
+        "r4": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+        "r5": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md",
+        "r6": "research/formal-verification/RT-33/RT-33-VCG-SCALAR-COLD-IMPORT.md",
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Workflow and hosted-run audits identified the managed dependencies. A cold scalar import retained history but failed its first commit when Boogie was unavailable.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r4",
+            "r6"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Detached checks reconstructed the four scalar proof roles and tested whether an imported claim matched a separately supplied proof.",
+          "status": "met",
+          "evidence": [
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "The managed CI comparison mapped the eight legacy job selections and distinguished the two layout fixtures under controlled tool discovery.",
+          "status": "met",
+          "evidence": [
+            "r7"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Independently review coverage and evidence strength against the mandatory legacy workloads.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c5",
+          "test": "Demonstrate clean required build, installation, verification and publication without .NET, JVM, Boogie or Why3. Keep legacy checks required until migration acceptance.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "smt-01-06-foundations",
+      "goal": "Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md",
+        "r2": "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md",
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md",
+        "r4": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "r6": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md",
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-CAPABILITIES.md",
+        "r8": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-TRUST-BENCHMARK.md",
+        "r9": "research/formal-verification/RT-33/RT-33-SMT-ENGINE-REUSE-BOUNDARIES.md",
+        "r10": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-EXIT-REVIEW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The inventory compared solver and proof interfaces. The capability manifest bound seven research profiles and selected ordered text LRAT with reverse unit propagation for bounded propositional experiments.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The frozen cohort bound 297 query labels across five profiles. Separate four-bit checks covered all 256 signed division input pairs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "The independent review evaluated all six initial research requirements and resolved the SMT-01 inventory gap with the versioned engine comparison at 22286136. Production qualification and benchmark measurements remain separate.",
+          "status": "met",
+          "evidence": [
+            "r9",
+            "r10"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "The protocol assigns 296 timing-eligible logical queries to 78 physical units per round, separates the public sample and fixes resource limits. Timing and memory remain unmeasured.",
+          "status": "met",
+          "evidence": [
+            "r8"
+          ]
+        },
+        {
+          "id": "c5",
+          "test": "The audit bound six archived trust routes and ten executable hashes, distinguishing conditional CPC from independent proof roots.",
+          "status": "met",
+          "evidence": [
+            "r8"
+          ]
+        },
+        {
+          "id": "c6",
+          "test": "The source comparison identifies engine boundaries and license provenance for the selected Z3, cvc5 and historical veriT artifacts and defines research reuse roles. The veriT 2026.05 archive remains unavailable.",
+          "status": "met",
+          "evidence": [
+            "r9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smt-07-12-proof-checker",
+      "goal": "Implement and independently justify the LLMLang certificate checker and its external evidence interfaces.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+        "r2": "research/formal-verification/RT-33/RT-33-LRAT-CHECKER-BASELINE.md",
+        "r3": "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md",
+        "r4": "research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md",
+        "r5": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-MASK.md",
+        "r6": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md",
+        "r7": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-TRACE.md",
+        "r8": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md",
+        "r9": "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md",
+        "r10": "research/formal-verification/RT-33/RT-33-SMT-ALETHE-SUBPROOF-SCOPE.md",
+        "r11": "research/formal-verification/RT-33/RT-33-SMT-EXTERNAL-CERTIFICATE-CACHE.md",
+        "r12": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md",
+        "r13": "research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The bounded DIMACS and LRAT studies checked ordered propagation, source rows and trace soundness for the admitted inputs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r12"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Alethe, CPC, DRAT and rational certificate studies tested selected scope, trust and malformed-evidence controls.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Bind the actual checker and resource-bounded decoders to machine-checked semantics, including invalid references, malformed input and missing proof endings.",
+          "status": "open",
+          "evidence": [
+            "r12",
+            "r13"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Integrate supported proof and model routes with exact source, query, polarity and assumption checks. Reject stale or unsupported evidence under strict policy.",
+          "status": "open",
+          "evidence": [
+            "r11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smt-13-19-sat-search",
+      "goal": "Implement and verify propositional search, certificate and model production, and incremental solving.",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Implement reference DPLL and conflict-driven search. Check soundness, completeness and termination for the finite reference profile without a cutoff and preserve explicit resource-limit outcomes.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Verify learning, backtracking and optimizations. Independently check produced models and refutations.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "Compare incremental assumptions, scoped learned clauses and interruption recovery with fresh solving.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "smt-20-31-theory-combination",
+      "goal": "Check the admitted mathematical theories and the conditions under which their models and proofs compose.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md",
+        "r2": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md",
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-INTERVALS.md",
+        "r4": "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md",
+        "r5": "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md",
+        "r6": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The array studies tested typed frames, finite witnesses and ordered writes, including missing guards and incorrect state bindings.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Separate proofs checked bounded bit-vector arithmetic and a rational inequality contradiction rule.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Define coverage and independently check procedures, models, proof rules and refusal cases for the remaining Boolean, numeric, equality, array, datatype, sequence and quantified profiles.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c4",
+          "test": "Validate shared equalities and consistency of combined models. Prevent unsupported or undecided combinations from satisfying a required obligation.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "smt-32-37-integration",
+      "goal": "Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md",
+        "r2": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Nested scopes and resets matched fresh Z3 and cvc5 processes for the frozen scalar queries.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Parallel controls distinguished the originating job and typed source projection even when query and model bytes matched.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Check capability and evidence negotiation, command round trips, cancellation and resource limits through the typed API and supported SMT-LIB profiles.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c4",
+          "test": "Compare cache reuse and parallel execution with fresh isolated runs under stale-context and race controls. Report coverage, disagreements, false admissions, costs and evidence levels against independent expectations.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "smt-38-40-bootstrap",
+      "goal": "Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "A second kernel checked two exported affine proof roots. It rejected an unapproved report axiom and rejected a previously accepted export when the policy withdrew a required axiom.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Connect soundness proofs to exact source, build profiles and binaries through independent compiler correspondence or artifact checks.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "Review each profile for mandatory coverage and evidence parity before promotion. Preserve uncovered routes and required gates.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c4",
+          "test": "Reproduce clean builds and rollback from an independently justified seed and audit the complete trusted dependency chain.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

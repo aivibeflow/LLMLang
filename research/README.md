@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
+The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
+
 For autonomous studies, follow the [research completion checklist](../PLAN.md#autonomous-research) and [report template](templates/REPORT-TEMPLATE.md). Record the finding, its limits and any architecture recommendation separately from project decisions.
 
 The [baseline pin audit](research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks exact research and upstream revisions and distinguishes the RT-11 and RT-24 bases from their later executable publications.

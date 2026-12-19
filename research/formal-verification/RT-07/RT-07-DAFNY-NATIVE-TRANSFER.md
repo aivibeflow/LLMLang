@@ -29,7 +29,7 @@ All 26 pinned Dafny checks retain their original dispositions. The full corpus, 
 
 ## Exact P01 shifted-write comparison
 
-The added [snapshot adapter](DAFNY-P01-SNAPSHOT-FAULT-01/copy.llmlang) copies source bytes into a separate scratch allocation before writing the destination. This mirrors the Dafny order. The scratch region is an auxiliary observation at the native boundary and is disjoint from the test's logical buffer. For the shifted mutant the harness allocates one physical padding byte after each logical buffer. This permits observing a logical frame violation without touching invalid host memory. Both null pointers are permitted only for the explicit zero-length control.
+The added [snapshot adapter](DAFNY-P01-SNAPSHOT-FAULT-01/copy.body.json) copies source bytes into a separate scratch allocation before writing the destination. This mirrors the Dafny order. The scratch region is an auxiliary observation at the native boundary and is disjoint from the test's logical buffer. For the shifted mutant the harness allocates one physical padding byte after each logical buffer. This permits observing a logical frame violation without touching invalid host memory. Both null pointers are permitted only for the explicit zero-length control.
 
 There are 885 legal combinations per optimization and variant across four byte patterns, including Dafny's `[8, 1, 0]`, source zero, destination one and length one. The reference writes `[8, 8, 0]` and the same shifted index writes `[8, 1, 8]`. At both optimizations the shifted body disagrees with the exact whole-buffer oracle in 458 cases, with 403 destination failures and 399 frame failures. Those sets overlap. It changes the padding in 114 cases. Both bodies stage the correct source bytes and preserve the unused scratch suffix. The [runner](DAFNY-P01-SNAPSHOT-FAULT-01/run.py) and [receipt](DAFNY-P01-SNAPSHOT-FAULT-01/evidence.json) preserve source, Toolchain, exact authority and observed result digests. Two hash seeds reproduce the ledger.
 
@@ -59,6 +59,14 @@ The [independent result-stream audit](../../research-management/RT-00/RT-00-DAFN
 
 The [proof guidance and diagnostic follow-up](RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md) removes each of 24 hints individually under two pinned Dafny profiles, compares exact diagnostic locations, and republish-checks the ten matching reference and fault bodies through the ordinary LLMLang Toolchain.
 
+## Body records and replay identity
+
+The six P01–P05 templates now live in local JSON records. Each `canonicalBody` string preserves the original UTF-8 text through its final newline. The runners still strip surrounding whitespace before publication and apply the same case-specific substitutions. The [directional copy](DAFNY-P01-OVERLAP-01/copy.body.json) and [snapshot copy](DAFNY-P01-SNAPSHOT-FAULT-01/copy.body.json) remain separate inputs. These records are research fixtures. The Toolchain stores the published functions in the Semantic Program Graph.
+
+The historical receipts retain their original paths and digests. The checker compares the decoded body bytes with the archived digests before trimming, reads the original runner bytes from [the pinned archive](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-07) using Git and checks unchanged inputs in the current checkout. That commit must be available locally. To reproduce the original byte comparisons, run the archived instructions at that commit with the recorded tools.
+
+Current runners hash the complete JSON files and current scripts. For each fresh receipt, `--compare` verifies that its source map matches these files and checks every other field against the historical receipt. This checks replay results under the recorded tool and environment identities. It does not establish general equivalence of the two runner versions. The aggregate receipts below still describe the original runs and retain byte-for-byte comparisons.
+
 ## Reproduce the evidence comparison
 
 Use CPython 3.12.14. The [comparison checker](DAFNY-NATIVE-TRANSFER-01/check.py) reads all seven ledgers and their exact declared source files. It checks both optimization results, the selected fault witnesses and the native replay totals. The original executables can be rerun with their linked source reports. The diagram was checked against the two verification routes. Hosted rendering was not tested.
@@ -73,5 +81,5 @@ cmp "$crosscheck/evidence.json" dafny-subjects.json
 
 snapshot=research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01
 PYTHONHASHSEED=91 python3 -B "$snapshot/run.py" "$LLMLANG_SERVER" > dafny-p01-shift.json
-cmp "$snapshot/evidence.json" dafny-p01-shift.json
+python3 -B "$fixture/check.py" --compare "$snapshot/evidence.json" dafny-p01-shift.json
 ~~~

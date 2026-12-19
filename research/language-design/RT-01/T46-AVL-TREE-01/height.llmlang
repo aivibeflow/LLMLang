@@ -1,4 +1,0 @@
-{
-    if root < 0i64 { return 0i64; }
-    unsafe { *c_offset(cells, root * 5i64 + 4i64) }
-}

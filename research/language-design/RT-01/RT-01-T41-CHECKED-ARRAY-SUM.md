@@ -38,7 +38,9 @@ The [organizer-control replay](RT-01-T41-ORGANIZER-CONTROLS.md) independently te
 
 ## Reproduce
 
-Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T41-CHECKED-ARRAY-SUM-01/run.py), [candidate template](T41-CHECKED-ARRAY-SUM-01/sum.llmlang) and [receipt](T41-CHECKED-ARRAY-SUM-01/evidence.json) retain exact source and tool identities, per-build denominators, representative input and output records and a digest of the full ordered observation stream. These are exhaustive counts for the stated finite domain, with no sampling uncertainty or timing result.
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
+Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T41-CHECKED-ARRAY-SUM-01/run.py), [candidate template](T41-CHECKED-ARRAY-SUM-01/sum.body.json) and [receipt](T41-CHECKED-ARRAY-SUM-01/evidence.json) retain exact source and tool identities, per-build denominators, representative input and output records and a digest of the full ordered observation stream. These are exhaustive counts for the stated finite domain, with no sampling uncertainty or timing result.
 
 ```sh
 fixture=research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01

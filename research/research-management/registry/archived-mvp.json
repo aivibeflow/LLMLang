@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "mvp-contract-ir",
+      "goal": "Freeze the scalar Contract IR and its executable boundary for the archived CLI.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The release defines the typed version, outcome and overflow rules, canonical identity and rejection diagnostics.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvp-interchange",
+      "goal": "Check typed interchange across the archived CLI pipeline.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The released frontends agree on the canonical SPG and the profile rejects unsupported schemas and constructs.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvp-reproducibility",
+      "goal": "Reproduce the native Calculator and its canonical graph.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The release records a clean offline build and matching SPG identities on repeated frontend runs.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvp-observations",
+      "goal": "Compare the interpreter and native CLI against the RT-01 acceptance corpus.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Both routes pass the 34 reference cases including closed stdout. The report records host adapters and excluded inputs.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvp-review",
+      "goal": "Expose a controlled rendering of the exact scalar contract under review.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The release checks parser round trips and shows the exact revision and scenario evidence in the review packet.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvp-provider",
+      "goal": "Distinguish compatible replacements, failed refinement and stale approval.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The positive provider verifies. Stronger preconditions and invalid bodies fail separate checks, old caller pins remain stable and stale approvals fail.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvp-release",
+      "goal": "Make the archived release profile and replay commands discoverable.",
+      "status": "completed",
+      "reports": {
+        "r1": "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The release lists the supported host and tool versions, test commands, source and limitations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    }
+  ]
+}

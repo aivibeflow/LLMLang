@@ -29,7 +29,9 @@ The [organizer-control replay](RT-01-T45-ORGANIZER-CONTROLS.md) checks the ten p
 
 ## Reproduce
 
-Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [candidate](T45-LIST-REVERSAL-01/reverse.llmlang), [runner](T45-LIST-REVERSAL-01/run.py) and [receipt](T45-LIST-REVERSAL-01/evidence.json) retain tool and subject identities, proof axioms, representative records and ordered observation digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the declared finite domain.
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
+Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [candidate](T45-LIST-REVERSAL-01/reverse.body.json), [runner](T45-LIST-REVERSAL-01/run.py) and [receipt](T45-LIST-REVERSAL-01/evidence.json) retain tool and subject identities, proof axioms, representative records and ordered observation digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the declared finite domain.
 
 ```sh
 fixture=research/language-design/RT-01/T45-LIST-REVERSAL-01

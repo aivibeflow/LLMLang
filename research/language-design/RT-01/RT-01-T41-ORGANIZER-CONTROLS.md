@@ -32,6 +32,8 @@ The receipt covers 24 reference projection calls, the extra-read control and the
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use CPython 3.12.14, GCC 14.2.0, GNU objdump 2.44, Rust 1.85.1 and the pinned Linux x86-64 Toolchain server at `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [runner](T41-ORGANIZER-CONTROLS-01/check.py), [observer](T41-ORGANIZER-CONTROLS-01/observer.c) and [receipt](T41-ORGANIZER-CONTROLS-01/evidence.json) retain exact key-row identities, tool and source hashes, and observed results. Hash seeds 37 and 91 reproduce byte-identical receipts. The diagram was inspected against the runs. Hosted rendering was not exercised.
 
 ```sh

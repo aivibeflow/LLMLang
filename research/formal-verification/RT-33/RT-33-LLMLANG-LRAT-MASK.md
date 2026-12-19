@@ -19,7 +19,7 @@ flowchart LR
   Strict --> Control
 ```
 
-The [body](LLMLANG-LRAT-MASK-01/entails.llmlang) tests digits with division and subtraction on I64 inputs in `[0, 255]`. A direct remainder operator control is refused by the pinned scalar frontend. The quotient-based body passes the normal Toolchain verifier and publishes through its local package flow. The production contract requires the input bounds and a return in `[0, 1]`. The stronger entailment property comes from the separate finite ABI comparison and Lean theorem, with each of the exact signed source identities and binaries bound in the receipt.
+The [body](LLMLANG-LRAT-MASK-01/entails.body.json) tests digits with division and subtraction on I64 inputs in `[0, 255]`. A direct remainder operator control is refused by the pinned scalar frontend. The quotient-based body passes the normal Toolchain verifier and publishes through its local package flow. The production contract requires the input bounds and a return in `[0, 1]`. The stronger entailment property comes from the separate finite ABI comparison and Lean theorem, with each of the exact signed source identities and binaries bound in the receipt.
 
 ## Observations
 
@@ -38,7 +38,11 @@ The raw O0 ELF differs across two runs in the GNU build-ID descriptor and the si
 
 ## Reproduction
 
-Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and the [pinned research Toolchain environment](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). It supplies the server, Boogie 3.5.5, Z3 4.13.3 and native build tools. The [runner](LLMLANG-LRAT-MASK-01/check.py) verifies previous source and fixture identities at LLMLang revision `1503de1957607137bdfb3ab724006845d3c5fdcd`. Its [receipt](LLMLANG-LRAT-MASK-01/evidence.json) retains the exact source and contract identity, executable digests, per-profile outcomes and Lean reports. The four theorem reports use `propext` and `Quot.sound`. The two runs reproduce the normalized receipt. Use `--artifacts` with a new temporary subdirectory to retain full ELF files when checking byte differences. The diagram was checked against the verification routes. Hosted rendering was outside local validation.
+Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and the [pinned research Toolchain environment](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). It supplies the server, Boogie 3.5.5, Z3 4.13.3 and native build tools. The [runner](LLMLANG-LRAT-MASK-01/check.py) verifies previous source and fixture identities at LLMLang revision `1503de1957607137bdfb3ab724006845d3c5fdcd`. Its [receipt](LLMLANG-LRAT-MASK-01/evidence.json) retains the exact source and contract identity, executable digests, per-profile outcomes and Lean reports. The four theorem reports use `propext` and `Quot.sound`. The two original runs reproduced the normalized receipt. Use `--artifacts` with a new temporary subdirectory to retain full ELF files when checking byte differences. The diagram was checked against the verification routes. Hosted rendering was outside local validation.
+
+The [original body and runner](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-MASK-01) are preserved at `e6e13777`. The current runner reads `canonicalBody` from the [JSON record](LLMLANG-LRAT-MASK-01/entails.body.json). The hash in `input_sha256.native-source` covers the decoded UTF-8 bytes including the final line feed. The Toolchain receives the trimmed body. Changing JSON whitespace alone leaves the source identity intact.
+
+The archive comparison below requires the original tool binaries. If a local rebuild changes their digests, compare the two fresh outputs with each other and inspect the full difference against the receipt. Report tool identity changes separately from any changes in the source, proofs, ELF observations or certificate results.
 
 ```sh
 study=research/formal-verification/RT-33/LLMLANG-LRAT-MASK-01
@@ -46,6 +50,7 @@ out=$(mktemp -d)
 for seed in 37 91; do
   PYTHONHASHSEED="$seed" python3 -B "$study/check.py" "$LLMLANG_SERVER_RESEARCH" "$LEAN" \
     --artifacts "$out/elf-$seed" > "$out/lrat-mask-$seed.json" || exit 1
-  cmp "$study/evidence.json" "$out/lrat-mask-$seed.json" || exit 1
 done
+cmp "$out/lrat-mask-37.json" "$out/lrat-mask-91.json" || exit 1
+cmp "$study/evidence.json" "$out/lrat-mask-37.json"
 ```

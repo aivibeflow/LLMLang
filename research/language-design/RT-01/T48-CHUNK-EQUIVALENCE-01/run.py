@@ -48,7 +48,7 @@ def encoded(value):
 
 def authored(variant):
     """Change a single certificate or the position of successful trace records."""
-    bodies = {name: (HERE / f"{name}.llmlang").read_text().strip() for name in SIGNATURES}
+    bodies = {name: json.loads((HERE / f"{name}.body.json").read_bytes())["canonicalBody"].strip() for name in SIGNATURES}
     source = bodies["chunked"]
     if variant == "net_only":
         location = "let safe = deficit <= balance as U64 && surplus <= (cap - balance) as U64;"
@@ -284,7 +284,7 @@ def main():
                       "lean": subprocess.check_output([str(args.lean), "--version"], text=True).strip(),
                       "tools": {name: digest(path.read_bytes()) for name, path in vars(args).items()},
                       "sources_sha256": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in (
-                          Path(__file__), proof, *(HERE / (name + ".llmlang") for name in SIGNATURES),
+                          Path(__file__), proof, *(HERE / (name + ".body.json") for name in SIGNATURES),
                           ROOT / "agent-test-tasks/examples/T48-equivalent-implementations.md")}},
                      sort_keys=True, indent=2))
 

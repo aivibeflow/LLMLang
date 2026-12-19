@@ -65,3 +65,31 @@ PYTHONHASHSEED=1 python3 -B "$fixture/T51-PUBLICATION-QUALIFICATION-01/run.py" "
 ```
 
 The qualified discriminators are absence of a projected wake, lack of dispatch fairness, early publication, shifted-store access, and a stale request against a newer workspace. Use them before accepting a formal trial subject. The follow-up needs actual SPG compilation for T33 and T42, concrete finite trace comparison and a compositional observation relation for T51. Equal local values or independent favorable tool verdicts cannot substitute for those links. [Formal trial protocol](../../../agent-test-tasks/FORMAL.md)
+
+## Template storage and historical replay
+
+The T33 and T41–T51 studies use 23 authored templates. Each local `*.body.json` record stores a single `canonicalBody` string, including the original final newline. For example, the [copy record](T42-TYPED-COPY-REPLAY-01/copy.body.json) supplies both the T42 and T50 runners. These are experiment inputs. The Toolchain creates the actual semantic program graph records after the runner applies its existing whitespace, substitution and mutation rules.
+
+The [archived tree](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/language-design/RT-01) preserves the original input files and scripts. For comparisons against the published receipts, run the study commands in a separate checkout of `e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c` with the listed tools and study-specific pins. Keep each study’s exclusions for fresh artifact identities. Current runs hash the JSON files and updated scripts, including scripts imported by other studies. Their provenance fields therefore differ. Keep current output separate and compare observations and subject identities independently of file packaging. Do not replace archived digests.
+
+From the repository root, verify the mapping and original UTF-8 bytes without writing standalone source files. This checks storage fidelity only. The native, proof and runtime checks still require the study environments.
+
+```sh
+python3 -B - <<'PYTHON'
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+
+pin = "e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c"
+base = Path("research/language-design/RT-01")
+paths = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", pin, "--", str(base)], text=True)
+pairs = {Path(name).with_suffix(".body.json"): name for name in paths.splitlines() if name.endswith(".llmlang")}
+assert len(pairs) == 23 and set(pairs) == set(base.glob("T*/*.body.json"))
+for path, name in pairs.items():
+    raw = subprocess.check_output(["git", "show", f"{pin}:{name}"])
+    assert raw.endswith(b"\n") and json.loads(path.read_bytes()) == {"canonicalBody": raw.decode("utf-8")}
+    assert sha256(raw).hexdigest() in (path.parent / "evidence.json").read_text()
+print("23 archived templates matched")
+PYTHON
+```

@@ -40,6 +40,8 @@ These results cover the selected finite arrays, the three exact O3 entries and t
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use the Toolchain server at `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, GCC 14.2.0, GNU objdump 2.44, CPython 3.12.14 and Linux x86-64 with permission to single-step the fixture's own child. The [runner](T41-NATIVE-READ-ORDER-01/check.py), [receipt](T41-NATIVE-READ-ORDER-01/evidence.json) and [artifact directory](T41-NATIVE-READ-ORDER-01/generated/) retain the exact source bindings, loaded entries, compressed complete ELFs and every normalized input and observation as compressed JSON Lines. Seeds 37 and 91 reproduce the normalized outputs. The diagram was inspected against the code. Hosted rendering was not exercised.
 
 ```sh

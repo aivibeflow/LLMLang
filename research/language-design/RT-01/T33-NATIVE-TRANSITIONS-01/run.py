@@ -50,7 +50,7 @@ def encode(state):
 
 def build(binary, state):
     """Submit three typed bodies through the ordinary Toolchain authoring and native build path."""
-    body = (HERE / "step.llmlang").read_text().strip()
+    body = json.loads((HERE / "step.body.json").read_bytes())["canonicalBody"].strip()
     change_wake = "pending = 1;\n        } else if location == 3"
     change_settle = "else if choice == 1 && cleaned == 1"
     assert body.count(change_wake) == body.count(change_settle) == 1
@@ -225,7 +225,7 @@ def main():
     print(json.dumps({
         "python": platform.python_version(), "kernel": platform.release(), "server_sha256": digest(args.server),
         "sources": {path.relative_to(ROOT).as_posix(): digest(path) for path in (
-            Path(__file__), HERE / "step.llmlang", REFERENCE / "oracle.py", REFERENCE / "evidence.json",
+            Path(__file__), HERE / "step.body.json", REFERENCE / "oracle.py", REFERENCE / "evidence.json",
         )},
         "native": subject, "artifacts": {level: elf for level, (_, elf) in builds.items()}, "check": check,
     }, indent=2))

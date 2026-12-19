@@ -36,12 +36,14 @@ The kernel checked both generated instances with warnings treated as errors. Its
 
 The [model](DAFNY-P04-ARENA-PROOF-01/Arena.lean), [generated subjects](DAFNY-P04-ARENA-PROOF-01/Subjects.lean), [replay](DAFNY-P04-ARENA-PROOF-01/run.py) and [receipt](DAFNY-P04-ARENA-PROOF-01/evidence.json) record the exact source and executable digests and the axiom reports. Use the same pinned Toolchain and solver environment as the native study, CPython 3.12.14 and Lean 4.36.0. Python hash seeds 37 and 91 produce identical receipts. The data and finite denominators for the native rerun are in the [native receipt](DAFNY-P04-NATIVE-LINK-01/evidence.json). The table reports proof scope and has no simulated or measured series to plot. Mermaid source was inspected against the proof stages. Hosted rendering remains unchecked.
 
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
+
 ~~~sh
 root=research/formal-verification/RT-07
 proof="$root/DAFNY-P04-ARENA-PROOF-01"
 PYTHONHASHSEED=91 python3 -B "$proof/run.py" "$LLMLANG_SERVER" "$LEAN" --generated p04-subjects.lean > p04-proof.json
-cmp "$proof/evidence.json" p04-proof.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$proof/evidence.json" p04-proof.json
 cmp "$proof/Subjects.lean" p04-subjects.lean
 PYTHONHASHSEED=91 python3 -B "$root/DAFNY-P04-NATIVE-LINK-01/run.py" "$LLMLANG_SERVER" "$LEAN" > p04-native.json
-cmp "$root/DAFNY-P04-NATIVE-LINK-01/evidence.json" p04-native.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$root/DAFNY-P04-NATIVE-LINK-01/evidence.json" p04-native.json
 ~~~

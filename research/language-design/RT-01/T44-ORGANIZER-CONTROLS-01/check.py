@@ -167,7 +167,7 @@ def main():
             fixture["shutdown_suite_daemons"]()
     key = inputs()
     assert builds["O0"] == builds["O3"] and builds["O0"].keys() == key.keys()
-    files = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", SOURCE / "sort.llmlang", *fixture["MODELS"])
+    files = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", SOURCE / "sort.body.json", *fixture["MODELS"])
     print(json.dumps({
         "baseline": PIN, "key_row_sha256": key, "python": platform.python_version(), "builds": builds, "axioms": axioms,
         "tool_sha256": {name: sha256(getattr(tools, name).read_bytes()).hexdigest()

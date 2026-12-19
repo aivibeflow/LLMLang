@@ -21,11 +21,29 @@ FILES = {"Tree": NATIVE / "Tree.lean", "Arena": ARENA / "Arena.lean", "Subjects"
          "Recursion": HERE / "Recursion.lean"}
 
 
+def archived(path):
+    """Read an original input from the recorded experiment revision."""
+    return subprocess.check_output(["git", "show", f"{PIN}:{path.relative_to(ROOT)}"], cwd=ROOT)
+
+
 def pinned(path):
     """Verify the selected subject input and proof provenance against a Git object."""
     raw = path.read_bytes()
-    assert raw == subprocess.check_output(["git", "show", f"{PIN}:{path.relative_to(ROOT)}"], cwd=ROOT)
+    assert raw == archived(path)
     return raw
+
+
+def arena_inputs():
+    """Check the decoded body and permit only the JSON reader migration in the arena helper."""
+    source = json.loads((NATIVE / "count.body.json").read_bytes())["canonicalBody"]
+    if source.encode("utf-8") != archived(NATIVE / "count.llmlang"):
+        raise ValueError("count body differs from the pinned template")
+    runner = ARENA / "run.py"
+    expected = archived(runner).replace(b'"count.llmlang"', b'"count.body.json"').replace(
+        b'SOURCE.read_text().strip()', b'json.loads(SOURCE.read_bytes())["canonicalBody"].strip()')
+    if runner.read_bytes() != expected:
+        raise ValueError("unexpected change in the arena helper")
+    return source.strip(), runpy.run_path(str(runner))
 
 
 def exact_occurrences(archive, native, template, prior):
@@ -64,9 +82,7 @@ def main():
     previous = pinned(ARENA / "evidence.json")
     archive = json.loads(previous)
     native = json.loads(pinned(NATIVE / "evidence.json"))
-    template = pinned(NATIVE / "count.llmlang").decode().strip()
-    pinned(ARENA / "run.py")
-    prior = runpy.run_path(str(ARENA / "run.py"))
+    template, prior = arena_inputs()
     subjects = exact_occurrences(archive, native, template, prior)
     assert prior["specialize"](archive["subjects"]).encode() == pinned(FILES["Subjects"])
     assert sha256(args.lean.read_bytes()).hexdigest() == archive["tools_sha256"]["lean"]
