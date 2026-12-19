@@ -1,0 +1,8 @@
+(set-logic QF_UF)
+(declare-const granted Bool)
+(declare-const audited Bool)
+(assert (or (not granted) audited))
+(assert granted)
+(assert (not audited))
+(check-sat)
+(exit)
