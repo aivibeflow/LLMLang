@@ -33,6 +33,8 @@ Each variant checks 1,863 inputs per optimization and repeats every case with in
 
 The runner checks input immutability, both output guards, the no-write overflow boundary and exact signed share conservation. A reordered input preserves each ID's share. Native agreement covers the finite matrix. The model's general arithmetic lemmas still require a production correspondence proof to apply to arbitrary executions.
 
+The [organizer-control replay](RT-01-T47-ORGANIZER-CONTROLS.md) tests all ten public rows at both optimizations and distinguishes an independently built ties-away helper under the same allocator source.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [source templates](T47-WIDE-ALLOCATION-01/), [runner](T47-WIDE-ALLOCATION-01/run.py) and [receipt](T47-WIDE-ALLOCATION-01/evidence.json) retain exact source and tool identities, axioms, denominators, directed observations and full result-stream digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the stated case matrix.
