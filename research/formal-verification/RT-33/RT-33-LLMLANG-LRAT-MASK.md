@@ -32,6 +32,8 @@ The [body](LLMLANG-LRAT-MASK-01/entails.llmlang) tests digits with division and 
 
 The permuted-hint control distinguishes these interfaces. The implemented rule checks semantic entailment for this small universe. Ordered LRAT format validation remains with the established checker. A candidate full LLMLang checker still needs a qualified parser and live-clause implementation, ordered unit semantics and broader independent artifact correspondence. This study performs no SAT search, certificate-policy promotion or production verification change.
 
+The [ordered LLMLang follow-up](RT-33-LLMLANG-LRAT-ORDERED.md) implements a bounded ternary propagation step and replays the exact reordered control with the expected refusal.
+
 The raw O0 ELF differs across two runs in the GNU build-ID descriptor and the six-character temporary directory suffix in a diagnostic string in `.rodata`. The [observed ELF ledger](LLMLANG-LRAT-MASK-01/elf-observations.json) preserves the exact raw digests and half-open changed byte ranges. The replay receipt hashes all bytes after replacing only those two metadata regions when the string is present. It separately hashes the complete `.text` section. The O3 artifacts agreed byte for byte. Normalized image identity and exact runtime observations are recorded separately.
 
 ## Reproduction

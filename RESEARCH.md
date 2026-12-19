@@ -570,6 +570,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adopts the strategic native solver and checker goal. The [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](plan-smt.md) define open work. The [LLMLang-hosted finite entailment pilot](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-MASK.md) checks a native scalar inference rule on its full eight-bit mask domain and compares its bounded proof replay with ordered LRAT.
 
+The [ordered LLMLang propagation follow-up](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md) exhausts the three-variable assignment and clause profile at both native optimizations and matches the established checker on all 13 certificate inputs.
+
 ## Stage 3 — Dependency graph, incremental computation, and cache
 
 ### 3.1 Semantic dependency model
