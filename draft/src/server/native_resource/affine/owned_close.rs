@@ -18,7 +18,7 @@ use llmlang_spg::{
 use quote::{format_ident, ToTokens};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{parse_quote, File, ItemFn};
+use syn::{parse_quote, File, Ident, Item, ItemFn, ItemMod};
 
 /// Attach conditional evidence to a refused owned-close proposal without staging a function.
 pub(crate) fn with_selection(
@@ -159,8 +159,9 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
 
     let mut linked = server.validate(owner)?;
     let output = server.native_output(owner, &mut linked, native::LINUX_X86_64)?;
-    let file = syn::parse_file(&output.source).map_err(validation)?;
+    let mut file = syn::parse_file(&output.source).map_err(validation)?;
     let item = emit(&candidate, close)?;
+    assemble(&mut file, release.layout.declaration_hash(), item)?;
     let evidence = Evidence {
         manifest: &owner.manifest,
         file: &file,
@@ -174,16 +175,17 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
         replayed,
         publication_inputs: &publication_inputs,
     };
-    evidence.check(&candidate, &item)
+    evidence.check_assembled(&candidate)
 }
 
-/// Generate the owned close comparison inside the selected File's Rust record module.
+/// Generate the owned close with its ordinary implementation symbol.
 pub(crate) fn emit(candidate: &SemanticFunction, provider: &str) -> Result<ItemFn> {
     candidate.validate().map_err(validation)?;
     let body = &candidate.canonical_body["body"];
     if body["kind"] != "file_close" {
         return Err(validation("expected an explicit File close candidate"));
     }
+    let name = native::source_symbol(&candidate.impl_hash);
     let provider = native::source_symbol(provider);
     let record = format_ident!("Record_{}", pin(&body["receiver"]["record_impl_hash"])?);
     let error = format_ident!("Constant_{}", pin(&body["error"]["constant_hash"])?);
@@ -200,7 +202,7 @@ pub(crate) fn emit(candidate: &SemanticFunction, provider: &str) -> Result<ItemF
         quote::quote!(#(-#codes)|* => #error::#variant,)
     });
     Ok(parse_quote! {
-        fn checked_owned_close(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
+        pub(crate) fn #name(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
             let mut status = 0i64;
             file.__llmlang_resource_release_checked(|fd| {
                 status = #provider(fd as u32)?;
@@ -212,6 +214,44 @@ pub(crate) fn emit(candidate: &SemanticFunction, provider: &str) -> Result<ItemF
             Ok(Ok(()))
         }
     })
+}
+
+/// Place the projected function in the same inline module as the File resource.
+pub(crate) fn assemble(file: &mut File, record: &str, item: ItemFn) -> Result<()> {
+    let index = record_owner(file, record)?;
+    let Item::Mod(ItemMod {
+        content: Some((_, items)),
+        ..
+    }) = &mut file.items[index]
+    else {
+        return Err(validation("missing inline File owner"));
+    };
+    items.push(Item::Fn(item));
+    Ok(())
+}
+
+/// Find the unique inline module that directly owns the exact File resource.
+fn record_owner(file: &File, record: &str) -> Result<usize> {
+    llmlang_spg::check_hash(record).map_err(validation)?;
+    let resource = format_ident!("llmlang_resource_{record}");
+    let mut owner = None;
+    for (index, item) in file.items.iter().enumerate() {
+        let Item::Mod(ItemMod {
+            content: Some((_, items)),
+            ..
+        }) = item
+        else {
+            continue;
+        };
+        for item in items {
+            if matches!(item, Item::Mod(inner) if inner.ident == resource && inner.content.is_some())
+                && owner.replace(index).is_some()
+            {
+                return Err(validation("ambiguous assembled File owner"));
+            }
+        }
+    }
+    owner.ok_or_else(|| validation("missing assembled File owner"))
 }
 
 /// Exact source-independent inputs from cold File cleanup and provider replay.
@@ -230,9 +270,36 @@ pub(crate) struct Evidence<'a> {
 }
 
 impl Evidence<'_> {
-    /// Bind the separately checked owned caller and its affine exits to its own call obligation.
-    pub(crate) fn check(&self, candidate: &SemanticFunction, item: &ItemFn) -> Result<Value> {
+    /// Recover the exact function placed in the File module before checking the release.
+    pub(crate) fn check_assembled(&self, candidate: &SemanticFunction) -> Result<Value> {
         candidate.validate().map_err(validation)?;
+        let owner = record_owner(self.file, self.layout.declaration_hash())?;
+        let name = native::source_symbol(&candidate.impl_hash);
+        let mut checked = None;
+        for (index, item) in self.file.items.iter().enumerate() {
+            let direct = match item {
+                Item::Mod(module) => module.content.as_ref().map_or(&[][..], |(_, items)| items),
+                _ => std::slice::from_ref(item),
+            };
+            for item in direct {
+                let Item::Fn(item) = item else { continue };
+                if item.sig.ident == name && (index != owner || checked.replace(item).is_some()) {
+                    return Err(validation("owned close has no unique assembled File owner"));
+                }
+            }
+        }
+        let Item::Mod(module) = &self.file.items[owner] else {
+            return Err(validation("missing assembled File owner"));
+        };
+        self.check(
+            candidate,
+            checked.ok_or_else(|| validation("missing assembled owned close"))?,
+            &module.ident,
+        )
+    }
+
+    /// Bind the separately checked owned caller and its affine exits to its own call obligation.
+    fn check(&self, candidate: &SemanticFunction, item: &ItemFn, module: &Ident) -> Result<Value> {
         let named = candidate
             .named_text
             .as_ref()
@@ -317,7 +384,7 @@ impl Evidence<'_> {
                 "owned close provider differs from its verified Rust return",
             ));
         }
-        let emitted = check_item(node, &close.callee_impl_hash, item)?;
+        let emitted = check_item(candidate, &close.callee_impl_hash, item)?;
         let (obligation_hash, row) = obligations::compatibility_row(
             self.manifest,
             &candidate.impl_hash,
@@ -341,6 +408,7 @@ impl Evidence<'_> {
             "cleanup_query": pin(&prior["query_hash"])?,
             "cleanup_rust_query": pin(&prior["rust_comparison"]["query_hash"])?,
             "close_rust_return_check": raw_return,
+            "caller_module": module.to_string(),
             "caller_rust_hash": hash(&("llmlang-owned-close-rust/v1", &emitted))?,
             "paths": returning_paths()?,
             "trusted_operations": ["Rust owned move and Drop", "exclusive borrow", "core::mem::replace", "I32 to U32 conversion"],
@@ -348,7 +416,7 @@ impl Evidence<'_> {
         Ok(json!({
             "status": "CHECKED_CONDITIONAL", "method": "owned_close_case_split",
             "row": row, "obligation_hash": obligation_hash, "query": query,
-            "query_hash": hash(&("llmlang-owned-close-compatibility/v1", &query))?,
+            "query_hash": hash(&("llmlang-owned-close-compatibility/v2", &query))?,
         }))
     }
 }
@@ -363,12 +431,14 @@ fn pin(value: &Value) -> Result<&str> {
 }
 
 /// Match the full emitted caller, including its result channels and exact resolved provider.
-fn check_item(node: &Value, provider: &str, item: &ItemFn) -> Result<String> {
+fn check_item(candidate: &SemanticFunction, provider: &str, item: &ItemFn) -> Result<String> {
+    let name = native::source_symbol(&candidate.impl_hash);
+    let node = &candidate.canonical_body["body"];
     let provider = native::source_symbol(provider);
     let record = format_ident!("Record_{}", pin(&node["receiver"]["record_impl_hash"])?);
     let error = format_ident!("Constant_{}", pin(&node["error"]["constant_hash"])?);
     let expected: ItemFn = parse_quote! {
-        fn checked_owned_close(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
+        pub(crate) fn #name(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
             let mut status = 0i64;
             file.__llmlang_resource_release_checked(|fd| {
                 status = #provider(fd as u32)?;

@@ -2,7 +2,7 @@
 
 use crate::{
     native::{self, LINUX_X86_64},
-    native_resource::affine::owned_close::{emit, with_selection, Evidence},
+    native_resource::affine::owned_close::{assemble, emit, with_selection, Evidence},
     obligations::ResolvedCall,
     validation, Result, Server,
 };
@@ -192,7 +192,7 @@ pub(super) fn check_mcp(server: &mut Server, record: &str, error: &str) -> Resul
 
 /// Build the private candidate and its runtime controls in the restored File's own module.
 pub(super) fn items(
-    file: &File,
+    file: &mut File,
     record_pin: &str,
     error: &Ident,
     fcntl: &Ident,
@@ -222,6 +222,10 @@ pub(super) fn items(
 
     let provider = native::source_symbol(&inputs.selected.callee_impl_hash);
     let item = emit(&candidate, &inputs.selected.callee_impl_hash)?;
+    let unassembled = file.clone();
+    let mut misplaced = unassembled.clone();
+    misplaced.items.push(Item::Fn(item.clone()));
+    assemble(file, record_pin, item.clone())?;
     let evidence = Evidence {
         manifest: &archived.manifest,
         file,
@@ -235,21 +239,43 @@ pub(super) fn items(
         replayed: inputs.replayed,
         publication_inputs: inputs.publication_inputs,
     };
-    let checked = evidence.check(&candidate, &item)?;
+    let checked = evidence.check_assembled(&candidate)?;
     assert_eq!(checked["status"], "CHECKED_CONDITIONAL");
     assert_eq!(checked["row"]["caller_impl_hash"], candidate.impl_hash);
     assert_ne!(
         checked["row"]["obligation_hash"],
         inputs.provider["call_compatibility"]["obligation_hash"]
     );
-    assert_eq!(checked, evidence.check(&candidate, &item)?);
+    assert_eq!(checked, evidence.check_assembled(&candidate)?);
+    assert_eq!(
+        Evidence {
+            file: &misplaced,
+            ..evidence
+        }
+        .check_assembled(&candidate)
+        .unwrap_err()
+        .message,
+        "owned close has no unique assembled File owner"
+    );
+    let mut duplicate = file.clone();
+    assemble(&mut duplicate, record_pin, item.clone())?;
+    assert_eq!(
+        Evidence {
+            file: &duplicate,
+            ..evidence
+        }
+        .check_assembled(&candidate)
+        .unwrap_err()
+        .message,
+        "owned close has no unique assembled File owner"
+    );
     let mut stale = inputs.publication_inputs.clone();
     stale["version_hash"] = serde_json::json!("ff".repeat(32));
     assert!(Evidence {
         publication_inputs: &stale,
         ..evidence
     }
-    .check(&candidate, &item)
+    .check_assembled(&candidate)
     .is_err());
     let mut stale_layout = inputs.selection.clone();
     stale_layout["type_hash"] = serde_json::json!("ff".repeat(32));
@@ -257,7 +283,7 @@ pub(super) fn items(
         selection: &stale_layout,
         ..evidence
     }
-    .check(&candidate, &item)
+    .check_assembled(&candidate)
     .is_err());
     let mut stale_provider = inputs.provider.clone();
     stale_provider["provider_evidence"]["query_hash"] = serde_json::json!("ff".repeat(32));
@@ -265,7 +291,7 @@ pub(super) fn items(
         provider: &stale_provider,
         ..evidence
     }
-    .check(&candidate, &item)
+    .check_assembled(&candidate)
     .is_err());
     let source = item.to_token_stream().to_string();
     for (before, after) in [
@@ -278,10 +304,24 @@ pub(super) fn items(
             changed, source,
             "missing owned close mutation subject {before}"
         );
-        let mutated = syn::parse_str(&changed).map_err(validation)?;
-        assert!(evidence.check(&candidate, &mutated).is_err(), "{before}");
+        let mut mutated = unassembled.clone();
+        assemble(
+            &mut mutated,
+            record_pin,
+            syn::parse_str(&changed).map_err(validation)?,
+        )?;
+        assert!(
+            Evidence {
+                file: &mutated,
+                ..evidence
+            }
+            .check_assembled(&candidate)
+            .is_err(),
+            "{before}"
+        );
     }
     let mut scripted = item.clone();
+    let name = &item.sig.ident;
     scripted.sig.ident = parse_quote!(scripted_owned_close);
     scripted
         .sig
@@ -289,9 +329,8 @@ pub(super) fn items(
         .push(parse_quote!(scripted_close: impl FnOnce(u32) -> Result<i64, LlmlangError>));
     SubstituteClose(&provider).visit_block_mut(&mut scripted.block);
     Ok(vec![
-        Item::Fn(item),
         Item::Fn(scripted),
-        runtime_probe(&provider, fcntl, error),
+        runtime_probe(name, &provider, fcntl, error),
     ])
 }
 
@@ -307,7 +346,7 @@ impl VisitMut for SubstituteClose<'_> {
 }
 
 /// Exercise the real provider and count release attempts with independent scripted outcomes.
-fn runtime_probe(provider: &Ident, fcntl: &Ident, error: &Ident) -> Item {
+fn runtime_probe(owned_close: &Ident, provider: &Ident, fcntl: &Ident, error: &Ident) -> Item {
     parse_quote! {
         pub(crate) fn check_owned_close() {
             use std::io::Read;
@@ -318,10 +357,10 @@ fn runtime_probe(provider: &Ident, fcntl: &Ident, error: &Ident) -> Item {
             let (socket, mut peer) = UnixStream::pair().unwrap();
             peer.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();
             let fd = socket.into_raw_fd();
-            assert_eq!(checked_owned_close(acquire(fd).unwrap()).unwrap(), Ok(()));
+            assert_eq!(#owned_close(acquire(fd).unwrap()).unwrap(), Ok(()));
             assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
             assert_eq!(#fcntl(fd as u32, 3, 0).unwrap(), -9);
-            assert_eq!(checked_owned_close(acquire(fd).unwrap()).unwrap(), Err(#error::Other));
+            assert_eq!(#owned_close(acquire(fd).unwrap()).unwrap(), Err(#error::Other));
 
             let (reserve, _peer) = UnixStream::pair().unwrap();
             for (injected, expected) in [

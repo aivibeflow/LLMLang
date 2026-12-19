@@ -1531,7 +1531,7 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFi
     let mut file = syn::parse_file(source).map_err(validation)?;
     let builtin = close.raw.callee_impl_hash.as_str();
     let fcntl = super::source_symbol(&fixture.fcntl);
-    let close_items = owned_close_probe::items(&file, pin, &fixture.error, &fcntl, close)?;
+    let close_items = owned_close_probe::items(&mut file, pin, &fixture.error, &fcntl, close)?;
     let resource = quote::format_ident!("llmlang_resource_{pin}");
     let (owner, items) = file.items.iter_mut().find_map(|item| {
         let syn::Item::Mod(module) = item else { return None };

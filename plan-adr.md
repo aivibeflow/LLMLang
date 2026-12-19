@@ -4591,8 +4591,12 @@ successful check returns conditional evidence and leaves the workspace
 revision and functions unchanged. The controls refuse a changed
 descriptor expression and a rehashed interface with a substituted
 required contract.
-The private native probe uses the same emitter. Staging, publication and
-cold execution of a published owned-close function remain open.
+The preview places the generated implementation symbol in the inline
+module that owns the selected File resource and rechecks the item there.
+The O0/O3 native probe uses the same assembly route. Its controls refuse
+a matching function placed outside the owner and duplicate definitions
+inside it. Staging, publication and cold execution of a published
+owned-close function remain open.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
