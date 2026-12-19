@@ -26,6 +26,7 @@ The [upstream X64 baseline](RT-38-SEL4-X64-UPSTREAM-BASELINE.md) checks the exac
 The [higher-half ELF pilot](RT-38-X64-HIGHER-HALF-ELF.md) checks a two-segment load layout for one synthetic X64 artifact and isolates the remaining boot and machine assumptions.
 The [X64 model source audit](RT-38-X64-MODEL-SOURCE-SCOPE.md) checks ACL2 and Sail lineage, source entry points and the application-view limit of a documented validation example.
 The [pinned PC99 build audit](RT-38-SEL4-X64-BUILD-SCOPE.md) checks the actual default and fast-path-disabled upstream configurations, exact image identities and their ELF program headers.
+The [CSpec preprocessing audit](RT-38-SEL4-X64-CSPEC-INPUT.md) runs the exact l4v preprocessor target for default and one-domain PC99 and checks the generated C against direct CMake builds.
 
 ## 2. Reuse and gap audit
 

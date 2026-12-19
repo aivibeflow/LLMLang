@@ -2,6 +2,8 @@
 
 **Status:** Source and session audit for [X64-M0](../../../PLAN.md#651-sel4-x86-64-end-to-end-verification-rt-38-extension). The upstream replay remains open.
 
+The [CSpec preprocessing replay](RT-38-SEL4-X64-CSPEC-INPUT.md) checks the preceding upstream C generation target in the default and one-domain PC99 configurations.
+
 The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) starts by pinning and replaying the upstream PC99 abstract specification, executable design, and C refinement. The earlier [RISCV64 study](RT-38-SEL4-REFINED-LOOKUP-2026-11-24.md) supplies a release and prover baseline. This study tests which X64 sources and session definitions exist at those exact revisions, and whether their scope agrees with the upstream verified configuration. An Isabelle theorem declaration in source is a replay input. Its successfully checked theorem object would be the proof result.
 
 The [seL4 17.0.0 manifest](https://github.com/seL4/verification-manifest/blob/f412116c93f43eb4d0726e3ddc06a5b42f2bb952/17.0.0.xml) retains the previously used l4v commit `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, seL4 commit `62e345c240a15671484530b4e6e069ce266c28d7`, and the Isabelle2025-2 tag, resolved to `e64f55a6b7d0e803f73f13e346e7630f3f021dc8`. All ten source files were acquired from their exact revisions and matched to their Git blob identities obtained independently from GitHub repository metadata. The rendered configuration site returned CONNECT 403 on this host. The corresponding source was accessible at seL4/docs commit `97021d2f0b9458703d2254a34553a57f1f2ec3a1`.
