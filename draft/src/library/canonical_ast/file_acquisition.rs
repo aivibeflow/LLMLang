@@ -89,18 +89,34 @@ pub(crate) fn manifest() -> Manifest {
         language_component_registry_digest: crate::language_component_registry_digest(), dependencies: Default::default() }
 }
 
-/// Keep the draft codec scoped and refuse stored acquisition until normal executable admission is connected.
-pub(crate) fn check_admission(manifest: &Manifest, function: &crate::semantic_identity::SemanticFunction, published: bool) -> Result<()> {
+/// Require the exact named Linux profile before admitting an acquisition row.
+pub(crate) fn check_admission(manifest: &Manifest, function: &crate::semantic_identity::SemanticFunction) -> Result<()> {
     if function.canonical_body["body"]["kind"] != "file_acquisition" {
         return Ok(());
-    }
-    if published {
-        return Err(invalid("functions: File acquisition publication requires executable admission"));
     }
     if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux") || function.named_text.is_none()
     {
         return Err(invalid("functions: File acquisition requires exact named Linux x86-64 source"));
+    }
+    Ok(())
+}
+
+/// Require the local archive pins used by the cold acquisition replay.
+pub(crate) fn check_archive(package: &crate::Package, implementation: &str, operation: &FileAcquisition) -> Result<()> {
+    let pinned = package.tables["imports"].values().any(|row| {
+        row["library"] == operation.fcntl.package_slot && row["type"] == "native_package" && row["version"].is_string()
+    });
+    let bound = package.tables["bindings"].values().any(|row| {
+        row["impl_hash"] == implementation && row["arch"] == "x86_64" && row["os"] == "linux"
+    });
+    let mut edges = package.tables["verification_obligations"].values().filter(|row| {
+        row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+    });
+    if !pinned || !bound || !edges.next().is_some_and(|row| {
+        row["caller_required_contract_hash"] == operation.fcntl.required_contract_hash
+    }) || edges.next().is_some() {
+        return Err(invalid("File acquisition archive requires its Linux binding, pinned fcntl import and one call obligation"));
     }
     Ok(())
 }
@@ -429,8 +445,10 @@ mod tests {
         let row = serde_json::to_value(&function).unwrap();
         let encoded = crate::record::encode_unified_function_row(&function.impl_hash, &row).unwrap();
         assert_eq!(crate::record::decode_unified_function_row(&encoded).unwrap(), (function.impl_hash.clone(), row));
-        assert!(check_admission(&manifest, &function, false).is_ok());
-        assert!(check_admission(&manifest, &function, true).is_err());
+        assert!(check_admission(&manifest, &function).is_ok());
+        let operation = FileAcquisition::from_body(&body).unwrap();
+        let published = package.as_unified_profile().unwrap();
+        assert!(check_archive(&published, &function.impl_hash, &operation).is_err());
 
         let mut altered = body.clone();
         altered["body"]["flags"]["command"] = json!(4);

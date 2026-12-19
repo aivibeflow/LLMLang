@@ -144,7 +144,7 @@ pub(crate) fn with_acquisition_selection(server: &Server, caller: &Program, mut 
         return error;
     };
     match fcntl_selection(server, caller, report) {
-        Ok(provider) => {
+        Ok((provider, _, _)) => {
             report["ownership"] = match acquisition_ownership(server, caller, report, &provider) {
                 Ok(evidence) => {
                     report["status"] = json!("REQUIRES_NATIVE_LOWERING");
@@ -216,7 +216,7 @@ fn acquisition_ownership(server: &Server, caller: &Program, request: &Value, pro
 }
 
 /// Resolve both fcntl uses through the owning package pin and the reviewed raw primitive.
-fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result<Value> {
+fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result<(Value, ResolvedCall, ResolvedCall)> {
     let import: Import = serde_json::from_value(request["retained_import"].clone())?;
     let reference: PackageCall = serde_json::from_value(request["required_fcntl"].clone())?;
     let candidate: SemanticFunction = serde_json::from_value(request["canonical_candidate"].clone())?;
@@ -281,7 +281,7 @@ fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result
     }
     let call = ResolvedCall { callee_impl_hash: implementation.into(),
         required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
-    Ok(json!({
+    Ok((json!({
         "status": "CONDITIONAL",
         "query_hash": hash(&("llmlang-stdio-fcntl-selection/v1", &request["source"], &request["target"],
             &candidate.impl_hash, &request["provided_contract_hash"], &reference.package_slot, &import, &call, &raw, &correspondence,
@@ -291,7 +291,67 @@ fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result
         "primitive_call": raw,
         "correspondence": correspondence,
         "checked_return_hash": checked_return,
-    }))
+    }), call, raw))
+}
+
+/// Reconstruct the exact ordinary request from the stored acquisition row and owner.
+fn acquisition_request(owner: &Program, package: &Package, implementation: &str, row: &Value) -> Result<Value> {
+    let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let named = candidate.named_text.as_ref().ok_or_else(|| validation("missing named File acquisition"))?;
+    let operation = llmlang_spg::canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])
+        .map_err(validation)?;
+    let empty = crate::changes::contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?;
+    if owner.name != "stdlib" || candidate.provided_contract_hash != empty {
+        return Err(validation("ordinary File acquisition requires its stdlib owner and rule-free contract"));
+    }
+    let signature = package.function_signature(row).map_err(validation)?;
+    let projection = check_acquisition(package, &signature.typed, &named.text)?;
+    let imports = unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, &operation.fcntl.package_slot, ImportType::NativePackage)
+        .map_err(validation)?;
+    Ok(json!({"source": projection, "canonical_candidate": candidate, "required_fcntl": operation.fcntl,
+        "retained_import": import, "provided_contract_hash": empty, "target": native::LINUX_X86_64}))
+}
+
+/// Derive the acquisition's single scoped fcntl edge before writing proof rows.
+pub(crate) fn acquisition_call(server: &Server, owner: &Program, package: &Package, implementation: &str, row: &Value) -> Result<ResolvedCall> {
+    let request = acquisition_request(owner, package, implementation, row)?;
+    fcntl_selection(server, owner, &request).map(|(_, call, _)| call)
+}
+
+/// Retain the acquisition inputs independently replayed from its exact owner and dependency closure.
+pub(crate) struct NativeAcquisition {
+    pub item: syn::ItemFn,
+    pub source: Value,
+    pub call: ResolvedCall,
+    pub raw: ResolvedCall,
+    pub checked_return_hash: String,
+    pub ownership_query_hash: String,
+    pub descriptor_catalog: String,
+    pub cleanup: String,
+}
+
+/// Admit native acquisition only with the exact stored fcntl and cleanup obligations.
+pub(crate) fn replay_acquisition(server: &Server, owner: &Program, package: &Package, implementation: &str, row: &Value) -> Result<NativeAcquisition> {
+    let request = acquisition_request(owner, package, implementation, row)?;
+    let (provider, call, raw) = fcntl_selection(server, owner, &request)?;
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File acquisition contract"))?;
+    let (_, obligation) = obligations::compatibility_row(&package.manifest, implementation, contract, &call.required_contract_hash, &call)?;
+    check_call_obligation(package, implementation, &obligation, "File acquisition differs from its exact stored obligation")?;
+    let ownership = acquisition_ownership(server, owner, &request, &provider)?;
+    let evidence = acquisition_native(owner, &request, &provider, &ownership)?;
+    let item = syn::parse_str(evidence["rust_source"].as_str().ok_or_else(|| validation("missing checked acquisition Rust"))?)
+        .map_err(validation)?;
+    let cleanup = ownership["cleanup"]["selection"]["impl_hash"].as_str()
+        .ok_or_else(|| validation("missing selected acquisition cleanup"))?.to_owned();
+    let checked_return_hash = provider["checked_return_hash"].as_str()
+        .ok_or_else(|| validation("missing checked fcntl return path"))?.to_owned();
+    let ownership_query_hash = ownership["query_hash"].as_str()
+        .ok_or_else(|| validation("missing checked acquisition ownership query"))?.to_owned();
+    let descriptor_catalog = provider["correspondence"]["catalog_digest"].as_str()
+        .ok_or_else(|| validation("missing approved acquisition catalog"))?.to_owned();
+    Ok(NativeAcquisition { item, source: request["source"].clone(), call, raw, checked_return_hash,
+        ownership_query_hash, descriptor_catalog, cleanup })
 }
 
 /// Inputs the native emitter may use after replaying the selected File cleanup.
@@ -375,11 +435,16 @@ pub(crate) fn replay_staged(
 /// Reject a missing, substituted or extra call obligation in the owning workspace.
 pub(crate) fn check_staged_obligation(package: &Package, implementation: &str, replay: &Value) -> Result<()> {
     let obligation = &replay["provider"]["call_compatibility"]["row"];
+    check_call_obligation(package, implementation, obligation, "staged File release differs from its exact stored obligation")
+}
+
+/// Match the required call compatibility row against the only stored row for this implementation.
+fn check_call_obligation(package: &Package, implementation: &str, obligation: &Value, message: &str) -> Result<()> {
     let mut stored = package.tables["verification_obligations"].values().filter(|row| {
         row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
     });
     if stored.next() != Some(obligation) || stored.next().is_some() {
-        return Err(validation("staged File release differs from its exact stored obligation"));
+        return Err(validation(message));
     }
     Ok(())
 }

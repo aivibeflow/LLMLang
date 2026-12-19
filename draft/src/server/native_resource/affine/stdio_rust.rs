@@ -6,6 +6,47 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Ident, ItemFn};
 
+/// Check the assembled acquisition in its record owner and the real fcntl implementation.
+pub(crate) fn check_assembled(file: &syn::File, implementation: &str,
+    plan: &super::super::stdio_shape::NativeAcquisition,
+) -> Result<()> {
+    let record = plan.source["record_impl_hash"].as_str().ok_or_else(|| validation("missing acquisition record"))?;
+    let resource = format_ident!("llmlang_resource_{}", record);
+    let name = native::source_symbol(implementation);
+    let fcntl = native::source_symbol(&plan.call.callee_impl_hash);
+    let mut acquired = None;
+    let mut wrapper = None;
+    for item in &file.items {
+        let (items, owns_resource) = match item {
+            syn::Item::Mod(module) => {
+                let Some((_, children)) = &module.content else { continue };
+                (children.as_slice(), children.iter().any(|item| matches!(item,
+                    syn::Item::Mod(module) if module.ident == resource)))
+            }
+            _ => (std::slice::from_ref(item), false),
+        };
+        for item in items {
+            let syn::Item::Fn(function) = item else { continue };
+            if function.sig.ident == name && (!owns_resource || acquired.replace(function).is_some()) {
+                return Err(validation("native File acquisition has no unique record owner"));
+            }
+            if function.sig.ident == fcntl && wrapper.replace(function).is_some() {
+                return Err(validation("native File acquisition emitted ambiguous fcntl"));
+            }
+        }
+    }
+    let mut acquired = acquired.ok_or_else(|| validation("missing assembled File acquisition"))?.clone();
+    acquired.sig.ident = plan.item.sig.ident.clone();
+    acquired.vis = plan.item.vis.clone();
+    let wrapper = wrapper.ok_or_else(|| validation("missing assembled File fcntl"))?;
+    if acquired.to_token_stream().to_string() != plan.item.to_token_stream().to_string()
+        || check_fcntl_status(&wrapper.block, &plan.raw.callee_impl_hash)? != plan.checked_return_hash
+    {
+        return Err(validation("assembled File acquisition differs from the checked Rust and fcntl result"));
+    }
+    Ok(())
+}
+
 #[derive(Deserialize)]
 struct Source {
     record_impl_hash: String,

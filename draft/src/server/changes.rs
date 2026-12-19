@@ -1697,6 +1697,10 @@ fn put_unified_function(
                 .map_err(crate::validation)?;
             candidate.named_text = Some(named);
             candidate.validate().map_err(crate::validation)?;
+            let empty = contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?;
+            if provided == empty {
+                return stage_unified_function(package, parsed, candidate.canonical_body, provided, (arch, os), candidate.named_text);
+            }
             return Err(invalid("File acquisition requires checked ownership and native lowering")
                 .with_verification(json!({"file_acquisition": {
                     "status": "REQUIRES_OWNERSHIP_AND_LOWERING", "source": projection,

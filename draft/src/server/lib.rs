@@ -1289,6 +1289,13 @@ impl Server {
             let interface_hash = binding["interface_hash"].as_str().unwrap();
             let interface = &local.tables["interfaces"][interface_hash];
             let name = interface["name"].as_str().unwrap();
+            if function["canonical_body"]["body"]["kind"] == "file_acquisition"
+                && (interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("File acquisition requires its exact Linux contract and ordinary binding"));
+            }
             let short_name = name.strip_prefix("builtin.").unwrap_or(name);
             let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
                 None
@@ -1476,18 +1483,19 @@ impl Server {
         )
     }
 
-    /// Replay the emitted Linux cleanup for each File release owned by a publication.
-    fn check_file_cleanup_output(&self, program: &Program, package: &Package) -> Result<()> {
-        let mut cleanups = program.tables["functions"].iter()
-            .filter(|(_, row)| row["canonical_body"]["body"]["kind"] == "file_release").peekable();
-        if cleanups.peek().is_none() {
+    /// Require the checked Linux output for each File resource operation owned by a publication.
+    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
+        let mut resources = program.tables["functions"].iter()
+            .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
+                Some("file_release" | "file_acquisition"))).peekable();
+        if resources.peek().is_none() {
             return Ok(());
         }
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
-        for (implementation, _) in cleanups {
+        for (implementation, _) in resources {
             if !output.calls.get(implementation).is_some_and(|calls| calls.len() == 1) {
-                return Err(validation("File release publication requires its checked associated cleanup in the Linux output"));
+                return Err(validation("File resource publication requires its checked operation in the Linux output"));
             }
         }
         Ok(())
@@ -1580,6 +1588,19 @@ impl Server {
                 native_resource::stdio_shape::check_staged_obligation(&local, implementation, &replay)?;
                 if catalog.file_cleanups.insert(implementation.clone(), release).is_some() {
                     return Err(validation("ambiguous native File cleanup owner"));
+                }
+            }
+            for owner in std::iter::once(program).chain(dependencies.values().copied()) {
+                for (implementation, row) in &owner.tables["functions"] {
+                    if row["canonical_body"]["body"]["kind"] != "file_acquisition"
+                        || !members.links.keys().any(|(caller, _)| caller == implementation)
+                    {
+                        continue;
+                    }
+                    let acquisition = native_resource::stdio_shape::replay_acquisition(self, owner, &owner.package(), implementation, row)?;
+                    if catalog.file_acquisitions.insert(implementation.clone(), acquisition).is_some() {
+                        return Err(validation("ambiguous native File acquisition owner"));
+                    }
                 }
             }
             catalog.package_links = members.links;
@@ -1948,6 +1969,13 @@ impl Server {
         }
         let mut rows = obligations::rows(package, &calls)?;
         for (implementation, row) in &program.tables["functions"] {
+            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                let call = native_resource::stdio_shape::acquisition_call(self, program, &local, implementation, row)?;
+                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing acquisition contract"))?;
+                let (key, obligation) = obligations::compatibility_row(&local.manifest, implementation, contract,
+                    &call.required_contract_hash, &call)?;
+                rows.insert(key, obligation);
+            }
             if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
                 let obligation = &replay["provider"]["call_compatibility"]["row"];
                 let id = obligation["obligation_hash"].as_str()
@@ -3277,12 +3305,17 @@ impl Server {
                 staged_cleanups.insert(implementation, replay);
             }
         }
-        if !staged_cleanups.is_empty() {
+        let acquisitions = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
+        if acquisitions || !staged_cleanups.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
-                    self.check_file_cleanup_output(program, &package)?;
+                    self.check_file_resource_output(program, &package)?;
                     report["report"]["file_cleanup_native_source"] = json!("CHECKED");
+                    if acquisitions {
+                        report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
+                    }
                 } else {
                     report["ok"] = json!(false);
                     report["report"]["status"] = json!("UNSUPPORTED");
@@ -3633,7 +3666,7 @@ impl Server {
         run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
             publication::check_import(self, &program)
         })?;
-        self.check_file_cleanup_output(&program, &package)?;
+        self.check_file_resource_output(&program, &package)?;
         if program.unified {
             let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
             if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {

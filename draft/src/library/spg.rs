@@ -643,7 +643,7 @@ fn check_semantic_record(
                 }
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
-                canonical_ast::file_acquisition::check_admission(manifest, &function, published)?;
+                canonical_ast::file_acquisition::check_admission(manifest, &function)?;
                 canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
                 if published && canonical_ast::dependent_call::scoped_abi_reference(&function.canonical_body).is_some()
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -814,6 +814,10 @@ fn check_local_rows(package: &Package) -> Result<()> {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
             if let Some(close) = canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])? {
                 canonical_ast::file_release::check_archive(package, key, &close)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                let acquisition = canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])?;
+                canonical_ast::file_acquisition::check_archive(package, key, &acquisition)?;
             }
             if let Some(reference) = canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]) {
                 let has_pin = package.tables["imports"].values().any(|import| {

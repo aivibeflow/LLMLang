@@ -862,10 +862,10 @@ do not block regeneration of current development packages.
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The owner approved exact facts for read, write, open, openat, close and the reviewed fcntl command groups. The [typed ABI projection](draft/reports/implementation-073-075-linux-transfer-review.md#correspondence) checks the read/write source operands against the comparison codec and selected builtin. The cold Linux probe publishes and builds the six ordinary wrappers using the exact builtin. Behavioral caller proofs and regeneration of the full active syscalls package remain open. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) records the native work deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux I/O witness](#linux-read-and-write-dependency-boundary-126-127) reaches the exact unified builtin in the private comparison harness. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux stdio fixture](#regeneration-of-the-reviewed-linux-package-closure) publishes stdin, stdout and File cleanup, then builds them from a cold exact-pin restore. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The [active scalar consumer receipt](#active-stdlib-digit-leaf-on-linux-126) also replays across empty file and SQLite catalogs. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. The full Linux file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
+| 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. A [Rust consumer of the cold Linux stdio library](#regeneration-of-the-reviewed-linux-package-closure) checks acquisition and cleanup of a real descriptor. The full LLMLang file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
 | 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) checks a shipped caller and its dependent provider. The [ByteSlice/Option probe](#exact-f80-call-with-distinct-contracts-018-130) stops at authoring the provider and at the unavailable unified import. Non-scalar replacement remains open. | 129 | integration, adversarial, performance and historical regression tests |
 | 131 | Cover identical publication, replacement at the same or a new VersionHash, stale replay and concurrent publication end to end. | Successful replacement leaves only the current contents. Failure and recovery preserve a consistent catalog and live path. | DONE | Tests confirm exact reuse, competing writes, replacement at equal and changed versions, stale replay refusal, state-write rollback and recovery across directory exchange. [lib.rs](draft/src/server/lib.rs) `concurrent_unified_publications_are_atomic` [lib.rs](draft/src/server/lib.rs) `unified_recovery_handles_both_sides_of_the_directory_exchange` | 130 | integration, adversarial, performance and historical regression tests |
 | 132 | Add end-to-end MCP tests for AST identity and duplicate discovery across different syntax, local names, contracts, target scopes and visibility. | Every ADR-074 scenario works through the production API. | PARTIAL | HTTP tests cover renaming, visibility, rollback, false contracts, partial and exact scopes, direct-call restrictions and separate verified Linux and macOS caller obligations. Full target-dependent proof reuse across the supported matrix remains open. [unified_duplicates_e2e.py](draft/build/server/tests/unified_duplicates_e2e.py) [lib.rs](draft/src/server/lib.rs) `body_index_staged_change_set_duplicates` | 131 | integration, adversarial, performance and historical regression tests |
@@ -2787,7 +2787,7 @@ directly. It supplies no active wrapper admission or receipt.
 | Historical InterfaceHash | `2fd100e287d682ac3cf6124d413a9260f6b60646d1e00a08dee9dee9b75cb8a0` | `26dffaf28d2476bee8eee5fa3f2979d4dba68c69351d9d457b466085dcbeb201` |
 | Staged unified I64 FunctionSignatureHash | `d79452bcc02c739b17ea6de435850793746267196333f495129f68a29f2bdec9` | `c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c` |
 | Staged unified InterfaceHash | `f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585` | `41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7` |
-| Active ImplHash | Pending exact builtin import and boundary admission | Pending exact builtin import and boundary admission |
+| Current fixture ImplHash | Derived from the admitted I64 body and exact builtin import | Derived from the admitted I64 body and exact builtin import |
 
 Both prototypes retain the exact ordinary contract
 `64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509`.
@@ -2801,7 +2801,7 @@ The distinct historical boundary contracts remain `afe38c12…` for
 | Duplicate succeeds and access is incompatible | Dispose the duplicate once | Source retains the owner at the access rejection |
 | Acquisition succeeds in the requested mode | Move the live owner to the caller | Source returns the same owned binding |
 | Dispose a live owner | Take the descriptor and issue one close | Checked release shape and Linux descriptor observation |
-| Dispose an empty owner | Skip close | Existing ADR-063 rule, pending proof for the active File path |
+| Dispose an empty owner | Skip close | Checked release and assembled `Drop` replay |
 
 [Source, prototype and Linux checks](draft/build/server/tests/active_linux_io_boundary_e2e.py)
 
@@ -2812,11 +2812,12 @@ The distinct historical boundary contracts remain `afe38c12…` for
 | `stdlib.io.stdout` | `ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f` | `2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046` |
 | `stdlib.io.write_all` | `4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd` | `74e1970aaa67a7dca7c6c971f4b819be5006daa32be49c329395f199ee13c374` |
 
-Authoring the original read body reaches the exact syscalls version
-requirement. The stdin and stdout bodies reach the exact syscalls
-version requirement through their acquisition checks. The write-all
-body still stops at its structural Result form. The workspace retains
-all four interface declarations without executable bindings. A fresh verification
+Without the syscalls pin, authoring the original read, stdin and stdout
+bodies reaches the exact version requirement. The prototype fixture
+retains all four interface declarations without executable bindings, and
+write-all stops at its structural Result form. The [separate exact-pin
+publication replay](#regeneration-of-the-reviewed-linux-package-closure) admits
+stdin and stdout with the selected cleanup. A fresh verification
 replays the historical `read_writes_prefix(dst)` body and refinement
 checks under the exact historical Linux read assumption. The write loop
 has a separate conditional suffix/progress check and an oversized-count
@@ -4020,9 +4021,8 @@ checks that dropping it closes the duplicate while the original socket
 stays valid. A separate fault-injected copy exercises duplication errno,
 flag errno, incompatible access and a checked flag error after a real
 duplication. These host observations are bounded and distinct from the
-conditional kernel evidence. The comparison is available in the
-diagnostic. It still needs a canonical acquisition row and the ordinary
-authoring, publication and dependent-package build route.
+conditional kernel evidence. The same checked fragment is available in
+the diagnostic and in the ordinary emitter.
 
 The proposal now carries an exact canonical `file_acquisition` body and
 the named FUNCTIONS row that reconstructs it. The body pins the owned
@@ -4032,9 +4032,23 @@ the flag query on a shared duplicate, the access mode and all four exits.
 The fcntl selection query binds the candidate implementation identity.
 Named local renames preserve BodyHash while the exact named text
 round-trips through the FUNCTIONS codec. The codec rejects modified
-commands, exits or nominal pins, and published admission requires the
-remaining executable checks. This extends the named projection using
-the existing storage fields and Protobuf row format.
+commands, exits or nominal pins. This extends the named projection
+through the existing storage fields and Protobuf row format.
+
+Ordinary authoring stages the Linux acquisition with a rule-free
+function contract and rejects a stronger public binding. The dependency
+gate replays the declared `fcntl` site under the precise descriptor
+catalog and the checked ownership exits. Publication and cold import
+replay its `fcntl` obligation and the matching File cleanup from the
+owner's exact dependencies. Native output places the checked acquisition in the
+owning record module and rechecks the assembled body, `fcntl` return
+path and selected Drop before installing the publication. The archive
+requires a Linux binding, the pinned import and one compatibility row.
+The cold test rejects a missing provider and a re-keyed obligation with
+a substituted context. A Rust consumer linked to the restored library
+checks the lifetime of a real socket duplicate through the ordinary
+`stdin` binding. The dependent LLMLang launcher with verified ordinary
+read/write clients remains a separate acceptance run.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

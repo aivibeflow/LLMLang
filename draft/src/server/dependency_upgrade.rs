@@ -774,6 +774,29 @@ impl Gate<'_> {
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
                         }
+                        if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                            if target != native::LINUX_X86_64 || path != "/canonical_body/body/fcntl" {
+                                return Err(validation("File acquisition requires its exact Linux fcntl site"));
+                            }
+                            let plan = native_resource::stdio_shape::replay_acquisition(self.server, owner, &owner_package, caller, row)?;
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if plan.call.callee_impl_hash != implementation || plan.call.required_contract_hash != call.required_contract_hash
+                                || plan.call.binding.as_ref().is_none_or(|selected| {
+                                    selected.interface != binding.pin || selected.provider_inputs_hash.as_deref() != Some(expected.as_str())
+                                })
+                            {
+                                return Err(validation("File acquisition replay selected a different fcntl publication"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend": "checked_stdio_acquisition", "status": "CHECKED_CONDITIONAL",
+                                "fcntl_return_hash": plan.checked_return_hash, "cleanup_impl_hash": plan.cleanup,
+                                "ownership_query_hash": plan.ownership_query_hash,
+                            });
+                            check["assumptions"] = json!([format!("sha256:{}", plan.descriptor_catalog)]);
+                            return Ok(());
+                        }
                         if let Some(requirement) = &scoped {
                             if target != native::LINUX_X86_64 || requirement != &call
                                 || path != "/canonical_body/body/statements/0/value"

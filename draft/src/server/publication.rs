@@ -612,7 +612,7 @@ fn visit_implementation<'a>(
         if provider.unified {
             let key = (impl_hash.to_owned(), reference.clone());
             if super::native::dependent_tail::is_body(&function["canonical_body"])
-                || function["canonical_body"]["body"]["kind"] == "file_release"
+                || matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_acquisition"))
             {
                 let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
                 if members.dependent_bindings.insert(key.clone(), binding.clone())

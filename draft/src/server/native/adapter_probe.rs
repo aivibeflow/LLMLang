@@ -886,7 +886,7 @@ fn check_file_cleanup_provider(
     assert!(!unused.links.contains_key(&edge));
     assert!(unused.providers.is_empty());
     let stdio = check_stdio_acquisition_cases(&mut cold, &reopened["workspace_id"], &preview["revision"], pin, access,
-        &prepared["identities"]["plain"], version)?;
+        &prepared["identities"]["plain"], version, dependencies)?;
     let compiled = expose_file_acquire(&restored_native.source, pin, access, stdio, ordinary_source, builtin)?;
     Ok((source, symbol, compiled))
 }
@@ -902,7 +902,7 @@ struct StdioFixture {
 /// Replay both historical standard-stream proposals against the cold exact fcntl publication.
 fn check_stdio_acquisition_cases(
     server: &mut Server, workspace: &Value, revision: &Value, file: &str, access: &str,
-    contract: &Value, version: &str,
+    contract: &Value, version: &str, dependencies: [&Path; 2],
 ) -> Result<StdioFixture> {
     let (_, provider) = server.active_unified("syscalls")?.expect("cold descriptor publication");
     let catalog = Server::native_catalog(provider)?;
@@ -917,13 +917,19 @@ fn check_stdio_acquisition_cases(
             {"op": "put_interface", "id": "fcntl", "name": "syscalls.fcntl", "signature": prototype,
                 "public_contract": contract},
             {"op": "put_enum", "id": "io_error", "name": "stdlib.IoError", "copy_policy": "copyable", "variants": variants},
+            {"op": "put_contract", "id": "unverified_acquisition", "rules": [{"kind": "ensures", "predicate": "false"}]},
         ]}))?;
+    let diagnostic_contract = &staged["identities"]["unverified_acquisition"];
     let error = staged["identities"]["io_error"].as_str().expect("active IoError pin");
     let package = server.workspace(workspace.as_str().expect("workspace id"))?.program.package();
     let mut fixture = StdioFixture { fcntl, return_hash: String::new(), error: crate::native_constant::symbol(error),
         error_definition: crate::native_constant::emit(&package, error)?, acquisitions: Vec::new() };
     let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib");
     let historical = llmlang_spg::load(&archive, crate::VERSIONS, llmlang_spg::LoadOptions::default()).map_err(validation)?;
+    let mut operations = vec![
+        json!({"op": "put_interface", "id": "fcntl", "name": "syscalls.fcntl", "signature": prototype, "public_contract": contract}),
+        json!({"op": "put_enum", "id": "io_error", "name": "stdlib.IoError", "copy_policy": "copyable", "variants": variants}),
+    ];
     for (fd, implementation) in [
         (0, "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1"),
         (1, "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb"),
@@ -938,7 +944,7 @@ fn check_stdio_acquisition_cases(
         let source = repin(row["canonical_body"].as_str().expect("historical stdio source"));
         let proposal = |source: &str| json!({"workspace_id": workspace, "expected_revision": staged["revision"],
             "idempotency_key": format!("acquire-{fd}"), "operations": [{"op": "put_function", "id": "acquire",
-                "signature": signature, "canonical_body": source, "provided_contract": contract, "arch": "x86_64", "os": "linux"}]
+                "signature": signature, "canonical_body": source, "provided_contract": diagnostic_contract, "arch": "x86_64", "os": "linux"}]
         });
         let refused = server.call("apply_change_set", proposal(&source)).unwrap_err();
         let diagnostic = &refused.verification.expect("acquisition diagnostic")["file_acquisition"];
@@ -964,7 +970,7 @@ fn check_stdio_acquisition_cases(
         assert_eq!(ownership["cleanup"]["close"]["binding"]["interface"]["version_hash"], version);
         let mut query = ownership.clone();
         let query_hash = query.as_object_mut().expect("ownership evidence").remove("query_hash").expect("ownership query hash");
-        assert_eq!(query_hash, crate::hash(&("llmlang-stdio-ownership-exits/v1", &diagnostic["source"], contract, &query))?);
+        assert_eq!(query_hash, crate::hash(&("llmlang-stdio-ownership-exits/v1", &diagnostic["source"], diagnostic_contract, &query))?);
         let paths = &ownership["paths"];
         assert_eq!(paths["duplicate_errno"], json!({
             "acquired": false, "flag_queries": 0, "dispose_attempts": 0, "returned_owner": false,
@@ -1017,8 +1023,112 @@ fn check_stdio_acquisition_cases(
         let refused = server.call("apply_change_set", proposal(&changed)).unwrap_err();
         assert!(refused.message.contains("exact access initializer and error outcomes"), "{refused}");
         assert!(refused.verification.is_none());
+        let name = if fd == 0 { "stdin" } else { "stdout" };
+        let interface = format!("{name}_interface");
+        operations.extend([
+            json!({"op": "put_function", "id": name, "signature": signature, "canonical_body": source,
+                "provided_contract": contract, "arch": "x86_64", "os": "linux"}),
+            json!({"op": "put_interface", "id": interface, "name": format!("stdlib.io.{name}"),
+                "signature": signature, "public_contract": contract}),
+            json!({"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+                "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
+        ]);
     }
+    check_cold_stdio_acquisition(server, operations, dependencies, version)?;
     Ok(fixture)
+}
+
+/// Publish ordinary stdio bindings and build them after restoring only exact archives.
+fn check_cold_stdio_acquisition(server: &mut Server, operations: Vec<Value>, dependencies: [&Path; 2], version: &str) -> Result<()> {
+    let workspace = server.call("open_workspace", json!({"package_name": "stdlib"}))?;
+    let staged = server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
+        "expected_revision": workspace["revision"], "idempotency_key": "ordinary-stdio-acquisition", "operations": operations}))?;
+    let stdin = staged["identities"]["stdin"].as_str().expect("ordinary stdin identity");
+    let program = &server.workspace(workspace["workspace_id"].as_str().expect("workspace id"))?.program;
+    let signature = program.package().function_signature(&program.tables["functions"][stdin]).map_err(validation)?;
+    let prototype = llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?;
+    let refused = server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
+        "expected_revision": staged["revision"], "idempotency_key": "stdio-strengthened-public-contract", "operations": [
+            {"op": "put_contract", "id": "stronger", "rules": [{"kind": "ensures", "predicate": "false"}]},
+            {"op": "put_interface", "id": "stronger_interface", "name": "stdlib.io.stdin_stronger", "signature": prototype,
+                "public_contract": {"local": "stronger"}},
+            {"op": "bind", "interface": {"local": "stronger_interface"}, "implementation": stdin,
+                "expected_implementation": null, "arch": "x86_64", "os": "linux"},
+        ]})).unwrap_err();
+    assert!(refused.message.contains("requires its exact Linux contract and ordinary binding"), "{refused}");
+    let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": staged["revision"]});
+    let verified = server.call("verify_workspace", scope.clone())?;
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    assert_eq!(verified["report"]["report"]["file_acquisition_native_source"], "CHECKED_CONDITIONAL", "{verified}");
+    let published = server.call("commit_workspace", scope)?;
+    let directory = crate::tests::private_state_directory();
+    let mut cold = Server::open_with_store(directory.path(), crate::StateStore::File)?;
+    let archive = json!({"path": published["package_path"]});
+    assert_eq!(cold.call("import_package", archive.clone()).unwrap_err().code, "MissingDependency");
+    for path in dependencies {
+        cold.call("import_package", json!({"path": path}))?;
+    }
+    let (_, active) = server.active_unified("stdlib")?.expect("published stdio acquisition");
+    let mut stale = active.clone();
+    let rows = stale.tables.get_mut("verification_obligations").expect("obligation table");
+    let (key, _) = rows.iter().find(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == stdin)
+        .expect("ordinary stdin compatibility row");
+    let mut changed = rows.remove(&key.clone()).expect("stored stdin obligation");
+    changed.as_object_mut().expect("obligation row").remove("obligation_hash");
+    changed["verification_context_hash"] = json!("ff".repeat(32));
+    let changed_id = crate::hash(&("llmlang-verification-obligation/v1", &changed))?;
+    changed["obligation_hash"] = json!(changed_id);
+    rows.insert(changed_id, changed);
+    let substitute = directory.path().join("changed-stdio");
+    llmlang_spg::save(&substitute, &stale.package(), llmlang_spg::SaveOptions { write_text_dump: false }).map_err(validation)?;
+    crate::publication_storage::write_package_metadata(&substitute, &stale)?;
+    let refused = cold.call("import_package", json!({"path": substitute})).unwrap_err();
+    assert!(refused.message.contains("call obligations disagree with the resolved source"), "{refused}");
+    assert!(cold.active_unified("stdlib")?.is_none());
+    let restored = cold.call("import_package", archive)?;
+    assert_eq!(restored["version_hash"], published["version_hash"]);
+    let built = cold.call("build_package", json!({"package_name": "stdlib", "target": "linux-x86_64",
+        "expected_version_hash": published["version_hash"], "expected_imports": {"syscalls:native_package": version}}))?;
+    for name in ["stdin", "stdout"] {
+        let implementation = staged["identities"][name].as_str().expect("ordinary stdio identity");
+        assert_eq!(built["exports"][format!("stdlib.io.{name}")], super::source_symbol(implementation).to_string(), "{built}");
+    }
+    assert!(built["exports"].get("stdlib.File.dispose").is_none());
+    run_cold_stdio_consumer(directory.path(), &built, stdin)?;
+    Ok(())
+}
+
+/// Link an independent Rust consumer to the restored package and check the lifetime on a real socket.
+fn run_cold_stdio_consumer(directory: &Path, built: &Value, implementation: &str) -> Result<()> {
+    use std::os::fd::OwnedFd;
+    use std::os::unix::net::UnixStream;
+    use std::process::Stdio;
+
+    let library = directory.join("librestored_stdio.rlib");
+    let source = directory.join("stdio-consumer.rs");
+    let output = directory.join("stdio-consumer");
+    fs::copy(built["artifact"].as_str().expect("cold stdio artifact"), &library)?;
+    let stdin = super::source_symbol(implementation);
+    fs::write(&source, quote! {
+        extern "C" { fn fcntl(fd: i32, command: i32, ...) -> i32; }
+        fn main() {
+            let file = restored_stdio::#stdin().unwrap().unwrap();
+            let duplicate = file.__llmlang_resource_get();
+            assert!(duplicate >= 3);
+            assert_eq!(unsafe { fcntl(duplicate, 3, 0) } & 3, 2);
+            drop(file);
+            assert_eq!(unsafe { fcntl(duplicate, 3, 0) }, -1);
+            assert_eq!(std::io::Error::last_os_error().raw_os_error(), Some(9));
+            assert!(unsafe { fcntl(0, 3, 0) } >= 0);
+        }
+    }.to_string())?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    run_build_tool(Command::new(rustc).args(["--edition=2021", "--target", "x86_64-unknown-linux-gnu", "--extern"])
+        .arg(format!("restored_stdio={}", library.display())).arg(&source).arg("-o").arg(&output))?;
+    let (stream, _peer) = UnixStream::pair()?;
+    let child = Command::new(output).stdin(Stdio::from(OwnedFd::from(stream))).output()?;
+    assert!(child.status.success(), "{}", String::from_utf8_lossy(&child.stderr));
+    Ok(())
 }
 
 /// Test the real acquisition and use a separate fault-injected copy for difficult kernel outcomes.

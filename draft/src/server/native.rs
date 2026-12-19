@@ -459,6 +459,7 @@ pub(super) struct CallBindings {
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
     pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
+    pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -4696,6 +4697,36 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+            let plan = bindings.file_acquisitions.get(&implementation)
+                .ok_or_else(|| validation("native File acquisition has no replayed evidence"))?;
+            let operation = llmlang_spg::canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])
+                .map_err(validation)?;
+            let cleanup = bindings.file_cleanups.get(&plan.cleanup)
+                .ok_or_else(|| validation("native File acquisition has no selected cleanup"))?;
+            let key = (implementation.clone(), operation.fcntl);
+            if target != LINUX_X86_64 || cleanup.layout.declaration_hash() != operation.record_impl_hash
+                || bindings.package_links.get(&key) != Some(&plan.call.callee_impl_hash)
+                || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
+                || owners.get(&implementation) != owners.get(&plan.cleanup)
+            {
+                return Err(validation("native File acquisition differs from its replayed selection"));
+            }
+            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
+            records.add_checked_release(&cleanup.layout)?;
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            let name = source_symbol(&implementation);
+            let mut item = plan.item.clone();
+            item.sig.ident = name.clone();
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(), name,
+                public: public_sources.contains(&implementation), item,
+            });
+            pending.insert(plan.call.callee_impl_hash.clone());
+            resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
+            continue;
+        }
         if row["canonical_body"]["body"]["kind"] == "file_release" {
             let plan = bindings.file_cleanups.get(&implementation)
                 .ok_or_else(|| validation("native File cleanup has no replayed evidence"))?;
@@ -5158,7 +5189,9 @@ pub(super) fn lower(
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
     let mut emitted_file_cleanups = bindings.file_cleanups.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
-    if emitted_file_cleanups.peek().is_some() {
+    let mut emitted_acquisitions = bindings.file_acquisitions.iter()
+        .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() {
         use super::native_resource::affine::checked_release;
 
         let file = syn::parse_file(&record_source).map_err(validation)?;
@@ -5175,6 +5208,15 @@ pub(super) fn lower(
             {
                 return Err(validation("native File cleanup close differs from its replayed return path"));
             }
+        }
+        for (implementation, plan) in emitted_acquisitions {
+            let record = plan.source["record_impl_hash"].as_str().ok_or_else(|| validation("missing acquisition record"))?;
+            if cleanups.get(record) != Some(&plan.cleanup)
+                || resolved_calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()]))
+            {
+                return Err(validation("native File acquisition differs from its replayed cleanup or primitive"));
+            }
+            super::native_resource::affine::stdio_rust::check_assembled(&file, implementation, plan)?;
         }
     }
     translation_unit.push_str(&record_source);
