@@ -35,6 +35,8 @@ TLC checks safety without fairness and eventual completion with weak fairness fo
 
 The [overlapping-writer follow-up](RT-01-T51-OVERLAPPING-WRITERS.md) checks separate SQLite writer connections and the observer on 4,608 held-lock and stale-retry histories using this exact verified native decision.
 
+The [public organizer-control replay](RT-01-T51-ORGANIZER-CONTROLS.md) checks exact public transaction prefixes, two historical queries and the named weakened-fairness stutter on the original finite model.
+
 ## Scope and reproduction
 
 The joint result combines checked model properties with exhaustive local decision equality and concrete graph replay. The packed decider and receipt fields bind the common observation. The replay restores predecessors independently. The WAL control separately observes one overlapping read. Broader concurrent physical histories, power-loss durability, a general SPG-to-Lean theorem and deployment suitability remain open. No agent submissions were evaluated.
