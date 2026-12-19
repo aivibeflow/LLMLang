@@ -187,6 +187,7 @@ pub(super) fn body(
     decimal: &DirectCall,
     clone: &PackageCall,
     append: &PackageCall,
+    token_table: &[Vec<u8>],
 ) -> Result<ScalarBody> {
     use Comparison::{Equal, Greater, Less, LessOrEqual, NotEqual};
     let scalar = BodyType::Scalar;
@@ -211,7 +212,7 @@ pub(super) fn body(
     };
     let table = BodyType::Array {
         element: Box::new(shared.clone()),
-        length: tokens().len() as u64,
+        length: token_table.len() as u64,
     };
     let scan = |token| E::DirectCall {
         reference: scanner.clone(),
@@ -297,7 +298,7 @@ pub(super) fn body(
             1,
             table,
             array(
-                tokens()
+                token_table
                     .iter()
                     .map(|token| E::RangeSlice {
                         base: Box::new(bytes(token)),

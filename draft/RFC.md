@@ -1852,6 +1852,11 @@ reader and rewrite provider pins. Both rewrite bodies retain their
 exact tables, scan windows, quote handling and vector requirements.
 The native byte oracle compares archival and conformance outputs
 for both dispatcher routes and checks frame and metadata refusals.
+The archived read-emitter comparison keeps its 41-entry token table
+and the literal `b"Usize"` spelling in compiler input. It retains
+the original scanner and decimal parser calls, the exclusive decimal
+result slice and the exact clone and append requirements. The current
+authoring grammar consumes `b"USize"` with active providers.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 use syn::{parse_quote, visit_mut::VisitMut, Expr, ExprCall, ExprLit, ExprRange, Lit, RangeLimits};
 
 const OFFSET_EMITTER: &str = "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de";
+const READ_EMITTER: &str = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6";
 const JOIN: &str = "b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06";
 const GUARD_DISPATCH: &str = "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0";
 const GUARD_REWRITE: &str = "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af";
@@ -382,6 +383,72 @@ fn compare_command_components(
     }).collect()
 }
 
+/// Restore the scalar cast types printed in Rust spelling by the old backend.
+struct ReadCasts;
+
+impl VisitMut for ReadCasts {
+    fn visit_expr_cast_mut(&mut self, cast: &mut syn::ExprCast) {
+        if let syn::Type::Path(ty) = cast.ty.as_mut() {
+            if let Some(name) = ty.path.get_ident() {
+                let prior = match name.to_string().as_str() {
+                    "i64" => Some("I64"),
+                    "u32" => Some("U32"),
+                    "u8" => Some("U8"),
+                    _ => None,
+                };
+                if let Some(prior) = prior {
+                    ty.path.segments[0].ident = syn::Ident::new(prior, name.span());
+                }
+            }
+        }
+        syn::visit_mut::visit_expr_cast_mut(self, cast);
+    }
+}
+
+/// Compare the original read grammar, including the size token in its byte table.
+fn compare_read_emitter(
+    package: &Package,
+    bootstrap: &Bootstrap,
+    file: &syn::File,
+) -> Result<(String, String)> {
+    bootstrap_path::check_private(
+        package, bootstrap, OWNER, READ_EMITTER, "(input: ByteSlice) -> ByteVec", 1, 4,
+    )?;
+    let edges = [(TOKEN, 3), (DECIMAL, 3)];
+    if !bootstrap_path::direct(bootstrap, PROJECTOR, READ_EMITTER)
+        || edges.iter().any(|(callee, _)| !bootstrap_path::direct(bootstrap, READ_EMITTER, callee))
+    {
+        return Err(validation("missing original read-emitter call edge"));
+    }
+    let symbol = native::source_symbol(READ_EMITTER);
+    let item = emitted(file, symbol.clone())?;
+    let signature: syn::Signature = parse_quote!(fn #symbol(input: &[u8]) -> Vec<u8>);
+    if item.sig.to_token_stream().to_string() != signature.to_token_stream().to_string() {
+        return Err(validation("changed emitted read-emitter signature"));
+    }
+    let (clone, append) = bootstrap_path::byte_vectors(bootstrap, READ_EMITTER)?.into_requirements();
+    let imports = super::bootstrap_calls::byte_vectors(package)?;
+    if clone != imports["stdlib.to_vec"] || append != imports["stdlib.extend_from_slice"] {
+        return Err(validation("changed archived read-emitter vector requirements"));
+    }
+    let encode = |source: &str| -> Result<String> {
+        let (calls, ast) = NamedFunctionText::archived_read_emitter(translate(source).0, &clone, &append)
+            .map_err(validation)?;
+        if calls.iter().zip(edges).any(|(call, (pin, _))| {
+            call.impl_hash != pin || call.required_contract_hash != CONTRACT
+        }) {
+            return Err(validation("changed original read-emitter call keys"));
+        }
+        ast.body.body_hash().map_err(validation)
+    };
+    let mut historical = historical_body(item, &edges)?;
+    ReadCasts.visit_block_mut(&mut historical);
+    let historical = historical.into_token_stream().to_string();
+    let source = package.tables["functions"][READ_EMITTER]["canonical_body"]
+        .as_str().ok_or_else(|| validation("missing archived read-emitter source"))?;
+    Ok((encode(&historical)?, encode(source)?))
+}
+
 pub(super) fn compare(
     package: &Package,
     bootstrap: &Bootstrap,
@@ -464,6 +531,7 @@ pub(super) fn compare(
     pairs.insert(PROJECTOR.into(), compare_projector(package, bootstrap, file)?);
     pairs.extend(compare_guard_components(package, bootstrap, file)?);
     pairs.extend(compare_command_components(package, bootstrap, file)?);
+    pairs.insert(READ_EMITTER.into(), compare_read_emitter(package, bootstrap, file)?);
     Ok(pairs)
 }
 
@@ -567,6 +635,40 @@ fn archived_command_components_keep_routing_and_rewrite_bounds() -> Result<()> {
             let (historical, candidate) = &mutated_pairs[id];
             assert_ne!(historical, candidate, "{id}: {before}");
         }
+    }
+    Ok(())
+}
+
+/// Keep the historical input grammar and the decimal parser's exclusive slice.
+#[test]
+fn archived_read_emitter_keeps_its_grammar_and_decimal_result_borrow() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let (historical, candidate) = compare_read_emitter(&package, &bootstrap, &file)?;
+    assert_eq!(historical, candidate);
+
+    let symbol = native::source_symbol(READ_EMITTER);
+    let item = emitted(&file, symbol.clone())?;
+    let original = item.block.to_token_stream().to_string();
+    for (before, after) in [
+        ("b\"Usize\"", "b\"USize\""),
+        ("& mut value", "& value"),
+        ("fallback != value", "fallback == value"),
+    ] {
+        let mutated = original.replacen(before, after, 1);
+        assert_ne!(original, mutated, "{before}");
+        let mut file = file.clone();
+        let mut replacement = item.clone();
+        replacement.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
+        for item in &mut file.items {
+            if matches!(item, syn::Item::Fn(function) if function.sig.ident == symbol) {
+                *item = syn::Item::Fn(replacement.clone());
+            }
+        }
+        assert!(compare_read_emitter(&package, &bootstrap, &file).is_err(), "{before}");
     }
     Ok(())
 }

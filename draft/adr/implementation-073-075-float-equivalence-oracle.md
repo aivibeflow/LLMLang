@@ -350,6 +350,14 @@ The [native byte oracle](../build/server/tests/unified_first_block_e2e.py)
 checks both dispatch routes against independent expected outputs and
 refusals using the archive and the conformance artifacts.
 
+The [archived read emitter](../src/server/bootstrap_projector_equivalence.rs)
+matches the original scanner and decimal parser calls, including the
+exclusive result slice, and both vector requirements. The typed
+comparison retains all 41 grammar tokens and the original `b"Usize"`
+bytes. The independent LSR byte oracle checks the matching fallback
+positions and exact signed fallback bytes. Current authoring continues
+to require the current token and exact active provider pins.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence

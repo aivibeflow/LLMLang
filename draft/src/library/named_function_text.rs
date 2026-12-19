@@ -1326,6 +1326,33 @@ impl NamedFunctionText {
         Ok(emitter_calls(&names))
     }
 
+    /// Project the published historical read emitter for exact-body comparison.
+    /// Its token table consumes the literal `Usize` in compiler input.
+    pub fn archived_read_emitter(
+        tokens: TokenStream,
+        clone: &PackageCall,
+        append: &PackageCall,
+    ) -> Result<([crate::canonical_ast::DirectCall; 2], AstEnvelope)> {
+        let template = read_emitter::SOURCE.replace("b\"USize\"", "b\"Usize\"");
+        let mut names = BTreeMap::new();
+        if !match_tokens(template.parse().expect("fixed archived read emitter"), tokens, &mut names)
+            || names.values().collect::<BTreeSet<_>>().len() != names.len()
+            || clone.qualified_interface != "stdlib.to_vec"
+            || append.qualified_interface != "stdlib.extend_from_slice"
+        {
+            return Err(invalid("expected the exact archived read emitter"));
+        }
+        let mut table = read_emitter::tokens().to_vec();
+        let spelling = table.iter_mut().find(|token| token.as_slice() == b"USize")
+            .expect("fixed read-emitter size token");
+        *spelling = b"Usize".to_vec();
+        let calls = emitter_calls(&names);
+        let body = read_emitter::body(&calls[0], &calls[1], clone, append, &table)?;
+        let envelope = AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body };
+        envelope.validate()?;
+        Ok((calls, envelope))
+    }
+
     fn byte_vector_projection(&self) -> Result<AstEnvelope> {
         let (form, names) = self.parse()?;
         if self.primitive_reference.is_some() || self.adapter_reference.is_some()
@@ -1386,7 +1413,7 @@ impl NamedFunctionText {
             }
             Form::ReadEmitter => {
                 let [scanner, decimal] = emitter_calls(&names);
-                read_emitter::body(&scanner, &decimal, clone, append)?
+                read_emitter::body(&scanner, &decimal, clone, append, read_emitter::tokens())?
             }
             Form::RewriteValidator | Form::RewriteRenderer => {
                 source_rewrite::data(&names, matches!(form, Form::RewriteRenderer))?
