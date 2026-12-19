@@ -55,6 +55,8 @@ Each comparison rests on a small source recognizer and a checked interpretation 
 
 The [cross-check receipt](DAFNY-SUBJECT-CROSSCHECK-01/evidence.json) reproduces under CPython 3.12.14 with hash seeds 37 and 91. Its checker verifies archived bindings and intentionally does not rerun the native or Lean tools. The five linked reports give those replays.
 
+The [independent result-stream audit](../../research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md) reconstructs the ordered digests and fault projections for eleven result-bearing native variants across P01–P05. Its count excludes the directional P01 overlap fixture and the standalone deadline and null controls.
+
 ## Reproduce the evidence comparison
 
 Use CPython 3.12.14. The [comparison checker](DAFNY-NATIVE-TRANSFER-01/check.py) reads all seven ledgers and their exact declared source files. It checks both optimization results, the selected fault witnesses and the native replay totals. The original executables can be rerun with their linked source reports. The diagram was checked against the two verification routes. Hosted rendering was not tested.

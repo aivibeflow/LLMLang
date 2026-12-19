@@ -16,6 +16,8 @@ The [ADR status reference review](research-management/RT-00/RT-00-ADR-STATUS-REF
 
 The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code.
 
+The [Dafny result-stream audit](research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md) independently reconstructs complete ordered result digests for 465,048 native observations from the five transfer fixtures.
+
 The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently recomputes selected arithmetic, finite coverage and proof outcomes from eight continuation studies.
 
 The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
