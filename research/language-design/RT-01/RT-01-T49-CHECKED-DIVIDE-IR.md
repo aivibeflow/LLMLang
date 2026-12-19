@@ -37,6 +37,8 @@ All 13,500 inputs agree on exact results, error precedence and event prefixes ac
 
 The [eager control module](T49-CHECKED-DIVIDE-IR-01/generated/eager.ll) comes from a separately authored negative source. The [wrong-operand module](T49-CHECKED-DIVIDE-IR-01/generated/wrong-operand.ll) is a change to the original LLVM module. No production optimization policy or stale proof promotion is adopted here.
 
+The [public organizer-control replay](RT-01-T49-ORGANIZER-CONTROLS.md) relinks the same archived modules and checks ten exact public rows, including independent stale-identity, event-order and speculative-execution controls.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, rustc 1.85.1 with LLVM 19.1.7, LLVM 19 llc, GCC 14.2.0, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T49-CHECKED-DIVIDE-IR-01/run.py), [proof](T49-CHECKED-DIVIDE-IR-01/Proof.lean) and [receipt](T49-CHECKED-DIVIDE-IR-01/evidence.json) retain exact source, tool, artifact and runtime digests, the decoded CFG evidence, axiom reports, representative traces and the digest of every ordered observation stream. Lean reports `propext`, `Classical.choice` and `Quot.sound` where needed.
