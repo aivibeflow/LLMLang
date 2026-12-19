@@ -80,11 +80,15 @@ assumptions remain assumptions. The comparison checks operand and
 identity correspondence for each candidate. The owner's approval is
 bound to the exact catalog, candidate identities and primitive pin.
 The server matches the candidate against the catalog digest, canonical
-body, signature, contract and exact builtin VersionHash and ImplHash.
+body, signature, contract, exact builtin VersionHash and ImplHash, and
+the reviewed builtin publication's empty import map. Authoring and
+native comparison use the same target binding and import fingerprint
+to derive the primitive call-compatibility obligation.
 The authoring diagnostic includes the matching catalog digest when these
 identities agree. Unified conditional transfer evidence requires that
-match even when the call obligation has been regenerated. A fresh
-obligation for a different builtin version cannot inherit the approval.
+match even when the call obligation has been regenerated. Changing the
+builtin version or import map invalidates the applicability of the
+reviewed assumption.
 The general route must still verify the dependent result bound and
 buffer frame for the resolved provider.
 

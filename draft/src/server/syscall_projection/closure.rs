@@ -117,7 +117,15 @@ fn replay_approved_transfers(
     server.authorize_call_membership(&program, &linked)?;
     let roots = program.tables["functions"].keys().map(String::as_str).collect::<BTreeSet<_>>();
     let members = publication::verification_members(&server, &program, TARGET, &roots)?;
-    let calls = resolve_sites(&program, &members, converted, provider)?;
+    let mut calls = CallsByCaller::new();
+    for (caller, row) in &program.tables["functions"] {
+        let call = crate::dependent_syscall::Call::from_comparison(&linked, row)?;
+        let edge = crate::dependent_syscall::resolve_builtin(converted, &call.requirement)?;
+        if members.links.get(&(caller.clone(), call.requirement)) != Some(&edge.callee_impl_hash) {
+            return Err(validation("approved transfer lowering differs from the target walk"));
+        }
+        calls.insert(caller.clone(), BTreeSet::from([edge]));
+    }
     let rows = obligations::rows(&linked, &calls)?;
     if calls.len() != 2 || rows.len() != 2 {
         return Err(validation("expected one exact primitive call per approved transfer"));

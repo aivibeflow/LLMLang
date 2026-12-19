@@ -1,13 +1,13 @@
 //! Typed call operands for the ordinary returning Linux byte-transfer route.
 
-use super::{hash, validation, Package, Result};
+use super::{hash, native, obligations, publication, unified_source, validation, Package, Program, Result};
 use llmlang_spg::{
     canonical_ast::{
         syscall_adapter::{Integer, SyscallAdapter, SyscallTail, Transfer, Word},
         PackageCall,
     },
     semantic_identity::SemanticFunction,
-    FunctionSignature,
+    FunctionSignature, Manifest,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -41,6 +41,26 @@ pub(super) enum Operand {
 pub(super) struct Call {
     pub requirement: PackageCall,
     pub arguments: [Operand; 7],
+}
+
+/// Resolve the registered primitive through the normal target selection and pin its publication inputs.
+pub(super) fn resolve_builtin(provider: &Program, reference: &PackageCall) -> Result<obligations::ResolvedCall> {
+    let target = native::LINUX_X86_64;
+    let primitive = unified_source::registered_builtin_selection(provider, reference, "builtin__syscall", target)?;
+    let selected = publication::select_package_binding(provider, reference, "builtin.syscall", target)?;
+    let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
+    if selected.implementation_hash != primitive
+        || binding.interface.name != reference.qualified_interface
+        || binding.interface.interface_hash != reference.required_interface_hash
+        || binding.interface.required_contract_hash != reference.required_contract_hash
+    {
+        return Err(validation("the selected dependent call differs from the registered syscall interface"));
+    }
+    Ok(obligations::ResolvedCall {
+        callee_impl_hash: primitive,
+        required_contract_hash: reference.required_contract_hash.clone(),
+        binding: Some(binding),
+    })
 }
 
 impl Call {
@@ -161,9 +181,15 @@ impl Call {
     }
 
     /// Record ABI correspondence for the selected primitive on an authoring refusal.
-    pub(super) fn diagnostic(&self, row: &Value, version: &str, primitive: &str) -> Result<Value> {
-        llmlang_spg::check_hash(version).map_err(validation)?;
-        llmlang_spg::check_hash(primitive).map_err(validation)?;
+    pub(super) fn diagnostic(&self, manifest: &Manifest, row: &Value, edge: &obligations::ResolvedCall) -> Result<Value> {
+        let binding = edge.binding.as_ref().ok_or_else(|| validation("missing byte-transfer primitive binding"))?;
+        let version = &binding.interface.version_hash;
+        let primitive = &edge.callee_impl_hash;
+        let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte-transfer implementation"))?;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing byte-transfer contract"))?;
+        let (_, obligation) = obligations::compatibility_row(
+            manifest, caller, contract, &binding.interface.required_contract_hash, edge,
+        )?;
         let mut result = json!({
             "status": "ABI_PROJECTION_CHECKED",
             "caller_impl_hash": row["impl_hash"],
@@ -172,8 +198,12 @@ impl Call {
             "builtin_version_hash": version,
             "builtin_impl_hash": primitive,
             "call": self,
+            "primitive_call": edge,
+            "call_compatibility": obligation,
         });
-        if let Some(catalog) = super::syscall_contracts::approved_byte_transfer_catalog(row, version, primitive)? {
+        if let Some(catalog) = super::syscall_contracts::approved_byte_transfer_catalog(
+            row, version, primitive, binding.provider_inputs_hash.as_deref(),
+        )? {
             result["matching_reviewed_catalog"] = json!(catalog);
         }
         result["projection_hash"] = json!(hash(&("llmlang-dependent-syscall-abi/v1", &result))?);

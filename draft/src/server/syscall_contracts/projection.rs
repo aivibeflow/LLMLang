@@ -432,23 +432,30 @@ pub(crate) fn check_approved_transfer_models(
         let read = linked.tables["functions"][wrapper]["canonical_body"]["body"]["number_operand"] == 0;
         let premise = resolved.byte_transfer_premise(linked, wrapper, calls.get(wrapper))?
             .ok_or_else(|| validation("missing approved transfer result and buffer model"))?;
-        let mut repinned = calls[wrapper].clone();
-        let mut primitive = repinned.pop_first().ok_or_else(|| validation("missing approved primitive edge"))?;
-        primitive.binding.as_mut().ok_or_else(|| validation("missing approved primitive binding"))?
-            .interface.version_hash = "ff".repeat(32);
-        repinned.insert(primitive);
-        if resolved.byte_transfer_premise(linked, wrapper, Some(&repinned)).is_ok() {
-            return Err(validation("transfer evidence accepted a different primitive binding"));
-        }
-        let mut regenerated = linked.clone();
-        let rows = crate::obligations::rows(linked, &BTreeMap::from([(wrapper.into(), repinned.clone())]))?;
-        let obligations = regenerated.tables.get_mut("verification_obligations").expect("obligation table");
-        obligations.retain(|_, row| row["kind"] != "call_compatibility" || row["caller_impl_hash"] != wrapper);
-        obligations.extend(rows);
-        let refused = resolved.byte_transfer_premise(&regenerated, wrapper, Some(&repinned))
-            .err().ok_or_else(|| validation("regenerated obligation accepted an unreviewed builtin version"))?;
-        if !refused.message.contains("differs from the reviewed provider and builtin selection") {
-            return Err(refused);
+        for change_version in [true, false] {
+            let mut primitive = calls[wrapper].first().cloned().ok_or_else(|| validation("missing approved primitive edge"))?;
+            let binding = primitive.binding.as_mut().ok_or_else(|| validation("missing approved primitive binding"))?;
+            if change_version {
+                binding.interface.version_hash = "ff".repeat(32);
+            }
+            binding.provider_inputs_hash = Some(crate::obligations::dependent_provider_inputs(
+                &binding.interface.version_hash,
+                &if change_version { json!({}) } else { json!({"other:native_package": "ff".repeat(32)}) },
+            )?);
+            let repinned = BTreeSet::from([primitive]);
+            if resolved.byte_transfer_premise(linked, wrapper, Some(&repinned)).is_ok() {
+                return Err(validation("transfer evidence accepted a different primitive binding"));
+            }
+            let mut regenerated = linked.clone();
+            let rows = crate::obligations::rows(linked, &BTreeMap::from([(wrapper.into(), repinned.clone())]))?;
+            let obligations = regenerated.tables.get_mut("verification_obligations").expect("obligation table");
+            obligations.retain(|_, row| row["kind"] != "call_compatibility" || row["caller_impl_hash"] != wrapper);
+            obligations.extend(rows);
+            let refused = resolved.byte_transfer_premise(&regenerated, wrapper, Some(&repinned))
+                .err().ok_or_else(|| validation("regenerated obligation accepted unreviewed builtin inputs"))?;
+            if !refused.message.contains("differs from the reviewed provider and builtin selection") {
+                return Err(refused);
+            }
         }
         if premise.requires_writable_buffer != read || premise.successful_read_prefix != read
             || (premise.buffer_parameter, premise.count_parameter) != (1, 2)

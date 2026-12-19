@@ -465,6 +465,7 @@ impl Registry {
 /// Match a byte-transfer comparison to its exact reviewed catalog and builtin selection.
 pub(super) fn approved_byte_transfer_catalog(
     function: &Value, builtin_version: &str, builtin_implementation: &str,
+    provider_inputs_hash: Option<&str>,
 ) -> Result<Option<&'static str>> {
     let operation = match function["canonical_body"]["body"]["number_operand"].as_u64() {
         Some(0) => "read",
@@ -474,6 +475,10 @@ pub(super) fn approved_byte_transfer_catalog(
     if builtin_version != UNIFIED_IO_BUILTIN_VERSION
         || native::LINUX_X86_64 != llmlang_spg::target_scope(function).map_err(validation)?
     {
+        return Ok(None);
+    }
+    let reviewed_inputs = obligations::dependent_provider_inputs(builtin_version, &json!({}))?;
+    if provider_inputs_hash != Some(reviewed_inputs.as_str()) {
         return Ok(None);
     }
     let review: Value = serde_json::from_str(include_str!("../../reports/implementation-073-075-linux-transfer-review.json"))?;
@@ -1303,6 +1308,7 @@ impl Boundaries<'_> {
             return Err(validation("resolved byte transfer requires one primitive call"));
         };
         let mut primitive_call: PrimitiveCallEvidence = serde_json::from_value(call.clone())?;
+        let mut selected_inputs = None;
         if let Some(calls) = resolved_calls {
             let mut ordered = calls.iter();
             let (Some(resolved), None) = (ordered.next(), ordered.next()) else {
@@ -1317,12 +1323,13 @@ impl Boundaries<'_> {
                     return Err(validation("byte transfer requires the builtin syscall interface"));
                 }
                 primitive_call.builtin_version_hash = Some(binding.interface.version_hash.clone());
+                selected_inputs = binding.provider_inputs_hash.as_deref();
             }
         }
         if package.is_unified_profile() {
             let version = primitive_call.builtin_version_hash.as_deref()
                 .ok_or_else(|| validation("unified byte transfer requires an exact builtin version"))?;
-            if approved_byte_transfer_catalog(function, version, &primitive_call.callee_impl_hash)?.is_none() {
+            if approved_byte_transfer_catalog(function, version, &primitive_call.callee_impl_hash, selected_inputs)?.is_none() {
                 return Err(validation("unified byte transfer differs from the reviewed provider and builtin selection"));
             }
         }

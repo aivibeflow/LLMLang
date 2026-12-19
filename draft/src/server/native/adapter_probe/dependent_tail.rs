@@ -124,8 +124,13 @@ pub(super) fn comparison(
             return Err(validation("selected transfer differs from the reviewed canonical body"));
         }
         let call = AbiCall::from_comparison(&package, selected)?;
-        let diagnostic = call.diagnostic(selected, version, builtin_impl)?;
+        let builtin = &server.state.snapshots[&unified_key(BUILTIN)];
+        let edge = crate::dependent_syscall::resolve_builtin(builtin, &call.requirement)?;
+        let diagnostic = call.diagnostic(&package.manifest, selected, &edge)?;
         assert_eq!(diagnostic["matching_reviewed_catalog"], approved["proposed_catalog"]["digest"]);
+        let premise = &premises[&function.impl_hash];
+        assert_eq!(diagnostic["call_compatibility"]["obligation_hash"], premise.primitive_call.obligation_hash);
+        assert_eq!(diagnostic["call_compatibility"]["verification_context_hash"], premise.primitive_call.verification_context_hash);
         let writable = name == "read";
         assert_eq!(call.arguments, [
             Operand::Literal { value: u16::from(!writable) },

@@ -479,6 +479,20 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
             assert evidence["builtin_version_hash"] == version
             assert evidence["builtin_impl_hash"] == primitive
             assert "matching_reviewed_catalog" not in evidence
+            edge = evidence["primitive_call"]
+            assert edge["callee_impl_hash"] == primitive
+            assert edge["binding"]["interface"]["version_hash"] == version
+            pins = json.dumps(["llmlang-dependent-provider-inputs/v1", version, {}],
+                              sort_keys=True, separators=(",", ":")).encode()
+            assert edge["binding"]["provider_inputs_hash"] == sha256(pins).hexdigest()
+            obligation = evidence["call_compatibility"]
+            assert obligation["caller_impl_hash"] == evidence["caller_impl_hash"]
+            assert obligation["callee_impl_hash"] == primitive
+            assert obligation["caller_required_contract_hash"] == edge["required_contract_hash"]
+            unsigned = {key: value for key, value in obligation.items() if key != "obligation_hash"}
+            encoded = json.dumps(["llmlang-verification-obligation/v1", unsigned],
+                                 sort_keys=True, separators=(",", ":")).encode()
+            assert obligation["obligation_hash"] == sha256(encoded).hexdigest()
             assert evidence["call"]["requirement"]["qualified_interface"] == "builtin.syscall"
             assert evidence["call"]["arguments"] == [
                 {"kind": "literal", "value": number},

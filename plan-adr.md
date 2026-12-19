@@ -3622,18 +3622,21 @@ and emits the call from the same operand vector. The dedicated adapter
 and the conditional result and frame proofs retain their existing
 admission boundaries.
 
-The unified transfer evidence requires the reviewed provider identities
-and builtin publication, in addition to the exact regenerated primitive
-obligation. A test repins the same primitive implementation, regenerates
-the obligation, and checks that review applicability still fails. An
-authoring diagnostic can identify the matching catalog digest without
-turning the comparison body into an admitted implementation.
+Authoring and the native comparison derive the same primitive
+call-compatibility obligation from the normal target selector and the
+builtin publication's import fingerprint. Unified transfer evidence
+requires the reviewed provider identities and builtin publication. The
+tests regenerate the obligation after changing the builtin version or
+its import map and check that review applicability still fails. The
+authoring diagnostic reports the candidate obligation and any matching
+catalog digest. The obligation is unchecked, and the dedicated adapter
+body remains outside admission.
 
 ```mermaid
 flowchart LR
     Source["Typed caller and ordered operand slots"] --> Entry["Replay entry loans at the decoded occurrence"]
     Provider["Selected provider, binding scope and import pins"] --> Premise["Resolve the approved conditional transfer premise"]
-    Review["Reviewed catalog, wrapper and builtin VersionHash"] --> Premise
+    Review["Reviewed catalog, wrapper and builtin publication inputs"] --> Premise
     Provider --> Edge["Derive exact call-compatibility obligation"]
     Entry --> Evidence["Bind conditional result and frame evidence"]
     Edge --> Evidence

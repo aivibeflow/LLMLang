@@ -809,9 +809,7 @@ impl Server {
                     pins.path.push(current.name.clone());
                     let (_, provider) = pins.select(self, current, import)?
                         .ok_or_else(|| pins.missing.expect("unresolved exact pin"))?;
-                    unified_source::registered_builtin_selection(
-                        provider, reference, "builtin__syscall", native::LINUX_X86_64,
-                    )
+                    dependent_syscall::resolve_builtin(provider, reference)
                 },
             )
         }).map_err(|error| dependent_buffer_source::with_provider_selection(self, current, error))?;
