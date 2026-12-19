@@ -243,6 +243,52 @@ fn prove_registered_trap(
     Ok(())
 }
 
+/// Check a scoped call against its exact provider and the reviewed conditional ABI model.
+fn prove_scoped_transfer(
+    owner: &Package,
+    row: &Value,
+    call: &PackageCall,
+    provider: &Program,
+    implementation: &str,
+    evidence: &mut Value,
+) -> Result<()> {
+    let edge = dependent_syscall::resolve_builtin(provider, call)?;
+    if edge.callee_impl_hash != implementation {
+        return Err(validation("scoped transfer selected a different syscall implementation"));
+    }
+    let package = provider.package();
+    for view in [owner, &package] {
+        changes::check_exact_function_contract(view, &call.required_contract_hash)?;
+        if view.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == call.required_contract_hash) {
+            return Err(validation("scoped transfer requires the syscall's exact empty public contract"));
+        }
+    }
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing scoped transfer caller"))?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(caller, row).map_err(validation)?;
+    let correspondence = dependent_syscall::ordinary_review(owner, &function, &edge)?
+        .ok_or_else(|| validation("scoped transfer dependency requires reviewed correspondence"))?;
+    let boundaries = primitive_contracts::resolve(
+        &package, &BTreeSet::from([implementation]), &BTreeMap::new(), native::LINUX_X86_64,
+    )?;
+    let [boundary] = boundaries.rows.as_slice() else {
+        return Err(validation("missing registered syscall premise"));
+    };
+    if !boundaries.missing.is_empty() || boundary["status"] != "ASSUMED"
+        || boundary["primitive"] != "builtin__syscall" || boundary["implementation_hash"] != implementation
+    {
+        return Err(validation("selected syscall lacks its registered premise"));
+    }
+    evidence["obligation"] = json!("dependency_compatibility");
+    evidence["refinement_proof"] = json!("identical_empty_contract");
+    evidence["implementation_proof"] = json!({
+        "backend": "primitive_registry",
+        "primitive_contract_hash": boundary["primitive_contract_hash"],
+        "correspondence_query_hash": correspondence["query_hash"],
+    });
+    evidence["assumptions"] = json!([boundary["primitive_contract_hash"]]);
+    Ok(())
+}
+
 /// Admit the exact U8 instance through the proof of the selected generic
 /// provider and its identical public contract. No scalar proof is inferred.
 fn prove_bootstrap_vector_provider(
@@ -639,6 +685,7 @@ impl Gate<'_> {
                     &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
                 )?.is_some();
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+            let scoped = dependent_syscall::scoped_requirement(&row["canonical_body"])?;
             for (path, call) in calls {
                 let slot = call.package_slot.as_str();
                 let Some(&provider) = selected.get(slot) else {
@@ -726,6 +773,15 @@ impl Gate<'_> {
                             check["obligation"] = json!("caller_precondition");
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
+                        }
+                        if let Some(requirement) = &scoped {
+                            if target != native::LINUX_X86_64 || requirement != &call
+                                || path != "/canonical_body/body/statements/0/value"
+                                || binding.pin.required_contract_hash != call.required_contract_hash
+                            {
+                                return Err(validation("scoped transfer requires its exact site, target and public contract"));
+                            }
+                            return prove_scoped_transfer(&owner_package, row, &call, provider, implementation, &mut check);
                         }
                         let checked_trap = (unified_source::is_vector_clone(row)
                             && path == "/canonical_body/body/on_push_failure")

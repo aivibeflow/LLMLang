@@ -248,6 +248,30 @@ fn exercise_io(
     assert_eq!(staged.revision, revision);
     let linked = server.combined_package(&staged.program)?;
     server.validate_sources(&staged.program, &linked)?;
+    let functions = staged.program.tables["functions"].keys().cloned().collect::<BTreeSet<_>>();
+    let reachable = functions.iter().map(String::as_str).collect();
+    let missing = server.review_scoped_transfers(&staged.program, &linked, &reachable, &[])
+        .expect_err("verification must require a primitive premise");
+    assert!(missing.message.contains("requires the resolved syscall primitive premise"));
+    let verified = server.call("verify_workspace", json!({"workspace_id": workspace, "expected_revision": revision}))?;
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    let report = &verified["report"]["report"];
+    assert_eq!(report["status"], "ASSUMPTIONS_RECORDED", "{verified}");
+    let ordinary = report["ordinary_transfers"].as_object().expect("ordinary transfer evidence");
+    let dependencies = verified["dependency_upgrade"]["checks"].as_array().expect("dependency checks");
+    assert_eq!(ordinary.keys().cloned().collect::<BTreeSet<_>>(), functions);
+    for evidence in ordinary.values() {
+        assert_eq!(evidence["status"], "CONDITIONAL");
+        let obligation = evidence["obligation_hash"].as_str().expect("primitive obligation identity");
+        assert_eq!(linked.tables["verification_obligations"][obligation]["caller_impl_hash"], evidence["implementation_hash"]);
+        assert_eq!(linked.tables["verification_obligations"][obligation]["callee_impl_hash"], builtin_impl);
+        let dependency = dependencies.iter().find(|row| row["caller_impl_hash"] == evidence["implementation_hash"])
+            .expect("dependency check for ordinary transfer");
+        assert_eq!(dependency["assumptions"], json!([evidence["primitive_contract_hash"]]));
+        assert_eq!(dependency["implementation_proof"]["correspondence_query_hash"], evidence["correspondence"]["query_hash"]);
+        assert!(!report["no_behavioral_obligations"].as_array().expect("unproved implementations")
+            .contains(&evidence["implementation_hash"]));
+    }
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let dependent = dependent_tail::comparison(

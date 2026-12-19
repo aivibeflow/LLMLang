@@ -3656,6 +3656,15 @@ The cold replay uses the File store. Recomputing the local workspace
 selection ignores verification rows with external endpoints, as the
 publication view already does. Source validation still re-derives and
 checks those obligations against the linked package graph.
+Workspace verification replays the ordinary transfer against the exact
+stored primitive obligation and the resolved primitive premise. The
+report lists each ordinary implementation under `ordinary_transfers`,
+with conditional status, the correspondence identity and the primitive
+contract hash. It no longer lists these implementations as having no
+behavioral obligations. The dependency gate checks the exact call site,
+public contract and selected Linux implementation. It records the
+primitive registry assumption and the caller's correspondence query in
+the dependency report. The commit gate continues to refuse publication.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

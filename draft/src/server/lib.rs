@@ -435,6 +435,7 @@ struct VerificationPlan {
     primitive_boundaries: Vec<Value>,
     syscall_boundaries: Vec<Value>,
     syscall_checks: Vec<Value>,
+    ordinary_transfers: BTreeMap<String, Value>,
     sequence_checks: Vec<Value>,
     pointer_origin_checks: Vec<Value>,
     no_solver_jobs: bool,
@@ -2209,6 +2210,7 @@ impl Server {
         let mut boundaries = primitive_contracts::Boundaries::default();
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
+        let mut ordinary_transfers = BTreeMap::new();
         let mut no_solver_jobs = false;
         let mut platform_premises = Vec::new();
         if action == "validate" {
@@ -2239,6 +2241,7 @@ impl Server {
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
+            ordinary_transfers = self.review_scoped_transfers(program, package, &checked, &boundaries.rows)?;
             let wrappers = std::iter::once(program)
                 .chain(dependencies.values().copied())
                 .flat_map(|owner| {
@@ -2731,6 +2734,7 @@ impl Server {
                     && !proof_scope.contains(hash)
                     && !state_checks.contains(hash)
                     && !boundaries.dependencies.contains_key(hash)
+                    && !ordinary_transfers.contains_key(*hash)
             }));
             checked = proof_scope;
             for (hash, row) in &program.tables["contracts"] {
@@ -2868,9 +2872,56 @@ impl Server {
             request, generic_projection,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
-            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks,
+            syscall_boundaries: syscalls.rows, syscall_checks, ordinary_transfers, sequence_checks,
             pointer_origin_checks, no_solver_jobs, platform_premises,
         })
+    }
+
+    /// Replay ordinary syscall evidence from the verified workspace's graph and exact stored obligation.
+    fn review_scoped_transfers(
+        &self, program: &Program, package: &Package, reachable: &BTreeSet<&str>, primitive_boundaries: &[Value],
+    ) -> Result<BTreeMap<String, Value>> {
+        let mut requirements = BTreeMap::new();
+        for (implementation, row) in &program.tables["functions"] {
+            if reachable.contains(implementation.as_str()) {
+                if let Some(reference) = dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+                    requirements.insert(implementation.as_str(), reference);
+                }
+            }
+        }
+        if requirements.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let target = native::LINUX_X86_64;
+        let members = publication::verification_members(self, program, target, &requirements.keys().copied().collect())?;
+        let bindings = native::CallBindings { package_links: members.links, dependent_bindings: members.dependent_bindings,
+            ..Default::default() };
+        requirements.into_iter().map(|(implementation, requirement)| {
+            let row = &program.tables["functions"][implementation];
+            let edge = dependent_syscall::resolved_scoped_call(package, row, requirement, &bindings)?;
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row).map_err(validation)?;
+            let (id, obligation) = obligations::compatibility_row(&package.manifest, implementation,
+                &function.provided_contract_hash, &edge.required_contract_hash, &edge)?;
+            let mut stored = package.tables["verification_obligations"].values().filter(|row| {
+                row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+            });
+            if stored.next() != Some(&obligation) || stored.next().is_some() {
+                return Err(validation("ordinary transfer requires its exact stored primitive obligation"));
+            }
+            let primitive = primitive_boundaries.iter().find(|row| {
+                row["implementation_hash"] == edge.callee_impl_hash && row["status"] == "ASSUMED"
+                    && row["primitive"] == "builtin__syscall"
+            }).ok_or_else(|| validation("ordinary transfer requires the resolved syscall primitive premise"))?;
+            let correspondence = dependent_syscall::ordinary_review(package, &function, &edge)?
+                .ok_or_else(|| validation("ordinary transfer verification requires reviewed correspondence"))?;
+            let evidence = json!({
+                "status": "CONDITIONAL", "implementation_hash": implementation, "obligation_hash": id,
+                "correspondence": correspondence, "primitive_contract_hash": primitive["primitive_contract_hash"],
+                "query_hash": hash(&("llmlang-workspace-ordinary-transfer/v1", implementation, &obligation,
+                    &correspondence, primitive))?,
+            });
+            Ok((implementation.into(), evidence))
+        }).collect()
     }
 
     fn check_plan(
@@ -2918,7 +2969,7 @@ impl Server {
         }
         if plan.no_solver_jobs {
             let mut reply = if unsupported.is_empty() {
-                let status = if plan.primitive_boundaries.is_empty() {
+                let status = if plan.primitive_boundaries.is_empty() && plan.ordinary_transfers.is_empty() {
                     "NO_OBLIGATIONS"
                 } else {
                     "ASSUMPTIONS_RECORDED"
@@ -2933,6 +2984,9 @@ impl Server {
                     "primitive_boundaries": plan.primitive_boundaries}})
             };
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
+            if !plan.ordinary_transfers.is_empty() {
+                reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
+            }
             sequence_proof::attach(&mut reply, sequence_checks);
             pointer_origin::attach(&mut reply, plan.pointer_origin_checks.clone());
             return Ok(reply);
@@ -3006,11 +3060,14 @@ impl Server {
                     reply["report"]["status"] = json!("UNSUPPORTED");
                     reply["message"] = json!("required obligations are unsupported");
                 }
-            } else if reply["ok"] == true && !plan.primitive_boundaries.is_empty() {
+            } else if reply["ok"] == true && (!plan.primitive_boundaries.is_empty() || !plan.ordinary_transfers.is_empty()) {
                 reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
             reply["report"]["primitive_boundaries"] = json!(plan.primitive_boundaries);
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
+            if !plan.ordinary_transfers.is_empty() {
+                reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
+            }
             sequence_proof::attach(&mut reply, sequence_checks);
             pointer_origin::attach(&mut reply, plan.pointer_origin_checks.clone());
         }
