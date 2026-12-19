@@ -568,7 +568,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 
-[ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adopts the strategic native solver and checker goal. The [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](plan-smt.md) define open work. Prior typed-query/Lean/CPC experiments remain scoped; no implementation or newly checked theorem is claimed.
+[ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adopts the strategic native solver and checker goal. The [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](plan-smt.md) define open work. The [LLMLang-hosted finite entailment pilot](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-MASK.md) checks a native scalar inference rule on its full eight-bit mask domain and compares its bounded proof replay with ordered LRAT.
 
 ## Stage 3 — Dependency graph, incremental computation, and cache
 

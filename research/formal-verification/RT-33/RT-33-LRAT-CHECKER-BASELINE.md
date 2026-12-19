@@ -43,6 +43,8 @@ The [wrapper theorem](LRAT-CHECKER-BASELINE-01/Strict.lean) uses `LRAT.check_sou
 
 The [matched DRAT follow-up](RT-33-DRAT-MATCHED-SCOPE.md) checks different transport and reference-checker closure on the same three DIMACS formulas.
 
+The [LLMLang-hosted finite entailment pilot](RT-33-LLMLANG-LRAT-MASK.md) checks the same bounded certificates using an independently tested native scalar rule and isolates one difference between semantic entailment and ordered LRAT propagation.
+
 ## Reproduction
 
 From the repository root, run the detached fixture with the Linux x86-64 Lean 4.36.0 archive (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`), its bundled CaDiCaL 2.1.2, and CPython 3.12.14. The runner invokes `cadical --lrat --no-binary` with one exact DIMACS file and an output path per solver input. Working files live in a temporary directory. No nondefault solver seed is passed. Both Python hash seeds below produced byte-identical receipts.
