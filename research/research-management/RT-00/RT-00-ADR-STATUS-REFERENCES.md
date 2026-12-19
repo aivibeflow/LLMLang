@@ -31,7 +31,7 @@ The published report originally printed `4b253db6f1a098d0f249ec6481a7f68a5b0b4dd
 
 ## Reproduce
 
-Use Git 2.56.1 and CPython 3.12.14. The [checker](ADR-STATUS-REFERENCES-01/check.py) reads exact archived source files, validates the six corrected occurrences in the working tree, and runs both suites in a temporary export of the recovered parent. The result agrees byte for byte at hash seeds 37 and 91. The diagram was compared with the review and replay flow. Hosted rendering was not tested.
+Use Git 2.56.1 and CPython 3.12.14. The [checker](ADR-STATUS-REFERENCES-01/check.py) reads exact archived source files, validates the six corrected occurrences in the review publication `fdc0c642d4c8f37252906ffa4d41b28b02063ecd`, and runs both suites in a temporary export of the recovered parent. The result agrees byte for byte at hash seeds 37 and 91. The diagram was compared with the review and replay flow. Hosted rendering was not tested.
 
 ~~~sh
 fixture=research/research-management/RT-00/ADR-STATUS-REFERENCES-01

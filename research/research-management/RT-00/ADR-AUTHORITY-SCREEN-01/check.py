@@ -13,6 +13,7 @@ import tarfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 TREE = "b92dcd9574a04a0946ff13f3f668a0d7bce74aeb"
+REPAIR_PUBLICATION = "690236ed71b6fb7d6fabe24f4ce4a7f82da3a971"
 ADR_FILE = re.compile(r"draft/adr/(\d{3})-[^/]+\.md$")
 HEADER = re.compile(r"^[-*]?\s*\*\*Status(?::\*\*|\*\*\s*[—–-])\s*(\w+)", re.M)
 STATES = r"(?P<state>accepted|proposed|superseded|rejected|withdrawn|deprecated)"
@@ -141,7 +142,7 @@ def review(cue):
     assert cue["compares_as"] == "different" and cue["status_cue"] == "proposed"
     if (path, line) in REPAIRS:
         disposition, expected = REPAIRS[(path, line)]
-        current = (ROOT / path).read_text()
+        current = git("show", f"{REPAIR_PUBLICATION}:{path}").decode()
         assert expected in current and cue["text"] not in current.splitlines()
         if disposition == "pin-original-baseline":
             revision = PUBLICATION_PINS[path]
@@ -153,7 +154,7 @@ def review(cue):
         assert any(item["status"] == "proposed" for item in cue["explicit_pins"])
         return "explicit-historical-context"
     assert line in BEFORE_ACCEPTANCE.get(filename, set()), cue
-    assert cue["text"] in (ROOT / path).read_text().splitlines()
+    assert cue["text"] in git("show", f"{REPAIR_PUBLICATION}:{path}").decode().splitlines()
     return "preserved-dated-context"
 
 

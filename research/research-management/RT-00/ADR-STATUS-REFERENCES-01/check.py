@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 TREE = "9a50eb5afed59317d10cd53b2171aff0f9b0e69b"
+REVIEW_PUBLICATION = "fdc0c642d4c8f37252906ffa4d41b28b02063ecd"
 ACCEPT = "7bfb1d878fafc70600222c45443b1b8ebe990eb0"
 REPORT_COMMIT = "4da3fea5f21b851e385286ecbedd7d8ce378166f"
 BAD_REFERENCE = "4b253db6f1a098d0f249ec6481a7f68a5b0b4dd6"
@@ -79,7 +80,7 @@ def references():
                 patch = REWRITE.get(path)
                 if patch:
                     assert patch[0] == index and CUE.search(line)
-                    updated = (ROOT / path).read_text()
+                    updated = git("show", f"{REVIEW_PUBLICATION}:{path}").decode()
                     assert line not in updated and "ADR-0" in updated, path
                     disposition = patch[1]
                 elif path.endswith("RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md"):
@@ -87,7 +88,7 @@ def references():
                     disposition = "explicit-historical-and-current-context"
                 else:
                     assert path.startswith("research/research-management/") or "/RT-17/" in path or "/RT-19/" in path
-                    assert line in (ROOT / path).read_text(), path
+                    assert line in git("show", f"{REVIEW_PUBLICATION}:{path}").decode(), path
                     disposition = "preserved-dated-source"
                 result.append({"source": path, "line": index, "sha256": digest(raw), "text": line,
                                "disposition": disposition})
@@ -102,7 +103,7 @@ def recovered_baseline():
     assert git("rev-parse", f"{REPORT_COMMIT}^").decode().strip() == RECOVERED
     candidates = git("rev-parse", "--disambiguate=4b253db").decode().splitlines()
     assert RECOVERED in candidates and BAD_REFERENCE not in candidates
-    assert RECOVERED in (ROOT / RT19).read_text()
+    assert RECOVERED in git("show", f"{REVIEW_PUBLICATION}:{RT19}").decode()
     archived = git("archive", RECOVERED, TOOLCHAIN, IDENTITY, INDEX)
     with TemporaryDirectory(prefix="llmlang-adr-research-pin-") as work:
         with tarfile.open(fileobj=BytesIO(archived), mode="r:") as tar:

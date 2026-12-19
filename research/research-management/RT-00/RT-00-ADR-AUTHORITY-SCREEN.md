@@ -40,7 +40,7 @@ The five repairs affect four reports. The [receipt](ADR-AUTHORITY-SCREEN-01/evid
 
 ## Reproduce
 
-The [checker](ADR-AUTHORITY-SCREEN-01/check.py) archives the pinned tree without relying on working-tree Markdown to discover hits. It confirms the repaired wording in the working tree, checks the pinned status sources and reproduces the same receipt at Python hash seeds 37 and 91 under Git 2.56.1 and CPython 3.12.14. The flow was inspected against the checker. Hosted Mermaid rendering was not tested.
+The [checker](ADR-AUTHORITY-SCREEN-01/check.py) archives the pinned tree without relying on working-tree Markdown to discover hits. It confirms the repaired wording in the repair publication `690236ed`, checks the pinned status sources and reproduces the same receipt at Python hash seeds 37 and 91 under Git 2.56.1 and CPython 3.12.14. The flow was inspected against the checker. Hosted Mermaid rendering was not tested.
 
 ~~~sh
 fixture=research/research-management/RT-00/ADR-AUTHORITY-SCREEN-01
