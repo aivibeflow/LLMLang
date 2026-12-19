@@ -1,17 +1,17 @@
-//! Compare the shipped hosted stdout entry under its original Linux pins.
+//! Compare the shipped stdout entry and its write loop under their original Linux pins.
 use super::{
     framing_projection::emitted, native, native_projection::PACKAGES, obligations, validation,
-    Package, Result, Server,
+    Package, Program, Result, Server,
 };
 use llmlang_spg::{
-    canonical_ast::{PackageCall, AST_ENCODING_VERSION},
+    canonical_ast::{DirectCall, PackageCall, AST_ENCODING_VERSION},
     named_function_text::NamedFunctionText,
     semantic_identity::body_hash,
 };
 use quote::ToTokens;
 use serde_json::json;
 use std::{collections::BTreeMap, path::Path};
-use syn::{parse_quote, ItemFn};
+use syn::{parse_quote, Item, ItemFn};
 
 const EXAMPLE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -20,16 +20,14 @@ const EXAMPLE: &str = concat!(
 const ENTRY: &str = "d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3";
 const STDLIB: &str = "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f";
 const STDOUT: &str = "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb";
-const WRITE: &str = "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504";
+pub(super) const WRITE: &str = "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
-/// Replay the historical archive and compare it with named source at the same interface pins.
-pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
+/// Load the immutable entry, resolve its historical provider closure and lower for Linux.
+fn lower() -> Result<(Program, Package, Program, native::Output)> {
     let (program, snapshot) = Server::load_snapshot(Path::new(EXAMPLE))?;
     if snapshot != "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7"
         || program.unified
-        || package.manifest != program.manifest
-        || package.tables != program.tables
     {
         return Err(validation("expected the shipped hello-world archive"));
     }
@@ -58,6 +56,20 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     }
     let mut linked = server.validate(&program)?;
     let output = server.native_output(&program, &mut linked, native::LINUX_X86_64)?;
+    let stdlib = server
+        .state
+        .snapshots
+        .remove(STDLIB)
+        .expect("pinned stdlib archive");
+    Ok((program, linked, stdlib, output))
+}
+
+/// Replay the historical archive and compare it with named source at the same interface pins.
+pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
+    let (program, linked, stdlib, output) = lower()?;
+    if package.manifest != program.manifest || package.tables != program.tables {
+        return Err(validation("expected the shipped hello-world archive"));
+    }
     let edges = output
         .calls
         .get(ENTRY)
@@ -81,8 +93,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         ));
     }
 
-    let stdlib = &server.state.snapshots[STDLIB];
-    let catalog = Server::native_catalog(stdlib)?;
+    let catalog = Server::native_catalog(&stdlib)?;
     let mut references = Vec::new();
     for (name, implementation, interface, signature) in [
         (
@@ -206,4 +217,119 @@ fn historical_body(
         "write_operands": ["exclusive_file_borrow", "shared_byte_literal"],
         "write_outcome": ["return_success", "return_failure"],
     }}))
+}
+
+/// Compare the Linux write loop reached by the archived entry at its original writer pin.
+pub(super) fn compare_write_all(package: &Package) -> Result<(String, String)> {
+    const WRITER: &str = "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34";
+    const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
+    const ERROR: &str = "8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f";
+    const CAUSE: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
+
+    let (_, linked, stdlib, output) = lower()?;
+    if stdlib.manifest != package.manifest || stdlib.tables != package.tables {
+        return Err(validation("expected the shipped stdlib archive"));
+    }
+    let edges = output
+        .calls
+        .get(WRITE)
+        .ok_or_else(|| validation("missing archived write_all calls"))?;
+    let stored = package.tables["verification_obligations"]
+        .iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == WRITE)
+        .map(|(id, row)| (id.clone(), row.clone()))
+        .collect();
+    if edges.len() != 1
+        || !edges
+            .iter()
+            .any(|edge| edge.callee_impl_hash == WRITER && edge.required_contract_hash == CONTRACT)
+        || obligations::rows(&linked, &BTreeMap::from([(WRITE.into(), edges.clone())]))? != stored
+    {
+        return Err(validation(
+            "historical write_all changed its exact writer obligation",
+        ));
+    }
+
+    let file = syn::parse_file(&output.source).map_err(validation)?;
+    super::stdlib_projection::require_item(
+        &file.items,
+        quote::quote!(
+            type Usize = usize;
+        ),
+    )?;
+    let symbol = native::source_symbol(WRITE);
+    let call = native::source_symbol(WRITER);
+    let file_type = quote::format_ident!("Record_{FILE}");
+    let error_type = quote::format_ident!("Record_{ERROR}");
+    let cause_type = quote::format_ident!("Constant_{CAUSE}");
+    let mut functions = file
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Mod(module) => module.content.as_ref().map(|(_, items)| items),
+            _ => None,
+        })
+        .flatten()
+        .chain(file.items.iter())
+        .filter_map(|item| match item {
+            Item::Fn(function) if function.sig.ident == symbol => Some(function),
+            _ => None,
+        });
+    let (Some(emitted), None) = (functions.next(), functions.next()) else {
+        return Err(validation("expected one emitted Linux write_all"));
+    };
+    let expected: ItemFn = parse_quote! {
+        pub(crate) fn #symbol(file: &mut #file_type, src: &[u8]) -> core::result::Result<(), #error_type> {
+            let mut transferred = 0u64;
+            let length = <[_]>::len(&(src)[..]) as u64;
+            while transferred < length {
+                match #call(file, &src[transferred as Usize..]) {
+                    Ok(count) => transferred += count,
+                    Err(#cause_type::Interrupted) => continue,
+                    Err(cause) => return Err(#error_type { cause, transferred }),
+                }
+            }
+            Ok(())
+        }
+    };
+    if emitted.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation(format!(
+            "changed historical write_all: {}",
+            emitted.to_token_stream()
+        )));
+    }
+
+    let writer = DirectCall {
+        impl_hash: WRITER.into(),
+        required_contract_hash: CONTRACT.into(),
+    };
+    let historical = json!({"encoding_version": AST_ENCODING_VERSION, "body": {
+        "kind": "file_write_all", "file": {"struct_impl_hash": FILE},
+        "error": {"struct_impl_hash": ERROR}, "cause": {"constant_hash": CAUSE},
+        "writer": {"kind": "direct_call", "reference": writer},
+        "initial_transferred": 0, "length_parameter": 1,
+        "guard": "transferred_lt_length",
+        "operands": [{"exclusive_file_parameter": 0}, {"shared_suffix_parameter": 1, "start": "transferred"}],
+        "branches": ["advance_by_count", "retry_interrupted", "return_cause_and_transferred", "complete"],
+    }});
+    let row = &package.tables["functions"][WRITE];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("missing archived write_all source"))?;
+    let source = source.replace("Usize", "USize");
+    let altered = source.replace("transferred as USize", "0 as USize");
+    if altered == source
+        || NamedFunctionText::from_file_write_all(&altered, &signature, writer.clone()).is_ok()
+    {
+        return Err(validation(
+            "write_all accepted a slice that restarted after progress",
+        ));
+    }
+    let (_, named) =
+        NamedFunctionText::from_file_write_all(&source, &signature, writer).map_err(validation)?;
+    Ok((
+        body_hash(&historical).map_err(validation)?,
+        body_hash(&named).map_err(validation)?,
+    ))
 }
