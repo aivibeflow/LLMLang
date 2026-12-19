@@ -90,6 +90,8 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 
 - [External citation continuation](research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md) records HTTP 200 for 30 of 31 added request URLs, one proxy refusal and exact Git blob verification for four replacements.
 
+- [Receipt source continuation](research/research-management/RT-00/RT-00-RECEIPT-CONTINUATION.md) resolves all 178 recognized flat source references in the changed receipt cohort and checks 26 nested generated-artifact identities. The old screen's flags comprised 24 omitted file types and two producer aliases.
+
 **Corpus text-overlap screen (2026-11-24):** The [RT-00 B12 screen](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md) checks all 87,990 Markdown/MDX pairs and reviews the 18 selected candidates. Four known translation or supersession controls escape the filter. Retain explicit claim lineage and manual semantic review. The Scenario 16 numbering gap needs author or archive evidence.
 
 **Known semantic-relation controls (2026-11-25):** The [RT-00 B13 recheck](research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md) revalidates B12's four missed controls against exact current-main document blobs and scoped source relationships. It closes only those four controls. Full corpus semantic-pair review, paragraph/claim lineage, orphan adjudication, cross-cutting contradiction reconciliation, and Scenario 16's external archive/author dependency remain open.
