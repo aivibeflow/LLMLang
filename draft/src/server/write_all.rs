@@ -15,6 +15,8 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
+pub(crate) mod native_loop;
+
 /// Select only the exact same-package write binding from the pending or restored stdlib.
 pub(super) fn writer(package: &Package) -> Result<DirectCall> {
     let mut bindings = package.tables["bindings"].values().filter(|row| {
@@ -75,17 +77,22 @@ pub(super) fn with_selection(
     match serde_json::from_value(report["candidate"].clone())
         .map_err(ServerError::from)
         .and_then(|candidate| check(server, owner, &candidate))
-    {
-        Ok(evidence) => {
+        .and_then(|(operation, evidence)| {
+            let native = native_loop::comparison(&operation, &evidence)?;
+            Ok((evidence, native))
+        }) {
+        Ok((evidence, native)) => {
             if let Some(fields) = report.as_object_mut() {
                 fields.remove("failure");
             }
-            report["status"] = json!("REQUIRES_NATIVE_LOWERING");
+            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
             report["evidence"] = evidence;
+            report["native"] = native;
         }
         Err(reason) => {
             if let Some(fields) = report.as_object_mut() {
                 fields.remove("evidence");
+                fields.remove("native");
             }
             report["status"] = json!("UNRESOLVED");
             report["failure"] = json!({"code": reason.code, "message": reason.message});
@@ -95,7 +102,11 @@ pub(super) fn with_selection(
 }
 
 /// Replay source, nominal ownership and the exact writer's conditional result before checking progress.
-fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Result<Value> {
+fn check(
+    server: &Server,
+    owner: &Program,
+    candidate: &SemanticFunction,
+) -> Result<(FileWriteAll, Value)> {
     candidate.validate().map_err(validation)?;
     let operation = FileWriteAll::from_body(&candidate.canonical_body).map_err(validation)?;
     let package = owner.package();
@@ -164,6 +175,7 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
     let mut evidence = json!({"status": "CHECKED_CONDITIONAL", "scope": native::LINUX_X86_64,
         "writer": operation.writer, "writer_query_hash": writer.evidence["query_hash"],
         "writer_native_hash": writer.native["query_hash"], "writer_premise": writer.evidence["provider_correspondence"],
+        "caller_impl_hash": candidate.impl_hash,
         "invariant": "transferred <= length", "entry": "transferred = 0", "iteration": induction,
         "interrupted": "retain_transferred", "error": "return_cause_and_transferred", "normal_exit": "transferred = length",
         "termination": "unproved"});
@@ -174,7 +186,7 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
         candidate,
         &evidence
     ))?);
-    Ok(evidence)
+    Ok((operation, evidence))
 }
 
 /// Match the error record and ensure the retry pattern is a unit variant of the same cause.

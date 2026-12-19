@@ -9,6 +9,7 @@ use llmlang_spg::{
 };
 
 mod dependent_tail;
+mod write_all_probe;
 
 struct IoAdapter {
     symbol: syn::Ident,
@@ -1239,12 +1240,14 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
     }
     assert!(built["exports"].get("stdlib.File.dispose").is_none());
     run_cold_stdio_consumer(directory.path(), &built, stdin, stdout, read, write)?;
-    check_cold_write_all(&mut cold, historical, write)?;
+    check_cold_write_all(&mut cold, historical, write, directory.path(), &built, stdout)?;
     Ok(())
 }
 
 /// Replay the historical loop against the restored exact File writer and reject changed inputs.
-fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, writer: &str) -> Result<()> {
+fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, writer: &str,
+    directory: &Path, built: &Value, stdout: &str,
+) -> Result<()> {
     use llmlang_spg::canonical_ast::{file_transfer::FileTransfer, file_write_all::FileWriteAll};
     let archived = &historical.tables["functions"]["c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504"];
     let signature = historical.function_signature(archived).map_err(validation)?;
@@ -1273,15 +1276,36 @@ fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, 
                 "provided_contract": contract, "arch": "x86_64", "os": "linux"}
         ]});
     let refused = server.call("apply_change_set", proposal("file-write-all", &source)).unwrap_err();
-    assert!(refused.message.contains("requires checked native lowering"), "{refused}");
+    assert!(refused.message.contains("requires checked executable admission"), "{refused}");
     let diagnostic = &refused.verification.expect("write_all diagnostic")["file_write_all"];
-    assert_eq!(diagnostic["status"], "REQUIRES_NATIVE_LOWERING", "{diagnostic}");
+    assert_eq!(diagnostic["status"], "REQUIRES_EXECUTABLE_ADMISSION", "{diagnostic}");
     assert_eq!(diagnostic["evidence"]["status"], "CHECKED_CONDITIONAL", "{diagnostic}");
     assert_eq!(diagnostic["evidence"]["termination"], "unproved", "{diagnostic}");
     let candidate: SemanticFunction = serde_json::from_value(diagnostic["candidate"].clone())?;
     candidate.validate().map_err(validation)?;
-    assert_eq!(FileWriteAll::from_body(&candidate.canonical_body).map_err(validation)?.writer.impl_hash, writer);
+    let operation = FileWriteAll::from_body(&candidate.canonical_body).map_err(validation)?;
+    assert_eq!(operation.writer.impl_hash, writer);
     assert_eq!(diagnostic["evidence"]["writer"]["required_contract_hash"], contract);
+    let comparison = &diagnostic["native"];
+    assert_eq!(comparison["status"], "CHECKED_RUST_COMPARISON");
+    assert_eq!(comparison["source_query_hash"], diagnostic["evidence"]["query_hash"]);
+    assert_eq!(comparison["writer_native_hash"], diagnostic["evidence"]["writer_native_hash"]);
+    let rust = comparison["rust_source"].as_str().expect("checked Rust loop");
+    for (from, to) in [
+        ("transferred as usize", "0usize"),
+        ("count > length", "count >= length"),
+        ("=> continue", "=> break"),
+        ("{ cause , transferred }", "{ cause, transferred: 0 }"),
+    ] {
+        let altered = rust.replacen(from, to, 1);
+        assert_ne!(altered, rust, "missing mutation subject {from}");
+        let item = syn::parse_str(&altered).map_err(validation)?;
+        assert!(crate::write_all::native_loop::check_item(&operation, &item).is_err());
+    }
+    let altered = rust.replace(writer, &"ff".repeat(32));
+    assert_ne!(altered, rust);
+    assert!(crate::write_all::native_loop::check_item(&operation, &syn::parse_str(&altered).map_err(validation)?).is_err());
+    write_all_probe::run(directory, built, stdout, &operation, &syn::parse_str(rust).map_err(validation)?)?;
 
     let changed = source.replace("transferred as USize", "0u64 as USize");
     assert_ne!(changed, source);
@@ -1295,6 +1319,7 @@ fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, 
     let stale = &refused.verification.expect("stale write_all diagnostic")["file_write_all"];
     assert_eq!(stale["status"], "UNRESOLVED", "{stale}");
     assert!(stale.get("evidence").is_none());
+    assert!(stale.get("native").is_none());
     assert!(stale["failure"]["message"].as_str().unwrap().contains("exact stored obligation"), "{stale}");
     Ok(())
 }

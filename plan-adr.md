@@ -4230,9 +4230,26 @@ An independent bounded check uses widened arithmetic at small sizes and
 near the U64 limit. The cold regression checks source replay against the
 restored writer, including a changed slice start and a missing writer
 obligation. This establishes conditional source safety. Repeated
-interruptions and blocking are outside the progress argument, and
-`write_all` still requires independently checked native lowering,
-publication and an LLMLang caller build.
+interruptions and blocking are outside the progress argument.
+
+The [Rust translation check](draft/src/server/write_all/native_loop.rs)
+binds the emitted loop to the source query and the exact checked writer.
+The emitted call borrows the same File and the suffix of the original
+slice. The Rust loop propagates a Toolchain error through the outer
+Result. It returns `InvalidInput` for zero or oversized success counts
+before advancing. That guard is unreachable under the approved writer
+premise. The independent translation check rejects altered suffix
+starts, writer symbols, count guards, retry branches and error counts.
+
+The [native comparison fixture](draft/src/server/native/adapter_probe/write_all_probe.rs)
+links the exact writer from the restored package and compiles the checked
+loop on Linux x86-64 at O0 and O3. It observes the bytes on a socket and
+the `StorageFull` cause with a zero count on `/dev/full`. A separately
+scripted writer checks empty input, short writes, interrupted retries,
+errors after partial progress and rejection of impossible success counts.
+The scripted checks verify every suffix passed to the writer. The
+fixture exercises generated Rust for the candidate. Ordinary publication,
+assembled-package replay and an LLMLang caller build remain open.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.

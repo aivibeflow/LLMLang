@@ -1698,7 +1698,7 @@ fn put_unified_function(
             ).map_err(crate::validation)?;
             candidate.named_text = Some(named);
             candidate.validate().map_err(crate::validation)?;
-            return Err(invalid("File write_all requires checked native lowering")
+            return Err(invalid("File write_all requires checked executable admission")
                 .with_verification(json!({"file_write_all": {"candidate": candidate}})));
         }
         if owner == "stdlib" && source.contains("syscalls")
