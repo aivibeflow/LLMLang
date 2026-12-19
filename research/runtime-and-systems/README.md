@@ -1,5 +1,8 @@
 # Runtime, resources, embedded and operating systems
 
+- [RT-25 parallel LLMLang packet allocation](RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md) observes file-pinned allocator selection and same-address frees across worker transfers.
+- [RT-26 shared read budget in the native executor](RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md) checks task cancellation and actual reads with separate research provider accounting.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.

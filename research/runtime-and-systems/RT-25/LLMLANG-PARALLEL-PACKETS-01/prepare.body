@@ -1,0 +1,11 @@
+{
+    let mut owner = match allocation::try_bytes(size) {
+        Some(owner) => owner,
+        None => return None,
+    };
+    let bytes = allocation::bytes_mut(&mut owner);
+    for index in 0..size {
+        bytes[index] = ((index as I64 * 7i64 + seed) % 251i64) as U8;
+    }
+    Some(owner)
+}

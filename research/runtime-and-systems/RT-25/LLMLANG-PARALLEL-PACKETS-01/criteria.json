@@ -1,0 +1,48 @@
+{
+  "id": "RT25-LLMLANG-PARALLEL-PACKETS-01",
+  "criterion": "cross-platform-replays/c4",
+  "baseline": "2093c13d05c6b7728b8cc2cbdf0071aefbb1274f",
+  "question": "Can an ordinary Toolchain-built LLMLang packet workload preserve allocated buffer ownership, exact work and cleanup across installed Linux process allocators?",
+  "source_subject": "Two caller-allocated, variable-length deterministic packet buffers transferred into two hosted OS-thread closures and released on those workers.",
+  "target": "Linux x86-64 hosted native, dynamic libc",
+  "providers": [
+    "glibc",
+    "jemalloc",
+    "mimalloc",
+    "gperftools",
+    "google"
+  ],
+  "packet_sizes_bytes": [
+    15187,
+    17021
+  ],
+  "native_optimization": [
+    0,
+    3
+  ],
+  "parallel_trials_per_cell": 3,
+  "serial_controls_per_cell": 1,
+  "refusal_controls_per_cell": 1,
+  "criteria": [
+    {
+      "id": "C1",
+      "check": "Ordinary MCP author, commit, import and build; exact SPG, compiler, archive and Rust driver inputs. Confirm actual loaded public allocation ABI owner in-process for each candidate.",
+      "falsifier": "A substitute workload or missing/incorrect bound allocator."
+    },
+    {
+      "id": "C2",
+      "check": "Check both packet computations with an independent mathematical oracle, exact allocation and free addresses and sizes, parent-to-worker release, and distinct worker IDs.",
+      "falsifier": "Correct output with missing or same-thread release, changed work, duplicate target allocation or mismatched pointers."
+    },
+    {
+      "id": "C3",
+      "check": "Paired same-thread control computes identical output and fails the parallel ownership criterion; deliberate second-size refusal preserves and releases the first buffer on caller before any spawn.",
+      "falsifier": "Scalar equality masks the wrong ownership record, or fallible refusal leaks or starts a worker."
+    },
+    {
+      "id": "C4",
+      "check": "Record standalone process repetitions and target/allocator availability separately. Do not infer service performance, other OS profiles or physical pressure.",
+      "falsifier": "Pinning provider names alone, counting a different allocator, or claiming unmeasured deployment profiles."
+    }
+  ]
+}

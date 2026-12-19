@@ -1,0 +1,31 @@
+{
+    let first = match packets::prepare(15187, 13i64) {
+        Some(owner) => owner,
+        None => return -1i64,
+    };
+    let second = match packets::prepare(17021, 29i64) {
+        Some(owner) => owner,
+        None => return -2i64,
+    };
+    if serial {
+        return packets::consume(first, 15187, 41i64) * 100000000i64
+            + packets::consume(second, 17021, 67i64);
+    }
+    let left = match builtin::thread_spawn_i64(move || packets::consume(first, 15187, 41i64)) {
+        Ok(worker) => worker,
+        Err(_) => return -3i64,
+    };
+    let right = match builtin::thread_spawn_i64(move || packets::consume(second, 17021, 67i64)) {
+        Ok(worker) => worker,
+        Err(_) => {
+            let _ = builtin::thread_join_i64(left);
+            return -4i64;
+        }
+    };
+    let left_result = builtin::thread_join_i64(left);
+    let right_result = builtin::thread_join_i64(right);
+    match (left_result, right_result) {
+        (Ok(x), Ok(y)) => x * 100000000i64 + y,
+        _ => -5i64,
+    }
+}

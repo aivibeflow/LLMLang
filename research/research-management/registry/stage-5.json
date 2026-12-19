@@ -70,7 +70,8 @@
         "r1": "research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md",
         "r2": "research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md",
         "r3": "research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md",
-        "r4": "research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md"
+        "r4": "research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md",
+        "r5": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md"
       },
       "criteria": [
         {
@@ -88,7 +89,9 @@
           "id": "c2",
           "test": "Run the five-byte shared-budget case through the executor. Refuse the competing three-byte request, retain credit on cancellation acknowledgment and settle the matching two-byte result only once.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r5"
+          ]
         },
         {
           "id": "c3",

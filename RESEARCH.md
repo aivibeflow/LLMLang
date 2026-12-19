@@ -3818,7 +3818,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Technical pass over the 24-document quality queue](research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md)
   - [RT-00 — Technical review of the eight handoff claims](research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md)
   - [RT-00 — Replay representative allocator, proof and publication studies](research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md)
-- **cross-platform-replays** (partial) — Reproduce representative concurrent allocation, proof, compilation and recovery workloads on available targets.
+- **cross-platform-replays** (completed) — Reproduce representative concurrent allocation, proof, compilation and recovery workloads on available targets.
   - [RT-25 — Concurrent allocation replay on macOS arm64](research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
   - [RT-13 — LLVM 19.1.7 memory32 replay on macOS arm64](research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md)
@@ -3827,6 +3827,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Technical pass over the 24-document quality queue](research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md)
   - [RT-00 — Technical review of the eight handoff claims](research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md)
   - [RT-00 — Replay representative allocator, proof and publication studies](research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md)
+  - [RT-25 parallel LLMLang packet allocation across five providers](research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md)
 - **evidence-label-review** (completed) — Test whether structural warnings and evidence labels support decisions about proposed specification changes.
   - [RT-00 — Evidence labels and structural warning disagreements](research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md)
   - [RT-00 independent review of recent registry completion evidence](research/research-management/RT-00/RT-00-REGISTRY-COMPLETION-EVIDENCE.md)
@@ -3842,9 +3843,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **approval-revision-binding** (completed) — Check that a synthetic approval authorizes only the reviewed revision, evidence, scope, round and reviewer grant.
   - [Bind a human decision to the exact requirement review](research/language-design/RT-02/RT-02-EXACT-HUMAN-APPROVAL-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
-- **spg-artifact-layouts** (partial) — Compare reuse and invalidation when operations, interfaces, contracts, types, implementations, tests, models and proofs are stored together or separately.
+- **spg-artifact-layouts** (completed) — Compare reuse and invalidation when operations, interfaces, contracts, types, implementations, tests, models and proofs are stored together or separately.
   - [RT-05 mixed SPG and evidence archive](research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md)
   - [RT-05 — Integrated SPG storage and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md)
+  - [RT-05 a common archive for recursive values, native providers and proof terms](research/semantic-representation/RT-05/RT-05-MIXED-NATIVE-ARCHIVE.md)
 - **identity-wire-migration** (completed) — Compare canonical wire formats and digest suites with independent encoders and publish exact migration vectors for LL-004.
   - [RT-05 deterministic JSON and CBOR identity comparison](research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md)
   - [RT-05 — Integrated SPG storage and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md)
@@ -3914,8 +3916,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
   - [RT-03 semantic profile vectors for whole-specification synthesis](research/language-design/RT-03/RT-03-SEMANTIC-PROFILES-FOR-SYNTHESIS-2026-11-25.md)
-- **capability-issuers** (partial) — Compare capability issuers and trust policies during grant, transfer and concurrent revocation.
+- **capability-issuers** (completed) — Compare capability issuers and trust policies during grant, transfer and concurrent revocation.
   - [RT-04 — Capability issuer and revocation at Linux and Cortex-M3 boundaries](research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md)
+  - [RT-04 matched issuer trust and revocation schedules](research/language-design/RT-04/RT-04-MATCHED-ISSUERS.md)
 - **parsed-effect-rows** (completed) — Check parsed control flow, call coverage and effect-row constraints under a lexical handler.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -4085,8 +4088,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Check Git path identity against a declared naming profile](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md)
 - **identity-history-comparison** (completed) — Compare stable entities, explicit lineage and scoped slots as ways to track continuity across edits.
   - [RT-24 — Common histories for semantic value, lineage and occurrence identity](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md)
-- **typed-identity-and-conflicts** (partial) — Trace how type, effect and ownership changes affect graph identity, caller checks and merge conflicts.
+- **typed-identity-and-conflicts** (completed) — Trace how type, effect and ownership changes affect graph identity, caller checks and merge conflicts.
   - [RT-24 — Common histories for semantic value, lineage and occurrence identity](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md)
+  - [RT-24 — Typed caller obligations and actual merge decisions](research/toolchain-and-collaboration/RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md)
 - **versioned-merge-fixtures** (completed) — Prepare reproducible histories and expected recovery states for the deferred semantic merge benchmarks.
   - [RT-24 — Common histories for semantic value, lineage and occurrence identity](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md)
   - [RT-24 — Isolated Git clients for review, upstream publication and repair](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md)
@@ -4106,6 +4110,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 Native read admission and hierarchical resource enforcement](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
   - [RT-26 Task-switch accounting and charge boundaries](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md)
   - [RT-26 resource authority across language, runtime and deployment](research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md)
+  - [Five-byte shared read budget on the native task executor](research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.

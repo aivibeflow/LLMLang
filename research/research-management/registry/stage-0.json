@@ -273,7 +273,7 @@
     {
       "id": "cross-platform-replays",
       "goal": "Reproduce representative concurrent allocation, proof, compilation and recovery workloads on available targets.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
         "r2": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
@@ -282,7 +282,8 @@
         "r5": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md",
         "r6": "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md",
         "r7": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
-        "r8": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md"
+        "r8": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md",
+        "r9": "research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md"
       },
       "criteria": [
         {
@@ -333,8 +334,10 @@
         {
           "id": "c4",
           "test": "Replay a representative parallel LLMLang workload on the available allocator targets. Document how its allocation, transfer and release patterns relate to the application and check the resulting work independently.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r9"
+          ]
         }
       ]
     },

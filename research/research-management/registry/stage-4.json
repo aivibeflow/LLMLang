@@ -118,9 +118,10 @@
     {
       "id": "typed-identity-and-conflicts",
       "goal": "Trace how type, effect and ownership changes affect graph identity, caller checks and merge conflicts.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
+        "r2": "research/toolchain-and-collaboration/RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md"
       },
       "criteria": [
         {
@@ -142,8 +143,10 @@
         {
           "id": "c3",
           "test": "For each type, effect and ownership mutation, derive the affected caller obligations and expected conflict class. Compare the actual caller and merge decisions with those expectations under each candidate identity model.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

@@ -117,10 +117,11 @@
     {
       "id": "spg-artifact-layouts",
       "goal": "Compare reuse and invalidation when operations, interfaces, contracts, types, implementations, tests, models and proofs are stored together or separately.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md",
-        "r2": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md"
+        "r2": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+        "r3": "research/semantic-representation/RT-05/RT-05-MIXED-NATIVE-ARCHIVE.md"
       },
       "criteria": [
         {
@@ -144,8 +145,10 @@
         {
           "id": "c3",
           "test": "Repeat edits and round trips with recursive and foreign references and actual proof artifacts in a common repository schema. Measure native storage costs separately from logical bytes.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },
@@ -626,9 +629,10 @@
     {
       "id": "capability-issuers",
       "goal": "Compare capability issuers and trust policies during grant, transfer and concurrent revocation.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md"
+        "r1": "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md",
+        "r2": "research/language-design/RT-04/RT-04-MATCHED-ISSUERS.md"
       },
       "criteria": [
         {
@@ -650,8 +654,10 @@
         {
           "id": "c3",
           "test": "Vary the issuing authority and its trust assumptions on matched grant, transfer and revocation schedules. Record which operations each issuer and policy combination permits or refuses.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

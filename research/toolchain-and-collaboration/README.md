@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
+
 - [RT-15 recursive identity transfer](RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md) compares archived observations and exact callers across recursive candidate encodings.
 - [RT-19 replica envelope recovery](RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) checks three object layouts under interrupted writes and communication loss.
 
