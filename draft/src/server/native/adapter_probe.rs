@@ -372,16 +372,10 @@ fn exercise_io(
     assert_eq!(built["exports"]["syscalls.open"], native_open.to_string());
     assert_eq!(built["exports"]["syscalls.openat"], native_openat.to_string());
     let close = &exports["syscalls.close"];
-    let cleanup = check_file_cleanup_provider(&mut cold, loaded["version_hash"].as_str().expect("syscalls version"),
+    let (cleanup_source, caller_symbol) = check_file_cleanup_provider(&mut cold,
+        loaded["version_hash"].as_str().expect("syscalls version"),
         close, &builtin_impl, &ordinary[close])?;
-    let checked_helper: syn::ImplItemFn = syn::parse_str(cleanup["rust_source"]["helper"].as_str()
-        .expect("checked helper source")).map_err(validation)?;
-    let checked_caller: syn::ItemFn = syn::parse_str(cleanup["rust_source"]["caller"].as_str()
-        .expect("checked cleanup source")).map_err(validation)?;
-    let caller_symbol = &checked_caller.sig.ident;
     let close_symbol = super::source_symbol(close);
-    let cleanup_record = crate::native_record::symbol(cleanup["record_impl_hash"].as_str()
-        .expect("checked cleanup record"));
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let comparison_directory = crate::tests::private_state_directory();
@@ -403,12 +397,7 @@ fn exercise_io(
 
         mod resource_probe {
             pub(super) struct ResourceSlot { pub(super) fd: i32 }
-            impl ResourceSlot { #release #checked_helper }
-        }
-        mod checked_cleanup {
-            use super::ordinary_workspace::{#native_close as #close_symbol, LlmlangError};
-            use super::resource_probe::ResourceSlot as #cleanup_record;
-            #checked_caller
+            impl ResourceSlot { #release }
         }
         use resource_probe::ResourceSlot;
 
@@ -484,27 +473,19 @@ fn exercise_io(
             let (descriptor, mut peer) = UnixStream::pair().unwrap();
             peer.set_read_timeout(deadline).unwrap();
             let descriptor = descriptor.into_raw_fd();
-            let mut resource = ResourceSlot { fd: descriptor };
+            let mut resource = checked_cleanup::acquire(descriptor).unwrap();
+            assert_eq!(resource.__llmlang_resource_get(), descriptor);
             assert_eq!(checked_cleanup::#caller_symbol(&mut resource), Ok(()));
-            assert_eq!(resource.fd, -1);
+            assert_eq!(resource.__llmlang_resource_get(), -1);
             assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
             assert_eq!(checked_cleanup::#caller_symbol(&mut resource), Ok(()));
             // A real EBADF in the raw result is discarded by the checked cleanup.
             assert_eq!(ordinary_workspace::#native_fcntl(descriptor as u32, 3, 0).unwrap(), -9);
-            let mut already_closed = ResourceSlot { fd: descriptor };
+            let mut already_closed = checked_cleanup::acquire(descriptor).unwrap();
             assert_eq!(checked_cleanup::#caller_symbol(&mut already_closed), Ok(()));
-            assert_eq!(already_closed.fd, -1);
+            assert_eq!(already_closed.__llmlang_resource_get(), -1);
 
-            // A checked language error propagates and the consumed owner stays vacant.
-            let mut simulated = ResourceSlot { fd: 7 };
-            assert_eq!(simulated.__llmlang_resource_release_checked(|value| {
-                assert_eq!(value, 7);
-                Err("checked failure")
-            }), Err("checked failure"));
-            assert_eq!(simulated.fd, -1);
-            assert_eq!(simulated.__llmlang_resource_release_checked::<&str>(|_| {
-                panic!("failed release was retried")
-            }), Ok(()));
+            checked_cleanup::check_language_failure();
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -557,8 +538,11 @@ fn exercise_io(
             println!("[{}]", observations.join(","));
         }
     };
+    let close_import = quote! { use super::{#native_close as #close_symbol, I32, LlmlangError}; };
     fs::write(&source, format!(
-        "{read_wrapper}\n{write_wrapper}\n{dependent_source}\nmod ordinary_workspace {{\n{native_source}\n}}\n{driver}"
+        "{read_wrapper}\n{write_wrapper}\n{dependent_source}\nmod ordinary_workspace {{\n{native_source}\n\
+         pub(super) mod checked_cleanup {{\n{close_import}\n{cleanup_source}\n}}\n}}\n\
+         use ordinary_workspace::checked_cleanup;\n{driver}"
     ))?;
     fs::create_dir(directory.path().join("fixture"))?;
     fs::write(directory.path().join("fixture/payload"), b"exact")?;
@@ -578,7 +562,7 @@ fn exercise_io(
 /// Replay the shipped cleanup shape against the cold ordinary close provider.
 fn check_file_cleanup_provider(
     server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value,
-) -> Result<Value> {
+) -> Result<(String, syn::Ident)> {
     let workspace = server.call("create_package", json!({
         "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
     }))?;
@@ -605,12 +589,20 @@ fn check_file_cleanup_provider(
             }}]}],
     }))?;
     let pin = file["identities"]["File"].as_str().expect("File declaration identity");
+    let layout = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": file["revision"], "idempotency_key": "cleanup-layout",
+        "operations": [
+            {"op": "put_structure_layout", "id": "layout", "structure": pin,
+                "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1}, "fields": []},
+            {"op": "put_structure_type", "id": "record_type", "layout": {"local": "layout"}},
+        ],
+    }))?;
     let signature = format!(r#"safe (self: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{pin}"}}}}) -> Unit"#);
     let body = "{ let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) }); }";
     let proposal = |source: &str| json!({"op": "put_function", "id": "dispose", "signature": signature,
         "canonical_body": source, "provided_contract": prepared["identities"]["plain"], "arch": "x86_64", "os": "linux"});
     let request = |key: &str, operations: Vec<Value>| json!({
-        "workspace_id": id, "expected_revision": file["revision"], "idempotency_key": key, "operations": operations,
+        "workspace_id": id, "expected_revision": layout["revision"], "idempotency_key": key, "operations": operations,
     });
     let rejected = server.call("apply_change_set", request("cleanup-exact", vec![proposal(body)])).unwrap_err();
     let report = rejected.verification.as_ref()
@@ -670,9 +662,60 @@ fn check_file_cleanup_provider(
     ])).unwrap_err();
     assert!(async_callback.message.contains("exact unmodified release callback"), "{async_callback}");
     assert!(async_callback.verification.is_none());
-    assert_eq!(server.workspace(id.as_str().expect("workspace id"))?.revision,
-        file["revision"].as_u64().expect("file revision"));
-    Ok(rust.clone())
+    let workspace = server.workspace(id.as_str().expect("workspace id"))?;
+    assert_eq!(workspace.revision, layout["revision"].as_u64().expect("layout revision"));
+    let package = workspace.program.package();
+    let layouts = crate::changes::exact_layouts(&package, &[])?;
+    let layout_pin = layout["identities"]["layout"].as_str().expect("File layout identity");
+    let file_layout = &layouts[layout_pin];
+    assert_eq!(file_layout.declaration_hash(), pin);
+    assert_eq!(file_layout.type_hash().map_err(validation)?, layout["identities"]["record_type"]);
+    assert_eq!(file_layout.geometry().field_offsets, [0, 4]);
+    assert_eq!(file_layout.geometry().size, 8);
+    assert_eq!(file_layout.geometry().alignment, 4);
+    let access = prepared["identities"]["access"].as_str().expect("File access enum identity");
+    emit_file_cleanup_probe(&package, access, file_layout, rust)
+}
+
+/// Assemble the diagnostic caller with the emitted exact record and private release helper.
+fn emit_file_cleanup_probe(
+    package: &Package, access: &str, layout: &llmlang_spg::structure_layout::ExactLayout, rust: &Value,
+) -> Result<(String, syn::Ident)> {
+    let pin = layout.declaration_hash();
+    let record = native_record::symbol(pin);
+    let access = crate::native_constant::symbol(access);
+    let caller: syn::ItemFn = syn::parse_str(rust["rust_source"]["caller"].as_str()
+        .expect("checked cleanup source")).map_err(validation)?;
+    let caller_symbol = caller.sig.ident.clone();
+    let mut reachable = native_record::Reachable::default();
+    reachable.add_signature(&json!({"struct_impl_hash": pin}));
+    reachable.add_foreign_layouts(&BTreeMap::from([(pin.into(), layout.clone())]))?;
+    reachable.compare_checked_release(pin);
+    let acquire = syn::parse_quote! {
+        fn acquire(fd: i32) -> core::result::Result<#record, i64> {
+            #record::__llmlang_resource_acquire(#access::ReadOnly, fd as isize)
+        }
+    };
+    let check_language_failure = syn::parse_quote! {
+        fn check_language_failure() {
+            let mut file = acquire(7).unwrap();
+            assert_eq!(file.__llmlang_resource_release_checked(|value| {
+                assert_eq!(value, 7);
+                Err("checked failure")
+            }), Err("checked failure"));
+            assert_eq!(file.__llmlang_resource_get(), -1);
+            assert_eq!(file.__llmlang_resource_release_checked::<&str>(|_| {
+                panic!("failed release was retried")
+            }), Ok(()));
+        }
+    };
+    let functions = [caller, acquire, check_language_failure].map(|item: syn::ItemFn| native_record::Function {
+        owner: Some("stdlib".into()), name: item.sig.ident.clone(), public: false, item,
+    }).into();
+    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &BTreeMap::new())?;
+    assert!(!requires_state_verification);
+    assert!(source.contains(rust["rust_source"]["helper"].as_str().expect("checked helper source")));
+    Ok((source, caller_symbol))
 }
 
 /// Stage the reviewed transfer and descriptor bodies through routine authoring.

@@ -541,11 +541,19 @@ pub(super) struct Reachable {
     exact_types: BTreeMap<String, String>,
     ordinary_exact_types: BTreeSet<String>,
     foreign_layouts: BTreeMap<String, ExactLayout>,
+    #[cfg(test)]
+    checked_release_record: Option<String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
 
 impl Reachable {
+    /// Request the checked helper on the one Linux File record used by the native comparison.
+    #[cfg(test)]
+    pub(super) fn compare_checked_release(&mut self, record: &str) {
+        self.checked_release_record = Some(record.into());
+    }
+
     pub fn into_pins(self) -> BTreeSet<String> {
         self.pins
     }
@@ -793,6 +801,11 @@ impl Reachable {
                 let module = format_ident!("llmlang_resource_{hash}");
                 let field = field_ident(&resource.field)?;
                 let release_method = resource_release_method(&field);
+                #[cfg(test)]
+                let checked_release = (self.checked_release_record.as_deref() == Some(hash.as_str()))
+                    .then(|| checked_resource_release_method(&field));
+                #[cfg(not(test))]
+                let checked_release: Option<syn::ImplItemFn> = None;
                 let mut arguments = Vec::new();
                 let mut initializers = Vec::new();
                 for (index, (name, ty)) in members.iter().enumerate() {
@@ -823,6 +836,7 @@ impl Reachable {
                             }
 
                             #release_method
+                            #checked_release
                         }
                     }
                     pub use #module::#name;

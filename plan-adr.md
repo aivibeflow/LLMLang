@@ -3835,13 +3835,20 @@ success without calling close. The checker compares both complete
 items and rejects a different callee, descriptor operand or checked
 error path. The exact kernel and environment premises remain conditional.
 
-The O0 and O3 probe compiles the comparison on a descriptor-slot fixture
-with the separately lowered ordinary close export. It exercises socket
-EOF, repeated cleanup, EBADF and a simulated checked language error.
-The FUNCTIONS codec keeps the comparison outside workspace and
-publication records. Executable admission still requires integration with
-the production record and cleanup edges and evidence for the complete
-package closure.
+The O0 and O3 probe stages the exact File declaration and ABI layout
+through the workspace API and compiles the comparison using the ordinary
+record emitter. It uses the generated private descriptor slot, the
+FileAccess enum, the native acquisition method and the independently
+lowered ordinary close export. The layout checks cover offsets 0 and 4,
+size 8 and alignment 4, and Rust checks the emitted geometry again during
+compilation. The run exercises socket EOF, repeated explicit cleanup,
+EBADF and a simulated checked language error on that record.
+
+The probe selects the checked helper only in its test build. The FUNCTIONS
+codec keeps the comparison outside workspace and publication records.
+Executable admission still requires binding automatic cleanup edges to
+the checked body, resolving checked errors on that path and verifying
+the complete package closure.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
