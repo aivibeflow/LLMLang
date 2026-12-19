@@ -538,6 +538,8 @@ def exercise(server, work, stage0=None, size_boundary=None):
         directory = work / "historical"
         emitted = emit_compiler(stage0, directory)
         historical = {level: compile_historical_routes(directory, emitted, level) for level in (0, 3)}
+        for level, archive in historical.items():
+            execute_archived_link_validator(directory, archive, level)
     original, signature, body = fixture("extend_from_slice", ORIGINAL)
     assert signature == "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"
     clone_original, clone_signature, clone_body = fixture("to_vec", CLONE)
@@ -949,6 +951,9 @@ def compile_historical_routes(work, emitted, level):
     )
     wrappers += f"""
 pub fn emit_read(input: &[u8]) -> Vec<u8> {{ llmlang_source_{READ}(input) }}
+pub fn emit_validator(input: &[u8], links: &[u8]) -> Vec<u8> {{
+    llmlang_source_{LINK_EMITTERS["emit_validator"]}(input, links)
+}}
 pub fn signed_read(input: &[u8], offset: i32) -> i32 {{ llmlang_source_{SIGNED_READ}(input, offset) }}
 pub fn frame_offset(index: i32) -> Option<i32> {{ llmlang_source_{FRAME_OFFSET}(index).ok() }}
 pub fn project_row(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8], mode: u8, links: &[u8]) -> Vec<u8> {{
@@ -1031,7 +1036,7 @@ def execute_source_rewrites(work, artifact, level, historical=None):
     print(f"Source rewrite oracles passed at O{level}, historical replay={historical is not None}", flush=True)
 
 
-def link_fixtures():
+def link_fixtures(size_token=b"USize"):
     claims = [bytes([value]) * 64 for value in b"abcd"]
     links = b"".join(claims)
     join_source = historical_row(LINK_EMITTERS["emit_join"])["canonicalBody"]
@@ -1054,7 +1059,7 @@ def link_fixtures():
     input_parts = []
     cargo_parts = []
     for word in (shape[:-1] if shape.endswith(b" ") else shape).split(b" "):
-        word = b"USize" if word == b"Usize" else word
+        word = size_token if word == b"Usize" else word
         if word in modes:
             slot = modes.index(word)
             a, b = validator_claims[2 * slot:2 * slot + 2]
@@ -1062,7 +1067,7 @@ def link_fixtures():
             cargo_parts.append(word[1:] + b"(")
         else:
             input_parts.append(word)
-            cargo_parts.append({b"USize": b"usize", b"U8": b"u8", b"I32": b"i32"}.get(word, word))
+            cargo_parts.append({size_token: b"usize", b"U8": b"u8", b"I32": b"i32"}.get(word, word))
         cargo_parts.append(b"\n" if word in (b";", b"{", b"}", b",") else b" ")
     tables = []
     for name in ("heads", "tails"):
@@ -1078,6 +1083,32 @@ def link_fixtures():
         ("emit_join", expected_source, links, expected_join),
         ("emit_validator", b" ".join(input_parts), b"".join(validator_claims), expected_validator),
     ]
+
+
+def execute_archived_link_validator(work, archive, level):
+    """Compare the archived Rust output against the independent token rewrite."""
+    _, source, links, expected = link_fixtures(b"Usize")[1]
+    _, current, _, current_expected = link_fixtures()[1]
+    assert source != current and expected == current_expected
+    run_native_witness(work, {"artifact": archive}, level, "archived-validator", f"""
+use llmlang_native::emit_validator;
+
+fn main() {{
+    let source = &{list(source)};
+    let links = &{list(links)};
+    let expected = &{list(expected)};
+    assert_eq!(emit_validator(source, links).as_slice(), expected);
+    assert!(emit_validator(&{list(current)}, links).is_empty());
+    assert!(emit_validator(&source[..source.len()/2], links).is_empty());
+    assert!(emit_validator(source, &links[..links.len()-1]).is_empty());
+    for replacement in [b'g', b'f'] {{
+        let mut changed = links.to_vec();
+        changed[0] = replacement;
+        assert!(emit_validator(source, &changed).is_empty());
+    }}
+}}
+""")
+    print(f"Archived validator O{level}: {len(expected)} exact output bytes and five refusals", flush=True)
 
 
 def execute_link_emitters(work, artifact, level):

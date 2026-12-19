@@ -24,6 +24,7 @@ impl LinkValidator {
         quoted: &DirectCall,
         clone: &PackageCall,
         append: &PackageCall,
+        size_token: &[u8],
     ) -> Result<ScalarBody> {
         use Comparison::{Equal, Greater, Less, NotEqual};
         if self.heads.len() != 4
@@ -131,7 +132,7 @@ impl LinkValidator {
             TEMPORARY_ID_BASE + 1,
             &shared,
             &[
-                (b"USize", literal(b"usize")),
+                (size_token, literal(b"usize")),
                 (b"U8", literal(b"u8")),
                 (b"I32", literal(b"i32")),
             ],
@@ -402,11 +403,15 @@ pub(super) fn checked_body(body: &ScalarBody) -> bool {
     else {
         return false;
     };
-    LinkValidator {
+    let validator = LinkValidator {
         heads,
         tails,
         shape: shape.clone(),
-    }
-    .project(scanner, quoted, clone, append)
-    .is_ok_and(|expected| expected == *body)
+    };
+    // Both grammars must match the complete checked body, including bounds,
+    // exact call keys and byte spelling in the selected token arm.
+    [b"USize", b"Usize"].into_iter().any(|size_token| {
+        validator.project(scanner, quoted, clone, append, size_token)
+            .is_ok_and(|expected| expected == *body)
+    })
 }

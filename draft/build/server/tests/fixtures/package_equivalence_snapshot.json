@@ -1266,13 +1266,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 6, column 9: a for pattern binds the element or discards it"
-      },
+      "body_hash": "02bfbdd7d5227bd47c4db29b61cf7353e256886a03d49aadf1488df829792414",
       "impl_hash": "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de",

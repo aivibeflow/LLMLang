@@ -358,6 +358,13 @@ bytes. The independent LSR byte oracle checks the matching fallback
 positions and exact signed fallback bytes. Current authoring continues
 to require the current token and exact active provider pins.
 
+The [archived link validator](../src/server/bootstrap_projector_equivalence.rs)
+matches the complete stored and emitted rendering bodies. The
+comparison retains the exact scanner and quoted-token reader, checks
+the original vector requirements and preserves the archive's literal
+token grammar. The [independent byte replay](../build/server/tests/unified_stdlib_vector_e2e.py)
+checks rendered Rust and refusal of truncated or mismatched inputs.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence

@@ -1857,6 +1857,11 @@ and the literal `b"Usize"` spelling in compiler input. It retains
 the original scanner and decimal parser calls, the exclusive decimal
 result slice and the exact clone and append requirements. The current
 authoring grammar consumes `b"USize"` with active providers.
+The archived link-validator comparison retains its four ordered
+implementation and contract pairs, guarded 512-byte table, archived
+token shape and exact scanner and quoted-token reader. Canonical
+validation checks the entire body for either fixed size-token
+spelling. The named authoring grammar uses the current spelling.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

@@ -16,6 +16,7 @@ use syn::{parse_quote, visit_mut::VisitMut, Expr, ExprCall, ExprLit, ExprRange, 
 const OFFSET_EMITTER: &str = "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de";
 const READ_EMITTER: &str = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6";
 const JOIN: &str = "b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06";
+const LINK_VALIDATOR: &str = "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db";
 const GUARD_DISPATCH: &str = "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0";
 const GUARD_REWRITE: &str = "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af";
 // Reproduce with tests/bootstrap_projector_reference.py.
@@ -405,47 +406,62 @@ impl VisitMut for ReadCasts {
     }
 }
 
-/// Compare the original read grammar, including the size token in its byte table.
-fn compare_read_emitter(
+/// Compare an archived emitter with the exact typed grammar and original calls.
+fn compare_archived_emitter(
     package: &Package,
     bootstrap: &Bootstrap,
     file: &syn::File,
+    id: &str,
 ) -> Result<(String, String)> {
-    bootstrap_path::check_private(
-        package, bootstrap, OWNER, READ_EMITTER, "(input: ByteSlice) -> ByteVec", 1, 4,
-    )?;
-    let edges = [(TOKEN, 3), (DECIMAL, 3)];
-    if !bootstrap_path::direct(bootstrap, PROJECTOR, READ_EMITTER)
-        || edges.iter().any(|(callee, _)| !bootstrap_path::direct(bootstrap, READ_EMITTER, callee))
+    let symbol = native::source_symbol(id);
+    let (prototype, callee, signature, project): (_, _, syn::Signature, fn(_, _, _) -> _) = match id {
+        READ_EMITTER => (
+            "(input: ByteSlice) -> ByteVec",
+            DECIMAL,
+            parse_quote!(fn #symbol(input: &[u8]) -> Vec<u8>),
+            NamedFunctionText::archived_read_emitter,
+        ),
+        LINK_VALIDATOR => (
+            "(input: ByteSlice, links: ByteSlice) -> ByteVec",
+            EXPECTED,
+            parse_quote!(fn #symbol(input: &[u8], links: &[u8]) -> Vec<u8>),
+            NamedFunctionText::archived_link_validator,
+        ),
+        _ => return Err(validation("unknown archived emitter")),
+    };
+    bootstrap_path::check_private(package, bootstrap, OWNER, id, prototype, 1, 4)?;
+    let edges = [(TOKEN, 3), (callee, 3)];
+    if !bootstrap_path::direct(bootstrap, PROJECTOR, id)
+        || edges.iter().any(|(callee, _)| !bootstrap_path::direct(bootstrap, id, callee))
     {
-        return Err(validation("missing original read-emitter call edge"));
+        return Err(validation(format!("missing original emitter call edge: {id}")));
     }
-    let symbol = native::source_symbol(READ_EMITTER);
-    let item = emitted(file, symbol.clone())?;
-    let signature: syn::Signature = parse_quote!(fn #symbol(input: &[u8]) -> Vec<u8>);
+    let item = emitted(file, symbol)?;
     if item.sig.to_token_stream().to_string() != signature.to_token_stream().to_string() {
-        return Err(validation("changed emitted read-emitter signature"));
+        return Err(validation(format!("changed emitted signature: {id}")));
     }
-    let (clone, append) = bootstrap_path::byte_vectors(bootstrap, READ_EMITTER)?.into_requirements();
+    let (clone, append) = bootstrap_path::byte_vectors(bootstrap, id)?.into_requirements();
     let imports = super::bootstrap_calls::byte_vectors(package)?;
     if clone != imports["stdlib.to_vec"] || append != imports["stdlib.extend_from_slice"] {
-        return Err(validation("changed archived read-emitter vector requirements"));
+        return Err(validation(format!("changed archived emitter vector requirements: {id}")));
     }
     let encode = |source: &str| -> Result<String> {
-        let (calls, ast) = NamedFunctionText::archived_read_emitter(translate(source).0, &clone, &append)
-            .map_err(validation)?;
+        let (calls, ast) = project(translate(source).0, &clone, &append).map_err(validation)?;
         if calls.iter().zip(edges).any(|(call, (pin, _))| {
             call.impl_hash != pin || call.required_contract_hash != CONTRACT
         }) {
-            return Err(validation("changed original read-emitter call keys"));
+            return Err(validation(format!("changed original emitter call keys: {id}")));
         }
         ast.body.body_hash().map_err(validation)
     };
     let mut historical = historical_body(item, &edges)?;
-    ReadCasts.visit_block_mut(&mut historical);
+    if id == READ_EMITTER {
+        ReadCasts.visit_block_mut(&mut historical);
+    }
     let historical = historical.into_token_stream().to_string();
-    let source = package.tables["functions"][READ_EMITTER]["canonical_body"]
-        .as_str().ok_or_else(|| validation("missing archived read-emitter source"))?;
+    let source = package.tables["functions"][id]["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation(format!("missing archived emitter source: {id}")))?;
     Ok((encode(&historical)?, encode(source)?))
 }
 
@@ -531,7 +547,9 @@ pub(super) fn compare(
     pairs.insert(PROJECTOR.into(), compare_projector(package, bootstrap, file)?);
     pairs.extend(compare_guard_components(package, bootstrap, file)?);
     pairs.extend(compare_command_components(package, bootstrap, file)?);
-    pairs.insert(READ_EMITTER.into(), compare_read_emitter(package, bootstrap, file)?);
+    for id in [READ_EMITTER, LINK_VALIDATOR] {
+        pairs.insert(id.into(), compare_archived_emitter(package, bootstrap, file, id)?);
+    }
     Ok(pairs)
 }
 
@@ -647,7 +665,7 @@ fn archived_read_emitter_keeps_its_grammar_and_decimal_result_borrow() -> Result
     let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
-    let (historical, candidate) = compare_read_emitter(&package, &bootstrap, &file)?;
+    let (historical, candidate) = compare_archived_emitter(&package, &bootstrap, &file, READ_EMITTER)?;
     assert_eq!(historical, candidate);
 
     let symbol = native::source_symbol(READ_EMITTER);
@@ -668,7 +686,40 @@ fn archived_read_emitter_keeps_its_grammar_and_decimal_result_borrow() -> Result
                 *item = syn::Item::Fn(replacement.clone());
             }
         }
-        assert!(compare_read_emitter(&package, &bootstrap, &file).is_err(), "{before}");
+        assert!(compare_archived_emitter(&package, &bootstrap, &file, READ_EMITTER).is_err(), "{before}");
+    }
+    Ok(())
+}
+
+/// Check the validator's grammar data, link windows and provider identity.
+#[test]
+fn archived_link_validator_keeps_shape_and_link_windows() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let (historical, candidate) = compare_archived_emitter(&package, &bootstrap, &file, LINK_VALIDATOR)?;
+    assert_eq!(historical, candidate);
+    let archive = package.tables["functions"][LINK_VALIDATOR]["canonical_body"].as_str().unwrap();
+    assert!(NamedFunctionText::from_source_tokens(translate(archive).0).is_err());
+
+    let symbol = native::source_symbol(LINK_VALIDATOR);
+    let original = emitted(&file, symbol.clone())?.block.to_token_stream().to_string();
+    for (before, after) in [
+        ("b\"Usize\"", "b\"USize\""),
+        ("pin + 128", "pin + 129"),
+        (EXPECTED, TOKEN),
+    ] {
+        let mut file = file.clone();
+        let mutated = original.replacen(before, after, 1);
+        assert_ne!(original, mutated, "{before}");
+        let item = file.items.iter_mut().find_map(|item| match item {
+            syn::Item::Fn(function) if function.sig.ident == symbol => Some(function),
+            _ => None,
+        }).expect("emitted link validator");
+        item.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
+        assert!(compare_archived_emitter(&package, &bootstrap, &file, LINK_VALIDATOR).is_err(), "{before}");
     }
     Ok(())
 }

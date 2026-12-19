@@ -1353,6 +1353,26 @@ impl NamedFunctionText {
         Ok((calls, envelope))
     }
 
+    /// Project the archived link validator with its original grammar bytes.
+    pub fn archived_link_validator(
+        tokens: TokenStream,
+        clone: &PackageCall,
+        append: &PackageCall,
+    ) -> Result<([crate::canonical_ast::DirectCall; 2], AstEnvelope)> {
+        let template = link_validator::SOURCE.replace("b\"USize\"", "b\"Usize\"");
+        let mut names = BTreeMap::new();
+        if !match_tokens(template.parse().expect("fixed archived link validator"), tokens, &mut names)
+            || names.values().collect::<BTreeSet<_>>().len() != names.len()
+        {
+            return Err(invalid("expected the exact archived link validator"));
+        }
+        let calls = [scanner_reference(&names), quoted_reference(&names)];
+        let body = link_validator::data(&names)?.project(&calls[0], &calls[1], clone, append, b"Usize")?;
+        let envelope = AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body };
+        envelope.validate()?;
+        Ok((calls, envelope))
+    }
+
     fn byte_vector_projection(&self) -> Result<AstEnvelope> {
         let (form, names) = self.parse()?;
         if self.primitive_reference.is_some() || self.adapter_reference.is_some()
@@ -1422,7 +1442,7 @@ impl NamedFunctionText {
             Form::LinkJoin => link_join::data(&names)?
                 .project(&scanner_reference(&names), &quoted_reference(&names), clone, append)?,
             Form::LinkValidator => link_validator::data(&names)?
-                .project(&scanner_reference(&names), &quoted_reference(&names), clone, append)?,
+                .project(&scanner_reference(&names), &quoted_reference(&names), clone, append, b"USize")?,
             Form::RowProjector => crate::canonical_ast::row_projector::project(&projector_references(&names), clone, append)?,
             Form::GuardRewrite => guard_projector::rewrite(&names)?.project(clone, append)?,
             Form::CommandMulti | Form::CommandLeaf => command_rewrite::read(&names, matches!(form, Form::CommandMulti))?.project(clone, append)?,
