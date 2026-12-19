@@ -114,13 +114,16 @@ impl Lower<'_> {
         let decode_varint = implementation == canonical::BOOTSTRAP_VARINT
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice"][..], "U64");
+        let quoted_length = implementation == canonical::BOOTSTRAP_QUOTED_LENGTH
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice"][..], "Usize");
         let wire_span = implementation == canonical::BOOTSTRAP_WIRE_SPAN
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "Usize", "U8"][..], "U64");
         let identifier = implementation == canonical::BOOTSTRAP_IDENTIFIER
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "Bool"][..], "Bool");
-        if !identifier && !wire_span && !render_decimal && !decode_varint && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+        if !identifier && !wire_span && !render_decimal && !decode_varint && !quoted_length && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
@@ -171,7 +174,7 @@ impl Lower<'_> {
                 if matches!(unparenthesized(&view.expr), Expr::Index(index)
                     if matches!(unparenthesized(&index.index), Expr::Range(range)
                         if range.start.is_some() && range.end.is_some())));
-            if (bounded_json_window || decode_varint) && position == 0 {
+            if (bounded_json_window || decode_varint || quoted_length) && position == 0 {
                 let (window, actual) = self.expr(operand)?;
                 if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end, .. }
                     if end.is_some() == render_json)

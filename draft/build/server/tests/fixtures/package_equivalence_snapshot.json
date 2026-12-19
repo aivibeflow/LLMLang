@@ -2554,13 +2554,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "bd288e6a93a053a151ae36a22066de6dc2d35edaad12c880c73995c3555904d0",
       "impl_hash": "8656ec60a7dd5418c57c4a3dcaa9036d859c79ea4b7ebf03d80442bdda9d42c9",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "bfa18cc2ae5131a26a18b8b0188abe46b053409ffb72c6f3c0dc41b5f4209937",

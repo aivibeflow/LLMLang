@@ -309,6 +309,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.insert(super::bootstrap_lengths::WIRE_SPAN.into(), wire_span);
     let quoted = super::bootstrap_lengths::compare_quoted_length(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_lengths::QUOTED_LENGTH.into(), quoted);
+    let labels = super::framing_labels_comparison::compare(package, &bootstrap, &file)?;
+    pairs.insert(super::framing_labels_comparison::LABELS.into(), labels);
     let field_bytes = super::bootstrap_path::compare_field_bytes(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_path::FIELD_BYTES.into(), field_bytes);
     let json = super::framing_json_comparison::compare(package, &bootstrap, &file)?;

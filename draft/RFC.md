@@ -1883,6 +1883,11 @@ packed-varint transition under the original value dispatch. The
 complete rows remain open in the canonical BodyHash inventory
 pending composition with shared views, successive reads and nested
 rendering.
+The archived manifest-label reader matches its complete canonical
+body. It retains both calls to the pinned quoted-length scanner on
+shared suffixes and every write to the exclusive label buffer.
+The native evidence checks maximum lengths, identifier matching,
+and unchanged output on refusal.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

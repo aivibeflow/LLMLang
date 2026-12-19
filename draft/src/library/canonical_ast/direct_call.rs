@@ -21,6 +21,9 @@ pub const BOOTSTRAP_WIRE_FIELD: &str =
 /// The archived wire-span reader with a cursor and an expected tag.
 pub const BOOTSTRAP_WIRE_SPAN: &str =
     "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384";
+/// The archived manifest-label reader's quoted token scanner.
+pub const BOOTSTRAP_QUOTED_LENGTH: &str =
+    "51a0864a628730dcc647caf7cbecc8d2d4bebeaa67119b8557897ba8bb276812";
 /// The archived validator for enum variant identifiers.
 pub const BOOTSTRAP_IDENTIFIER: &str =
     "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852";
@@ -105,7 +108,7 @@ impl DirectCallSignature {
                 if [a, b, c, d, e].into_iter().all(shared_bytes) && byte_vector(&result)
                 => vec![Shared, Shared, Shared, Shared, Shared, Value],
             [input] if shared_bytes(input) && (byte_vector(&result) || result == BodyType::boolean()
-                || result == BodyType::Scalar(ScalarType::U64)) => vec![Shared],
+                || matches!(result, BodyType::Scalar(ScalarType::U64 | ScalarType::Usize))) => vec![Shared],
             [BodyType::Scalar(ScalarType::U64), BodyType::Scalar(ScalarType::Bool), prefix]
                 if shared_bytes(prefix) && byte_vector(&result) => vec![Value, Value, Shared],
             [input, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
@@ -171,6 +174,19 @@ impl DirectCallSignature {
         };
         if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
             return Err(invalid("invalid direct argument roles or arity"));
+        }
+        if parameters.len() == 1 && *result == BodyType::Scalar(ScalarType::Usize) {
+            if reference.impl_hash != BOOTSTRAP_QUOTED_LENGTH
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+                || !matches!(arguments, [Expression::RangeSlice { base, start, end: None }]
+                    if matches!(base.as_ref(), Expression::Binding { id } if active.get(id).is_some_and(shared_bytes))
+                    && matches!(start.as_ref(), Expression::Binding { id }
+                        if active.get(id) == Some(&BodyType::Scalar(ScalarType::Usize))))
+                || super::expr_type(&arguments[0], active, ids)? != parameters[0]
+            {
+                return Err(invalid("quoted length requires the exact scanner and a shared suffix"));
+            }
+            return Ok(result.clone());
         }
         if argument_roles.contains(&ArgumentRole::Exclusive) {
             let (input, output, exact_kind) = match arguments {

@@ -18,7 +18,7 @@ pub(super) const SPAN: &str = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff
 pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_VARINT as VARINT;
 pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_WIRE_FIELD as WIRE_FIELD;
 pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_WIRE_SPAN as WIRE_SPAN;
-pub(super) const QUOTED_LENGTH: &str = "51a0864a628730dcc647caf7cbecc8d2d4bebeaa67119b8557897ba8bb276812";
+pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_QUOTED_LENGTH as QUOTED_LENGTH;
 const SPAN_HASH: &str = "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf";
 const VARINT_HASH: &str = "3b1f315af7d305e2b3051d692b0da3f2c8a2c3265416cca4be5eef1b869cf408";
 const WIRE_FIELD_HASH: &str = "a3d366d94a29ff6cbbb36f109ae80385585758780f89f2377f4679006e34d2b7";

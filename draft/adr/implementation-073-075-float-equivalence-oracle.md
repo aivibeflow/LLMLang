@@ -393,6 +393,13 @@ against boundary cases. The complete bodies remain open in the
 BodyHash inventory pending composition of the scan with shared views,
 successive reads and nested rendering.
 
+The [archived manifest-label reader](../src/server/framing_labels_comparison.rs)
+matches its full stored and emitted bodies under the original
+quoted-length scanner pin. The projection retains both shared suffix
+calls, all validation checks and the exclusive output offsets.
+Native O0 and O3 observations check exact output bytes on acceptance
+and preservation of the output buffer on refusal.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence
