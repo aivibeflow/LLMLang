@@ -268,6 +268,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.extend(bootstrap_direct::compare(package, &bootstrap, &file, &[SIGNATURE, DIGEST])?);
     let payload = super::framing_payload_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_payload_comparison::PAYLOAD.into(), payload);
+    let lz4 = super::framing_lz4_comparison::compare(package, &bootstrap, &file)?;
+    pairs.insert(super::framing_lz4_comparison::DECODE.into(), lz4);
     let enumeration = super::framing_enum_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_enum_comparison::ENUM.into(), enumeration);
     let map_entry = super::framing_map_comparison::compare(package, &bootstrap, &file)?;
@@ -311,7 +313,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 26);
+    assert_eq!(pairs.len(), 27);
     assert_eq!(
         pairs[super::bootstrap_profile::PROFILE].0,
         "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"

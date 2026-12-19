@@ -1840,6 +1840,12 @@ and both signed byte reads under their original implementation pins.
 It preserves recovery from the checked stride error and accepts an
 input length of exactly four prefix bytes plus five bytes per slot.
 The active named layout reader requires the unified provider pins.
+The archived raw LZ4 block decoder comparison preserves its shared
+compressed input and exclusive output, the checked length extensions
+and the two-byte little-endian match distance. A match reads bytes
+from the current output so an overlap repeats the source bytes
+in order. Both projections retain the terminal literal and exact
+output-length checks.
 The historical check matches complete emitted functions for five
 direct SIMD additions, three scalar splats, three shared loads,
 three exclusive whole-block stores and two shuffles. The stores retain

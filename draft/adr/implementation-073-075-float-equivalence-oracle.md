@@ -330,6 +330,17 @@ The active named layout reader still requires the unified pins.
 Native witnesses check the short, exact and long lengths for every
 supported count and exercise out-of-range counts.
 
+The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
+compares its one caller, shared input and exclusive output, and the
+complete emitted decoder. The canonical path retains the sequence
+guard and both bounded length-extension loops. It computes the same
+unsigned two-byte distance in U64 before converting to the fixed
+x86-64 index width. The copy reads from the current output when
+a match overlaps. The final sequence retains its literal and exact
+output-length checks. Native witnesses at O0 and O3 cover fixed
+literal and match outputs and rejection of incomplete or
+length-mismatched blocks.
+
 For the [private reader helpers](../src/server/framing_projection.rs),
 lower the published SPG reader entry point with its selected dependencies.
 Keep both validators private. Compare the complete emitted predicates,
