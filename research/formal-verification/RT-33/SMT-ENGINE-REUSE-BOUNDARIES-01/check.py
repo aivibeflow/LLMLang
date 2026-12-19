@@ -37,7 +37,10 @@ def historical(path):
 
 def fetch(url, limit, headers=None):
     """Read one bounded public source or artifact response."""
-    with urlopen(Request(url, headers=headers or {}), timeout=20) as response:
+    request = Request(url)
+    for name, value in (headers or {}).items():
+        request.add_unredirected_header(name, value)
+    with urlopen(request, timeout=20) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
         raise ValueError("size limit")
