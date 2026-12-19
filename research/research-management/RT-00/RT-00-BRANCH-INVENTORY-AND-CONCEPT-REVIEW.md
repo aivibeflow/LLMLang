@@ -25,6 +25,33 @@ At `b2cb970399eda57fe1e1068fb2eb1df60107374b` the same archive and content check
 
 The [checkpoint receipt](BRANCH-INVENTORY-01/continuation-b2cb9703.json) and [reconstructible delta](BRANCH-INVENTORY-01/continuation-b2cb9703-delta.tsv) reproduced byte for byte at Python hash seeds 37 and 91. Run the same inventory command below with `--branch b2cb970399eda57fe1e1068fb2eb1df60107374b`. This checkpoint measures reachability of tracked contents and leaves claim-level semantic relationships to the separate corpus reports.
 
+## Latest checkpoint and repeated proof inputs
+
+Revision `4e658923111fc972e5b13e5dcd4526e349567209` contains 4,904 research artifacts, including 1,382 Markdown/MDX documents. Relative to `b2cb9703`, 91 paths are added, 17 have modified content and none disappear. Relative to the original 4,266-file inventory, the [reconstructible delta](BRANCH-INVENTORY-01/continuation-4e658923-delta.tsv) has 638 additions and 43 modified paths. The archive comparison verifies the bytes for each of the 4,904 records. Directory browsing reaches them all. Document links alone reach 3,540 artifacts, including 1,303 Markdown/MDX documents. The same 38 unresolved references remain confined to the local OCI and Alive2 subsets. All 13 selected snapshot files match their declared source blobs. See the [checkpoint receipt](BRANCH-INVENTORY-01/continuation-4e658923.json).
+
+There are eleven groups of exact byte repetitions, one more than at the earlier checkpoint. The new group is the two SMT-LIB inputs for the wider-provider and wrong-body cases of the [I64 public refinement study](../../formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md). Both cases use the same public and provided relations. The receipt separately identifies the Boogie body and compatibility procedure for each binding. The audit replays their 13 shared queries in the recorded Z3 image and runs the four selected procedure checks directly in the recorded Boogie image.
+
+```mermaid
+flowchart LR
+    S["One byte-identical SMT-LIB query set"] --> Z["Same 13 relation outcomes"]
+    W["Wider-provider Boogie file"] --> A["Body and refinement pass"]
+    F["Wrong-body Boogie file"] --> B["Body fails and refinement passes"]
+    Z --> C["Keep the two subject-specific records"]
+    A --> C
+    B --> C
+```
+
+The shared queries agree with both archived relation reports. Separate Boogie checks find the expected body postcondition failure for the wrong implementation, while both refinement procedures pass. The exact bytes are repeated evidence for the same **relation** claims. They are linked to **two** implementation subjects with different body dispositions. Dropping a reference based solely on the repeated SMT-LIB bytes would lose this distinction. The [role-check runner](I64-REPEATED-EVIDENCE-01/check.py) reads the pinned Git objects, and its [receipt](I64-REPEATED-EVIDENCE-01/evidence.json) records the four exact checks. A difference in the explicit query responses or a verified wrong body would falsify the role assessment. The diagram was inspected against the actual procedure selections. Hosted rendering and the completeness of external snapshot copies remain unverified.
+
+Both the inventory and the role-check receipts reproduced under CPython 3.12.14 with hash seeds 37 and 91. Use Git 2.56.1 and run the inventory command below with `--branch 4e658923111fc972e5b13e5dcd4526e349567209`, then compare the two `continuation-4e658923` files. For the role check use Boogie 3.5.5 with .NET 8.0.419 and Z3 4.13.3-1 and run:
+
+```sh
+check=research/research-management/RT-00/I64-REPEATED-EVIDENCE-01
+out=$(mktemp)
+PYTHONHASHSEED=91 python3 -B "$check/check.py" "$BOOGIE" "$Z3" > "$out"
+cmp "$check/evidence.json" "$out"
+```
+
 ## Concept clauses and consequences
 
 The concept source blobs are unchanged from the latest main-tree companion pass. The new structure check pairs all 85 shared numbered sections or stages and compares all 22 fenced examples exactly. The Russian concept uses English prose for §3.4. The following review reads the technical claims across the shared sections and records significant scope or modality differences. It does not attempt stylistic localization.
