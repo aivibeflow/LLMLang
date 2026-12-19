@@ -1,13 +1,14 @@
 //! U018 source-to-native evidence for the archived table-driven renderers.
 use super::{
-    bootstrap_calls,
+    bootstrap_calls, callable_source,
     bootstrap_path::{self, EXTEND, PUSH, TO_VEC},
     bootstrap_projector_equivalence::historical_body,
     framing_projection::{emitted, Bootstrap, OWNER},
     native, validation, Package, Result,
 };
+use llmlang_spg::canonical_ast::{ScalarBody, ScalarType};
 use quote::{quote, ToTokens};
-use syn::{parse_quote, visit_mut::VisitMut};
+use syn::{parse_quote, visit_mut::VisitMut, Expr, Lit, Stmt};
 
 // The third column counts all outgoing provider obligations, including the
 // clone, append and push operations shared by the renderers.
@@ -43,6 +44,122 @@ impl VisitMut for HistoricalTypes {
         }
         syn::visit_mut::visit_type_path_mut(self, ty);
     }
+}
+
+/// Read the literal tuple table under its original guarded positional access.
+fn widths(block: &syn::Block) -> Result<Vec<[u8; 3]>> {
+    let Some(Stmt::Local(table)) = block.stmts.get(2) else {
+        return Err(validation("missing renderer tuple table"));
+    };
+    let (syn::Pat::Ident(binding), Some(initializer)) = (&table.pat, &table.init) else {
+        return Err(validation("invalid renderer tuple table binding"));
+    };
+    let Expr::Array(array) = initializer.expr.as_ref() else {
+        return Err(validation("renderer tuple table must be a literal array"));
+    };
+    if binding.ident != "widths" || binding.mutability.is_some()
+        || initializer.diverge.is_some() || !array.attrs.is_empty() || array.elems.is_empty()
+    {
+        return Err(validation("changed renderer tuple table declaration"));
+    }
+    let scan = block.stmts.iter().find_map(|stmt| match stmt {
+        Stmt::Expr(Expr::While(scan), None) => Some(scan),
+        _ => None,
+    }).ok_or_else(|| validation("missing renderer schema loop"))?;
+    if !scan.attrs.is_empty() || scan.label.is_some()
+        || scan.cond.to_token_stream().to_string() != quote!(item < slice::len(widths)).to_string()
+    {
+        return Err(validation("changed renderer tuple selection bound"));
+    }
+    let expected = [
+        quote!(let spec = widths[item];),
+        quote!(let key = spec.0;),
+        quote!(let kind = spec.1;),
+        quote!(let mode = spec.2;),
+    ];
+    let selection = scan.body.stmts.get(..expected.len())
+        .ok_or_else(|| validation("missing renderer tuple field selection"))?;
+    if selection.iter().zip(expected).any(|(actual, expected)| {
+        actual.to_token_stream().to_string() != expected.to_string()
+    }) {
+        return Err(validation("changed renderer tuple field selection"));
+    }
+
+    array.elems.iter().map(|element| {
+        let Expr::Tuple(tuple) = element else {
+            return Err(validation("missing renderer schema tuple"));
+        };
+        if !tuple.attrs.is_empty() || tuple.elems.len() != 3 {
+            return Err(validation("renderer schema requires three ordered fields"));
+        }
+        let mut entry = [0; 3];
+        for (field, value) in entry.iter_mut().zip(&tuple.elems) {
+            let Expr::Lit(literal) = value else {
+                return Err(validation("renderer schema fields must be literals"));
+            };
+            let Lit::Int(integer) = &literal.lit else {
+                return Err(validation("renderer schema fields must be byte integers"));
+            };
+            if !literal.attrs.is_empty() || integer.suffix() != "u8" {
+                return Err(validation("renderer schema fields require explicit u8 types"));
+            }
+            *field = integer.base10_parse::<u8>().map_err(validation)?;
+        }
+        Ok(entry)
+    }).collect()
+}
+
+/// Lower the three constant columns to guarded lookups in fixed U8 arrays.
+fn project_widths(package: &Package, rows: &[[u8; 3]]) -> Result<[ScalarBody; 3]> {
+    let signature = llmlang_spg::parse_function_signature(
+        &package.manifest, "(position: Usize) -> Option<U8>",
+    ).map_err(validation)?;
+    let project = |column: usize| {
+        let elements = rows.iter().map(|entry| proc_macro2::Literal::u8_suffixed(entry[column]));
+        let source = quote!({
+            let values = [#(#elements),*];
+            if position >= slice::len(values) { return None; }
+            Some(values[position])
+        });
+        callable_source::project_with_imports(
+            package, signature.clone(), &source.to_string(), &Default::default(),
+        )
+    };
+    Ok([project(0)?, project(1)?, project(2)?])
+}
+
+/// Compare the partial typed projections and observe each tuple field.
+fn check_widths(package: &Package, archive: &syn::Block, stored: &syn::Block) -> Result<()> {
+    use super::float_oracle::{run, Outcome, Value};
+
+    let tuples = widths(stored)?;
+    let historical = project_widths(package, &widths(archive)?)?;
+    let candidate = project_widths(package, &tuples)?;
+    for (column, (old, new)) in historical.iter().zip(&candidate).enumerate() {
+        if old.body_hash().map_err(validation)? != new.body_hash().map_err(validation)? {
+            return Err(validation("archived schema column projection changed"));
+        }
+        let positions = (0..tuples.len() as u64).chain([tuples.len() as u64, u64::MAX]);
+        for position in positions {
+            let expected = if position < tuples.len() as u64 {
+                let [key, kind, mode] = tuples[position as usize];
+                let byte = match column {
+                    0 => key,
+                    1 => kind,
+                    _ => mode,
+                };
+                Some(Box::new(Value::Integer(ScalarType::U8, i128::from(byte))))
+            } else {
+                None
+            };
+            let actual = run(old, &[Value::Integer(ScalarType::Usize, i128::from(position))], &Default::default())
+                .map_err(|error| validation(format!("schema column oracle refused: {error:?}")))?;
+            if actual != Outcome::Returned(Value::OptionValue(expected)) {
+                return Err(validation(format!("changed schema column {column} at {position}")));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Check complete source correspondence with exact bindings and direct pins.
@@ -87,6 +204,7 @@ pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) 
         let stored: syn::Block = syn::parse_str(source).map_err(validation)?;
         let mut archive = historical_body(item, &direct)?;
         HistoricalTypes.visit_block_mut(&mut archive);
+        check_widths(package, &archive, &stored)?;
         let stored = stored.to_token_stream().to_string();
         let archive = archive.to_token_stream().to_string();
         if archive != stored {
@@ -111,6 +229,7 @@ fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
     for (before, after) in [
         ("32768", "32769"),
         ("18_u8 , 10_u8 , 1_u8", "18_u8 , 10_u8 , 0_u8"),
+        ("let key = spec . 0", "let key = spec . 1"),
         ("tag < previous", "tag <= previous"),
     ] {
         let mut file = file.clone();

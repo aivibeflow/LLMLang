@@ -378,8 +378,11 @@ have separate source-to-native evidence for ten rows. The comparison
 checks the complete source, exact obligations and selected vector
 requirements with the original schema tables. Native observations for
 two rows exercise scalar and repeated fields and invalid inputs.
-These rows remain open in the BodyHash inventory until the typed
-projection handles the tuple tables and subsequent rendering steps.
+Typed, guarded U8 column lookups match for the literal tag, kind and
+cardinality data. The evaluator checks every published element and
+out-of-range boundaries. The complete bodies remain open in the
+BodyHash inventory pending projection of the remaining rendering
+steps.
 
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the

@@ -1452,6 +1452,7 @@ the historical dependency catalog.
 flowchart LR
     W["Wire bytes and output prefix"] --> S["Scan fields with the row's ordered table"]
     T["Tag, kind and cardinality table"] --> S
+    T --> L["U018 typed column lookups"]
     S --> R["Render values with exact providers"]
     R --> O["Output bytes or empty rejection"]
 ```
@@ -1465,12 +1466,21 @@ expected outputs and sixteen refusals per level. It covers required
 strings, optional and repeated fields, empty lists, escaped bytes,
 unknown or unordered tags, malformed fields and the input-size limit.
 
-These checks provide archived source-to-native correspondence and
-bounded native observations. The ten rows remain open for canonical
-BodyHash comparison. Their first shared typed projection barrier is
-the tuple table and its field selections. A canonical projection must
-also retain bounded loops, ordered field reads, exact nested calls and
-the difference between scalar, repeated and defaulted fields.
+The comparison also isolates the ordered tuple table. It checks the
+original loop bound and the positional reads for tag, value kind and
+cardinality. Each tuple column projects to a fixed U8 array and a
+guarded lookup returning `Option<U8>`. The archived emission and stored
+source produce the same typed lookup BodyHash for each of the 30
+columns. The canonical evaluator checks 201 results: the three fields
+of each of 47 published tuples, plus the first out-of-range index and
+`U64::MAX` for each lookup. The comparison rejects a changed field
+selection or a changed byte in the table.
+
+The ten complete renderer bodies remain open for BodyHash comparison.
+The column projection covers literal data and positional reads. The
+complete projection still needs the field-name table, bounded loops,
+ordered field reads, exact nested calls and the difference between
+scalar, repeated and defaulted fields.
 
 ## Archived enum declaration comparison (018)
 

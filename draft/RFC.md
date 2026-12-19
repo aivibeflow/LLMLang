@@ -1871,8 +1871,10 @@ requirements.
 The archived schema renderer evidence compares ten complete native
 emissions with their stored sources and exact call requirements. Two
 representative renderers have native wire and output observations.
-The rows remain open in the canonical BodyHash inventory pending
-typed projection of the schema tables and rendering steps.
+The comparison projects their literal tuple columns as guarded U8
+array lookups and validates the ordered tag, kind and cardinality
+reads. The complete rows remain open in the canonical BodyHash
+inventory pending projection of the remaining rendering steps.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes
