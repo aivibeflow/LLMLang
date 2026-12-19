@@ -291,8 +291,18 @@ restores the original lane order. The products fit in signed
 I64 for every signed I32 operand pair. The comparison reader
 uses the existing same-signed word casts for both directions.
 Native tests exercise boundary products in the original dispatch
-and forced fallback. Other dispatch bodies require their own
-comparisons.
+and forced fallback.
+
+The [archived horizontal binary64 sum](../src/server/simd_horizontal_comparison.rs)
+checks the SSE3 `haddpd` branch and the SSE2 pair of unpack
+instructions followed by `addpd`. Both emitted arithmetic
+operations must set MXCSR to `0x1f80` and restore its saved value.
+The independent canonical tree preserves both operand positions,
+the high-word walk that distinguishes infinities from NaNs, and
+the two writes that replace each NaN with the positive canonical
+quiet NaN. The x86-64 witness compares result bits and restoration
+of a nondefault caller MXCSR in both branches at O0 and O3. Other
+dispatch bodies require their own comparisons.
 
 For [five stdlib operations](../src/server/stdlib_projection.rs),
 match the complete lowered functions to independent typed trees.

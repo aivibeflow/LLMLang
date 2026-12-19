@@ -1847,7 +1847,11 @@ reading the input lane given by its low four bits. The packed signed
 multiply retains the SSE4.1 guard, original register operands and I32
 block requirements. Its scalar path sign-extends each operand lane to
 I64, multiplies at that width and truncates each product to the low 32
-bits before the block load. The stdlib checks
+bits before the block load. The horizontal binary64 sum keeps its
+SSE3 horizontal instruction and its SSE2 unpack-and-add alternative,
+with the caller MXCSR saved and restored around both arithmetic
+operations. Both paths canonicalize NaN result words and preserve
+their lane order. The stdlib checks
 include sequence operations, the generic tail matches in `ok` and
 `and_then` and both passes of `join` with their exact call obligations.
 The callable reader projects the stored source separately.

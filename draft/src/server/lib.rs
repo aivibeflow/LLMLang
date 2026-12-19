@@ -60,6 +60,8 @@ mod native_projection;
 #[cfg(test)]
 mod simd_dispatch_comparison;
 #[cfg(test)]
+mod simd_horizontal_comparison;
+#[cfg(test)]
 mod simd_projection;
 #[cfg(test)]
 mod stdlib_projection;

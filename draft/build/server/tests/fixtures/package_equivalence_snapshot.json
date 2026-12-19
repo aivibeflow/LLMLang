@@ -691,10 +691,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bfccd46c6189b8bb84cb32e6aab4969a93577fbbe4fb1b92302635d03e0ddf29",
       "impl_hash": "28572c2b8e56aa3e04bdb33a3180a21ef30690300485c2fe449ea12eb33e661c",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "8744f47c6fa00fd6d63d2c48e1a4a781f8bdfb45431df4249d331965a9f60a02",

@@ -340,8 +340,6 @@ fn archived_byte_shuffle_observes_every_selector_in_every_lane() -> Result<()> {
 
 /// Build the original dispatcher and a copy that enters its scalar branch.
 fn observe(output: &native::Output, dispatch: &Dispatch, harness: proc_macro2::TokenStream) -> Result<()> {
-    use std::process::Command;
-
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let mut fallback = emitted(&file, native::source_symbol(dispatch.export.1))?.clone();
     fallback.sig.ident = syn::parse_quote!(checked_scalar_fallback);
@@ -349,6 +347,15 @@ fn observe(output: &native::Output, dispatch: &Dispatch, harness: proc_macro2::T
         return Err(validation("missing emitted CPU guard"));
     };
     branch.cond = Box::new(syn::parse_quote!(false));
+    observe_dispatch_and_fallback(output, &fallback, harness)
+}
+
+/// Run the unmodified export and the separately checked fallback at O0 and O3.
+pub(super) fn observe_dispatch_and_fallback(
+    output: &native::Output, fallback: &syn::ItemFn, harness: proc_macro2::TokenStream,
+) -> Result<()> {
+    use std::process::Command;
+
     let dir = super::tests::private_state_directory();
     let source = dir.path().join("dispatch.rs");
     let binary = dir.path().join("dispatch");
@@ -450,7 +457,7 @@ fn historical_multiply(file: &syn::File) -> Result<ScalarBody> {
 fn candidate_multiply(package: &Package, source: &str) -> Result<ScalarBody> {
     let row = &package.tables["functions"][MULTIPLY.export.1];
     let signature = package.function_signature(row).map_err(validation)?;
-    callable_source::project_archived_simd_multiply(package, signature, source)
+    callable_source::project_archived_simd_words(package, signature, source)
 }
 
 /// Check that changed lane pairings and arithmetic fail the exact projection comparison.

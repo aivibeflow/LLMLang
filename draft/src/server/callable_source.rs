@@ -108,9 +108,9 @@ pub(super) fn project_guarded_byte_read(
     project_body(package, signature, source, &BTreeMap::new(), true, "USize")
 }
 
-/// Compare the signed lane widening and truncation in the archived SIMD multiply.
+/// Read signed casts and masks in the archived SIMD comparison bodies.
 #[cfg(test)]
-pub(super) fn project_archived_simd_multiply(
+pub(super) fn project_archived_simd_words(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
@@ -175,7 +175,7 @@ fn project_body_with_syntax(
     bootstrap_comparison: bool,
     size_cast: &'static str,
     exact_records: Option<canonical::ScalarRecordCatalog>,
-    archived_signed_lanes: bool,
+    archived_simd_words: bool,
     parse: impl FnOnce() -> Result<Block>,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -296,7 +296,7 @@ fn project_body_with_syntax(
     let result = parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?;
     let syntax = parse()?;
     let mut lower = Lower {
-        archived_signed_lanes,
+        archived_simd_words,
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters,
@@ -459,7 +459,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 }
 
 struct Lower<'a> {
-    archived_signed_lanes: bool,
+    archived_simd_words: bool,
     bootstrap_comparison: bool,
     size_cast: &'static str,
     package: &'a Package,
@@ -1430,7 +1430,7 @@ impl Lower<'_> {
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::I32)))
             }
-            Expr::Cast(cast) if self.archived_signed_lanes && cast.attrs.is_empty()
+            Expr::Cast(cast) if self.archived_simd_words && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && (p.path.is_ident("I32") || p.path.is_ident("I64"))) =>
             {
@@ -2764,6 +2764,11 @@ impl Lower<'_> {
         {
             return Ok((AuthoredExpression::BitwiseAnd { left: Box::new(left), right: Box::new(right) },
                 left_type));
+        }
+        if self.archived_simd_words && left_type == BodyType::Scalar(ScalarType::I32)
+            && right_type == left_type && matches!(binary.op, BinOp::BitAnd(_)) && binary.attrs.is_empty()
+        {
+            return Ok((AuthoredExpression::BitwiseAnd { left: Box::new(left), right: Box::new(right) }, left_type));
         }
         // Check the typed control byte before contextual literal adaptation.
         // A static shift retains the count but cannot represent evaluation

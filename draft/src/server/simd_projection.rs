@@ -327,6 +327,10 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate SIMD dispatch implementation"));
         }
     }
+    let (id, projection) = super::simd_horizontal_comparison::compare(package)?;
+    if pairs.insert(id, projection).is_some() {
+        return Err(validation("duplicate SIMD horizontal addition implementation"));
+    }
     Ok(pairs)
 }
 
@@ -336,7 +340,7 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), OPERATIONS.len() + 2);
+    assert_eq!(pairs.len(), OPERATIONS.len() + 3);
     for (id, (old, new)) in &pairs {
         assert_eq!(old, new, "{id}");
     }
