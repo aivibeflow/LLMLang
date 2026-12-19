@@ -57,16 +57,17 @@ def main():
     """Validate open scope and cross-check all recommendations against exact accepted inputs."""
     text = git("show", f"{BASELINE}:PLAN.md")
     items = collect(text)
-    open_rows = json.loads((HERE / "open-items.json").read_text())
+    open_rows = json.loads(git("show", f"{EVIDENCE_REVISION}:{HERE.relative_to(ROOT)}/open-items.json"))
     reviewed = set()
     questions = set(re.findall(r"^#### [\d.]+ (LL-\d+) ", text, flags=re.MULTILINE))
-    recommendations = (ROOT / RECOMMENDATIONS).read_text()
+    recommendations = git("show", f"{EVIDENCE_REVISION}:{RECOMMENDATIONS}")
     covered = re.findall(r"^\| \*\*(LL-\d+)\*\*", recommendations, flags=re.MULTILINE)
     assert len(covered) == len(set(covered)) == len(questions) and set(covered) == questions
+    published = set(git("ls-tree", "-rtz", "--name-only", EVIDENCE_REVISION).split("\0"))
     missing = []
     for item in items:
         for dest in item["links"]:
-            if "://" not in dest and not dest.startswith("#") and not (ROOT / dest.split("#")[0]).exists():
+            if "://" not in dest and not dest.startswith("#") and dest.split("#")[0].rstrip("/") not in published:
                 missing.append((item["line"], dest))
         if item["plan_checked"]:
             continue
@@ -85,10 +86,10 @@ def main():
         assert re.search(r"^[-*]?[ \t]*\*\*Status:?\*\*[ \t]*(?:[:—][ \t]*)?Accepted",
                          content, flags=re.MULTILINE), path
         assert path in recommendations or Path(path).name in recommendations
-        assert content == (ROOT / path).read_text()
+        assert content == git("show", f"{EVIDENCE_REVISION}:{path}")
         exact[path] = git("rev-parse", f"{BASELINE}:{path}").strip()
     rfc = "draft/RFC.md"
-    assert git("show", f"{BASELINE}:{rfc}") == (ROOT / rfc).read_text()
+    assert git("show", f"{BASELINE}:{rfc}") == git("show", f"{EVIDENCE_REVISION}:{rfc}")
     print(json.dumps({
         "baseline": BASELINE, "plan_blob": git("rev-parse", f"{BASELINE}:PLAN.md").strip(),
         "checklist_entries": len(items), "plan_checked": sum(item["plan_checked"] for item in items),
