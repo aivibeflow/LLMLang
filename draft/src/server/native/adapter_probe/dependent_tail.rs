@@ -1,6 +1,6 @@
 //! Lower a restored dependent tail-call tree for the native comparison.
 use super::*;
-use crate::dependent_buffer_source::{forward_premise, ForwardedFrame, TransferQuery};
+use crate::dependent_buffer_source::{forward_premise, ForwardedFrame, ResolvedTransferQuery, TransferQuery};
 use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunctionText};
 
 /// Build the comparison caller around the selected offline syscall wrappers.
@@ -86,6 +86,7 @@ pub(super) fn comparison(
     ).map_err(validation)?;
     let row = serde_json::to_value(&caller)?;
     let provider_version = Server::unified_version_hash(provider)?;
+    let provider_imports = provider.publication_inputs()?["imports"].clone();
     let mut candidate = Package::empty(package.manifest.clone());
     use llmlang_spg::unified_imports::{self, Import, ImportType};
     candidate.tables.insert("imports".into(), unified_imports::to_rows(&[Import {
@@ -112,9 +113,11 @@ pub(super) fn comparison(
     package.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
     let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
-    use dependent_call::{extent, reachability::{Assignment, Witness}, BooleanOperand, BranchCondition, ExtentAccess, SiteEvidence, SiteScope};
+    use dependent_call::{extent, reachability::{Assignment, Witness}, BooleanOperand, BranchCondition, ExtentAccess, SiteScope};
     assert_eq!(projection.sites.len(), 2);
     let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
+    let (tail, emitted) = lower(&bindings, LINUX_X86_64)?;
+    let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
     for (ordinal, (arguments, requires)) in [
         ([4, 0, 2], ExtentAccess::ExclusiveWritableRange),
         ([4, 1, 2], ExtentAccess::InitializedReadableRange),
@@ -141,29 +144,36 @@ pub(super) fn comparison(
             os: LINUX_X86_64.1,
             call_site: ordinal,
         };
-        let evidence = SiteEvidence::construct(scope, &entry, &resolved.site).map_err(validation)?;
-        evidence.check(scope, &entry, &resolved.site).map_err(validation)?;
-        assert_eq!(evidence.path.witness, Witness::SatisfyingAssignment {
-            assignments: vec![Assignment { parameter: 3, value: ordinal == 0 }],
-        });
-        assert_eq!(evidence.extents[0].entry_loan_index, ordinal);
-        let other_scope = SiteScope { call_site: 1 - ordinal, ..scope };
-        assert!(evidence.check(other_scope, &entry, &resolved.site).is_err());
-        assert!(evidence.check(scope, &entry, &projection.sites[1 - ordinal].site).is_err());
         let premise = premises.get(&resolved.implementation)
             .ok_or_else(|| validation("missing approved transfer premise for the selected implementation"))?;
         assert_eq!(premise.primitive_call.callee_impl_hash, builtin_impl);
         assert_eq!(premise.primitive_call.builtin_version_hash.as_deref(), Some(version));
         let provider = json!({
+            "version_hash": provider_version,
             "implementation_hash": resolved.implementation,
             "interface_hash": resolved.site.requirement.required_interface_hash,
             "provided_contract_hash": resolved.site.requirement.required_contract_hash,
-            "provider_imports": {"builtin:native_package": version},
+            "provider_imports": provider_imports,
         });
         let query = TransferQuery { scope, site: &resolved.site, provider: &provider, premise };
         let outcome = forward_premise(premise, &resolved.site.argument_parameters, &resolved.site.extent_obligations)?;
         let witness = query.identity(&outcome)?;
-        query.check(&outcome, &witness)?;
+        let edge = resolved.call();
+        let composed = ResolvedTransferQuery {
+            transfer: TransferQuery { ..query }, package: &package, caller: &caller.impl_hash, edge: &edge,
+        };
+        let evidence = serde_json::from_value(serde_json::to_value(composed.construct(&outcome)?)?)?;
+        composed.check(&evidence, &outcome)?;
+        let obligation = &obligations[&evidence.obligation_hash];
+        assert_eq!(obligation["callee_impl_hash"], resolved.implementation);
+        assert_eq!(obligation["verification_context_hash"], evidence.verification_context_hash);
+        assert_eq!(evidence.entry.path.witness, Witness::SatisfyingAssignment {
+            assignments: vec![Assignment { parameter: 3, value: ordinal == 0 }],
+        });
+        assert_eq!(evidence.entry.extents[0].entry_loan_index, ordinal);
+        let other_scope = SiteScope { call_site: 1 - ordinal, ..scope };
+        assert!(evidence.entry.check(other_scope, &entry, &resolved.site).is_err());
+        assert!(evidence.entry.check(scope, &entry, &projection.sites[1 - ordinal].site).is_err());
         assert_eq!(outcome.caller_result.count_parameter, 2);
         assert_eq!(outcome.caller_result.domain.ranges(Some(8)), [(-4095, -1), (0, 8)]);
         match (ordinal, outcome.successful_read_frame.as_ref()) {
@@ -198,11 +208,37 @@ pub(super) fn comparison(
         let forged = TransferQuery { site: &wrong_loan, ..query };
         let forged_digest = forged.identity(&outcome)?;
         assert!(forged.check(&outcome, &forged_digest).is_err());
-        let mut incomplete = evidence;
-        incomplete.extents.clear();
-        assert!(incomplete.check(scope, &entry, &resolved.site).is_err());
+        let mut incomplete = evidence.clone();
+        incomplete.entry.extents.clear();
+        incomplete.query_hash = composed.identity(&incomplete, &outcome)?;
+        assert!(composed.check(&incomplete, &outcome).is_err());
+        let mut wrong_context = evidence.clone();
+        wrong_context.verification_context_hash = "ff".repeat(32);
+        wrong_context.query_hash = composed.identity(&wrong_context, &outcome)?;
+        assert!(composed.check(&wrong_context, &outcome).is_err());
+        let mut wrong_outcome = forward_premise(premise, &resolved.site.argument_parameters, &resolved.site.extent_obligations)?;
+        wrong_outcome.caller_result.count_parameter = 3;
+        let mut wrong_result = evidence.clone();
+        wrong_result.query_hash = composed.identity(&wrong_result, &wrong_outcome)?;
+        assert!(composed.check(&wrong_result, &wrong_outcome).is_err());
+        wrong_outcome.caller_result.count_parameter = 2;
+        wrong_outcome.successful_read_frame = Some(ForwardedFrame::PreserveReadSuffix {
+            buffer_parameter: 1, count_parameter: 2,
+        });
+        wrong_result.query_hash = composed.identity(&wrong_result, &wrong_outcome)?;
+        assert!(composed.check(&wrong_result, &wrong_outcome).is_err());
+        let mut wrong_edge = edge.clone();
+        wrong_edge.binding.as_mut().expect("resolved wrapper binding").interface.version_hash = "ff".repeat(32);
+        let wrong_binding = ResolvedTransferQuery { edge: &wrong_edge, ..composed };
+        let error = wrong_binding.check(&evidence, &outcome).expect_err("wrong wrapper version");
+        assert!(error.message.contains("different call binding"), "{error}");
+        let another = ResolvedTransferQuery { transfer: TransferQuery { scope: other_scope, ..query }, ..composed };
+        let mut wrong_site = evidence;
+        wrong_site.query_hash = another.identity(&wrong_site, &outcome)?;
+        let error = another.check(&wrong_site, &outcome).expect_err("wrong branch ordinal");
+        assert!(error.message.contains("different caller occurrence"), "{error}");
     }
-    let (tail, resolved) = lower(&bindings, LINUX_X86_64)?;
+    let resolved = emitted;
     assert_eq!(resolved.iter().map(|edge| &edge.callee_impl_hash).collect::<BTreeSet<_>>(),
         links.values().collect());
     for edge in &resolved {

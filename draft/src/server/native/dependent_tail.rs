@@ -32,6 +32,17 @@ pub(super) struct ResolvedSite {
     binding: super::super::obligations::ResolvedBinding,
 }
 
+impl ResolvedSite {
+    /// Derive the call edge used by both emission and verification.
+    pub(super) fn call(&self) -> ResolvedCall {
+        ResolvedCall {
+            callee_impl_hash: self.implementation.clone(),
+            required_contract_hash: self.site.requirement.required_contract_hash.clone(),
+            binding: Some(self.binding.clone()),
+        }
+    }
+}
+
 /// Decoded statements, exact caller signature and ordered call occurrences.
 pub(super) struct ResolvedTail {
     pub envelope: AstEnvelope,
@@ -104,11 +115,7 @@ pub(super) fn lower(
     if ordered.next().is_some() {
         return Err(validation("unused resolved dependent native call"));
     }
-    let calls = sites.into_iter().map(|ResolvedSite { site, implementation, binding }| ResolvedCall {
-        callee_impl_hash: implementation,
-        required_contract_hash: site.requirement.required_contract_hash,
-        binding: Some(binding),
-    }).collect();
+    let calls = sites.iter().map(ResolvedSite::call).collect();
     Ok((parse_quote!({ #tail }), calls))
 }
 

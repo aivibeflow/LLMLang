@@ -3454,6 +3454,17 @@ catalog. Replacing only the wrapper version in the derived edge changes
 both the verification context and obligation identities. The two wrapper
 bindings are staged only in the isolated comparison.
 
+The [composed transfer comparison](draft/src/server/dependent_buffer_source.rs)
+ties call-entry evidence and the conditional outcome and frame implication
+to the obligation emitted for that exact call. Replay re-decodes the
+caller, re-resolves its prototypes and branch ordinal, derives its entry
+loans, and reconstructs the obligation and verification context from the
+selected edge. Both branches reproduce the native emission's obligation
+keys. Missing loan evidence, a changed binding or verification context,
+a different ordinal, and a substituted count or frame fail even when
+evidence is hashed again. The ABI facts and caller entry capabilities
+remain premises in this comparison.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold
