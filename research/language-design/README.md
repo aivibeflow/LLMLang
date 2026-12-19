@@ -80,6 +80,7 @@ This direction groups related research studies without changing their RT identif
 - [T36 lease fencing](RT-01/RT-01-T36-LEASE-FENCING.md) checks 13,528 authority states and replays fenced writes and immutable receipts through native guards and durable SQLite.
 - [T37 two-phase commit cancellation](RT-01/RT-01-T37-TWO-PHASE-COMMIT.md) checks cancellation, durable abort markers and progress under explicit delivery fairness.
 - [T38 replicated log](RT-01/RT-01-T38-REPLICATED-LOG.md) checks prefix, quorum and application guards, fair progress and a separate SQLite replay.
+- [T39 consensus reconfiguration](RT-01/RT-01-T39-CONSENSUS-RECONFIGURATION.md) checks joint quorum, retained accepted values and delayed durable certificates.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
