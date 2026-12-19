@@ -39,6 +39,10 @@ At `eeb529bc7dd4538b7ee8e4cd778b1bbe1ce73f7b`, the [checkpoint](LATEST-LINK-ANCH
 
 At `a328691c0d8a920400fc698924d2ac96a83b1875`, the [checkpoint](LATEST-LINK-ANCHORS-01/continuation-a328691c.json) scans 1,455 research documents, `PLAN.md` and `RESEARCH.md`. It checks 14,666 occurrences and finds zero first-party errors. The 82 retained third-party occurrences agree with the earlier offline scan. Use this pin with the checkpoint command below. Both hash seeds produce the same receipt.
 
+## Producer path audit checkpoint
+
+The [checkpoint at `2b26f744`](LATEST-LINK-ANCHORS-01/continuation-2b26f744.json) scans 1,463 research documents and the two root pages. It checks 14,744 occurrences with zero first-party path or fragment errors. The same 82 third-party failures remain. Both seed runs produced identical receipts.
+
 ## Reproduction
 
 Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.
