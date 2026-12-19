@@ -101,7 +101,7 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 
 [ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
 
-The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md) checks exact question and domain binding at the Z3 and cvc5 transport boundary. The [projected exclusive call study](formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md) relates a checked ordered frame model to the ordinary Toolchain verifier and native probes. The [complete emitted artifact proof](formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md) checks exact scalar path artifacts against a full source-model observation.
+The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md) checks exact question and domain binding at the Z3 and cvc5 transport boundary. The [projected exclusive call study](formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md) relates a checked ordered frame model to the ordinary Toolchain verifier and native probes. The [complete emitted artifact proof](formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md) checks exact scalar path artifacts against a full source-model observation. The [Why3 differential follow-up](formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md) adds independently replayed Why3 exports and measured invocation costs for the paired scalar cohort.
 
 ## Self-hosted SAT/SMT and certified proof checking
 
