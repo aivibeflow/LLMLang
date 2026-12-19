@@ -34,6 +34,8 @@ Both solver profiles accept the complete reference, isolate and accept all five 
 
 These cases support Dafny as a reference for readable, explicit premises, frame predicates, termination and bounded result types. Its syntax can be an adapter target when the translation maps the exact graph, observations, clauses, and checker dependencies. Results for P02–P05 apply to the Dafny sources alone. They cannot establish that an LLMLang frontend, proof backend or native executable preserves the same semantics. That would require a separately checked correspondence and equivalent fault rejection across both routes. The matched agent and human comparisons remain unmeasured. This run has no matched model trial setup with independently pinned model, prompt and tools.
 
+The [typed native follow-up](RT-07-DAFNY-NATIVE-TRANSFER.md) records actual compiled subjects and matching fault mechanisms for all five cases. It keeps the Dafny verifier outcomes separate from the native Toolchain assumptions and independent tests.
+
 ## Reproduce
 
 The [source](DAFNY-ACCEPTANCE-01/Cases.dfy), [runner](DAFNY-ACCEPTANCE-01/run.py), and [receipt](DAFNY-ACCEPTANCE-01/evidence.json) bind the Git baseline, CPython 3.12.14, verifier assemblies, both solver digests and invocation settings. Use the official Ubuntu x64 archive for Dafny 4.11.0, SHA-256 `a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179`. The runner uses one worker and a 20-second limit on each verification batch. The fixture is restricted to the exact declared Dafny semantics and one changed implementation statement per fault. Any solver timeout must be treated as an incomplete check.
