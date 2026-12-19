@@ -120,6 +120,74 @@ While pushing the fixture scale the study hit a hard storage boundary, not a per
 - The migration verification stage covers trivial scalar obligations only; heavy verification bodies would dominate and are out of scope for a scale fixture.
 - Debug-profile numbers are deliberately not reported: the committed data is release-profile only.
 
+## Binary snapshot text projection follow-up
+
+The preceding repeated library measurements found that snapshot save and
+load accounted for more time than the two BodyIndex passes on the measured
+chain. Both binary operations built a Protobuf JSON value for every row
+even with text export disabled. The implementation now requests that
+projection only from an enabled text writer. The same laziness applies to
+the raw record path used by indexed lookups, index rebuilds and graph
+loading. The row codecs, semantic checks, record hashes and index
+verification run on every relevant path. When text is requested, the
+writer still uses the original projection and row order.
+
+```mermaid
+flowchart LR
+    R["Logical row or binary frame"] --> V["Validate row and process record"]
+    V --> B["Binary package or logical row"]
+    V -->|"Text dump enabled"| T["Project to Protobuf JSON"]
+    T --> W["Write staged text dump"]
+```
+
+The diagram shows the conditional projection. Binary readers can skip the
+text branch because the binary codecs already validate the row schema.
+The unified persistence test compares the manifest, dump and index bytes
+from both save modes and compares every exported JSON table byte for byte.
+The historical persistence suite exercises the same modes. The release
+boundary test at seed 4 admitted a 1,048,576-byte version record and
+rejected the 1,048,577-byte successor. Its three storage-boundary results
+and exact command are in the raw records.
+
+The [raw records](LARGE-SPG-SCALE-01/package-text-samples.json) contain
+three release-profile trials at each size and variant. They pin baseline
+`d12c4dc46e2d58e547073580b3d3dc49bf496fda` and the changed source blobs
+for the candidate. The sequential runs used seed 4 on the same Linux
+x86-64 machine, with five CPUs visible on an AMD EPYC 9V74, Rust and
+Cargo 1.85.1, and Python 3.12.14. The table gives medians in milliseconds.
+RSS is the median of whole-test-process high-water marks in MiB.
+
+| Functions | Save baseline | Save candidate | Load baseline | Load candidate | RSS baseline | RSS candidate |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 13.52 | 11.79 | 11.41 | 11.19 | 12.12 | 12.13 |
+| 1,000 | 111.67 | 103.49 | 118.36 | 131.19 | 56.04 | 56.07 |
+| 5,000 | 685.41 | 671.47 | 729.91 | 716.74 | 252.66 | 252.65 |
+
+![Binary SPG save and load timings for baseline and candidate](LARGE-SPG-SCALE-01/package-text-scale.png)
+
+The chart shows the medians and full observed ranges on logarithmic
+axes. Each pair of ranges overlaps. In particular, the candidate's
+1,000-function load took 103 to 429 ms. Additional trials are needed
+to estimate repeatable changes in wall time or process peak RSS.
+This workload exercises one binary-only chain.
+Text export time, migration and per-stage memory remain outside this
+follow-up.
+
+Run the following at each revision, using the source blobs in the
+sample file to identify the candidate and different output directories
+for the two sets. The chart script reads the committed combined data
+and uses Matplotlib 3.10.8.
+
+```sh
+export RUSTUP_TOOLCHAIN=1.85.1
+out=$(mktemp -d)
+for run in 1 2 3
+do
+  python3 -B draft/build/server/tests/large_spg_scale.py --library 100 1000 5000 --seed 4 --skip-migration --out "$out/run-$run.json"
+done
+python3 -B research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/plot-package-text.py
+```
+
 ## Unresolved questions
 
 - Does the 1 MiB per-record limit deserve a layout change for large publications (split version rows, or a referenced projection), or is the ~6000-function ceiling acceptable for the unified profile's intended packages? This is an owner decision; the study only records the boundary.

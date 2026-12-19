@@ -1866,6 +1866,28 @@ fn complete_unified_package_round_trips_through_every_table() {
     let loaded = load(&path, versions, LoadOptions::default()).unwrap();
     assert!(loaded.is_unified_profile());
     assert_eq!(loaded, package);
+    let binary_only = root.path().join("binary");
+    save(&binary_only, &package, SaveOptions::default()).unwrap();
+    assert_eq!(
+        fs::read(binary_only.join("manifest.pb")).unwrap(),
+        fs::read(path.join("manifest.pb")).unwrap(),
+    );
+    let exported = root.path().join("exported");
+    assert_eq!(
+        load(&binary_only, versions, LoadOptions {
+            write_text_dump: true, text_dump_dir: Some(&exported),
+        }).unwrap(),
+        package,
+    );
+    for table in unified_tables() {
+        for extension in ["dump", "index.pb"] {
+            let name = format!("{table}.{extension}");
+            assert_eq!(fs::read(binary_only.join(&name)).unwrap(), fs::read(path.join(&name)).unwrap(), "{name}");
+        }
+        let name = format!("{table}.json");
+        assert!(!binary_only.join(&name).exists(), "{name}");
+        assert_eq!(fs::read(exported.join(&name)).unwrap(), fs::read(path.join(&name)).unwrap(), "{name}");
+    }
     for table in llmlang_spg::TABLES {
         assert_eq!(
             loaded.tables[table], package.tables[table],

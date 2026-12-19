@@ -477,7 +477,7 @@ pub fn load_graph(
                 }
                 let (reader, size) = dump.as_mut().unwrap();
                 reader.seek(SeekFrom::Start(*offset))?;
-                let frame = read_frame(reader, &graph.manifest, profile, *offset, *size, table)?;
+                let frame = read_frame(reader, &graph.manifest, profile, *offset, *size, table, None)?;
                 let next = entries.get(position + 1).map_or(*size, |entry| entry.1);
                 if hex::encode(frame.hash) != *hash || frame.next != next {
                     return Err(invalid(format!(

@@ -456,17 +456,17 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         let mut offset = MAGIC.len() as u64;
         let mut text = TextDump::open(staging.path(), table, options.write_text_dump)?;
         for (key, row) in rows {
-            let (raw, projection) = if unified && unified_row_table(table) {
+            let (raw, record) = if unified && unified_row_table(table) {
                 // The unified row-bridge tables store their dedicated record
                 // frames; the text projection follows section 5.9.
                 check_semantic_record(profile, &package.manifest, table, key, row, true)?;
                 let raw = encode_unified_row(table, key, row)?;
-                (raw, unified_row_text(table, row)?)
+                (raw, None)
             } else {
                 let record = Record::new_for(profile, table, key, row)?;
                 check_semantic_record(profile, &package.manifest, table, key, row, true)?;
                 let raw = record.encode_to_vec();
-                (raw, record.proto_json())
+                (raw, Some(record))
             };
             if raw.len() > MAX_RECORD {
                 return Err(invalid("record exceeds byte limit"));
@@ -480,7 +480,10 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
             dump.write_all(&hash)?;
             dump.write_all(&compressed)?;
             offset += HEADER + compressed.len() as u64;
-            text.record(&projection)?;
+            text.record(|| match record {
+                Some(record) => Ok(record.proto_json()),
+                None => unified_row_text(table, row),
+            })?;
         }
         dump.flush()?;
         text.finish()?;
@@ -515,8 +518,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
             table,
             text.is_some(),
         )?;
-        let observed = scan(path, &manifest, profile, table, |frame| {
-            output.record(&frame.text)?;
+        let observed = scan(path, &manifest, profile, table, Some(&mut output), |frame| {
             rows.insert(frame.key, frame.row);
             Ok(())
         })?;
@@ -843,7 +845,7 @@ pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> R
     let (manifest, profile) = read_manifest(path, supported_versions)?;
     check_table(profile, table)?;
     let mut constant_names = std::collections::BTreeSet::new();
-    let index = scan(path, &manifest, profile, table, |frame| {
+    let index = scan(path, &manifest, profile, table, None, |frame| {
         if table == "constants" {
             let name = frame.row["name"].as_str().expect("validated constant name");
             if !constant_names.insert(name.to_owned()) {
@@ -890,7 +892,7 @@ pub fn load_record(
     }
     let (mut dump, size) = open_dump(path, table)?;
     dump.seek(SeekFrom::Start(offset))?;
-    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table)?;
+    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table, None)?;
     if hex::encode(frame.hash) != hash {
         return Err(invalid("indexed offset points to a different record"));
     }
@@ -898,10 +900,6 @@ pub fn load_record(
 }
 
 struct Frame {
-    /// The Protobuf JSON projection rendered for the text dump. Unified
-    /// IMPORTS rows carry their canonical logical row, which equals the
-    /// message projection.
-    text: Value,
     key: String,
     row: Value,
     hash: [u8; 32],
@@ -927,6 +925,7 @@ fn read_frame(
     offset: u64,
     size: u64,
     table: &str,
+    text: Option<&mut TextDump>,
 ) -> Result<Frame> {
     if offset < MAGIC.len() as u64 || size.saturating_sub(offset) < HEADER {
         return Err(invalid("frame header outside dump"));
@@ -949,7 +948,7 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (text, key, row) = if profile == WireProfile::Unified && unified_row_table(table) {
+    let (key, row) = if profile == WireProfile::Unified && unified_row_table(table) {
         // Rule R-3: the unified reader decodes its row-bridge tables with
         // the unified codecs alone, never with the historical records.
         let (key, row) = decode_unified_row(table, &raw_bytes)?;
@@ -957,17 +956,22 @@ fn read_frame(
         if digest(&key, &row)? != hash {
             return Err(invalid("record content hash mismatch"));
         }
-        (unified_row_text(table, &row)?, key, row)
+        if let Some(text) = text {
+            text.record(|| unified_row_text(table, &row))?;
+        }
+        (key, row)
     } else {
         let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
         check_semantic_record(profile, manifest, table, &key, &row, true)?;
         if digest(&key, &row)? != hash {
             return Err(invalid("record content hash mismatch"));
         }
-        (record.proto_json(), key, row)
+        if let Some(text) = text {
+            text.record(|| Ok(record.proto_json()))?;
+        }
+        (key, row)
     };
     Ok(Frame {
-        text,
         key,
         row,
         hash,
@@ -980,6 +984,7 @@ fn scan(
     manifest: &Manifest,
     profile: WireProfile,
     table: &str,
+    mut text: Option<&mut TextDump>,
     mut record: impl FnMut(Frame) -> Result<()>,
 ) -> Result<Index> {
     let (mut dump, size) = open_dump(path, table)?;
@@ -987,7 +992,9 @@ fn scan(
     let mut index = Index::new();
     let mut previous = String::new();
     while offset < size {
-        let frame = read_frame(&mut dump, manifest, profile, offset, size, table)?;
+        let frame = read_frame(
+            &mut dump, manifest, profile, offset, size, table, text.as_deref_mut(),
+        )?;
         if frame.key <= previous {
             return Err(invalid("duplicate or unordered record key"));
         }
@@ -1149,13 +1156,15 @@ impl TextDump {
         Ok(Self(output, true))
     }
 
-    fn record(&mut self, text: &Value) -> Result<()> {
+    /// Render a validated row only when a text dump was requested.
+    fn record(&mut self, project: impl FnOnce() -> Result<Value>) -> Result<()> {
         if let Some(output) = &mut self.0 {
+            let text = project()?;
             if !self.1 {
                 output.write_all(b",")?;
             }
             output.write_all(b"\n")?;
-            serde_json::to_writer(output, text)?;
+            serde_json::to_writer(output, &text)?;
             self.1 = false;
         }
         Ok(())
