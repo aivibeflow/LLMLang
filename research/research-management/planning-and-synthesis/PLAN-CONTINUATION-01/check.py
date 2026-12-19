@@ -26,6 +26,13 @@ OPEN = {
 }
 
 
+ROADMAPS = {
+    **{f"VCG-{number:02}:": "native-vcg" for number in range(1, 11)},
+    **{f"SMT-{span}:": "certified-solver-and-checker" for span in ("01–06", "07–12", "13–19", "20–31", "32–37", "38–40")},
+    **{f"X64-M{number}:": "sel4-x64-verification" for number in range(8)},
+}
+
+
 def main():
     """Archive stable checklist links and keep evidence presence distinct from full review."""
     git = BASE["git"]
@@ -42,15 +49,18 @@ def main():
 
     items = BASE["collect"](git("show", f"{pin}:PLAN.md"))
     checked = sum(item["plan_checked"] for item in items)
-    assert (len(items), checked) == (79, 67)
+    roadmap_rows = [item for item in items if item["text"].startswith(tuple(ROADMAPS))]
+    assert len(roadmap_rows) in (0, len(ROADMAPS))
+    labels = OPEN | ROADMAPS if roadmap_rows else OPEN
+    assert (len(items), checked) == (79 + len(roadmap_rows), 67)
     output = []
     open_labels = []
     references = {}
     for item in items:
         disposition = None
         if not item["plan_checked"]:
-            prefix, = (key for key in OPEN if item["text"].startswith(key))
-            disposition = OPEN[prefix]
+            prefix, = (key for key in labels if item["text"].startswith(key))
+            disposition = labels[prefix]
             open_labels.append(prefix)
         for link in item["links"]:
             if "://" not in link and not link.startswith("#"):
@@ -60,9 +70,9 @@ def main():
         if disposition:
             row.update({"open_scope": disposition, "match_prefix": prefix})
         output.append(row)
-    assert Counter(open_labels) == Counter(OPEN.keys())
+    assert Counter(open_labels) == Counter(labels.keys())
     print(json.dumps({"pin": pin, "plan": inventory["PLAN.md"]["identity"], "checklist_entries": len(items),
-                      "checked": checked, "open": len(items) - checked, "open_by_scope": Counter(OPEN.values()),
+                      "checked": checked, "open": len(items) - checked, "open_by_scope": Counter(labels.values()),
                       "references": references, "items": output}, ensure_ascii=False, indent=2, sort_keys=True))
 
 
