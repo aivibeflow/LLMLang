@@ -24,6 +24,7 @@ mod shared_order;
 mod byte_control;
 mod compound;
 mod byte_copy;
+mod file_release;
 mod owned;
 mod range;
 mod context;
@@ -1901,6 +1902,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.file_release_body()? {
+            return Ok(body);
+        }
         if let Some(prototype) = self.scalar_signature.as_deref().filter(|text| unit_store::is_signature(text)) {
             if self.version != TEXT_VERSION || self.primitive_reference.is_some()
                 || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()

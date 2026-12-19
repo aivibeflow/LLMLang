@@ -3811,9 +3811,21 @@ status disposition or the interface fails a codec check. A modified
 callback form, including an asynchronous closure, fails source
 projection.
 
+The named text codec covers the shipped `fd` slot. It retains the
+callback parameter spelling, exact exclusive receiver signature and
+single close requirement. Both accepted statement spellings render
+with a wildcard discard. The FUNCTIONS row codec reconstructs the
+same canonical body from text alone and checks its original BodyHash
+and ImplHash. The round trip exercises raw Protobuf rows, and checks
+reject a missing reference, a changed operand or a noncanonical
+spelling. A source rename changes the retained text with the same
+body and implementation identities.
+
 ```mermaid
 flowchart LR
     Source["Checked File.dispose source"] --> Body["Canonical comparison body and ImplHash"]
+    Source --> Text["Canonical named text and exact references"]
+    Text --> Body
     Body --> Replay["Conditional diagnostic query"]
     Helper["Checked helper and exact descriptor field"] --> Replay
     Close["Selected close interface and raw syscall premises"] --> Replay

@@ -1596,9 +1596,13 @@ fn put_unified_function(
             close: reference.clone(),
         };
         let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
-        let candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
+        let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
             &signature, operation.canonical_body().map_err(crate::validation)?, provided, arch, os,
         ).map_err(crate::validation)?;
+        candidate.named_text = llmlang_spg::named_function_text::NamedFunctionText::from_file_release(
+            source, parsed, &operation,
+        ).map_err(crate::validation)?;
+        candidate.validate().map_err(crate::validation)?;
         let source_digest = crate::hash(&("llmlang-file-cleanup-source/v1", owner,
             &package.manifest.language_version, &package.manifest.language_component_registry_digest,
             (arch, os), &parsed.typed, provided, source))?;

@@ -684,7 +684,11 @@ fn check_file_cleanup_provider(
         proposal(&body.replace("|fd|", "|handle|").replace("close(fd)", "close(handle)")),
     ])).unwrap_err();
     let renamed = &renamed.verification.expect("renamed cleanup diagnostic")["file_cleanup"];
-    assert_eq!(renamed["canonical_candidate"], *candidate);
+    for field in ["body_hash", "impl_hash", "canonical_body"] {
+        assert_eq!(renamed["canonical_candidate"][field], candidate[field]);
+    }
+    assert!(candidate["named_text"]["text"].as_str().unwrap().contains("| fd |"));
+    assert!(renamed["canonical_candidate"]["named_text"]["text"].as_str().unwrap().contains("| handle |"));
     assert_ne!(renamed["source_digest"], report["source_digest"]);
     let stale = server.call("apply_change_set", request("cleanup-unavailable", vec![
         import(&"ff".repeat(32)), proposal(body),

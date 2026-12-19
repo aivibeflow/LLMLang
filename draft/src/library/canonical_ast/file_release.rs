@@ -112,8 +112,36 @@ mod tests {
         altered = body.clone();
         altered["body"]["close"]["qualified_interface"] = json!("syscalls.open");
         assert!(encode_body(&altered).is_err());
-        let function = SemanticFunction::new(&"de".repeat(32), body, &contract, "x86_64", "linux").unwrap();
+        let prototype = format!(r#"safe (self: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{}"}}}}) -> Unit"#,
+            release.record_impl_hash);
+        let cleanup_signature = crate::parse_function_signature(&package.manifest, &prototype).unwrap();
+        let cleanup_pin = package.stage_function_signature(&cleanup_signature.typed).unwrap();
+        let source = "{resource::release(self, |handle| unsafe {syscalls::close(handle)});}";
+        let text = crate::named_function_text::NamedFunctionText::from_file_release(source, &cleanup_signature, &release)
+            .unwrap().unwrap();
+        assert!(text.text.contains("| handle |"));
+        text.check_signature(&cleanup_signature).unwrap();
+        let mut function = SemanticFunction::new(&cleanup_pin, body, &contract, "x86_64", "linux").unwrap();
+        function.named_text = Some(text.clone());
         let row = serde_json::to_value(&function).unwrap();
+        let encoded = crate::record::encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let (restored, logical) = crate::record::decode_unified_function_row(&encoded).unwrap();
+        assert_eq!(restored, function.impl_hash);
+        assert_eq!(logical, row);
+        for altered_source in [text.text.replace("unsafe", ""),
+            text.text.replace("close (handle)", "close (0)"), source.into()] {
+            assert_ne!(altered_source, text.text);
+            let mut changed = function.clone();
+            changed.named_text.as_mut().unwrap().text = altered_source;
+            assert!(changed.validate().is_err());
+        }
+        let mut missing = function.clone();
+        missing.named_text.as_mut().unwrap().package_references.clear();
+        assert!(missing.validate().is_err());
+        let mut wrong_receiver = function.clone();
+        wrong_receiver.named_text.as_mut().unwrap().scalar_signature =
+            Some(prototype.replace(&release.record_impl_hash, &"ff".repeat(32)));
+        assert!(wrong_receiver.validate().is_err());
         for published in [false, true] {
             let error = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
                 "functions", &function.impl_hash, &row, published).unwrap_err();
