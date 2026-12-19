@@ -1,0 +1,702 @@
+{
+  "criterion_results": {
+    "C1": "met",
+    "C2": "met",
+    "C3": "met for source-scope audit"
+  },
+  "inputs": {
+    "camkes/tests.xml": {
+      "bytes": 655,
+      "git_blob": "fa5af6f85fb99e8a07cd832134a11c2ad61b24af",
+      "sha256": "4dea958ba3e0aa3e29f60073f29af8ab0dfa3fbe05861686830d9748a0bc6739"
+    },
+    "docs/tests.xml": {
+      "bytes": 360,
+      "git_blob": "1260591a5751df51a0a4751185197e9c422bee72",
+      "sha256": "3a4caa2eb3a5619d7e9fb63e545c33b7fed24adebcc4977c2172462cd6dc0c64"
+    },
+    "lib/Eisbach_Tools/tests.xml": {
+      "bytes": 430,
+      "git_blob": "87450bd8772244575a4585aad8ef889ee6a9e9d6",
+      "sha256": "7ced13f3d4d5411050684764419be76958b485e3d654922ce5d9158351fcad6c"
+    },
+    "lib/ML_Utils/tests.xml": {
+      "bytes": 420,
+      "git_blob": "dc8ed539b5e27c503f96f44c54b08499d98cda48",
+      "sha256": "aa756caa66ee4f3252ec8490b816d59b6749183f4a36d31e084eb02a7e077a4f"
+    },
+    "lib/Monads/tests.xml": {
+      "bytes": 416,
+      "git_blob": "1061af36280a8a5e70b72ff5c63a635ef76c77dc",
+      "sha256": "af8c1b284cab0ec7b76119cf749d3c1fbc93bc435c1a9664eb1a2692c6711f4b"
+    },
+    "lib/sep_algebra/tests.xml": {
+      "bytes": 446,
+      "git_blob": "7b168636c2220ee20b2c625f0ea8c8f1bc7412ab",
+      "sha256": "c50bc5ab0538ece101fef9422b42a46049bd1965310c1f874cad463cd2e38077"
+    },
+    "lib/tests.xml": {
+      "bytes": 862,
+      "git_blob": "4e2715818cb9097f4ee555e517c303370e3dd48c",
+      "sha256": "bde670a3dc3fc79bd5d8f708b12aeb1d5f3abb18049581bda689c2e6e12d7ab4"
+    },
+    "misc/regression/cpuusage.py": {
+      "bytes": 6664,
+      "git_blob": "2cc85aeeb60296155443b788d29bcf8f8750d109",
+      "sha256": "6b7e3b4546e87d0a878d9f5f6b31f6f15622f02bafa87b7499a1ee7d376ce6c0"
+    },
+    "misc/regression/memusage.py": {
+      "bytes": 4827,
+      "git_blob": "28f3adfb62c9791e5324c25bb48c0c8d399bfb55",
+      "sha256": "1b40f4484d6ac61349e7de95b4c68b5f65d838f827ce54031a2aff4e62121955"
+    },
+    "misc/regression/regression.dtd": {
+      "bytes": 955,
+      "git_blob": "050bcd6c1ec2964d76ff7f700c884b36eda550af",
+      "sha256": "7f8d2c4ef460de6181f148c813b9b0ade2143493fc6d6f1ef7b8637045fd06d1"
+    },
+    "misc/regression/run_tests.py": {
+      "bytes": 28503,
+      "git_blob": "85728d346a42f13b08aca62c9743d6b0dc7ccfc8",
+      "sha256": "0307b0fbc5fb6fa6c7b285ed74347e4ae7d0586b093d2d5d0c5ae1704e88646f"
+    },
+    "misc/regression/tests.xml": {
+      "bytes": 2454,
+      "git_blob": "34b9ef84118308d4ad969316aa60fb1ade46d3d7",
+      "sha256": "276a08b361c1cd6ad9f19c42e67585a0448c09c81f775bcb7747b26ccdc6f1f1"
+    },
+    "misc/regression/testspec.py": {
+      "bytes": 9868,
+      "git_blob": "4c040d5b3d95f49a065b716d50dac6a5ade5583a",
+      "sha256": "19934bf28503f1415b88e691f8f64df76337c7ebcaed5454033eca8feb66fb68"
+    },
+    "proof/ROOT": {
+      "bytes": 4314,
+      "git_blob": "f70b5815808cbe1cb66d9efb8787893ef615990c",
+      "sha256": "01160bd4b7648166982256fe01605d6347a551b5e35568ed7f0bbf7194dc55d6"
+    },
+    "proof/access-control/ADT_AC.thy": {
+      "bytes": 4944,
+      "git_blob": "bb040e14bbd0ed6b0d8e49af42356f303c39a66c",
+      "sha256": "454841dcde318a66a51b9c1b3057d94185fb3cef2d44f800f435c7b08ede520f"
+    },
+    "proof/access-control/ARM/ArchADT_AC.thy": {
+      "bytes": 10906,
+      "git_blob": "f297ef59e66d45a042e929b0c90f6a19b1b7d595",
+      "sha256": "7031b2bde3c64651913a33c6d9d91300c919ecad1fb9a32e2770b76d2a5ba744"
+    },
+    "proof/access-control/ARM/ExampleSystem.thy": {
+      "bytes": 39312,
+      "git_blob": "d8e7b30edf787d37768f880bae114c830463162e",
+      "sha256": "12726a9fb33b7e63c0d6c274a70a0b0ea851e2a376b929cab1798cd3b35f68dd"
+    },
+    "proof/access-control/Syscall_AC.thy": {
+      "bytes": 67427,
+      "git_blob": "0a54f892e8e2852c252eecb26fbd2d016955d6ea",
+      "sha256": "de58d514f5666bda7fb0342392a850a0999d05065d362626281ff527ee7ddac1"
+    },
+    "proof/infoflow/ARM/ArchADT_IF.thy": {
+      "bytes": 21542,
+      "git_blob": "b492397297c34abf1234312aff9e2a2b6341dff6",
+      "sha256": "badde66df248e807661f55a7c443767c7b3bdd085d56ea945aa93a4a5c8278eb"
+    },
+    "proof/infoflow/ARM/ArchNoninterference.thy": {
+      "bytes": 23735,
+      "git_blob": "52db56880ba6f375fbd6a9bfd621fdf340ed8fec",
+      "sha256": "936300d0679298c84d07cf3c8d4a91fbf75d129dacc5b51e3d6eb73614fa228f"
+    },
+    "proof/infoflow/ARM/Example_Valid_State.thy": {
+      "bytes": 78748,
+      "git_blob": "328067d6b1a60b5a3af3007efdc5fc265834756a",
+      "sha256": "02a1cbfbb2db3a9ebaa8623c3173773e46d375796e0ac63b9d6c05d3db2fb207"
+    },
+    "proof/infoflow/InfoFlow_Image_Toplevel.thy": {
+      "bytes": 458,
+      "git_blob": "4259c3544dfef62a13cd091f9a2529610332b6c2",
+      "sha256": "8d7e0c15df63578bd55dbb783670bd37e71aeba8de94914facf2768c8eadfa24"
+    },
+    "proof/infoflow/Noninterference_Base_Refinement.thy": {
+      "bytes": 5339,
+      "git_blob": "baa12296cc0b9af88237f2b47d415fce0eac2942",
+      "sha256": "c54b0dace0d11509fcf506459a642c29db794eb1beeff641e74db1dc07627236"
+    },
+    "proof/infoflow/refine/ADT_IF_Refine_C.thy": {
+      "bytes": 35015,
+      "git_blob": "df07eb67c74069d65ee26a9dbd9be94d275989a4",
+      "sha256": "9ec3396df25b708080bbc57fa3bf7422f5880e64e78f9178807d02af7b648980"
+    },
+    "proof/infoflow/refine/ARM/ArchADT_IF_Refine.thy": {
+      "bytes": 20118,
+      "git_blob": "44f2c27d1eb37da721d36e77ed9515fa2959d765",
+      "sha256": "d3cfcf13c8278d0c7dfde6e9b5985f2cff38a0bdfc0d7733351f3c22637fbab8"
+    },
+    "proof/infoflow/refine/ARM/ArchADT_IF_Refine_C.thy": {
+      "bytes": 18137,
+      "git_blob": "0eeaaef34580920639aca43805cc07a1b8c10f1f",
+      "sha256": "2bd1238f42faf41508245fef0766fc7c069b6544f824e5547798524c93b205e1"
+    },
+    "proof/infoflow/refine/ARM/Example_Valid_StateH.thy": {
+      "bytes": 181808,
+      "git_blob": "5c7078427b744ae79417e62feb8329a95b92fd3c",
+      "sha256": "7facb1e65eeabdc0b432d302590318647dafe4ecec5af469e312be52fd89e37a"
+    },
+    "proof/infoflow/refine/InfoFlowC_Image_Toplevel.thy": {
+      "bytes": 358,
+      "git_blob": "a666ad1082d3718bcf1d358f135a98fae236e325",
+      "sha256": "f6ec613fda3fe0d8a6e17195417120d50341ac69b5793eb945c803a2eba1c805"
+    },
+    "proof/infoflow/refine/Noninterference_Refinement.thy": {
+      "bytes": 15576,
+      "git_blob": "73163f7c24c37b39b401ae5a9859760a42050d0f",
+      "sha256": "c03b54079229658a5962712c4c5738130c202d6ac96646a465ee47432bb67330"
+    },
+    "proof/infoflow/refine/base/Include_IF_C.thy": {
+      "bytes": 263,
+      "git_blob": "4b381aa318e4c48f2b3a3a099b677c586835ccc9",
+      "sha256": "003c2d5dac29e0a774fb4900e99fabae6fbd25c4e1f2dd46d05bbca67e2ff535"
+    },
+    "proof/tests.xml": {
+      "bytes": 2437,
+      "git_blob": "20c9ec102f3e9f5341b9598b366fd635fb7dc744",
+      "sha256": "f970a3f2e3627c7124d887bda0f5e33a887a686f6f1cd4b93255a0501abffe6c"
+    },
+    "run_tests": {
+      "bytes": 4216,
+      "git_blob": "ff17b94a495cb55a2a9d6b8944a8f9ed13b0da40",
+      "sha256": "762122e2535275899d71604c13dea8ebb40ba44bf444d90907e472479fc1fa8c"
+    },
+    "spec/tests.xml": {
+      "bytes": 1333,
+      "git_blob": "cae07e359004bfba9820bdd0b433dfecb6613e25",
+      "sha256": "f47dc12deb523e283e9271ce2e80f3a19e1c0b50a8d3dded69dfcfe1f9e02fcc"
+    },
+    "sys-init/tests.xml": {
+      "bytes": 743,
+      "git_blob": "58dbd403de230220ee9162806e5aa0104e68432c",
+      "sha256": "07d732fe42c786525310fbad428ba49bd5b8d90c9e534e3bc9902639c01cfd95"
+    },
+    "tools/tests.xml": {
+      "bytes": 1166,
+      "git_blob": "b51e94328d5c6734e1a536a61948379cadefed82",
+      "sha256": "ad6cb18be98235d6c1f4e583c3857502732296969260a049f6d184f8984fb8e1"
+    }
+  },
+  "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+  "llmlang_base": "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e",
+  "protocol_sha256": "a6fde5c17937beb5ad3b25527a6111475fa8fa0c09d25cfc4c039101d7a11038",
+  "python": "3.12.14",
+  "release_evidence": {
+    "archived_x64_job_successes": 6,
+    "binary_policy_proofs_executed": 0,
+    "documentation": {
+      "bytes": 8341,
+      "git_blob": "807da27144e0c098c3fd718fee7247070a2e3e6d",
+      "sha256": "367d42f266ab7df5417ade8667462b4e39c5b8131189024b605ddb1f43c6d282",
+      "url": "https://raw.githubusercontent.com/seL4/docs/97021d2f0b9458703d2254a34553a57f1f2ec3a1/projects/sel4/verified-configurations.md"
+    },
+    "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+    "local_isabelle_sessions": 0,
+    "missing_combined_policy_relation": true,
+    "prior_receipt_digests": {
+      "research/runtime-and-systems/RT-38/SEL4-X64-PROOF-INPUT-READY-01/evidence.json": "ae9273b0937ad9580635f7cbad7cc97c7b13dd8a7d35e08944789a10f121ae9c",
+      "research/runtime-and-systems/RT-38/SEL4-X64-UPSTREAM-BASELINE-01/evidence.json": "ed1c7b6f182c28f7f1183c913eb497b8153e34e6566837eb4b9f17115406a4b9",
+      "research/runtime-and-systems/RT-38/SEL4-X64-UPSTREAM-CI-01/evidence.json": "24c6e75dd12f44658d448a9f4f1e373e3a491da26cd83cdffbe7e6f80fa8f874",
+      "research/runtime-and-systems/RT-38/SEL4-X64-UPSTREAM-CI-01/metadata.json": "00943d278329b90944ecb3d3d0fedf760627f3ba541430c12a4139a3637f57d0",
+      "research/runtime-and-systems/RT-38/X64-PROFILE-COMPOSITION-AUDIT-01/evidence.json": "b120d3bd01e424d62f365f0882788984a6496b7a849646d224f0dcad71faa963"
+    },
+    "published_properties": {
+      "AARCH64": [
+        "C-level functional correctness, including fast path",
+        "integrity and availability (access control)",
+        "confidentiality (information flow)"
+      ],
+      "ARM": [
+        "C-level functional correctness, including fast path",
+        "integrity and availability (access control)",
+        "confidentiality (information flow)",
+        "binary correctness, covering C functions that have C-level verification",
+        "model-level functional correctness of the capDL user-level system initialiser/root task"
+      ],
+      "ARM_HYP": [
+        "C-level functional correctness, including fast path"
+      ],
+      "RISCV64": [
+        "C-level functional correctness, no fast path",
+        "integrity and availability (access control)",
+        "confidentiality (information flow)"
+      ],
+      "X64": [
+        "C-level functional correctness, no fast path"
+      ]
+    },
+    "published_release": "seL4 17.0.0"
+  },
+  "route": {
+    "architecture_slots": {
+      "AARCH64": {
+        "proof/access-control/AARCH64/ArchADT_AC.thy": "ce075d99009c7a6400ee0ee12f9354842ee3cb16",
+        "proof/access-control/AARCH64/ExampleSystem.thy": "731a612b79e196d4da9531a63f42c508d65162ff",
+        "proof/infoflow/AARCH64/ArchADT_IF.thy": "d18c66015e4f56e14cd3cfc1d3dd5eb372301490",
+        "proof/infoflow/AARCH64/ArchNoninterference.thy": "c6dbf7098864fab01abd13e50c5da9102a8a8d50",
+        "proof/infoflow/AARCH64/Example_Valid_State.thy": "22d0f9a4735ee871c975289f5baa7d58b372faaf",
+        "proof/infoflow/refine/AARCH64/ArchADT_IF_Refine.thy": "589769a170fcfbb710882ee2c4b6b23d4efd8332",
+        "proof/infoflow/refine/AARCH64/ArchADT_IF_Refine_C.thy": "6fcbb858c78bb118b85b9c7708bf09cc4e8db61b",
+        "proof/infoflow/refine/AARCH64/Example_Valid_StateH.thy": "108ad4e8062e8d8f63618cf572d114e079dea19d"
+      },
+      "ARM": {
+        "proof/access-control/ARM/ArchADT_AC.thy": "f297ef59e66d45a042e929b0c90f6a19b1b7d595",
+        "proof/access-control/ARM/ExampleSystem.thy": "d8e7b30edf787d37768f880bae114c830463162e",
+        "proof/infoflow/ARM/ArchADT_IF.thy": "b492397297c34abf1234312aff9e2a2b6341dff6",
+        "proof/infoflow/ARM/ArchNoninterference.thy": "52db56880ba6f375fbd6a9bfd621fdf340ed8fec",
+        "proof/infoflow/ARM/Example_Valid_State.thy": "328067d6b1a60b5a3af3007efdc5fc265834756a",
+        "proof/infoflow/refine/ARM/ArchADT_IF_Refine.thy": "44f2c27d1eb37da721d36e77ed9515fa2959d765",
+        "proof/infoflow/refine/ARM/ArchADT_IF_Refine_C.thy": "0eeaaef34580920639aca43805cc07a1b8c10f1f",
+        "proof/infoflow/refine/ARM/Example_Valid_StateH.thy": "5c7078427b744ae79417e62feb8329a95b92fd3c"
+      },
+      "ARM_HYP": {
+        "proof/access-control/ARM_HYP/ArchADT_AC.thy": null,
+        "proof/access-control/ARM_HYP/ExampleSystem.thy": null,
+        "proof/infoflow/ARM_HYP/ArchADT_IF.thy": null,
+        "proof/infoflow/ARM_HYP/ArchNoninterference.thy": null,
+        "proof/infoflow/ARM_HYP/Example_Valid_State.thy": null,
+        "proof/infoflow/refine/ARM_HYP/ArchADT_IF_Refine.thy": null,
+        "proof/infoflow/refine/ARM_HYP/ArchADT_IF_Refine_C.thy": null,
+        "proof/infoflow/refine/ARM_HYP/Example_Valid_StateH.thy": null
+      },
+      "RISCV64": {
+        "proof/access-control/RISCV64/ArchADT_AC.thy": "8cb0b19ec37a6cf39db22329ead80bb452dcf3c0",
+        "proof/access-control/RISCV64/ExampleSystem.thy": "b8670c9a6d569ce9b78d031930e8730e3f73fc86",
+        "proof/infoflow/RISCV64/ArchADT_IF.thy": "c54887f826602b4efb5880a5d07cd4ff57c31254",
+        "proof/infoflow/RISCV64/ArchNoninterference.thy": "202b57ceb036bb19f8e68996cb714692606bc642",
+        "proof/infoflow/RISCV64/Example_Valid_State.thy": "4ff130873ce91b68001e8cc8d7fe95081eb0908f",
+        "proof/infoflow/refine/RISCV64/ArchADT_IF_Refine.thy": "10ef1be6bc18f8efcf663607134ffe85bbe5c655",
+        "proof/infoflow/refine/RISCV64/ArchADT_IF_Refine_C.thy": "a7a601afabf9a4c7c5a5eec8c0bfe3f458f6dc8b",
+        "proof/infoflow/refine/RISCV64/Example_Valid_StateH.thy": "ece3b6427f4079054e5f7cd7385535a00731e0bf"
+      },
+      "X64": {
+        "proof/access-control/X64/ArchADT_AC.thy": null,
+        "proof/access-control/X64/ExampleSystem.thy": null,
+        "proof/infoflow/X64/ArchADT_IF.thy": null,
+        "proof/infoflow/X64/ArchNoninterference.thy": null,
+        "proof/infoflow/X64/Example_Valid_State.thy": null,
+        "proof/infoflow/refine/X64/ArchADT_IF_Refine.thy": null,
+        "proof/infoflow/refine/X64/ArchADT_IF_Refine_C.thy": null,
+        "proof/infoflow/refine/X64/Example_Valid_StateH.thy": null
+      }
+    },
+    "registered_sessions": {
+      "Access": {
+        "base_folder": "access-control",
+        "explicit_skip_proofs_option_in_source": false,
+        "has_arch_directory": true,
+        "parent": "AInvs",
+        "session_imports": [],
+        "theories": [
+          "ArchADT_AC",
+          "ExampleSystem"
+        ]
+      },
+      "InfoFlow": {
+        "base_folder": "infoflow",
+        "explicit_skip_proofs_option_in_source": false,
+        "has_arch_directory": true,
+        "parent": "Access",
+        "session_imports": [],
+        "theories": [
+          "InfoFlow_Image_Toplevel"
+        ]
+      },
+      "InfoFlowC": {
+        "base_folder": "infoflow/refine",
+        "explicit_skip_proofs_option_in_source": false,
+        "has_arch_directory": true,
+        "parent": "InfoFlowCBase",
+        "session_imports": [],
+        "theories": [
+          "InfoFlowC_Image_Toplevel"
+        ]
+      },
+      "InfoFlowCBase": {
+        "base_folder": "infoflow/refine/base",
+        "explicit_skip_proofs_option_in_source": true,
+        "has_arch_directory": false,
+        "parent": "CRefine",
+        "session_imports": [
+          "Refine",
+          "Access",
+          "InfoFlow"
+        ],
+        "theories": [
+          "Include_IF_C",
+          "Include_IF_C"
+        ]
+      }
+    },
+    "verified_imports": {
+      "proof/infoflow/InfoFlow_Image_Toplevel.thy": [
+        "ArchNoninterference",
+        "Noninterference_Base_Refinement",
+        "PolicyExample",
+        "PolicySystemSAC",
+        "ExampleSystemPolicyFlows",
+        "Example_Valid_State"
+      ],
+      "proof/infoflow/refine/ADT_IF_Refine_C.thy": [
+        "ArchADT_IF_Refine",
+        "CRefine.Refine_C"
+      ],
+      "proof/infoflow/refine/InfoFlowC_Image_Toplevel.thy": [
+        "Noninterference_Refinement",
+        "Example_Valid_StateH"
+      ],
+      "proof/infoflow/refine/Noninterference_Refinement.thy": [
+        "InfoFlow.ArchNoninterference",
+        "ArchADT_IF_Refine_C",
+        "InfoFlow.Noninterference_Base_Refinement"
+      ],
+      "proof/infoflow/refine/base/Include_IF_C.thy": [
+        "InfoFlow.ArchNoninterference",
+        "InfoFlow.Noninterference_Base_Refinement",
+        "InfoFlow.Example_Valid_State"
+      ]
+    }
+  },
+  "selection": {
+    "observed": {
+      "AARCH64": {
+        "exit": 0,
+        "stderr": [],
+        "stdout": [
+          "Testing for L4V_ARCH='AARCH64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''",
+          "isabelle",
+          "Lib",
+          "kernel-config",
+          "haskell-translator",
+          "ASpec-files",
+          "ASpec",
+          "AInvs",
+          "Access",
+          "InfoFlow",
+          "CParser",
+          "c-kernel",
+          "CKernel",
+          "CSpec",
+          "CBaseRefine",
+          "CRefine",
+          "InfoFlowCBase",
+          "InfoFlowC"
+        ]
+      },
+      "ARM": {
+        "exit": 0,
+        "stderr": [],
+        "stdout": [
+          "Testing for L4V_ARCH='ARM', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''",
+          "Setting L4V_ARCH_IS_ARM",
+          "isabelle",
+          "Lib",
+          "kernel-config",
+          "haskell-translator",
+          "ASpec-files",
+          "ASpec",
+          "AInvs",
+          "Access",
+          "InfoFlow",
+          "CParser",
+          "c-kernel",
+          "CKernel",
+          "CSpec",
+          "CBaseRefine",
+          "CRefine",
+          "InfoFlowCBase",
+          "InfoFlowC"
+        ]
+      },
+      "ARM_HYP": {
+        "exit": 2,
+        "stderr": [
+          "usage: run_tests.py [-h] [-d DIR] [--brief] [-f] [-j JOBS] [-l] [-L]",
+          "                    [--no-dependencies] [-x TEST] [-r TEST] [-v] [--dot]",
+          "                    [--junit-report FILE] [--stuck-timeout N]",
+          "                    [--scale-timeouts N | --no-timeouts] [--grace-period N]",
+          "                    [TESTS ...]",
+          "run_tests.py: error: Cannot run these tests because they depend on removed tests: Access, InfoFlow, InfoFlowC, InfoFlowCBase",
+          "(The removed tests are: Access, Bisim, DRefine, SimplExportAndRefine)"
+        ],
+        "stdout": [
+          "Testing for L4V_ARCH='ARM_HYP', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''"
+        ]
+      },
+      "RISCV64": {
+        "exit": 0,
+        "stderr": [],
+        "stdout": [
+          "Testing for L4V_ARCH='RISCV64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''",
+          "isabelle",
+          "Lib",
+          "kernel-config",
+          "haskell-translator",
+          "ASpec-files",
+          "ASpec",
+          "AInvs",
+          "Access",
+          "InfoFlow",
+          "CParser",
+          "c-kernel",
+          "CKernel",
+          "CSpec",
+          "CBaseRefine",
+          "CRefine",
+          "InfoFlowCBase",
+          "InfoFlowC"
+        ]
+      },
+      "X64": {
+        "exit": 2,
+        "stderr": [
+          "usage: run_tests.py [-h] [-d DIR] [--brief] [-f] [-j JOBS] [-l] [-L]",
+          "                    [--no-dependencies] [-x TEST] [-r TEST] [-v] [--dot]",
+          "                    [--junit-report FILE] [--stuck-timeout N]",
+          "                    [--scale-timeouts N | --no-timeouts] [--grace-period N]",
+          "                    [TESTS ...]",
+          "run_tests.py: error: Cannot run these tests because they depend on removed tests: Access, InfoFlow, InfoFlowC, InfoFlowCBase",
+          "(The removed tests are: Access, AutoCorresSEL4, CamkesGlueProofs, DBaseRefine, DSpec, SimplExportAndRefine, AsmRefine)"
+        ],
+        "stdout": [
+          "Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''"
+        ]
+      }
+    },
+    "policy_targets_in_default_x64": [],
+    "requested": [
+      "Access",
+      "InfoFlow",
+      "InfoFlowCBase",
+      "InfoFlowC"
+    ],
+    "x64_default_control": {
+      "exit": 0,
+      "stderr": [],
+      "stdout": [
+        "Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''",
+        "isabelle",
+        "Docs",
+        "Eisbach_Tools",
+        "ML_Utils",
+        "Monads",
+        "Lib",
+        "CamkesGlueSpec",
+        "Sep_Algebra",
+        "Concurrency",
+        "EVTutorial",
+        "tests-xml-correct",
+        "kernel-config",
+        "haskell-translator",
+        "SepTactics",
+        "TakeGrant",
+        "ASpec-files",
+        "ASpec",
+        "AInvs",
+        "BaseRefine",
+        "Refine",
+        "RefineOrphanage",
+        "Bisim",
+        "ExecSpec",
+        "ASepSpec",
+        "HaskellKernel",
+        "CParser",
+        "CLib",
+        "LibTest",
+        "c-kernel",
+        "CKernel",
+        "CSpec",
+        "CBaseRefine",
+        "CRefine",
+        "CParserTest",
+        "CParserTools",
+        "AutoCorres",
+        "AutoCorresDoc",
+        "AutoCorresTest"
+      ]
+    },
+    "x64_list_control": {
+      "exit": 0,
+      "stderr": [],
+      "stdout": [
+        "Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''",
+        "isabelle",
+        "Docs",
+        "Eisbach_Tools",
+        "ML_Utils",
+        "Monads",
+        "Lib",
+        "CamkesGlueSpec",
+        "Sep_Algebra",
+        "Concurrency",
+        "EVTutorial",
+        "tests-xml-correct",
+        "kernel-config",
+        "haskell-translator",
+        "SepTactics",
+        "TakeGrant",
+        "ASpec-files",
+        "ASpec",
+        "AInvs",
+        "BaseRefine",
+        "Refine",
+        "RefineOrphanage",
+        "DBaseRefine",
+        "DRefine",
+        "Access",
+        "CamkesAdlSpec",
+        "InfoFlow",
+        "DPolicy",
+        "CamkesCdlRefine",
+        "Bisim",
+        "ExecSpec",
+        "DSpec",
+        "SepDSpec",
+        "DSpecProofs",
+        "ASepSpec",
+        "HaskellKernel",
+        "SysInitSpec",
+        "SysInit",
+        "SysInitExamples",
+        "CParser",
+        "CLib",
+        "LibTest",
+        "c-kernel",
+        "CKernel",
+        "CSpec",
+        "CBaseRefine",
+        "CRefine",
+        "InfoFlowCBase",
+        "InfoFlowC",
+        "SimplExportAndRefine",
+        "CParserTest",
+        "CParserTools",
+        "AutoCorres",
+        "CamkesGlueProofs",
+        "AutoCorresDoc",
+        "AutoCorresTest",
+        "AutoCorresSEL4",
+        "AsmRefine"
+      ]
+    },
+    "xml_closure": [
+      "AInvs",
+      "ASpec",
+      "ASpec-files",
+      "Access",
+      "CBaseRefine",
+      "CKernel",
+      "CParser",
+      "CRefine",
+      "CSpec",
+      "InfoFlow",
+      "InfoFlowC",
+      "InfoFlowCBase",
+      "Lib",
+      "c-kernel",
+      "haskell-translator",
+      "isabelle",
+      "kernel-config"
+    ],
+    "xml_policy_commands": {
+      "Access": {
+        "command": "make Access",
+        "depends": [
+          "AInvs",
+          "Lib",
+          "isabelle"
+        ]
+      },
+      "InfoFlow": {
+        "command": "make InfoFlow",
+        "depends": [
+          "AInvs",
+          "Access",
+          "Lib",
+          "isabelle"
+        ]
+      },
+      "InfoFlowC": {
+        "command": "make InfoFlowC",
+        "depends": [
+          "AInvs",
+          "Access",
+          "InfoFlow",
+          "InfoFlowCBase",
+          "Lib",
+          "isabelle"
+        ]
+      },
+      "InfoFlowCBase": {
+        "command": "make InfoFlowCBase",
+        "depends": [
+          "AInvs",
+          "Access",
+          "CRefine",
+          "InfoFlow",
+          "Lib",
+          "isabelle"
+        ]
+      }
+    }
+  },
+  "source_statements": {
+    "call_kernel_integrity": {
+      "line": 1264,
+      "source": "proof/access-control/Syscall_AC.thy",
+      "statement": "st \\<turnstile> \\<lbrace>einvs and valid_cur_hyp and pas_refined aag and (\\<lambda>s. ct_active s \\<longrightarrow> is_subject aag (cur_thread s)) and schact_is_rct and guarded_pas_domain aag and domain_sep_inv (pasMaySendIrqs aag) st' and (\\<lambda>s. ev \\<noteq> Interrupt \\<longrightarrow> ct_active s) and (ct_active or ct_idle) and K (pasMayActivate aag \\<and> pasMayEditReadyQueues aag)\\<rbrace> call_kernel ev \\<lbrace>\\<lambda>_. integrity aag X st\\<rbrace>"
+    },
+    "call_kernel_pas_refined": {
+      "line": 1327,
+      "source": "proof/access-control/Syscall_AC.thy",
+      "statement": "\\<lbrace>einvs and pas_refined aag and (\\<lambda>s. ct_active s \\<longrightarrow> is_subject aag (cur_thread s)) and guarded_pas_domain aag and (\\<lambda>s. ev \\<noteq> Interrupt \\<longrightarrow> ct_active s) and (ct_active or ct_idle) and schact_is_rct and pas_cur_domain aag and domain_sep_inv (pasMaySendIrqs aag) st'\\<rbrace> call_kernel ev \\<lbrace>\\<lambda>_. pas_refined aag\\<rbrace>"
+    },
+    "confidentiality_u_refinement_closed": {
+      "line": 39,
+      "source": "proof/infoflow/Noninterference_Base_Refinement.thy",
+      "statement": "abs.confidentiality_u \\<Longrightarrow> conc.confidentiality_u"
+    },
+    "do_user_op_respects": {
+      "line": 93,
+      "source": "proof/access-control/ADT_AC.thy",
+      "statement": "\\<lbrace>invs and integrity aag X st and is_subject aag \\<circ> cur_thread and pas_refined aag\\<rbrace> do_user_op uop tc \\<lbrace>\\<lambda>_. integrity aag X st\\<rbrace>"
+    },
+    "infoflow_refinement_A": {
+      "line": 765,
+      "source": "proof/infoflow/refine/ADT_IF_Refine_C.thy",
+      "statement": "uop_nonempty uop \\<Longrightarrow> ADT_C_if fp uop \\<sqsubseteq> ADT_A_if uop"
+    },
+    "integrity_u_refinement_closed": {
+      "line": 53,
+      "source": "proof/infoflow/Noninterference_Base_Refinement.thy",
+      "statement": "abs.integrity_u \\<Longrightarrow> conc.integrity_u"
+    },
+    "noninterference_refinement_assumption": {
+      "line": 13,
+      "source": "proof/infoflow/Noninterference_Base_Refinement.thy",
+      "statement": "locale noninterference_refinement = abs?: complete_unwinding_system A s0 dom uwr policy out schedDomain + conc?: noninterference_system C s0 dom uwr policy out schedDomain for A :: \"('a,'s,'e) data_type\" and s0 :: \"'s\" and dom :: \"'e \\<Rightarrow> 's \\<Rightarrow> 'd\" and uwr :: \"'d \\<Rightarrow> ('s \\<times> 's) set\" and policy :: \"('d \\<times> 'd) set\" and out :: \"'d \\<Rightarrow> 's \\<Rightarrow> 'p\" and schedDomain :: \"'d\" and C :: \"('c,'s,'e) data_type\" + assumes refines: \"refines C A\""
+    },
+    "valid_initial_state_C": {
+      "line": 190,
+      "source": "proof/infoflow/refine/Noninterference_Refinement.thy",
+      "statement": "\\<forall>s' a. (\\<exists>hs. (hs, s') \\<in> lift_fst_rel (lift_snd_rel rf_sr) \\<and> hs \\<in> full_invs_if') \\<longrightarrow> (\\<exists>t. (s', t) \\<in> data_type.Step (ADT_C_if fp utf) a)"
+    },
+    "xnonleakage_C": {
+      "line": 404,
+      "source": "proof/infoflow/refine/Noninterference_Refinement.thy",
+      "statement": "abstract_to_C.conc.xNonleakage_gen"
+    }
+  },
+  "study": "RT-38-X64-SECURITY-SCOPE-01",
+  "tools": {
+    "lxml": "6.1.1",
+    "psutil": "7.2.2",
+    "source_helper_sha256": "128bf96596396ecb68887710d058d0e0672644f72854c4415f9bb9fa20d52681",
+    "xml_oracle_sha256": "d17510c7383da3e4f78c0c33e472d6ba32068704208b9368be3526bd4e489119"
+  },
+  "x64_m4": "open"
+}
