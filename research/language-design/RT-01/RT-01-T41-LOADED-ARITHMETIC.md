@@ -34,6 +34,22 @@ Offsets are bytes from each symbol entry. Both archived ELF images match the sam
 
 The study checks these local arithmetic paths. The x86 semantics used by the checker are a declared interpretation of the captured instructions. General kernel-checked decoding and translation, all native pointer and cursor behavior, and other builds or optimization levels remain open. The separately retained 2,586 native call traces supply finite read-order and result observations.
 
+## Composition with the checked source prefixes
+
+The [composition](T41-LOADED-ARITHMETIC-01/Composition.lean) connects the normalized signed-word operation to the earlier source theorem. It proves that, for any list of I64 words, scanning words with the decoded overflow condition and successful machine addition gives exactly the same outcome and read-index list as applying the mathematical source model to the signed interpretations of those words. The theorem then inherits the first-failure property and exact successful sum from the source proof.
+
+```mermaid
+flowchart LR
+    B["Validated machine guard operands and branches"] --> W["Signed-word prefix model"]
+    W --> M["Equal outcomes and ordered indices in Lean"]
+    S["Source list interpreted as signed integers"] --> M
+    C["Two checked cursor encodings"] --> A["Equal next byte address under admitted bounds"]
+```
+
+The overflow-index export compares the current zero-based index against `length - 1` and addresses its next element as `base + 8 * index + 8`. The tag and total exports carry the next index, compare it with `length` and use `base + 8 * next_index`. Lean checks that the completion predicates agree and that both modulo-address expressions give the same in-range byte address on advancement. The theorem's view premise requires `base + 8 * length ≤ 2^64` in mathematical arithmetic. This admits an allocation whose exclusive end is the top of the address space.
+
+The proof connects the normalized word and cursor model to the mathematical source theorem. Binding that model to the actual ELF still uses the scoped instruction matcher and its stated x86 interpretation. It leaves a kernel proof of the exact decoded binary against a full operational machine semantics open. The five composition statements and the ordinary axiom sets are retained in the [composition receipt](T41-LOADED-ARITHMETIC-01/composition.json).
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, GNU objdump 2.44 and Lean 4.36.0. The [runner](T41-LOADED-ARITHMETIC-01/check.py) and [receipt](T41-LOADED-ARITHMETIC-01/evidence.json) preserve exact input hashes, checked entry layouts and all reported theorem axioms. Hash seeds 37 and 91 yield the same receipt. The diagram was inspected against the capture and guard matcher. Hosted rendering was not exercised.
@@ -43,4 +59,6 @@ study=research/language-design/RT-01/T41-LOADED-ARITHMETIC-01
 out=$(mktemp)
 PYTHONHASHSEED=91 python3 -B "$study/check.py" "$LEAN" "$(command -v objdump)" > "$out"
 cmp "$study/evidence.json" "$out"
+PYTHONHASHSEED=91 python3 -B "$study/compose.py" "$LEAN" "$(command -v objdump)" > "$out"
+cmp "$study/composition.json" "$out"
 ```

@@ -31,6 +31,10 @@ The [T26 checkpoint](LATEST-LINK-ANCHORS-01/continuation-d300c328.json) rechecks
 
 The [T69 checkpoint](LATEST-LINK-ANCHORS-01/continuation-d1561eea.json) rechecks 1,443 research documents, `PLAN.md` and `RESEARCH.md` at `d1561eea0ea9af6dca9a6495ffbf5a521141b74a`. Of 14,498 occurrences, Lychee accepts 11,726 and excludes 2,690 offline. The same 82 occurrences in partial third-party snapshots produce the same errors, with zero first-party errors. CPython hash seeds 37 and 91 yield byte-identical receipts. Run the checkpoint command below with this pin and compare against the T69 receipt.
 
+## Loaded arithmetic checkpoint
+
+At `eeb529bc7dd4538b7ee8e4cd778b1bbe1ce73f7b`, the [checkpoint](LATEST-LINK-ANCHORS-01/continuation-eeb529bc.json) rechecks 1,450 research documents, `PLAN.md` and `RESEARCH.md`. It accepts 11,836 of 14,608 occurrences and excludes 2,690 in offline mode. The remaining 82 occurrences are the same scoped third-party errors. There are zero first-party path or anchor errors. Both seed runs reproduce the receipt. Use this pin with the checkpoint command below.
+
 ## Reproduction
 
 Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.
