@@ -25,6 +25,8 @@ flowchart LR
 
 The loopback test checks two request modes across two endpoint shapes and two repetitions, eight cold/warm pairs. It ignores role-only chunks for the first-text event, preserves end-of-stream usage, and confirms that an omitted cold `cached_tokens` field stays absent while the scripted warm value is 192. The [self-test receipt](ENGINE-PREFIX-TRACE-01/self-test.json) contains no recorded timing because the endpoint is scripted. It has no grammar or inference accuracy evidence. The [SGLang frontend replay](RT-01-SGLANG-FRONTEND-REPLAY.md) separately exercises the genuine DSL, real matching and exact Toolchain acceptance.
 
+The [cache-structure replay](RT-01-ENGINE-CACHE-STRUCTURES.md) separately executes the pinned radix-tree and block-pool routines over 23,814 common-prefix cases. The vLLM request manager shortens 414 selected hits at its last-token boundary. These CPU-only source-slice observations exclude serving telemetry.
+
 ## Environment and execution boundary
 
 The current Linux x86-64 environment exposes Xeon Platinum 8370C CPUs with AVX-512F and no AMX flag, CUDA GPU device, ROCm device or render device. A live common accelerator profile was unavailable. Retrieval of the public candidate checkpoint metadata from `https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct` returned HTTP 403 on the current route. The report does not pin that model as a verified local identity. No paired CPU inference configuration was established. Exact hardware, model and tokenizer configurations need to be present before treating a trial as a performance comparison.
