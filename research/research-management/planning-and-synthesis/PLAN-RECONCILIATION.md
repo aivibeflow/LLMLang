@@ -28,9 +28,38 @@ The [scoped disposition inputs](PLAN-RECONCILIATION-01/open-items.json) identify
 
 The result is a complete index of the pinned checklist and its recorded evidence, including the distinct engineering checklist in §8.1. A checked plan row records its scoped evidence, not whole-language correctness. Record architecture suggestions in the research register and leave decision status in §9.1. The [§8.3 dependency table](../../../PLAN.md#83-external-evidence-and-approval-dependencies) permits bounded reports with missing external premises visible. It does not convert missing commercial model access, native target execution, authorizations or independent review into a successful observation.
 
+## Continuation evidence and external prerequisites
+
+The checklist observed at `e34d93958c22dfa72187c9ec8c3233f743794c6c` has 65 checked rows and 14 open rows. The counts apply to the same 79 entry scopes. The follow-ups expand the evidence supporting the open rows.
+
+| Scope | Additional continuation evidence |
+| --- | --- |
+| §0.1–0.2 | The exact baseline audit checks 133 distinct commit strings. The source resolution audit checks 1,336 declarations in 747 receipts and separates verified historical paths from matched content. The authority audit contrasts relevant historical and live references with exact acceptance history and reruns the recovered RT-19 prototypes. [Baseline pins](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md) · [Receipt resolution](../RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) · [ADR references](../RT-00/RT-00-ADR-STATUS-REFERENCES.md) |
+| §1.3.2 | Current scalar verification output is captured and tested through Boogie and direct Z3. The F64 bridge adds native unsigned-word observations and the arithmetic study separates finite refutation from unrestricted proof exhaustion. [Scalar](../../formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) · [F64 bridge](../../formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md) · [Arithmetic](../../compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md) |
+| §2.6 | All five native task mechanisms and exact fault expressions have independently checked finite tests, alongside the 26 Dafny verifier outcomes. The production proof transfer and participant comparison remain separate. [Dafny transfer](../../formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md) |
+| §7.5 | All 69 released task briefs pass public shape checks. T05–T06 compares two native consumers and three replacement candidates. T33 now tests cleanup acknowledgment and sticky flags separately on the shipped local executor. [Public assignment roster](../../language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md) · [Pricing replacement](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) · [T33 projection](../../language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) |
+| §7.8–7.9 | Two exact tokenizer vocabularies measure 73 public packets and 16 pinned context views under three reversible renderings. Input counts, context sufficiency and live model outcomes have distinct evidence. The latest production comparison identifies the scalar source-form contribution to exact implementation identity. [Production profiles](../../language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md) [Tokenization](../../language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) |
+
+The [current readiness probe](EXTERNAL-EXECUTION-READINESS-01/run.py) makes unauthenticated HEAD requests to public model metadata endpoints and checks only declared local capabilities. The [host receipt](EXTERNAL-EXECUTION-READINESS-01/evidence.json) records proxy tunnel refusal at the Hugging Face and official Ollama endpoints, while an npm control succeeds. No CUDA, ROCm or render devices are visible. A Landlock version query returns ENOSYS, which describes the visible syscall interface. A nested bubblewrap launch cannot set up its UID map on this host. The [descriptor-based worker experiment](../../security/RT-16/RT-16-WORKER-ISOLATION-2026-11-25.md) remains a bounded native isolation control for a different launch interface. These checks leave the approved model path and isolated evaluator required for scored trials unresolved.
+
+~~~mermaid
+flowchart LR
+    R["Exact public task, model settings and evaluator roster"] --> P["Check service and evaluation isolation prerequisites"]
+    P --> A["If available, run preflight and matched live trials"]
+    P --> B["If unavailable, retain exact lower-level experiments and missing observations"]
+    B --> C["No scored live samples or performance ranking"]
+~~~
+
+The existing [engine protocol](../../language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md) provides the runnable matched SGLang and vLLM trace driver once common model, tokenizer and hardware settings are available. The [trial protocol](../../../agent-test-tasks/PROTOCOL.md) requires sealed evaluation outside the participant's workspace. The readiness probe neither sends prompts nor accesses sealed fixtures. Run it with CPython 3.12.14 and curl on the chosen host to record a new observation. Its time and capabilities are intentionally live fields. The observed refusals apply only to the tested environment and public routes.
+
+~~~sh
+fixture=research/research-management/planning-and-synthesis/EXTERNAL-EXECUTION-READINESS-01
+python3 -B "$fixture/run.py" > external-execution-readiness.json
+~~~
+
 ## Verification
 
-The [reconciliation script](PLAN-RECONCILIATION-01/check.py) checks all checklist links for local target existence, the explicitly reviewed open sources, recommendation coverage of the 29 exact LL items, and the accepted states of nine cited ADRs. It also verifies that the current copies of these ADRs and the RFC match their corresponding pinned inputs. ADR-014 deferrals for remaining representation, graph merge, recovery and performance work remain scoped in the recommendation. The machine receipt records bibliography and exact relevant inputs from the pinned tree. The two Python hash-seed executions matched under Git 2.56.1 and CPython 3.12.14. Mermaid source was inspected against the reporting paths. Hosted rendering and review of every linked document's entire contents remain open.
+The [reconciliation script](PLAN-RECONCILIATION-01/check.py) checks all checklist links for local target existence, the explicitly reviewed open sources, recommendation coverage of the 29 exact LL items, and the accepted states of nine cited ADRs. It now reads the named evidence sources from the synthesis publication tree, `1b131a3fe48c22c14acbe30be4007a3c86adeae5`. Later additions to linked reports therefore leave the original evidence receipt reproducible. It also verifies that the current copies of these ADRs and the RFC match their corresponding pinned inputs. ADR-014 deferrals for remaining representation, graph merge, recovery and performance work remain scoped in the recommendation. The machine receipt records bibliography and exact relevant inputs from the pinned tree. The two Python hash-seed executions matched under Git 2.56.1 and CPython 3.12.14. Mermaid source was inspected against the reporting paths. Hosted rendering and review of every linked document's entire contents remain open.
 
 ```sh
 fixture=research/research-management/planning-and-synthesis/PLAN-RECONCILIATION-01

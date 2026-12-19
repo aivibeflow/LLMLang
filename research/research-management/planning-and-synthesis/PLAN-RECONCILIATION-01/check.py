@@ -10,6 +10,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 BASELINE = "f2aacb1349c6acb4c5b099ae87ce4bbe84791424"
+EVIDENCE_REVISION = "1b131a3fe48c22c14acbe30be4007a3c86adeae5"
 CHECKBOX = re.compile(r"^(\s*)- \[([ xX])\] (.+)$")
 HEADING = re.compile(r"^#{1,4} (.+)$")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -74,7 +75,7 @@ def main():
         reviewed.add(prefix)
         row = open_rows[prefix]
         assert set(row["questions"]) <= questions
-        item["scope"] = row | {"sources": {source: sha256((ROOT / source).read_bytes()).hexdigest()
+        item["scope"] = row | {"sources": {source: sha256(git("show", f"{EVIDENCE_REVISION}:{source}").encode()).hexdigest()
                                           for source in row["sources"]}}
     assert not missing, missing
     assert reviewed == set(open_rows)

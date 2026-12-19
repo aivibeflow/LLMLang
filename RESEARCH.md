@@ -819,6 +819,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 - [T33 runtime projection](research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) compares 1,024 exact local-executor histories and identifies where cleanup acknowledgments and the terminal flag differ from the assignment.
 
+- [Production scalar profiles](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md) compare real structured and braced authoring, reproduce 504 native results and keep source-form identity distinct from equivalent proof structure.
+
 - [Input tokenization](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) measures 73 public assignment packets and four pinned task–revision pairs. It checks exact field recovery and separates the cost of incomplete contexts from sufficient input.
 
 - [Clean workflow and rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md) builds an exact checkout and records 13 real author and reviewer actions with three intentional failures. It independently checks the repaired native result and observes restoration of the isolated baseline route after a seeded health failure.
