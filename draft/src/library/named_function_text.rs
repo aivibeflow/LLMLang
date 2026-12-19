@@ -682,6 +682,17 @@ impl NamedFunctionText {
     }
 
     pub fn frame_layout_body(&self) -> Result<Option<(AstEnvelope, [crate::canonical_ast::DirectCall; 2])>> {
+        use crate::canonical_ast::{ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE};
+        self.frame_layout_projection([ACTIVE_BOOTSTRAP_STRIDE, ACTIVE_BOOTSTRAP_SIGNED_READ])
+    }
+
+    /// Project the original frame scan and its archived providers for equivalence comparison.
+    pub fn archived_frame_layout_body(&self) -> Result<Option<(AstEnvelope, [crate::canonical_ast::DirectCall; 2])>> {
+        use crate::canonical_ast::{ARCHIVED_BOOTSTRAP_SIGNED_READ, ARCHIVED_BOOTSTRAP_STRIDE};
+        self.frame_layout_projection([ARCHIVED_BOOTSTRAP_STRIDE, ARCHIVED_BOOTSTRAP_SIGNED_READ])
+    }
+
+    fn frame_layout_projection(&self, expected: [&str; 2]) -> Result<Option<(AstEnvelope, [crate::canonical_ast::DirectCall; 2])>> {
         if !self.text.contains("1279_i32") || !self.text.contains("Err") {
             return Ok(None);
         }
@@ -690,6 +701,13 @@ impl NamedFunctionText {
             impl_hash: names[key].clone(),
             required_contract_hash: names["__frame_contract"].clone(),
         });
+        let [expected_stride, expected_read] = expected;
+        if stride.impl_hash != expected_stride {
+            return Err(invalid("checked stride must match its exact success and error outcomes in order"));
+        }
+        if read.impl_hash != expected_read {
+            return Err(invalid("signed byte call requires its exact pin and shared byte borrow"));
+        }
         let envelope = crate::canonical_ast::frame_layout::project(stride.clone(), read.clone())?;
         Ok(Some((envelope, [stride, read])))
     }

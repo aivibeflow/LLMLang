@@ -8,7 +8,7 @@ use super::{
 };
 use quote::ToTokens;
 
-pub(super) const INDEX: &str = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c";
+pub(super) use llmlang_spg::canonical_ast::ARCHIVED_BOOTSTRAP_SIGNED_READ as INDEX;
 const BODY_HASH: &str = "6609de78e235a0667a5a89e1c925f9085cde802f96c01903c2f07c02912b82e8";
 
 fn check_emission(item: &syn::ItemFn) -> Result<()> {

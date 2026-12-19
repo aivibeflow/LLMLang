@@ -1687,13 +1687,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 7, column 22: expected an unguarded byte-range Boolean match"
-      },
+      "body_hash": "a6be9cda42e2ccb3fae655264cca931e3e2794dc3101fd49052c754a80d6a6a0",
       "impl_hash": "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "5808d5b60df6cd2a365034ac5fe10a91484da87db877817c95ac29ad8e8f81bf",

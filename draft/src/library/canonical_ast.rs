@@ -29,7 +29,7 @@ pub(crate) mod row_projector;
 pub mod guard_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
-    DirectCallSignature, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
+    DirectCallSignature, ARCHIVED_BOOTSTRAP_SIGNED_READ, ARCHIVED_BOOTSTRAP_STRIDE, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
     BOOTSTRAP_DECIMAL_RENDERER, BOOTSTRAP_JSON_RENDERER, BOOTSTRAP_VARINT, BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_IDENTIFIER, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD, BOOTSTRAP_VERIFY_MATERIAL, BOOTSTRAP_WIRE_FIELD, BOOTSTRAP_WIRE_SPAN,
 };
 pub(crate) mod package_call;
@@ -7034,7 +7034,7 @@ fn validate_block(
                     let [argument] = arguments.as_slice() else {
                         return Err(invalid("checked stride requires one I32 operand"));
                     };
-                    if reference.impl_hash != ACTIVE_BOOTSTRAP_STRIDE
+                    if !matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_STRIDE | ARCHIVED_BOOTSTRAP_STRIDE)
                         || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
                         || checked_scalar.parameters != [ScalarType::I32]
                         || checked_scalar.result != ScalarType::I32

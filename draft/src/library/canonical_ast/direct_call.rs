@@ -41,6 +41,12 @@ const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
 
 pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
     "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+/// The archived private stride and signed byte reader used by the frame layout comparison.
+pub const ARCHIVED_BOOTSTRAP_STRIDE: &str =
+    "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139";
+pub const ARCHIVED_BOOTSTRAP_SIGNED_READ: &str =
+    "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c";
+
 /// The ordinary unified implementation of the bootstrap signed-offset reader.
 pub const ACTIVE_BOOTSTRAP_STRIDE: &str =
     "37de9364406ac9ae8346eb35557242d30784be671f5a2d6ece265a380c28f0a3";
@@ -226,7 +232,7 @@ impl DirectCallSignature {
             let [Expression::Binding { id: input }, offset] = arguments else {
                 return Err(invalid("signed byte call requires a shared input binding and an I32 argument"));
             };
-            if !matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_SIGNED_READ | ACTIVE_BOOTSTRAP_FRAME_LAYOUT)
+            if !matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_SIGNED_READ | ACTIVE_BOOTSTRAP_FRAME_LAYOUT | ARCHIVED_BOOTSTRAP_SIGNED_READ)
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
                 || !active.get(input).is_some_and(shared_bytes)
                 || ids.rebound_sequences.contains(input)

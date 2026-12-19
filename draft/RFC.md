@@ -1835,6 +1835,11 @@ An equivalent executable row records the shared digest. CI rederives it
 from both paths and checks it against the pinned inventory. Missing
 projections block the completeness check. Foreign declarations have
 separate ABI and linkage evidence.
+The archived bootstrap frame layout compares its exact stride outcome
+and both signed byte reads under their original implementation pins.
+It preserves recovery from the checked stride error and accepts an
+input length of exactly four prefix bytes plus five bytes per slot.
+The active named layout reader requires the unified provider pins.
 The historical check matches complete emitted functions for five
 direct SIMD additions, three scalar splats, three shared loads,
 three exclusive whole-block stores and two shuffles. The stores retain

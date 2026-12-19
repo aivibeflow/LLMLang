@@ -320,6 +320,16 @@ type hash in the reference body. A different type with the same size
 cannot satisfy the comparison. The callable and layout checks measure
 projection agreement only. Execution and proof remain separate.
 
+The [archived bootstrap frame layout](../src/server/bootstrap_layout_comparison.rs)
+compares the complete emitted scan and its original checked stride
+and signed byte reader calls. It accepts counts from 1 through 256
+and checks the exact end at four prefix bytes plus five bytes per slot.
+The checked stride error returns zero before reading that slot.
+The independently encoded BodyHash retains the original pins.
+The active named layout reader still requires the unified pins.
+Native witnesses check the short, exact and long lengths for every
+supported count and exercise out-of-range counts.
+
 For the [private reader helpers](../src/server/framing_projection.rs),
 lower the published SPG reader entry point with its selected dependencies.
 Keep both validators private. Compare the complete emitted predicates,

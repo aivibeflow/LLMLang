@@ -110,6 +110,8 @@ mod bootstrap_order;
 #[cfg(test)]
 mod bootstrap_index;
 #[cfg(test)]
+mod bootstrap_layout_comparison;
+#[cfg(test)]
 mod bootstrap_size_boundary;
 #[cfg(test)]
 mod bootstrap_prefix;
