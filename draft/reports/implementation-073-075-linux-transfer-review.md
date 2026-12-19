@@ -59,8 +59,10 @@ and import fingerprint before reporting conditional correspondence.
 The correspondence query binds both implementation identities, the
 catalog digest and the new primitive obligation. A changed builtin
 publication or retained interface invalidates the correspondence. The
-historical approval still identifies the reviewed adapter bytes, and the
-ordinary candidate still fails the FUNCTIONS gate.
+historical approval still identifies the reviewed adapter bytes. A
+workspace can store the ordinary candidate and its obligation after
+replaying the selected builtin and correspondence. The candidate still
+fails the published FUNCTIONS gate.
 
 The correspondence also derives a conditional transfer model for the
 ordinary implementation. The checker reads the signed errno interval,

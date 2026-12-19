@@ -258,7 +258,7 @@ impl Call {
     }
 
     /// Project the ordered ABI operands using the authored names and resolved loans.
-    fn project(
+    pub(super) fn project(
         tail: &SyscallTail,
         signature: &FunctionSignature,
         requirement: PackageCall,
@@ -303,6 +303,7 @@ impl Call {
     }
 
     /// Replay the ordinary operand plan against the exact dedicated comparison body.
+    #[cfg(test)]
     pub(super) fn from_comparison(package: &Package, row: &Value) -> Result<Self> {
         let implementation = row["impl_hash"]
             .as_str()
@@ -369,6 +370,7 @@ impl Call {
     }
 
     /// Compare the complete register and borrowing correspondence with the archived shape.
+    #[cfg(test)]
     pub(super) fn check_comparison(&self, comparison: &Value) -> Result<()> {
         if self.comparison_body()? != *comparison {
             return Err(validation(
@@ -423,4 +425,16 @@ impl Call {
         result["projection_hash"] = json!(hash(&("llmlang-dependent-syscall-abi/v1", &result))?);
         Ok(result)
     }
+}
+
+/// Preserve the comparison diagnostic when an ordinary workspace candidate lacks review evidence.
+pub(super) fn unreviewed_diagnostic(
+    package: &Package, row: &Value, edge: &obligations::ResolvedCall,
+) -> Result<Value> {
+    let ordinary: SemanticFunction = serde_json::from_value(row.clone())?;
+    let body = serde_json::from_value(ordinary.canonical_body.clone())?;
+    let call = Call::from_ordinary(&body)?;
+    let comparison = SemanticFunction::new(&ordinary.function_signature_hash, call.comparison_body()?,
+        &ordinary.provided_contract_hash, &ordinary.arch, &ordinary.os).map_err(validation)?;
+    call.diagnostic(package, &serde_json::to_value(comparison)?, edge)
 }

@@ -402,11 +402,15 @@ fn validate_branch(
     }
 }
 
-/// Keep comparison bodies out of candidate and published FUNCTIONS rows.
-pub(crate) fn check_admission(ast: &Value) -> Result<()> {
+/// Check the workspace form while keeping dependent calls out of publications.
+pub(crate) fn check_admission(ast: &Value, published: bool) -> Result<()> {
     let dependent = ast["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
         .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<"));
     if dependent {
+        let tail = &ast["body"]["statements"][0]["value"];
+        if !published && tail["kind"] == "package_call" && tail["signature"].get("abi_operands").is_some() {
+            return Ok(());
+        }
         return Err(invalid("dependent package-call bodies require checked extent, outcome and frame evidence"));
     }
     Ok(())
@@ -419,7 +423,7 @@ mod tests {
     use crate::canonical_ast::{decode_body, encode_body};
     use crate::semantic_identity::{body_hash, SemanticFunction};
 
-    /// Check the independent wire shape and preserve the FUNCTIONS gate for scoped ABI calls.
+    /// Check the independent wire shape and the workspace-only FUNCTIONS form.
     #[test]
     fn scoped_abi_call_round_trips_without_admission() {
         let contract = "cd".repeat(32);
@@ -459,11 +463,11 @@ mod tests {
         };
         let function = SemanticFunction::new(&"de".repeat(32), ast, &contract, "x86_64", "linux").unwrap();
         let row = serde_json::to_value(&function).unwrap();
-        for published in [false, true] {
-            let refused = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
-                "functions", &function.impl_hash, &row, published).unwrap_err();
-            assert!(refused.to_string().contains("require checked extent, outcome and frame evidence"), "{refused}");
-        }
+        crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+            "functions", &function.impl_hash, &row, false).unwrap();
+        let refused = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+            "functions", &function.impl_hash, &row, true).unwrap_err();
+        assert!(refused.to_string().contains("require checked extent, outcome and frame evidence"), "{refused}");
     }
 
     /// The independently encoded vector keeps ordinary branches and positional loans.

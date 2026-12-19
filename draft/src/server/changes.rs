@@ -1079,6 +1079,7 @@ pub(crate) fn stamp_unified_selection(
         .get_mut("structure_bindings")
         .expect("structure binding table")
         .clear();
+    super::publication::prune_external_verification(&mut view);
     let graph = llmlang_spg::Graph::from_named_package(&view, Some(owner))
         .map_err(crate::validation)?;
     let manifest = selected_manifest_from_graph(&graph, &selection).map_err(crate::validation)?;
@@ -1469,7 +1470,7 @@ fn project_unified_byte_transfer(
     parsed: &llmlang_spg::FunctionSignature,
     tail: &llmlang_spg::canonical_ast::syscall_adapter::SyscallTail,
     target: native::Target<'_>,
-) -> Result<llmlang_spg::named_function_text::NamedFunctionText> {
+) -> Result<llmlang_spg::canonical_ast::AstEnvelope> {
     if target != ("x86_64", "linux") {
         return Err(invalid("dependent read/write requires Linux x86-64 scope"));
     }
@@ -1478,9 +1479,7 @@ fn project_unified_byte_transfer(
     llmlang_spg::resolve_function_signature(
         &package.manifest, &reference.function_signature_hash, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
     ).map_err(|_| invalid("dependent read/write requires the exact registered builtin.syscall signature"))?;
-    llmlang_spg::named_function_text::NamedFunctionText::from_syscall_adapter(
-        tail, &parsed.typed, reference,
-    ).map_err(crate::validation)
+    super::dependent_syscall::Call::project(tail, parsed, reference)?.ordinary_body(parsed)
 }
 
 /// Project an authored unified function and stage it with its semantic
@@ -1526,9 +1525,8 @@ fn put_unified_function(
 
         if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
             if tail.main == "builtin::syscall" {
-                let text = project_unified_byte_transfer(package, parsed, &tail, (arch, os))?;
-                let ast = text.syscall_adapter_body().map_err(crate::validation)?;
-                return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+                let ast = project_unified_byte_transfer(package, parsed, &tail, (arch, os))?;
+                return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), None);
             }
         }
         let projection = super::dependent_buffer_source::project_forwarding(
@@ -3026,22 +3024,23 @@ pub(super) fn apply_with_provider_check<'a>(
     for implementation in &proposed_functions {
         let function = &candidate.tables["functions"][implementation];
         let ast = &function["canonical_body"];
-        if ast["body"]["kind"] != "syscall_adapter" {
+        llmlang_spg::canonical_ast::syscall_adapter::check_admission(ast).map_err(crate::validation)?;
+        let Some(reference) = super::dependent_syscall::scoped_requirement(ast)? else {
             continue;
-        }
-        let reference: llmlang_spg::canonical_ast::PackageCall =
-            serde_json::from_value(ast["body"]["call"].clone())?;
+        };
         let import = llmlang_spg::unified_imports::from_rows(&candidate.tables["imports"], false)
             .map_err(crate::validation)?.into_iter()
             .find(|import| import.kind == llmlang_spg::unified_imports::ImportType::NativePackage
                 && import.library == reference.package_slot && import.version.is_some())
             .ok_or_else(|| invalid("dependent read/write requires an exact builtin version pin"))?;
         let edge = check_builtin(&import, &reference)?;
-        let call = super::dependent_syscall::Call::from_comparison(&candidate, function)?;
-        let evidence = call.diagnostic(&candidate, function, &edge)?;
-        llmlang_spg::canonical_ast::syscall_adapter::check_admission(ast).map_err(|error| {
-            crate::validation(error).with_verification(json!({"dependent_syscall_abi": evidence}))
-        })?;
+        let ordinary = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, function)
+            .map_err(crate::validation)?;
+        if super::dependent_syscall::ordinary_review(&candidate, &ordinary, &edge)?.is_none() {
+            let evidence = super::dependent_syscall::unreviewed_diagnostic(&candidate, function, &edge)?;
+            return Err(crate::validation("ordinary scoped syscall call requires the reviewed builtin publication")
+                .with_verification(json!({"dependent_syscall_abi": evidence})));
+        }
     }
     write_selection(owner, &mut candidate, &selected, &exports, &structures)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;

@@ -320,6 +320,9 @@ pub(super) fn prefix_rewrite(
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::native::dependent_tail::is_body(&row["canonical_body"]) {
+        if let Some(reference) = super::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+            return Ok(json!({"package_call": reference}));
+        }
         let envelope = decode_row(package, row)?;
         let sites = llmlang_spg::canonical_ast::dependent_call::call_sites_from_body(&envelope.body)
             .map_err(validation)?;

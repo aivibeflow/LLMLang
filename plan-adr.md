@@ -3642,7 +3642,20 @@ validator derives the obligation under the ordinary ImplHash and
 compares it against the stored obligation set. A transient comparison
 with both ordinary wrappers reproduces the authoring obligation
 identities. The validator refuses an empty or incomplete set. This
-comparison does not enable storage of the candidate FUNCTIONS rows.
+comparison does not enable publication of the candidate FUNCTIONS rows.
+
+Ordinary `read` and `write` can now be staged through the workspace
+authoring API after resolving the exact reviewed builtin publication
+and replaying the correspondence. The ordinary bodies and their
+resolved primitive obligations survive a cold server reopen. The
+workspace codec accepts their scoped call shape, while the published
+codec and commit gate continue to reject these rows. The workspace
+test uses the restored exact builtin. Authoring against a different
+builtin publication still refuses before any candidate is stored.
+The cold replay uses the File store. Recomputing the local workspace
+selection ignores verification rows with external endpoints, as the
+publication view already does. Source validation still re-derives and
+checks those obligations against the linked package graph.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

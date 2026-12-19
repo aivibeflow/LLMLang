@@ -66,30 +66,27 @@ pub(super) fn publication_view(server: &Server, program: &Program) -> Result<Gra
             .map_err(validation)?;
         }
     }
-    // Cross-package call obligations reference provider implementations and
-    // provider-staged contracts; they are not members of the caller's
-    // publication. Internal obligations stay and keep the calls adjacency
-    // that brings internal callees into the membership.
+    prune_external_verification(&mut view);
+    // The owning package name binds the unified STATIC_VARIABLES identity
+    // (U-SV-2, U-SV-5); for historical packages the name is unused.
+    Graph::from_named_package(&view, Some(&program.name)).map_err(validation)
+}
+
+/// Keep the internal call adjacency while excluding evidence with external endpoints from a local view.
+pub(super) fn prune_external_verification(view: &mut llmlang_spg::Package) {
     let local = |table: &str, hash: Option<&str>| {
-        hash.is_none_or(|hash| program.tables[table].contains_key(hash))
+        hash.is_none_or(|hash| view.tables[table].contains_key(hash))
     };
-    let mut dropped = std::collections::BTreeSet::new();
-    view.tables
-        .get_mut("verification_obligations")
-        .expect("obligation table")
-        .retain(|_, row| {
-            let keep = local("functions", row["caller_impl_hash"].as_str())
+    let dropped: BTreeSet<_> = view.tables["verification_obligations"].iter()
+        .filter(|(_, row)| {
+            !(local("functions", row["caller_impl_hash"].as_str())
                 && local("functions", row["callee_impl_hash"].as_str())
                 && local("structures", row["struct_impl_hash"].as_str())
                 && local("contracts", row["public_contract_hash"].as_str())
-                && local("contracts", row["caller_required_contract_hash"].as_str());
-            if !keep {
-                dropped.insert(
-                    row["obligation_hash"].as_str().unwrap_or_default().to_owned(),
-                );
-            }
-            keep
-        });
+                && local("contracts", row["caller_required_contract_hash"].as_str()))
+        }).map(|(hash, _)| hash.clone()).collect();
+    view.tables.get_mut("verification_obligations").expect("obligation table")
+        .retain(|hash, _| !dropped.contains(hash));
     view.tables
         .get_mut("verification_runs")
         .expect("run table")
@@ -98,9 +95,6 @@ pub(super) fn publication_view(server: &Server, program: &Program) -> Result<Gra
                 .as_str()
                 .is_none_or(|hash| !dropped.contains(hash))
         });
-    // The owning package name binds the unified STATIC_VARIABLES identity
-    // (U-SV-2, U-SV-5); for historical packages the name is unused.
-    Graph::from_named_package(&view, Some(&program.name)).map_err(validation)
 }
 
 /// The explicit selection of the candidate, collected as the union across all

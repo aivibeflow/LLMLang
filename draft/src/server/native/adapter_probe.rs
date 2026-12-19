@@ -191,7 +191,7 @@ fn exercise_io(
     premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<()> {
     let directory = crate::tests::private_state_directory();
-    let mut server = Server::open(directory.path())?;
+    let mut server = Server::open_with_store(directory.path(), crate::StateStore::File)?;
     assert!(server.state.snapshots.is_empty());
     let restored = server.call("import_package", json!({"path": archive}))?;
     assert_eq!(restored["package_name"], BUILTIN);
@@ -241,6 +241,13 @@ fn exercise_io(
     assert_eq!(refused.code, "MissingDependency", "{refused}");
     assert!(refused.message.contains("recorded build inputs differ"), "{refused}");
     let artifact = built["artifact"].as_str().ok_or_else(|| validation("missing builtin artifact"))?;
+    let (workspace, revision) = stage_reviewed_transfers(&mut server, version)?;
+    drop(server);
+    let mut server = Server::open_with_store(directory.path(), crate::StateStore::File)?;
+    let staged = server.workspace(&workspace)?;
+    assert_eq!(staged.revision, revision);
+    let linked = server.combined_package(&staged.program)?;
+    server.validate_sources(&staged.program, &linked)?;
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let dependent = dependent_tail::comparison(
@@ -323,4 +330,49 @@ fn exercise_io(
         dependent.check_trace(&observed.stdout)?;
     }
     Ok(())
+}
+
+/// Rehearse routine workspace authoring while retaining the publication gate.
+fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Result<(String, u64)> {
+    let workspace = server.call("create_package", json!({
+        "name": "syscalls", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, "unified": true,
+    }))?;
+    let id = workspace["workspace_id"].as_str().expect("workspace identity").to_owned();
+    let prepared = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": workspace["revision"], "idempotency_key": "retain-reviewed-builtin",
+        "operations": [
+            {"op": "put_import", "library": BUILTIN, "type": "native_package", "version": builtin_version},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_interface", "id": "syscall", "name": "builtin.syscall",
+                "signature": llmlang_spg::primitive::SYSCALL_I64_SIGNATURE, "public_contract": {"local": "plain"}},
+        ],
+    }))?;
+    let contract = &prepared["identities"]["plain"];
+    let mut operations = Vec::new();
+    for (name, number, buffer) in [("read", 0, "WriteBuffer"), ("write", 1, "ReadBuffer")] {
+        let signature = format!("(fd: U32, buf: {buffer}<count>, count: USize) -> I64");
+        let interface = format!("{name}_interface");
+        operations.extend([
+            json!({"op": "put_function", "id": name, "signature": signature,
+                "canonical_body": format!("{{ builtin::syscall({number}, fd, buf, count) }}"),
+                "provided_contract": contract, "arch": "x86_64", "os": "linux"}),
+            json!({"op": "put_interface", "id": interface, "name": format!("syscalls.{name}"),
+                "signature": signature, "public_contract": contract}),
+            json!({"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+                "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
+        ]);
+    }
+    let staged = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": prepared["revision"], "idempotency_key": "reviewed-transfer-candidates",
+        "operations": operations,
+    }))?;
+    let revision = staged["revision"].as_u64().expect("staged revision");
+    assert_ne!(staged["identities"]["read"], staged["identities"]["write"]);
+    let inspected = server.call("inspect_spg", json!({"workspace_id": id, "mode": "raw"}))?;
+    assert_eq!(inspected["tables"]["functions"].as_object().expect("function table").len(), 2);
+    let refused = server.call("commit_workspace", json!({"workspace_id": id, "expected_revision": revision}))
+        .err().expect("workspace-only call was published");
+    assert!(refused.message.contains("restricted to workspaces"), "{refused}");
+    assert!(!server.state.snapshots.contains_key(&unified_key("syscalls")));
+    Ok((id, revision))
 }
