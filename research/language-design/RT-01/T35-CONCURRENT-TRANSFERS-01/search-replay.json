@@ -1,0 +1,14 @@
+{
+  "model_sha256": "979b6941565a7aa693ab34d6324dc0486c90319706cddd2db9237616985c4269",
+  "configuration": "no_fair_first",
+  "37": {
+    "distinct": 18947,
+    "generated": 94247,
+    "pending": 15936
+  },
+  "91": {
+    "distinct": 11302,
+    "generated": 54279,
+    "pending": 9647
+  }
+}
