@@ -1,6 +1,6 @@
 # Implementation plan for a self-hosted SAT/SMT solver
 
-**Status:** Planned; architecture accepted in [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+**Status:** The initial research criteria are complete for the declared profiles. Architecture is accepted in [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md). The subsequent implementation, integration and qualification work remains open.
 **Dependencies:** [native VCG](PLAN.md#27-native-verification-ir-and-certified-vcg),
 [Lean](plan-lean.md), [bootstrap](plan-bootstrap.md), [trusted Toolchain](plan-trusted-toolchain.md),
 RT-07/32/33/36. See the [research and benchmark protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md).
@@ -8,7 +8,9 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 
 ## A. Research and formalization
 
-| ID | Open task and exit evidence |
+The [independent exit review](research/formal-verification/RT-33/RT-33-SMT-INITIAL-EXIT-REVIEW.md) confirms all six written criteria for the declared initial research profiles. The benchmark protocol is specified; measurement, production admission and bootstrap execution have their own later criteria.
+
+| ID | Task and exit evidence |
 | --- | --- |
 | SMT-01 | Inventory Z3/cvc5/veriT and verified SAT/SMT research, pin versions, licenses, algorithm and proof boundaries; document reuse versus independent implementation. |
 | SMT-02 | Formalize Boolean, numeric, bit-vector and initial theory semantics, sorted terms, total/partial operations and mathematical versus machine arithmetic; audit unsupported cases. [Checked four-bit semantics](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md). |

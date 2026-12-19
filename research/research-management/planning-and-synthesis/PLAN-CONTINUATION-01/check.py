@@ -34,6 +34,7 @@ ROADMAPS = {
 }
 
 ROADMAP_CLOSURES = {
+    "SMT-01–06:": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-EXIT-REVIEW.md",
     "VCG-01:": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md",
     "VCG-02:": "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md",
     "VCG-03:": "research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md",
