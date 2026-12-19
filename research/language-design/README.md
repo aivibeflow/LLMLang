@@ -65,6 +65,7 @@ This direction groups related research studies without changing their RT identif
 - [T20 split fulfillment](RT-01/RT-01-T20-SPLIT-FULFILLMENT.md) checks 24,742 reachable states and detects two ownership errors that preserve aggregate stock.
 - [T21 nested transactions](RT-01/RT-01-T21-NESTED-TRANSACTIONS.md) checks owner and outsider views through real SQLite savepoints over 155,582 observations.
 - [T22 asynchronous cancellation](RT-01/RT-01-T22-ASYNC-CANCELLATION.md) checks every request subset with real asyncio task cancellation and keeps delivery, publication and lease release observable.
+- [T23 out-of-order events](RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md) checks stream-local prefix application and exact running-total logs against independent replay.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
