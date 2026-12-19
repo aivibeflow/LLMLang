@@ -91,6 +91,7 @@ This direction groups related research studies without changing their RT identif
 - [T48 sequential and chunked equivalence](RT-01/RT-01-T48-CHUNK-EQUIVALENCE.md) proves full trace equality for partitioned inputs in Lean and compares 395,950 native account histories per optimization.
 - [T49 checked divide LLVM transformation](RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md) checks a one-call transformation of actual compiler-emitted LLVM IR across 13,500 result, event and divide-count observations.
 - [T50 linked x86-64 copy](RT-01/RT-01-T50-LINKED-COPY.md) checks the exact O3 ELF entry, 4,224 real ordered memory accesses and the separate modeled copy and ABI correspondence limits.
+- [T50 instruction-step replay](RT-01/RT-01-T50-STEP-CORRESPONDENCE.md) reconstructs 61 instructions from bytes and matches register, flag and memory predictions on every observed hardware step.
 - [T52 generation-checked queue](RT-01/RT-01-T52-GENERATION-QUEUE.md) checks 980 states and both consumer races, including stale resolution after slot reuse and pending-head fairness.
 - [T53 hierarchical quota transfers](RT-01/RT-01-T53-QUOTA-TRANSFERS.md) checks 156,832 states and actual threaded schedules for competition, settlement and immutable spending origins.
 - [T54 distributed payment](RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md) checks 960 states, a pending-reply cycle and 13 SQLite process exits per optimization across precommit and postcommit cuts.

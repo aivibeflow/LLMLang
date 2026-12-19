@@ -17,6 +17,8 @@ The optimized entry first copies `n mod 4` bytes using the scalar loop, then cop
 
 The binding identifies exact ELF bytes, source objects and model dependencies. An external x86 disassembler and a checked byte/CFG extraction identify the entry instructions. The mapping from all decoded x86 instructions and the relocated load state to the Lean block model is still **unsupported** as a kernel-checked correspondence. The arithmetic and frame proofs therefore apply under the declared interpretation. The finite native replay independently observes actual loaded instruction steps and the ABI return, rather than proving a universal machine theorem. The model assumes valid allocation permissions, immutable code, exclusive buffer access and standard processor semantics.
 
+The [independent instruction-step replay](RT-01-T50-STEP-CORRESPONDENCE.md) adds a raw byte decoder and compares the corresponding register, flag and memory predictions against 17,004 hardware steps on the same ELF. It checks a Lean arithmetic lemma explaining the single unobserved internal branch.
+
 ## Linked observations and controls
 
 The fixture uses the operating system to single-step only its own test child while running the real linked export. The observer shim sets known callee-saved registers and clears DF before the call. It reads back all 198 loaded entry bytes from the test child and checks the saved return address, records each effective buffer address and recognizes the final return by the saved program counter. On return it checks stack restoration, the original RBX, RBP and R12–R15 values, and the clear direction flag. The shim is a separate caller. It does not replace any part of the copied routine.
