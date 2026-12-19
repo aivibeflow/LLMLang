@@ -61,6 +61,13 @@ def validate(workflow):
             or markdown[0].get('continue-on-error', 'false') != 'false'):
         errors.append('the documentation path must run and propagate the tracked Markdown check')
 
+    registry = [step for step in steps
+                if step.get('run') == 'python3 -B tools/check_research_registry.py --base "$PR_BASE"']
+    if (len(registry) != 1 or 'if' in registry[0]
+            or registry[0].get('continue-on-error', 'false') != 'false'
+            or registry[0].get('env', {}).get('PR_BASE') != '${{ github.event.pull_request.base.sha }}'):
+        errors.append('scope must always check the research registry against the PR base and propagate failure')
+
     for name in sorted(REQUIRED_SUITES):
         job = jobs.get(name, {})
         needs = ['scope', 'llmlang-server-build'] if name in SHARED_SERVER_CONSUMERS else 'scope'

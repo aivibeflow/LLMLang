@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "call-dependency-coverage",
+      "goal": "Determine which call dependencies the Toolchain can recover from source and graph records.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md",
+        "r2": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The comparison pins the SPG rules and versions the recursive model, then checks static pins, selected providers and native imports against source occurrences.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "An independent enumeration detects a missing edge and a stale edge after recursive rebinding. The callback fixture records an opaque target as incomplete coverage.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency-recomputation",
+      "goal": "Identify the inputs required for safe reuse by comparing retained Toolchain state with full recomputation.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-06/RT-06-NATIVE-INPUT-RECOMPUTATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Retained and cold catalogs agree on all 264 native calls across two archive assignments and two optimization levels. Replacing the archive changes results even when the conditional proof tag stays fixed.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The policy tracks nested bindings, reachable recursive groups, exact native inputs and proof assumptions. It recommends recomputation when the target set is unknown.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compiler-invalidation",
+      "goal": "Test whether partial compiler recomputation preserves the outcome of a clean build after a dependency change.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md",
+        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Cold and primed verification agreed on 28 guarded-call pairs. The separate native rebuild comparison distinguished reused verification from rebuilt machine code.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "build-action-authority",
+      "goal": "Establish which build inputs and authorities allow an action result to be shared remotely.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The registry comparison distinguished manifest decoding from selective proof reuse under edition, body, contract and verifier changes.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Classify actions by determinism. Compare action encodings and dependency discovery against a clean rebuild and test remote reuse after changing an input, registry order, tool identity or authority.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "native-build-workloads",
+      "goal": "Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md",
+        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The native replay separates the shipped syscall example from generated two-function and twelve-function packages with local body and shared-contract edits.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The shipped package replay compares five fresh and primed pairs per edit for a changed greeting and an unused dependency addition. It also checks stale provider rejection.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incremental-build-comparison",
+      "goal": "Measure the cost and correctness of reuse under matched build conditions.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md",
+        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The pipeline comparison records host contention, tool versions, concurrency, timing spread, solver and compiler work, and output differences across 50 paired trials.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The local cache prototype checks process outcomes in 21 full and incremental build pairs. Only unchanged package actions avoid compilation, and the cache rejects corrupted artifacts.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification-artifact-cache",
+      "goal": "Measure when reuse of stored proof artifacts remains sound across verification engines.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md",
+        "r2": "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+        "r3": "research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "SQLite trials exercised separate modular and closed receipts and recovery. The production spelling study distinguished obligation generation from solver verdict reuse.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare cold verification and reuse with independently replayable Lean and SMT artifacts. Document temporal scope, trusted components and costs, and resolve every false admission on the adversarial corpus.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "The Lean replay checks caller and closure evidence separately on late rebinding, pinned replacement, reversed effects and a broadened contract.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    }
+  ]
+}

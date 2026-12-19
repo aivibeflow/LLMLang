@@ -8,6 +8,8 @@ This direction groups related research studies without changing their RT identif
 
 ## Browse by topic
 
+- [Study registry](registry/README.md) · Goals, completion tests, remaining work and evidence
+
 - [Planning and synthesis](planning-and-synthesis/README.md) · Taxonomy, dependencies and candidate options
 - [Inventory, quality and reproducibility](inventory-quality-and-reproduction/README.md) · RT-00
 

@@ -13,6 +13,38 @@ flowchart LR
 
 The [scoped disposition inputs](PLAN-RECONCILIATION-01/open-items.json) identify evidence and remaining work. The [machine reconciliation](PLAN-RECONCILIATION-01/evidence.json) preserves all 79 pinned checkbox entries, heading, line and scope. Of those, 62 already had a checked status. The other 17 contain five broader technical claims, nine external-evidence studies and three final synthesis deliverables. The [feature audit](FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses all 144 registry entries, 18 pairs and 26 groups. The [architecture recommendations](ARCHITECTURE-RECOMMENDATIONS.md) explain the trade-offs and tests that could change the guidance for every one of the 29 numbered open design questions. The [parsed comparison](PARSED-PROFILE-PUBLICATION-COMPARISON.md) uses the same finite source workload and exact publication cases for four policy bundles. It cannot rank fully implemented candidate languages in the absence of shared performance, interoperability, evolution and usability evidence.
 
+## Live study coverage
+
+The [registry](../registry/README.md) and [report index](../../../RESEARCH.md#study-reports-by-id)
+track the current plan. Earlier receipts below describe their own pinned inputs.
+The migration starts with 103 rows at `ed47c9fd` and accounts for 141 rows
+after the review. The counts include seven archived CLI delivery checks.
+They measure bookkeeping coverage. Workload, importance and evidence quality
+differ across studies.
+
+| Change | Rows | Scope |
+| --- | ---: | --- |
+| Retained checked | 58 | Includes the seven historical delivery checks |
+| Retained open | 26 | Existing follow-ups with explicit tests |
+| Reopened | 19 | Bounded results with outstanding requirements |
+| Restored or made explicit | 38 | Thirteen former checklist items, §§7.6–7.7 and 23 other investigations previously described in prose, including synthesis |
+
+The 19 reopened rows retain the original reports. The remaining tests cover
+allocator replays, proof routing, round-trip mutations, evidence quality,
+capability issuance, VCG-04 and VCG-08, object lineage, type and caller effects,
+DMA, two LLVM tasks, two package and migration tasks, and five held-out
+comparisons for LMQL, BAML, Guidance, Outlines and XGrammar. The 38 added
+rows include eight scoped completions. This yields 66 completed, 74 partial
+and one unstarted record after incorporating the X64-M4 audit and the
+SMT-01–06 exit review. Later totals come from the checker.
+
+Run `python3 -B tools/check_research_registry.py` at the repository root
+to check live links and verdicts. In a full clone, run
+`python3 -B research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/check.py --pin HEAD`
+for a new receipt from the committed tree. The checker uses stable IDs for
+registry revisions and preserves the earlier matching rules for historical
+pins. Keep each historical receipt with its original evidence.
+
 ## Remaining studies and premises
 
 | Plan scope | Work present and next missing evidence |
