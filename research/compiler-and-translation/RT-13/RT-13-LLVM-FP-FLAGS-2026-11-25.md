@@ -39,6 +39,8 @@ The result covers one arithmetic pattern, one zero operation, one classification
 
 ## Reproduce
 
+The [source identity follow-up](../../research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) resolves the original reference driver's basename-only field and adds the primary driver identity. The four paths are qualified in the current receipt. Two fresh replays on the exact LLVM version match every archived experimental outcome and native result digest. The original receipt remains available at revision `6361ff9c47719d6feb24b5839236895a4e2dd55b`.
+
 Use CPython 3.12.14 and Debian LLVM 19.1.7 with `clang`, `llvm-as`, `opt` and `llc` on an x86-64 FMA Linux target.
 
 ```sh

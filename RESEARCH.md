@@ -27,6 +27,8 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 
 ## Stage 0 — Research inventory and evidence hygiene
 
+- [Receipt source resolution](research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) checks 1,336 source declarations in 747 receipts, verifies six producer aliases and three historical pins, and reproduces the LLVM flag outcomes with four path-qualified source inputs.
+
 ### 0.1 Reconcile the research corpus
 
 **Current pinned reconciliation (2026-12-18):** The [corpus audit](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) inventories 4,266 files at `9176a014`, restores three historical source citations and indexes the thread-publication study. The study records a scoped translation gap, external retrieval results and snapshot identity. Semantic relationship coverage remains partial.

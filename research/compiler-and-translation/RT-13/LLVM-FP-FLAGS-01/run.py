@@ -11,6 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
 spec = spec_from_file_location("binary64", HERE.parent / "BINARY64-CONTRACTION-01" / "run.py")
 numeric = module_from_spec(spec)
 spec.loader.exec_module(numeric)
@@ -122,11 +123,12 @@ def run(directory, clang, assembler, optimizer, compiler):
         scratch.mkdir()
         result[f"O{level}"] = check_profile(scratch, clang, assembler, optimizer, compiler, level,
                                             triples, reference, stdin)
-    sources = (HERE / "operations.ll", HERE / "host.c", HERE.parent / "BINARY64-CONTRACTION-01/run.py")
+    sources = (Path(__file__).resolve(), HERE / "operations.ll", HERE / "host.c",
+               HERE.parent / "BINARY64-CONTRACTION-01/run.py")
     return {
         "format": "rt13-llvm-fp-flags/1", "python": sys.version.split()[0], "versions": versions,
         "rows_per_profile": len(triples),
-        "source_sha256": {path.name: sha256(path.read_bytes()).hexdigest() for path in sources},
+        "source_sha256": {path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest() for path in sources},
         "input_sha256": sha256(stdin.encode()).hexdigest(), "profiles": result,
     }
 

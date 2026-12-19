@@ -8,6 +8,8 @@ Research documents are exploratory evidence and do not change the candidate or n
 
 For autonomous studies, follow the [research completion checklist](../PLAN.md#autonomous-research) and [report template](templates/REPORT-TEMPLATE.md). Record the finding, its limits and any architecture recommendation separately from project decisions.
 
+The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
+
 The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) maps source blocks and observed public acquisition status across 1,249 research documents. Exact retrieval, link presence and verification of the cited claim are separate evidence.
 
 The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) records the current decision baseline for this research snapshot and separates adopted rules from outstanding validation.
