@@ -3763,9 +3763,18 @@ and its exact `syscalls.close` interface, recreated the shipped
 `c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac`
 cleanup body. The authoring call reached the unconditional admission
 gate in [put_unified_function](draft/src/server/changes.rs) and returned
-`File cleanup requires the admitted exact close provider`. The retained
-pin resolved. The remaining work is to connect the ordinary close
-evidence to File cleanup authoring and prove the ownership transition.
+`File cleanup requires the admitted exact close provider`.
+
+The cleanup diagnostic now replays the exact retained interface and
+target binding, the ordinary close body and its stored call obligation
+against the linked builtin. It checks the approved status outcome and
+conditional descriptor-release effect. A separate query identity links
+the proposed cleanup source and signature to those inputs. The cold
+probe compares this evidence with the provider's own verification and
+checks that a missing publication or a different resource operation
+supplies no conditional premise. The workspace revision is preserved on
+all refusal paths. File cleanup still requires proof of the ownership
+transition before its body can be staged.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

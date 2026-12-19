@@ -371,6 +371,9 @@ fn exercise_io(
     assert_eq!(built["exports"]["syscalls.fcntl"], native_fcntl.to_string());
     assert_eq!(built["exports"]["syscalls.open"], native_open.to_string());
     assert_eq!(built["exports"]["syscalls.openat"], native_openat.to_string());
+    let close = &exports["syscalls.close"];
+    check_file_cleanup_provider(&mut cold, loaded["version_hash"].as_str().expect("syscalls version"),
+        close, &builtin_impl, &ordinary[close])?;
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let comparison_directory = crate::tests::private_state_directory();
@@ -508,6 +511,70 @@ fn exercise_io(
         assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stderr));
         dependent.check_trace(&observed.stdout)?;
     }
+    Ok(())
+}
+
+/// Replay the shipped cleanup shape against the cold ordinary close provider.
+fn check_file_cleanup_provider(
+    server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value,
+) -> Result<()> {
+    let workspace = server.call("create_package", json!({
+        "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+    }))?;
+    let id = &workspace["workspace_id"];
+    let import = |version: &str| json!({"op": "put_import", "library": "syscalls", "type": "native_package", "version": version});
+    let variants = ["ReadOnly", "WriteOnly", "ReadWrite"].map(|name| json!({"name": name, "payload": []}));
+    let prepared = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": workspace["revision"], "idempotency_key": "cleanup-enum",
+        "operations": [
+            import(version),
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_interface", "id": "close", "name": "syscalls.close", "signature": "(fd: U32) -> I64",
+                "public_contract": {"local": "plain"}},
+            {"op": "put_enum", "id": "access", "name": "stdlib.FileAccess", "copy_policy": "copyable",
+                "variants": variants},
+        ],
+    }))?;
+    let file = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": prepared["revision"], "idempotency_key": "cleanup-record",
+        "operations": [{"op": "put_structure", "id": "File", "name": "stdlib.File", "parents": [],
+            "copy_policy": "forbidden", "cleanup": "dispose", "resource": {"field": "fd", "profile": "linux_file_descriptor"},
+            "fields": [{"name": "fd", "type": "I32"}, {"name": "access", "type": {
+                "constant_hash": prepared["identities"]["access"]
+            }}]}],
+    }))?;
+    let pin = file["identities"]["File"].as_str().expect("File declaration identity");
+    let signature = format!(r#"safe (self: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{pin}"}}}}) -> Unit"#);
+    let body = "{ let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) }); }";
+    let proposal = |source: &str| json!({"op": "put_function", "id": "dispose", "signature": signature,
+        "canonical_body": source, "provided_contract": prepared["identities"]["plain"], "arch": "x86_64", "os": "linux"});
+    let request = |key: &str, operations: Vec<Value>| json!({
+        "workspace_id": id, "expected_revision": file["revision"], "idempotency_key": key, "operations": operations,
+    });
+    let rejected = server.call("apply_change_set", request("cleanup-exact", vec![proposal(body)])).unwrap_err();
+    let report = &rejected.verification.expect("cleanup verification diagnostic")["file_cleanup"];
+    assert_eq!(report["status"], "REQUIRES_OWNERSHIP_PROOF");
+    let provider = &report["provider"];
+    assert_eq!(provider["status"], "CONDITIONAL", "{report}");
+    assert_eq!(provider["release"]["callee_impl_hash"], close);
+    assert_eq!(provider["primitive_call"]["callee_impl_hash"], builtin);
+    let evidence = &provider["provider_evidence"];
+    for field in ["obligation_hash", "primitive_contract_hash", "correspondence"] {
+        assert_eq!(evidence[field], expected[field]);
+    }
+    let stale = server.call("apply_change_set", request("cleanup-unavailable", vec![
+        import(&"ff".repeat(32)), proposal(body),
+    ])).unwrap_err();
+    let unavailable = &stale.verification.expect("unavailable close diagnostic")["file_cleanup"]["provider"];
+    assert_eq!(unavailable["status"], "REJECTED");
+    assert_eq!(unavailable["code"], "MissingDependency");
+    let wrong = server.call("apply_change_set", request("cleanup-wrong-operation", vec![
+        proposal(&body.replace("syscalls::close", "syscalls::fcntl")),
+    ])).unwrap_err();
+    assert!(wrong.message.contains("single exact syscalls.close call"), "{wrong}");
+    assert!(wrong.verification.is_none());
+    assert_eq!(server.workspace(id.as_str().expect("workspace id"))?.revision,
+        file["revision"].as_u64().expect("file revision"));
     Ok(())
 }
 

@@ -813,7 +813,10 @@ impl Server {
                     dependent_syscall::resolve_builtin(provider, reference)
                 },
             )
-        }).map_err(|error| dependent_buffer_source::with_provider_selection(self, current, error))?;
+        }).map_err(|error| {
+            let error = dependent_buffer_source::with_provider_selection(self, current, error);
+            native_resource::stdio_shape::with_close_selection(self, current, error)
+        })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {

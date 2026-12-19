@@ -523,6 +523,21 @@ pub(super) fn approved_descriptor(
     Ok(None)
 }
 
+/// Recognize the conditional Linux close effect required by an affine release.
+pub(super) fn is_recorded_close_effect(evidence: &Value) -> Result<bool> {
+    let entry: Entry = serde_json::from_value(evidence.clone())?;
+    Ok(matches!(entry, Entry::Recorded {
+        syscall, number: 3, outcome, effects, ..
+    } if syscall == "close" && close_effect(&outcome, &effects)))
+}
+
+/// Recognize the status result and may-close effect shared by both representations.
+fn close_effect(outcome: &Outcome, effects: &[Effect]) -> bool {
+    matches!(outcome, Outcome::ValueRange {
+        min_success: 0, max_success: 0, meaning: ValueMeaning::Status, can_fail: true,
+    }) && effects.iter().any(|effect| matches!(effect, Effect::MayCloseDescriptor))
+}
+
 /// Recover the byte-count model from the exact authorized registry entry.
 pub(super) fn approved_byte_transfer(
     function: &Value, builtin_version: &str, builtin_implementation: &str,
@@ -728,10 +743,7 @@ pub(super) fn resource_boundary(
                     Outcome::ValueRange { min_success: 0, max_success: 2147483647,
                         meaning: ValueMeaning::FileDescriptor, can_fail: true })
                     && effects.iter().any(|effect| matches!(effect, Effect::AllocateDescriptor)),
-                Operation::Release => matches!(outcome,
-                    Outcome::ValueRange { min_success: 0, max_success: 0,
-                        meaning: ValueMeaning::Status, can_fail: true })
-                    && effects.iter().any(|effect| matches!(effect, Effect::MayCloseDescriptor)),
+                Operation::Release => close_effect(outcome, effects),
                 Operation::Get => false,
             })
     {

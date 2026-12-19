@@ -1,8 +1,12 @@
 //! Check the shipped File boundary up to exact provider admission.
 use super::{native, native_record, validation, Operation, Package, Result};
-use llmlang_spg::structure::{receiver_type, ReceiverMode, ResourceProfile};
+use crate::{dependent_syscall, hash, obligations::ResolvedCall, primitive_contracts, publication,
+    syscall_contracts, unified_resolution::RequiredPins, Program, Server, ServerError};
+use llmlang_spg::{canonical_ast::PackageCall, structure::{receiver_type, ReceiverMode, ResourceProfile},
+    unified_imports::Import};
 use quote::ToTokens;
-use serde_json::Value;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
 use syn::{parse_quote, Block, Expr, ExprCall, Pat, Stmt};
 
 fn call_name(call: &ExprCall) -> Option<String> {
@@ -227,4 +231,64 @@ pub(crate) fn check_cleanup(source: &str) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+/// Attach exact provider evidence to a File cleanup candidate that still requires an ownership proof.
+pub(crate) fn with_close_selection(server: &Server, caller: &Program, mut error: ServerError) -> ServerError {
+    let Some(report) = error.verification.as_deref_mut().and_then(|value| value.get_mut("file_cleanup")) else {
+        return error;
+    };
+    report["provider"] = match close_selection(server, caller, report) {
+        Ok(evidence) => evidence,
+        Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
+    };
+    error
+}
+
+/// Replay the selected ordinary close body's exact obligation and conditional syscall premise.
+fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result<Value> {
+    let import: Import = serde_json::from_value(request["retained_import"].clone())?;
+    let reference: PackageCall = serde_json::from_value(request["required_release"].clone())?;
+    let target = native::LINUX_X86_64;
+    let mut pins = RequiredPins::default();
+    pins.path.push(caller.name.clone());
+    let (_, provider) = pins.select(server, caller, &import)?
+        .ok_or_else(|| pins.missing.expect("unresolved exact close pin"))?;
+    let selection = publication::select_package_binding(provider, &reference, "syscalls.close", target)?;
+    let inputs = provider.publication_inputs()?;
+    let binding = selection.resolved_dependent_binding(target, &inputs)?;
+    let close = selection.implementation_hash;
+    let row = &provider.tables["functions"][close];
+    if binding.interface.name != reference.qualified_interface
+        || binding.interface.interface_hash != reference.required_interface_hash
+        || binding.interface.required_contract_hash != reference.required_contract_hash
+        || row["provided_contract_hash"] != reference.required_contract_hash
+    {
+        return Err(validation("File cleanup requires the exact selected close contract and interface"));
+    }
+    let raw_requirement = dependent_syscall::scoped_requirement(&row["canonical_body"])?
+        .ok_or_else(|| validation("selected close has no reviewed ordinary syscall body"))?;
+    let linked = server.combined_package(provider)?;
+    let members = publication::verification_members(server, provider, target, &BTreeSet::from([close]))?;
+    let native_bindings = native::CallBindings {
+        package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+    };
+    let raw = dependent_syscall::resolved_scoped_call(&linked, row, raw_requirement, &native_bindings)?;
+    let reachable = BTreeSet::from([close, raw.callee_impl_hash.as_str()]);
+    let edges = BTreeMap::from([(close, vec![raw.callee_impl_hash.as_str()])]);
+    let primitive = primitive_contracts::resolve(&linked, &reachable, &edges, target)?;
+    let mut checked = server.review_scoped_transfers(provider, &linked, &reachable, &primitive.rows)?;
+    let evidence = checked.remove(close).ok_or_else(|| validation("missing conditional close evidence"))?;
+    if !syscall_contracts::is_recorded_close_effect(&evidence["correspondence"]["conditional_descriptor"])? {
+        return Err(validation("File cleanup requires the exact conditional close effect"));
+    }
+    let release = ResolvedCall { callee_impl_hash: close.into(),
+        required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
+    Ok(json!({
+        "status": "CONDITIONAL",
+        "query_hash": hash(&("llmlang-file-cleanup-provider/v1", request, &release, &raw, &evidence))?,
+        "release": release,
+        "primitive_call": raw,
+        "provider_evidence": evidence,
+    }))
 }

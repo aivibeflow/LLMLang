@@ -1437,14 +1437,7 @@ fn put_foreign_function(
 pub(super) fn pinned_package_requirement(
     package: &Package, slot: &str, name: &str,
 ) -> Result<llmlang_spg::canonical_ast::PackageCall> {
-    use llmlang_spg::unified_imports::{from_rows, ImportType};
-
-    let imports = from_rows(&package.tables["imports"], false).map_err(crate::validation)?;
-    if !imports.iter().any(|import| {
-        import.kind == ImportType::NativePackage && import.library == slot && import.version.is_some()
-    }) {
-        return Err(invalid(format!("operation requires an exact {slot} version pin")));
-    }
+    pinned_native_import(package, slot)?;
     let mut interfaces = package.tables["interfaces"].iter()
         .filter(|(_, row)| row["name"] == name);
     let (key, row) = interfaces.next()
@@ -1463,6 +1456,16 @@ pub(super) fn pinned_package_requirement(
     };
     exact_package_requirement_admission(package)(&reference).map_err(crate::validation)?;
     Ok(reference)
+}
+
+/// Read the proposed exact native package pin from the candidate's imports.
+fn pinned_native_import(package: &Package, slot: &str) -> Result<llmlang_spg::unified_imports::Import> {
+    use llmlang_spg::unified_imports::{from_rows, ImportType};
+
+    from_rows(&package.tables["imports"], false).map_err(crate::validation)?
+        .into_iter().find(|import| {
+            import.kind == ImportType::NativePackage && import.library == slot && import.version.is_some()
+        }).ok_or_else(|| invalid(format!("operation requires an exact {slot} version pin")))
 }
 
 fn project_unified_scoped_syscall(
@@ -1584,8 +1587,18 @@ fn put_unified_function(
         && super::native_resource::stdio_shape::has_file_cleanup_receiver(package, &parsed.typed)?
     {
         super::native_resource::stdio_shape::check_cleanup(source)?;
-        pinned_package_requirement(package, "syscalls", "syscalls.close")?;
-        return Err(invalid("File cleanup requires the admitted exact close provider"));
+        let reference = pinned_package_requirement(package, "syscalls", "syscalls.close")?;
+        let import = pinned_native_import(package, "syscalls")?;
+        let source_digest = crate::hash(&("llmlang-file-cleanup-source/v1", owner,
+            &package.manifest.language_version, &package.manifest.language_component_registry_digest,
+            (arch, os), &parsed.typed, provided, source))?;
+        return Err(invalid("File cleanup requires the admitted exact close provider")
+            .with_verification(json!({"file_cleanup": {
+                "status": "REQUIRES_OWNERSHIP_PROOF",
+                "source_digest": source_digest,
+                "retained_import": import,
+                "required_release": reference,
+            }})));
     }
     if llmlang_spg::canonical_ast::utf8_transfer::signature(parsed) {
         super::utf8_transfer::check_contract(package, provided, (arch, os))?;
