@@ -33,6 +33,8 @@ The diagram separates exact wire observations from the independent function mode
 
 Z3 and cvc5 both return these eight dispositions. Each refuses the two changed SMT-LIB sort controls, one for substituting a value where an address is required and one for substituting an address where a value is required. The runner preserves complete nonzero-exit diagnostics and separately checks the expected syntax of the result. The eight Lean theorem reports use only the recorded standard axiom basis. A SAT reply in this study is compared with an explicit Lean witness. The procedure does not parse or qualify full models returned by a solver. The five UNSAT replies remain external solver observations alongside the independent model proofs. An actual compiler and proof admission path still has to bind a stateful source claim to the exact array assertion or ordered trace.
 
+The [independent claim audit](../../research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) checked that Z3 prints a trailing `sat` after the error in each wrong-sort control. Both executions exit with status 1. This is concrete evidence for preserving transport and process status alongside the result text.
+
 The [array model follow-up](RT-33-SMT-ARRAY-MODELS.md) replays all six exact solver-returned finite models for the three SAT cases and checks malformed and inapplicable witness controls.
 
 ## Reproduction

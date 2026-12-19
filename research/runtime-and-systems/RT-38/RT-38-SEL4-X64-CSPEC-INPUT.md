@@ -28,6 +28,8 @@ The runner checks that the upstream target invokes `kernel_all_pp_wrapper` and c
 
 The two recipes agreed with their direct CMake equivalents, and the normalized C artifacts differed between domain settings. Both fixtures retain the generated fast-path setting. The [upstream baseline](RT-38-SEL4-X64-UPSTREAM-BASELINE.md) separately identifies its proof exclusion. LLMLang evidence that transfers an upstream proof still needs to bind the exact domain profile and theorem exclusions even if both source builds use the same named preset.
 
+The [independent claim audit](../../research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) explains why the stock preprocessed C digest differs from the one published in the earlier kernel build study. One regenerated C artifact reproduces both digests when each study's line-marker normalization is applied.
+
 This replay stops before UMM type and kernel theory generation and records zero Isabelle sessions. Exact official CI manifests and per-session logs are still unresolved. The two local inputs characterize the pinned open-source recipe under the recorded tools. They establish neither parity with every official job option nor a C refinement theorem. No generated kernel code was executed. No timing metrics were collected. The diagram reflects the recipe and comparison boundaries. Hosted Mermaid rendering was outside local validation.
 
 ## Reproduction

@@ -45,6 +45,7 @@ This direction groups related research studies without changing their RT identif
 - [Extended archived producer maps](RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md) check 49 complete digest maps and establish 86 further source roles.
 - [Historical producer input identities](RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md) establish the final 42 roles in the original 189-field provenance set.
 - [Recent verification claims](RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md) independently recheck six groups against 196 exact Git input identities.
+- [SMT and X64 claim audit](RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reconstructs archived scopes and witnesses, confirms X64 status counts, and reconciles two C digests by regenerating the underlying stock artifact.
 - [Direct document navigation](RT-00/RT-00-DOCUMENT-NAVIGATION-CLOSURE.md) rechecks reachability of all 1,495 pinned Markdown and MDX documents after 65 targeted links.
 - [Archived receipt source resolution](RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md) reviews 376 flagged inputs across every tracked file type.
 - [Shared wording and evidence roles](RT-00/RT-00-TEXT-OVERLAP.md) compares 997,578 document pairs, reviews all ten flagged relationships and replays two exact companion prototype suites.

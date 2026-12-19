@@ -18,7 +18,7 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ## Current compatibility evidence
 
-The [pinned plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md) inventories 79 checklist entries and preserves the broader and externally dependent studies. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
+The [pinned plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries, with 67 checked and 36 open in the verification continuation. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
 
 The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
@@ -810,7 +810,9 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** partially researched; selection semantics and policy remain open.
 ### 6.5 OS kernels and verified microkernel feasibility (RT-38)
 
-**Planned extension (not a result):** [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) defines X64-M0–M7 and benchmark families for proof preservation, binary correctness, policy, SMP and virtualization/DMA. Existing RV64 evidence remains scoped; no new result is claimed.
+The [X64 end-to-end verification plan](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) defines X64-M0–M7 and benchmark families for proof preservation, binary correctness, policy, SMP and virtualization/DMA.
+
+The [pinned PC99 build](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md) and [CSpec input replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md) check exact X64 kernel artifacts and the preprocessor handoff. An [independent claim audit](research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reproduces the default C hashes under both normalization conventions. X64 Isabelle replay remains open.
 
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
