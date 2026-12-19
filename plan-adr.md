@@ -3599,10 +3599,24 @@ scope, provider version or missing entry loan. The authoring tests
 reject a substituted prototype identity and reordered reported
 occurrences.
 
+The production call-obligation generator derives the comparison
+forwarder's package edges through the same target walk and typed
+occurrence resolver as native emission. The generator and emitter
+produce equal obligations for both resolved comparison branches.
+Each dependent binding commits to the selected provider's VersionHash
+and declared import pins. A republish can keep the VersionHash and
+selected implementation while changing an import pin. A File-backed
+publication replay changes one such pin and checks that both the
+verification context and obligation identities change. The Linux
+comparison also refuses the former transfer evidence after an import
+repin and rejects a native edge with missing publication inputs. This
+binding scope covers the provider's declared imports. Independent
+evidence for a transitive provider still has to carry its own inputs.
+
 ```mermaid
 flowchart LR
     Source["Typed caller and ordered operand slots"] --> Entry["Replay entry loans at the decoded occurrence"]
-    Provider["Selected provider, binding scope and builtin pin"] --> Premise["Resolve the approved conditional transfer premise"]
+    Provider["Selected provider, binding scope and import pins"] --> Premise["Resolve the approved conditional transfer premise"]
     Provider --> Edge["Derive exact call-compatibility obligation"]
     Entry --> Evidence["Bind conditional result and frame evidence"]
     Edge --> Evidence

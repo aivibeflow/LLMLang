@@ -92,7 +92,39 @@ pub(super) fn comparison(
     candidate.tables.insert("imports".into(), unified_imports::to_rows(&[Import {
         library: provider.name.clone(), kind: ImportType::NativePackage, version: Some(provider_version.into()),
     }], true).map_err(validation)?);
+    candidate.tables.get_mut("function_signatures").expect("signature table")
+        .insert(signature_hash.clone(), package.tables["function_signatures"][&signature_hash].clone());
+    candidate.tables.get_mut("contracts").expect("contract table").insert(
+        caller.provided_contract_hash.clone(),
+        package.tables["contracts"][&caller.provided_contract_hash].clone(),
+    );
     candidate.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
+    // Stamp a claimed selection for comparison without publishing the gated body.
+    use llmlang_spg::selected_manifest::{ContractRequest, FunctionBinding, SelectedManifest};
+    let name = "dependent_tail_probe.transfer";
+    let interface = llmlang_spg::semantic_identity::interface_hash(
+        name, &caller.provided_contract_hash, &signature_hash,
+    ).map_err(validation)?;
+    candidate.tables.get_mut("interfaces").expect("interface table").insert(interface.clone(), json!({
+        "interface_hash": interface, "name": name, "public_contract_hash": caller.provided_contract_hash,
+        "function_signature_hash": signature_hash,
+    }));
+    let selection = SelectedManifest {
+        profile: candidate.manifest.language_version.clone(),
+        implementations: vec![caller.impl_hash.clone()],
+        interfaces: vec![interface.clone()],
+        bindings: vec![FunctionBinding {
+            interface_hash: interface, impl_hash: caller.impl_hash.clone(),
+            arch: caller.arch.clone(), os: caller.os.clone(),
+        }],
+        imports: unified_imports::from_rows(&candidate.tables["imports"], true).map_err(validation)?,
+        contract_requests: vec![ContractRequest {
+            contract_hash: caller.provided_contract_hash.clone(), user_request_texts: BTreeSet::new(),
+        }],
+        roots: vec![], structure_bindings: vec![], exports: vec![], constants: vec![],
+        structures: vec![], static_variables: vec![],
+    };
+    crate::syscall_projection::stamp_comparison_selection(&mut candidate, selection)?;
     let program = Program { name: "dependent_tail_probe".into(), manifest: candidate.manifest,
         tables: candidate.tables, selection: Default::default(), unified: true };
     server.state.snapshots.insert(unified_key(&provider.name), provider.clone());
@@ -118,6 +150,7 @@ pub(super) fn comparison(
     let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
     let (tail, emitted) = lower(&bindings, LINUX_X86_64)?;
     let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
+    assert_eq!(server.call_rows(&program, &package)?, obligations);
     for (ordinal, (arguments, requires)) in [
         ([4, 0, 2], ExtentAccess::ExclusiveWritableRange),
         ([4, 1, 2], ExtentAccess::InitializedReadableRange),
@@ -163,7 +196,7 @@ pub(super) fn comparison(
         let outcome = forward_premise(premise, &resolved.site.argument_parameters, &resolved.site.extent_obligations)?;
         let witness = query.identity(&outcome)?;
         let composed = ResolvedTransferQuery {
-            transfer: TransferQuery { ..query }, package: &package, caller: &caller.impl_hash, edge: &edge,
+            transfer: query, package: &package, caller: &caller.impl_hash, edge: &edge,
         };
         let evidence = serde_json::from_value(serde_json::to_value(composed.construct(&outcome)?)?)?;
         composed.check(&evidence, &outcome)?;
@@ -172,6 +205,20 @@ pub(super) fn comparison(
         let obligation = &obligations[&evidence.obligation_hash];
         assert_eq!(obligation["callee_impl_hash"], resolved.implementation);
         assert_eq!(obligation["verification_context_hash"], evidence.verification_context_hash);
+        let mut repinned_edge = edge.clone();
+        let repinned_binding = repinned_edge.binding.as_mut().expect("resolved wrapper binding");
+        repinned_binding.provider_inputs_hash = Some(crate::obligations::dependent_provider_inputs(
+            provider_version, &json!({"builtin:native_package": "ff".repeat(32)}),
+        )?);
+        assert_eq!(repinned_binding.interface.version_hash, binding.interface.version_hash);
+        let repinned_obligations = crate::obligations::rows(&package,
+            &BTreeMap::from([(caller.impl_hash.clone(), BTreeSet::from([repinned_edge.clone()]))]))?;
+        let repinned_row = repinned_obligations.values().next().expect("repinned wrapper call");
+        assert_eq!(obligation["callee_impl_hash"], repinned_row["callee_impl_hash"]);
+        assert_ne!(obligation["obligation_hash"], repinned_row["obligation_hash"]);
+        assert_ne!(obligation["verification_context_hash"], repinned_row["verification_context_hash"]);
+        let stale = ResolvedTransferQuery { edge: &repinned_edge, ..composed };
+        assert!(stale.check(&evidence, &outcome).is_err());
         assert_eq!(evidence.entry.path.witness, Witness::SatisfyingAssignment {
             assignments: vec![Assignment { parameter: 3, value: ordinal == 0 }],
         });
@@ -285,6 +332,15 @@ pub(super) fn comparison(
         return Err(validation("native lowering accepted missing selected binding evidence"));
     };
     assert!(error.message.contains("missing exact dependent native binding"), "{error}");
+    let mut without_inputs = CallBindings {
+        package_links: bindings.package_links.clone(),
+        dependent_bindings: bindings.dependent_bindings.clone(),
+        ..Default::default()
+    };
+    let key = (caller.impl_hash.clone(), requirements[0].clone());
+    without_inputs.dependent_bindings.get_mut(&key).unwrap().provider_inputs_hash = None;
+    let refused = lower(&without_inputs, LINUX_X86_64).err().expect("missing publication input fingerprint");
+    assert!(refused.message.contains("missing dependent native provider inputs"), "{refused}");
     assert!(lower(&bindings, MACOS_AARCH64).is_err());
     let mut stale = package.clone();
     stale.tables.get_mut("functions").expect("function table").get_mut(&links[&requirements[0]])

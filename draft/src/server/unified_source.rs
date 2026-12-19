@@ -319,6 +319,13 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::native::dependent_tail::is_body(&row["canonical_body"]) {
+        let envelope = decode_row(package, row)?;
+        let sites = llmlang_spg::canonical_ast::dependent_call::call_sites_from_body(&envelope.body)
+            .map_err(validation)?;
+        return Ok(json!(sites.into_iter().map(|site| json!({"package_call": site.requirement}))
+            .collect::<Vec<_>>()));
+    }
     if is_vector_clone(row) {
         let signature = package.function_signature(row).map_err(validation)?;
         let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector clone contract"))?;

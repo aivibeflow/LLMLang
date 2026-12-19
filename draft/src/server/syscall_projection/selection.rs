@@ -98,7 +98,7 @@ pub(super) fn project(
 }
 
 /// Stamp the explicit comparison vector without calling the publication gate.
-pub(super) fn stamp(local: &mut Package, manifest: SelectedManifest) -> Result<()> {
+pub(crate) fn stamp(local: &mut Package, manifest: SelectedManifest) -> Result<()> {
     let version = manifest.version_hash().map_err(validation)?;
     let document = manifest.projection().map_err(validation)?;
     local.tables.get_mut("versions").unwrap().insert(

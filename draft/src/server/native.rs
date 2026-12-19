@@ -2447,6 +2447,7 @@ fn resolve_source_body(
                 target_os: target.1.into(),
                 binding_arch: binding_arch.into(),
                 binding_os: binding_os.into(),
+                provider_inputs_hash: None,
                 interface: binding.pin.clone(),
             }),
         });

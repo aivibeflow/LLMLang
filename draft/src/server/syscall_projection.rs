@@ -19,6 +19,7 @@ use syscall_contracts::projection::{historical, Witness};
 
 mod closure;
 mod selection;
+pub(crate) use selection::stamp as stamp_comparison_selection;
 mod words;
 
 const SCHEMA: &str = "llmlang-syscall-consumer-projection/v1";

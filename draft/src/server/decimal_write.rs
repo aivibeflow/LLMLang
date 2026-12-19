@@ -225,6 +225,7 @@ pub(super) fn select_named_bindings<const N: usize>(
                 target_os: "linux".into(),
                 binding_arch: "x86_64".into(),
                 binding_os: "linux".into(),
+                provider_inputs_hash: None,
                 interface: binding.pin.clone(),
             });
             Ok(call)

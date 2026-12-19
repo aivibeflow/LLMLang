@@ -355,10 +355,11 @@ fn selected_provider(
     }
     let exact_contract = selected.interface_hash == reference.required_interface_hash
         && public == reference.required_contract_hash && provided == public;
+    let provider_inputs = provider.publication_inputs()?;
     let mut selection = json!({
         "status": "SELECTED",
         "version_hash": pin,
-        "provider_imports": provider.publication_inputs()?["imports"],
+        "provider_imports": provider_inputs["imports"],
         "interface_hash": selected.interface_hash,
         "implementation_hash": selected.implementation_hash,
         "binding_arch": selected.binding_target.0,
@@ -383,7 +384,7 @@ fn selected_provider(
             let call = ResolvedCall {
                 callee_impl_hash: selected.implementation_hash.into(),
                 required_contract_hash: reference.required_contract_hash.clone(),
-                binding: Some(selected.resolved_binding(target)),
+                binding: Some(selected.resolved_dependent_binding(target, &provider_inputs)?),
             };
             let evidence = query.compose(&caller.manifest, &call, signature, &conclusion)?;
             let mut forwarded = serde_json::to_value(&conclusion)?;
@@ -435,6 +436,7 @@ pub(super) fn forward_premise<'a>(
 
 /// Positive implication from a selected provider's byte-transfer premise
 /// to the result and frame of one direct returning call.
+#[derive(Clone, Copy)]
 pub(super) struct TransferQuery<'a> {
     pub scope: SiteScope<'a>,
     pub site: &'a CallSite,
@@ -513,13 +515,14 @@ impl TransferQuery<'_> {
         let requirement = &self.site.requirement;
         let target = (self.scope.arch, self.scope.os);
         let binding_target = (binding.binding_arch.as_str(), binding.binding_os.as_str());
-        llmlang_spg::check_hash(&binding.interface.version_hash).map_err(validation)?;
+        let inputs_hash = obligations::dependent_provider_inputs(&binding.interface.version_hash, &self.provider["provider_imports"])?;
         if edge.callee_impl_hash != self.provider["implementation_hash"]
             || edge.required_contract_hash != requirement.required_contract_hash
             || binding.interface.name != requirement.qualified_interface
             || binding.interface.interface_hash != requirement.required_interface_hash
             || binding.interface.required_contract_hash != requirement.required_contract_hash
             || binding.interface.version_hash != self.provider["version_hash"]
+            || binding.provider_inputs_hash.as_deref() != Some(inputs_hash.as_str())
             || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
             || binding.binding_arch != self.provider["binding_arch"]
             || binding.binding_os != self.provider["binding_os"]
@@ -997,12 +1000,24 @@ mod tests {
         };
         let select = |server: &Server| {
             let caller = &server.state.workspaces[workspace_id].program;
-            selected_provider(server, caller, &reference, version, ("x86_64", "linux"), None).unwrap()
+            let target = super::super::native::LINUX_X86_64;
+            let diagnostic = selected_provider(server, caller, &reference, version, target, None).unwrap();
+            let provider = &server.state.snapshots[&slot];
+            let selected = super::super::publication::select_package_binding(
+                provider, &reference, &reference.qualified_interface, target,
+            ).unwrap();
+            let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs().unwrap()).unwrap();
+            let edge = ResolvedCall {
+                callee_impl_hash: selected.implementation_hash.into(),
+                required_contract_hash: reference.required_contract_hash.clone(),
+                binding: Some(binding),
+            };
+            (diagnostic, edge)
         };
-        let first = select(&server);
+        let (first, first_edge) = select(&server);
         let (_, next_leaf) = replace_unified_provider(&mut server, "forward_leaf", "2", 8);
         let next = republish_with_changed_pin(&mut server, &slot, "forward_leaf", &next_leaf, "replacement-pin");
-        let second = select(&server);
+        let (second, second_edge) = select(&server);
 
         assert_eq!(next["version_hash"], version);
         assert_eq!(first["version_hash"], second["version_hash"]);
@@ -1010,5 +1025,20 @@ mod tests {
         assert_eq!(first["provider_imports"]["forward_leaf:native_package"], initial_leaf);
         assert_eq!(second["provider_imports"]["forward_leaf:native_package"], next_leaf);
         assert_eq!(second["contract_match"]["status"], "EXACT");
+        let mut former = first_edge.binding.clone().unwrap();
+        let current = second_edge.binding.clone().unwrap();
+        assert_ne!(former.provider_inputs_hash, current.provider_inputs_hash);
+        former.provider_inputs_hash.clone_from(&current.provider_inputs_hash);
+        assert_eq!(former, current);
+        let caller = &server.state.workspaces[workspace_id].program;
+        let obligation = |edge| {
+            let contract = &reference.required_contract_hash;
+            obligations::compatibility_row(&caller.manifest, &"a0".repeat(32), contract, contract, edge).unwrap().1
+        };
+        let first = obligation(&first_edge);
+        let second = obligation(&second_edge);
+        assert_eq!(first["callee_impl_hash"], second["callee_impl_hash"]);
+        assert_ne!(first["verification_context_hash"], second["verification_context_hash"]);
+        assert_ne!(first["obligation_hash"], second["obligation_hash"]);
     }
 }

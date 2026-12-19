@@ -1743,6 +1743,27 @@ impl Server {
         }
         let catalogs = self.native_catalogs(program)?;
         let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
+        let dependent: BTreeSet<_> = package_calls.keys().filter(|caller| {
+            native::dependent_tail::is_body(&program.tables["functions"][*caller]["canonical_body"])
+        }).map(String::as_str).collect();
+        if !dependent.is_empty() {
+            let target = native::LINUX_X86_64;
+            for caller in &dependent {
+                let row = &program.tables["functions"][*caller];
+                if llmlang_spg::target_scope(row).map_err(validation)? != target {
+                    return Err(validation("dependent transfer obligations require exact Linux x86-64 scope"));
+                }
+            }
+            let members = publication::verification_members(self, program, target, &dependent)?;
+            let bindings = native::CallBindings {
+                package_links: members.links, dependent_bindings: members.dependent_bindings,
+                ..Default::default()
+            };
+            for caller in dependent {
+                let row = &program.tables["functions"][caller];
+                calls.insert(caller.into(), native::dependent_tail::resolved_calls(package, row, &bindings, target)?);
+            }
+        }
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
             if owned_text::form(row).is_some() {

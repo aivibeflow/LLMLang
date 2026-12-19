@@ -221,6 +221,7 @@ fn resolve_sites(
                     target_os: TARGET.1.into(),
                     binding_arch: arch.into(),
                     binding_os: os.into(),
+                    provider_inputs_hash: None,
                     interface: binding.pin.clone(),
                 }),
             };

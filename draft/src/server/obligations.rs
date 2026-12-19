@@ -20,6 +20,17 @@ pub(super) struct ResolvedBinding {
     pub binding_arch: String,
     pub binding_os: String,
     pub interface: super::native::InterfacePin,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_inputs_hash: Option<String>,
+}
+
+/// Pin the exact publication inputs of a provider used by dependent call evidence.
+pub(super) fn dependent_provider_inputs(version: &str, imports: &Value) -> Result<String> {
+    llmlang_spg::check_hash(version).map_err(validation)?;
+    if !imports.is_object() {
+        return Err(validation("missing dependent provider import pins"));
+    }
+    hash(&("llmlang-dependent-provider-inputs/v1", version, imports))
 }
 
 pub(super) type CallsByCaller = BTreeMap<String, BTreeSet<ResolvedCall>>;

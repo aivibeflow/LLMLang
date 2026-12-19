@@ -614,7 +614,7 @@ fn visit_implementation<'a>(
         if provider.unified {
             let key = (impl_hash.to_owned(), reference.clone());
             if super::native::dependent_tail::is_body(&function["canonical_body"]) {
-                let binding = selected.resolved_binding(target);
+                let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
                 if members.dependent_bindings.insert(key.clone(), binding.clone())
                     .is_some_and(|earlier| earlier != binding)
                 {
@@ -651,15 +651,22 @@ pub(super) struct SelectedPackageBinding<'a> {
 }
 
 impl SelectedPackageBinding<'_> {
-    /// Keep the selected interface and publication in the call obligation.
-    pub(super) fn resolved_binding(&self, target: super::native::Target<'_>) -> obligations::ResolvedBinding {
-        obligations::ResolvedBinding {
+    /// Retain the selected interface, scope and exact provider import pins.
+    pub(super) fn resolved_dependent_binding(
+        &self, target: super::native::Target<'_>, provider_inputs: &Value,
+    ) -> Result<obligations::ResolvedBinding> {
+        if provider_inputs["version_hash"] != self.pin.version_hash {
+            return Err(validation("dependent provider inputs have a different selected version"));
+        }
+        let inputs_hash = obligations::dependent_provider_inputs(&self.pin.version_hash, &provider_inputs["imports"])?;
+        Ok(obligations::ResolvedBinding {
             target_arch: target.0.into(),
             target_os: target.1.into(),
             binding_arch: self.binding_target.0.clone(),
             binding_os: self.binding_target.1.clone(),
             interface: self.pin.clone(),
-        }
+            provider_inputs_hash: Some(inputs_hash),
+        })
     }
 }
 

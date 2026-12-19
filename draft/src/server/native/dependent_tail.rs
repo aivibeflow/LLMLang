@@ -72,6 +72,8 @@ pub(super) fn resolve(
         let binding = bindings.dependent_bindings.get(&key)
             .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native binding".into()))?;
         llmlang_spg::check_hash(&binding.interface.version_hash)?;
+        llmlang_spg::check_hash(binding.provider_inputs_hash.as_deref()
+            .ok_or_else(|| llmlang_spg::Error::Invalid("missing dependent native provider inputs".into()))?)?;
         let provider = package.tables["functions"].get(implementation)
             .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native provider".into()))?;
         let function = SemanticFunction::from_row(implementation, provider)?;
@@ -98,6 +100,13 @@ pub(super) fn resolve(
         ResolvedSite { implementation: implementation.clone(), binding: binding.clone(), site }
     }).collect();
     Ok(ResolvedTail { envelope, signature, sites })
+}
+
+/// Derive verification edges from the same typed occurrences used by native emission.
+pub(crate) fn resolved_calls(
+    package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
+) -> Result<BTreeSet<ResolvedCall>> {
+    Ok(resolve(package, row, bindings, target)?.sites.iter().map(ResolvedSite::call).collect())
 }
 
 /// Lower the same checked call occurrences in source branch order.
