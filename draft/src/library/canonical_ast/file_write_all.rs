@@ -21,6 +21,11 @@ pub struct FileWriteAll {
 }
 
 impl FileWriteAll {
+    /// Recognize a stored write loop before replaying its full canonical body.
+    pub fn covers(row: &Value) -> bool {
+        row["canonical_body"]["body"]["kind"] == "file_write_all"
+    }
+
     /// Commit to the guard, one dependent suffix, progress and both error branches.
     pub fn canonical_body(&self) -> Result<Value> {
         for pin in [&self.file, &self.error, &self.cause] {
@@ -243,6 +248,7 @@ mod tests {
         };
         let (named, ast) =
             NamedFunctionText::from_file_write_all(&source, &signature, writer.clone()).unwrap();
+        named.check_signature(&signature).unwrap();
         let operation = FileWriteAll::from_body(&ast).unwrap();
         assert_eq!(operation.writer, writer);
         assert!(named

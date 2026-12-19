@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use syn::{parse_quote, ItemFn};
 
 /// Bind the emitted Rust item to the exact writer and checked source query.
-pub(super) fn comparison(operation: &FileWriteAll, source: &Value) -> Result<Value> {
+pub(super) fn comparison(operation: &FileWriteAll, source: &Value) -> Result<(Value, ItemFn)> {
     let file = native_record::symbol(&operation.file);
     let error = native_record::symbol(&operation.error);
     let cause = native_constant::symbol(&operation.cause);
@@ -45,7 +45,7 @@ pub(super) fn comparison(operation: &FileWriteAll, source: &Value) -> Result<Val
         "rust_source": item.to_token_stream().to_string(),
     });
     native["query_hash"] = json!(hash(&("llmlang-file-write-all-rust/v1", &native))?);
-    Ok(native)
+    Ok((native, item))
 }
 
 /// Check the complete signature, writer call, suffix and result handling against the source roles.
@@ -84,4 +84,44 @@ pub(crate) fn check_item(operation: &FileWriteAll, item: &ItemFn) -> Result<()> 
         ));
     }
     Ok(())
+}
+
+/// Replay the actual item in the same record module as its already checked writer.
+pub(crate) fn check_assembled(
+    file: &syn::File,
+    implementation: &str,
+    plan: &super::Plan,
+) -> Result<()> {
+    let name = native::source_symbol(implementation);
+    let writer = native::source_symbol(&plan.operation.writer.impl_hash);
+    let mut selected = None;
+    for item in &file.items {
+        let (items, owned) = match item {
+            syn::Item::Mod(module) => {
+                let Some((_, children)) = &module.content else {
+                    continue;
+                };
+                let owns_writer = children.iter().any(|child| {
+                    matches!(child, syn::Item::Fn(function) if function.sig.ident == writer)
+                });
+                (children.as_slice(), owns_writer)
+            }
+            _ => (std::slice::from_ref(item), false),
+        };
+        for item in items {
+            if let syn::Item::Fn(function) = item {
+                if function.sig.ident == name && (!owned || selected.replace(function).is_some()) {
+                    return Err(validation(
+                        "native File write_all has no unique writer owner",
+                    ));
+                }
+            }
+        }
+    }
+    let mut item = selected
+        .ok_or_else(|| validation("missing assembled File write_all"))?
+        .clone();
+    item.sig.ident = plan.item.sig.ident.clone();
+    item.vis = plan.item.vis.clone();
+    check_item(&plan.operation, &item)
 }

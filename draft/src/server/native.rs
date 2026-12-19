@@ -461,6 +461,7 @@ pub(super) struct CallBindings {
     pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
+    pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -4698,6 +4699,30 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
+            let plan = bindings.file_write_loops.get(&implementation)
+                .ok_or_else(|| validation("native File write_all has no replayed evidence"))?;
+            let writer = &plan.call.callee_impl_hash;
+            if target != LINUX_X86_64 || !bindings.file_transfers.contains_key(writer)
+                || owners.get(&implementation) != owners.get(writer)
+            {
+                return Err(validation("native File write_all differs from its replayed writer"));
+            }
+            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
+            records.add_foreign_layouts(&BTreeMap::from([(plan.operation.error.clone(), plan.error_layout.clone())]))?;
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            let name = source_symbol(&implementation);
+            let mut item = plan.item.clone();
+            item.sig.ident = name.clone();
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(), name,
+                public: public_sources.contains(&implementation), item,
+            });
+            pending.insert(writer.clone());
+            resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
+            continue;
+        }
         if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some() {
             let plan = bindings.file_transfers.get(&implementation)
                 .ok_or_else(|| validation("native File transfer has no replayed evidence"))?;
@@ -5224,7 +5249,11 @@ pub(super) fn lower(
     let mut emitted_acquisitions = bindings.file_acquisitions.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
-    if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some() {
+    let mut emitted_write_loops = bindings.file_write_loops.iter()
+        .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
+        || emitted_write_loops.peek().is_some()
+    {
         use super::native_resource::affine::checked_release;
 
         let file = syn::parse_file(&record_source).map_err(validation)?;
@@ -5261,6 +5290,9 @@ pub(super) fn lower(
                 return Err(validation("native File transfer differs from its replayed primitive call"));
             }
             super::read_prefix::native_transfer::check_assembled(&file, implementation, &operation, plan)?;
+        }
+        for (implementation, plan) in emitted_write_loops {
+            super::write_all::native_loop::check_assembled(&file, implementation, plan)?;
         }
     }
     translation_unit.push_str(&record_source);

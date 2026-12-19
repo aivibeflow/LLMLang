@@ -2049,7 +2049,13 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if unit_store::is_signature(expected) || !self.package_references.is_empty() || self.owned_text_body()?.is_some() || self.decimal_write()?.is_some() || context::Context::parse(expected)?.is_some() {
+            let actual = if unit_store::is_signature(expected)
+                || !self.package_references.is_empty()
+                || self.owned_text_body()?.is_some()
+                || self.decimal_write()?.is_some()
+                || self.file_write_all_body()?.is_some()
+                || context::Context::parse(expected)?.is_some()
+            {
                 crate::function_signature_text(&signature.typed)?
             } else {
                 ordinary_scalar::signature_text(signature)?

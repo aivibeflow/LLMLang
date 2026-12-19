@@ -862,7 +862,7 @@ do not block regeneration of current development packages.
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The owner approved exact facts for read, write, open, openat, close and the reviewed fcntl command groups. The [typed ABI projection](draft/reports/implementation-073-075-linux-transfer-review.md#correspondence) checks the read/write source operands against the comparison codec and selected builtin. The cold Linux probe publishes and builds the six ordinary wrappers using the exact builtin. Behavioral caller proofs and regeneration of the full active syscalls package remain open. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) records the native work deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux stdio fixture](#regeneration-of-the-reviewed-linux-package-closure) publishes stdin, stdout, File cleanup and File read/write, then builds them from a cold exact-pin restore. The [write_all source check](#linux-read-and-write-dependency-boundary-126-127) replays the exact local writer and conditions for the suffix update. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux stdio fixture](#regeneration-of-the-reviewed-linux-package-closure) publishes stdin, stdout, File cleanup and File read/write, then builds them from a cold exact-pin restore. The [write_all publication](#linux-read-and-write-dependency-boundary-126-127) replays the exact local writer and the loop obligation and exercises the restored Linux export. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The [active scalar consumer receipt](#active-stdlib-digit-leaf-on-linux-126) also replays across empty file and SQLite catalogs. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. A [Rust consumer of the cold Linux stdio library](#regeneration-of-the-reviewed-linux-package-closure) checks acquisition and cleanup of a real descriptor. The full LLMLang file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
@@ -4204,8 +4204,8 @@ derives the prior read identity from its existing canonical fields.
 The [named File write loop](draft/src/library/canonical_ast/file_write_all.rs)
 preserves the shipped Linux `write_all` guard and shared suffix. It resolves
 the source name to the exact local `stdlib.io.write` implementation and
-contract, then stores those pins in the named call. The candidate check
-replays the restored writer and its stored call obligation, matches the
+contract, then stores those pins in the named call. The package check
+replays the selected writer and its stored call obligation, matches the
 nominal File and TransferError declarations and confirms the registered
 slice length intrinsic. This avoids extending unqualified source lookup
 to archived or restored functions.
@@ -4228,7 +4228,7 @@ negated guard and the invariant give `p = L` on normal exit. Both error
 branches preserve the count accumulated before the call.
 An independent bounded check uses widened arithmetic at small sizes and
 near the U64 limit. The cold regression checks source replay against the
-restored writer, including a changed slice start and a missing writer
+restored writer. It rejects a changed slice start and a re-keyed loop
 obligation. This establishes conditional source safety. Repeated
 interruptions and blocking are outside the progress argument.
 
@@ -4241,15 +4241,24 @@ before advancing. That guard is unreachable under the approved writer
 premise. The independent translation check rejects altered suffix
 starts, writer symbols, count guards, retry branches and error counts.
 
-The [native comparison fixture](draft/src/server/native/adapter_probe/write_all_probe.rs)
-links the exact writer from the restored package and compiles the checked
-loop on Linux x86-64 at O0 and O3. It observes the bytes on a socket and
-the `StorageFull` cause with a zero count on `/dev/full`. A separately
-scripted writer checks empty input, short writes, interrupted retries,
-errors after partial progress and rejection of impossible success counts.
-The scripted checks verify every suffix passed to the writer. The
-fixture exercises generated Rust for the candidate. Ordinary publication,
-assembled-package replay and an LLMLang caller build remain open.
+The publisher records one exact local call obligation. Its context
+includes the source and Rust query hashes, which bind the checked
+TransferError layout and the selected writer's evidence. The target
+closure reaches the pinned writer and File cleanup. The emitter rechecks
+the actual loop in the same record module as its already checked writer
+before building the artifact.
+
+The [cold publication fixture](draft/src/server/native/adapter_probe.rs)
+verifies and commits the ordinary Linux binding, restores it in a fresh
+catalog with the exact dependency archives and builds it by VersionHash.
+The [Rust consumer](draft/src/server/native/adapter_probe/write_all_probe.rs)
+links the restored export and observes the exact bytes on a socket and
+the `StorageFull` cause with a zero count on `/dev/full`. The same probe
+compiles the checked loop separately at O0 and O3 with a scripted writer.
+That control checks empty input, short writes, interrupted retries, errors
+after partial progress and rejection of impossible success counts. Each
+script records the expected suffix for every writer call. A dependent
+LLMLang caller build remains open.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.

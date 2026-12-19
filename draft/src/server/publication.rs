@@ -316,6 +316,13 @@ pub(super) struct ClosureMembers {
     lowered: BTreeMap<String, OwnerPins>,
 }
 
+impl ClosureMembers {
+    /// Report whether a local or imported implementation is reached by this target.
+    pub(super) fn reaches(&self, implementation: &str) -> bool {
+        self.implementations.values().any(|ids| ids.contains(implementation))
+    }
+}
+
 /// The target-reachable build closure of a candidate (plan items 042 and
 /// 043, diagnostic publication view). For every target the candidate's
 /// BINDINGS declare — plus the portable designation when they declare only

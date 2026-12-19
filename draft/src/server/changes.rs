@@ -1692,14 +1692,7 @@ fn put_unified_function(
             let writer = super::write_all::writer(package)?;
             let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_write_all(source, parsed, writer)
                 .map_err(crate::validation)?;
-            let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
-            let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
-                &signature, body, provided, arch, os,
-            ).map_err(crate::validation)?;
-            candidate.named_text = Some(named);
-            candidate.validate().map_err(crate::validation)?;
-            return Err(invalid("File write_all requires checked executable admission")
-                .with_verification(json!({"file_write_all": {"candidate": candidate}})));
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
         if owner == "stdlib" && source.contains("syscalls")
             && llmlang_spg::canonical_ast::file_transfer::Mode::from_signature(&parsed.typed)

@@ -1,8 +1,11 @@
 //! Conditional source check for a pinned Linux File write loop.
 
 use super::{
-    hash, native, native_record, read_prefix, syscall_contracts::ByteCountResult, validation,
-    Package, Program, Result, Server, ServerError,
+    hash, native, native_record,
+    obligations::{self, ResolvedCall},
+    read_prefix,
+    syscall_contracts::ByteCountResult,
+    validation, Package, Program, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{
@@ -12,6 +15,7 @@ use llmlang_spg::{
     },
     semantic_identity::SemanticFunction,
     structure::MemberType,
+    structure_layout::{unit_enum_geometry, ExactLayout, TargetAbiProfile},
 };
 use serde_json::{json, Value};
 
@@ -61,44 +65,97 @@ pub(super) fn writer(package: &Package) -> Result<DirectCall> {
     })
 }
 
-/// Report the source result on the authoring refusal, leaving executable admission gated.
-pub(super) fn with_selection(
+/// Checked local call, source evidence and Rust item for an exact Linux write loop.
+pub(super) struct Plan {
+    pub operation: FileWriteAll,
+    pub call: ResolvedCall,
+    pub evidence: Value,
+    pub native: Value,
+    pub item: syn::ItemFn,
+    pub error_layout: ExactLayout,
+}
+
+impl Plan {
+    /// Bind the replayed local edge to the stored caller and callee contracts.
+    pub(super) fn obligation(
+        &self,
+        package: &Package,
+        implementation: &str,
+        contract: &str,
+    ) -> Result<(String, Value)> {
+        let (_, mut row) = obligations::compatibility_row(
+            &package.manifest,
+            implementation,
+            contract,
+            &self.call.required_contract_hash,
+            &self.call,
+        )?;
+        row["verification_context_hash"] = json!(hash(&(
+            "llmlang-file-write-all-call-context/v1",
+            &row["verification_context_hash"],
+            &self.evidence["query_hash"],
+            &self.native["query_hash"],
+        ))?);
+        row.as_object_mut()
+            .expect("call obligation object")
+            .remove("obligation_hash");
+        let identity = hash(&("llmlang-verification-obligation/v1", &row))?;
+        row["obligation_hash"] = json!(identity);
+        Ok((identity, row))
+    }
+}
+
+/// Derive the exact local call and Rust item from the checked source and writer.
+pub(super) fn derive(
     server: &Server,
     owner: &Program,
-    mut error: ServerError,
-) -> ServerError {
-    let Some(report) = error
-        .verification
-        .as_deref_mut()
-        .and_then(|value| value.get_mut("file_write_all"))
-    else {
-        return error;
+    implementation: &str,
+    row: &Value,
+) -> Result<Plan> {
+    let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let (operation, evidence, error_layout) = check(server, owner, &candidate)?;
+    let (native, item) = native_loop::comparison(&operation, &evidence)?;
+    let call = ResolvedCall {
+        callee_impl_hash: operation.writer.impl_hash.clone(),
+        required_contract_hash: operation.writer.required_contract_hash.clone(),
+        binding: None,
     };
-    match serde_json::from_value(report["candidate"].clone())
-        .map_err(ServerError::from)
-        .and_then(|candidate| check(server, owner, &candidate))
-        .and_then(|(operation, evidence)| {
-            let native = native_loop::comparison(&operation, &evidence)?;
-            Ok((evidence, native))
-        }) {
-        Ok((evidence, native)) => {
-            if let Some(fields) = report.as_object_mut() {
-                fields.remove("failure");
-            }
-            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
-            report["evidence"] = evidence;
-            report["native"] = native;
-        }
-        Err(reason) => {
-            if let Some(fields) = report.as_object_mut() {
-                fields.remove("evidence");
-                fields.remove("native");
-            }
-            report["status"] = json!("UNRESOLVED");
-            report["failure"] = json!({"code": reason.code, "message": reason.message});
-        }
+    Ok(Plan {
+        operation,
+        call,
+        evidence,
+        native,
+        item,
+        error_layout,
+    })
+}
+
+/// Replay both local and syscall obligations before admitting an executable loop.
+pub(super) fn replay(
+    server: &Server,
+    owner: &Program,
+    implementation: &str,
+    row: &Value,
+) -> Result<Plan> {
+    let plan = derive(server, owner, implementation, row)?;
+    let package = owner.package();
+    let contract = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing File write_all contract"))?;
+    let (_, expected) = plan.obligation(&package, implementation, contract)?;
+    let mut stored = package.tables["verification_obligations"]
+        .values()
+        .filter(|edge| {
+            edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == implementation
+        });
+    if stored.next() != Some(&expected) || stored.next().is_some() {
+        return Err(validation(
+            "File write_all differs from its exact stored obligation",
+        ));
     }
-    error
+    let writer = &plan.call.callee_impl_hash;
+    read_prefix::replay_staged(server, owner, writer, &owner.tables["functions"][writer])?;
+    Ok(plan)
 }
 
 /// Replay source, nominal ownership and the exact writer's conditional result before checking progress.
@@ -106,7 +163,7 @@ fn check(
     server: &Server,
     owner: &Program,
     candidate: &SemanticFunction,
-) -> Result<(FileWriteAll, Value)> {
+) -> Result<(FileWriteAll, Value, ExactLayout)> {
     candidate.validate().map_err(validation)?;
     let operation = FileWriteAll::from_body(&candidate.canonical_body).map_err(validation)?;
     let package = owner.package();
@@ -154,9 +211,8 @@ fn check(
             "File write_all receiver or error enum differs from its writer",
         ));
     }
-    check_error(&package, &operation)?;
-    let writer =
-        read_prefix::replay_staged(server, owner, &operation.writer.impl_hash, writer_row)?;
+    let error_layout = check_error(&package, &operation)?;
+    let writer = read_prefix::derive(server, owner, &operation.writer.impl_hash, writer_row)?;
     let outcome = &writer.evidence["outcomes"];
     let transfer = &writer.evidence["provider_correspondence"]["conditional_transfer"];
     let domain: ByteCountResult = serde_json::from_value(transfer["result"].clone())?;
@@ -175,7 +231,7 @@ fn check(
     let mut evidence = json!({"status": "CHECKED_CONDITIONAL", "scope": native::LINUX_X86_64,
         "writer": operation.writer, "writer_query_hash": writer.evidence["query_hash"],
         "writer_native_hash": writer.native["query_hash"], "writer_premise": writer.evidence["provider_correspondence"],
-        "caller_impl_hash": candidate.impl_hash,
+        "caller_impl_hash": candidate.impl_hash, "error_layout_hash": error_layout.layout_hash(),
         "invariant": "transferred <= length", "entry": "transferred = 0", "iteration": induction,
         "interrupted": "retain_transferred", "error": "return_cause_and_transferred", "normal_exit": "transferred = length",
         "termination": "unproved"});
@@ -186,11 +242,11 @@ fn check(
         candidate,
         &evidence
     ))?);
-    Ok((operation, evidence))
+    Ok((operation, evidence, error_layout))
 }
 
 /// Match the error record and ensure the retry pattern is a unit variant of the same cause.
-fn check_error(package: &Package, operation: &FileWriteAll) -> Result<()> {
+fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayout> {
     let record = native_record::declaration(package, &operation.error)?;
     let [cause, transferred] = record.fields.as_slice() else {
         return Err(validation("wrong TransferError members"));
@@ -199,6 +255,7 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<()> {
         || !record.parents.is_empty()
         || record.resource.is_some()
         || record.cleanup.is_some()
+        || record.contract_hash.is_some()
         || cause.name != "cause"
         || transferred.name != "transferred"
         || !matches!(&cause.kind, MemberType::Constant { constant_hash } if constant_hash == &operation.cause)
@@ -221,7 +278,35 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<()> {
             "File write_all requires its exact unit Interrupted variant",
         ));
     }
-    Ok(())
+    let abi = TargetAbiProfile {
+        abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+        version: 1,
+    };
+    let expected = ExactLayout::derive_record_with_enums(
+        &operation.error,
+        &record,
+        abi,
+        Default::default(),
+        |_| None,
+        |pin| {
+            package.tables["constants"]
+                .get(pin)
+                .map(|row| unit_enum_geometry(pin, row))
+                .transpose()
+        },
+    )
+    .map_err(validation)?;
+    let type_hash = expected.type_hash().map_err(validation)?;
+    let selected = package.tables["structure_types"]
+        .get(&type_hash)
+        .and_then(|row| row["layout_hash"].as_str())
+        .ok_or_else(|| validation("File write_all requires its exact TransferError type"))?;
+    if super::changes::exact_layouts(package, &[])?.get(selected) != Some(&expected) {
+        return Err(validation(
+            "File write_all requires the host-order TransferError layout",
+        ));
+    }
+    Ok(expected)
 }
 
 /// An integer inequality in the ordered variables length, transferred and count.

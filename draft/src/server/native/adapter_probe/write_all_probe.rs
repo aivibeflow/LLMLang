@@ -9,6 +9,7 @@ pub(super) fn run(
     directory: &Path,
     built: &Value,
     stdout: &str,
+    write_all: &str,
     operation: &FileWriteAll,
     item: &syn::ItemFn,
 ) -> Result<()> {
@@ -20,6 +21,11 @@ pub(super) fn run(
     let error = crate::native_record::symbol(&operation.error);
     let write = crate::native::source_symbol(&operation.writer.impl_hash);
     let stdout = crate::native::source_symbol(stdout);
+    let write_all = crate::native::source_symbol(write_all);
+    fs::copy(
+        built["artifact"].as_str().expect("cold write_all artifact"),
+        &library,
+    )?;
     fs::write(&source, quote! {
         use restored_stdio::{#cause as Cause, LlmlangError};
 
@@ -31,19 +37,18 @@ pub(super) fn run(
 
         mod real {
             use super::*;
-            use restored_stdio::{#cause, #file, #write};
-            #item
+            use restored_stdio::#write_all;
 
             pub(super) fn run(full: bool) {
                 let mut file = restored_stdio::#stdout().unwrap().unwrap();
-                assert!(checked_file_write_all(&mut file, b"").unwrap().is_ok());
-                let result = checked_file_write_all(&mut file, b"exact bytes").unwrap();
+                assert!(#write_all(&mut file, b"").unwrap().is_ok());
+                let result = #write_all(&mut file, b"exact bytes").unwrap();
                 if full {
                     let error = result.unwrap_err();
                     assert_eq!(error.cause, Cause::StorageFull);
                     assert_eq!(error.transferred, 0);
                 } else {
-                    result.unwrap();
+                    assert!(result.is_ok());
                 }
             }
         }
@@ -98,7 +103,11 @@ pub(super) fn run(
             real::run(std::env::args().nth(1).as_deref() == Some("full"));
         }
     }.to_string())?;
-    assert!(built["exports"]["stdlib.io.write"] == write.to_string());
+    assert_eq!(built["exports"]["stdlib.io.write"], write.to_string());
+    assert_eq!(
+        built["exports"]["stdlib.io.write_all"],
+        write_all.to_string()
+    );
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     for opt in ["opt-level=0", "opt-level=3"] {
         run_build_tool(

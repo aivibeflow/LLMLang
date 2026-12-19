@@ -644,8 +644,11 @@ fn check_semantic_record(
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
-                if function.canonical_body["body"]["kind"] == "file_write_all" {
-                    return Err(invalid("functions: File write_all requires executable admission"));
+                if function.canonical_body["body"]["kind"] == "file_write_all"
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux") || function.named_text.is_none())
+                {
+                    return Err(invalid("functions: File write_all requires exact named Linux x86-64 source"));
                 }
                 if canonical_ast::file_transfer::Mode::from_body(&function.canonical_body).is_some()
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -821,6 +824,23 @@ fn check_local_rows(package: &Package) -> Result<()> {
         let functions = &package.tables["functions"];
         for (key, row) in functions {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
+            if canonical_ast::file_write_all::FileWriteAll::covers(row) {
+                let operation = canonical_ast::file_write_all::FileWriteAll::from_body(&row["canonical_body"])?;
+                let writer = functions.get(&operation.writer.impl_hash)
+                    .ok_or_else(|| invalid("File write_all requires its local writer"))?;
+                let mut edges = package.tables["verification_obligations"].values().filter(|edge| {
+                    edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == key.as_str()
+                });
+                if writer["provided_contract_hash"] != operation.writer.required_contract_hash
+                    || canonical_ast::file_transfer::Mode::from_body(&writer["canonical_body"]) != Some(canonical_ast::file_transfer::Mode::Write)
+                    || target_scope(writer)? != ("x86_64", "linux")
+                    || !edges.next().is_some_and(|edge| edge["callee_impl_hash"] == operation.writer.impl_hash
+                        && edge["caller_required_contract_hash"] == operation.writer.required_contract_hash)
+                    || edges.next().is_some()
+                {
+                    return Err(invalid("File write_all requires the exact writer and one local call obligation"));
+                }
+            }
             if let Some(close) = canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])? {
                 canonical_ast::file_release::check_archive(package, key, &close)?;
             }

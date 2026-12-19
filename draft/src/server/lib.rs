@@ -817,8 +817,7 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            let error = native_resource::stdio_shape::with_close_selection(self, current, error);
-            write_all::with_selection(self, current, error)
+            native_resource::stdio_shape::with_close_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
@@ -1306,6 +1305,13 @@ impl Server {
                     return Err(validation("File transfer requires its exact Linux contract and ordinary binding"));
                 }
             }
+            if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(function)
+                && (name != "stdlib.io.write_all" || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("File write_all requires its exact Linux contract and ordinary binding"));
+            }
             let short_name = name.strip_prefix("builtin.").unwrap_or(name);
             let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
                 None
@@ -1497,7 +1503,7 @@ impl Server {
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_acquisition" | "file_read" | "file_write"))).peekable();
+                Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all"))).peekable();
         if resources.peek().is_none() {
             return Ok(());
         }
@@ -1602,6 +1608,14 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
+                    if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row)
+                        && members.reaches(implementation)
+                    {
+                        let plan = write_all::replay(self, owner, implementation, row)?;
+                        if catalog.file_write_loops.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous native File write_all owner"));
+                        }
+                    }
                     if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some()
                         && members.links.keys().any(|(caller, _)| caller == implementation)
                     {
@@ -1846,6 +1860,10 @@ impl Server {
                 calls.insert(caller.into(), native::dependent_tail::resolved_calls(package, row, &bindings, target)?);
             }
         }
+        // Scoped local writer calls have their own selection and replay below.
+        // Keep the generic direct-call admission limited to portable implementations.
+        calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
+            &program.tables["functions"][caller]));
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
             if owned_text::form(row).is_some() {
@@ -1987,6 +2005,12 @@ impl Server {
         }
         let mut rows = obligations::rows(package, &calls)?;
         for (implementation, row) in &program.tables["functions"] {
+            if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
+                let plan = write_all::derive(self, program, implementation, row)?;
+                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File write_all contract"))?;
+                let (key, obligation) = plan.obligation(&local, implementation, contract)?;
+                rows.insert(key, obligation);
+            }
             if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some() {
                 let transfer = read_prefix::derive(self, program, implementation, row)?;
                 let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File transfer contract"))?;
@@ -3369,7 +3393,14 @@ impl Server {
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_read");
         let writes = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_write");
-        if acquisitions || reads || writes || !staged_cleanups.is_empty() {
+        let mut write_loops = BTreeMap::new();
+        for (id, row) in &program.tables["functions"] {
+            if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
+                let plan = write_all::replay(self, program, id, row)?;
+                write_loops.insert(id.clone(), json!({"source": plan.evidence, "native": plan.native}));
+            }
+        }
+        if acquisitions || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
@@ -3383,6 +3414,13 @@ impl Server {
                     }
                     if writes {
                         report["report"]["file_write_native_source"] = json!("CHECKED_CONDITIONAL");
+                    }
+                    if !write_loops.is_empty() {
+                        report["report"]["file_write_all_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["file_write_all"] = json!(write_loops);
+                        if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                            ids.retain(|id| !id.as_str().is_some_and(|id| write_loops.contains_key(id)));
+                        }
                     }
                 } else {
                     report["ok"] = json!(false);

@@ -1240,13 +1240,13 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
     }
     assert!(built["exports"].get("stdlib.File.dispose").is_none());
     run_cold_stdio_consumer(directory.path(), &built, stdin, stdout, read, write)?;
-    check_cold_write_all(&mut cold, historical, write, directory.path(), &built, stdout)?;
+    check_cold_write_all(&mut cold, historical, write, stdout, dependencies, version)?;
     Ok(())
 }
 
 /// Replay the historical loop against the restored exact File writer and reject changed inputs.
 fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, writer: &str,
-    directory: &Path, built: &Value, stdout: &str,
+    stdout: &str, dependencies: [&Path; 2], version: &str,
 ) -> Result<()> {
     use llmlang_spg::canonical_ast::{file_transfer::FileTransfer, file_write_all::FileWriteAll};
     let archived = &historical.tables["functions"]["c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504"];
@@ -1272,24 +1272,39 @@ fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, 
     let source = repin(archived["canonical_body"].as_str().expect("archived File write_all"));
     let proposal = |key: &str, body: &str| json!({"workspace_id": workspace["workspace_id"],
         "expected_revision": prepared["revision"], "idempotency_key": key, "operations": [
+            {"op": "put_structure_layout", "id": "error_layout", "structure": active_error,
+                "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1}, "fields": []},
+            {"op": "put_structure_type", "id": "error_type", "layout": {"local": "error_layout"}},
             {"op": "put_function", "id": "write_all", "signature": prototype, "canonical_body": body,
-                "provided_contract": contract, "arch": "x86_64", "os": "linux"}
+                "provided_contract": contract, "arch": "x86_64", "os": "linux"},
+            {"op": "put_interface", "id": "loop_interface", "name": "stdlib.io.write_all",
+                "signature": prototype, "public_contract": contract},
+            {"op": "bind", "interface": {"local": "loop_interface"}, "implementation": {"local": "write_all"},
+                "expected_implementation": null, "arch": "x86_64", "os": "linux"}
         ]});
-    let refused = server.call("apply_change_set", proposal("file-write-all", &source)).unwrap_err();
-    assert!(refused.message.contains("requires checked executable admission"), "{refused}");
-    let diagnostic = &refused.verification.expect("write_all diagnostic")["file_write_all"];
-    assert_eq!(diagnostic["status"], "REQUIRES_EXECUTABLE_ADMISSION", "{diagnostic}");
-    assert_eq!(diagnostic["evidence"]["status"], "CHECKED_CONDITIONAL", "{diagnostic}");
-    assert_eq!(diagnostic["evidence"]["termination"], "unproved", "{diagnostic}");
-    let candidate: SemanticFunction = serde_json::from_value(diagnostic["candidate"].clone())?;
-    candidate.validate().map_err(validation)?;
-    let operation = FileWriteAll::from_body(&candidate.canonical_body).map_err(validation)?;
+    let changed = source.replace("transferred as USize", "0u64 as USize");
+    assert_ne!(changed, source);
+    let refused = server.call("apply_change_set", proposal("file-write-all-changed-suffix", &changed)).unwrap_err();
+    assert!(refused.message.contains("changed its shared suffix"), "{refused}");
+
+    let staged = server.call("apply_change_set", proposal("file-write-all", &source))
+        .expect("stage the exact write_all binding");
+    let id = staged["identities"]["write_all"].as_str().expect("staged write_all");
+    let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": staged["revision"]});
+    let verified = server.call("verify_workspace", scope.clone()).expect("verify the exact write_all binding");
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    assert_eq!(verified["report"]["report"]["file_write_all_native_source"], "CHECKED_CONDITIONAL", "{verified}");
+    let diagnostic = &verified["report"]["report"]["file_write_all"][id];
+    assert_eq!(diagnostic["source"]["status"], "CHECKED_CONDITIONAL", "{diagnostic}");
+    assert_eq!(diagnostic["source"]["termination"], "unproved", "{diagnostic}");
+    assert_eq!(diagnostic["source"]["writer"]["required_contract_hash"], contract);
+    let program = &server.workspace(workspace["workspace_id"].as_str().expect("workspace id"))?.program;
+    let operation = FileWriteAll::from_body(&program.tables["functions"][id]["canonical_body"]).map_err(validation)?;
     assert_eq!(operation.writer.impl_hash, writer);
-    assert_eq!(diagnostic["evidence"]["writer"]["required_contract_hash"], contract);
     let comparison = &diagnostic["native"];
     assert_eq!(comparison["status"], "CHECKED_RUST_COMPARISON");
-    assert_eq!(comparison["source_query_hash"], diagnostic["evidence"]["query_hash"]);
-    assert_eq!(comparison["writer_native_hash"], diagnostic["evidence"]["writer_native_hash"]);
+    assert_eq!(comparison["source_query_hash"], diagnostic["source"]["query_hash"]);
+    assert_eq!(comparison["writer_native_hash"], diagnostic["source"]["writer_native_hash"]);
     let rust = comparison["rust_source"].as_str().expect("checked Rust loop");
     for (from, to) in [
         ("transferred as usize", "0usize"),
@@ -1305,22 +1320,39 @@ fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, 
     let altered = rust.replace(writer, &"ff".repeat(32));
     assert_ne!(altered, rust);
     assert!(crate::write_all::native_loop::check_item(&operation, &syn::parse_str(&altered).map_err(validation)?).is_err());
-    write_all_probe::run(directory, built, stdout, &operation, &syn::parse_str(rust).map_err(validation)?)?;
+    let published = server.call("commit_workspace", scope).expect("publish write_all");
+    let (_, active) = server.active_unified("stdlib")?.expect("published write_all");
+    let directory = crate::tests::private_state_directory();
+    let mut cold = Server::open_with_store(directory.path(), crate::StateStore::File)?;
+    let archive = json!({"path": published["package_path"]});
+    assert_eq!(cold.call("import_package", archive.clone()).unwrap_err().code, "MissingDependency");
+    for dependency in dependencies {
+        cold.call("import_package", json!({"path": dependency}))?;
+    }
 
-    let changed = source.replace("transferred as USize", "0u64 as USize");
-    assert_ne!(changed, source);
-    let refused = server.call("apply_change_set", proposal("file-write-all-changed-suffix", &changed)).unwrap_err();
-    assert!(refused.message.contains("changed its shared suffix"), "{refused}");
+    let mut stale = active.clone();
+    let rows = stale.tables.get_mut("verification_obligations").expect("obligation table");
+    let key = rows.iter().find(|(_, row)| row["caller_impl_hash"] == id).expect("stored write_all edge").0.clone();
+    let mut changed = rows.remove(&key).expect("stored local call obligation");
+    assert_eq!(changed["callee_impl_hash"], writer);
+    changed.as_object_mut().expect("obligation object").remove("obligation_hash");
+    changed["verification_context_hash"] = json!("ff".repeat(32));
+    let forged = crate::hash(&("llmlang-verification-obligation/v1", &changed))?;
+    changed["obligation_hash"] = json!(forged);
+    rows.insert(forged, changed);
+    let substitute = directory.path().join("stale-write-all");
+    llmlang_spg::save(&substitute, &stale.package(), llmlang_spg::SaveOptions { write_text_dump: false }).map_err(validation)?;
+    crate::publication_storage::write_package_metadata(&substitute, &stale)?;
+    let refused = cold.call("import_package", json!({"path": substitute})).unwrap_err();
+    assert!(refused.message.contains("call obligations disagree with the resolved source"), "{refused}");
+    assert!(cold.active_unified("stdlib")?.is_none());
 
-    let mut stale = server.workspace(workspace["workspace_id"].as_str().expect("workspace id"))?.program.clone();
-    stale.tables.get_mut("verification_obligations").expect("obligation table").retain(|_, row| row["caller_impl_hash"] != writer);
-    let refused = crate::write_all::with_selection(server, &stale, crate::invalid("check stale writer")
-        .with_verification(json!({"file_write_all": diagnostic})));
-    let stale = &refused.verification.expect("stale write_all diagnostic")["file_write_all"];
-    assert_eq!(stale["status"], "UNRESOLVED", "{stale}");
-    assert!(stale.get("evidence").is_none());
-    assert!(stale.get("native").is_none());
-    assert!(stale["failure"]["message"].as_str().unwrap().contains("exact stored obligation"), "{stale}");
+    let restored = cold.call("import_package", archive).expect("restore write_all");
+    assert_eq!(restored["version_hash"], published["version_hash"]);
+    let built = cold.call("build_package", json!({"package_name": "stdlib", "target": "linux-x86_64",
+        "expected_version_hash": published["version_hash"], "expected_imports": {"syscalls:native_package": version}}))
+        .expect("build restored write_all");
+    write_all_probe::run(directory.path(), &built, stdout, id, &operation, &syn::parse_str(rust).map_err(validation)?)?;
     Ok(())
 }
 
