@@ -62,6 +62,8 @@ mod simd_projection;
 #[cfg(test)]
 mod stdlib_projection;
 #[cfg(test)]
+mod stdlib_decimal_comparison;
+#[cfg(test)]
 mod stdlib_vector_comparison;
 #[cfg(test)]
 mod layout_projection;

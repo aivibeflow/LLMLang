@@ -2648,6 +2648,16 @@ one slot and moves the supplied value into its exclusive vector.
 The historical emission and independent canonical encoder preserve
 these roles and operation order.
 
+The decimal record comparison checks the original portable
+`stdlib.decimal_digits` and `stdlib.write_decimal` definitions. The
+constructor computes twenty U8 ASCII digits in descending place order
+with unsigned quotient and difference expressions. The wrapper carries
+the exact archived record by value to the suffix writer while reborrowing
+the destination exclusively. Both archived local calls retain their
+implementation and contract pairs and are checked against the persisted
+call obligations. The canonical comparison uses the archive's record
+TypeHash and the unified edition's pointer-width result spelling.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

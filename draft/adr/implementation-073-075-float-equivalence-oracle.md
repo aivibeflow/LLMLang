@@ -424,6 +424,17 @@ allocation runtime and exact persisted call obligation. The
 reproduces the three canonical bodies with positional parameters and
 the clone's exact package requirement.
 
+The [decimal record comparison](../src/server/stdlib_decimal_comparison.rs)
+checks the portable `stdlib.decimal_digits` and `stdlib.write_decimal`
+definitions. The constructor uses full-width unsigned quotients and
+differences before converting the twenty ASCII bytes in descending
+place order. The wrapper uses the original two local call obligations
+to create the exact archived record and pass it by value with an
+exclusive destination borrow to the suffix writer. The independent
+encoding uses the archived record TypeHash, exact implementation and
+contract pairs, and the unified pointer-width result spelling. The
+active publication's layout and repinned calls have separate evidence.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

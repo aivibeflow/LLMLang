@@ -2423,10 +2423,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "16339058fc3a644f71d27e3d99088a657fdfb55d8f9ad6ef7134d6671ab33827",
       "impl_hash": "7ecf5a08feef09ccc810db838de1de009ca5f09d0f2ab7872df0197c09d789f5",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "b563268f8b765561abdcc09cba54b76f43b44d6ca0cfe26718f9396d5ee97a14",
@@ -3041,10 +3042,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aae3ffafa56baa2294aeba1acd30677e9b5d033cb33d5cfcf129e5e1cd4a808e",
       "impl_hash": "9d5c2d551c6ef2bc1c1114da27fab94e53e29b302d5250751727eff21a265f1d",
       "package": "packages/stdlib",
-      "reason": "record surfaces project through the authorized record fragment, which this classifier does not supply (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "373aef2d62f45631a402e051bb38019724e7718b47844f0c750b57f8abfd53a0",

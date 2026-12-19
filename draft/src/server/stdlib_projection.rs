@@ -27,9 +27,9 @@ const EMPTY: &str = "stdlib.is_empty";
 const FIRST: &str = "stdlib.first_byte";
 const APPEND: &str = "stdlib.append_byte";
 const EXTEND: &str = "stdlib.append_bytes";
-const WRITE: &str = "stdlib.write_decimal_digits";
-const DIGITS: &str = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
-const DIGIT_TYPE: &str = "0704a5da3b5c5109d302c5f627cef74c509602d4536b0fc7907f0bb7b396b63a";
+pub(super) const WRITE: &str = "stdlib.write_decimal_digits";
+pub(super) const DIGITS: &str = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
+pub(super) const DIGIT_TYPE: &str = "0704a5da3b5c5109d302c5f627cef74c509602d4536b0fc7907f0bb7b396b63a";
 
 pub(super) fn module<'a>(items: &'a [syn::Item], name: &str) -> Result<&'a [syn::Item]> {
     let mut modules = items.iter().filter_map(|item| match item {
@@ -130,7 +130,7 @@ pub(super) fn allocation(items: &[syn::Item]) -> Result<()> {
     )
 }
 
-fn historical(name: &str, symbol: &syn::Ident, items: &[syn::Item]) -> Result<ScalarBody> {
+pub(super) fn historical(name: &str, symbol: &syn::Ident, items: &[syn::Item]) -> Result<ScalarBody> {
     let record = format_ident!("Record_{DIGITS}");
     let digits = (0..20)
         .rev()
@@ -739,6 +739,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     }
     pairs.extend(super::fixed_integer_comparison::compare(package)?);
     pairs.extend(super::stdlib_vector_comparison::compare(package)?);
+    pairs.extend(super::stdlib_decimal_comparison::compare(package)?);
     Ok(pairs)
 }
 
@@ -748,7 +749,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 14);
+    assert_eq!(pairs.len(), 16);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }
