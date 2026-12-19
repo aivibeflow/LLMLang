@@ -1862,6 +1862,12 @@ implementation and contract pairs, guarded 512-byte table, archived
 token shape and exact scanner and quoted-token reader. Canonical
 validation checks the entire body for either fixed size-token
 spelling. The named authoring grammar uses the current spelling.
+The archived signature-based source rewrite is a private row with
+no incoming obligations. Its exact implementation is a separate
+lowering root in the comparison harness. The released entry's call
+graph is preserved. The comparison retains the three signature
+selectors, ordered rewrite data, quote handling and original vector
+requirements.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

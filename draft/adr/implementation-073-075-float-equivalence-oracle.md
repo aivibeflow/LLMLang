@@ -365,6 +365,14 @@ the original vector requirements and preserves the archive's literal
 token grammar. The [independent byte replay](../build/server/tests/unified_stdlib_vector_e2e.py)
 checks rendered Rust and refusal of truncated or mismatched inputs.
 
+The [detached bootstrap source rewrite](../src/server/bootstrap_projector_equivalence.rs)
+has no published binding or incoming obligation. The comparison lowers
+its immutable implementation as an explicit test root and checks that
+the released entry's call graph is preserved. The emitted and stored
+bodies retain the three signature selectors, the ordered rewrite table
+and exact byte-vector requirements. Native observations cover quote
+and escape handling, invalid inputs and byte-preserving output.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence

@@ -225,7 +225,10 @@ pub(super) fn compare(
 }
 
 pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
-    let bootstrap = framing_projection::lower_entry(bootstrap_tokens::OWNER, package)?;
+    use super::bootstrap_projector_equivalence::{DETACHED_REWRITE, DETACHED_REWRITE_PROBE};
+    let bootstrap = framing_projection::lower_entry_with_probe(
+        bootstrap_tokens::OWNER, package, Some((DETACHED_REWRITE_PROBE, DETACHED_REWRITE)),
+    )?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let mut pairs = compare(package, &bootstrap, &file, &[TOKEN, EXPECTED, OPERATOR, BINARY, DELTA, GUARD, DECIMAL])?;
     let index = super::bootstrap_index::compare_index(package, &bootstrap, &file)?;

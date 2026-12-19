@@ -76,6 +76,15 @@ pub(super) struct Bootstrap {
 }
 
 pub(super) fn lower_entry(owner: &str, package: &Package) -> Result<Bootstrap> {
+    lower_entry_with_probe(owner, package, None)
+}
+
+/// Lower the released entry, with an optional private root for comparison only.
+pub(super) fn lower_entry_with_probe(
+    owner: &str,
+    package: &Package,
+    probe: Option<(&str, &str)>,
+) -> Result<Bootstrap> {
     let program = shipped(owner, package)?;
     let dir = super::tests::private_state_directory();
     let mut server = Server::open(dir.path())?;
@@ -94,10 +103,17 @@ pub(super) fn lower_entry(owner: &str, package: &Package) -> Result<Bootstrap> {
         .get(&main)
         .ok_or_else(|| validation("missing bootstrap entry"))?
         .select(native::LINUX_X86_64, &package.tables["functions"])?;
+    let mut roots = BTreeMap::from([(main, root.to_owned())]);
+    if let Some((name, pin)) = probe {
+        if catalog.contains_key(name) || !package.tables["functions"].contains_key(pin) {
+            return Err(validation("invalid private bootstrap comparison root"));
+        }
+        roots.insert(name.to_owned(), pin.to_owned());
+    }
     let output = native::lower(
         owner,
         &linked,
-        &BTreeMap::from([(main, root.to_owned())]),
+        &roots,
         &bindings,
         &server.native_owners(&program, &linked)?,
         native::LINUX_X86_64,

@@ -26,6 +26,9 @@ const COMBINED: &str = "6f7374deaa5abc549f743537e8cb9065d57a7415e146b1b8e21cf370
 const FULL: &str = "8c5b6bfe701a47abbd951de209b61b23dcd9de829aed91eaf9b18c5a3cef137b";
 const MULTI: &str = "820eee7cca8e10be85028b7f106b090f6c900b14d29be2d12de7c8e7875b72e1";
 const LEAF: &str = "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238";
+pub(super) const DETACHED_REWRITE: &str = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9";
+pub(super) const DETACHED_REWRITE_PROBE: &str = "bootstrap_rust_compiller.archive_rewrite_probe";
+const DETACHED_REWRITE_BODY: &str = "950250e6e50f9b3d74d5bbfd01770cb85dba89a0d529b87d77c385177dab6098";
 
 fn vector_argument(arg: &Expr) -> Result<&Expr> {
     let Expr::Reference(reference) = arg else {
@@ -465,6 +468,49 @@ fn compare_archived_emitter(
     Ok((encode(&historical)?, encode(source)?))
 }
 
+/// Compare the published archive row whose signature-based rewrite is detached
+/// from the compiler's released executable call graph.
+fn compare_detached_rewrite(
+    package: &Package,
+    bootstrap: &Bootstrap,
+    file: &syn::File,
+) -> Result<(String, String)> {
+    bootstrap_path::check_private(
+        package, bootstrap, OWNER, DETACHED_REWRITE, "(input: ByteSlice, links: ByteSlice) -> ByteVec", 0, 2,
+    )?;
+    let symbol = native::source_symbol(DETACHED_REWRITE);
+    let item = emitted(file, symbol.clone())?;
+    let expected: syn::Signature = parse_quote!(fn #symbol(input: &[u8], links: &[u8]) -> Vec<u8>);
+    if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation("changed emitted detached rewrite signature"));
+    }
+    let row = &package.tables["functions"][DETACHED_REWRITE];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let (clone, append) =
+        bootstrap_path::byte_vectors(bootstrap, DETACHED_REWRITE)?.into_requirements();
+    let imports = super::bootstrap_calls::byte_vectors(package)?;
+    if clone != imports["stdlib.to_vec"] || append != imports["stdlib.extend_from_slice"] {
+        return Err(validation("changed detached rewrite vector requirements"));
+    }
+    let encode = |source: &str| -> Result<String> {
+        let (text, body) = NamedFunctionText::from_bootstrap_emitter(
+            translate(source).0, &signature, clone.clone(), append.clone(),
+        ).map_err(validation)?;
+        if text.authenticated_rewrite().map_err(validation)?.is_none() {
+            return Err(validation("missing signature-based source rewrite"));
+        }
+        body.body.body_hash().map_err(validation)
+    };
+    let historical = historical_body(item, &[])?.into_token_stream().to_string();
+    let source = row["canonical_body"].as_str()
+        .ok_or_else(|| validation("missing detached rewrite source"))?;
+    let candidate = encode(source)?;
+    if candidate != DETACHED_REWRITE_BODY {
+        return Err(validation("changed detached rewrite BodyHash observed in native replay"));
+    }
+    Ok((encode(&historical)?, candidate))
+}
+
 pub(super) fn compare(
     package: &Package,
     bootstrap: &Bootstrap,
@@ -550,6 +596,7 @@ pub(super) fn compare(
     for id in [READ_EMITTER, LINK_VALIDATOR] {
         pairs.insert(id.into(), compare_archived_emitter(package, bootstrap, file, id)?);
     }
+    pairs.insert(DETACHED_REWRITE.into(), compare_detached_rewrite(package, bootstrap, file)?);
     Ok(pairs)
 }
 
@@ -720,6 +767,81 @@ fn archived_link_validator_keeps_shape_and_link_windows() -> Result<()> {
         }).expect("emitted link validator");
         item.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
         assert!(compare_archived_emitter(&package, &bootstrap, &file, LINK_VALIDATOR).is_err(), "{before}");
+    }
+    Ok(())
+}
+
+/// Execute the detached archive row and check the probe's graph boundary.
+#[test]
+fn detached_rewrite_preserves_signature_routes_and_quoted_bytes() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+    use std::process::Command;
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let regular = framing_projection::lower_entry(OWNER, &package)?;
+    let probe = framing_projection::lower_entry_with_probe(
+        OWNER, &package, Some((DETACHED_REWRITE_PROBE, DETACHED_REWRITE)),
+    )?;
+    assert!(!regular.output.calls.contains_key(DETACHED_REWRITE));
+    let mut calls = probe.output.calls.clone();
+    assert!(calls.remove(DETACHED_REWRITE).is_some());
+    assert_eq!(regular.output.calls, calls);
+    assert_eq!(regular.root, probe.root);
+    let file = syn::parse_file(&probe.output.source).map_err(validation)?;
+    let (historical, candidate) = compare_detached_rewrite(&package, &probe, &file)?;
+    assert_eq!(historical, candidate);
+
+    let symbol = native::source_symbol(DETACHED_REWRITE);
+    let mut changed = file.clone();
+    let item = changed.items.iter_mut().find_map(|item| match item {
+        syn::Item::Fn(function) if function.sig.ident == symbol => Some(function),
+        _ => None,
+    }).expect("emitted detached rewriter");
+    let body = item.block.to_token_stream().to_string();
+    let altered = body.replace("byte == 39", "byte == 40");
+    assert_ne!(body, altered);
+    item.block = Box::new(syn::parse_str(&altered).map_err(validation)?);
+    assert!(compare_detached_rewrite(&package, &probe, &changed).is_err());
+
+    let harness = quote! {
+        #[test]
+        fn detached_rewrite_observations() {
+            let cases: &[(&[u8], &[u8])] = &[
+                (b"(input: ByteSlice, links: ByteSlice) -> ByteVec",
+                    b"fn lower_authenticated_source(input: &[u8], links: &[u8]) -> Vec<u8> "),
+                (b"(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, links: ByteSlice) -> ByteVec",
+                    b"fn projector_bytes(bytes: &[u8]) -> Vec<u8> { bytes.to_vec() }\nfn projector_append(out: &mut Vec<u8>, bytes: &[u8]) { out.extend_from_slice(bytes); }\nfn project_command_entry(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8], links: &[u8]) -> Vec<u8> "),
+                (b"(input: ByteSlice) -> ByteVec",
+                    b"fn lower_command_entry(input: &[u8]) -> Vec<u8> "),
+            ];
+            let edits: &[(&[u8], &[u8])] = &[
+                (b"", b""),
+                (br#"stdlib::to_vec(U8); "Usize\\\"U8" 'U8'"#,
+                    br#"projector_bytes(u8); "Usize\\\"U8" 'U8'"#),
+                (b"Usize USize slice::len(", b"usize USize <[_]>::len("),
+                (b"\0\xff", b"\0\xff"),
+            ];
+            for (signature, prefix) in cases {
+                for (input, expected) in edits {
+                    assert_eq!(#symbol(input, signature), [*prefix, *expected].concat());
+                }
+                assert!(#symbol(b"\"unterminated", signature).is_empty());
+                assert!(#symbol(b"'\\", signature).is_empty());
+            }
+            assert!(#symbol(b"Usize", b"unknown signature").is_empty());
+        }
+    };
+    let dir = super::tests::private_state_directory();
+    let source = dir.path().join("detached_rewrite.rs");
+    let binary = dir.path().join("detached_rewrite");
+    std::fs::write(&source, format!("{}\n{harness}", probe.output.source))?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for opt in ["opt-level=0", "opt-level=3"] {
+        let built = Command::new(&rustc).args(["--edition=2021", "--test", "-C", opt])
+            .arg(&source).arg("-o").arg(&binary).output()?;
+        assert!(built.status.success(), "{opt}: {}", String::from_utf8_lossy(&built.stderr));
+        let observed = Command::new(&binary).arg("detached_rewrite_observations").output()?;
+        assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stdout));
     }
     Ok(())
 }
