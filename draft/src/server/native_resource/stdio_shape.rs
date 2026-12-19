@@ -9,7 +9,7 @@ use llmlang_spg::{canonical_ast::{file_release::FileRelease, PackageCall}, seman
 use quote::{quote, ToTokens};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{parse_quote, Block, Expr, ExprCall, Pat, Stmt};
+use syn::{parse_quote, visit_mut::{self, VisitMut}, Block, Expr, ExprCall, Pat, Stmt};
 
 fn call_name(call: &ExprCall) -> Option<String> {
     let Expr::Path(path) = call.func.as_ref() else {
@@ -31,15 +31,21 @@ fn local(statement: &Stmt) -> Option<(&syn::Ident, &Expr)> {
         .then_some((&pattern.ident, init.expr.as_ref()))
 }
 
-/// Keep the exact acquire and flag-query shapes separate. The flag query
-/// borrows the duplicate; a negative flag result still owns that duplicate.
-pub(crate) fn check_acquisition(signature: &Value, source: &str) -> Result<()> {
+/// Project the exact acquire and flag-query sites and validate every exit expression.
+pub(crate) fn check_acquisition(package: &Package, signature: &Value, source: &str) -> Result<Value> {
     let Some((file, ReceiverMode::Owned)) = receiver_type(&signature["result"]["result"][0]) else {
         return Err(validation(
             "File stdio requires the exact owned result declaration",
         ));
     };
     let block: Block = syn::parse_str(source).map_err(validation)?;
+    let error_pin = signature["result"]["result"][1]["constant_hash"].as_str()
+        .ok_or_else(|| validation("File stdio requires its exact error type"))?;
+    let record = native_record::declaration(package, file)?;
+    let access_pin = record.fields.iter().find_map(|field| match &field.kind {
+        MemberType::Constant { constant_hash } if field.name == "access" => Some(constant_hash),
+        _ => None,
+    }).ok_or_else(|| validation("File stdio requires its exact access type"))?;
     let [acquire, flags, negative, mode, reject, success] = block.stmts.as_slice() else {
         return Err(validation(
             "File stdio must acquire once and inspect the resulting descriptor",
@@ -105,6 +111,10 @@ pub(crate) fn check_acquisition(signature: &Value, source: &str) -> Result<()> {
         .ok_or_else(|| validation("File stdio requires the selected standard descriptor"))?;
     let access_mode = if fd == 0 { 0_i64 } else { 1_i64 };
     let access = if fd == 0 { "ReadOnly" } else { "WriteOnly" };
+    require_unit_variants(package, access_pin, &[access])?;
+    require_unit_variants(package, error_pin, &[
+        "InvalidAccess", "PermissionDenied", "Interrupted", "StorageFull", "Unsupported", "Other",
+    ])?;
     let Expr::Struct(record) = &call.args[0] else {
         unreachable!("validated acquire record")
     };
@@ -174,7 +184,92 @@ pub(crate) fn check_acquisition(signature: &Value, source: &str) -> Result<()> {
             "File stdio must reject incompatible access and move the successful owner",
         ));
     }
+    if stream == flag_name || stream == mode_name || flag_name == mode_name {
+        return Err(validation("File stdio requires distinct owner, flags and mode bindings"));
+    }
+    let error_type = crate::native_constant::symbol(error_pin);
+    let access_type = crate::native_constant::symbol(access_pin);
+    let access = syn::Ident::new(access, stream.span());
+    let record = native_record::symbol(file);
+    let descriptor = syn::LitInt::new(&format!("{fd}u32"), stream.span());
+    let failure = errno_projection(error, &error_type);
+    let flags_failure = errno_projection(flag_name, &error_type);
+    let expected: Block = parse_quote!({
+        let #stream = match resource::acquire(#record { access: #access_type::#access },
+            unsafe { syscalls::fcntl(#descriptor, 1030u32, 3u64) }) {
+            Ok(#acquired) => #acquired,
+            Err(#error) => return Err(#failure),
+        };
+        let #flag_name = #expected;
+        if #flag_name < 0i64 { return Err(#flags_failure); }
+        let #mode_name = #expected_mode;
+        if #condition { return Err(#error_type::InvalidAccess); }
+        Ok(#stream)
+    });
+    let source = acquisition_tokens(block);
+    if source != acquisition_tokens(expected) {
+        return Err(validation("File stdio requires the exact access initializer and error outcomes"));
+    }
+    Ok(json!({
+        "record_impl_hash": file,
+        "error_constant_hash": error_pin,
+        "access_constant_hash": access_pin,
+        "source_hash": hash(&("llmlang-stdio-acquisition-source/v1", &package.manifest.language_version,
+            &package.manifest.language_component_registry_digest, signature, &source))?,
+        "duplicate_operands": [fd, 1030, 3],
+        "status_operands": [{"resource": "owned_duplicate", "borrow": "shared"}, 3, 0],
+        "requested_access": access_mode,
+    }))
+}
+
+/// Require each constructor to belong to the pinned enum and carry no payload.
+fn require_unit_variants(package: &Package, pin: &str, required: &[&str]) -> Result<()> {
+    use llmlang_spg::constant::Declaration;
+
+    let Declaration::Enum { variants, .. } = crate::native_constant::declaration(package, pin)? else {
+        return Err(validation("File stdio requires exact enum constructors"));
+    };
+    if !required.iter().all(|name| variants.iter().any(|variant| variant.name == *name && variant.payload.is_empty())) {
+        return Err(validation("File stdio requires exact unit variants in the pinned enums"));
+    }
     Ok(())
+}
+
+/// Describe the exact error cases used at both status checks.
+fn errno_projection(status: &syn::Ident, error: &syn::Ident) -> Expr {
+    parse_quote!(match #status {
+        -9i64 => #error::InvalidAccess,
+        -1i64 | -13i64 | -30i64 => #error::PermissionDenied,
+        -4i64 => #error::Interrupted,
+        -28i64 | -122i64 => #error::StorageFull,
+        -38i64 | -95i64 => #error::Unsupported,
+        _ => #error::Other,
+    })
+}
+
+/// Remove optional trailing separators before comparing the complete authored body.
+fn acquisition_tokens(mut block: Block) -> String {
+    struct Separators;
+    impl VisitMut for Separators {
+        fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+            call.args.pop_punct();
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+
+        fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
+            record.fields.pop_punct();
+            visit_mut::visit_expr_struct_mut(self, record);
+        }
+
+        fn visit_expr_match_mut(&mut self, branch: &mut syn::ExprMatch) {
+            if let Some(last) = branch.arms.last_mut() {
+                last.comma = None;
+            }
+            visit_mut::visit_expr_match_mut(self, branch);
+        }
+    }
+    Separators.visit_block_mut(&mut block);
+    block.into_token_stream().to_string()
 }
 
 fn returned_error(expression: &Expr) -> Option<&Expr> {
@@ -280,6 +375,68 @@ pub(crate) fn with_close_selection(server: &Server, caller: &Program, mut error:
         Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
     };
     error
+}
+
+/// Attach the exact conditional fcntl selection to a refused acquisition proposal.
+pub(crate) fn with_acquisition_selection(server: &Server, caller: &Program, mut error: ServerError) -> ServerError {
+    let Some(report) = error.verification.as_deref_mut().and_then(|value| value.get_mut("file_acquisition")) else {
+        return error;
+    };
+    report["provider"] = match fcntl_selection(server, caller, report) {
+        Ok(evidence) => evidence,
+        Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
+    };
+    error
+}
+
+/// Resolve both fcntl uses through the owning package pin and the reviewed raw primitive.
+fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result<Value> {
+    let import: Import = serde_json::from_value(request["retained_import"].clone())?;
+    let reference: PackageCall = serde_json::from_value(request["required_fcntl"].clone())?;
+    if import.library != "syscalls" || import.kind != ImportType::NativePackage || import.version.is_none()
+        || reference.package_slot != import.library || reference.qualified_interface != "syscalls.fcntl"
+    {
+        return Err(validation("File acquisition requires the exact retained fcntl import"));
+    }
+    let mut pins = crate::unified_resolution::RequiredPins::default();
+    pins.path.push(caller.name.clone());
+    let (_, provider) = pins.select(server, caller, &import)?
+        .ok_or_else(|| pins.missing.expect("unresolved exact fcntl pin"))?;
+    let target = native::LINUX_X86_64;
+    let selected = publication::select_package_binding(provider, &reference, &reference.qualified_interface, target)?;
+    let implementation = selected.implementation_hash;
+    let inputs = provider.publication_inputs()?;
+    let binding = selected.resolved_dependent_binding(target, &inputs)?;
+    let row = &provider.tables["functions"][implementation];
+    if binding.interface.interface_hash != reference.required_interface_hash
+        || binding.interface.required_contract_hash != reference.required_contract_hash
+        || row["provided_contract_hash"] != reference.required_contract_hash
+    {
+        return Err(validation("File acquisition requires the exact selected fcntl contract and interface"));
+    }
+    let raw_requirement = dependent_syscall::scoped_requirement(&row["canonical_body"])?
+        .ok_or_else(|| validation("selected fcntl has no reviewed ordinary syscall body"))?;
+    let members = publication::verification_members(server, provider, target, &BTreeSet::from([implementation]))?;
+    let linked = server.combined_package(provider)?;
+    let native_bindings = native::CallBindings {
+        package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+    };
+    let raw = dependent_syscall::resolved_scoped_call(&linked, row, raw_requirement, &native_bindings)?;
+    let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let correspondence = dependent_syscall::ordinary_review(&linked, &function, &raw)?
+        .ok_or_else(|| validation("missing approved fcntl correspondence"))?;
+    if !syscall_contracts::has_stdio_fcntl_cases(&correspondence["conditional_descriptor"])? {
+        return Err(validation("File acquisition requires the approved duplication and flag-query cases"));
+    }
+    let call = ResolvedCall { callee_impl_hash: implementation.into(),
+        required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
+    Ok(json!({
+        "status": "CONDITIONAL",
+        "query_hash": hash(&("llmlang-stdio-fcntl-selection/v1", request, &call, &raw, &correspondence))?,
+        "fcntl": call,
+        "primitive_call": raw,
+        "correspondence": correspondence,
+    }))
 }
 
 /// Inputs the native emitter may use after replaying the selected File cleanup.

@@ -1687,9 +1687,15 @@ fn put_unified_function(
         if (arch, os) == native::LINUX_X86_64 && source.contains("acquire")
             && super::native_resource::movable_stdio_result(package, &parsed.typed)?
         {
-            super::native_resource::stdio_shape::check_acquisition(&parsed.typed, source)?;
-            pinned_package_requirement(package, "syscalls", "syscalls.fcntl")?;
-            return Err(invalid("File acquisition requires the admitted fcntl and cleanup providers"));
+            let projection = super::native_resource::stdio_shape::check_acquisition(package, &parsed.typed, source)?;
+            let reference = pinned_package_requirement(package, "syscalls", "syscalls.fcntl")?;
+            let import = pinned_native_import(package, "syscalls")?;
+            return Err(invalid("File acquisition requires checked ownership and native lowering")
+                .with_verification(json!({"file_acquisition": {
+                    "status": "REQUIRES_OWNERSHIP_AND_LOWERING", "source": projection,
+                    "required_fcntl": reference, "retained_import": import,
+                    "provided_contract_hash": provided, "target": [arch, os],
+                }})));
         }
         let claims_read_prefix = package.tables["contract_rules"].values().any(|rule| {
             rule["contract_hash"] == provided && rule["kind"] == "ensures"

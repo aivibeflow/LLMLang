@@ -885,7 +885,62 @@ fn check_file_cleanup_provider(
     let unused = walk("scalar")?;
     assert!(!unused.links.contains_key(&edge));
     assert!(unused.providers.is_empty());
+    check_stdio_acquisition_cases(&mut cold, &reopened["workspace_id"], &preview["revision"], pin, access,
+        &prepared["identities"]["plain"], version)?;
     Ok((source, symbol, compiled))
+}
+
+/// Replay both historical standard-stream proposals against the cold exact fcntl publication.
+fn check_stdio_acquisition_cases(
+    server: &mut Server, workspace: &Value, revision: &Value, file: &str, access: &str,
+    contract: &Value, version: &str,
+) -> Result<()> {
+    let (_, provider) = server.active_unified("syscalls")?.expect("cold descriptor publication");
+    let catalog = Server::native_catalog(provider)?;
+    let (_, fcntl) = catalog["syscalls.fcntl"].select(LINUX_X86_64, &provider.tables["functions"])?;
+    let fcntl = fcntl.to_owned();
+    let typed = provider.package().function_signature(&provider.tables["functions"][&fcntl]).map_err(validation)?.typed;
+    let prototype = llmlang_spg::function_signature_text(&typed).map_err(validation)?;
+    let variants = ["InvalidAccess", "PermissionDenied", "Interrupted", "StorageFull", "Unsupported", "Other"]
+        .map(|name| json!({"name": name, "payload": []}));
+    let staged = server.call("apply_change_set", json!({"workspace_id": workspace, "expected_revision": revision,
+        "idempotency_key": "acquisition-prototype", "operations": [
+            {"op": "put_interface", "id": "fcntl", "name": "syscalls.fcntl", "signature": prototype,
+                "public_contract": contract},
+            {"op": "put_enum", "id": "io_error", "name": "stdlib.IoError", "copy_policy": "copyable", "variants": variants},
+        ]}))?;
+    let error = staged["identities"]["io_error"].as_str().expect("active IoError pin");
+    let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib");
+    let historical = llmlang_spg::load(&archive, crate::VERSIONS, llmlang_spg::LoadOptions::default()).map_err(validation)?;
+    for (fd, implementation) in [
+        (0, "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1"),
+        (1, "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb"),
+    ] {
+        let row = &historical.tables["functions"][implementation];
+        let signature = historical.function_signature(row).map_err(validation)?.typed;
+        let repin = |source: &str| source
+            .replace("b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae", file)
+            .replace("04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b", access)
+            .replace("1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7", error);
+        let signature = repin(&llmlang_spg::function_signature_text(&signature).map_err(validation)?);
+        let source = repin(row["canonical_body"].as_str().expect("historical stdio source"));
+        let proposal = |source: &str| json!({"workspace_id": workspace, "expected_revision": staged["revision"],
+            "idempotency_key": format!("acquire-{fd}"), "operations": [{"op": "put_function", "id": "acquire",
+                "signature": signature, "canonical_body": source, "provided_contract": contract, "arch": "x86_64", "os": "linux"}]
+        });
+        let refused = server.call("apply_change_set", proposal(&source)).unwrap_err();
+        let diagnostic = &refused.verification.expect("acquisition diagnostic")["file_acquisition"];
+        assert_eq!(diagnostic["source"]["duplicate_operands"], json!([fd, 1030, 3]));
+        assert_eq!(diagnostic["provider"]["status"], "CONDITIONAL", "{diagnostic}");
+        assert_eq!(diagnostic["provider"]["fcntl"]["callee_impl_hash"], fcntl);
+        assert_eq!(diagnostic["provider"]["fcntl"]["binding"]["interface"]["version_hash"], version);
+        let changed = source.replacen(":: InvalidAccess", ":: Other", 1);
+        assert_ne!(source, changed);
+        let refused = server.call("apply_change_set", proposal(&changed)).unwrap_err();
+        assert!(refused.message.contains("exact access initializer and error outcomes"), "{refused}");
+        assert!(refused.verification.is_none());
+    }
+    Ok(())
 }
 
 /// Add a test entry into the ordinary emitter's owning record module.

@@ -531,6 +531,17 @@ pub(super) fn is_recorded_close_effect(evidence: &Value) -> Result<bool> {
     } if syscall == "close" && close_effect(&outcome, &effects)))
 }
 
+/// Require both approved command cases used by standard-stream acquisition.
+pub(super) fn has_stdio_fcntl_cases(evidence: &Value) -> Result<bool> {
+    let entry: Entry = serde_json::from_value(evidence.clone())?;
+    Ok(matches!(entry, Entry::Recorded {
+        syscall, number: 72, outcome: Outcome::ProfiledCommands { selector, groups, .. }, effects, ..
+    } if syscall == "fcntl" && selector == "cmd"
+        && effects.iter().any(|effect| matches!(effect, Effect::ControlDescriptor))
+        && groups.iter().any(|group| group.commands.get("F_DUPFD_CLOEXEC") == Some(&super::native_resource::F_DUPFD_CLOEXEC))
+        && groups.iter().any(|group| group.commands.get("F_GETFL") == Some(&3))))
+}
+
 /// Recognize the status result and may-close effect shared by both representations.
 fn close_effect(outcome: &Outcome, effects: &[Effect]) -> bool {
     matches!(outcome, Outcome::ValueRange {

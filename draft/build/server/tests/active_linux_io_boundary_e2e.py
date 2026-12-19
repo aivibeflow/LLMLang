@@ -172,6 +172,7 @@ def stage_launcher_io(client, historical):
                 ("wrong-record", body.replace(pins[LINUX_FILE], pins[TRANSFER_ERROR]), "different record pin"),
                 ("flags-command", body.replace("stream) as U32 , 3u32", "stream) as U32 , 4u32"), "requires F_GETFL"),
                 ("mode-mask", body.replace("0x200000i64", "0x400000i64"), "reject incompatible access"),
+                ("wrong-errno", body.replace(":: InvalidAccess", ":: Other", 1), "exact access initializer and error outcomes"),
             ):
                 assert wrong != body, label
                 error = apply(client, workspace, f"{name}-{label}", [{

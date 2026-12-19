@@ -3963,6 +3963,34 @@ source and selected call edges match the workspace. The kernel premises
 remain conditional. A dependent package using ordinary File acquisition
 and the complete active stdlib I/O pipeline still require their own run.
 
+The acquisition diagnostic validates the complete shipped `stdin` and
+`stdout` bodies after exact record and enum repinning. It retains the
+standard descriptor, minimum duplicate descriptor `3`, the flag query on
+a shared loan, both errno projections and the access-mode rejection. It
+records the exact source projection and identifies the selected ordinary
+`fcntl` wrapper and its raw builtin edge. `F_DUPFD_CLOEXEC` and `F_GETFL`
+must both belong to the exact approved descriptor catalog. A changed
+error variant is rejected before provider selection. This conditional
+diagnostic supplies the inputs for ownership checking and native
+lowering. Acquisition publication requires those checks.
+
+```mermaid
+flowchart LR
+    Source["Named stdio body and exact record and enum pins"] --> Projection["Complete source comparison"]
+    Projection --> Duplicate["F_DUPFD_CLOEXEC on standard descriptor"]
+    Duplicate -->|errno| Empty["Mapped error and no acquired owner"]
+    Duplicate -->|duplicate| Flags["F_GETFL on shared loan"]
+    Flags -->|errno or incompatible access| Cleanup["Mapped error or InvalidAccess with cleanup required"]
+    Flags -->|accepted flags| Transfer["Return the acquired owner"]
+    Pin["Exact syscalls import and raw primitive"] --> Cases["Approved conditional fcntl command cases"]
+    Cases --> Duplicate
+    Cases --> Flags
+```
+
+The diagram describes the checked source exits and their required
+ownership actions. The diagnostic confirms the exact conditional syscall
+selection before an acquisition body can be lowered and executed.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the
