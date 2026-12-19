@@ -1333,6 +1333,18 @@ fail. Replay rebuilds the Boolean branch and call tree with the original
 argument order and requires equality to the decoded semantic body.
 The `named` field is evidence in the authoring diagnostic.
 
+A native Linux x86-64 comparison replays the named form against the
+comparison link map keyed by exact `PackageCall`. It rechecks the
+prototypes and emits the two Boolean arms with operands in the decoded
+order. The comparison represents shared and exclusive buffer parameters
+as Rust byte slices with matching access and passes the dependent count
+separately. Its test bridges check slice length before converting the
+selected operands to syscall wrapper words. The offline wrappers and
+the restored builtin provide the observation route. Missing links or
+a selected prototype with the wrong buffer access refuse before
+emission. This is a bounded execution comparison, with no change to
+the production lowering or publication rules.
+
 The query for separation is the positive implication from entry loans
 and their separation to separation of simultaneously forwarded loans.
 Use the canonical tuple `[scope, entry_separation, entry_loans, site,

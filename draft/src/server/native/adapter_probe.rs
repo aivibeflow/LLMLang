@@ -7,6 +7,8 @@ use llmlang_spg::{
     semantic_identity::SemanticFunction,
 };
 
+mod dependent_tail;
+
 type Links = BTreeMap<(String, PackageCall), String>;
 
 fn ordinary(
@@ -120,7 +122,7 @@ pub(crate) fn compile_bound(
         if matches!(name, "read" | "write") {
             assert_eq!(number, u16::from(name == "write"));
             assert_eq!(arity, 3);
-            io.insert(name.to_owned(), (symbol.clone(), wrapper));
+            io.insert(name.to_owned(), (symbol.clone(), wrapper, function.provided_contract_hash.clone()));
             let key = links.keys().find(|(id, _)| id == &function.impl_hash).unwrap();
             let (_, trap) =
                 catalog["builtin.trap"].select(LINUX_X86_64, &converted.tables["functions"])?;
@@ -169,7 +171,7 @@ fn exercise_io(
     archive: &Path,
     version: &str,
     target: &syn::Ident,
-    io: &BTreeMap<String, (syn::Ident, String)>,
+    io: &BTreeMap<String, (syn::Ident, String, String)>,
 ) -> Result<()> {
     let directory = crate::tests::private_state_directory();
     let mut server = Server::open(directory.path())?;
@@ -221,8 +223,9 @@ fn exercise_io(
     assert_eq!(refused.code, "MissingDependency", "{refused}");
     assert!(refused.message.contains("recorded build inputs differ"), "{refused}");
     let artifact = built["artifact"].as_str().ok_or_else(|| validation("missing builtin artifact"))?;
-    let (read, read_wrapper) = &io["read"];
-    let (write, write_wrapper) = &io["write"];
+    let (read, read_wrapper, _) = &io["read"];
+    let (write, write_wrapper, _) = &io["write"];
+    let dependent = dependent_tail::comparison(&server.state.snapshots[&unified_key(BUILTIN)], io)?;
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");
     let driver = quote! {
@@ -253,15 +256,37 @@ fn exercise_io(
             assert_eq!(unsafe { #write(u32::MAX as usize, sent.as_ptr() as usize, sent.len()) }, -9);
             assert_eq!(unsafe { #read(u32::MAX as usize, buffer.as_mut_ptr() as usize, buffer.len()) }, -9);
             assert_eq!(&buffer, b"\xffread\x00\xcc\xcc");
+
+            let (selected, mut peer) = UnixStream::pair().unwrap();
+            selected.set_read_timeout(deadline).unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let fd = selected.as_raw_fd() as u32;
+            let outgoing = b"\x00data\xff!!";
+            let mut buffer = [0xcc; 8];
+            assert_eq!(transfer(&mut buffer, outgoing, 6, false, fd), 6);
+            let mut received = [0; 6];
+            peer.read_exact(&mut received).unwrap();
+            assert_eq!(&received, &outgoing[..6]);
+            assert_eq!(buffer, [0xcc; 8]);
+            peer.write_all(b"short!").unwrap();
+            peer.shutdown(Shutdown::Write).unwrap();
+            assert_eq!(transfer(&mut buffer, outgoing, 8, true, fd), 6);
+            assert_eq!(&buffer, b"short!\xcc\xcc");
+            assert_eq!(transfer(&mut buffer, outgoing, 8, true, fd), 0);
+            assert_eq!(transfer(&mut buffer, outgoing, 8, true, u32::MAX), -9);
+            assert_eq!(transfer(&mut buffer, outgoing, 8, false, u32::MAX), -9);
+            assert_eq!(&buffer, b"short!\xcc\xcc");
         }
     };
-    fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{driver}"))?;
+    fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{dependent}\n{driver}"))?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    run_build_tool(Command::new(rustc).args([
-        "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
-        "--extern", &format!("llmlang_native={artifact}"),
-    ]).arg(source).arg("-o").arg(&output))?;
-    let observed = Command::new(output).output()?;
-    assert!(observed.status.success(), "{}", String::from_utf8_lossy(&observed.stderr));
+    for opt in ["opt-level=0", "opt-level=3"] {
+        run_build_tool(Command::new(&rustc).args([
+            "--edition=2021", "--target", "x86_64-unknown-linux-gnu", "-C", opt,
+            "--extern", &format!("llmlang_native={artifact}"),
+        ]).arg(&source).arg("-o").arg(&output))?;
+        let observed = Command::new(&output).output()?;
+        assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stderr));
+    }
     Ok(())
 }

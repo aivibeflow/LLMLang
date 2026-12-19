@@ -2561,6 +2561,15 @@ refuse changed count operands, noncanonical whitespace and missing,
 reordered or stale requirements. Canonical text comparison leaves
 FUNCTIONS admission gated.
 
+The Linux x86-64 [native comparison](draft/src/server/native/adapter_probe/dependent_tail.rs)
+emits both arms from the restored dependent call tree, through the
+selected offline adapter wrappers and a builtin restored into a cold
+catalog. The linked observation compares the transferred bytes, short
+read, untouched suffix, EOF and raw errno under Rust optimization
+levels 0 and 3. Missing links and a selected prototype with the wrong
+buffer access fail before emission. The comparison leaves production
+code generation and admission open.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

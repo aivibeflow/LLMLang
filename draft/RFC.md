@@ -1924,6 +1924,14 @@ Boolean arms, and requires the same decoded body and BodyHash. The
 comparison is available in the authoring diagnostic while admission
 still requires verified extent, outcome and frame evidence.
 
+A Linux x86-64 native comparison restores that text and lowers its
+Boolean branches and ordered arguments using the exact retained
+requirements. The comparison uses typed slices for caller buffer
+operands and bridges them to the offline adapter wrappers. The probe
+checks both arms, including a short read, EOF, raw errno and an
+unchanged read suffix, at optimization levels 0 and 3. Provider
+admission and production lowering require their own evidence.
+
 The call-site array follows the decoded body in depth-first branch
 order, then arm before else arm. Each entry carries the ordered path
 conditions, the exact retained `PackageCall`, caller parameter indices
