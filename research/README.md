@@ -10,6 +10,8 @@ For autonomous studies, follow the [research completion checklist](../PLAN.md#au
 
 The [baseline pin audit](research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks exact research and upstream revisions and distinguishes the RT-11 and RT-24 bases from their later executable publications.
 
+The [corpus-wide ADR wording screen](research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md) checks explicit status cues against 66 pinned decisions and repairs stale or historically unpinned references in four reports.
+
 The [ADR status reference review](research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) reconciles 19 research occurrences with the exact ADR-014 and ADR-015 history and replays the corrected RT-19 source baseline.
 
 The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code.
