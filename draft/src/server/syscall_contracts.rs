@@ -467,6 +467,24 @@ pub(super) fn approved_byte_transfer_catalog(
     function: &Value, builtin_version: &str, builtin_implementation: &str,
     provider_inputs_hash: Option<&str>,
 ) -> Result<Option<&'static str>> {
+    Ok(approved_byte_transfer(function, builtin_version, builtin_implementation, provider_inputs_hash)?
+        .map(|reviewed| reviewed.catalog_digest))
+}
+
+pub(super) struct ApprovedByteTransfer {
+    pub catalog_digest: &'static str,
+    pub buffer_name: String,
+    pub count_name: String,
+    pub requires_writable_buffer: bool,
+    pub result: ByteCountResult,
+    pub successful_read_prefix: bool,
+}
+
+/// Recover the byte-count model from the exact authorized registry entry.
+pub(super) fn approved_byte_transfer(
+    function: &Value, builtin_version: &str, builtin_implementation: &str,
+    provider_inputs_hash: Option<&str>,
+) -> Result<Option<ApprovedByteTransfer>> {
     let operation = match function["canonical_body"]["body"]["number_operand"].as_u64() {
         Some(0) => "read",
         Some(1) => "write",
@@ -503,7 +521,26 @@ pub(super) fn approved_byte_transfer_catalog(
         && recorded["syscall"] == operation
         && recorded["provided_contract_hash"] == function["provided_contract_hash"]
         && recorded["primitive_implementation_hash"] == builtin_implementation;
-    Ok(matches.then_some(UNIFIED_TRANSFER_CATALOG))
+    if !matches {
+        return Ok(None);
+    }
+    let Entry::Recorded { syscall, number, outcome, .. } = serde_json::from_value(recorded.clone())? else {
+        return Err(validation("reviewed transfer requires a recorded syscall"));
+    };
+    let ReturnDomain::ByteCount { result, successful_read } = outcome.return_domain(&syscall, number) else {
+        return Err(validation("reviewed transfer requires a byte-count result"));
+    };
+    let Outcome::ByteCount { buffer_parameter, count_parameter, buffer_access, .. } = outcome else {
+        return Err(validation("reviewed transfer requires an exact buffer extent"));
+    };
+    Ok(Some(ApprovedByteTransfer {
+        catalog_digest: UNIFIED_TRANSFER_CATALOG,
+        buffer_name: buffer_parameter,
+        count_name: count_parameter,
+        requires_writable_buffer: matches!(buffer_access, Access::Writable),
+        result,
+        successful_read_prefix: successful_read.is_some(),
+    }))
 }
 
 #[derive(Default)]

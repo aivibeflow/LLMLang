@@ -1,6 +1,9 @@
 //! Typed call operands for the ordinary returning Linux byte-transfer route.
 
-use super::{hash, native, obligations, publication, unified_source, validation, Package, Program, Result};
+use super::{
+    dependent_buffer_source::ForwardedFrame, hash, native, obligations, publication,
+    syscall_contracts::ByteCountResult, unified_source, validation, Package, Program, Result,
+};
 use llmlang_spg::{
     canonical_ast::{
         syscall_adapter::{Integer, SyscallAdapter, SyscallTail, Transfer, Word},
@@ -42,6 +45,17 @@ pub(super) enum Operand {
 pub(super) struct Call {
     pub requirement: PackageCall,
     pub arguments: [Operand; 7],
+}
+
+/// The reviewed result and successful read frame in the ordinary caller's parameter space.
+#[derive(serde::Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct OrdinaryTransfer {
+    pub buffer_parameter: usize,
+    pub count_parameter: usize,
+    pub requires_writable_buffer: bool,
+    pub result: ByteCountResult,
+    pub successful_read_frame: Option<ForwardedFrame>,
 }
 
 /// Resolve the registered primitive through the normal target selection and pin its publication inputs.
@@ -91,20 +105,40 @@ pub(super) fn ordinary_review(
     let comparison = SemanticFunction::new(&ordinary.function_signature_hash, call.comparison_body()?,
         &ordinary.provided_contract_hash, target.0, target.1,
     ).map_err(validation)?;
-    let Some(catalog) = super::syscall_contracts::approved_byte_transfer_catalog(
+    let Some(reviewed) = super::syscall_contracts::approved_byte_transfer(
         &serde_json::to_value(&comparison)?, &binding.interface.version_hash,
         &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
     )? else { return Ok(None) };
+    let Operand::BufferAddress { parameter, extent_parameter, writable } = call.arguments[2] else {
+        return Err(validation("ordinary transfer is missing the reviewed buffer operand"));
+    };
+    let (buffer_parameter, count_parameter) = (usize::from(parameter), usize::from(extent_parameter));
+    if signature.typed["parameters"][buffer_parameter]["name"] != reviewed.buffer_name
+        || signature.typed["parameters"][count_parameter]["name"] != reviewed.count_name
+        || writable != reviewed.requires_writable_buffer
+    {
+        return Err(validation("ordinary transfer differs from the reviewed buffer access or extent"));
+    }
+    let transfer = OrdinaryTransfer {
+        buffer_parameter,
+        count_parameter,
+        requires_writable_buffer: writable,
+        result: reviewed.result,
+        successful_read_frame: reviewed.successful_read_prefix.then_some(ForwardedFrame::PreserveReadSuffix {
+            buffer_parameter, count_parameter,
+        }),
+    };
     let (obligation_hash, row) = obligations::compatibility_row(&package.manifest,
         &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
     )?;
     let mut evidence = json!({
         "status": "CONDITIONAL",
-        "catalog_digest": catalog,
+        "catalog_digest": reviewed.catalog_digest,
         "ordinary_implementation_hash": ordinary.impl_hash,
         "reviewed_implementation_hash": comparison.impl_hash,
         "primitive_obligation_hash": obligation_hash,
         "verification_context_hash": row["verification_context_hash"],
+        "conditional_transfer": transfer,
     });
     evidence["query_hash"] = json!(hash(&("llmlang-ordinary-byte-transfer-correspondence/v1", &evidence, edge))?);
     Ok(Some(evidence))

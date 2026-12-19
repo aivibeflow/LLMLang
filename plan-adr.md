@@ -3635,6 +3635,13 @@ obligation. A stale builtin publication loses the conditional
 correspondence even when its implementation hash stays the same.
 Publication for the ordinary candidate still requires its own checks.
 
+The correspondence query now carries the conditional byte-transfer
+model under the ordinary ImplHash. It derives the result domain and
+successful-read frame from the approved registry and checks the
+buffer role and extent against the ordinary operands. The native test
+compares those guarantees with the reviewed adapter's independently
+resolved premise to test the ordinary model against actual outcomes.
+
 Authoring and the native comparison derive the same primitive
 call-compatibility obligation from the normal target selector and the
 builtin publication's import fingerprint. Unified transfer evidence

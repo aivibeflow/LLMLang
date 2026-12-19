@@ -1,7 +1,7 @@
 //! Lower a restored dependent tail-call tree for the native comparison.
 use super::*;
 use crate::dependent_buffer_source::{forward_premise, ForwardedFrame, ResolvedTransferQuery, TransferQuery};
-use crate::dependent_syscall::{Call as AbiCall, Operand, Width};
+use crate::dependent_syscall::{Call as AbiCall, Operand, OrdinaryTransfer, Width};
 use crate::syscall_contracts::ByteCountResult;
 use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunctionText};
 
@@ -88,6 +88,7 @@ pub(super) fn comparison(
     let mut package = provider.package();
     let mut links = BTreeMap::new();
     let mut primitive_calls = BTreeMap::new();
+    let mut ordinary_transfers = BTreeMap::new();
     let builtin = &server.state.snapshots[&unified_key(BUILTIN)];
     let primitive = &builtin.tables["functions"][builtin_impl];
     let signature_hash = primitive["function_signature_hash"].as_str().expect("primitive signature hash");
@@ -147,6 +148,13 @@ pub(super) fn comparison(
         assert_eq!(reviewed["reviewed_implementation_hash"], function.impl_hash);
         assert_eq!(reviewed["ordinary_implementation_hash"], ordinary["implementation_hash"]);
         assert_eq!(reviewed["primitive_obligation_hash"], ordinary["call_compatibility"]["obligation_hash"]);
+        let transfer: OrdinaryTransfer = serde_json::from_value(reviewed["conditional_transfer"].clone())?;
+        let premise = &premises[&function.impl_hash];
+        assert_eq!((transfer.buffer_parameter, transfer.count_parameter), (premise.buffer_parameter, premise.count_parameter));
+        assert_eq!(transfer.requires_writable_buffer, premise.requires_writable_buffer);
+        assert_eq!(transfer.successful_read_frame.is_some(), premise.successful_read_prefix);
+        assert!(transfer.result == premise.result);
+        ordinary_transfers.insert(function.impl_hash.clone(), transfer);
         assert_eq!(crate::dependent_syscall::ordinary_review(&package, &ordinary_row, &edge)?.as_ref(), Some(reviewed));
         let mut repinned = edge.clone();
         repinned.binding.as_mut().expect("primitive binding").interface.version_hash = "ff".repeat(32);
@@ -161,7 +169,6 @@ pub(super) fn comparison(
         wrong_access["body"]["statements"][0]["value"]["signature"]["abi_operands"][2]["role"] =
             json!(if name == "read" { "shared" } else { "exclusive" });
         assert!(llmlang_spg::canonical_ast::encode_body(&wrong_access).is_err());
-        let premise = &premises[&function.impl_hash];
         assert_eq!(diagnostic["call_compatibility"]["obligation_hash"], premise.primitive_call.obligation_hash);
         assert_eq!(diagnostic["call_compatibility"]["verification_context_hash"], premise.primitive_call.verification_context_hash);
         let writable = name == "read";
@@ -378,8 +385,8 @@ pub(super) fn comparison(
         }
         observed_sites.push(ObservedSite {
             query_hash: evidence.query_hash.clone(),
-            domain: outcome.caller_result.domain,
-            successful_read_frame: outcome.successful_read_frame.is_some(),
+            domain: ordinary_transfers[&resolved.implementation].result,
+            successful_read_frame: ordinary_transfers[&resolved.implementation].successful_read_frame.is_some(),
         });
         let obligation = &obligations[&evidence.obligation_hash];
         assert_eq!(obligation["callee_impl_hash"], resolved.implementation);

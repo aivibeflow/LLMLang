@@ -62,6 +62,16 @@ publication or retained interface invalidates the correspondence. The
 historical approval still identifies the reviewed adapter bytes, and the
 ordinary candidate still fails the FUNCTIONS gate.
 
+The correspondence also derives a conditional transfer model for the
+ordinary implementation. The checker reads the signed errno interval,
+success cap and successful-read frame from the approved registry entry.
+It checks that the ordinary buffer and extent operands name the same
+prototype parameters and use the same access mode. The proof query
+commits to that model as well as the exact primitive obligation. The
+native comparison checks equality with the prior reviewed-adapter
+model and tests observed results and read suffix bytes against the
+ordinary model. A write has no successful-read frame in this model.
+
 ```mermaid
 flowchart LR
     Source["Named source and dependent prototype"] --> Operands["Typed ABI operand vector"]
