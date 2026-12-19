@@ -51,6 +51,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-01 T05–T06 provider replay](RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) checks two consumers, staged compatibility and clean native builds with exact dependency pins.
 - [RT-01 T07 native stock ledger](RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md) checks every public reachable stock state, detects two transfer faults and records the current state-verifier limit.
 - [RT-01 T08 order composition](RT-01/RT-01-T08-ORDER-COMPOSITION.md) joins the native stock and pricing providers in a bounded host fixture and checks full order records after every transition.
+- [RT-01 T09 idempotent composition](RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md) checks exact replay, conflict and first-reply retention over the public trace and its bounded insertions.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
