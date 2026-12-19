@@ -373,6 +373,14 @@ bodies retain the three signature selectors, the ordered rewrite table
 and exact byte-vector requirements. Native observations cover quote
 and escape handling, invalid inputs and byte-preserving output.
 
+The [archived schema renderers](../src/server/framing_schema_comparison.rs)
+have separate source-to-native evidence for ten rows. The comparison
+checks the complete source, exact obligations and selected vector
+requirements with the original schema tables. Native observations for
+two rows exercise scalar and repeated fields and invalid inputs.
+These rows remain open in the BodyHash inventory until the typed
+projection handles the tuple tables and subsequent rendering steps.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence

@@ -1,0 +1,180 @@
+//! U018 source-to-native evidence for the archived table-driven renderers.
+use super::{
+    bootstrap_calls,
+    bootstrap_path::{self, EXTEND, PUSH, TO_VEC},
+    bootstrap_projector_equivalence::historical_body,
+    framing_projection::{emitted, Bootstrap, OWNER},
+    native, validation, Package, Result,
+};
+use quote::{quote, ToTokens};
+use syn::{parse_quote, visit_mut::VisitMut};
+
+// The third column counts all outgoing provider obligations, including the
+// clone, append and push operations shared by the renderers.
+const RENDERERS: [(&str, usize, usize); 10] = [
+    ("0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36", 1, 9),
+    ("511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7", 1, 10),
+    ("6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d", 2, 10),
+    ("8004ea00af9376696ddb97a1fee110d4542e400ea646e36dbc8674966e33e3f9", 1, 9),
+    ("877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133", 1, 8),
+    ("970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d", 1, 10),
+    ("a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852", 2, 8),
+    ("e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba", 1, 9),
+    ("f3e694fc1aa6ad3ea887f2b4cec91a748f38460ad4edbe0246f1fed9909e4178", 1, 9),
+    ("f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a", 1, 9),
+];
+
+/// Restore only primitive type names changed by the historical Rust emitter.
+struct HistoricalTypes;
+
+impl VisitMut for HistoricalTypes {
+    fn visit_type_path_mut(&mut self, ty: &mut syn::TypePath) {
+        if ty.qself.is_none() {
+            if let Some(name) = ty.path.get_ident() {
+                let historical = match name.to_string().as_str() {
+                    "u8" => Some("U8"),
+                    "u64" => Some("U64"),
+                    _ => None,
+                };
+                if let Some(historical) = historical {
+                    ty.path.segments[0].ident = syn::Ident::new(historical, name.span());
+                }
+            }
+        }
+        syn::visit_mut::visit_type_path_mut(self, ty);
+    }
+}
+
+/// Check complete source correspondence with exact bindings and direct pins.
+pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<()> {
+    let imports = bootstrap_calls::verification_vectors(package)?;
+    for (id, callers, providers) in RENDERERS {
+        bootstrap_path::check_private(
+            package, bootstrap, OWNER, id, "(input: ByteSlice, prefix: ByteSlice) -> ByteVec",
+            callers, providers,
+        )?;
+        for (pin, name, signature) in [
+            (TO_VEC, "stdlib.to_vec", "<T>(value: CloneSequence<T>) -> Vector<T>"),
+            (EXTEND, "stdlib.extend_from_slice", "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"),
+            (PUSH, "stdlib.push_value", "<T>(output: MutVector<T>, value: T) -> Unit"),
+        ] {
+            if bootstrap_path::requirement(bootstrap, id, pin, name, signature)? != imports[name] {
+                return Err(validation(format!("changed renderer package requirement: {id} {name}")));
+            }
+        }
+        let mut direct = Vec::new();
+        for edge in &bootstrap.output.calls[id] {
+            if edge.binding.is_none() {
+                let callee = edge.callee_impl_hash.as_str();
+                if !bootstrap_path::direct(bootstrap, id, callee) {
+                    return Err(validation(format!("changed renderer direct call: {id} {callee}")));
+                }
+                let row = &package.tables["functions"][callee];
+                let signature = package.function_signature(row).map_err(validation)?;
+                let parameters = signature.typed["parameters"].as_array()
+                    .ok_or_else(|| validation("missing renderer callee parameters"))?;
+                direct.push((callee, parameters.len()));
+            }
+        }
+        let symbol = native::source_symbol(id);
+        let item = emitted(file, symbol.clone())?;
+        let head: syn::Signature = parse_quote!(fn #symbol(input: &[u8], prefix: &[u8]) -> Vec<u8>);
+        if item.sig.to_token_stream().to_string() != head.to_token_stream().to_string() {
+            return Err(validation(format!("changed renderer signature: {id}")));
+        }
+        let source = package.tables["functions"][id]["canonical_body"].as_str()
+            .ok_or_else(|| validation("missing renderer source"))?;
+        let stored: syn::Block = syn::parse_str(source).map_err(validation)?;
+        let mut archive = historical_body(item, &direct)?;
+        HistoricalTypes.visit_block_mut(&mut archive);
+        let stored = stored.to_token_stream().to_string();
+        let archive = archive.to_token_stream().to_string();
+        if archive != stored {
+            let offset = archive.bytes().zip(stored.bytes()).take_while(|(a, b)| a == b).count();
+            return Err(validation(format!("changed renderer body: {id} at byte {offset}")));
+        }
+    }
+    Ok(())
+}
+
+/// Refuse changes to a schema table and to the bounded frame scan.
+#[test]
+fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+    use std::path::Path;
+
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    check(&package, &bootstrap, &file)?;
+    let symbol = native::source_symbol(RENDERERS[0].0);
+    for (before, after) in [
+        ("32768", "32769"),
+        ("18_u8 , 10_u8 , 1_u8", "18_u8 , 10_u8 , 0_u8"),
+        ("tag < previous", "tag <= previous"),
+    ] {
+        let mut file = file.clone();
+        let item = file.items.iter_mut().find_map(|item| match item {
+            syn::Item::Fn(function) if function.sig.ident == symbol => Some(function),
+            _ => None,
+        }).expect("emitted schema renderer");
+        let original = item.block.to_token_stream().to_string();
+        let changed = original.replacen(before, after, 1);
+        assert_ne!(original, changed, "{before}");
+        item.block = Box::new(syn::parse_str(&changed).map_err(validation)?);
+        assert!(check(&package, &bootstrap, &file).is_err(), "{before}");
+    }
+    Ok(())
+}
+
+/// Check independently specified outputs for scalar and repeated string fields.
+#[test]
+fn archived_schema_renderers_observe_wire_order_and_cardinality() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+    use std::{path::Path, process::Command};
+
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let trap = native::source_symbol(RENDERERS[4].0);
+    let text = native::source_symbol(RENDERERS[6].0);
+    let witness = quote! {
+        #[test]
+        fn renderer_examples() {
+            let prefix = b"prefix:";
+            assert_eq!(#trap(b"\x0a\x04trap", prefix),
+                br#"prefix:{"kind":"trap"}"#);
+            assert_eq!(#trap(b"\x0a\x04trap\x12\x02id", prefix),
+                br#"prefix:{"kind":"trap","trap_implementation_hash":"id"}"#);
+            assert_eq!(#text(b"\x0a\x05paper", prefix),
+                br#"prefix:{"sources":[],"text":"paper"}"#);
+            assert_eq!(#text(b"\x0a\x05paper\x12\x06manual\x12\x05proof", prefix),
+                br#"prefix:{"sources":["manual","proof"],"text":"paper"}"#);
+            assert_eq!(#text(b"\x0a\x02\n\"", prefix),
+                br#"prefix:{"sources":[],"text":"\n\""}"#);
+
+            for invalid in [
+                b"".as_slice(), b"\x12\x02id", b"\x0a\x04tra",
+                b"\x0a\x01a\x0a\x01b", b"\x12\x01a\x0a\x01b",
+                b"\x0a\x01a\x1a\x01b", b"\x0a\x01\xff",
+            ] {
+                assert!(#trap(invalid, prefix).is_empty());
+                assert!(#text(invalid, prefix).is_empty());
+            }
+            assert!(#trap(&[0; 32769], prefix).is_empty());
+            assert!(#text(&[0; 32769], prefix).is_empty());
+        }
+    };
+    let directory = super::tests::private_state_directory();
+    let source = directory.path().join("renderers.rs");
+    let binary = directory.path().join("renderers");
+    std::fs::write(&source, format!("{}\n{witness}", bootstrap.output.source))?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for opt in ["opt-level=0", "opt-level=3"] {
+        let built = Command::new(&rustc).args(["--edition=2021", "--test", "-C", opt])
+            .arg(&source).arg("-o").arg(&binary).output()?;
+        assert!(built.status.success(), "{opt}: {}", String::from_utf8_lossy(&built.stderr));
+        let observed = Command::new(&binary).arg("renderer_examples").output()?;
+        assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stdout));
+    }
+    Ok(())
+}

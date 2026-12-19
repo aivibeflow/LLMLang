@@ -253,6 +253,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     let bootstrap = lower_entry(OWNER, package)?;
     check_edges(package, &bootstrap.output.calls)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    super::framing_schema_comparison::check(package, &bootstrap, &file)?;
     if !file.items.iter().any(|item| {
         matches!(item, syn::Item::Type(alias)
         if alias.to_token_stream().to_string() == quote!(type Usize = usize;).to_string())

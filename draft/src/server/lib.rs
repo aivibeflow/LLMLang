@@ -96,6 +96,8 @@ mod framing_payload_comparison;
 #[cfg(test)]
 mod framing_lz4_comparison;
 #[cfg(test)]
+mod framing_schema_comparison;
+#[cfg(test)]
 mod bootstrap_calls;
 #[cfg(test)]
 mod bootstrap_path;

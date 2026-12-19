@@ -1,7 +1,7 @@
 //! U018 comparison of the shipped row projector and its offset and link-join dependencies.
 use super::{
     bootstrap_decimal::DECIMAL,
-    bootstrap_path::{self, CONTRACT, EXTEND, TO_VEC},
+    bootstrap_path::{self, CONTRACT, EXTEND, PUSH, TO_VEC},
     bootstrap_size_boundary::{translate, PROJECTOR},
     bootstrap_tokens::{EXPECTED, OWNER, TOKEN},
     callable_source,
@@ -75,7 +75,7 @@ fn vector_owner(arg: &Expr) -> Result<&Expr> {
 /// Invert only the emitted call veneers. The checked named grammar sees
 /// every original statement, branch, table entry and operand in order.
 struct HistoricalCalls<'a> {
-    direct: &'a [(&'static str, usize)],
+    direct: &'a [(&'a str, usize)],
     failure: Option<super::ServerError>,
 }
 
@@ -100,6 +100,11 @@ impl HistoricalCalls<'_> {
                 Ok(Some(
                     parse_quote!(stdlib::extend_from_slice(#owner, #input)),
                 ))
+            }
+            (PUSH, 2) => {
+                let owner = vector_owner(&call.args[0])?;
+                let value = &call.args[1];
+                Ok(Some(parse_quote!(stdlib::push_value(#owner, #value))))
             }
             (callee, arity) if self.direct.contains(&(callee, arity)) => {
                 let args = &call.args;
@@ -154,9 +159,9 @@ const ACTIVE_DECIMAL: &str = "d9fa7126b614d19e3bf11508cafcb56627b77d4baa24424a0c
 const ACTIVE_QUOTED: &str = "eae53721b60e18058289ae7fb3f1688c64593750f5352b76f70faed67d0e752b";
 
 /// Recover the original call syntax while retaining the entire emitted body.
-fn historical_body(
+pub(super) fn historical_body(
     item: &syn::ItemFn,
-    direct: &[(&'static str, usize)],
+    direct: &[(&str, usize)],
 ) -> Result<syn::Block> {
     let mut source = item.block.as_ref().clone();
     let mut inverse = HistoricalCalls { direct, failure: None };
