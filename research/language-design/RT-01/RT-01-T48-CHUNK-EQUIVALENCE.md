@@ -29,6 +29,8 @@ At each optimization and variant, the runner checks 83,926 constituent summaries
 
 The large signed-delta boundary is reproduced symbolically. A zero prefix is followed by 2³¹+2 credits of 2³²−1. The first nonzero command already exceeds capacity 5. The complete chunk delta is above signed I64 and still below U64. The native merge operates on the exact aggregate constituent summaries for both signs, including a neutral-prefix composition. This checks the wide arithmetic without materializing billions of commands. The concrete sequential first-failure behavior is independently checked on the finite input matrix.
 
+The [organizer-control replay](RT-01-T48-ORGANIZER-CONTROLS.md) checks all ten public cases and shows both native bodies agreeing on an incomplete trace when their shared fallback omits the rejection.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [source templates](T48-CHUNK-EQUIVALENCE-01/), [runner](T48-CHUNK-EQUIVALENCE-01/run.py) and [receipt](T48-CHUNK-EQUIVALENCE-01/evidence.json) retain exact tools, source and dependency identities, Lean axiom reports, representative traces, denominators and ordered stream digests. The axioms are `propext`, `Classical.choice` and `Quot.sound` where needed.
