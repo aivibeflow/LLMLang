@@ -1318,6 +1318,20 @@ identity rule requires the premise.
 | --- | --- |
 | `canonical_candidate.entry_loans` | Array derived from the exact caller prototype, strictly ordered by unique zero-based `buffer_parameter`. Each object also has a different zero-based `extent_parameter` and `requires` equal to `initialized_readable_range` or `exclusive_writable_range`. |
 | `canonical_candidate.extent_checks` | Array in call-site order. Each element is an array of `{query_hash, entry_loan_index}` objects in that site's extent-obligation order. The index selects a premise from `entry_loans`. |
+| `canonical_candidate.entry_separation` | Literal `disjoint_if_writable`. For any two distinct entry loans, their half-open byte ranges are disjoint if at least one requires exclusive writable access. A range of length zero is empty. |
+| `canonical_candidate.separation_checks` | Array of objects containing only a lowercase SHA-256 `query_hash`, one per decoded call site in order. |
+
+The query for separation is the positive implication from entry loans
+and their separation to separation of simultaneously forwarded loans.
+Use the canonical tuple `[scope, entry_separation, entry_loans, site,
+extent_checks]` under domain
+`llmlang-dependent-loan-separation-implication/v1`. The scope includes
+the call ordinal. Replay each extent witness, require exactly one per
+obligation in order, and reject repeated use of a writable entry loan.
+Distinct entry loan indices inherit the explicit separation premise.
+Repeated shared entry loans are allowed. A successful replay proves the
+implication for the checked call and leaves actual memory separation
+at function entry open.
 
 The lowercase SHA-256 query digest covers
 `llmlang-dependent-extent-implication/v1`, a NUL and the canonical

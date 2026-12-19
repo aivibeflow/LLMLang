@@ -2538,6 +2538,13 @@ mismatch or a missing comparison site leaves the selection visible
 without attributing the premise. The result domain and frame remain
 explicit provider assumptions.
 
+The comparison makes entry loan separation explicit. For each call it
+replays the exact extent witnesses and refuses repeated use of a writable
+entry loan. Distinct mapped loans inherit disjointness when either is
+writable. Shared ranges may overlap. The independent bounded oracle
+covers zero-length ranges, overlapping addresses and a nonempty
+writable argument passed twice. Entry separation remains a premise.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

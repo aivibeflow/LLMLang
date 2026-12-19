@@ -1952,6 +1952,14 @@ the entry premises and an exact scoped query digest with the selected
 premise index for each extent obligation. It leaves the entry
 capabilities, provider guarantees and publication requirements open.
 
+The comparison also assumes distinct entry byte ranges are disjoint
+when at least one is writable. For each call, the separation checker
+replays all extent witnesses and rejects repeated use of a writable
+entry loan. Distinct mapped ranges inherit the entry separation
+premise. Shared ranges may overlap. Empty ranges contain no bytes.
+The checker covers simultaneous loans of the direct tail call.
+Actual entry range separation remains a caller obligation.
+
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the
 caller. It records the provider's VersionHash and declared import pins.

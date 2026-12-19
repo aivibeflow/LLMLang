@@ -80,7 +80,7 @@ pub(super) fn project_forwarding<'a>(
             }
             let body_hash = decoded.body.body_hash().map_err(validation)?;
             let entry_loans = extent::entry_loans(signature).map_err(validation)?;
-            let (path_checks, extent_checks) = call_sites.iter().enumerate().map(|(call_site, site)| {
+            let checks = call_sites.iter().enumerate().map(|(call_site, site)| {
                 let scope = reachability::Scope {
                     caller_package: origin.caller_package,
                     body_hash: &body_hash,
@@ -94,13 +94,18 @@ pub(super) fn project_forwarding<'a>(
                 reachability::check(scope, &site.path_conditions, &evidence)?;
                 let extents = (0..site.extent_obligations.len()).map(|extent_index| {
                     let query = extent::Query { scope, entry_loans: &entry_loans, site, extent_index };
-                    let proof = extent::construct(&query)?;
-                    extent::check(&query, &proof)?;
-                    Ok(proof)
+                    extent::construct(&query)
                 }).collect::<llmlang_spg::Result<Vec<_>>>()?;
-                Ok((evidence, extents))
-            }).collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?.into_iter().unzip();
-            Some(ComparisonBody { body_hash, ast: decoded, call_sites, path_checks, entry_loans, extent_checks })
+                let separation = extent::construct_separation(scope, &entry_loans, site, &extents)?;
+                extent::check_separation(scope, &entry_loans, site, &extents, &separation)?;
+                Ok((evidence, (extents, separation)))
+            }).collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?;
+            let (path_checks, memory_checks): (Vec<_>, Vec<_>) = checks.into_iter().unzip();
+            let (extent_checks, separation_checks) = memory_checks.into_iter().unzip();
+            Some(ComparisonBody {
+                body_hash, ast: decoded, call_sites, path_checks, entry_loans, extent_checks, separation_checks,
+                entry_separation: extent::ENTRY_SEPARATION,
+            })
         }
         _ => None,
     };
@@ -137,6 +142,8 @@ struct ComparisonBody {
     path_checks: Vec<reachability::Evidence>,
     entry_loans: Vec<extent::EntryLoan>,
     extent_checks: Vec<Vec<extent::Evidence>>,
+    separation_checks: Vec<extent::SeparationEvidence>,
+    entry_separation: &'static str,
 }
 
 /// Typed source projection for diagnostics. Positions refer to the caller

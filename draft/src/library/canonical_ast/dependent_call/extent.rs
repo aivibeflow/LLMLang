@@ -105,6 +105,61 @@ pub fn check(query: &Query<'_>, evidence: &Evidence) -> Result<()> {
     Ok(())
 }
 
+/// Entry ranges are pairwise disjoint when at least one is writable.
+pub const ENTRY_SEPARATION: &str = "disjoint_if_writable";
+
+/// Evidence that one tail call preserves the entry separation premise.
+/// At entry, ranges of distinct loans are disjoint whenever at least
+/// one loan is writable. The caller must establish that premise.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SeparationEvidence {
+    pub query_hash: String,
+}
+
+/// Bind the separation implication to the call, entry ranges and their
+/// checked operand correspondence. There is one implication per call.
+fn separation_identity(
+    scope: SiteScope<'_>, entry_loans: &[EntryLoan], site: &CallSite, extent_checks: &[Evidence],
+) -> Result<String> {
+    scope.validate()?;
+    semantic_identity::identity(
+        "llmlang-dependent-loan-separation-implication/v1",
+        &serde_json::to_value((scope, ENTRY_SEPARATION, entry_loans, site, extent_checks))?,
+    )
+}
+
+/// Construct the identity of the positive separation implication.
+pub fn construct_separation(
+    scope: SiteScope<'_>, entry_loans: &[EntryLoan], site: &CallSite, extent_checks: &[Evidence],
+) -> Result<SeparationEvidence> {
+    Ok(SeparationEvidence { query_hash: separation_identity(scope, entry_loans, site, extent_checks)? })
+}
+
+/// Replay each unchanged range and reject a repeated writable loan.
+/// Distinct verified entry loan indices inherit the entry separation
+/// premise. Two shared loans may use the same entry range.
+pub fn check_separation(
+    scope: SiteScope<'_>, entry_loans: &[EntryLoan], site: &CallSite,
+    extent_checks: &[Evidence], evidence: &SeparationEvidence,
+) -> Result<()> {
+    if extent_checks.len() != site.extent_obligations.len() || extent_checks.is_empty()
+        || evidence.query_hash != separation_identity(scope, entry_loans, site, extent_checks)?
+    {
+        return Err(invalid("dependent separation evidence belongs to a different query"));
+    }
+    let mut writable = std::collections::BTreeSet::new();
+    for (extent_index, proof) in extent_checks.iter().enumerate() {
+        check(&Query { scope, entry_loans, site, extent_index }, proof)?;
+        if entry_loans[proof.entry_loan_index].requires == ExtentAccess::ExclusiveWritableRange
+            && !writable.insert(proof.entry_loan_index)
+        {
+            return Err(invalid("dependent call repeats a writable entry loan"));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -230,4 +285,57 @@ mod tests {
         assert!(construct(&wrong_operands).is_err());
         assert!(check(&wrong_operands, &proof).is_err());
     }
+    /// Check exact separation evidence against a bounded byte-address
+    /// oracle with independent base addresses and lengths, including zero.
+    #[test]
+    fn dependent_separation_preserves_nonoverlap_and_refuses_writable_reuse() {
+        let (mut loans, mut site) = fixture();
+        let proofs = |loans: &[EntryLoan], site: &CallSite| {
+            (0..site.extent_obligations.len()).map(|extent_index| {
+                construct(&Query { scope: scope(), entry_loans: loans, site, extent_index }).unwrap()
+            }).collect::<Vec<_>>()
+        };
+        let verify = |loans: &[EntryLoan], site: &CallSite| {
+            let checks = proofs(loans, site);
+            let evidence = construct_separation(scope(), loans, site, &checks).unwrap();
+            check_separation(scope(), loans, site, &checks, &evidence)
+        };
+        verify(&loans, &site).unwrap();
+        let mut repeated = site.extent_obligations[0].clone();
+        repeated.callee_parameter = 3;
+        repeated.callee_extent_parameter = 2;
+        site.argument_parameters[2..].copy_from_slice(&[3, 2]);
+        let original = std::mem::replace(&mut site.extent_obligations[1], repeated);
+        assert!(verify(&loans, &site).is_err());
+
+        let mut counterexample = false;
+        for input in 0usize..256 {
+            let bytes = |index: usize| {
+                let base = (input >> (4 * index)) & 3;
+                let length = (input >> (4 * index + 2)) & 3;
+                base..base + length
+            };
+            if bytes(0).any(|byte| bytes(1).contains(&byte)) {
+                continue;
+            }
+            let overlap = |left: usize, right: usize| bytes(left).any(|byte| bytes(right).contains(&byte));
+            assert!(!overlap(1, 0));
+            counterexample |= overlap(1, 1);
+        }
+        assert!(counterexample);
+
+        loans[1].requires = ExtentAccess::InitializedReadableRange;
+        site.extent_obligations.iter_mut().for_each(|loan| loan.requires = ExtentAccess::InitializedReadableRange);
+        verify(&loans, &site).unwrap();
+        let checks = proofs(&loans, &site);
+        let evidence = construct_separation(scope(), &loans, &site, &checks).unwrap();
+        assert!(check_separation(SiteScope { call_site: 1, ..scope() }, &loans, &site, &checks, &evidence).is_err());
+        assert!(check_separation(scope(), &loans, &site, &checks[..1], &evidence).is_err());
+        site.extent_obligations[1] = original;
+        assert!(check_separation(scope(), &loans, &site, &checks, &evidence).is_err());
+        let mut malformed = serde_json::to_value(&evidence).unwrap();
+        malformed["proof_rule"] = serde_json::json!("unsupported");
+        assert!(serde_json::from_value::<SeparationEvidence>(malformed).is_err());
+    }
+
 }

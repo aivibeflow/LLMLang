@@ -3701,6 +3701,13 @@ mod tests {
             checks[0]["query_hash"].as_str().unwrap()
         }).collect();
         assert_eq!(extent_ids.len(), 3);
+        assert_eq!(candidate["entry_separation"], "disjoint_if_writable");
+        let separation_checks = candidate["separation_checks"].as_array().unwrap();
+        assert_eq!(separation_checks.len(), 3);
+        let separation_ids: BTreeSet<_> = separation_checks.iter()
+            .map(|evidence| evidence["query_hash"].as_str().unwrap()).collect();
+        assert_eq!(separation_ids.len(), 3);
+        assert!(separation_ids.is_disjoint(&extent_ids));
         assert_eq!(path_checks[0]["witness"], json!({
             "kind":"satisfying_assignment", "assignments":[{"parameter":4,"value":true}],
         }));
