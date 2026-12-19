@@ -564,6 +564,61 @@ with BodyHash
 The complete `64e3911b…` caller, the normal launcher's
 `run_frame` provider and a cold unified Stage 2 still require admission.
 
+The [cold compiler replay](draft/build/server/tests/bootstrap_current_cold_boundary_e2e.py)
+binds the historical `64e3911b…` projector, field reader, helper
+recognizer and operand writer to their exact archival implementations and
+contract. Its `project-call` cases restore the hosted launcher with Stage 0
+from separate Git bundles at O0 and O3. An independent byte fixture specifies
+the output frame for both row orders, every supported helper and caller
+operator, and all four ordered operand pairs. The malformed inputs include
+each proper prefix of one valid fixture per row order, every length prefix
+set to the maximum U32, and changes to the selected windows, signature
+fields, scope fields and row classification. Each binary emits the
+expected bytes for 72 valid inputs and rejects 1,586 invalid inputs with
+empty output. The [recorded comparison](draft/reports/implementation-073-075-cold-call-projection.json)
+preserves both runs with the input and tool identities. The test checks
+each frame individually before comparing the aggregate digest.
+
+The source admits a field only when its end falls within the input. The
+field reader's successful branch has at least four bytes past the current
+offset and a payload count at most the remaining length after those four
+bytes. The hosted slice length is bounded by `isize::MAX`, so the reader's
+failure sentinel `length + 1` fits in `Usize` and is rejected by the caller.
+Consequently, `offset + 4 <= end <= length` on the target, and each
+iteration initializes one pair of bounds before advancing to the next
+offset. The byte scan checks `byte < end - (offset + 4)` using the
+pre-header offset, so its indexed byte precedes `end`. The loop initializes
+indices 0 through 13 before the role tests.
+Exactly one row must match the helper grammar. With the helper first, the
+writer receives fields `[7, 0, 2]`; with it second, it receives
+`[1, 6, 8]`. Each group supplies, in order, the caller body, helper
+implementation and helper contract. The output loan covers the fresh
+three-byte array, which is distinct from the shared input windows.
+Only a successful writer return reaches the frame
+reads of slots 0 through 2.
+
+```mermaid
+flowchart TD
+    Input["Two function rows and one signature row"] --> Bounds["Scan 14 length-prefixed fields"]
+    Bounds --> Roles["Check signature and identify one helper"]
+    Roles -->|Helper first| First["Read fields 7, 0, 2"]
+    Roles -->|Helper second| Second["Read fields 1, 6, 8"]
+    First --> Writer["Populate the fresh three-byte operand array"]
+    Second --> Writer
+    Writer -->|Success| Frame["Append helper and caller records"]
+    Bounds -->|Invalid| Reject["Reject input"]
+    Roles -->|Invalid| Reject
+    Writer -->|Failure| Reject
+```
+
+This diagram follows the historical parser's successful routes and
+rejection gates. The replay provides bounded native evidence for those
+routes. A unified publication still needs typed correspondence for the
+field-bound invariants, tuple role split, shared windows, exclusive array
+and final vector construction through the repinned closure. The diagram
+was reviewed against the source and replay. Its GitHub rendering was
+not checked.
+
 The clean Git [launcher replay](draft/build/server/tests/bootstrap_project_subcommands_e2e.py)
 uses the shipped hosted entry `217293a4…` and its selected bindings.
 `project-guard` sends the exact `5209a0ce…` row through `3f6971a5…`
@@ -586,7 +641,7 @@ contracts, named text and semantic hashes are unchanged.
 
 | Route | Remaining edge and reason |
 | --- | --- |
-| `project-call` | `217293a4… → 64e3911b… → 407de300…`. The three-byte exclusive output loan blocks the lower helper's typed authoring and write proof. The outer projector still needs its complete input and result proof once that provider is available. |
+| `project-call` | `217293a4… → 64e3911b… → 407de300…`. The repinned operand writer is published. The outer projector still needs typed admission of its field table, selected windows, local loan and frame construction. |
 | Framing catalog | `22859e6a… → 4ed2e20c… → 39f16c96…` reaches the admitted read-only component. The same catalog body reaches `9e616d92…` for the separate status update with exclusive output and also uses file operations. The exact framing closure does not supply a provider for `project-call`. |
 | Unified Stage 2 | The no-argument launcher resolves `55968948…` (`run_frame`), whose exact `stdlib.io` closure still requires an admissible active stdlib VersionHash. The Linux fact review and previously stopped validator remain separate open criteria. The two hosted subcommands and the unified projector establish their respective routes through execution. |
 
