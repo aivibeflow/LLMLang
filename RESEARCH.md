@@ -27,6 +27,8 @@ The [feature audit](research/research-management/planning-and-synthesis/FEATURE-
 
 The [continuation claim review](research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) verifies exact source inputs and independently rechecks published outcomes for seven recent reports. The [corpus relationship delta](research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) preserves the prior publication and records the correction to the accepted merge status reference.
 
+The [linked INVPCID replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-INVPCID.md) observes the type-2 instruction complete at boot on both exact images, with cache effects still open. The [veriT archive replay](research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md) runs the historical CAV artifact and records three Carcara refusals. The current upstream archive and Isabelle component remain unavailable in this environment. The [Boogie 3.5.5 package replay](research/formal-verification/RT-33/RT-33-BOOGIE-355-NUGET-REPLAY.md) checks the installed payload and repeats six named obligations through both the shim and managed driver.
+
 ## Stage 0 — Research inventory and evidence hygiene
 
 - [Native comparative claim audit](research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently checks eight continuation claims, including F64 result digests, Dafny native-domain combinatorics and the exact T33 cancellation boundary.

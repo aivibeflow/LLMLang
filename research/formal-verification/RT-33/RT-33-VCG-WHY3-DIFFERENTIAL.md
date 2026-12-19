@@ -38,6 +38,8 @@ There are six measured subjects and three invocations per route and subject, for
 
 The median elapsed times were 494.7 ms for Boogie, 408.6 ms for the Why3 launcher, 18.5 ms for direct Z3 and 7.0 ms for direct cvc5. The [raw samples](VCG-WHY3-DIFFERENTIAL-01/timings.json) give all denominators and nanosecond values. The range reflects observed executions only. This is one host and one small fixed cohort, with no confidence interval or general performance ranking. Wider coverage, installed Why3 performance and a production cutover are separate work.
 
+The [separate Boogie package replay](RT-33-BOOGIE-355-NUGET-REPLAY.md) checks public archive identity, the installed driver and byte agreement of the named SMT requests through the two entrypoints.
+
 ## Reproduction
 
 The [runner](VCG-WHY3-DIFFERENTIAL-01/check.py) reads the paired inputs at LLMLang revision `dad3d6c90d8970cf5a1d31472eddd05ff473095d`. Use CPython 3.12.14, Why3 1.8.0, Boogie 3.5.5, Z3 4.13.3-1 and cvc5 1.4.2. For the Why3 packaging, use the exact Debian package and PRoot/libtalloc archive hashes in the [named goal study](RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md#reproduce). Set `WHY3_BUNDLE` to that package extraction root and `WHY3CONFIG` to a fresh config path there. Run the launcher with `config detect` with the pinned Z3 first on `PATH`. The runner selects `Z3,4.13.3,` and checks the resolved solver executable. The [stable receipt](VCG-WHY3-DIFFERENTIAL-01/evidence.json) retains the WhyML and exported SMT-LIB, goal dispositions, fresh witnesses and source and tool identities. Both hash seeds regenerate the stable receipt. The chart is reproduced from the retained seed-37 timing run. New timing samples may vary.

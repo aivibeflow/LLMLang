@@ -1,0 +1,212 @@
+{
+  "archive": {
+    "architecture": "amd64",
+    "layer_count": 66,
+    "os": "linux",
+    "packaging_license_text": "Copyright (c) 2009-2013, INRIA, Universite de Nancy 2 and Universidade\nFederal do Rio Grande do Norte.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n   * Redistributions of source code must retain the above copyright\n     notice, this list of conditions and the following disclaimer.\n   * Redistributions in binary form must reproduce the above copyright\n     notice, this list of conditions and the following disclaimer in the\n     documentation and/or other materials provided with the distribution.\n   * Neither the name of the Universite de Nancy 2 or the Universidade Federal\n     do Rio Grande do Norte nor the names of its contributors may be used\n     to endorse or promote products derived from this software without\n     specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY INRIA, Universite de Nancy 2 and\nUniversidade Federal do Rio Grande do Norte ''AS IS'' AND ANY EXPRESS\nOR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL INRIA, Universit\u00e9 de Nancy 2 and\nUniversidade Federal do Rio Grande do Norte BE LIABLE FOR ANY DIRECT,\nINDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)\nHOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,\nSTRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING\nIN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.\n\n",
+    "selected_history": {
+      "build_layer": "RUN /bin/sh -c cd /home/user/artifact/veriT9f48a98 &&     ./configure && make -j\"$(nproc)\" # buildkit",
+      "source_layer": "RUN /bin/sh -c curl -L -o veriT9f48a98.tar.gz https://www.lri.fr/~keller/Documents-recherche/Smtcoq/veriT9f48a98.tar.gz &&     tar -xf veriT9f48a98.tar.gz -C /home/user/artifact &&     rm veriT9f48a98.tar.gz # buildkit"
+    }
+  },
+  "python": "3.12.14",
+  "smoke": {
+    "carcara_version": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "carcara 1.2.0 [git carcara-1.2.0 main]\n"
+    },
+    "cases": {
+      "late-option-2": {
+        "command": [
+          "./veriT",
+          "--disable-banner",
+          "--disable-print-success",
+          "--proof-version=2",
+          "--proof-with-sharing",
+          "--proof-prune",
+          "--proof-merge",
+          "--proof=late-option-2.proof",
+          "named-affine-late-option.smt2"
+        ],
+        "output": null,
+        "query_sha256": "89b09d66dacbbdc4d6822a0a6d5b24fe7b9afb89f7ea8752c4ac3620478c71dd",
+        "solver": {
+          "exit": 255,
+          "stderr": "(error \"set-logic already issued\")\n",
+          "stdout": ""
+        }
+      },
+      "sat-2": {
+        "command": [
+          "./veriT",
+          "--disable-banner",
+          "--disable-print-success",
+          "--proof-version=2",
+          "--proof-with-sharing",
+          "--proof-prune",
+          "--proof-merge",
+          "--proof=sat-2.proof",
+          "named-affine-sat.smt2"
+        ],
+        "output": {
+          "sha256": "1d6851fdff40b2db76f55c62a74f0464ef901c1af603d8520997081dbc2945ca",
+          "text": "Formula is Satisfiable\n"
+        },
+        "query_sha256": "d9dc8208abc36d8576a3452307b76575802164714b90b5e83005ce3034d8c156",
+        "solver": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        }
+      },
+      "unsat-0": {
+        "carcara": {
+          "exit": 1,
+          "stderr": "error: unexpected token: '1'\n  --> in file unsat-0.proof:1:1\n\n",
+          "stdout": "invalid\n"
+        },
+        "command": [
+          "./veriT",
+          "--disable-banner",
+          "--disable-print-success",
+          "--proof-version=0",
+          "--proof-with-sharing",
+          "--proof-prune",
+          "--proof-merge",
+          "--proof=unsat-0.proof",
+          "named-affine.smt2"
+        ],
+        "output": {
+          "sha256": "15ed5cd5777c4982da09d75c245fb05aa2fc9c3838f0fed54552a73b4829d99b",
+          "text": "1:(input (#1:(<= amount 1)))\n2:(input (#2:(>= amount 2)))\n3:(la_generic ((not #2) (not #1)))\n4:(resolution () 3 1 2)\n"
+        },
+        "query_sha256": "cafbad7637cdbf26ad2c9c061bd7fb48e7638dd5f5566550c689e8763ef2d84d",
+        "solver": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "unsat-1": {
+        "carcara": {
+          "exit": 1,
+          "stderr": "error: unexpected token: 'set'\n  --> in file unsat-1.proof:1:2\n\n",
+          "stdout": "invalid\n"
+        },
+        "command": [
+          "./veriT",
+          "--disable-banner",
+          "--disable-print-success",
+          "--proof-version=1",
+          "--proof-with-sharing",
+          "--proof-prune",
+          "--proof-merge",
+          "--proof=unsat-1.proof",
+          "named-affine.smt2"
+        ],
+        "output": {
+          "sha256": "1b181c2e2e4388c4bde84d2d9777ffe58e7b65af986dc4ae58297f42c4fca077",
+          "text": "(set .c3 (la_generic :conclusion ((not #1:(>= amount 2)) (not #2:(<= amount 1)))))\n(set .c4 (resolution :clauses (.c3 upper lower) :conclusion ()))\n"
+        },
+        "query_sha256": "cafbad7637cdbf26ad2c9c061bd7fb48e7638dd5f5566550c689e8763ef2d84d",
+        "solver": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "unsat-2": {
+        "carcara": {
+          "exit": 1,
+          "stderr": "error: unexpected token: 'set'\n  --> in file unsat-2.proof:1:2\n\n",
+          "stdout": "invalid\n"
+        },
+        "command": [
+          "./veriT",
+          "--disable-banner",
+          "--disable-print-success",
+          "--proof-version=2",
+          "--proof-with-sharing",
+          "--proof-prune",
+          "--proof-merge",
+          "--proof=unsat-2.proof",
+          "named-affine.smt2"
+        ],
+        "output": {
+          "sha256": "1b181c2e2e4388c4bde84d2d9777ffe58e7b65af986dc4ae58297f42c4fca077",
+          "text": "(set .c3 (la_generic :conclusion ((not #1:(>= amount 2)) (not #2:(<= amount 1)))))\n(set .c4 (resolution :clauses (.c3 upper lower) :conclusion ()))\n"
+        },
+        "query_sha256": "cafbad7637cdbf26ad2c9c061bd7fb48e7638dd5f5566550c689e8763ef2d84d",
+        "solver": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      }
+    },
+    "verit_version": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "This is veriT, version dev\n"
+    }
+  },
+  "sources": [
+    {
+      "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+      "git_blob": "1733ee7d8c3d511023201d23574031315ff9e0b0",
+      "path": "src/Pure/Admin/component_verit.scala",
+      "repository": "isabelle-prover/mirror-isabelle",
+      "sha256": "d02a794d4e5650eaccb2c4d6a3614cdd5b41e1e61d915e5785770de839e57ade"
+    },
+    {
+      "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+      "git_blob": "b4b50cfada2806961d70022d6e34f76b24d544bb",
+      "path": "etc/settings",
+      "repository": "isabelle-prover/mirror-isabelle",
+      "sha256": "a213b22222adc81619e1e330a4af79abae1206d1fc2cf0125143b3601d6b8016"
+    },
+    {
+      "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+      "git_blob": "c82620f6b8b0bfb04e61fb5eb40ddf10a9bf3018",
+      "path": "Admin/components/main",
+      "repository": "isabelle-prover/mirror-isabelle",
+      "sha256": "1903ee034f298afc0a1b22185aea398fedeba9b457d28d79eb1cdcf1ff5faea7"
+    },
+    {
+      "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+      "git_blob": "98bd6f2f00d403b2321413541976163cbc811dd0",
+      "path": "Admin/components/components.shasum",
+      "repository": "isabelle-prover/mirror-isabelle",
+      "sha256": "786246315b6e7cda304d477b3a893b3ceef16ea0d9fecf2a027936f8f3516b48"
+    },
+    {
+      "commit": "b6018f87da91d19d0ab4cf979885689b469cdd41",
+      "git_blob": "72d82b4c9250f8ae31f88ee851bed5c174a51888",
+      "path": "pkgs/by-name/ve/verit/package.nix",
+      "repository": "NixOS/nixpkgs",
+      "sha256": "9efc2e24a3042c04d8d1821c5403a02d03f58c5d68112033c8337a852ce79999"
+    },
+    {
+      "commit": "8062e93446abf76ba3f568e61bbc5f77bf4be2b1",
+      "git_blob": "608e61b52166528739b12eade33316fecb616b65",
+      "path": "sci-mathematics/verit/Manifest",
+      "repository": "gentoo/gentoo",
+      "sha256": "b0600233123595b242e85f9df6b19a00a4ea5c1eddeed78df7b2b28553a60fa7"
+    },
+    {
+      "commit": "9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d",
+      "git_blob": "9f00d6305350e9d0adc50ef33582f6650c0db58e",
+      "path": "README.md",
+      "repository": "cvc5/artifact-cav25-lean",
+      "sha256": "cf696bdd6f4f72186b34a1d2af9b2dc49b7461e658c01eaef591da75b8ce10d7"
+    },
+    {
+      "commit": "9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d",
+      "git_blob": "f5c093262806da2c43c0eddc61db03d40e0dd644",
+      "path": "Dockerfile",
+      "repository": "cvc5/artifact-cav25-lean",
+      "sha256": "f59bae7690d08c6752afb6fa260ea6a1295fab43cf5529c4d8ccc4c6d804a3ef"
+    }
+  ]
+}
