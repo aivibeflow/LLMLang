@@ -70,6 +70,7 @@ properties beyond the declared scope. The initial outcome is a fragment-level
 theorem with explicit premises; extend only by proving new semantic rules.
 
 The [checked local path model](RT-33-NATIVE-VCG-PATHS.md) proves complete guarded path selection for a small typed statement tree, including checked addition and separate assumption non-vacuity.
+The [pinned I64 call rule](RT-33-NATIVE-VCG-CALL.md) composes input and outcome obligations with provider conformance and checks four exact archived forwarding calls.
 
 ## Paired benchmark requirements
 
