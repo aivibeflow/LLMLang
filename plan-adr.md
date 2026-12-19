@@ -3399,6 +3399,16 @@ leaves both comparison rows without a model even with the approved
 catalog. These conditional models leave the dedicated adapter outside
 FUNCTIONS admission.
 
+The native comparison feeds those resolved premises into the same
+ordered call occurrences used for emission. Each implication replays
+the entry-loan evidence and substitutes the caller's actual count and
+destination slots under the selected wrapper and builtin identities.
+The fixture checks the eight-byte result range and read suffix against
+the expected slots of both branches. Changing the selected wrapper
+invalidates the substitution witness. A changed loan role fails replay
+even after recomputing the witness digest. The substituted outcomes
+remain conditional on the provider facts and entry capabilities.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

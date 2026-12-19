@@ -1,11 +1,13 @@
 //! Lower a restored dependent tail-call tree for the native comparison.
 use super::*;
+use crate::dependent_buffer_source::{forward_premise, ForwardedFrame, TransferQuery};
 use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunctionText};
 
 /// Build the comparison caller around the selected offline syscall wrappers.
 /// The bridges give the raw words their checked slice and descriptor types.
 pub(super) fn comparison(
     provider: &Program, version: &str, builtin_impl: &str, io: &BTreeMap<String, IoAdapter>,
+    premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<TokenStream> {
     let mut package = provider.package();
     let mut links = BTreeMap::new();
@@ -125,6 +127,40 @@ pub(super) fn comparison(
         let other_scope = SiteScope { call_site: 1 - ordinal, ..scope };
         assert!(evidence.check(other_scope, &entry, &resolved.site).is_err());
         assert!(evidence.check(scope, &entry, &projection.sites[1 - ordinal].site).is_err());
+        let premise = premises.get(&resolved.implementation)
+            .ok_or_else(|| validation("missing approved transfer premise for the selected implementation"))?;
+        assert_eq!(premise.primitive_call.callee_impl_hash, builtin_impl);
+        let provider = json!({
+            "implementation_hash": resolved.implementation,
+            "interface_hash": resolved.site.requirement.required_interface_hash,
+            "required_contract_hash": resolved.site.requirement.required_contract_hash,
+            "builtin_version_hash": version,
+        });
+        let query = TransferQuery { scope, site: &resolved.site, provider: &provider, premise };
+        let outcome = forward_premise(premise, &resolved.site.argument_parameters, &resolved.site.extent_obligations)?;
+        let witness = query.identity(&outcome)?;
+        query.check(&outcome, &witness)?;
+        assert_eq!(outcome.caller_result.count_parameter, 2);
+        assert_eq!(outcome.caller_result.domain.ranges(Some(8)), [(-4095, -1), (0, 8)]);
+        match (ordinal, outcome.successful_read_frame.as_ref()) {
+            (0, Some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: 0, count_parameter: 2 }))
+            | (1, None) => {}
+            _ => return Err(validation("resolved transfer frame was substituted onto the wrong caller buffer")),
+        }
+        let wrong_provider = json!({
+            "implementation_hash": projection.sites[1 - ordinal].implementation,
+            "builtin_version_hash": version,
+        });
+        assert!(TransferQuery { provider: &wrong_provider, ..query }.check(&outcome, &witness).is_err());
+        let mut wrong_loan: dependent_call::CallSite = serde_json::from_value(serde_json::to_value(&resolved.site)?)?;
+        wrong_loan.extent_obligations[0].requires = if ordinal == 0 {
+            ExtentAccess::InitializedReadableRange
+        } else {
+            ExtentAccess::ExclusiveWritableRange
+        };
+        let forged = TransferQuery { site: &wrong_loan, ..query };
+        let forged_digest = forged.identity(&outcome)?;
+        assert!(forged.check(&outcome, &forged_digest).is_err());
         let mut incomplete = evidence;
         incomplete.extents.clear();
         assert!(incomplete.check(scope, &entry, &resolved.site).is_err());

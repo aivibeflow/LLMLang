@@ -407,7 +407,7 @@ pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
 pub(crate) fn check_approved_transfer_models(
     linked: &Package, roots: &BTreeSet<&str>, reachable: &BTreeSet<&str>,
     primitives: &primitive_contracts::Boundaries<'_>,
-) -> Result<()> {
+) -> Result<BTreeMap<String, super::ByteTransferPremise>> {
     let mut catalogs = super::Catalogs::default();
     catalogs.insert(&linked.tables["functions"], &linked.tables["contract_rules"])?;
     let matches_body = |row: &Value, name: &str, number, dedicated: Option<&str>| {
@@ -426,6 +426,7 @@ pub(crate) fn check_approved_transfer_models(
     if !resolved.missing.is_empty() || resolved.rows.len() != roots.len() {
         return Err(validation("approved comparison transfer has no resolved assumption"));
     }
+    let mut premises = BTreeMap::new();
     for &wrapper in roots {
         let read = linked.tables["functions"][wrapper]["canonical_body"]["body"]["number_operand"] == 0;
         let premise = resolved.byte_transfer_premise(linked, wrapper)?
@@ -452,6 +453,7 @@ pub(crate) fn check_approved_transfer_models(
                 }
             }
         }
+        premises.insert(wrapper.to_owned(), premise);
     }
     let mut missing = linked.clone();
     missing.tables.get_mut("verification_obligations").expect("obligations table").clear();
@@ -460,7 +462,7 @@ pub(crate) fn check_approved_transfer_models(
     if refused.missing.len() != roots.len() || !refused.models.is_empty() {
         return Err(validation("approved catalog supplied a result without a primitive call obligation"));
     }
-    Ok(())
+    Ok(premises)
 }
 
 /// Load the separately approved descriptor catalog through the same registry.

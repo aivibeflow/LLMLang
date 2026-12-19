@@ -579,7 +579,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         (key.clone(), candidate_rules[mapped.as_str()].clone())
     }).collect();
     let (candidate_version_hash, provider_closure) =
-        closure::replay(&program, facts, &functions, &converted, &provider, controls)?;
+        closure::replay(&program, facts, &transfer_catalog, &functions, &converted, &provider, controls)?;
     let report = json!({
         "candidate_version_hash":candidate_version_hash,
         "provider_closure": provider_closure,
@@ -612,7 +612,6 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     if controls {
         syscall_contracts::projection::check_transfer_catalog_mutations(&transfer_catalog)?;
         syscall_contracts::projection::check_descriptor_catalog_mutation(&descriptor_catalog)?;
-        closure::replay_approved_transfers(&program, &transfer_catalog, &converted.program, &provider)?;
     }
     Ok(Evidence { hashes, report, rule_keys, transfer_review })
 }

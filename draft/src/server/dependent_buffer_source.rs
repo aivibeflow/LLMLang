@@ -420,6 +420,17 @@ impl TransferQuery<'_> {
             .ok_or_else(|| validation("dependent transfer requires the selected provider operand"));
         let buffer = operand(premise.buffer_parameter)?;
         let count = operand(premise.count_parameter)?;
+        let mut loans = self.site.extent_obligations.iter()
+            .filter(|loan| loan.callee_parameter == premise.buffer_parameter);
+        let (Some(loan), None) = (loans.next(), loans.next()) else {
+            return Err(validation("checked transfer requires one corresponding loan"));
+        };
+        if loan.callee_extent_parameter != premise.count_parameter
+            || (loan.buffer_parameter, loan.extent_parameter) != (buffer, count)
+            || matches!(loan.requires, ExtentAccess::ExclusiveWritableRange) != premise.requires_writable_buffer
+        {
+            return Err(validation("checked transfer premise differs from the resolved loan"));
+        }
         let frame = premise.successful_read_prefix.then_some(ForwardedFrame::PreserveReadSuffix {
             buffer_parameter: buffer,
             count_parameter: count,

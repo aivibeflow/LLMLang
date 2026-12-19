@@ -89,9 +89,9 @@ fn retain_builtin(local: &mut Package, converted: &Program, provider: &Provider)
 }
 
 /// Resolve only the approved active transfers against the real target walk.
-pub(super) fn replay_approved_transfers(
+fn replay_approved_transfers(
     source: &Program, facts: &Package, converted: &Program, provider: &Provider,
-) -> Result<()> {
+) -> Result<BTreeMap<String, syscall_contracts::ByteTransferPremise>> {
     let mut local = facts.clone().as_unified_profile().map_err(validation)?;
     retain_builtin(&mut local, converted, provider)?;
     for row in facts.tables["functions"].values() {
@@ -304,6 +304,7 @@ fn check_primitives(
 pub(super) fn replay(
     source: &Program,
     facts: Package,
+    transfer_facts: &Package,
     functions: &BTreeMap<String, SemanticFunction>,
     conversion: &ConvertedProvider,
     provider: &Provider,
@@ -354,6 +355,7 @@ pub(super) fn replay(
     let evidence = provider_evidence(&server, converted, provider)?;
     let callers = check_primitives(&linked, &roots, &calls, provider, &evidence)?;
     if controls {
+        let _premises = replay_approved_transfers(source, transfer_facts, converted, provider)?;
         let bound = source.tables["bindings"]
             .values()
             .map(|row| {
@@ -372,7 +374,7 @@ pub(super) fn replay(
                 && pin == &provider.selected["builtin.syscall"]));
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         native::adapter_probe::compile_bound(
-            source, functions, converted, &ordinary.links, &conversion.archive,
+            source, functions, converted, &ordinary.links, &conversion.archive, &_premises,
         )?;
         // All sites reach the scalar gate, which cannot prove either
         // primitive. The separate assumption replay does not grant a proof.

@@ -2,6 +2,7 @@
 //! Neither the transient Rust libraries nor the consumer rows are published.
 use super::*;
 use crate::{unified_key, Program, Server};
+use crate::syscall_contracts::ByteTransferPremise;
 use llmlang_spg::{
     canonical_ast::{syscall_adapter::call_sites, PackageCall},
     semantic_identity::SemanticFunction,
@@ -54,6 +55,7 @@ pub(crate) fn compile_bound(
     converted: &Program,
     links: &Links,
     provider_archive: &Path,
+    premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<()> {
     let catalog = Server::native_catalog(converted)?;
     let binding = catalog
@@ -173,7 +175,7 @@ pub(crate) fn compile_bound(
         compile(&output, &path, LINUX_X86_64, false, optimize, None)?;
         assert!(fs::metadata(path)?.len() > 0);
     }
-    exercise_io(provider_archive, &binding.pin.version_hash, &target, &io)
+    exercise_io(provider_archive, &binding.pin.version_hash, &target, &io, premises)
 }
 
 /// Restore the actual converted provider in a cold catalog. The consumer
@@ -184,6 +186,7 @@ fn exercise_io(
     version: &str,
     target: &syn::Ident,
     io: &BTreeMap<String, IoAdapter>,
+    premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<()> {
     let directory = crate::tests::private_state_directory();
     let mut server = Server::open(directory.path())?;
@@ -239,7 +242,7 @@ fn exercise_io(
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let dependent = dependent_tail::comparison(
-        &server.state.snapshots[&unified_key(BUILTIN)], version, &builtin_impl, io,
+        &server.state.snapshots[&unified_key(BUILTIN)], version, &builtin_impl, io, premises,
     )?;
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");
