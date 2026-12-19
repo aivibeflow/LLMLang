@@ -2675,6 +2675,13 @@ a four-byte local array and passes a borrowed UTF-8 view to the
 exact string append. The historical emission and the five stored
 call obligations preserve the provider pins and ownership order.
 
+The archived V15 dependency manifest matcher checks the input length
+before viewing its prefix and suffix. The comparison retains the
+complete prefix and suffix bytes, the five U8 selectors in source
+order, and rejection of unrecognized selectors. The canonical
+comparison uses ordered tests with immediate returns and keeps the
+two original incoming call obligations.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

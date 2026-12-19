@@ -2737,13 +2737,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 10, column 9: expected a byte pattern"
-      },
+      "body_hash": "88d970840265f4be31e72fd4edbeb4a6623ff1a02af076587ebc579a2b2694a5",
       "impl_hash": "8d269e6f78db99a0ab44be60f9dbf9109d89313141019319ebf0268af0aced67",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "6495e456bd9e836a9e9a4ee06d5fb95c5d2755eb03f27f08e8c2b5d8cbdf770e",

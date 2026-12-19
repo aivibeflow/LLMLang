@@ -453,6 +453,14 @@ passes the resulting shared UTF-8 view to the archive's string append.
 The comparison checks the five historical call obligations and the
 allocation and text operations emitted alongside these functions.
 
+The [V15 dependency manifest comparison](../src/server/framing_manifest_comparison.rs)
+checks the private matcher and its two incoming call obligations.
+It retains the short-input guard, the fixed prefix, and the complete
+suffix literals for the five historical selectors. Its canonical
+comparison lowers the unguarded final match to ordered scalar tests
+and a false default. The comparison retains the exact manifest bytes,
+including each permitted version string and final line feed.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

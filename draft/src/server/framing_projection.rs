@@ -266,6 +266,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     }
     use super::bootstrap_direct::{self, DIGEST, SIGNATURE};
     pairs.extend(bootstrap_direct::compare(package, &bootstrap, &file, &[SIGNATURE, DIGEST])?);
+    let manifest = super::framing_manifest_comparison::compare(package, &bootstrap, &file)?;
+    pairs.insert(super::framing_manifest_comparison::MANIFEST.into(), manifest);
     let header = super::bootstrap_lengths::compare_header(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_lengths::HEADER.into(), header);
     let span = super::bootstrap_lengths::compare_span(package, &bootstrap, &file)?;
@@ -299,7 +301,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 20);
+    assert_eq!(pairs.len(), 21);
     assert_eq!(
         pairs[super::bootstrap_profile::PROFILE].0,
         "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"
