@@ -129,6 +129,9 @@ The graph is intentionally simplified. It omits feedback edges for readability; 
 
 ## 3. Directed dependency register
 
+The [full feature assessment](planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) indexes the dependency edges relevant to each feature and interaction without changing edge authority. The [parsed profile publication comparison](planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) connects DEP-004, DEP-007, DEP-047, DEP-048 and DEP-054: complete observed scope and current publisher authority are independent preconditions at one local gate. The [native T33 replay](../language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md) attaches finite transition evidence to DEP-007 and DEP-019 with a separate production observation boundary. The [exact native cache](../toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md) attaches package-level provenance and measured conservative misses to DEP-011 and DEP-012.
+
+
 A [pinned RT-03 crosswalk](../language-design/RT-03/RT-03-DOWNSTREAM-EDGE-EVIDENCE-2026-11-25.md) binds all 24 outgoing edges to scope-specific evidence or an explicit proxy. A later [Structured dependency bootstrap](../toolchain-and-collaboration/RT-21/RT-21-STRUCTURED-DEPENDENCY-BOOTSTRAP-2026-11-25.md) supplies a scoped executable pilot for DEP-094.
 
 | Edge | From → to | Relation | Rationale / affected choices | Confidence |

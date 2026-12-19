@@ -113,6 +113,9 @@ For a closed two-integer profile, [restricted affine certificates](../formal-ver
 
 ## 4. Integrated candidate vectors
 
+The [common parsed profile comparison](planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks C1–C4 under the same ordered-effects admission, exact evidence and authority gate. Fixed-order candidates share the same observed scope for the chosen order. C3 remains conditional on complete schedule evidence or a justified order constraint. Unmeasured performance and user-effort criteria leave the eligible candidates unranked. See the [feature and interaction assessment](planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) for wider restrictions and unresolved combinations.
+
+
 [RT-05 named record evaluation](../semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md) distinguishes full source-order hashing, a typed field map with explicit observable order, and field-only hashing. The observable-order projection shares a hash for all 177 equivalent pairs with no collisions across distinct fixture behaviors. Field-only hashing collides on 228 distinct pairs. Broader purity, failure, ownership and source-coverage obligations remain open.
 
 These bundles show plausible cross-area combinations for later whole-specification comparison. They are not selections or rankings.

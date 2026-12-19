@@ -1,0 +1,110 @@
+{
+  "baseline": "2cbf37d6c45490dec0537d5b76289c5399f8c0df",
+  "checks": {
+    "BUILDS": {
+      "independent_receipt_checks": {
+        "greeting/False": 7,
+        "unchanged/True": 7,
+        "unused-dependency-member/False": 7
+      },
+      "object_ids": {
+        "research/toolchain-and-collaboration/RT-11/NATIVE-PACKAGE-REUSE-01/evidence.json": "443e88b3fe321220322bf34ad7761f9cf90b59bb",
+        "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md": "28bf596176843c105b6b096f054b5661ed84eb39"
+      },
+      "verified_source_digests": 1
+    },
+    "DSPY": {
+      "independent_receipt_checks": {
+        "after_retry": {
+          "optimized": 7,
+          "original": 7
+        },
+        "first_pass": {
+          "optimized": 6,
+          "original": 4
+        },
+        "regression": "regression"
+      },
+      "object_ids": {
+        "research/language-design/RT-01/DSPY-INSTRUCTION-REPLAY-01/evidence.json": "91cf0aae138a48c64db0b1062ec1ced4e3fabafe",
+        "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md": "e7df5b1ab1284b81353ac8e21cc60c3cfe824c26"
+      },
+      "verified_source_digests": 2
+    },
+    "ISSUER": {
+      "independent_receipt_checks": {
+        "cortex_m3": {
+          "possession": 4,
+          "recheck": 2,
+          "serialized": 0
+        },
+        "linux": {
+          "possession": 4,
+          "recheck": 2,
+          "serialized": 0
+        }
+      },
+      "object_ids": {
+        "research/language-design/RT-04/PLATFORM-ISSUER-01/evidence.json": "9f9fcb99bb387d0a8a50da00e20d11e8e2c0ce84",
+        "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md": "d524e30a6ed1ba58940fd9fcc152190238207fc5"
+      },
+      "verified_source_digests": 5
+    },
+    "LLVM": {
+      "independent_receipt_checks": {
+        "builds": 360,
+        "checked_calls": 3553920,
+        "rejected_controls": 4
+      },
+      "object_ids": {
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md": "84cd9fc7cf348763e0c521e87f284c81a8f20beb",
+        "research/compiler-and-translation/RT-13/SHARED-LLVM-MODES-01/evidence.json": "a26ae2371a773fa5d7540b438e70aba16f7df30a"
+      },
+      "verified_source_digests": 5
+    },
+    "MIGRATION": {
+      "independent_receipt_checks": {
+        "executed_artifacts": 8,
+        "historical_refusal": "MissingImplementation"
+      },
+      "object_ids": {
+        "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md": "423d53e98fd1e053030615371a48cf5a9c7f93f9",
+        "research/language-design/RT-01/SHIPPED-LENGTH-MIGRATION-01/evidence.json": "468565a7313b434172e62696d9fc14ccd02ce8f9"
+      },
+      "verified_source_digests": 4
+    },
+    "T33": {
+      "independent_receipt_checks": {
+        "mutants": {
+          "early_publish": 3552,
+          "lost_wake": 2368
+        },
+        "native_requests": 3086208,
+        "steps": 24836
+      },
+      "object_ids": {
+        "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md": "046a2decce6f33e89812155cb7456a0172a73030",
+        "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/evidence.json": "6a428e46390d2b2eb339343f42ad9a2ba3aa514a"
+      },
+      "verified_source_digests": 4
+    },
+    "T51": {
+      "independent_receipt_checks": {
+        "classes": {
+          "Full": 2880,
+          "Insufficient": 5760,
+          "Posted": 5184,
+          "Read": 13824,
+          "Retry": 4608
+        },
+        "local_decisions": 288,
+        "typed_subject": "VERIFIED"
+      },
+      "object_ids": {
+        "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": "ad04ba42ae2e1b9358ee88b9126477568398406a",
+        "research/language-design/RT-01/T51-JOINT-LEDGER-01/evidence.json": "2989cf8cbb378d8ce30e81ec9c1b170585114f8c"
+      },
+      "verified_source_digests": 12
+    }
+  }
+}

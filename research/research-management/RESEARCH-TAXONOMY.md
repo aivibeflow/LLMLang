@@ -5,6 +5,12 @@
 
 ## Evidence updates for the active research plan
 
+- [Feature compatibility assessment](planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) links all registered features to bounded evidence and design questions. The [parsed publication comparison](planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) joins RT-03, RT-04, RT-15 and RT-19 within one fixed workload.
+- [T33 typed transitions](../language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md), [T42 native copy](../language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md), and [T51 joint receipt](../language-design/RT-01/RT-01-T51-JOINT-LEDGER.md) qualify distinct runtime, native and proof scopes in RT-01/07/33/36.
+- [Shipped length migration](../language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) and [exact native package reuse](../toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md) extend the measured RT-01/11/12/13 workloads.
+- [Current receipt review](RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) and [relationship delta](RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) record exact evidence and authority under RT-00.
+
+
 | Topics | Scoped evidence |
 | --- | --- |
 | RT-03, RT-04, RT-16 and RT-19 | The shared publication gate binds ordered observations, exact provider and current selection across four finite semantic profiles. [Report](planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) |
