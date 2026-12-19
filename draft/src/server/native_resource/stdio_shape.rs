@@ -236,7 +236,7 @@ fn require_unit_variants(package: &Package, pin: &str, required: &[&str]) -> Res
 }
 
 /// Describe the exact error cases used at both status checks.
-fn errno_projection(status: &syn::Ident, error: &syn::Ident) -> Expr {
+pub(super) fn errno_projection(status: &syn::Ident, error: &syn::Ident) -> Expr {
     parse_quote!(match #status {
         -9i64 => #error::InvalidAccess,
         -1i64 | -13i64 | -30i64 => #error::PermissionDenied,
@@ -388,6 +388,14 @@ pub(crate) fn with_acquisition_selection(server: &Server, caller: &Program, mut 
                 Ok(evidence) => {
                     report["status"] = json!("REQUIRES_NATIVE_LOWERING");
                     error.message = "File acquisition requires checked native lowering".into();
+                    report["native"] = match acquisition_native(caller, report, &provider, &evidence) {
+                        Ok(lowering) => {
+                            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
+                            error.message = "File acquisition requires executable admission".into();
+                            lowering
+                        }
+                        Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
+                    };
                     evidence
                 }
                 Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
@@ -399,6 +407,22 @@ pub(crate) fn with_acquisition_selection(server: &Server, caller: &Program, mut 
         }
     }
     error
+}
+
+/// Check the File constructor shape before emitting an acquisition comparison.
+fn acquisition_native(caller: &Program, request: &Value, provider: &Value, ownership: &Value) -> Result<Value> {
+    let source = &request["source"];
+    let record = source["record_impl_hash"].as_str().ok_or_else(|| validation("missing acquisition record"))?;
+    let access = source["access_constant_hash"].as_str().ok_or_else(|| validation("missing acquisition access type"))?;
+    let record = native_record::declaration(&caller.package(), record)?;
+    let resource = record.resource.as_ref().ok_or_else(|| validation("missing File resource slot"))?;
+    if record.fields.len() != 2 || !record.parents.is_empty() || !record.fields.iter().any(|field| {
+        field.name == "access" && field.name != resource.field
+            && matches!(&field.kind, MemberType::Constant { constant_hash } if constant_hash == access)
+    }) {
+        return Err(validation("File acquisition requires a descriptor and exact access initializer"));
+    }
+    super::affine::stdio_rust::comparison(request, provider, ownership)
 }
 
 /// Replay the matching File disposal and bind its selected close effect to the acquisition exits.
@@ -463,6 +487,11 @@ fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result
         package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
     };
     let raw = dependent_syscall::resolved_scoped_call(&linked, row, raw_requirement, &native_bindings)?;
+    let (body, lowered_calls) = native::dependent_tail::lower(&linked, row, &native_bindings, target)?;
+    if lowered_calls != BTreeSet::from([raw.clone()]) {
+        return Err(validation("lowered fcntl differs from the checked raw call"));
+    }
+    let checked_return = super::affine::stdio_rust::check_fcntl_status(&body, &raw.callee_impl_hash)?;
     let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
     let correspondence = dependent_syscall::ordinary_review(&linked, &function, &raw)?
         .ok_or_else(|| validation("missing approved fcntl correspondence"))?;
@@ -474,10 +503,12 @@ fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result
     Ok(json!({
         "status": "CONDITIONAL",
         "query_hash": hash(&("llmlang-stdio-fcntl-selection/v1", &request["source"], &request["target"],
-            &request["provided_contract_hash"], &reference.package_slot, &import, &call, &raw, &correspondence))?,
+            &request["provided_contract_hash"], &reference.package_slot, &import, &call, &raw, &correspondence,
+            &checked_return))?,
         "fcntl": call,
         "primitive_call": raw,
         "correspondence": correspondence,
+        "checked_return_hash": checked_return,
     }))
 }
 

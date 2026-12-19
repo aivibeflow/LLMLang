@@ -8,6 +8,7 @@ pub(crate) mod cleanup_exit;
 pub(super) mod file_close;
 pub(crate) mod release;
 pub(super) mod stdio;
+pub(crate) mod stdio_rust;
 #[cfg(test)]
 mod worker_tid;
 

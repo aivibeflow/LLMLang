@@ -375,7 +375,7 @@ fn exercise_io(
     let close_return = check_native_close_return(&native_source, &native_close, &builtin_impl)?;
     let (cleanup_source, caller_symbol, native_file_source) = check_file_cleanup_provider(&mut cold,
         loaded["version_hash"].as_str().expect("syscalls version"),
-        close, &builtin_impl, &ordinary[close], &close_return, [archive, Path::new(published_path)])?;
+        close, &builtin_impl, &ordinary[close], &close_return, [archive, Path::new(published_path)], &native_source)?;
     let close_symbol = super::source_symbol(close);
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
@@ -500,6 +500,7 @@ fn exercise_io(
             assert_eq!(ordinary_workspace::#native_fcntl(fd as u32, 3, 0).unwrap(), -9);
             // Automatic cleanup discards a returned EBADF just as explicit cleanup does.
             drop(native_file::acquire(fd).unwrap());
+            native_file::check_stdio();
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -599,7 +600,7 @@ fn check_native_close_return(source: &str, close: &syn::Ident, builtin: &str) ->
 /// Replay the shipped cleanup shape against the cold ordinary close provider.
 fn check_file_cleanup_provider(
     server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value, close_return: &str,
-    dependencies: [&Path; 2],
+    dependencies: [&Path; 2], ordinary_source: &str,
 ) -> Result<(String, syn::Ident, String)> {
     let workspace = server.call("create_package", json!({
         "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -860,7 +861,6 @@ fn check_file_cleanup_provider(
         false, crate::RuntimeProfile::Auto, None, None)?;
     assert_eq!(restored_native.source, native.source);
     assert_eq!(restored_native.calls, native.calls);
-    let compiled = expose_file_acquire(&restored_native.source, pin, access)?;
     let reopened = cold.call("open_workspace", json!({"package_name": "stdlib"}))?;
     let preview = cold.call("apply_change_set", json!({"workspace_id": reopened["workspace_id"],
         "expected_revision": reopened["revision"], "idempotency_key": "cleanup-reachability", "operations": [
@@ -885,16 +885,25 @@ fn check_file_cleanup_provider(
     let unused = walk("scalar")?;
     assert!(!unused.links.contains_key(&edge));
     assert!(unused.providers.is_empty());
-    check_stdio_acquisition_cases(&mut cold, &reopened["workspace_id"], &preview["revision"], pin, access,
+    let stdio = check_stdio_acquisition_cases(&mut cold, &reopened["workspace_id"], &preview["revision"], pin, access,
         &prepared["identities"]["plain"], version)?;
+    let compiled = expose_file_acquire(&restored_native.source, pin, access, stdio, ordinary_source, builtin)?;
     Ok((source, symbol, compiled))
+}
+
+struct StdioFixture {
+    fcntl: String,
+    return_hash: String,
+    error: syn::Ident,
+    error_definition: proc_macro2::TokenStream,
+    acquisitions: Vec<syn::ItemFn>,
 }
 
 /// Replay both historical standard-stream proposals against the cold exact fcntl publication.
 fn check_stdio_acquisition_cases(
     server: &mut Server, workspace: &Value, revision: &Value, file: &str, access: &str,
     contract: &Value, version: &str,
-) -> Result<()> {
+) -> Result<StdioFixture> {
     let (_, provider) = server.active_unified("syscalls")?.expect("cold descriptor publication");
     let catalog = Server::native_catalog(provider)?;
     let (_, fcntl) = catalog["syscalls.fcntl"].select(LINUX_X86_64, &provider.tables["functions"])?;
@@ -910,6 +919,9 @@ fn check_stdio_acquisition_cases(
             {"op": "put_enum", "id": "io_error", "name": "stdlib.IoError", "copy_policy": "copyable", "variants": variants},
         ]}))?;
     let error = staged["identities"]["io_error"].as_str().expect("active IoError pin");
+    let package = server.workspace(workspace.as_str().expect("workspace id"))?.program.package();
+    let mut fixture = StdioFixture { fcntl, return_hash: String::new(), error: crate::native_constant::symbol(error),
+        error_definition: crate::native_constant::emit(&package, error)?, acquisitions: Vec::new() };
     let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib");
     let historical = llmlang_spg::load(&archive, crate::VERSIONS, llmlang_spg::LoadOptions::default()).map_err(validation)?;
     for (fd, implementation) in [
@@ -932,9 +944,9 @@ fn check_stdio_acquisition_cases(
         let diagnostic = &refused.verification.expect("acquisition diagnostic")["file_acquisition"];
         assert_eq!(diagnostic["source"]["duplicate_operands"], json!([fd, 1030, 3]));
         assert_eq!(diagnostic["provider"]["status"], "CONDITIONAL", "{diagnostic}");
-        assert_eq!(diagnostic["provider"]["fcntl"]["callee_impl_hash"], fcntl);
+        assert_eq!(diagnostic["provider"]["fcntl"]["callee_impl_hash"], fixture.fcntl);
         assert_eq!(diagnostic["provider"]["fcntl"]["binding"]["interface"]["version_hash"], version);
-        assert_eq!(diagnostic["status"], "REQUIRES_NATIVE_LOWERING", "{diagnostic}");
+        assert_eq!(diagnostic["status"], "REQUIRES_EXECUTABLE_ADMISSION", "{diagnostic}");
         let ownership = &diagnostic["ownership"];
         assert_eq!(ownership["status"], "CHECKED_CONDITIONAL", "{diagnostic}");
         assert_eq!(ownership["record_impl_hash"], file);
@@ -955,12 +967,33 @@ fn check_stdio_acquisition_cases(
         assert_eq!(paths["success"], json!({
             "acquired": true, "flag_queries": 1, "dispose_attempts": 0, "returned_owner": true,
         }));
+        let native = &diagnostic["native"];
+        assert_eq!(native["status"], "CHECKED_RUST_COMPARISON", "{diagnostic}");
+        assert_eq!(native["ownership_query_hash"], ownership["query_hash"]);
+        let return_hash = native["fcntl_return_hash"].as_str().expect("checked fcntl return");
+        if fd == 0 {
+            fixture.return_hash = return_hash.into();
+        }
+        assert_eq!(fixture.return_hash, return_hash);
+        let rust_source = native["rust_source"].as_str().expect("checked stdio Rust source");
+        fixture.acquisitions.push(syn::parse_str(rust_source).map_err(validation)?);
+        for (from, to) in [
+            ("duplicate as isize", "0 as isize".into()),
+            ("__llmlang_resource_get () as u32 , 3u32", "__llmlang_resource_get () as u32 , 4u32".into()),
+            ("Ok (Ok (stream))", format!("Ok (Err ({} :: InvalidAccess))", fixture.error)),
+        ] {
+            let altered = rust_source.replacen(from, &to, 1);
+            assert_ne!(altered, rust_source, "missing mutation subject {from}");
+            let altered = syn::parse_str(&altered).map_err(validation)?;
+            assert!(crate::native_resource::affine::stdio_rust::check_item(&diagnostic["source"], &fixture.fcntl, &altered).is_err());
+        }
         let mut stale = server.workspace(workspace.as_str().expect("workspace id"))?.program.clone();
         let obligation = ownership["cleanup"]["obligation_hash"].as_str().expect("checked File obligation");
         assert!(stale.tables.get_mut("verification_obligations").expect("obligation table").remove(obligation).is_some());
         let mut request = diagnostic.clone();
         request.as_object_mut().expect("acquisition request").remove("provider");
         request.as_object_mut().expect("acquisition request").remove("ownership");
+        request.as_object_mut().expect("acquisition request").remove("native");
         request["status"] = json!("REQUIRES_OWNERSHIP_AND_LOWERING");
         let rejected = crate::native_resource::stdio_shape::with_acquisition_selection(server, &stale,
             crate::invalid("File acquisition requires checked ownership and native lowering")
@@ -975,11 +1008,96 @@ fn check_stdio_acquisition_cases(
         assert!(refused.message.contains("exact access initializer and error outcomes"), "{refused}");
         assert!(refused.verification.is_none());
     }
-    Ok(())
+    Ok(fixture)
+}
+
+/// Test the real acquisition and use a separate fault-injected copy for difficult kernel outcomes.
+fn emit_stdio_probe(fixture: &StdioFixture, fcntl: &syn::Ident) -> Result<Vec<syn::Item>> {
+    use syn::visit_mut::{self, VisitMut};
+
+    struct InjectFcntl<'a>(&'a syn::Ident);
+    impl VisitMut for InjectFcntl<'_> {
+        fn visit_expr_path_mut(&mut self, path: &mut syn::ExprPath) {
+            if path.path.is_ident(self.0) {
+                path.path = syn::parse_quote!(scripted_fcntl);
+            }
+            visit_mut::visit_expr_path_mut(self, path);
+        }
+    }
+    let mut injected = fixture.acquisitions[1].clone();
+    injected.sig.ident = syn::parse_quote!(probe_stdout);
+    injected.sig.inputs.push(syn::parse_quote!(mut scripted_fcntl: impl FnMut(u32, u32, u64) -> Result<i64, LlmlangError>));
+    InjectFcntl(fcntl).visit_block_mut(&mut injected.block);
+    let error = &fixture.error;
+    let mut items = syn::parse2::<syn::File>(fixture.error_definition.clone()).map_err(validation)?.items;
+    items.extend(fixture.acquisitions.iter().cloned().map(syn::Item::Fn));
+    items.push(syn::Item::Fn(injected));
+    items.push(syn::parse_quote! {
+        pub(crate) fn check_stdio() {
+            use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+            use std::os::unix::net::UnixStream;
+            extern "C" { fn dup2(oldfd: i32, newfd: i32) -> i32; }
+
+            let (original, _peer) = UnixStream::pair().unwrap();
+            let original_fd = original.as_raw_fd() as u32;
+            let backup = #fcntl(0, 1030, 3).unwrap();
+            assert!(backup >= 3);
+            let backup = unsafe { OwnedFd::from_raw_fd(backup as i32) };
+            assert_eq!(unsafe { dup2(original_fd as i32, 0) }, 0);
+            let acquired = checked_stdio_0();
+            assert_eq!(unsafe { dup2(backup.as_raw_fd(), 0) }, 0);
+            let file = acquired.unwrap().unwrap();
+            let duplicate = file.__llmlang_resource_get() as u32;
+            assert!(duplicate >= 3 && duplicate != original_fd);
+            assert_eq!(#fcntl(duplicate, 3, 0).unwrap() & 3, 2);
+            drop(file);
+            assert_eq!(#fcntl(duplicate, 3, 0).unwrap(), -9);
+            assert!(#fcntl(original_fd, 3, 0).unwrap() >= 0);
+
+            let mut calls = 0;
+            let rejected = probe_stdout(|fd, command, argument| {
+                calls += 1;
+                assert_eq!((fd, command, argument), (1, 1030, 3));
+                Ok(-9)
+            });
+            assert!(matches!(rejected, Ok(Err(#error::InvalidAccess))));
+            assert_eq!(calls, 1);
+
+            for (flags, expected) in [(Ok(-4), Some(#error::Interrupted)), (Ok(0), Some(#error::InvalidAccess)),
+                (Err(LlmlangError::InvalidInput), None)] {
+                let mut calls = 0;
+                let mut duplicate = 0;
+                let mut flags = Some(flags);
+                let rejected = probe_stdout(|fd, command, argument| {
+                    calls += 1;
+                    if calls == 1 {
+                        assert_eq!((fd, command, argument), (1, 1030, 3));
+                        let raw = #fcntl(original_fd, command, argument).unwrap();
+                        assert!(raw >= 3);
+                        duplicate = raw as u32;
+                        Ok(raw)
+                    } else {
+                        assert_eq!((fd, command, argument), (duplicate, 3, 0));
+                        flags.take().expect("one flag query")
+                    }
+                });
+                match expected {
+                    Some(expected) => assert!(matches!(rejected, Ok(Err(actual)) if actual == expected)),
+                    None => assert!(matches!(rejected, Err(LlmlangError::InvalidInput))),
+                }
+                assert_eq!(calls, 2);
+                assert_eq!(#fcntl(duplicate, 3, 0).unwrap(), -9);
+                assert!(#fcntl(original_fd, 3, 0).unwrap() >= 0);
+            }
+        }
+    });
+    Ok(items)
 }
 
 /// Add a test entry into the ordinary emitter's owning record module.
-fn expose_file_acquire(source: &str, pin: &str, access: &str) -> Result<String> {
+fn expose_file_acquire(source: &str, pin: &str, access: &str, fixture: StdioFixture,
+    ordinary_source: &str, builtin: &str,
+) -> Result<String> {
     use quote::ToTokens;
     let mut file = syn::parse_file(source).map_err(validation)?;
     let resource = quote::format_ident!("llmlang_resource_{pin}");
@@ -996,7 +1114,17 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str) -> Result<String> 
             #record::__llmlang_resource_acquire(#access::ReadOnly, fd as isize)
         }
     });
-    file.items.push(syn::parse_quote!(pub(crate) use #owner::acquire;));
+    let fcntl = super::source_symbol(&fixture.fcntl);
+    items.extend(emit_stdio_probe(&fixture, &fcntl)?);
+    let ordinary = syn::parse_file(ordinary_source).map_err(validation)?;
+    let fcntl = ordinary.items.into_iter().find_map(|item| match item {
+        syn::Item::Fn(function) if function.sig.ident == fcntl => Some(function),
+        _ => None,
+    }).ok_or_else(|| validation("missing ordinary emitted fcntl"))?;
+    assert_eq!(crate::native_resource::affine::stdio_rust::check_fcntl_status(&fcntl.block, builtin)?, fixture.return_hash);
+    assert!(crate::native_resource::affine::stdio_rust::check_fcntl_status(&syn::parse_quote!({ Ok(0) }), builtin).is_err());
+    file.items.push(syn::Item::Fn(fcntl));
+    file.items.push(syn::parse_quote!(pub(crate) use #owner::{acquire, check_stdio};));
     Ok(file.into_token_stream().to_string())
 }
 

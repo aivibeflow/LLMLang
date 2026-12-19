@@ -4003,6 +4003,27 @@ the exit paths. It provides conditional ownership evidence for the
 source fragment. Acquisition publication still requires correspondence
 with native lowering and a runtime test through the ordinary caller.
 
+The acquisition diagnostic now also emits a checked Rust comparison
+item. It binds the exact `fcntl` return body and the ownership query.
+Both `fcntl` calls use their selected ordinary wrapper. The duplicate
+enters the private File constructor before the shared flag query. The
+error paths preserve their exact `IoError` variants and use the checked
+File Drop already emitted in the same owning module. The success path
+moves the File into `Ok`. An independent syntax comparison rejects a
+different descriptor passed to the constructor, a changed flag query,
+or a replaced success transfer.
+
+The native probe compiles the comparison item with the cold-imported
+File record, its ordinary Drop and the exact emitted `fcntl` wrapper at
+O0 and O3. It observes a real duplicate of a standard descriptor and
+checks that dropping it closes the duplicate while the original socket
+stays valid. A separate fault-injected copy exercises duplication errno,
+flag errno, incompatible access and a checked flag error after a real
+duplication. These host observations are bounded and distinct from the
+conditional kernel evidence. The comparison is available in the
+diagnostic. It still needs a canonical acquisition row and the ordinary
+authoring, publication and dependent-package build route.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the
