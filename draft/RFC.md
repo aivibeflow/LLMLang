@@ -1913,9 +1913,12 @@ in order. Both projections retain the terminal literal and exact
 output-length checks.
 The historical check matches complete emitted functions for five
 direct SIMD additions, three scalar splats, three shared loads,
-three exclusive whole-block stores and two shuffles. The stores retain
-their exact lane shapes, destination and value operands, and Unit
-completion. The byte shuffle dispatcher comparison keeps its SSSE3
+three exclusive whole-block stores and two shuffles. The stores' canonical
+text retains the exact lane shapes in the `WriteBlock` and `Vector`
+prototype. The reader reconstructs the `Unit` body with one `simd_store`
+effect in destination and value order. The existing target and contract
+checks apply to the reconstructed store.
+The byte shuffle dispatcher comparison keeps its SSSE3
 probe, exact block load and store requirements, instruction operands
 and scalar fallback. Its fallback visits sixteen lanes in order,
 zeroing a result if the selector's high bit is set and otherwise

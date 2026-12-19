@@ -15,6 +15,7 @@ from mcp_e2e import DRAFT, local, scope
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, binding, digest, public_function
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 PACKAGE = "libm"
@@ -105,13 +106,15 @@ def inspect(client, identities, shipped):
         previous, _ = shipped[name]
         assert row["functionSignatureHash"] == previous["functionSignatureHash"]
         assert row["providedContractHash"] == previous["providedContractHash"]
+        assert row["canonicalTextVersion"] == 1
+        assert row["canonicalBody"] == "{\n    *destination = vector_to_array(value);\n}"
         body = {"encoding_version": 1, "body": {"result": "Unit",
             "parameters": [f"[{lane.upper()}; {width}]", f"Vector<{lane.upper()},{width}>"],
             "statements": [{"kind": "discard", "value": {
                 "kind": "simd_store", "ty": f"Vector<{lane.upper()},{width}>",
                 "destination": binding(0), "value": binding(1),
             }}]}}
-        assert body == row["canonicalBody"], row["canonicalBody"]
+        assert body == row["semanticBody"], row
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert hashes[name] == row["bodyHash"]
     return hashes
@@ -164,11 +167,12 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
 
+    path = clean_git_package(work, package)
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), session(
         server, work / "cold", "file" if store == "sqlite" else "sqlite",
     ) as client:
         assert client.call("inspect_spg", {})["packages"] == []
-        restored = client.call("import_package", {"path": package["package_path"]})
+        restored = client.call("import_package", {"path": str(path)})
         assert restored["version_hash"] == package["version_hash"]
         assert inspect(client, identities, shipped) == hashes
         error = client.call("build_package", {**BUILD, "expected_version_hash": HISTORICAL}, succeeds=False)

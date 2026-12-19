@@ -70,6 +70,13 @@ with the provided contract and checks the full tail and exact registered
 signature before admission. An existing AST-only wrapper can be reused
 when all semantic fields agree.
 
+The closed whole-block SIMD store form writes its canonical assignment
+with the exact signature. Restore checks the matching exclusive
+`WriteBlock` and by-value `Vector` parameters, the destination and
+value order, and the `Unit` result. The named text reconstructs the
+same semantic `simd_store` node used by verification. Stored AST-only
+rows can be reused when their semantic fields agree exactly.
+
 Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050.
 Retain target selectors in BINDINGS. The same semantic identity must retain any
 already stored immutable row. A local rename can produce different text

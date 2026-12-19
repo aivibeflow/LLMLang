@@ -1593,12 +1593,11 @@ fn put_unified_function(
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
     if parsed.typed["result"] == "Unit" {
-        let body = super::unit_simd_store::project(package, &parsed.typed, source)?;
-        super::unit_simd_store::check(package, &parsed.typed, &body, provided, (arch, os))?;
-        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-            encoding_version: 1, body,
-        })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
+        let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_unit_simd_store(
+            &package.manifest.language_version, parsed, source,
+        ).map_err(crate::validation)?;
+        super::unit_simd_store::check(package, &parsed.typed, &body.body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::NamedFunctionText::decimal_text_signature(parsed) {
         let (text, body) = super::decimal_text::project(package, parsed, provided, source, (arch, os))?;
@@ -2015,9 +2014,9 @@ fn stage_unified_function(
     // second row is staged, and a conflicting payload under an existing
     // identity fails closed.
     if let Some(existing) = package.tables["functions"].get(&identity) {
-        // An already stored primitive AST is the immutable representation
+        // An already stored AST is the immutable representation
         // for that identity. Reuse it only when every semantic field agrees.
-        if existing != &row && !super::unified_source::same_primitive_with_existing_ast(existing, &row) {
+        if existing != &row && !super::unified_source::same_with_existing_ast(existing, &row) {
             return Err(invalid("conflicting immutable implementation"));
         }
         return Ok(identity);

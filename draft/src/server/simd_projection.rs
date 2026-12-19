@@ -5,7 +5,7 @@ use super::{
     callable_source, framing_projection::emitted, native,
     native_projection::{hashes, lower_leaves, PACKAGES},
     stdlib_projection::{module, require_item},
-    unit_simd_store, validation, Package, Result, Server,
+    validation, Package, Result, Server,
 };
 use llmlang_spg::canonical_ast::{
     BodyType, ConversionMode, Expression, ScalarBody, ScalarType, Statement,
@@ -308,12 +308,14 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         let old = historical(function, op, lane, length)?;
         let hashes = if matches!(op, Store) {
             let row = &package.tables["functions"][id];
-            let typed = package.function_signature(row).map_err(validation)?.typed;
+            let signature = package.function_signature(row).map_err(validation)?;
             let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing store source"))?;
-            let candidate = unit_simd_store::project(package, &typed, source)?;
+            let (_, candidate) = llmlang_spg::named_function_text::NamedFunctionText::from_unit_simd_store(
+                &package.manifest.language_version, &signature, source,
+            ).map_err(validation)?;
             (
                 old.body_hash().map_err(validation)?,
-                candidate.body_hash().map_err(validation)?,
+                candidate.body.body_hash().map_err(validation)?,
             )
         } else {
             hashes(package, id, &old)?

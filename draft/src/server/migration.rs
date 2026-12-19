@@ -1224,7 +1224,7 @@ fn convert_package(
         let existing = &current.tables["functions"];
         for (id, row) in converted.tables.get_mut("functions").expect("unified table set") {
             if let Some(prior) = existing.get(id).filter(|prior| {
-                unified_source::same_primitive_with_existing_ast(prior, row)
+                unified_source::same_with_existing_ast(prior, row)
             }) {
                 row.clone_from(prior);
             }

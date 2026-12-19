@@ -1,81 +1,7 @@
-//! Standalone Unit completion for the whole-block stores of ADR-049.
+//! Admission for standalone Unit completion of the whole-block stores of ADR-049.
 use super::{changes, native, unified_source, validation, Package, Result};
-use llmlang_spg::canonical_ast::{
-    self as canonical, AuthoredExpression, AuthoredStatement, BodyType, ScalarBody,
-};
-use llmlang_spg::SimdType;
-use quote::{quote, ToTokens};
+use llmlang_spg::{canonical_ast::ScalarBody, named_function_text::unit_simd_store_parameters};
 use serde_json::Value;
-
-fn signature(version: &str, typed: &Value) -> Result<([syn::Ident; 2], BodyType)> {
-    let invalid =
-        || validation("Unit store requires the matching exclusive WriteBlock and Vector prototype");
-    let Some([destination, value]) = typed["parameters"].as_array().map(Vec::as_slice) else {
-        return Err(invalid());
-    };
-    let kind = |p: &Value| {
-        p["type"]
-            .as_str()
-            .and_then(|ty| llmlang_spg::simd_type(version, ty))
-    };
-    let (
-        Some((SimdType::WriteBlock, lane, count)),
-        Some((SimdType::Vector, vector_lane, vector_count)),
-    ) = (kind(destination), kind(value))
-    else {
-        return Err(invalid());
-    };
-    if typed["result"] != "Unit"
-        || lane != vector_lane
-        || count != vector_count
-        || typed.get("safety").is_some()
-        || typed.get("callable_kind").is_some()
-        || typed.get("type_parameters").is_some()
-    {
-        return Err(invalid());
-    }
-    let name = |p: &Value| -> Result<syn::Ident> {
-        syn::parse_str(p["name"].as_str().ok_or_else(invalid)?).map_err(validation)
-    };
-    let names = [name(destination)?, name(value)?];
-    let vector = canonical::parse_body_type_annotation(value["type"].as_str().ok_or_else(invalid)?)
-        .map_err(validation)?;
-    Ok((names, vector))
-}
-
-pub(super) fn project(package: &Package, typed: &Value, source: &str) -> Result<ScalarBody> {
-    let ([destination, value], vector) = signature(&package.manifest.language_version, typed)?;
-    let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
-    if destination == "vector_to_array"
-        || value == "vector_to_array"
-        || syntax.to_token_stream().to_string()
-            != quote!({ *#destination = vector_to_array(#value); }).to_string()
-    {
-        return Err(validation(
-            "expected one whole-block store into the exclusive parameter",
-        ));
-    }
-    let BodyType::Vector { element, length } = &vector else {
-        return Err(validation("expected a matching vector for the store"));
-    };
-    let array = BodyType::Array {
-        element: element.clone(),
-        length: *length,
-    };
-    let destination = destination.to_string();
-    let value = value.to_string();
-    let store = AuthoredExpression::SimdStore {
-        ty: vector.clone(),
-        destination: Box::new(AuthoredExpression::Name(destination.clone())),
-        value: Box::new(AuthoredExpression::Name(value.clone())),
-    };
-    ScalarBody::normalize(
-        &[(destination, array), (value, vector)],
-        BodyType::Unit,
-        &[AuthoredStatement::Discard(store)],
-    )
-    .map_err(validation)
-}
 
 pub(super) fn check(
     package: &Package,
@@ -84,7 +10,8 @@ pub(super) fn check(
     provided: &str,
     scope: native::Target<'_>,
 ) -> Result<[syn::Ident; 2]> {
-    let (names, vector) = signature(&package.manifest.language_version, typed)?;
+    let (names, vector) = unit_simd_store_parameters(&package.manifest.language_version, typed)
+        .map_err(validation)?;
     if scope != native::LINUX_X86_64 {
         return Err(validation(
             "standalone SIMD stores require the Linux x86-64 scope",

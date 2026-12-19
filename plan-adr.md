@@ -97,7 +97,6 @@ The remaining paths that can write the experimental AST are:
 
 | Producer | Remaining coverage | Work item |
 | --- | --- | --- |
-| [Unit authoring](draft/src/server/changes.rs) | The three whole-block SIMD stores pass their existing check and write AST. | 7, with evidence already used by item 1. |
 | [Guarded byte authoring](draft/src/server/changes.rs) | The fixed-length and mode-selected framing scans still write AST. A checked range also retains AST when its admitted source spelling falls outside the shared named-text subset. | 2–3. |
 | [Owned byte and append authoring](draft/src/server/changes.rs) | Spellings outside the named renderer retain the independently checked copy, move or append AST. The consuming alias chain, copy and shipped append use named text. Cold replay also covers equivalent tail and explicit returns, parenthesized moves and bare byte bindings in the existing loops. | 1 and 5. |
 | [Ordinary scalar authoring](draft/src/server/changes.rs) | The ordinary synchronous IR forms tested here use named text, including scalar `ExitStatus` entries with direct and package calls. The producer retains AST where the exact signature or named replay cannot represent the admitted body. Callable-effect signatures stay outside this text slice. | 3 for ordinary flow. 9 for callable effects. |
@@ -559,7 +558,13 @@ contracts and derives new signature and implementation identities for
 `USize`. The two-function publication is
 `d00f172936924f724c67c38db150a7d8dff3fe1e78e6a4a240f1290fabacc65a`.
 The [Unit store replay](draft/build/server/tests/unified_simd_store_e2e.py)
-uses three exact source bindings from libm and checks all three full ASTs.
+uses three exact source bindings from libm. Each whole-block store now
+writes the canonical assignment and exact prototype. A clean Git import
+reconstructs the complete AST and BodyHash with the original exclusive
+destination, vector value and `Unit` result. File and SQLite builds at
+O0 and O3 check 256 input blocks per store with neighboring canaries.
+Wrong operand order, a shared destination and noncanonical stored wording
+fail the replay or wire checks.
 The [range replay](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
 includes empty and nonempty open suffixes at the endpoint and rejects an
 unguarded read. Each replay restores a component publication into cold

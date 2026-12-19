@@ -115,9 +115,13 @@ pub(super) fn named_primitive(
     ).map_err(validation)
 }
 
-/// Match a newly formatted primitive against a byte-preserved AST-only row.
-pub(super) fn same_primitive_with_existing_ast(existing: &Value, candidate: &Value) -> bool {
-    if existing.get("named_text").is_some() || !candidate["named_text"]["primitive_reference"].is_string() {
+/// Match a newly formatted primitive or Unit SIMD store against its existing AST row.
+pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> bool {
+    let primitive = candidate["named_text"]["primitive_reference"].is_string();
+    let store = candidate["named_text"]["scalar_signature"].is_string()
+        && candidate["canonical_body"]["body"]["result"] == "Unit"
+        && candidate["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "simd_store";
+    if existing.get("named_text").is_some() || !(primitive || store) {
         return false;
     }
     let mut ast_row = candidate.clone();

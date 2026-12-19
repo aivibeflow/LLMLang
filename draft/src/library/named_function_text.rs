@@ -13,6 +13,8 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod ordinary_scalar;
+mod unit_store;
+pub use unit_store::parameters as unit_simd_store_parameters;
 mod dependent;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod binary_helpers;
@@ -678,6 +680,26 @@ impl NamedFunctionText {
         };
         text.check_signature(signature)?;
         Ok(Some(text))
+    }
+
+    /// Store the closed whole-block SIMD assignment with its exact typed signature.
+    pub fn from_unit_simd_store(
+        version: &str, signature: &FunctionSignature, source: &str,
+    ) -> Result<(Self, AstEnvelope)> {
+        let (text, body) = unit_store::project(version, &signature.typed, source)?;
+        let named = Self {
+            version: TEXT_VERSION,
+            text,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: Some(crate::function_signature_text(&signature.typed)?),
+            scalar_references: Vec::new(),
+            record_field_type: None,
+            record_constructor_type_hash: None,
+        };
+        Ok((named, AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body }))
     }
 
     pub(crate) fn frame_layout_signature(&self) -> Result<String> {
@@ -1744,6 +1766,19 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(prototype) = self.scalar_signature.as_deref().filter(|text| unit_store::is_signature(text)) {
+            if self.version != TEXT_VERSION || self.primitive_reference.is_some()
+                || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
+                || !self.scalar_references.is_empty() || !self.package_references.is_empty()
+                || self.record_field_type.is_some() || self.record_constructor_type_hash.is_some()
+            {
+                return Err(invalid("invalid named SIMD store envelope"));
+            }
+            return Ok(serde_json::to_value(AstEnvelope {
+                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+                body: unit_store::replay(prototype, &self.text)?,
+            })?);
+        }
         if let Some(reference) = &self.primitive_reference {
             return self.primitive_body(reference, contract);
         }
@@ -1863,7 +1898,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if !self.package_references.is_empty() || self.owned_text_body()?.is_some() || self.decimal_write()?.is_some() || context::Context::parse(expected)?.is_some() {
+            let actual = if unit_store::is_signature(expected) || !self.package_references.is_empty() || self.owned_text_body()?.is_some() || self.decimal_write()?.is_some() || context::Context::parse(expected)?.is_some() {
                 crate::function_signature_text(&signature.typed)?
             } else {
                 ordinary_scalar::signature_text(signature)?

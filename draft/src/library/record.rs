@@ -633,6 +633,47 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn named_simd_store_requires_its_exact_exclusive_prototype_and_canonical_text() {
+        use crate::named_function_text::NamedFunctionText;
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        for shape in ["U8,16", "I16,8", "I32,4"] {
+            let prototype = format!("(dst: WriteBlock<{shape}>, lanes: Vector<{shape}>) -> Unit");
+            let signature = crate::parse_function_signature(&manifest, &prototype).unwrap();
+            let source = "{ /* trivia */ *dst=vector_to_array(lanes); }";
+            let (text, ast) = NamedFunctionText::from_unit_simd_store(
+                &manifest.language_version, &signature, source,
+            ).unwrap();
+            assert_eq!(text.text, "{\n    *dst = vector_to_array(lanes);\n}");
+            let signature_hash = crate::Package::empty(manifest.clone())
+                .stage_function_signature(&signature.typed).unwrap();
+            let mut function = new_function(
+                &signature_hash, &serde_json::to_value(ast).unwrap(), &"cd".repeat(32), "x86_64", "linux",
+            );
+            function.named_text = Some(text);
+            let row = function.to_row().unwrap();
+            let raw = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+            let wire = wire::SemanticFunctionRecord::decode(raw.as_slice()).unwrap();
+            assert!(wire.canonical_body.is_none());
+            assert_eq!(wire.canonical_text.as_ref().unwrap().scalar_signature.as_deref(), Some(prototype.as_str()));
+            assert_eq!(decode_unified_function_row(&raw).unwrap(), (function.impl_hash, row));
+
+            let mut swapped = wire.clone();
+            swapped.canonical_text.as_mut().unwrap().text = Some("{\n    *lanes = vector_to_array(dst);\n}".into());
+            assert!(decode_unified_function_row(&swapped.encode_to_vec()).is_err());
+            let mut unformatted = wire.clone();
+            unformatted.canonical_text.as_mut().unwrap().text = Some(source.into());
+            assert!(decode_unified_function_row(&unformatted.encode_to_vec()).is_err());
+            let mut shared = wire;
+            shared.canonical_text.as_mut().unwrap().scalar_signature = Some(prototype.replace("WriteBlock", "ReadBlock"));
+            assert!(decode_unified_function_row(&shared.encode_to_vec()).is_err());
+        }
+    }
+
+    #[test]
     fn named_errno_slot_rejects_the_other_slot_reference() {
         use crate::named_function_text::NamedFunctionText;
         let contract = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
