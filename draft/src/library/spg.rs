@@ -643,6 +643,9 @@ fn check_semantic_record(
                 }
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == "file_close" {
+                    return Err(invalid("functions: explicit File close is available only for comparison"));
+                }
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
                 if function.canonical_body["body"]["kind"] == "stdio_entry" {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

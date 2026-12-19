@@ -28,6 +28,10 @@ pub(super) const ROOTS: [(&str, &str); 3] = [
         "82b274493d26bc975456543af8c457404b456a1e6054abe95207c58a263c9e65",
     ),
 ];
+pub(super) const EXPLICIT_CLOSE: (&str, &str) = (
+    "stdlib.io.close",
+    "8508c0c6631f9b02a4a33a85454599b44b3a0a0ba69659b1b937af95b7609dc8",
+);
 const FCNTL: &str = "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed";
 const CLOSE: &str = "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd";
 const DISPOSE: &str = "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac";
@@ -67,7 +71,21 @@ pub(super) fn compare(
         "(fd: U32) -> I64",
         "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c",
     )?;
-    let mut pairs = BTreeMap::from([(DISPOSE.into(), compare_dispose(package, close)?)]);
+    require_edge(
+        package,
+        linked,
+        output,
+        EXPLICIT_CLOSE.1,
+        CLOSE,
+        &providers["syscalls.close"],
+    )?;
+    let mut pairs = BTreeMap::from([
+        (DISPOSE.into(), compare_dispose(package, close.clone())?),
+        (
+            EXPLICIT_CLOSE.1.into(),
+            compare_close(package, file, close)?,
+        ),
+    ]);
 
     for ((_, implementation), descriptor) in ROOTS.into_iter().zip(0u32..) {
         require_edge(
@@ -114,6 +132,102 @@ pub(super) fn compare(
         );
     }
     Ok(pairs)
+}
+
+/// Check the historical owned close independently against the named comparison form.
+fn compare_close(package: &Package, file: &File, close: PackageCall) -> Result<(String, String)> {
+    let implementation = EXPLICIT_CLOSE.1;
+    let name = native::source_symbol(implementation);
+    let record = format_ident!("Record_{FILE}");
+    let error = format_ident!("Constant_{ERROR}");
+    let wrapper = format_ident!("llmlang_syscall_close__{CLOSE}");
+    let expected: ItemFn = parse_quote! {
+        pub fn #name(file: #record) -> core::result::Result<(), #error> {
+            let mut file = file;
+            let status = (&mut file).__llmlang_resource_release(|fd| unsafe { unsafe { #wrapper((fd) as usize) } });
+            if status < 0i64 {
+                return Err(match status {
+                    -1i64 | -13i64 | -30i64 => #error::PermissionDenied,
+                    -4i64 => #error::Interrupted,
+                    -28i64 | -122i64 => #error::StorageFull,
+                    -38i64 | -95i64 => #error::Unsupported,
+                    _ => #error::Other,
+                });
+            }
+            Ok(())
+        }
+    };
+    let emitted = owner_function(file, &name)?.to_token_stream().to_string();
+    if emitted != expected.to_token_stream().to_string() {
+        return Err(validation(format!(
+            "changed archived explicit File close: {emitted}"
+        )));
+    }
+    let historical = json!({"encoding_version": AST_ENCODING_VERSION, "body": {
+        "kind": "file_close",
+        "receiver": {"parameter": 0, "mode": "owned", "record_impl_hash": FILE},
+        "error": {"constant_hash": ERROR},
+        "close": {"kind": "package_call", "reference": close},
+        "field": "fd",
+        "release": "vacate_before_close",
+        "status": ["negative_errno", "nonnegative_unit"],
+        "errno": [
+            {"values": [-1, -13, -30], "variant": "PermissionDenied"},
+            {"values": [-4], "variant": "Interrupted"},
+            {"values": [-28, -122], "variant": "StorageFull"},
+            {"values": [-38, -95], "variant": "Unsupported"},
+        ],
+        "otherwise": "Other",
+    }});
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("missing archived explicit File close text"))?;
+    for altered in [
+        source.replace("close (fd)", "close (0u32)"),
+        source.replace("PermissionDenied", "Interrupted"),
+        source.replace("< 0i64", "<= 0i64"),
+    ] {
+        if altered == source
+            || NamedFunctionText::from_file_close(&altered, &signature, close.clone()).is_ok()
+        {
+            return Err(validation(
+                "the named comparison accepted an altered close operand or result",
+            ));
+        }
+    }
+    let (named, body) =
+        NamedFunctionText::from_file_close(source, &signature, close).map_err(validation)?;
+    let mut function = SemanticFunction::new(
+        row["function_signature_hash"]
+            .as_str()
+            .expect("archived close signature"),
+        body,
+        CONTRACT,
+        "x86_64",
+        "linux",
+    )
+    .map_err(validation)?;
+    function.named_text = Some(named);
+    let candidate = function.to_row().map_err(validation)?;
+    let refused = llmlang_spg::unified_record_proto_json(
+        &package.manifest,
+        "functions",
+        &function.impl_hash,
+        &candidate,
+    )
+    .expect_err("comparison-only close must refuse unified workspace admission");
+    if !refused
+        .to_string()
+        .contains("explicit File close is available only for comparison")
+    {
+        return Err(validation(refused));
+    }
+    Ok((
+        body_hash(&historical).map_err(validation)?,
+        function.body_hash,
+    ))
 }
 
 /// Compare the previously checked Drop target with the named exclusive release.

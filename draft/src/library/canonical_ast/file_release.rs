@@ -26,22 +26,10 @@ impl FileRelease {
     /// Build the closed operation with an exclusive receiver and discarded callback status.
     pub fn canonical_body(&self) -> Result<Value> {
         crate::check_hash(&self.record_impl_hash)?;
-        self.close.validate()?;
-        let name = "syscalls.close";
-        if !crate::structure::identifier(&self.field)
-            || self.close.package_slot != "syscalls" || self.close.qualified_interface != name
-            || self.close.required_interface_hash != crate::semantic_identity::interface_hash(
-                name, &self.close.required_contract_hash, &self.close.function_signature_hash,
-            )?
-        {
-            return Err(invalid("File release requires an exact field and close interface"));
+        if !crate::structure::identifier(&self.field) {
+            return Err(invalid("File release requires an exact field"));
         }
-        let manifest = crate::Manifest {
-            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-            language_component_registry_digest: crate::language_component_registry_digest(),
-            dependencies: Default::default(),
-        };
-        crate::resolve_function_signature(&manifest, &self.close.function_signature_hash, "(fd: U32) -> I64")?;
+        check_close(&self.close)?;
         Ok(json!({
             "encoding_version": AST_ENCODING_VERSION,
             "body": {
@@ -67,6 +55,24 @@ impl FileRelease {
         }
         Ok(release)
     }
+}
+
+/// Validate the exact retained Linux close interface used by File operations.
+pub(super) fn check_close(close: &PackageCall) -> Result<()> {
+    close.validate()?;
+    let name = "syscalls.close";
+    if close.package_slot != "syscalls"
+        || close.qualified_interface != name
+        || close.required_interface_hash != crate::semantic_identity::interface_hash(
+            name, &close.required_contract_hash, &close.function_signature_hash,
+        )?
+    {
+        return Err(invalid("File release requires the exact close interface"));
+    }
+    crate::resolve_function_signature(
+        &super::file_acquisition::manifest(), &close.function_signature_hash, "(fd: U32) -> I64",
+    )?;
+    Ok(())
 }
 
 /// Admit only the exact named Linux form in the unified function codec.

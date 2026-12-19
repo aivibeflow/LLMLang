@@ -29,6 +29,7 @@ mod file_transfer;
 mod file_write_all;
 mod stdio_entry;
 mod file_release;
+mod file_close;
 mod owned;
 mod range;
 mod context;
@@ -1916,6 +1917,9 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.stdio_entry_body()? {
+            return Ok(body);
+        }
+        if let Some(body) = self.file_close_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_release_body()? {

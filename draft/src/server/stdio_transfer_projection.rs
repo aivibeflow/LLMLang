@@ -45,6 +45,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     .into_iter()
     .chain(
         acquisition::ROOTS
+            .into_iter()
+            .chain([acquisition::EXPLICIT_CLOSE])
             .map(|(name, implementation)| (name.to_owned(), implementation.to_owned())),
     )
     .collect();

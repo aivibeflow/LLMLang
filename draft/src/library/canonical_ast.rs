@@ -14,6 +14,7 @@ pub mod owned_text;
 pub mod utf8_transfer;
 pub mod syscall_adapter;
 pub mod file_acquisition;
+pub(crate) mod file_close;
 pub mod file_transfer;
 pub mod file_write_all;
 pub mod stdio_entry;
@@ -110,6 +111,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_release" {
         file_release::FileRelease::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == "file_close" {
+        file_close::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_acquisition" {
         file_acquisition::FileAcquisition::from_body(ast)?.canonical_body()?
     } else if file_transfer::Mode::from_body(ast).is_some() {
