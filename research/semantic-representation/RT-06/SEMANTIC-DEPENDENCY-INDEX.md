@@ -147,7 +147,7 @@ Do not implement a global “replace every reference to latest callee” operati
 
 ## 6. Hashing, storage, and query invariants
 
-Hash terminology in this candidate design remains provisional; see the [draft glossary](../../../draft/GLOSSARY.md). PLAN.md explicitly leaves the `ImpHash`/`ImplHash` spelling discrepancy unresolved until terminology is reconciled.
+Hash terminology in this candidate design remains provisional; see the [draft glossary](../../../draft/GLOSSARY.md). The earlier plan recorded `ImpHash` and `ImplHash` as unresolved spellings. The [current plan](../../../PLAN.md#12-semantic-identity-hashes-and-canonical-encoding) and [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) use `ImplHash` for concrete implementation identity.
 
 1. **Exact source identity.** Every outgoing dependency set is keyed by the exact source Content Hash, never by a mutable Stable ID alone.
 2. **Immutable publication.** Once published, an object's canonical dependency set cannot be silently edited. A changed semantic reference creates a new source object version when that reference is hash-relevant.
