@@ -434,6 +434,12 @@ exclusive destination borrow to the suffix writer. The independent
 encoding uses the archived record TypeHash, exact implementation and
 contract pairs, and the unified pointer-width result spelling. The
 active publication's layout and repinned calls have separate evidence.
+The same comparison checks `stdlib.to_string` with the archived
+writer, append and trap requirements. It verifies the original
+twenty-byte buffer, the writer's suffix offset, the exact shared slice
+and the move into UTF-8 conversion. The two abort sites reach one
+archived trap obligation. Three outgoing obligations for this wrapper
+join the existing two for the nested writer.
 
 The [owned UTF-8 comparison](../src/server/stdlib_owned_text_comparison.rs)
 checks the exact historical copy, string append and scalar append.

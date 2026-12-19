@@ -22,12 +22,26 @@ const COPY_CONTRACT: &str = "1d4f04babc457977525fa30308c7038cb04bb395a00c43bb1a6
 const PUSH_STR_CONTRACT: &str = "d3ce7cd882347edc8e9e8edde3542f443991975eada82669772ff9dbb67fe2ce";
 const PUSH_CHAR_CONTRACT: &str = "9bf74c101e61ea679878f2913c838383f3c2789cafa951f6e97991fd36809325";
 
-/// Match the allocation and text operations reached by the three archived bodies.
-fn runtime(items: &[syn::Item]) -> Result<()> {
+/// Compare each emitted runtime function with its expected Rust definition.
+fn runtime_functions(allocation: &[syn::Item], expected: impl IntoIterator<Item = syn::ItemFn>) -> Result<()> {
+    for item in expected {
+        let symbol = &item.sig.ident;
+        require_item(allocation, item.to_token_stream()).map_err(|error| {
+            let actual = allocation.iter().find_map(|item| match item {
+                syn::Item::Fn(function) if function.sig.ident == *symbol => Some(function.to_token_stream().to_string()),
+                _ => None,
+            });
+            validation(format!("{}; emitted {actual:?}", error.message))
+        })?;
+    }
+    Ok(())
+}
+
+/// Check the shared allocation runtime and its owned UTF-8 conversion.
+pub(super) fn utf8_allocation(items: &[syn::Item]) -> Result<&[syn::Item]> {
     allocation(items)?;
-    require_item(items, quote!(type Utf8<'a> = &'a str;))?;
     let allocation = module(items, "allocation")?;
-    let expected: [syn::ItemFn; 6] = [
+    runtime_functions(allocation, [
         syn::parse_quote! {
             pub(super) fn llmlang_allocate_values_or_abort<T>(capacity: usize) -> Allocation<T> {
                 Allocation { initialized: Vec::with_capacity(capacity), capacity }
@@ -42,6 +56,14 @@ fn runtime(items: &[syn::Item]) -> Result<()> {
                 })
             }
         },
+    ])?;
+    Ok(allocation)
+}
+
+/// Match the text-only operations reached by the archived providers.
+fn runtime(items: &[syn::Item]) -> Result<()> {
+    require_item(items, quote!(type Utf8<'a> = &'a str;))?;
+    runtime_functions(utf8_allocation(items)?, [
         syn::parse_quote! {
             pub(super) fn llmlang_allocation_reserve<T>(owner: &mut Allocation<T>, additional: usize) {
                 owner.initialized.reserve(additional);
@@ -63,18 +85,7 @@ fn runtime(items: &[syn::Item]) -> Result<()> {
                 Allocation { initialized, capacity }
             }
         },
-    ];
-    for item in expected {
-        let symbol = &item.sig.ident;
-        require_item(allocation, item.to_token_stream()).map_err(|error| {
-            let actual = allocation.iter().find_map(|item| match item {
-                syn::Item::Fn(function) if function.sig.ident == *symbol => Some(function.to_token_stream().to_string()),
-                _ => None,
-            });
-            validation(format!("{}; emitted {actual:?}", error.message))
-        })?;
-    }
-    Ok(())
+    ])
 }
 
 /// Match historical lowering including both failure sites and the consumed owner.

@@ -1,19 +1,23 @@
-//! U018 comparison for the archived DecimalDigits constructor and composition.
+//! U018 comparison for the archived decimal record and owned Text compositions.
 use super::{
     bootstrap_path::CONTRACT,
     changes, native, obligations,
     native_projection::{shipped, PACKAGES},
-    stdlib_projection::{historical as historical_traversal, module, DIGITS, DIGIT_TYPE, WRITE},
+    stdlib_owned_text_comparison::utf8_allocation,
+    stdlib_projection::{historical as historical_traversal, module, require_item, DIGITS, DIGIT_TYPE, EXTEND, EXTEND_CONTRACT, EXTEND_ID, WRITE},
+    stdlib_vector_comparison::{trap_reference, TRAP},
     validation, Package, Result, Server,
 };
 use llmlang_spg::{
-    canonical_ast::{AstEnvelope, BodyType, BorrowRole, DirectCall, RecordCallSignature, ScalarType},
+    canonical_ast::{AstEnvelope, BodyType, BorrowRole, DirectCall, PackageCall, RecordCallSignature, ScalarType},
     named_function_text::{NamedFunctionText, ScalarReference},
     semantic_identity::body_hash, FunctionSignature,
 };
 use quote::{format_ident, quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
+const DISPLAY: &str = "stdlib.to_string";
+const TEXT: &str = "12fb5c4641175ecbef8c243b30908ae9d03437b1eb9b201ec39774daf0be96f6";
 const CONSTRUCT: &str = "stdlib.decimal_digits";
 const WRAP: &str = "stdlib.write_decimal";
 const CONSTRUCTOR: &str = "9d5c2d551c6ef2bc1c1114da27fab94e53e29b302d5250751727eff21a265f1d";
@@ -53,9 +57,12 @@ fn quotient(power: u32) -> proc_macro2::TokenStream {
 
 /// Match the original record definition, providers and complete nested call.
 fn historical(file: &syn::File) -> Result<()> {
-    let [construct, write, wrap] = [CONSTRUCTOR, WRITER, WRAPPER].map(native::source_symbol);
+    let [construct, write, wrap, text, append, trap] = [CONSTRUCTOR, WRITER, WRAPPER, TEXT, EXTEND_ID, TRAP].map(native::source_symbol);
     let record = format_ident!("Record_{DIGITS}");
     historical_traversal(WRITE, &write, &file.items)?;
+    historical_traversal(EXTEND, &append, &file.items)?;
+    utf8_allocation(&file.items)?;
+    require_item(&file.items, quote!(fn #trap() -> ! { std::process::abort() }))?;
     let owner = module(&file.items, "llmlang_record_owner_0")?;
     let fields = (0..20).rev().map(|power| {
         let name = format_ident!("digit_{power:02}");
@@ -67,14 +74,27 @@ fn historical(file: &syn::File) -> Result<()> {
             quote!(#name: (#digit - #previous * 10u64 + 48u64) as u8)
         }
     });
-    let expected: [syn::ItemFn; 2] = [
+    let expected: [syn::ItemFn; 3] = [
         syn::parse_quote! { pub fn #construct(value: u64) -> #record { #record { #(#fields),* } } },
         syn::parse_quote! { pub fn #wrap(dst: &mut [u8], value: u64) -> Usize { #write(dst, #construct(value)) } },
+        syn::parse_quote! {
+            pub fn #text(value: u64) -> String {
+                let mut buffer = [0u8; 20];
+                let start = #wrap(&mut buffer, value);
+                let digits = &buffer[start..];
+                let mut owner: Allocation<u8> = llmlang_allocate_values_or_abort(<[_]>::len(&(digits)[..]));
+                if !#append(&mut owner, &(digits)[..]) { #trap(); }
+                match llmlang_allocation_into_utf8(owner) {
+                    Ok(text) => text,
+                    Err(_) => #trap(),
+                }
+            }
+        },
     ];
     let reexports = &file.items;
     for reference in expected {
         let symbol = &reference.sig.ident;
-        super::stdlib_projection::require_item(reexports, quote!(pub use llmlang_record_owner_0::#symbol;))?;
+        require_item(reexports, quote!(pub use llmlang_record_owner_0::#symbol;))?;
         let mut functions = owner.iter().filter_map(|item| match item {
             syn::Item::Fn(function) if function.sig.ident == *symbol => Some(function),
             _ => None,
@@ -97,6 +117,16 @@ fn wrapper_body(mut signature: FunctionSignature, source: &str, calls: Vec<Scala
     Ok(body)
 }
 
+/// Derive the owned Text body with the archived writer, append and trap requirements.
+fn text_body(signature: &FunctionSignature, source: &str, trap: PackageCall) -> Result<serde_json::Value> {
+    let calls = [(WRAPPER, CONTRACT), (EXTEND_ID, EXTEND_CONTRACT)].map(|(implementation, contract)| DirectCall {
+        impl_hash: implementation.into(),
+        required_contract_hash: contract.into(),
+    });
+    let (_, projected) = NamedFunctionText::from_decimal_text(source, signature, calls, trap).map_err(validation)?;
+    Ok(projected)
+}
+
 /// Resolve and compare the archived portable functions without changing their publication.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let program = shipped("stdlib", package)?;
@@ -106,13 +136,17 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         let (dependency, id) = Server::load_snapshot(&Path::new(PACKAGES).join(name))?;
         server.state.snapshots.insert(id, dependency);
     }
+    let builtin = server.state.snapshots.values().find(|dependency| dependency.name == "builtin")
+        .ok_or_else(|| validation("missing historical decimal builtin dependency"))?;
+    let trap = trap_reference(package, builtin)?;
     let linked = server.combined_package(&program)?;
     let bindings = server.native_catalogs(&program)?;
     let owners = server.native_owners(&program, &linked)?;
     let catalog = Server::native_catalog(&program)?;
     let mut exports = BTreeMap::new();
     for (name, id, provided) in [(CONSTRUCT, CONSTRUCTOR, CONSTRUCTOR_CONTRACT),
-        (WRITE, WRITER, WRITER_CONTRACT), (WRAP, WRAPPER, CONTRACT)] {
+        (WRITE, WRITER, WRITER_CONTRACT), (WRAP, WRAPPER, CONTRACT),
+        (DISPLAY, TEXT, CONTRACT), (EXTEND, EXTEND_ID, EXTEND_CONTRACT)] {
         let binding = &catalog[name];
         let (scope, selected) = binding.select(native::LINUX_X86_64, &package.tables["functions"])?;
         let row = &package.tables["functions"][id];
@@ -129,15 +163,26 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     if package.tables["structures"][DIGITS]["type_hash"] != DIGIT_TYPE {
         return Err(validation("changed historical decimal record type"));
     }
+    for (id, operations) in [
+        (TEXT, &["allocation::values", "allocation::into_utf8", "slice::len"][..]),
+        (EXTEND_ID, &["allocation::capacity", "allocation::len", "allocation::push", "slice::len"]),
+    ] {
+        if !operations.iter().all(|name| {
+            native::collection_operation_is_intrinsic(name, &package.manifest.language_version, &bindings.interfaces[id])
+        }) {
+            return Err(validation("changed historical decimal allocation intrinsic"));
+        }
+    }
     let native = native::lower("stdlib", &linked, &exports, &bindings, &owners, native::LINUX_X86_64,
         None, None, None)?;
     let stored: BTreeMap<_, _> = package.tables["verification_obligations"].iter().filter(|(_, row)| {
         row["kind"] == "call_compatibility" && exports.values().any(|id| row["caller_impl_hash"] == *id)
     }).map(|(id, row)| (id.clone(), row.clone())).collect();
-    if native.executable || !native.imports.is_empty() || native.calls.len() != 3
+    if native.executable || !native.imports.is_empty() || native.calls.len() != 6
         || !native.calls[CONSTRUCTOR].is_empty() || !native.calls[WRITER].is_empty()
         || native.calls[WRAPPER].len() != 2
-        || stored.len() != 2 || obligations::rows(&linked, &native.calls)? != stored
+        || native.calls[TEXT].len() != 3 || !native.calls[EXTEND_ID].is_empty()
+        || stored.len() != 5 || obligations::rows(&linked, &native.calls)? != stored
     {
         return Err(validation("changed historical decimal call closure"));
     }
@@ -147,16 +192,20 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     [
         (CONSTRUCTOR, "aae3ffafa56baa2294aeba1acd30677e9b5d033cb33d5cfcf129e5e1cd4a808e"),
         (WRAPPER, "16339058fc3a644f71d27e3d99088a657fdfb55d8f9ad6ef7134d6671ab33827"),
+        (TEXT, "0dbf06e18b98496a17262257c29a088f358bfa612752dc846e7dba46da6428cf"),
     ].into_iter().map(|(id, historical)| {
         let row = &package.tables["functions"][id];
         let signature = package.function_signature(row).map_err(validation)?;
         let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing historical decimal source"))?;
-        let projected = if id == CONSTRUCTOR {
-            NamedFunctionText::from_record_constructor(source, &signature, DIGIT_TYPE.into()).map_err(validation)?.1
-        } else {
-            wrapper_body(signature, source, references())?
+        let projected = match id {
+            CONSTRUCTOR => serde_json::to_value(
+                NamedFunctionText::from_record_constructor(source, &signature, DIGIT_TYPE.into()).map_err(validation)?.1,
+            )?,
+            WRAPPER => serde_json::to_value(wrapper_body(signature, source, references())?)?,
+            TEXT => text_body(&signature, source, trap.clone())?,
+            _ => return Err(validation("unexpected historical decimal function")),
         };
-        Ok((id.to_owned(), (historical.to_owned(), body_hash(&serde_json::to_value(projected)?).map_err(validation)?)))
+        Ok((id.to_owned(), (historical.to_owned(), body_hash(&projected).map_err(validation)?)))
     }).collect()
 }
 
@@ -176,5 +225,20 @@ fn shipped_decimal_composition_keeps_archived_record_and_call_order() -> Result<
     let mut swapped = references();
     swapped.swap(0, 1);
     assert!(wrapper_body(signature, original, swapped).is_err());
+
+    let builtin = Server::load_snapshot(&Path::new(PACKAGES).join("builtin"))?.0;
+    let trap = trap_reference(&package, &builtin)?;
+    let row = &package.tables["functions"][TEXT];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let original = row["canonical_body"].as_str().unwrap();
+    for (before, after) in [
+        ("[0u8; 20]", "[0u8; 19]"),
+        ("&buffer[start..]", "&buffer[..start]"),
+        ("allocation::into_utf8(owner)", "allocation::into_utf8(&owner)"),
+    ] {
+        let changed = original.replace(before, after);
+        assert_ne!(original, changed);
+        assert!(text_body(&signature, &changed, trap.clone()).is_err());
+    }
     Ok(())
 }

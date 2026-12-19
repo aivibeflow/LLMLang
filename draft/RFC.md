@@ -2657,6 +2657,12 @@ the destination exclusively. Both archived local calls retain their
 implementation and contract pairs and are checked against the persisted
 call obligations. The canonical comparison uses the archive's record
 TypeHash and the unified edition's pointer-width result spelling.
+The comparison also checks the original `stdlib.to_string` wrapper.
+It calls the archived writer on an initialized twenty-byte buffer,
+borrows the suffix from the returned offset, appends that slice into
+an allocation and moves it into UTF-8 conversion. Append failure
+and conversion failure use the same archived trap. Its three stored
+call obligations retain the original writer, append and trap.
 
 The owned UTF-8 comparison checks the original portable
 `stdlib.to_owned`, `stdlib.push_str` and `stdlib.push_char` functions.
