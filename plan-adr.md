@@ -3708,6 +3708,65 @@ descriptor and `AT_FDCWD` via `openat`, plus ENOENT and EBADF. A
 canonical body that substitutes an untyped word for the string address
 fails validation.
 
+### Regeneration of the reviewed Linux package closure
+
+The [current-authoring recipe](tools/bootstrap/regenerate_linux_io.py)
+recreates the four registered `builtin` wrappers and the six reviewed
+`syscalls` interfaces through MCP. It takes the prototype and approval
+identities from the [review packet](draft/reports/implementation-073-075-linux-transfer-review.json)
+and requires a conditional correspondence report for each syscall.
+The generated `syscalls` package provides this reviewed subset. The
+shipped catalogs and their consumers retain their historical bindings
+until the full active dependency closure has been regenerated.
+
+```mermaid
+flowchart LR
+    Recipe["Current source and exact review packet"] --> File["MCP authoring with File"]
+    Recipe --> SQLite["MCP authoring with SQLite"]
+    File --> Compare["Compare publication bytes and build inputs"]
+    SQLite --> Compare
+    Compare --> Git["Restore both archives from clean Git"]
+    Git --> Cold["Cold File and SQLite imports"]
+    Cold --> Builds["Replay Linux O0 and O3 builds"]
+```
+
+The two authoring runs agree on both VersionHashes and on archive files
+outside the verification history tables. The receipt records the
+timestamped history checksums for each run. Cold import first rejects
+`syscalls` without its builtin, then admits both packages in dependency
+order and reproduces their native build inputs at both optimization
+levels. These checks exercise the reviewed closure on Linux x86-64.
+
+| Publication | VersionHash |
+| --- | --- |
+| `builtin` | `6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc` |
+| `syscalls` | `553f96e3ced20967ef556d81894cfa6b1dfe87ca5e172135ee2ae553d1ce28db` |
+
+Build the current `llmlang-server` with the `unified-conformance`
+feature and use an output directory whose parent already exists.
+
+```sh
+python3 -B tools/bootstrap/regenerate_linux_io.py \
+  /path/to/llmlang-server /path/to/new-linux-io-output
+```
+
+The output contains both package archives and `replay.json` with the
+exact obligation, implementation, tool and build input identities. The
+[recorded replay](draft/reports/implementation-073-075-linux-io-replay.json)
+used the daemon built from `2cc4a8a6f54c8d03aa616283be2103c19a6e58d4`.
+The stdlib caller proofs, the full syscalls catalog and the production
+bootstrap closure remain open.
+
+A separate authoring probe retained the regenerated `syscalls` version
+and its exact `syscalls.close` interface, recreated the shipped
+`stdlib.File` descriptor record, and submitted the
+`c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac`
+cleanup body. The authoring call reached the unconditional admission
+gate in [put_unified_function](draft/src/server/changes.rs) and returned
+`File cleanup requires the admitted exact close provider`. The retained
+pin resolved. The remaining work is to connect the ordinary close
+evidence to File cleanup authoring and prove the ownership transition.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the
