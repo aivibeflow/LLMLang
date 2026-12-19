@@ -91,6 +91,7 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 - [External citation continuation](research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md) records HTTP 200 for 30 of 31 added request URLs, one proxy refusal and exact Git blob verification for four replacements.
 
 - [Receipt source continuation](research/research-management/RT-00/RT-00-RECEIPT-CONTINUATION.md) resolves all 178 recognized flat source references in the changed receipt cohort and checks 26 nested generated-artifact identities. The old screen flagged 24 fields outside its suffix roster and two producer aliases.
+- [T14–T17 public policy claim audit](research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md) independently checks four policy studies against 26 pinned Git blobs.
 
 **Corpus text-overlap screen (2026-11-24):** The [RT-00 B12 screen](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md) checks all 87,990 Markdown/MDX pairs and reviews the 18 selected candidates. Four known translation or supersession controls escape the filter. Retain explicit claim lineage and manual semantic review. The Scenario 16 numbering gap needs author or archive evidence.
 
