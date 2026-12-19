@@ -18,6 +18,9 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ## Current compatibility evidence
 
+The [pinned plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md) inventories 79 checklist entries and preserves the broader and externally dependent studies. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
+
+
 The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
 
 The [continuation claim review](research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) verifies exact source inputs and independently rechecks published outcomes for seven recent reports. The [corpus relationship delta](research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) preserves the prior publication and records the correction to the accepted merge status reference.
