@@ -213,11 +213,12 @@
     {
       "id": "operation-implementation-identity",
       "goal": "Specify candidate OpHash and ImplHash inputs for LL-001 and compare dependency boundaries under recursion, equivalent renames and provider changes.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
         "r2": "research/semantic-representation/RT-05/RT-05-RECURSIVE-IDENTITY-EXPERIMENT.md",
-        "r3": "research/semantic-representation/RT-05/RT-05-RECURSIVE-TOPOLOGY-EDITS-2026-11-25.md"
+        "r3": "research/semantic-representation/RT-05/RT-05-RECURSIVE-TOPOLOGY-EDITS-2026-11-25.md",
+        "r4": "research/semantic-representation/RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md"
       },
       "criteria": [
         {
@@ -243,8 +244,10 @@
         {
           "id": "c3",
           "test": "Check the proposed operation envelope on recursive provider changes where call pins, public names and interpretation profiles vary independently. Preserve exact implementation binding under ADR-020.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
         }
       ]
     },

@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [RT-04 worker migration and cleanup](RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md) checks cancellation between writes with real worker handoff, injected logical cleanup failure and an independent effects and ownership trace.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.

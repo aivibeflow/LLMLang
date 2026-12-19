@@ -28,9 +28,10 @@
     {
       "id": "repository-index-round-trip",
       "goal": "Check that deployed dumps and the proposed index preserve record identity and lineage during reconstruction, export and range reads.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md"
+        "r1": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md",
+        "r2": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md"
       },
       "criteria": [
         {
@@ -52,8 +53,10 @@
         {
           "id": "c3",
           "test": "Replay versioned transitions with known predecessor and successor selections through both index routes. Check lineage after reconstruction, export and range reads, including a same-content substitution with incorrect ancestry.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

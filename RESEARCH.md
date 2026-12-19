@@ -3809,6 +3809,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 independent claim audit for recent SMT and X64 studies](research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md)
   - [RT-00 independent audit of late verification claims](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md)
   - [RT-00 independent replay of external verification claims](research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md)
+  - [RT-00 material claim census for the latest implementation reports](research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3850,10 +3851,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-05 — Integrated SPG storage and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md)
   - [RT-05 stable-ID lifecycle and candidate catalog publication](research/semantic-representation/RT-05/RT-05-STABLE-ID-PUBLICATION-2026-11-25.md)
   - [RT-05 — Deprecation, retirement and exact operation calls](research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md)
-- **operation-implementation-identity** (partial) — Specify candidate OpHash and ImplHash inputs for LL-001 and compare dependency boundaries under recursion, equivalent renames and provider changes.
+- **operation-implementation-identity** (completed) — Specify candidate OpHash and ImplHash inputs for LL-001 and compare dependency boundaries under recursion, equivalent renames and provider changes.
   - [RT-05 — Integrated SPG storage and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md)
   - [RT-05 Recursive Identity Experiment](research/semantic-representation/RT-05/RT-05-RECURSIVE-IDENTITY-EXPERIMENT.md)
   - [RT-05 — Recursive addresses across group splits and merges](research/semantic-representation/RT-05/RT-05-RECURSIVE-TOPOLOGY-EDITS-2026-11-25.md)
+  - [RT-05 operation envelopes and exact recursive provider bindings](research/semantic-representation/RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md)
 - **public-provider-binding** (completed) — Test exact provider binding against incompatible signatures, stronger preconditions, changed effects and stale evidence under ADR-020.
   - [Public interfaces — stable names and verified contract refinement](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md)
   - [RT-05/20 independent finite public-interface correspondence](research/semantic-representation/RT-05/RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md)
@@ -4072,8 +4074,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Incremental invalidation of modular and closed proof evidence](research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md)
 - **replica-object-recovery** (partial) — Determine which SPG object envelopes support exact reconstruction of a replica from Git.
   - [Recovering publication to two Git repositories](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md)
-- **repository-index-round-trip** (partial) — Check that deployed dumps and the proposed index preserve record identity and lineage during reconstruction, export and range reads.
+- **repository-index-round-trip** (completed) — Check that deployed dumps and the proposed index preserve record identity and lineage during reconstruction, export and range reads.
   - [Independent range reads for deployed SPG packages and a fixed-width index](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md)
+  - [RT-27 version selections and Git ancestry through repository range reads](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md)
 - **git-path-identity** (completed) — Determine when a clean Git merge preserves exact paths under a target filesystem's naming rules.
   - [Check Git path identity against a declared naming profile](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md)
 - **identity-history-comparison** (completed) — Compare stable entities, explicit lineage and scoped slots as ways to track continuity across edits.
@@ -4090,9 +4093,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
-- **runtime-migration-cleanup** (partial) — Check ownership and visible state when a migrating task is cancelled during an update.
+- **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
+  - [RT-04 cooperative cancellation between writes after native worker handoff](research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md)
 - **runtime-budget-settlement** (partial) — Verify resource attribution and limits across task migration, delegation and cancellation.
   - [RT-26 — Hierarchical admissions under cancellation](research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
   - [RT-26 Native read admission and hierarchical resource enforcement](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
@@ -4115,6 +4119,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Common-subset backend delivery and evidence](research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md)
   - [Ordered commit and rollback across hosted backends](research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md)
   - [RT-13 — Backend target support evidence matrix](research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md)
+  - [RT-13 real descriptor lifecycle across native Linux and WASI](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4185,8 +4190,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-12 — Distribution envelope encoding, exact pins and rights](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md)
 - **isolated-collaboration** (completed) — Check whether concurrent edits can survive review, local publication and interruption without losing the approved history.
   - [RT-24 — Isolated Git clients for review, upstream publication and repair](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md)
-- **upstream-migration** (partial) — Measure conflicts, lost edits and recovery effort during local upstream submission and migration.
+- **upstream-migration** (completed) — Measure conflicts, lost edits and recovery effort during local upstream submission and migration.
   - [RT-24 — Isolated Git clients for review, upstream publication and repair](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md)
+  - [RT-24 — Carry an outstanding Git session between pinned upstream releases](research/toolchain-and-collaboration/RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md)
 - **publication-trust-and-recovery** (completed) — Determine which local trust and transparency policies authorize a release after concurrent updates or interruption.
   - [RT-16 — Exact release evidence and witnessed publication state](research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md)
 - **agent-workflow-pilot** (partial) — Measure the cost and reliability of semantic and text workflows independently of language differences.

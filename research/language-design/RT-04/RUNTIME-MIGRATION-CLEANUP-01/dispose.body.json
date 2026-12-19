@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if self.live {\n        let _ = migrating_cleanup::event(9i32);\n    } else {\n        let _ = migrating_cleanup::event(8i32);\n    }\n}"
+}

@@ -176,7 +176,8 @@
         "r18": "research/research-management/RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md",
         "r19": "research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md",
         "r20": "research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md",
-        "r21": "research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md"
+        "r21": "research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md",
+        "r22": "research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md"
       },
       "criteria": [
         {
@@ -211,13 +212,17 @@
           "id": "c3",
           "test": "Inventory the remaining claims across the pinned corpus, including reports without structural warnings.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r22"
+          ]
         },
         {
           "id": "c4",
           "test": "For each claim, verify the source and record the evidence class, reproduction outcome, limits, falsifier and affected decisions.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r22"
+          ]
         }
       ]
     },

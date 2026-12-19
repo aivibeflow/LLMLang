@@ -46,7 +46,7 @@ The 16 BAML-only parses show two different classes of normalization. A fence lea
 
 ## Reproduction and scope
 
-Use Git, CPython 3.12.14 and the prepared BAML 0.226.3, Pydantic 2.12.5 and Pydantic Core 2.41.5 dependencies. The [runner](BAML-STAGED-PARSER-01/check.py) verifies tracked source inputs at `9048fc90632ccc58660bcb3f3eebf4dd26ed01c6`. The [receipt](BAML-STAGED-PARSER-01/evidence.json) records the exact raw reply, both projections and dispositions for each row, plus the BAML native runtime and generated source hashes. Two hash seeds produced byte-identical receipts. The diagram was reviewed against the runner, with hosted rendering outside local validation. This categorical replay collected no timing, token counts or charged costs.
+Use Git, CPython 3.12.14 and the prepared BAML 0.226.3, Pydantic 2.13.4 and Pydantic Core 2.46.4 dependencies. The [runner](BAML-STAGED-PARSER-01/check.py) verifies tracked source inputs at `9048fc90632ccc58660bcb3f3eebf4dd26ed01c6`. The [receipt](BAML-STAGED-PARSER-01/evidence.json) records the exact raw reply, both projections and dispositions for each row, plus the BAML native runtime and generated source hashes. Two hash seeds produced byte-identical receipts. The diagram was reviewed against the runner, with hosted rendering outside local validation. This categorical replay collected no timing, token counts or charged costs.
 
 ```sh
 study=research/language-design/RT-01/BAML-STAGED-PARSER-01

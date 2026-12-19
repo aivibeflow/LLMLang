@@ -36,10 +36,11 @@
     {
       "id": "runtime-migration-cleanup",
       "goal": "Check ownership and visible state when a migrating task is cancelled during an update.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
-        "r2": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md"
+        "r2": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "r3": "research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md"
       },
       "criteria": [
         {
@@ -54,8 +55,10 @@
         {
           "id": "c2",
           "test": "Combine migration, cancellation between writes and a failing cleanup on the same task. Compare ordered effects, outstanding ownership and final state with an independent reference, and list missing native paths.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

@@ -62,7 +62,8 @@
       "reports": {
         "r1": "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md",
-        "r3": "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md"
+        "r3": "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md",
+        "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md"
       },
       "criteria": [
         {
@@ -79,7 +80,9 @@
           "id": "c2",
           "test": "Run the same extended effect and resource cases on two backends across the target matrix. Compare trace and rejection outcomes, distinguish artifact inspection from execution and prioritize unresolved disagreements.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r4"
+          ]
         }
       ]
     },

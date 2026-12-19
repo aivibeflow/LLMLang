@@ -1,5 +1,8 @@
 # Toolchain, build, storage and collaboration
 
+- [RT-27 selected version and index lineage](RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md) checks range identity and exact Git ancestry separately.
+- [RT-24 pinned upstream migration](RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md) retains three local edits across an exact upstream change and checks recovery with declared controls.
+
 - [RT-24 snapshot mapping recovery](RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md) checks caller pin preservation and repeated local Git recovery across all three modeled lineage alternatives.
 
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)

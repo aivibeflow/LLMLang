@@ -229,9 +229,10 @@
     {
       "id": "upstream-migration",
       "goal": "Measure conflicts, lost edits and recovery effort during local upstream submission and migration.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
-        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md",
+        "r2": "research/toolchain-and-collaboration/RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md"
       },
       "criteria": [
         {
@@ -245,8 +246,10 @@
         {
           "id": "c2",
           "test": "Define a migration with pinned starting and target states, carry outstanding edits across it and compare the final state with a declared history. Count detected conflicts, lost edits and recovery steps separately from submission.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

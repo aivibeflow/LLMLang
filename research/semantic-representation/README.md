@@ -1,5 +1,7 @@
 # Semantic representation and dependency analysis
 
+- [RT-05 recursive operation envelope](RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md) checks addressed recursive member selection under independent provider, alias, caller and profile changes.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
