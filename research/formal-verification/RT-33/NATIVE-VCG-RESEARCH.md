@@ -103,6 +103,8 @@ inventing throughput. Compare cold/warm and incremental/full with same
 source subject and stated supported scope. Separate optional oracle costs
 from mandatory core cost. Never use a green legacy run as sole ground truth.
 
+The [paired scalar experiment](RT-33-NATIVE-VCG-PAIRED.md) compares both routes for exact shared subjects, source-confirmed witnesses, and explicit unsupported coverage.
+
 ## Exit gates and open questions
 
 Follow VCG-01–10 in the plan. No required obligation may regress silently.
