@@ -416,6 +416,22 @@ impl TransferQuery<'_> {
             return Err(validation("dependent transfer evidence belongs to a different query"));
         }
         let premise = self.premise;
+        let subject = &premise.subject;
+        let requirement = &self.site.requirement;
+        requirement.validate().map_err(validation)?;
+        let interface = llmlang_spg::semantic_identity::interface_hash(
+            &requirement.qualified_interface, &subject.provided_contract_hash, &subject.function_signature_hash,
+        ).map_err(validation)?;
+        if self.provider["implementation_hash"] != subject.implementation_hash
+            || self.provider["interface_hash"] != interface
+            || requirement.required_interface_hash != interface
+            || self.provider["provided_contract_hash"] != subject.provided_contract_hash
+            || requirement.required_contract_hash != subject.provided_contract_hash
+            || requirement.function_signature_hash != subject.function_signature_hash
+            || (self.scope.arch, self.scope.os) != (subject.arch.as_str(), subject.os.as_str())
+        {
+            return Err(validation("dependent transfer premise belongs to a different resolved wrapper"));
+        }
         let operand = |slot| self.site.argument_parameters.get(slot).copied()
             .ok_or_else(|| validation("dependent transfer requires the selected provider operand"));
         let buffer = operand(premise.buffer_parameter)?;

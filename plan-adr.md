@@ -3405,7 +3405,9 @@ the entry-loan evidence and substitutes the caller's actual count and
 destination slots under the selected wrapper and builtin identities.
 The fixture checks the eight-byte result range and read suffix against
 the expected slots of both branches. Changing the selected wrapper
-invalidates the substitution witness. A changed loan role fails replay
+invalidates the substitution witness. Replay rechecks the wrapper
+identity, interface, signature, contract and target against the ABI
+premise subject. A changed wrapper, target or loan role fails replay
 even after recomputing the witness digest. The substituted outcomes
 remain conditional on the provider facts and entry capabilities.
 

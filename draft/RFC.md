@@ -2092,9 +2092,13 @@ the provider's SPG. Substitute the premise using the ordered decoded
 call site only after matching its requirement, guards, operand map and
 extent obligations to the source leaf. The premise records the
 candidate BodyHash and zero-based call-site ordinal. The substitution
-checker uses the decoded operand map to replay the caller's buffer and
-count positions and checks that the success cap, errno interval and
-successful-read frame match the selected premise. Its query digest
+checker matches the selected implementation, retained signature,
+required and provided contract, and target against the wrapper identity
+recovered during ABI premise resolution. This check also applies when
+the query digest has been recomputed. It uses the decoded operand map to
+replay the caller's buffer and count positions and checks that the success
+cap, errno interval and successful-read frame match the selected premise.
+Its query digest
 binds the caller scope, decoded site, selected provider and its exact
 import pins, provider premise and substituted conclusion. The check
 establishes the implication under the provider premise. A provider

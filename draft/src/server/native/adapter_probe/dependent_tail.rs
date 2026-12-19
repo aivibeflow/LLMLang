@@ -133,7 +133,7 @@ pub(super) fn comparison(
         let provider = json!({
             "implementation_hash": resolved.implementation,
             "interface_hash": resolved.site.requirement.required_interface_hash,
-            "required_contract_hash": resolved.site.requirement.required_contract_hash,
+            "provided_contract_hash": resolved.site.requirement.required_contract_hash,
             "builtin_version_hash": version,
         });
         let query = TransferQuery { scope, site: &resolved.site, provider: &provider, premise };
@@ -147,11 +147,16 @@ pub(super) fn comparison(
             | (1, None) => {}
             _ => return Err(validation("resolved transfer frame was substituted onto the wrong caller buffer")),
         }
-        let wrong_provider = json!({
-            "implementation_hash": projection.sites[1 - ordinal].implementation,
-            "builtin_version_hash": version,
-        });
-        assert!(TransferQuery { provider: &wrong_provider, ..query }.check(&outcome, &witness).is_err());
+        let mut wrong_provider = provider.clone();
+        wrong_provider["implementation_hash"] = json!(projection.sites[1 - ordinal].implementation);
+        let wrong_query = TransferQuery { provider: &wrong_provider, ..query };
+        assert!(wrong_query.check(&outcome, &witness).is_err());
+        let rehashed = wrong_query.identity(&outcome)?;
+        assert!(wrong_query.check(&outcome, &rehashed).is_err());
+        let mut wrong_interface = provider.clone();
+        wrong_interface["interface_hash"] = json!(requirements[1 - ordinal].required_interface_hash);
+        let wrong_query = TransferQuery { provider: &wrong_interface, ..query };
+        assert!(wrong_query.check(&outcome, &wrong_query.identity(&outcome)?).is_err());
         let mut wrong_loan: dependent_call::CallSite = serde_json::from_value(serde_json::to_value(&resolved.site)?)?;
         wrong_loan.extent_obligations[0].requires = if ordinal == 0 {
             ExtentAccess::InitializedReadableRange

@@ -1436,10 +1436,14 @@ assumption:
 | `caller_result.errno_range` | Inclusive ordered pair of signed 64-bit endpoints from the selected boundary. The Linux byte-count model uses `[-4095, -1]`. |
 | `successful_read_frame` | `null` when no successful-read frame was registered. Otherwise an object containing `kind: preserve_read_suffix` and the zero-based caller `buffer_parameter` and `count_parameter`. On success, every index in `[result, count)` retains its prior byte. |
 
-The substitution checker reads the buffer and count positions from the
-decoded argument map. It checks that the caller's count and frame use
-those positions and that the conclusion preserves the provider's cap
-and errno interval. Hash the compact JSON tuple containing
+The substitution checker matches the selected implementation, retained
+signature, required and provided contract, and target against the
+wrapper identity recovered during ABI premise resolution. This check
+also applies when the query digest has been recomputed. It reads the
+buffer and count positions from the decoded argument map and checks
+that the caller's count and frame use those positions and that the
+conclusion preserves the provider's cap and errno interval. Hash the
+compact JSON tuple containing
 `llmlang-dependent-transfer-substitution/v1` followed by
 `scope`, `site`, `provider_selection`, `provider_premise` and
 `forwarded`. Here `scope` is the same as for the

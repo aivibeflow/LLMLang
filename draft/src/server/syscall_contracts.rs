@@ -695,6 +695,10 @@ impl ByteCountResult {
 /// Positions identify the provider's declared parameters.
 #[derive(PartialEq, Eq, Serialize)]
 pub(super) struct ByteTransferPremise {
+    // The report already carries these fields in the selected provider and
+    // retained requirement. Keep an independently recovered copy for replay.
+    #[serde(skip)]
+    pub subject: TransferSubject,
     pub buffer_parameter: usize,
     pub count_parameter: usize,
     pub requires_writable_buffer: bool,
@@ -704,6 +708,16 @@ pub(super) struct ByteTransferPremise {
     pub syscall_contract_hash: String,
     pub primitive_contract_hash: String,
     pub primitive_call: PrimitiveCallEvidence,
+}
+
+/// Immutable wrapper identity recovered when the ABI premise is resolved.
+#[derive(PartialEq, Eq)]
+pub(super) struct TransferSubject {
+    pub implementation_hash: String,
+    pub function_signature_hash: String,
+    pub provided_contract_hash: String,
+    pub arch: String,
+    pub os: String,
 }
 
 /// The primitive dependency selected for this provider's byte-count body.
@@ -1230,6 +1244,9 @@ impl Boundaries<'_> {
             return Err(validation("resolved transfer premise has a different provider contract"));
         }
         let signature = package.function_signature(function).map_err(validation)?;
+        let (arch, os) = llmlang_spg::target_scope(function).map_err(validation)?;
+        let function_signature_hash = function["function_signature_hash"].as_str()
+            .ok_or_else(|| validation("missing selected transfer signature identity"))?;
         let parameters = signature.typed["parameters"].as_array()
             .ok_or_else(|| validation("missing byte-transfer prototype parameters"))?;
         let position = |name: &str| parameters.iter()
@@ -1243,6 +1260,13 @@ impl Boundaries<'_> {
             return Err(validation("resolved byte transfer requires one primitive call"));
         };
         Ok(Some(ByteTransferPremise {
+            subject: TransferSubject {
+                implementation_hash: implementation.into(),
+                function_signature_hash: function_signature_hash.into(),
+                provided_contract_hash,
+                arch: arch.into(),
+                os: os.into(),
+            },
             buffer_parameter: position(&buffer_parameter)?,
             count_parameter: position(&count_parameter)?,
             requires_writable_buffer: matches!(buffer_access, Access::Writable),
@@ -1416,20 +1440,24 @@ mod tests {
                 arch: "x86_64", os: "linux", call_site: 0,
             };
             let qualified_interface = format!("syscalls.{name}");
+            let interface_hash = llmlang_spg::semantic_identity::interface_hash(
+                &qualified_interface, &premise.subject.provided_contract_hash, &premise.subject.function_signature_hash,
+            ).unwrap();
             let site = CallSite {
                 path_conditions: Vec::new(),
                 requirement: PackageCall {
-                    required_interface_hash: llmlang_spg::semantic_identity::interface_hash(
-                        &qualified_interface, &contract_hash, &signature_hash,
-                    ).unwrap(),
+                    required_interface_hash: interface_hash.clone(),
                     qualified_interface, package_slot: "syscalls".into(),
-                    required_contract_hash: contract_hash.clone(), function_signature_hash: signature_hash.clone(),
+                    required_contract_hash: premise.subject.provided_contract_hash.clone(),
+                    function_signature_hash: premise.subject.function_signature_hash.clone(),
                 },
                 argument_parameters: slots.into(),
                 extent_obligations: vec![loan.clone()],
             };
             let provider = json!({
                 "version_hash": "dd".repeat(32), "implementation_hash": id,
+                "interface_hash": interface_hash,
+                "provided_contract_hash": premise.subject.provided_contract_hash,
                 "provider_imports": {"builtin:native_package": "ee".repeat(32)},
             });
             let query = TransferQuery { scope, site: &site, provider: &provider, premise: &premise };
@@ -1440,6 +1468,8 @@ mod tests {
             assert!(TransferQuery { provider: &repinned, ..query }.check(&attributed, &evidence).is_err());
             assert!(TransferQuery { scope: SiteScope { call_site: 1, ..scope }, ..query }
                 .check(&attributed, &evidence).is_err());
+            let foreign = TransferQuery { scope: SiteScope { arch: "aarch64", os: "macos", ..scope }, ..query };
+            assert!(foreign.check(&attributed, &foreign.identity(&attributed).unwrap()).is_err());
             let mut wrong = forward_premise(&premise, &slots, std::slice::from_ref(&loan)).unwrap();
             wrong.caller_result.domain.success_cap -= 1;
             assert!(query.check(&wrong, &query.identity(&wrong).unwrap()).is_err());
