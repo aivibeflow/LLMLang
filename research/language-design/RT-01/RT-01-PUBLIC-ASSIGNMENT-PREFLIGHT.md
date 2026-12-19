@@ -21,6 +21,8 @@ All 69 assignments export. There are 73 packets because T30 has five releases. T
 
 The repository suite passes 51 tests, including the maintained export disclosure and role checks. Separate [reference checks](RT-01-PRICING-PILOT-PREFLIGHT.md) qualify the first pricing assignments, and the [ten public T04 calibration fixtures](RT-01-T04-VARIANT-CALIBRATION.md) exercise concrete rule and reachability changes. A complete calibrated cohort requires a working executable starting point for each selected project and backend, independent defect controls, and held-out variants prepared and reviewed outside participant access. Prioritizing direct frozen projects or shallow graph prefixes makes a first trial tractable. A working transfer of a long parent chain could admit it later, with setup effort and task difficulty reported separately.
 
+The [public calibration roster](RT-01-PUBLIC-CALIBRATION-ROSTER.md) follows the 69 prepared briefs to the later public experiment and proof reports.
+
 ## Reproduce
 
 Run with CPython 3.12.14 and the checked-in public exporter. The [runner](PUBLIC-ASSIGNMENT-PREFLIGHT-01/run.py) and [ledger](PUBLIC-ASSIGNMENT-PREFLIGHT-01/evidence.json) retain each public input digest, starter classification and release boundary. The two replays at Python hash seeds 37 and 91 match. Timing was not measured. The Mermaid flow was inspected against the exporter and preflight. Hosted rendering remains unverified.
