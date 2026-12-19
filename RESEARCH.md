@@ -260,7 +260,7 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Research output (2026-11-21)** · Python and Node agree on a typed UTF-8 identity fixture across 127 cases. The corpus distinguishes exact integers, Unicode, map order and identity domains. [Portable identity bytes](research/semantic-representation/RT-05/RT-05-PORTABLE-IDENTITY-BYTES.md)
 ### 1.3 Contracts and compatible implementations
 
-- [Production backend correspondence](research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) compares exact integer Boogie output and native observations with concrete source probes. The [F64 companion](research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) replays the emitted Z3 queries on 410 exact bit-pattern assignments and records the direct C export limit.
+- [Production backend correspondence](research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) compares exact integer Boogie output and native observations with concrete source probes. The [F64 companion](research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) replays the emitted Z3 queries on 410 exact bit-pattern assignments and records the direct C export limit. The [native bridge](research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md) checks exact unsigned-word round trips through the typed F64 provider at two native optimization levels.
 
 - [Controlled clause mutation matrix](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md) checks all 120 forms in the closed grammar and compares 66 changed typed packets. Scenarios expose 62 of those changes, and exact roster comparison detects all 66 revision differences.
 
