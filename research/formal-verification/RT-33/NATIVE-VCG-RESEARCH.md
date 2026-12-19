@@ -114,6 +114,7 @@ theorem scope and proof assumptions, checker binding, and migration gate.
 Do not promote any route merely because a benchmark passes. Before cutover
 prove parity or stronger evidence on the current required scope and
 demonstrate clean dependency-free required CI; leave old CI intact until then.
+The [limited-discovery replay](RT-33-NATIVE-VCG-CLEAN.md) checks the detached proof route and the current production dependency on a fixed scalar cohort.
 
 Research open questions: ideal VIR shape, SP/SSA versus WP trade-offs,
 solver theories and proof formats, reference evaluator coverage,
