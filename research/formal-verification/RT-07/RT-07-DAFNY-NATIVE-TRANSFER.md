@@ -52,3 +52,5 @@ snapshot=research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01
 PYTHONHASHSEED=91 python3 -B "$snapshot/run.py" "$LLMLANG_SERVER" > dafny-p01-shift.json
 cmp "$snapshot/evidence.json" dafny-p01-shift.json
 ~~~
+
+The [P05 follow-up](RT-07-DAFNY-P05-ARENA-PROOF.md) checks the narrow flat-memory interpretation of the two exact recursive bodies and shows that the faulty variant decreases and still returns the wrong count.

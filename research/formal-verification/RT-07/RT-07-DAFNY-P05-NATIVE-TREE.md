@@ -34,6 +34,8 @@ Both variants build successfully and both optimization profiles agree. The refer
 
 This provides an observed production route for the exact recursive fixture together with a product-independent proof of the structural obligations. Native recurrence comparison does not prove the compiler for every recursive source or input. A future checked source mapping would have to bind the flat arena representation, arithmetic and each call occurrence to its proof context. Live authoring and readability remain unmeasured.
 
+The [flat-arena follow-up](RT-07-DAFNY-P05-ARENA-PROOF.md) checks the two exact call operands against a Lean interpretation over the represented memory cells. It provides a subject-specific correspondence under explicit representation and machine bounds.
+
 ## Reproduce
 
 Use the locked Toolchain server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [body template](DAFNY-P05-NATIVE-TREE-01/count.llmlang), [proof](DAFNY-P05-NATIVE-TREE-01/Tree.lean), [runner](DAFNY-P05-NATIVE-TREE-01/run.py) and [receipt](DAFNY-P05-NATIVE-TREE-01/evidence.json) record exact identifiers, assumed boundaries, finite cases and digests. Input digest records contain prefix size, root, cell count and cells encoded as big-endian signed I64 words. The result digest records U64 words in the same input order. Two Python hash seeds reproduce the ledger. The diagram was checked against the production and independent paths. Hosted rendering was not tested.
