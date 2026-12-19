@@ -14,28 +14,7 @@ fn consumer(
 ) -> Result<Program> {
     facts.manifest.dependencies.clear();
     let mut local = facts.as_unified_profile().map_err(validation)?;
-    local.tables.insert(
-        "imports".into(),
-        llmlang_spg::unified_imports::to_rows(&provider.imports, true).map_err(validation)?,
-    );
-    // The local view retains only the public prototype, signature and
-    // contract. The target walk must find the implementation in builtin.
-    for reference in provider.references.values() {
-        for (table, key) in [
-            ("interfaces", &reference.required_interface_hash),
-            ("function_signatures", &reference.function_signature_hash),
-            ("contracts", &reference.required_contract_hash),
-        ] {
-            let row = converted.tables[table]
-                .get(key)
-                .ok_or_else(|| validation(format!("missing retained {table} row")))?;
-            local
-                .tables
-                .get_mut(table)
-                .unwrap()
-                .insert(key.clone(), row.clone());
-        }
-    }
+    retain_builtin(&mut local, converted, provider)?;
     for f in functions.values() {
         let signature = &f.function_signature_hash;
         let contract = &f.provided_contract_hash;
@@ -64,14 +43,6 @@ fn consumer(
             return Err(validation("duplicate candidate adapter"));
         }
     }
-    for pin in provider
-        .references
-        .values()
-        .map(|r| &r.required_contract_hash)
-        .collect::<BTreeSet<_>>()
-    {
-        changes::check_exact_function_contract(&local, pin)?;
-    }
     selection::project(&mut local, source, functions)?;
     Ok(Program {
         name: source.name.clone(),
@@ -80,6 +51,84 @@ fn consumer(
         selection: Selection::default(),
         unified: true,
     })
+}
+
+/// Retain the exact builtin import and prototype for a comparison consumer.
+fn retain_builtin(local: &mut Package, converted: &Program, provider: &Provider) -> Result<()> {
+    local.tables.insert(
+        "imports".into(),
+        llmlang_spg::unified_imports::to_rows(&provider.imports, true).map_err(validation)?,
+    );
+    // The local view retains only the public prototype, signature and
+    // contract. The target walk must find the implementation in builtin.
+    for reference in provider.references.values() {
+        for (table, key) in [
+            ("interfaces", &reference.required_interface_hash),
+            ("function_signatures", &reference.function_signature_hash),
+            ("contracts", &reference.required_contract_hash),
+        ] {
+            let row = converted.tables[table]
+                .get(key)
+                .ok_or_else(|| validation(format!("missing retained {table} row")))?;
+            local
+                .tables
+                .get_mut(table)
+                .unwrap()
+                .insert(key.clone(), row.clone());
+        }
+    }
+    for pin in provider
+        .references
+        .values()
+        .map(|r| &r.required_contract_hash)
+        .collect::<BTreeSet<_>>()
+    {
+        changes::check_exact_function_contract(local, pin)?;
+    }
+    Ok(())
+}
+
+/// Resolve only the approved active transfers against the real target walk.
+pub(super) fn replay_approved_transfers(
+    source: &Program, facts: &Package, converted: &Program, provider: &Provider,
+) -> Result<()> {
+    let mut local = facts.clone().as_unified_profile().map_err(validation)?;
+    retain_builtin(&mut local, converted, provider)?;
+    for row in facts.tables["functions"].values() {
+        let contract = field(row, "provided_contract_hash")?;
+        let retained = source.tables["contracts"].get(contract)
+            .ok_or_else(|| validation("missing historical wrapper contract"))?;
+        local.tables.get_mut("contracts").expect("contract table")
+            .insert(contract.into(), retained.clone());
+    }
+    let program = Program {
+        name: source.name.clone(),
+        manifest: local.manifest,
+        tables: local.tables,
+        selection: Selection::default(),
+        unified: true,
+    };
+    let directory = tests::private_state_directory();
+    let mut server = Server::open(directory.path())?;
+    server.state.snapshots.insert(catalog_key(converted)?, converted.clone());
+    let dependencies = server.resolve_unified_dependencies(&program)?;
+    let mut linked = server.combine_selected(&program, &dependencies)?;
+    server.authorize_call_membership(&program, &linked)?;
+    let roots = program.tables["functions"].keys().map(String::as_str).collect::<BTreeSet<_>>();
+    let members = publication::verification_members(&server, &program, TARGET, &roots)?;
+    let calls = resolve_sites(&program, &members, converted, provider)?;
+    let rows = obligations::rows(&linked, &calls)?;
+    if calls.len() != 2 || rows.len() != 2 {
+        return Err(validation("expected one exact primitive call per approved transfer"));
+    }
+    obligations::replace(&mut linked, rows);
+    let primitive = provider.selected["builtin.syscall"].as_str();
+    let reachable = roots.iter().copied().chain([primitive]).collect();
+    let edges = roots.iter().map(|&wrapper| (wrapper, vec![primitive])).collect();
+    let primitives = primitive_contracts::resolve(&linked, &reachable, &edges, TARGET)?;
+    syscall_contracts::projection::check_approved_transfer_models(
+        &linked, &roots, &reachable, &primitives,
+    )
 }
 
 fn resolve_sites(

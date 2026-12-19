@@ -402,6 +402,67 @@ pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
     checked_io_catalog(candidate, &["read", "write"], super::UNIFIED_TRANSFER_CATALOG)
 }
 
+/// Resolve the approved facts from the linked comparison rows and their
+/// re-derived primitive obligations, then compare the conditional models.
+pub(crate) fn check_approved_transfer_models(
+    linked: &Package, roots: &BTreeSet<&str>, reachable: &BTreeSet<&str>,
+    primitives: &primitive_contracts::Boundaries<'_>,
+) -> Result<()> {
+    let mut catalogs = super::Catalogs::default();
+    catalogs.insert(&linked.tables["functions"], &linked.tables["contract_rules"])?;
+    let matches_body = |row: &Value, name: &str, number, dedicated: Option<&str>| {
+        if dedicated.is_some() || !matches!((name, number), ("read", 0) | ("write", 1)) {
+            return false;
+        }
+        let Some(id) = row["impl_hash"].as_str() else { return false };
+        SemanticFunction::from_row(id, row).is_ok_and(|function| {
+            function.named_text.is_some_and(|text| {
+                text.syscall_adapter_body().is_ok_and(|body| body == function.canonical_body)
+            }) && function.canonical_body["body"]["number_operand"] == number
+        })
+    };
+    let resolved = super::resolve_bodies(linked, reachable, roots, primitives,
+        |wrapper| catalogs.get(wrapper), matches_body)?;
+    if !resolved.missing.is_empty() || resolved.rows.len() != roots.len() {
+        return Err(validation("approved comparison transfer has no resolved assumption"));
+    }
+    for &wrapper in roots {
+        let read = linked.tables["functions"][wrapper]["canonical_body"]["body"]["number_operand"] == 0;
+        let premise = resolved.byte_transfer_premise(linked, wrapper)?
+            .ok_or_else(|| validation("missing approved transfer result and buffer model"))?;
+        if premise.requires_writable_buffer != read || premise.successful_read_prefix != read
+            || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
+        {
+            return Err(validation("approved transfer model changed its buffer role or extent"));
+        }
+        // The independent bounded oracle uses the ADR-059 ABI words and
+        // byte indices. A short result changes only bytes preceding it.
+        for requested in [0, 8, 2_147_479_553] {
+            for result in [-4096, -4095, -1, 0, 6, 8, 9, 2_147_479_552, 2_147_479_553] {
+                let success = result >= 0 && result <= 2_147_479_552 && (result as u64) <= requested;
+                let accepted = success || (-4095..=-1).contains(&result);
+                let modeled = premise.result.ranges(Some(requested)).iter()
+                    .any(|&(first, last)| (first..=last).contains(&result));
+                let prefix = resolved.models[wrapper].domain.read_prefix(requested, result);
+                if modeled != accepted || prefix.is_some() != (read && success)
+                    || (0..8).any(|index| prefix.as_ref().is_some_and(|range| range.contains(&index))
+                        != (read && success && index < result as u64))
+                {
+                    return Err(validation("approved transfer model disagrees with the bounded ABI oracle"));
+                }
+            }
+        }
+    }
+    let mut missing = linked.clone();
+    missing.tables.get_mut("verification_obligations").expect("obligations table").clear();
+    let refused = super::resolve_bodies(&missing, reachable, roots, primitives,
+        |wrapper| catalogs.get(wrapper), matches_body)?;
+    if refused.missing.len() != roots.len() || !refused.models.is_empty() {
+        return Err(validation("approved catalog supplied a result without a primitive call obligation"));
+    }
+    Ok(())
+}
+
 /// Load the separately approved descriptor catalog through the same registry.
 pub(crate) fn descriptor_review_catalog(candidate: &Package) -> Result<Value> {
     checked_io_catalog(candidate, &["close", "fcntl", "open", "openat"], super::UNIFIED_DESCRIPTOR_CATALOG)

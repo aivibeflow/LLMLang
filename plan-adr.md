@@ -3389,6 +3389,16 @@ the opposite branch and missing extent evidence. This checks conditional
 path and entry-loan correspondence on the resolved comparison rows.
 Memory validity and provider conformance remain premises.
 
+The [approved transfer replay](draft/src/server/syscall_projection/closure.rs)
+walks the two active comparison rows against the exact unified builtin
+publication. It re-derives their primitive call obligations and uses
+the production assumption registry and byte-count model. The bounded
+oracle distinguishes errno, EOF, short success, an oversized success
+and the preserved read suffix. Removing the primitive obligations
+leaves both comparison rows without a model even with the approved
+catalog. These conditional models leave the dedicated adapter outside
+FUNCTIONS admission.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

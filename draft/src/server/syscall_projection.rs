@@ -612,6 +612,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     if controls {
         syscall_contracts::projection::check_transfer_catalog_mutations(&transfer_catalog)?;
         syscall_contracts::projection::check_descriptor_catalog_mutation(&descriptor_catalog)?;
+        closure::replay_approved_transfers(&program, &transfer_catalog, &converted.program, &provider)?;
     }
     Ok(Evidence { hashes, report, rule_keys, transfer_review })
 }

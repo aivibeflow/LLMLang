@@ -1164,9 +1164,14 @@ impl Outcome {
             Access::ReadableInitialized => format!("ReadBuffer<{count}>"),
             Access::Writable => format!("WriteBuffer<{count}>"),
         };
+        let count_type = match signature["result"].as_str() {
+            Some("AbiResult") => "Usize",
+            Some("I64") => "USize",
+            _ => return Ok(false),
+        };
         Ok(parameters
             .iter()
-            .any(|param| param["name"] == count.as_str() && param["type"] == "Usize")
+            .any(|param| param["name"] == count.as_str() && param["type"] == count_type)
             && parameters
                 .iter()
                 .any(|param| param["name"] == buffer.as_str() && param["type"] == buffer_type))
