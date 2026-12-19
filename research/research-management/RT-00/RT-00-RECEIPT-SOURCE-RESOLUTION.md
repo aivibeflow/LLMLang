@@ -30,6 +30,8 @@ The independently checked alias cohort has six fields in three reports. The reco
 
 The broader lookup reduces the work needed to follow aliases across separate study directories. It cannot establish which of multiple paths was read, whether an unindexed field identifies generated or external inputs, or which claims are supported by the underlying experiments. The six source checks establish scoped field meanings without refreshing the original execution evidence.
 
+The [all-file-type follow-up](RT-00-RECEIPT-ALL-FILE-TYPES.md) revisits these 376 flagged fields. It recovers exact paths outside the suffix filter and separately checks self-source fields, generated inputs and external bytes.
+
 ## LLVM provenance correction
 
 The original [LLVM floating-point flag replay](../../compiler-and-translation/RT-13/RT-13-LLVM-FP-FLAGS-2026-11-25.md) used `run.py` for its imported binary64 reference and omitted the primary driver. These two roles need separate identities. The corrected receipt binds both drivers, the C host and LLVM IR under repository-relative paths. Two real replays at Python hash seeds 37 and 91 produced identical corrected receipts. Each evaluates 6,859 binary64 triples under each of two LLVM 19.1.7 pipelines. The versions, input digest, optimized IR excerpts, differing counts, witnesses and raw native result digests agree exactly with the archived receipt. The [validator](RECEIPT-SOURCE-RESOLUTION-01/check.py) independently checks the unchanged observations and all four new path-bound digests. An outcome change or a mismatch at a qualified path would falsify that conclusion.
