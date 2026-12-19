@@ -36,6 +36,8 @@ The four [SGLang frontend](../../language-design/RT-01/RT-01-SGLANG-FRONTEND-REP
 
 The remaining 189 fields have at least one equal-content path, and evidence identifying which path each producer read remains open. No result about actual execution, reviewed semantics or accepted language design follows from an input digest alone.
 
+The [producer-path follow-up](RT-00-RECEIPT-PRODUCER-PATHS.md) resolves 61 members of that historical candidate set using the selected declarations in eleven archived producers and leaves 128 unresolved.
+
 ## Reproduce
 
 Use Git 2.56.1, CPython 3.12.14 and the pinned Git history. Supply the public archive below and the original study Toolchain executable with SHA-256 `407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9`. The [runner](RECEIPT-ALL-FILE-TYPES-01/check.py) and [receipt](RECEIPT-ALL-FILE-TYPES-01/evidence.json) retain the classifications and exact identities. Seeds 37 and 91 produced identical receipts. The diagram was inspected against the classifier. Hosted rendering was not exercised.
