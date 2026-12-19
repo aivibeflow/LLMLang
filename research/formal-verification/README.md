@@ -80,6 +80,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Conditional embedding correspondence](RT-32/RT-32-CONDITIONAL-EMBEDDING-CORRESPONDENCE-2026-11-25.md) — deep and shallow semantics for ordered guard and arm effects.
 - [Admitted profiles and obligation corpus](RT-32/RT-32-CORE-OBLIGATION-CORPUS-2026-11-25.md) — six exact replays and seven adversarial categories.
 - [Exact caller evidence states](RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md) — composing version-bound evidence with pending and unknown dependencies.
+- [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
 - [Persistent proof cache](RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md) — versioned proof receipts and atomic local closure publication.
 - [RT-07 Lean and Logos proof boundary](RT-07/RT-07-LEAN-LOGOS-PROOF-BOUNDARY-RECHECK-2026-11-25.md) — distinguishes parser verdict conditions, source hypotheses and exact native axiom closure.
 - [RT-07 observation equivalence proof](RT-07/RT-07-STATE-RESULT-OBSERVATIONAL-EQUIVALENCE-2026-11-25.md) — kernel-checked equivalence of full observations and preservation of all postconditions.
@@ -102,6 +103,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [RT-07 proof format receipts](RT-07/RT-07-PROOF-FORMAT-RECEIPTS-2026-11-25.md) — compares format-specific checks and exact reuse under a shared typed query identity.
 - [RT-07 claim trust crosswalk](RT-07/RT-07-CLAIM-TRUST-CROSSWALK-2026-11-25.md) — records the exact basis of kernel, conditional, solver witness, CPC runtime and native claims.
 - [Finite Contract IR review comparison](CONTRACT-CNL-REVIEW-PROFILE.md) checks three typed slices with controlled sentences and hybrid trace rows.
+- [Full-form Contract CNL mutation replay](CONTRACT-CNL-FULL-FORM-MUTATIONS.md) separates typed refusal, exact requirement comparison and finite scenarios across all 60 admitted forms.
 - [CONTRACT-FORMALIZATION-CORPUS](CONTRACT-FORMALIZATION-CORPUS/)
 - [PROOF-OBLIGATION-BENCHMARK](PROOF-OBLIGATION-BENCHMARK/)
 

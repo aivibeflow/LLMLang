@@ -1,0 +1,205 @@
+{
+  "receipts_sha256": [
+    "5b77ad940099171b8e5133a16934a2749f27863f91d1a416b1354fdfda816718",
+    "e64574edc6ad42c276aa0eff2d31aad2606bb892e3638960f532f9a243e34f23"
+  ],
+  "cases_per_replay": 4096,
+  "snapshots": {
+    "c": [
+      "70b301e122078aa8dace73f1197987e12b37a1736c0e9ab25502912495e038d0",
+      "c0ef7624b0f2060cb2b0b56f25b2a232b027f598def213b5193cd90583209c45"
+    ],
+    "rs": [
+      "1bed340878f639b59e829faadffa836a029180667bc6f75398d077b9700d4ae8",
+      "d20fd6b719de5d0e8d45898284e2a7b548a7daba7acc3858ed3209fac2618ad0"
+    ]
+  },
+  "artifacts": {
+    "c_original": {
+      "bytes": [
+        15136,
+        15136
+      ],
+      "sha256_equal": true
+    },
+    "c_llmlang": {
+      "bytes": [
+        3550672,
+        3550672
+      ],
+      "sha256_equal": true
+    },
+    "c_export": {
+      "bytes": [
+        15680,
+        15680
+      ],
+      "sha256_equal": true
+    },
+    "c_returned": {
+      "bytes": [
+        15136,
+        15136
+      ],
+      "sha256_equal": true
+    },
+    "rs_original": {
+      "bytes": [
+        15688,
+        15688
+      ],
+      "sha256_equal": true
+    },
+    "rs_llmlang": {
+      "bytes": [
+        3550672,
+        3550672
+      ],
+      "sha256_equal": true
+    },
+    "rs_export": {
+      "bytes": [
+        15136,
+        15136
+      ],
+      "sha256_equal": true
+    },
+    "rs_returned": {
+      "bytes": [
+        15680,
+        15680
+      ],
+      "sha256_equal": true
+    }
+  },
+  "timing": [
+    {
+      "artifact": "c_export",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 6.016875,
+      "median_ns": 6.0268,
+      "maximum_ns": 9.1399
+    },
+    {
+      "artifact": "c_export",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 25.24267578125,
+      "median_ns": 25.665283203125,
+      "maximum_ns": 42.599609375
+    },
+    {
+      "artifact": "c_llmlang",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 8.309925,
+      "median_ns": 8.892425,
+      "maximum_ns": 20.85555
+    },
+    {
+      "artifact": "c_llmlang",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 31.26025390625,
+      "median_ns": 32.11865234375,
+      "maximum_ns": 39.630615234375
+    },
+    {
+      "artifact": "c_original",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 6.01625,
+      "median_ns": 6.017875,
+      "maximum_ns": 9.611825
+    },
+    {
+      "artifact": "c_original",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 26.96484375,
+      "median_ns": 27.4017333984375,
+      "maximum_ns": 86.229736328125
+    },
+    {
+      "artifact": "c_returned",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 6.017225,
+      "median_ns": 6.7588875,
+      "maximum_ns": 12.06205
+    },
+    {
+      "artifact": "c_returned",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 26.967529296875,
+      "median_ns": 27.556884765625,
+      "maximum_ns": 71.614990234375
+    },
+    {
+      "artifact": "rs_export",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 5.7307,
+      "median_ns": 6.3707875000000005,
+      "maximum_ns": 9.5821
+    },
+    {
+      "artifact": "rs_export",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 26.677490234375,
+      "median_ns": 27.3927001953125,
+      "maximum_ns": 52.3662109375
+    },
+    {
+      "artifact": "rs_llmlang",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 8.022025,
+      "median_ns": 8.248637500000001,
+      "maximum_ns": 11.064675
+    },
+    {
+      "artifact": "rs_llmlang",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 30.97509765625,
+      "median_ns": 31.448974609375,
+      "maximum_ns": 68.85009765625
+    },
+    {
+      "artifact": "rs_original",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 6.017025,
+      "median_ns": 6.037725,
+      "maximum_ns": 6.60415
+    },
+    {
+      "artifact": "rs_original",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 24.9501953125,
+      "median_ns": 25.25439453125,
+      "maximum_ns": 25.888427734375
+    },
+    {
+      "artifact": "rs_returned",
+      "mode": "busy-dispatch",
+      "samples": 10,
+      "minimum_ns": 6.0169,
+      "median_ns": 6.2064,
+      "maximum_ns": 8.351175
+    },
+    {
+      "artifact": "rs_returned",
+      "mode": "complete-lifecycle",
+      "samples": 10,
+      "minimum_ns": 25.1142578125,
+      "median_ns": 25.41162109375,
+      "maximum_ns": 60.760986328125
+    }
+  ]
+}

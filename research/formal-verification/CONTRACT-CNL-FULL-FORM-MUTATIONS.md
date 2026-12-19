@@ -112,7 +112,7 @@ observations. Hash seeds 37 and 91 gave identical ledgers.
 study=research/formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS-01
 out=$(mktemp -d)
 for seed in 37 91; do
-  PYTHONHASHSEED="$seed" python3 -B "$study/check.py" "$ROOT" > "$out/evidence-$seed.json" || exit 1
+  PYTHONHASHSEED="$seed" python3 -B "$study/check.py" . > "$out/evidence-$seed.json" || exit 1
   cmp "$study/evidence.json" "$out/evidence-$seed.json" || exit 1
 done
 ```

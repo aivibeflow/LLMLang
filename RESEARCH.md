@@ -3868,9 +3868,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Proof Obligation Benchmark — seed corpus and infrastructure](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md)
   - [CF-007 and CF-008 — Checked composition laws and independent counterexamples](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md)
   - [Composing exact backend evidence in RT-33](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md)
-- **contract-clause-mutations** (partial) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
+- **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
+  - [Contract CNL changes across the complete finite clause grammar](research/formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS.md)
 - **provider-contract-refinement** (completed) — Distinguish provider body conformance from preservation of the public contract in the bounded F64 profile.
   - [RT-36 — Provider contracts and Toolchain verdict boundaries](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
 - **backend-claim-correspondence** (partial) — Establish when a backend result applies to the exact source claim and when changes invalidate it.
@@ -3935,6 +3936,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **conditional-proof-authority** (partial) — Determine when a conditional theorem can support a claim about the selected implementation.
   - [RT-36 — Provider contracts and Toolchain verdict boundaries](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
+  - [RT-32 conditional premise discharge, revocation and local publication authority](research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -3942,6 +3944,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
 - **fragment-composition** (partial) — Check that composing verified fragments preserves the observations of the original program.
   - [CF-007 and CF-008 — Checked composition laws and independent counterexamples](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md)
+  - [CF-008 native replay of pipe prefixes, retries and failure suffixes](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX.md)
 - **logos-proof-dependencies** (completed) — Identify the trust needed for the pinned Logos verdict and a restricted affine proof.
   - [RT-07 — Compose and audit the pinned Logos verdict proof](research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md)
   - [RT-07 — Certificate replay and proof trust boundaries](research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md)
@@ -4123,10 +4126,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-37 DMA replay cases for three MCU boards](research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md)
 - **direct-and-normalized-lowering** (completed) — Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.
   - [RT-09 — Native comparison of direct SPG lowering and ordered IR](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md)
-- **bidirectional-translation** (partial) — Identify which importer and exporter guarantees survive a round trip through another language.
+- **bidirectional-translation** (completed) — Identify which importer and exporter guarantees survive a round trip through another language.
   - [Independent replay of four directional translation profiles](research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md)
   - [RT-30 — Direct graphs, normalized IR and source provenance](research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md)
   - [Mixed-language ownership through one C runtime](research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md)
+  - [RT-30 bidirectional translation of a bounded ownership lifecycle](research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md)
 - **backend-effect-portability** (partial) — Determine which effectful programs preserve reference observations across targets.
   - [RT-13 — Common-subset backend delivery and evidence](research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md)
   - [Ordered commit and rollback across hosted backends](research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md)

@@ -1,0 +1,41 @@
+{
+    let mut sent = already_written;
+    let mut pending = initial_bytes;
+    let mut remaining = initial_length;
+    while sent < target {
+        if remaining == 0i64 {
+            let response = cf008_native::read_hook(target - sent);
+            if response == -4i64 {
+                continue;
+            }
+            if response == 0i64 {
+                return sent * 16i64 + 1i64;
+            }
+            if response < 0i64 {
+                return sent * 16i64 + 4i64;
+            }
+            remaining = response % 8i64;
+            pending = response / 8i64;
+            if remaining == 0i64 || remaining > target - sent {
+                return sent * 16i64 + 4i64;
+            }
+        }
+        let accepted = cf008_native::write_hook(pending, remaining);
+        if accepted == -4i64 {
+            continue;
+        }
+        if accepted == -32i64 {
+            return pending * 65536i64 + remaining * 256i64 + sent * 16i64 + 2i64;
+        }
+        if accepted == 0i64 {
+            return pending * 65536i64 + remaining * 256i64 + sent * 16i64 + 3i64;
+        }
+        if accepted < 0i64 || accepted > remaining {
+            return pending * 65536i64 + remaining * 256i64 + sent * 16i64 + 4i64;
+        }
+        sent = sent + accepted;
+        pending = pending >> (8i64 * accepted);
+        remaining = remaining - accepted;
+    }
+    sent * 16i64
+}

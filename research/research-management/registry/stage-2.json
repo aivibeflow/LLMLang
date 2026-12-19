@@ -7,7 +7,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
-        "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md"
+        "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
+        "r3": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md"
       },
       "criteria": [
         {
@@ -23,7 +24,9 @@
           "id": "c2",
           "test": "Independently replay premise discharge and revocation against exact bindings under competing policies. Record local proof, transitive closure and publication outcomes separately for stale, missing and conflicting evidence.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },
@@ -78,7 +81,8 @@
       "goal": "Check that composing verified fragments preserves the observations of the original program.",
       "status": "partial",
       "reports": {
-        "r1": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md"
+        "r1": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
+        "r2": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX.md"
       },
       "criteria": [
         {
@@ -93,7 +97,9 @@
           "id": "c2",
           "test": "For the same composed inputs compare the reference trace with the lowered program through short writes, failure and retry. Isolate any mismatch and identify which foreign contracts the result assumes.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

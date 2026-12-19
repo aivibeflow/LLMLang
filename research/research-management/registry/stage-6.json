@@ -30,11 +30,12 @@
     {
       "id": "bidirectional-translation",
       "goal": "Identify which importer and exporter guarantees survive a round trip through another language.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md",
         "r2": "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md",
-        "r3": "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md"
+        "r3": "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md",
+        "r4": "research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md"
       },
       "criteria": [
         {
@@ -50,8 +51,10 @@
         {
           "id": "c2",
           "test": "Extend the matrix to an ownership or lifecycle case beyond wrapping arithmetic. Check exact source provenance, failure and cleanup in both directions and measure runtime dispatch and lifecycle costs.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
         }
       ]
     },

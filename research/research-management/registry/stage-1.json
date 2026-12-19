@@ -342,10 +342,11 @@
     {
       "id": "contract-clause-mutations",
       "goal": "Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md",
-        "r2": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md"
+        "r2": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "r3": "research/formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS.md"
       },
       "criteria": [
         {
@@ -369,14 +370,18 @@
         {
           "id": "c3",
           "test": "Apply each relevant mutation to every supported form and explain any inapplicable combinations. Cover insertion, omission, role, polarity, quantifier, time, state and effect changes.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         },
         {
           "id": "c4",
           "test": "Record which check rejects each lossy or altered packet, including faithful renderings of contracts that violate the source requirement.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

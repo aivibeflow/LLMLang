@@ -38,6 +38,8 @@ The finite adapter covers all binary payloads through length five and every poss
 
 ## Corpus and proof boundary
 
+The [ordinary CF-008 native replay](CF-008-NATIVE-PREFIX.md) compares the same bounded pipe prefix inputs with lowered LLMLang. Native replay of CF-007 remains separate.
+
 | Requirement slice | Available check | Remaining boundary |
 | --- | --- | --- |
 | CF-001–CF-005 arrays and algorithms | [Dafny P01–P05 comparison](../RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md) covers finite obligation and solver controls for those reference workloads. | Full LLMLang reference parity and participant studies |
