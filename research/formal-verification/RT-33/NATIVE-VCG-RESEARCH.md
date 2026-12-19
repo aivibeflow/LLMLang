@@ -69,6 +69,8 @@ Source proof does not establish machine-code, foreign-provider or temporal
 properties beyond the declared scope. The initial outcome is a fragment-level
 theorem with explicit premises; extend only by proving new semantic rules.
 
+The [checked local path model](RT-33-NATIVE-VCG-PATHS.md) proves complete guarded path selection for a small typed statement tree, including checked addition and separate assumption non-vacuity.
+
 ## Paired benchmark requirements
 
 Use the existing [proof obligation benchmark](PROOF-OBLIGATION-BENCHMARK.md)
