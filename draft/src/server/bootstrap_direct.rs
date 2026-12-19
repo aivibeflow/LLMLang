@@ -235,8 +235,10 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
     pairs.insert(super::bootstrap_index::INDEX.into(), index);
     let layout = super::bootstrap_layout_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_layout_comparison::LAYOUT.into(), layout);
-    let prefix = super::bootstrap_prefix::compare_prefix(package, &bootstrap, &file)?;
-    pairs.insert(super::bootstrap_prefix::PREFIX_REWRITE.into(), prefix);
+    for id in [super::bootstrap_prefix::PREFIX_REWRITE, super::bootstrap_prefix::PINNED_RENDERER] {
+        let comparison = super::bootstrap_prefix::compare_prefix(package, &bootstrap, &file, id)?;
+        pairs.insert(id.into(), comparison);
+    }
     let field = super::bootstrap_lengths::compare_field(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_lengths::LENGTH_FIELD.into(), field);
     pairs.extend(super::bootstrap_rewrite_equivalence::compare(package, &bootstrap, &file)?);

@@ -29,6 +29,7 @@ pub(crate) mod row_projector;
 pub mod guard_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
+    BOOTSTRAP_SCALAR_FRAME_RENDERER, BOOTSTRAP_SCALAR_FRAME_VALIDATOR,
     BOOTSTRAP_QUOTED_LENGTH,
     DirectCallSignature, ARCHIVED_BOOTSTRAP_SIGNED_READ, ARCHIVED_BOOTSTRAP_STRIDE, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
     BOOTSTRAP_DECIMAL_RENDERER, BOOTSTRAP_JSON_RENDERER, BOOTSTRAP_VARINT, BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_IDENTIFIER, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD, BOOTSTRAP_VERIFY_MATERIAL, BOOTSTRAP_WIRE_FIELD, BOOTSTRAP_WIRE_SPAN,
@@ -2694,6 +2695,7 @@ struct BindingIds {
     // the binding to be active and typed as an owned byte vector.
     cloned_vectors: BTreeSet<u32>,
     direct_vectors: BTreeSet<u32>,
+    rendered_vectors: BTreeSet<u32>,
     guard_arrays: BTreeSet<u32>,
     guard_inputs: BTreeSet<u32>,
     exclusive_guard_arrays: BTreeSet<u32>,
@@ -4144,6 +4146,28 @@ fn normalize_pattern(pattern: &AuthoredPattern, next: &mut BindingIds) -> Result
     })
 }
 
+// A temporary shared range over the exact archive renderer's owned output.
+// Only comparison and append operands may use this view.
+fn comparison_byte_range_type(
+    expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut BindingIds,
+) -> Result<BodyType> {
+    if let Expression::RangeSlice { base, start, end } = expr {
+        if matches!(base.as_ref(), Expression::Binding { id } if next.rendered_vectors.contains(id)) {
+            let bound = BodyType::Scalar(ScalarType::Usize);
+            if expr_type(start, active, next)? != bound
+                || end.as_ref().map(|end| expr_type(end, active, next)).transpose()?.is_some_and(|ty| ty != bound)
+            {
+                return Err(invalid("a rendered byte range requires Usize bounds"));
+            }
+            let BodyType::Owner { element, .. } = expr_type(base, active, next)? else {
+                return Err(invalid("missing owned renderer output"));
+            };
+            return Ok(BodyType::Sequence { element, role: BorrowRole::Shared });
+        }
+    }
+    expr_type(expr, active, next)
+}
+
 fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut BindingIds) -> Result<BodyType> {
     let scalar = |ty| Ok(BodyType::Scalar(ty));
     let float_operand = |ty: BodyType, what: &str| match ty {
@@ -4174,7 +4198,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                         && matches!(base.as_ref(), Expression::Binding { .. })
                         && (end.is_some() || matches!(start.as_ref(), Expression::Binding { .. })) =>
                     {
-                        let ty = expr_type(arg, active, next)?;
+                        let ty = comparison_byte_range_type(arg, active, next)?;
                         if !direct_call::shared_bytes(&ty) {
                             return Err(invalid("expected a shared byte range"));
                         }
@@ -4324,7 +4348,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 && matches!(left.as_ref(), Expression::Binding { .. } | Expression::RangeSlice { end: Some(_), .. })
             {
                 if let Expression::ByteString { length, bytes } = right.as_ref() {
-                    let slice = expr_type(left, active, next)?;
+                    let slice = comparison_byte_range_type(left, active, next)?;
                     if direct_call::shared_bytes(&slice) && *length == bytes.len() as u64 {
                         return scalar(ScalarType::Bool);
                     }
@@ -4338,8 +4362,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             let range_equality = range_equality || (next.checked_link_join
                 && matches!(operator, Comparison::Equal | Comparison::NotEqual)
                 && matches!((left.as_ref(), right.as_ref()), (Expression::RangeSlice { .. }, Expression::RangeSlice { .. })));
-            let left = expr_type(left, active, next)?;
-            let right = expr_type(right, active, next)?;
+            let resolve = if range_equality { comparison_byte_range_type } else { expr_type };
+            let left = resolve(left, active, next)?;
+            let right = resolve(right, active, next)?;
             if range_equality && left == right && direct_call::shared_bytes(&left) {
                 return scalar(ScalarType::Bool);
             }
@@ -6941,6 +6966,13 @@ fn validate_block(
                 }) {
                     next.direct_vectors.insert(*id);
                 }
+                if matches!(initializer, Expression::DirectCall { reference, .. }
+                    if reference.impl_hash == BOOTSTRAP_SCALAR_FRAME_RENDERER
+                        && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT)
+                    && next.direct_vectors.contains(id)
+                {
+                    next.rendered_vectors.insert(*id);
+                }
                 if matches!(ty, BodyType::Array { element, length: 4 }
                     if **element == BodyType::Scalar(ScalarType::U8))
                     && matches!(initializer, Expression::ArrayLiteral { .. })
@@ -7201,6 +7233,9 @@ fn validate_block(
             }
             Statement::Assign { place, value } => {
                 let place_type = match place {
+                    Place::Local { id } if next.rendered_vectors.contains(id) => {
+                        return Err(invalid("cannot replace an archived renderer output in this projection"));
+                    }
                     Place::Local { id } if next.original_vector(id)
                         && (next.checked_link_join || !direct_call::replaces_framing_vector(*id, value, active)) =>
                     {

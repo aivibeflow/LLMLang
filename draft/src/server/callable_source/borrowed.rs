@@ -123,7 +123,12 @@ impl Lower<'_> {
         let identifier = implementation == canonical::BOOTSTRAP_IDENTIFIER
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "Bool"][..], "Bool");
-        if !identifier && !wire_span && !render_decimal && !decode_varint && !quoted_length && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+        let scalar_frame = required == canonical::BOOTSTRAP_LENGTH_CONTRACT && matches!(
+            (implementation, kinds.as_slice(), result),
+            (canonical::BOOTSTRAP_SCALAR_FRAME_VALIDATOR, ["ByteSlice", "U8"], "Bool")
+                | (canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER, ["ByteSlice", "Bool", "U8"], "ByteVec")
+        );
+        if !scalar_frame && !identifier && !wire_span && !render_decimal && !decode_varint && !quoted_length && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
@@ -217,6 +222,14 @@ impl Lower<'_> {
                     return Err(diagnostic(operand.span(), "expected a literal framing flag"));
                 }
                 arguments.push(signed);
+                continue;
+            }
+            if scalar_frame && *role == ArgumentRole::Value {
+                let (value, actual) = self.expr(operand)?;
+                if actual != *expected {
+                    return Err(diagnostic(operand.span(), "wrong scalar frame argument type"));
+                }
+                arguments.push(value);
                 continue;
             }
             if verification_material && position == 0

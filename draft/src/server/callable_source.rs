@@ -1645,6 +1645,19 @@ impl Lower<'_> {
             return Err(diagnostic(call.span(), "slice::len takes exactly one argument"));
         }
         let argument = call.args.iter().next().expect("one argument");
+        if self.bootstrap_comparison {
+            if let Some(Expr::Path(path)) = full_shared_view(unparenthesized(argument)) {
+                let name = self.binding_path(path)?;
+                if self.slot(&name).is_some_and(|slot| matches!(&slot.ty,
+                    BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
+                    if **element == BodyType::Scalar(ScalarType::U8)))
+                {
+                    return Ok((AuthoredExpression::SliceLen {
+                        operand: Box::new(AuthoredExpression::Name(name)),
+                    }, BodyType::Scalar(ScalarType::Usize)));
+                }
+            }
+        }
         let (operand, operand_type) = self.expr(argument)?;
         if !matches!(operand_type, BodyType::Sequence { .. } | BodyType::Array { .. } | BodyType::Owner { .. }) {
             return Err(diagnostic(argument.span(),
@@ -2924,7 +2937,8 @@ impl Lower<'_> {
     /// `&`-prefixed spelling admitted over non-exclusive bases. The result
     /// is the element sequence with the view's role; the bounds are `Usize`
     /// and their arithmetic stays a verification obligation. Inclusive
-    /// bounds, mutable views and owner bases fail closed.
+    /// bounds and mutable views fail closed. The archived renderer may lend
+    /// a temporary shared view in the bootstrap comparison.
     fn range_view(
         &mut self, indexed: &ExprIndex, referenced: bool,
     ) -> Result<(AuthoredExpression, BodyType)> {
@@ -2946,6 +2960,9 @@ impl Lower<'_> {
             return Err(diagnostic(range.span(), "a range view requires a start bound"));
         }
         let (base, base_type) = self.expr(&indexed.expr)?;
+        let rendered_view = self.bootstrap_comparison && referenced
+            && matches!(&base_type, BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
+                if **element == BodyType::Scalar(ScalarType::U8));
         let usize_type = BodyType::Scalar(ScalarType::Usize);
         let start = if let Some(start_expr) = &range.start {
             let (start, start_type) = self.expr(start_expr)?;
@@ -2955,7 +2972,7 @@ impl Lower<'_> {
             }
             start
         } else if self.bootstrap_comparison && referenced && range.end.is_some()
-            && base_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?
+            && (rendered_view || base_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?)
         {
             AuthoredExpression::Integer { ty: ScalarType::Usize, value: "0".into() }
         } else {
@@ -2988,13 +3005,15 @@ impl Lower<'_> {
             }
             // An own array lends a shared view.
             BodyType::Array { .. } => BorrowRole::Shared,
-            // Owner bases fail closed: the initialized prefix view is a
-            // later increment.
+            // Canonical validation requires the exact renderer result and
+            // limits these views to comparison and append operands.
+            BodyType::Owner { .. } if rendered_view => BorrowRole::Shared,
             _ => return Err(diagnostic(indexed.expr.span(),
                 "a range view requires a sequence or array base")),
         };
         let element = match &base_type {
-            BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => (**element).clone(),
+            BodyType::Sequence { element, .. } | BodyType::Array { element, .. }
+                | BodyType::Owner { element, .. } => (**element).clone(),
             _ => unreachable!("range_view checks the base surface"),
         };
         Ok((

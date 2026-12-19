@@ -2174,13 +2174,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "241876194b0b0f02d3f2a6ded77a07ab89527edc50f31151cfc09aa5867fd97a",
       "impl_hash": "71620684a07e5aabc463499b09c4048c1665ab6b8ad08e82ab0d4312a60bf2e0",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a",

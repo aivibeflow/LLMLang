@@ -70,6 +70,12 @@ pub const ACTIVE_BOOTSTRAP_BYTE_ORDER: &str =
 pub const BOOTSTRAP_GUARD_OPERANDS: &str =
     "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9";
 
+/// The archived scalar frame validator and source renderer.
+pub const BOOTSTRAP_SCALAR_FRAME_VALIDATOR: &str =
+    "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4";
+pub const BOOTSTRAP_SCALAR_FRAME_RENDERER: &str =
+    "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3";
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 pub enum DirectCallSignature {
@@ -147,6 +153,10 @@ impl DirectCallSignature {
             {
                 vec![Shared, Value]
             }
+            [frame, BodyType::Scalar(ScalarType::U8)]
+                if shared_bytes(frame) && result == BodyType::boolean() => vec![Shared, Value],
+            [frame, BodyType::Scalar(ScalarType::Bool), BodyType::Scalar(ScalarType::U8)]
+                if shared_bytes(frame) && byte_vector(&result) => vec![Shared, Value, Value],
             [input, BodyType::Scalar(ScalarType::Usize), BodyType::Scalar(ScalarType::U8)]
                 if shared_bytes(input) && result == BodyType::Scalar(ScalarType::U64) =>
             {
@@ -187,6 +197,20 @@ impl DirectCallSignature {
                 return Err(invalid("quoted length requires the exact scanner and a shared suffix"));
             }
             return Ok(result.clone());
+        }
+        let scalar_frame_pin = match parameters.as_slice() {
+            [_, BodyType::Scalar(ScalarType::U8)] if *result == BodyType::boolean() =>
+                Some(BOOTSTRAP_SCALAR_FRAME_VALIDATOR),
+            [_, BodyType::Scalar(ScalarType::Bool), BodyType::Scalar(ScalarType::U8)] =>
+                Some(BOOTSTRAP_SCALAR_FRAME_RENDERER),
+            _ => None,
+        };
+        let requires_scalar_frame_pin = matches!(reference.impl_hash.as_str(),
+            BOOTSTRAP_SCALAR_FRAME_VALIDATOR | BOOTSTRAP_SCALAR_FRAME_RENDERER);
+        if (requires_scalar_frame_pin || scalar_frame_pin.is_some())
+            && (scalar_frame_pin != Some(reference.impl_hash.as_str())
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT) {
+            return Err(invalid("unsupported scalar frame call pin or contract"));
         }
         if argument_roles.contains(&ArgumentRole::Exclusive) {
             let (input, output, exact_kind) = match arguments {
@@ -302,7 +326,7 @@ impl DirectCallSignature {
                     *role == ArgumentRole::Value && *ty == BodyType::Scalar(ScalarType::Usize)
                 }
                 Expression::Integer { ty: ScalarType::U8, value }
-                    if reference.impl_hash == BOOTSTRAP_WIRE_SPAN && position == 2 =>
+                    if scalar_frame_pin.is_some() || (reference.impl_hash == BOOTSTRAP_WIRE_SPAN && position == 2) =>
                 {
                     ScalarType::U8.validate_integer(value)?;
                     *role == ArgumentRole::Value && *ty == BodyType::Scalar(ScalarType::U8)
@@ -314,7 +338,7 @@ impl DirectCallSignature {
                         && matches!(elements.as_slice(), [Expression::Binding { id }]
                         if active.get(id) == Some(&BodyType::Scalar(ScalarType::U8)))
                 }
-                Expression::Bool { .. } if exact_decimal || exact_identifier => {
+                Expression::Bool { .. } if exact_decimal || exact_identifier || scalar_frame_pin.is_some() => {
                     *role == ArgumentRole::Value && *ty == BodyType::boolean()
                 }
                 Expression::RangeSlice { base, end, .. }
@@ -478,6 +502,30 @@ mod tests {
             assert!(body_hash(&changed).is_err());
         }
         check_blocked(body);
+    }
+
+    #[test]
+    fn scalar_frame_validator_pin_and_roles_remain_comparison_only() {
+        let mut ast = call_body();
+        ast["body"]["parameters"][1] = json!("u8");
+        let call = &mut ast["body"]["statements"][0]["value"];
+        call["reference"] = json!({
+            "impl_hash": BOOTSTRAP_SCALAR_FRAME_VALIDATOR, "required_contract_hash": BOOTSTRAP_LENGTH_CONTRACT
+        });
+        call["signature"] = json!({
+            "parameters": ["Sequence<U8>", "u8"], "argument_roles": ["shared", "value"], "result": "bool"
+        });
+        assert!(body_hash(&ast).is_ok());
+        for (path, value) in [
+            ("/reference/impl_hash", json!(BOOTSTRAP_SCALAR_FRAME_RENDERER)),
+            ("/reference/required_contract_hash", json!("cd".repeat(32))),
+            ("/signature/argument_roles/1", json!("shared")),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["statements"][0]["value"].pointer_mut(path).unwrap() = value;
+            assert!(body_hash(&changed).is_err());
+        }
+        check_blocked(ast);
     }
 
     /// Keep the two packed-field shapes tied to their respective providers.
