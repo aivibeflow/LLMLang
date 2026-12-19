@@ -18,7 +18,9 @@ const EXAMPLE: &str = concat!(
     "/../../examples/0001-hello-world"
 );
 const ENTRY: &str = "d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3";
-const STDLIB: &str = "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f";
+pub(super) const STDLIB: &str = "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f";
+pub(super) const SYSCALLS: &str =
+    "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661";
 const STDOUT: &str = "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb";
 const WRITE: &str = "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
@@ -33,15 +35,25 @@ fn lower(target: native::Target<'_>) -> Result<(Program, Package, Program, nativ
     }
     let dir = super::tests::private_state_directory();
     let mut server = Server::open(dir.path())?;
+    load_dependencies(&mut server)?;
+    let mut linked = server.validate(&program)?;
+    let output = server.native_output(&program, &mut linked, target)?;
+    let stdlib = server
+        .state
+        .snapshots
+        .remove(STDLIB)
+        .expect("pinned stdlib archive");
+    Ok((program, linked, stdlib, output))
+}
+
+/// Stage the exact archived packages used by the historical I/O comparisons.
+pub(super) fn load_dependencies(server: &mut Server) -> Result<()> {
     for (name, pin) in [
         (
             "builtin",
             "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
         ),
-        (
-            "syscalls",
-            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
-        ),
+        ("syscalls", SYSCALLS),
         (
             "darwin_io",
             "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
@@ -54,14 +66,7 @@ fn lower(target: native::Target<'_>) -> Result<(Program, Package, Program, nativ
         }
         server.state.snapshots.insert(snapshot, dependency);
     }
-    let mut linked = server.validate(&program)?;
-    let output = server.native_output(&program, &mut linked, target)?;
-    let stdlib = server
-        .state
-        .snapshots
-        .remove(STDLIB)
-        .expect("pinned stdlib archive");
-    Ok((program, linked, stdlib, output))
+    Ok(())
 }
 
 /// Replay the historical archive and compare it with named source at the same interface pins.

@@ -137,6 +137,8 @@ mod bootstrap_tokens;
 mod balance_projection;
 #[cfg(test)]
 mod stdio_entry_projection;
+#[cfg(test)]
+mod stdio_transfer_projection;
 mod native_region;
 mod native_constant;
 mod native_resource;
