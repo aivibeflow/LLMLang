@@ -293,6 +293,19 @@ historical canonical projection. The next direct caller
 `217293a4…` requires its production I/O and launcher closure, so
 the full unified Stage 2 remains open.
 
+The standalone guarded-projector replay now regenerates the link
+literal from the two selected unified publications. It preserves the
+archived source, tokens, callable contracts and metadata fixture.
+The regenerated compiler closure has VersionHash
+`0f92281997cc857f5d7cf2903340cb7449197c5ac5b44b3ea718a35f18560d16`.
+After cold Git import, the replay uses the restored builtin and stdlib
+VersionHashes as the two guard operands and checks the original compiler
+build inputs. File and SQLite on O0 and O3 reproduce the 2,334-byte
+oracle and exercise twelve refusals per build, including rejection of
+the other publication's link metadata by each native form. This
+regenerates the tuple-rewrite closure. The command dispatcher and full
+Stage 2 closure still need separate regeneration and replay.
+
 ### Independent first-block integration (012, 026, 128, 150)
 
 The [assembled replay](draft/build/server/tests/unified_first_block_e2e.py)
