@@ -124,12 +124,16 @@ pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> boo
     let store = candidate["named_text"]["scalar_signature"].is_string()
         && candidate["canonical_body"]["body"]["result"] == "Unit"
         && candidate["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "simd_store";
-    let guarded = candidate["canonical_body"]["body"]["result"] == "Bool"
+    let result = candidate["canonical_body"]["body"]["result"].as_str();
+    let named_byte = matches!(result, Some("Bool" | "Vector<U8>"))
         && candidate.get("named_text").is_some_and(|text| {
             serde_json::from_value::<llmlang_spg::named_function_text::NamedFunctionText>(text.clone())
-                .is_ok_and(|text| text.is_framing_scan() || text.is_guarded_range())
+                .is_ok_and(|text| match result {
+                    Some("Bool") => text.is_framing_scan() || text.is_guarded_range(),
+                    _ => text.byte_copy_body().is_ok_and(|body| body.is_some()),
+                })
         });
-    if !(primitive || store || guarded) {
+    if !(primitive || store || named_byte) {
         return false;
     }
     let mut ast_row = candidate.clone();
@@ -907,6 +911,31 @@ mod tests {
             "provided_contract_hash": "12".repeat(32),
             "arch": "", "os": "",
         })
+    }
+
+    #[test]
+    fn grouped_named_byte_copy_can_reuse_its_exact_existing_ast_row() {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let mut package = unified_package();
+        let signature = llmlang_spg::parse_authored_function_signature(
+            &package.manifest, "(input: ByteSlice) -> ByteVec", |_| unreachable!(),
+        ).unwrap();
+        let source = "{
+            let mut output: Allocation<U8> = allocation::values(slice::len(input));
+            for byte in (input) { allocation::push(&mut output, *byte); }
+            return allocation::into_values(output);
+        }";
+        let body = crate::callable_source::project_byte_collection(&package, signature.clone(), source).unwrap();
+        let expected = AstEnvelope { encoding_version: llmlang_spg::canonical_ast::AST_ENCODING_VERSION, body };
+        assert!(NamedFunctionText::from_byte_copy(source, &signature).unwrap().is_none());
+        let text = NamedFunctionText::from_checked_byte_copy(source, &signature, &expected).unwrap().unwrap();
+        assert!(text.text.contains("for byte in input"));
+        let existing = row_with_body(&mut package, signature.typed, &expected.body);
+        let mut candidate = existing.clone();
+        candidate["named_text"] = json!(text);
+        assert!(same_with_existing_ast(&existing, &candidate));
+        candidate["provided_contract_hash"] = json!("aa".repeat(32));
+        assert!(!same_with_existing_ast(&existing, &candidate));
     }
 
     fn scalar_signature() -> Value {

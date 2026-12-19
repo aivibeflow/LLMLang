@@ -22,6 +22,33 @@ pub(super) struct ByteCopy<'a> {
 }
 
 impl<'a> ByteCopy<'a> {
+    /// Format an admitted copy using its signature and authored local names.
+    /// Authoring must compare the reconstructed body with the checked AST.
+    pub(super) fn render_checked(block: &Block, signature: &Value) -> Result<Option<String>> {
+        let Some(input) = input(signature) else { return Ok(None) };
+        let input: Ident = syn::parse_str(input).map_err(|error| invalid(error.to_string()))?;
+        let [Stmt::Local(storage), Stmt::Expr(Expr::ForLoop(loop_), None), _] = block.stmts.as_slice()
+        else { return Ok(None) };
+        let owner = match &storage.pat {
+            Pat::Type(typed) => typed.pat.as_ref(),
+            pattern => pattern,
+        };
+        let (Pat::Ident(owner), Pat::Ident(byte)) = (owner, loop_.pat.as_ref())
+        else { return Ok(None) };
+        let (owner, byte) = (&owner.ident, &byte.ident);
+        let canonical: Block = syn::parse_quote!({
+            let mut #owner: Allocation<U8> = allocation::values(slice::len(#input));
+            for #byte in #input {
+                allocation::push(&mut #owner, *#byte);
+            }
+            return allocation::into_values(#owner);
+        });
+        if ByteCopy::parse(&canonical).is_err() {
+            return Ok(None);
+        }
+        Ok(Some(compound::render(&canonical)?))
+    }
+
     pub(super) fn parse(block: &'a Block) -> Result<Self> {
         let unsupported = || invalid("expected the named local ByteVec copy");
         let [Stmt::Local(storage), Stmt::Expr(Expr::ForLoop(loop_), None), tail] = block.stmts.as_slice()

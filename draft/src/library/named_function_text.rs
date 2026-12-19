@@ -796,6 +796,29 @@ impl NamedFunctionText {
         }))
     }
 
+    /// Recover canonical copy text for alternate spellings of a checked body.
+    /// Preserve earlier text when the original reader already accepts it.
+    pub fn from_checked_byte_copy(
+        source: &str, signature: &FunctionSignature, expected: &AstEnvelope,
+    ) -> Result<Option<Self>> {
+        let text = if let Some(text) = Self::from_byte_copy(source, signature)? {
+            Some(text)
+        } else {
+            let syntax = compound::parse(source)?;
+            let Some(canonical) = byte_copy::ByteCopy::render_checked(&syntax, &signature.typed)? else {
+                return Ok(None);
+            };
+            Self::from_byte_copy(&canonical, signature)?
+        };
+        if let Some(text) = &text {
+            let replayed = text.byte_copy_body()?.ok_or_else(|| invalid("missing named ByteVec copy"))?;
+            if replayed != *expected {
+                return Err(invalid("named ByteVec copy changes the checked typed AST"));
+            }
+        }
+        Ok(text)
+    }
+
     fn byte_copy_syntax(&self) -> Result<Option<syn::Block>> {
         if self.text.len() > 4096 || !self.text.contains("allocation::into_values(") {
             return Ok(None);

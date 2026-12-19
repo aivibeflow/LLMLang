@@ -22,6 +22,7 @@ COPY = """{
     }
     return allocation::into_values(storage);
 }"""
+GROUPED_COPY = COPY.replace("for byte in bytes", "for byte in (bytes)")
 MOVE = "{ let moved = value; return moved; }"
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 CLAIM = {"op": "put_contract", "id": "claim", "rules": [{"kind": "ensures", "predicate": False}]}
@@ -159,7 +160,7 @@ fn main() {{
     subprocess.run([executable], check=True, timeout=10)
 
 
-def exercise(server, work, store, equivalent=False):
+def exercise(server, work, store, equivalent=False, grouped=False):
     copy_source, move_source = COPY, MOVE
     move_text = "{\n    let moved = value;\n    return moved;\n}"
     if equivalent:
@@ -167,7 +168,9 @@ def exercise(server, work, store, equivalent=False):
                                                           "allocation::into_values(storage)")
         move_source = "{ let moved = (value); moved }"
         move_text = "{\n    let moved = (value);\n    moved\n}"
-    expected_text = {"copy": copy_source, "move": move_text}
+    if grouped:
+        copy_source = GROUPED_COPY
+    expected_text = {"copy": COPY if grouped else copy_source, "move": move_text}
     with session(server, work / "author", store) as client:
         package, identities = author(client, copy_source, move_source)
         hashes = inspect(client, identities, expected_text)
@@ -182,6 +185,15 @@ def exercise(server, work, store, equivalent=False):
         assert all(spaced["identities"][name] == pin for name, pin in identities.items())
         assert publish(client, spaced)["version_hash"] == package["version_hash"]
         assert (package_path / "functions.dump").read_bytes() == original
+        if not equivalent:
+            reopened = client.call("open_workspace", {"package_name": PACKAGE})
+            alternate = COPY if grouped else GROUPED_COPY
+            repeated = apply(client, reopened, "copy-grouping", [
+                COPY_CONTRACT, copy_function(PACKAGE, alternate)[0],
+            ])
+            assert repeated["identities"]["copy"] == identities["copy"]
+            assert publish(client, repeated)["version_hash"] == package["version_hash"]
+            assert (package_path / "functions.dump").read_bytes() == original
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
@@ -210,7 +222,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
-    parser.add_argument("--equivalent-source", action="store_true")
+    spellings = parser.add_mutually_exclusive_group()
+    spellings.add_argument("--equivalent-source", action="store_true")
+    spellings.add_argument("--grouped-copy", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-owned-bytes-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store, args.equivalent_source), sort_keys=True))
+        receipt = exercise(args.server.resolve(strict=True), Path(directory), args.state_store,
+                           args.equivalent_source, args.grouped_copy)
+        print(json.dumps(receipt, sort_keys=True))

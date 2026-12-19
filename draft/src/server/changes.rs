@@ -1826,16 +1826,8 @@ fn put_unified_function(
             llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
                 .map_err(crate::validation)?
         } else {
-            let text = llmlang_spg::named_function_text::NamedFunctionText::from_byte_copy(source, parsed)
-                .map_err(crate::validation)?;
-            if let Some(text) = &text {
-                let replayed = text.byte_copy_body().map_err(crate::validation)?
-                    .ok_or_else(|| invalid("missing named ByteVec copy"))?;
-                if replayed.body != ast.body {
-                    return Err(invalid("named ByteVec copy changes the checked typed AST"));
-                }
-            }
-            text
+            llmlang_spg::named_function_text::NamedFunctionText::from_checked_byte_copy(source, parsed, &ast)
+                .map_err(crate::validation)?
         };
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }

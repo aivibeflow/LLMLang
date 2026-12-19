@@ -84,6 +84,9 @@ The [ownership replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py)
 restores a consuming `ByteVec` move and the shared-to-owned copy through File
 and SQLite at O0 and O3. It checks pointer identity across the move, rejects
 reuse of a consumed binding and compares independent ASTs and BodyHashes.
+Grouping the shared iterator operand in the checked copy also yields the
+existing canonical text with the same local names. Reauthoring either
+spelling preserves the previous publication and FUNCTIONS bytes.
 The [bounded append replay](draft/build/server/tests/unified_stdlib_bounded_append_e2e.py)
 uses the original stdlib contract and tests the preflight, early returns
 and contents. The [range replay](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
@@ -103,7 +106,7 @@ The remaining paths that can write the experimental AST are:
 | Producer | Remaining coverage | Work item |
 | --- | --- | --- |
 | [Guarded byte authoring](draft/src/server/changes.rs) | The shipped scans retain their named text. The exact fixed-length and mode-selected loop forms also accept named text for other pure predicates over the read byte, counter and optional mode. Alternate scan scaffolds and checked range spellings outside the shared named-text subset can still write AST. | 2–3. |
-| [Owned byte and append authoring](draft/src/server/changes.rs) | Spellings outside the named renderer retain the independently checked copy, move or append AST. The consuming alias chain, copy and shipped append use named text. Cold replay also covers equivalent tail and explicit returns, parenthesized moves and bare byte bindings in the existing loops. | 1 and 5. |
+| [Owned byte and append authoring](draft/src/server/changes.rs) | Spellings outside the named renderer retain the independently checked AST. The consuming alias chain, copy and shipped append use named text. Copy authoring can recover its original named allocation and traversal after AST validation. Cold replay also covers equivalent tail and explicit returns, parenthesized moves and bare byte bindings in the existing loops. | 1 and 5. |
 | [Ordinary scalar authoring](draft/src/server/changes.rs) | The ordinary synchronous IR forms tested here use named text, including scalar `ExitStatus` entries with direct and package calls. The producer retains AST where the exact signature or named replay cannot represent the admitted body. Callable-effect signatures stay outside this text slice. | 3 for ordinary flow. 9 for callable effects. |
 | [Offline conversion rehearsal](draft/src/server/migration.rs) | Supported ordinary scalar bodies and local exact calls use the authoring text reader and printer after callee remapping. Cross-package direct pins still fail publication. An original group with one semantic implementation and distinct display names retains the experimental AST within that conversion. Hosted entry signatures outside the named reader still use AST. The four registered builtin wrappers and foreign conversion use text. A demonstrated release pair remains a separate ADR-079 requirement. | U144–U146, cross-cutting. |
 
@@ -3813,6 +3816,7 @@ cargo +1.85.1 build --locked --features unified-conformance --manifest-path draf
 for store in file sqlite; do
   RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_owned_byte_vec_e2e.py draft/build/server/target/debug/llmlang-server --state-store "$store"
 done
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_owned_byte_vec_e2e.py draft/build/server/target/debug/llmlang-server --state-store sqlite --grouped-copy
 ```
 
 ### Bounded shared-byte comparison in unified builds (038, 149)
