@@ -18,6 +18,7 @@ pub(crate) mod file_close;
 pub mod c_string;
 pub mod errno_framing;
 pub mod borrowed_iterators;
+pub mod framing_index;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
@@ -123,6 +124,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         errno_framing::canonical_body(ast)?
     } else if ast["body"]["kind"] == "borrowed_iterator_comparison" {
         borrowed_iterators::canonical_body(ast)?
+    } else if ast["body"]["kind"] == "framing_index_comparison" {
+        framing_index::canonical_body(ast)?
     } else if ast["body"]["kind"] == "checked_c_string" {
         c_string::canonical_active_body(ast)?
     } else if ast["body"]["kind"] == "file_acquisition" {

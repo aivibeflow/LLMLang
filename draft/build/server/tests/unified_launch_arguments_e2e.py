@@ -427,6 +427,71 @@ def check_renderer_call_bounds(rows):
                              for name, premise, claim, outcome in cases]))
 
 
+def capacity_match_witness(source, implementation, contract, symbol):
+    """Run the stock tuple branch with restored providers and a scripted trace."""
+    matched = re.search(r"\bmatch\s*\(\s*call\(.*?\)\s*\{[^{}]*\}", source, re.S)
+    assert matched is not None
+    branch = matched[0]
+    operands = re.compile(
+        rf'\bcall\("{implementation}",\s*"{contract}",\s*(\w+),\s*(\w+)\)'
+    )
+    assert operands.findall(branch) == [("9_i32", "size"), ("size", "1284_i32")], branch
+    branch = operands.sub(r"checked(\1, \2)", branch)
+    assert re.sub(r"\s+", "", branch) == (
+        "match(checked(9_i32,size),checked(size,1284_i32),)"
+        "{(Ok(1),Ok(1))=>(),_=>returnfalse,}"
+    ), branch
+    return f"""
+fn stock_capacity(size: i32, mut checked: impl FnMut(i32, i32) -> Result<i32, ()>) -> bool {{
+    {branch}
+    true
+}}
+
+fn check_stock_capacity() {{
+    for size in [i32::MIN, -1, i32::MAX].into_iter().chain(0..=1285) {{
+        let allowed = stock_capacity(size, |left, right| {{
+            llmlang_native::{symbol}(left, right).map_err(|_| ())
+        }});
+        assert_eq!(allowed, (9..=1284).contains(&size));
+    }}
+
+    let results = [Ok(1), Ok(0), Ok(-1), Err(())];
+    for size in [i32::MIN, 0, 8, 9, 1284, 1285, i32::MAX] {{
+        let expected = [(9, size), (size, 1284)];
+        for first in results {{
+            for second in results {{
+                let mut trace = Vec::new();
+                let mut replies = [first, second].into_iter();
+                let allowed = stock_capacity(size, |left, right| {{
+                    trace.push((left, right));
+                    replies.next().unwrap()
+                }});
+                assert_eq!(trace, expected);
+                assert_eq!(allowed, first == Ok(1) && second == Ok(1));
+            }}
+        }}
+    }}
+
+    let mut short_trace = Vec::new();
+    let mut first_fails = |left, right| {{
+        short_trace.push((left, right));
+        Err::<i32, ()>(())
+    }};
+    assert!(!(first_fails(9, 42) == Ok(1) && first_fails(42, 1284) == Ok(1)));
+    assert_eq!(short_trace, [(9, 42)]);
+    assert_ne!(short_trace, [(9, 42), (42, 1284)]);
+
+    let mut reversed_trace = Vec::new();
+    let mut record = |left, right| {{
+        reversed_trace.push((left, right));
+        Ok::<i32, ()>(1)
+    }};
+    assert!(matches!((record(42, 1284), record(9, 42)), (Ok(1), Ok(1))));
+    assert_ne!(reversed_trace, [(9, 42), (42, 1284)]);
+}}
+"""
+
+
 def check_stock_layout_projection(server, work, launcher):
     rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
@@ -568,8 +633,12 @@ def check_stock_layout_projection(server, work, launcher):
                 assert artifact["build_inputs"] == receipt
                 symbol = artifact["exports"][f"{name}.layout"]
                 capacity_symbol = artifact["exports"][f"{name}.capacity"]
-                run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout", f"""
+                capacity_match = capacity_match_witness(
+                    validator_source, capacity_pin, EMPTY_CONTRACT, capacity_symbol
+                )
+                run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout", capacity_match + f"""
 fn main() {{
+    check_stock_capacity();
     let bytes: Vec<u8> = (0..1285).map(|i| (i * 17) as u8).collect();
     for count in 1..=256 {{
         let end = 4 + 5 * count as usize;
@@ -580,16 +649,10 @@ fn main() {{
     for count in [i32::MIN, -1, 0, 257, i32::MAX] {{
         assert_eq!(llmlang_native::{symbol}(&bytes, count).unwrap(), 0);
     }}
-    for size in [i32::MIN, -1, i32::MAX].into_iter().chain(0..=1285) {{
-        let minimum = llmlang_native::{capacity_symbol}(9, size);
-        let maximum = llmlang_native::{capacity_symbol}(size, 1284);
-        assert_eq!(minimum.unwrap(), i32::from(size >= 9));
-        assert_eq!(maximum.unwrap(), i32::from(size <= 1284));
-    }}
 }}
 """)
     print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
-          f"VersionHash {package['version_hash']}, 1029 layout and 1289 paired capacity cases per build")
+          f"VersionHash {package['version_hash']}, 1029 layout, 1289 capacity and 112 scripted order cases per build")
 
 
 def verify_frame_windows(source):
