@@ -36,6 +36,8 @@ All 23 exact envelopes match the independently parsed wire. Lean verifies 12 uni
 
 For LLMLang, this route shows how a narrow independent checker can consume the actual transport artifact rather than rely on a backend's assertion that it checked the intended obligation. A model-only check can miss a changed bound, and a solver-certificate checker must still validate the formula it consumes. Re-derivation is an alternative for this small arithmetic cohort. Larger theories or models may need independently checked external certificates or different trusted foundations. This result trusts the restricted Python decoder and the mapping from its AST to Lean statements. It checks the resulting propositions in the kernel. It does not prove that mapping for general SMT-LIB, adopt production admission policy, or certify broader source-to-query translation.
 
+The [scoped reuse follow-up](RT-33-NATIVE-VCG-REUSE.md) compares exact receipt and weak cache keys against independently regenerated Lean checks.
+
 ## Reproduction
 
 Use Lean 4.36.0 and CPython 3.12.14. The [runner](NATIVE-VCG-INDEPENDENT-01/check.py) checks the direct-query receipt at `d9d760fdedca3eae745b0fc0c950a2a18bcf9698`. The [evidence](NATIVE-VCG-INDEPENDENT-01/evidence.json) contains the exact generated Lean source, theorem identities and axiom reports, changed wires, and failed-proof identities.
