@@ -51,6 +51,10 @@ The [checkpoint at `1f4b7084`](LATEST-LINK-ANCHORS-01/continuation-1f4b7084.json
 
 The [checkpoint at `b46d058d`](LATEST-LINK-ANCHORS-01/continuation-b46d058d.json) scans 1,485 research documents plus the two root pages. It checks 15,056 link occurrences with zero first-party path or fragment errors. The 82 remaining errors are the same pinned third-party snapshot occurrences. Both hash seeds reproduce the receipt. This check covers the newly linked provenance and VCG reports in that tree.
 
+## Verification continuation checkpoint
+
+The [checkpoint at `960d8fad`](LATEST-LINK-ANCHORS-01/continuation-960d8fad.json) scans 1,495 research documents plus the two root pages. Lychee checks 15,150 link occurrences and finds zero first-party path or fragment errors. The remaining 82 errors have the same historical snapshot identities. Both hash seeds reproduce the receipt. Offline validation does not check the contents of external targets.
+
 ## Reproduction
 
 Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.

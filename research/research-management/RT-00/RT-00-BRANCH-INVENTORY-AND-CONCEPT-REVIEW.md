@@ -67,6 +67,10 @@ The 15 exact-byte groups include four additions since the previous checkpoint. E
 
 See the [checkpoint receipt](BRANCH-INVENTORY-01/continuation-d1561eea.json) and [reconstructible delta](BRANCH-INVENTORY-01/continuation-d1561eea-delta.tsv). Both reproduce byte for byte at Python hash seeds 37 and 91 with the inventory command below and `--branch d1561eea0ea9af6dca9a6495ffbf5a521141b74a`. For the substantive formal claims, see the [separate eleven-study review](RT-00-FORMAL-PUBLIC-CLAIMS.md). Analysis of every near-duplicate, supersession relationship and substantive conflict remains open.
 
+## Verification continuation checkpoint
+
+At `960d8fadfeaa480fd7161ce59cc2a0aebb635a72`, the [inventory receipt](BRANCH-INVENTORY-01/continuation-960d8fad.json) and [reconstructible delta](BRANCH-INVENTORY-01/continuation-960d8fad-delta.tsv) verify 5,582 artifacts, including 1,495 Markdown or MDX documents. The exact delta relative to the earlier main inventory records 1,316 additions, 67 changes and zero removals. Document links reach 3,995 artifacts, and navigation including linked directories reaches all 5,582. The fifteen exact duplicate groups, archival snapshot identities, translation candidates and 38 unresolved third-party local path occurrences agree with the T69 checkpoint. The [independent anchor scan](RT-00-LATEST-LINK-ANCHOR-REPLAY.md#verification-continuation-checkpoint) finds zero first-party errors. Both seed runs reproduced both inventory outputs. The scoped [verification claim audit](RT-00-RECENT-VERIFICATION-CLAIMS.md) checks selected substantive results separately.
+
 ## Concept clauses and consequences
 
 The concept source blobs are unchanged from the latest main-tree companion pass. The new structure check pairs all 85 shared numbered sections or stages and compares all 22 fenced examples exactly. The Russian concept uses English prose for §3.4. The following review reads the technical claims across the shared sections and records significant scope or modality differences. It does not attempt stylistic localization.
