@@ -30,7 +30,7 @@ Both profiles stopped at `0x10041e`. Each run checked 8,582,485 bytes across all
 | Upstream default | 116,898 | 8,465,587 | 6 of 6 |
 | Fast path disabled | 116,866 | 8,465,619 | 6 of 6 |
 
-Each mutation changes the first file-backed byte or the first zero-tail byte of one segment. The observations show that the bytes are present and the tails are zero at handoff. They do not establish whether every zero byte was explicitly written by the loader, since preexisting RAM can already hold zero. The aligned pointer check does not validate the pointed-to Multiboot2 structures. The observation depends on the pinned emulator, BIOS, GRUB media and debugger. It supplies one initial-memory premise for X64-M3. The full boot relation, permission and translation properties after entry, physical conformance and composition to a binary theorem remain open. No timing data was collected.
+Each mutation changes the first file-backed byte or the first zero-tail byte of one segment. The observations show that the bytes are present and the tails are zero at handoff. They do not establish whether every zero byte was explicitly written by the loader, since preexisting RAM can already hold zero. The aligned pointer check does not validate the pointed-to Multiboot2 structures. The observation depends on the pinned emulator, BIOS, GRUB media and debugger. It supplies one initial-memory premise for X64-M3. The full boot relation, permission and translation properties after entry, physical conformance and composition to a binary theorem remain open. No timing data was collected. The [physical load composition proof](RT-38-SEL4-X64-LOAD-COMPOSITION.md) shows when the observed segment relations give a unique combined initial RAM relation.
 
 ## Reproduction
 
