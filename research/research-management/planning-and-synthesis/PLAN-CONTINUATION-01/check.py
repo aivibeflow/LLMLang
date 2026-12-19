@@ -35,6 +35,7 @@ ROADMAPS = {
 ROADMAP_CLOSURES = {
     "VCG-01:": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md",
     "VCG-02:": "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md",
+    "VCG-03:": "research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md",
 }
 
 
