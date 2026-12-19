@@ -35,7 +35,7 @@ This direction groups related research studies without changing their RT identif
 
 - [T04 helper coverage](RT-08/RT-08-HELPER-COVERAGE.md) measures which rebate inputs exhaustive checks of the caller can exercise.
 
-- [ADR-018 — Formal verification backends (Accepted)](../../draft/adr/018-formal-verification-backends.md) · [Матрица проверок и границ поддержки](VERIFICATION-COVERAGE.ru.md)
+- [ADR-018 — Formal verification backends (Accepted)](../../draft/adr/018-formal-verification-backends.md) · [Verification coverage matrix](VERIFICATION-COVERAGE.md) · [Матрица проверок и границ поддержки](VERIFICATION-COVERAGE.ru.md)
 - [Dafny syntax and invariant receipts](RT-07/RT-07-DAFNY-SYNTAX-AND-INVARIANT-RECEIPTS-2026-11-25.md) checks a shared typed affine-loop subset and exact receipt reuse.
 - [Dafny P01–P05 corpus](RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md) checks five fixed contracts and deliberate implementation faults, with two solver profiles and a scoped LLMLang transfer matrix.
 - [Dafny construct transfer](RT-07/RT-07-DAFNY-CONSTRUCT-TRANSFER-2026-11-25.md) compares thirteen documented constructs with candidate LLMLang obligations and evidence boundaries.
