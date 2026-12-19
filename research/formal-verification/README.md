@@ -55,6 +55,7 @@ This direction groups related research studies without changing their RT identif
 - [Full-range scalar commands](RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md) checks six captured Boogie bodies over I64, independently characterizes signed division in Lean and exercises widened native contracts.
 - [I64 public contract refinement](RT-33/RT-33-I64-PUBLIC-REFINEMENT.md) compares 45 emitted predicate groups with independent relations and checks publication across five real bindings.
 - [I64 binding proof reuse](RT-33/RT-33-I64-BINDING-REUSE.md) tests actual verifier work, partial reuse and publication across five revisions of the same workspace.
+- [I64 error refinement](RT-33/RT-33-I64-ERROR-REFINEMENT.md) checks the emitted overflow relations, source and contract counterexamples, and the interaction between body verification and compatibility when a provider outcome is missing.
 - [Production backend correspondence replays](RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) — exact scalar Boogie capture with native checks and a [direct Z3 F64 companion](RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) with a finite bit-pattern oracle.
 
 - [Proof and test execution costs](PROOF-OBLIGATION-BENCHMARK/PROOF-AND-TEST-COST-2026-11-25.md) compares pinned proof and finite-oracle phases across three evidence packages.
