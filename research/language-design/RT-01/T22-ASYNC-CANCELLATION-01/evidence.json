@@ -1,0 +1,969 @@
+{
+  "checkpoint_order": [
+    "after_begin",
+    "after_debit",
+    "after_credit",
+    "after_commit",
+    "before_release"
+  ],
+  "first_divergence": {
+    "cancel_published": {
+      "expected": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            true,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "initial": [
+        8,
+        0,
+        0
+      ],
+      "observed": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            true,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Cancelled"
+      },
+      "requested": [
+        "after_commit"
+      ],
+      "transfer": [
+        0,
+        1,
+        5
+      ]
+    },
+    "early_completion": {
+      "expected": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "initial": [
+        8,
+        0,
+        0
+      ],
+      "observed": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "complete",
+          "release"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "requested": [],
+      "transfer": [
+        0,
+        1,
+        5
+      ]
+    },
+    "hidden_debit": {
+      "expected": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "initial": [
+        8,
+        0,
+        0
+      ],
+      "observed": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "requested": [],
+      "transfer": [
+        0,
+        1,
+        5
+      ]
+    },
+    "leaked_debit": {
+      "expected": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "initial": [
+        8,
+        0,
+        0
+      ],
+      "observed": {
+        "checkpoints": [
+          [
+            "after_begin",
+            [
+              [
+                8,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_debit",
+            [
+              [
+                3,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_credit",
+            [
+              [
+                3,
+                0,
+                0
+              ],
+              []
+            ],
+            false,
+            true
+          ],
+          [
+            "after_commit",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ],
+          [
+            "before_release",
+            [
+              [
+                3,
+                5,
+                0
+              ],
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ]
+            ],
+            false,
+            true
+          ]
+        ],
+        "depth": 0,
+        "events": [
+          "acquire",
+          "begin",
+          "debit",
+          "credit",
+          "commit",
+          "release",
+          "complete"
+        ],
+        "lease_held": false,
+        "outside": [
+          [
+            3,
+            5,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "terminal": "Completed(OK)"
+      },
+      "requested": [],
+      "transfer": [
+        0,
+        1,
+        5
+      ]
+    }
+  },
+  "python": "3.12.14",
+  "results": {
+    "cancel_published": {
+      "Cancelled": 120,
+      "Completed(OK)": 8,
+      "delivered": 184,
+      "divergent": 8,
+      "reader_observations": 368,
+      "runs": 128,
+      "sha256": "eefd9dedf229a622336172fad87defd00c04d7f537145aa2e12475b6d80e35ab",
+      "terminal": 8
+    },
+    "early_completion": {
+      "Cancelled": 112,
+      "Completed(OK)": 16,
+      "delivered": 184,
+      "divergent": 128,
+      "events": 128,
+      "reader_observations": 368,
+      "runs": 128,
+      "sha256": "43db8a15b146e494ba6efc9c93701118109160defb2e2607dc6c879437e43b27"
+    },
+    "hidden_debit": {
+      "Cancelled": 96,
+      "Completed(OK)": 32,
+      "checkpoints": 64,
+      "delivered": 176,
+      "divergent": 64,
+      "events": 32,
+      "outside": 16,
+      "reader_observations": 352,
+      "runs": 128,
+      "sha256": "31ca43789eff4f74fe18930ef81b6c1107ad72fb45e7a3690b57ae5410af413a",
+      "terminal": 16
+    },
+    "leaked_debit": {
+      "Cancelled": 112,
+      "Completed(OK)": 16,
+      "checkpoints": 64,
+      "delivered": 184,
+      "divergent": 64,
+      "outside": 48,
+      "reader_observations": 368,
+      "runs": 128,
+      "sha256": "2194ada2582f727d397ae834ef591e104e14e187bb62b5b6023ea13fa66e1d7a"
+    },
+    "reference": {
+      "Cancelled": 112,
+      "Completed(OK)": 16,
+      "delivered": 184,
+      "reader_observations": 368,
+      "runs": 128,
+      "sha256": "5d85bfdf39ffb29f178b62894a861e6cd9791468b8d9f7bd08d518134bf62213"
+    }
+  },
+  "sources_sha256": {
+    "agent-test-tasks/examples/T22-asynchronous-cancellation.md": "a9f9e7301f61a998965b4d8dc2e4cad05a81415a797f20d15e72c4ce61ddb38f",
+    "research/language-design/RT-01/T21-NESTED-TRANSACTIONS-01/run.py": "2d5baf64b83ffcf337648228219baf8172041e5b4d0512e300a6304edf14d2c2",
+    "research/language-design/RT-01/T22-ASYNC-CANCELLATION-01/run.py": "e8fed8a6609435b5a4dba29498fb66cf068c7d62d647040c1ef399a0d2625821"
+  },
+  "sqlite": "3.53.1"
+}
