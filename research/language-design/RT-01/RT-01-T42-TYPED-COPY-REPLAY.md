@@ -26,6 +26,8 @@ On Linux, inaccessible pages surround the source's read-only and the destination
 
 The saved research receipt becomes inapplicable after changing the exact body, signature, contract, profile or ordered observation scope. These are five separate identity controls on the research binding, with the shifted body also executed natively. The scoped proof gives a useful plan for a generalized typed SPG-to-Lean adapter. Production selection requires a checked parser and lowering theorem and evidence of the applicable native memory premises. Dynamic interleavings, machine resource bounds and a general access-trace proof remain open.
 
+The [operational follow-up](RT-01-T42-OPERATIONAL-COPY.md) matches the two exact stored bodies and proves the full forward-cursor trace against the independent prefix model. It retains the source adapter and native applicability premises.
+
 ## Reproduce
 
 Use CPython 3.12.14, Lean 4.36.0, GCC 14.2.0 and the locked LLMLang server with Rust 1.85.1 on Linux x86-64. The [runner](T42-TYPED-COPY-REPLAY-01/run.py) checks the [Lean adaptation](T42-TYPED-COPY-REPLAY-01/Trace.lean), publishes the [source](T42-TYPED-COPY-REPLAY-01/copy.llmlang), and invokes the [native guard](T42-TYPED-COPY-REPLAY-01/guard.c). The [ledger](T42-TYPED-COPY-REPLAY-01/evidence.json) retains exact source, subject, tool and artifact identities, proof assumptions and observations. Hash seeds 7 and 37 agree after removing four fresh ELF digests. No timings are measured. The Mermaid flow was inspected against the runner. GitHub rendering remains unverified.
