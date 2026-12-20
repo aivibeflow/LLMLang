@@ -803,7 +803,8 @@
         "r10": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
         "r11": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
         "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
-        "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md"
+        "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md",
+        "r14": "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md"
       },
       "criteria": [
         {
@@ -840,7 +841,8 @@
             "r8",
             "r9",
             "r10",
-            "r12"
+            "r12",
+            "r14"
           ]
         },
         {

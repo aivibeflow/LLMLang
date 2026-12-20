@@ -125,6 +125,8 @@ invalidation, cache hits and proof/checker overhead. Pin hardware, configs,
 warmups and sample counts; publish raw JSON/CSV and analysis scripts when
 measurements exist. Do not fabricate performance estimates.
 
+The [ordinary state proof polarity study](RT-33-SMT-STATE-POLARITY.md) checks the original generated certificate and both changed-source model routes at their exact query keys. The deployed strict-policy test remains open.
+
 ## Open decisions and migration gates
 
 Compare checker-first, external-only and full rewrite; checker-first avoids

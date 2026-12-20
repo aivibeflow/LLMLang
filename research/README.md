@@ -116,6 +116,10 @@ The [pinned contract feedback trial](language-design/RT-01/RT-01-CONTRACT-FEEDBA
 
 The [ExecSpec retry qualification](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md) checks exact per-session presentation settings before a second strict proof-only attempt.
 
+The [ordinary state polarity study](formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md) checks exact generated proof/model evidence and retained-certificate applicability across source changes.
+
+The [branch-local bound migration replay](toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md) verifies independently rederived call identities and ordinary native observations on both sides of a targeted provider edit.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

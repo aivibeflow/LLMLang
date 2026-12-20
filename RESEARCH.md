@@ -4189,6 +4189,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 exact resource boundaries in the initial DIMACS and LRAT text checker](research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md)
   - [RT-33 necessary guards for admission of an exact DIMACS and LRAT pair](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md)
   - [RT-33 — The Alethe certificate writer cutoff in ordinary publication](research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md)
+  - [Alethe proof and countermodels across ordinary constructor changes](research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md)
 - **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
@@ -4622,6 +4623,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Verified caller revisions at the ordinary Toolchain commit boundary](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md)
   - [On-demand bound receiver effects after ordinary caller repair](research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md)
   - [Ordinary caller migration with single omitted operations](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md)
+  - [Branch-local bound caller migration with two exact targets](research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.

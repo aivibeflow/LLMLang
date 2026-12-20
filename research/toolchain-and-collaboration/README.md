@@ -1,5 +1,6 @@
 # Toolchain, build, storage and collaboration
 
+- [Branch-local bound migration replay](RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md) checks two exact bound targets, their compatibility hashes and native values after rebinding one implementation.
 - [On-demand effect migration recovery](RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md) repairs the exact failed-rebind workspace, rejects a stale commit, and checks selected and bypassed offloads through cold native builds.
 
 - [Cross-crate consumed edit replay](RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md) observes real stock Rust reuse after an exact upstream and adapter update, including released API refusal and distinct whole ELF identities.

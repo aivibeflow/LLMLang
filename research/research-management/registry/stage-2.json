@@ -845,7 +845,8 @@
         "r12": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md",
         "r13": "research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md",
         "r14": "research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md",
-        "r15": "research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md"
+        "r15": "research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md",
+        "r16": "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md"
       },
       "criteria": [
         {
@@ -899,7 +900,8 @@
           "status": "open",
           "evidence": [
             "r11",
-            "r15"
+            "r15",
+            "r16"
           ]
         }
       ]
