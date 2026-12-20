@@ -1,0 +1,13 @@
+{
+  "provider_reference": {"canonicalBody": "{ self.upper = 2i64; self.lower = 1i64; }"},
+  "provider_changed": {"canonicalBody": "{ self.upper = 2i64; self.lower = 2i64; }"},
+  "caller_reference": {"canonicalBody": "{ call(\"@provider@\", \"@plain@\", &mut self.left.base); self.left.base.upper = 2i64; }"},
+  "caller_redirect": {"canonicalBody": "{ call(\"@provider@\", \"@plain@\", &mut self.left.base); self.left.base.lower = 2i64; }"},
+  "position_reference": {"canonicalBody": "{\n    let mut index: Usize = 0;\n    for item in value {\n        if predicate(item) { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"},
+  "position_stutter": {"canonicalBody": "{\n    let mut index: Usize = 0;\n    for item in value {\n        if predicate(item) { return Some(index); }\n        index = index + 0;\n    }\n    None\n}"},
+  "position_skip": {"canonicalBody": "{\n    let mut index: Usize = 0;\n    for item in value {\n        if predicate(item) { return Some(index); }\n        index = index + 2;\n    }\n    None\n}"},
+  "scalar_leaf": {"canonicalBody": [["return", ["i64", 0]]]},
+  "scalar_acyclic": {"canonicalBody": [["if", ["gt", ["var", "n"], ["i64", 0]], [["return", {"callee_impl_hash": {"local": "leaf"}, "required_contract_hash": {"local": "zero"}, "arguments": [["sub", ["var", "n"], ["i64", 1]]]}]], [["return", ["i64", 0]]]]]},
+  "scalar_decrease": {"canonicalBody": [["if", ["gt", ["var", "n"], ["i64", 0]], [["return", {"callee_impl_hash": {"local": "count"}, "required_contract_hash": {"local": "zero"}, "arguments": [["sub", ["var", "n"], ["i64", 1]]]}]], [["return", ["i64", 0]]]]]},
+  "scalar_stutter": {"canonicalBody": [["if", ["gt", ["var", "n"], ["i64", 0]], [["return", {"callee_impl_hash": {"local": "count"}, "required_contract_hash": {"local": "zero"}, "arguments": [["var", "n"]]}]], [["return", ["i64", 0]]]]]}
+}

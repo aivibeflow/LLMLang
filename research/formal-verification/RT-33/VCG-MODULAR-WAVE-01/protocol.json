@@ -1,0 +1,47 @@
+{
+  "id": "VCG-MODULAR-WAVE-01",
+  "study": "vcg-04-modular-generation",
+  "criteria": ["c3", "c4"],
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "serverTree": "13334cefbc0292e144faf2ac0044bab31259426c",
+  "libraryTree": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+  "cargoLockBlob": "afa57b127593dbc905698fa6986099fac0578f43",
+  "toolchain": {"platform": "Linux x86_64", "rustc": "1.85.1 (4eb161250 2025-03-15)", "cargo": "1.85.1", "python": "3.12.14", "z3": "4.13.3", "z3Sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c", "serverBuild": "cargo +1.85.1 build --offline --locked --manifest-path draft/build/server/Cargo.toml --bin llmlang-server", "cargoProfileDevDebug": "0"},
+  "question": "Can the ordinary native state generator distinguish a locally conforming replacement provider from a redirected caller write at the enclosing invariant, and can the ordinary iterator generator distinguish a stagnant cursor from a strictly increasing but semantically incorrect cursor? Where does exact scalar recursion stop?",
+  "arms": {
+    "call_reference": {"provider": "provider_reference", "caller": "caller_reference", "ownerCapFailures": [], "publish": true},
+    "call_provider": {"provider": "provider_changed", "caller": "caller_reference", "ownerCapFailures": [[1, 2], [2, null]], "publish": false},
+    "call_redirect": {"provider": "provider_reference", "caller": "caller_redirect", "ownerCapFailures": [[2, null]], "publish": false},
+    "position_reference": {"stride": 1, "overflow": false, "preservation": false, "progress": false, "publish": true},
+    "position_stutter": {"stride": 0, "overflow": false, "preservation": true, "progress": true, "publish": false},
+    "position_skip": {"stride": 2, "overflow": true, "preservation": true, "progress": false, "publish": false},
+    "scalar_acyclic": {"author": "accepted", "edge": "count to leaf"},
+    "scalar_decrease": {"author": "Conflict", "rank": "n-1 < n at n > 0"},
+    "scalar_stutter": {"author": "Conflict", "rank": "n < n fails at n = 1"}
+  },
+  "stateProtocol": {
+    "languageVersion": "2.5.8.1.1",
+    "package": "modular_wave",
+    "path": ["left", "base"],
+    "fields": ["lower", "upper", "reserve"],
+    "ruleSemantics": ["leaf write: upper <= 2", "leaf exit: lower <= upper", "owner write: left.base.lower <= 1", "owner exit: reserve after equals reserve before"],
+    "expected": "Both providers prove their two leaf write controls and leaf exit. The caller emits two leaf write rules at each of two nested provider steps and the final direct caller write (one leaf cap and one owner cap per write), three pre-call invariant observations, one provider exit order, one caller exit order and one caller exit frame. Every row binds its required scope, exact provider and ordered footprint where applicable. Reference verifies and publishes. Both mutations require refusal for the named cap rows only. Reserve is unchanged for every compared transition.",
+    "independentInputs": "lower and upper in [-1,0,1,2,3], and reserve in [-1,0,1]. Apply exact entry invariants, run the three literal writes, and derive each ordered event footprint and violating role. Compare preview, rerun reference verification warm before commit, and cold matched arms in independent catalogs."
+  },
+  "loopProtocol": {
+    "languageVersion": "2.5.8.1.1",
+    "package": "stdlib",
+    "predicate": "first_observation(value, predicate)",
+    "expected": "Two native sequence summary roles for each arm, body conformance and public refinement, with one combined negated query. Both changed arms reach that generator and produce a countermodel. On a yielded false callback and representable update, stride 0 violates strict cursor progress and preservation, while stride 2 violates preservation despite progressing. Stride 2 also violates the directed nonlegacy overflow check at max_usize-1. No separate total-termination role is predicted. An unbounded supplier may return Some forever despite local cursor advancement until machine-width overflow. The abstract finite residual rank needs a separate actual supplier bound and normal returns.",
+    "independentInputs": "All combinations at cursors 0 through 5 of yielded and callback Boolean, prefix-correct arrays, plus representable boundary heads max_usize-2, max_usize-1 and max_usize. Derive init, next result, preservation, cursor progress, overflow and exit independently of the emitted syntax. Interpret relevant formulas in the actual query on this basis. On directed maximum heads check overflow locally when a finite quantified prefix cannot be enumerated."
+  },
+  "recursionProtocol": {
+    "languageVersion": "0.1.0.0.0",
+    "signature": "(n: I64) -> I64",
+    "contract": "result == 0",
+    "expected": "Ordinary authoring resolves the same-shaped noncyclic local edge. The two exact self references are rejected atomically during local identity resolution, with no emitted native recursion obligation. Compare workspace revision before/after. Do not run the recursive bodies. An expected guard and rank are independent semantic premises, with no claim of native rank generation."
+  },
+  "receiptControls": ["Delete one source-required caller role", "Duplicate one role", "Use provider from the reference for the changed-provider expected result", "Bind a selected row to the other caller", "Change a row verdict without changing its input"],
+  "budget": {"seedOrder": [37, 91], "ordinaryCatalogsPerSeed": 9, "mcpSecondsPerCall": 30, "maxSecondsPerSeed": 180, "toolIdentity": "Verify actual binary digest and versions at capture and compare repeats. No timing comparison, model prompts, network calls from fixtures, or execution of recursive bodies."},
+  "decisionRule": "Every arm is included. A missing or extra expected role, misbound scope, disagreement with event semantics, refused positive, admitted negative or timeout falsifies that corresponding scoped prediction. Record discrepancies as such. Refusal before native generation is outside support. A detached omission check tests the independent auditor only. Do not close c3 or c4 without ordinary production termination and recursive evidence and independently checked removal behavior at the required admission boundary."
+}
