@@ -1,0 +1,19 @@
+{
+  "checks_per_profile": 13,
+  "observations": 26,
+  "cases": {
+    "reference": 2,
+    "invalid-index": 2,
+    "wrong-existing-index": 2,
+    "missing-proof-end": 2,
+    "extra-proof-byte": 2,
+    "malformed-delimiter": 2,
+    "missing-query-end": 2,
+    "undeclared-symbol": 2,
+    "satisfiable-control": 2,
+    "eight-variables": 2,
+    "nine-variables": 2,
+    "8192-bytes": 2,
+    "8193-bytes": 2
+  }
+}
