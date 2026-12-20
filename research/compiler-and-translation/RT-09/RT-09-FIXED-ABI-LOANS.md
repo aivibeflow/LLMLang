@@ -1,5 +1,11 @@
 # Fixed-extent exclusive ABI loans
 
+**Study:** `fixed-abi-loan-evidence`
+
+The registry preserves the existing archive and model observations as
+historical evidence. The criterion for deriving the complete active
+caller loan remains open.
+
 - **Research item** — RT-09 and unified package tasks U124 and U126
 - **Status** — Candidate model with executable checks
 - **Outcome** — Supported in the bounded layout and substitution model

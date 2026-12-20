@@ -577,6 +577,9 @@ Compare candidate SPG object envelopes and rules for rebuilding derived stores f
 - [x] Determine which SPG object envelopes support exact reconstruction of a replica from Git. Rebuild derived stores under each candidate envelope after interrupted writes and communication loss. Compare the recovered object graph and references with the pinned source and list untested power-loss guarantees. [Evidence](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md) The [replica envelope recovery](research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) restores all three candidate object layouts after local transport loss and interrupted writes and verifies exact graph and reference identities.
   [Study `replica-object-recovery`](research/research-management/registry/stage-4.json)
 
+- [ ] Attribute memory to each scale-test stage. The [bounded large-SPG report](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md) records historical stage times and whole-process memory. Per-stage memory attribution remains open.
+  [Study `unified-spg-scale`](research/research-management/registry/stage-4.json)
+
 ## 4.2 Git representation and repository model
 
 **Estimated research complexity:** **6/10** — repository mapping and semantic versioning need consistency with SPG identity.
@@ -767,6 +770,9 @@ Start with an explicit reference semantics for the subset shared by the backends
 
 - [x] Compare direct lowering from typed SPG with lowering through a normalized target-independent IR. Track source locations, errors, ordered effects and proof obligations on identical inputs. Report divergences and the cost of each translation step. [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts shared resolved typed SPG semantics but leaves the internal layout of the lowering boundary open. [Bounded direct and normalized native lowering](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md).
   [Study `direct-and-normalized-lowering`](research/research-management/registry/stage-6.json)
+
+- [ ] Derive and replay a complete fixed output loan in the current typed caller and selected native output. The [fixed ABI loan report](research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md) records the bounded geometry comparison and historical Linux wrapper observations.
+  [Study `fixed-abi-loan-evidence`](research/research-management/registry/stage-6.json)
 
 Recommend an IR boundary and document the preservation argument, assumptions and unresolved cases for each route. [ADR-076](draft/adr/076-target-profile-capability-bitset.md) accepts textual feature sets, `only_features` over the exact reachable closure, and the composite C11/Rust bootstrap profile. Track implementation of the adopting rule and metadata encodings, target-aware analysis, profile admission and backend conformance separately. Accepted selectors do not imply target support.
 

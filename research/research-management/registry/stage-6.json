@@ -2,6 +2,24 @@
   "version": 1,
   "studies": [
     {
+      "id": "fixed-abi-loan-evidence",
+      "goal": "Check when a fixed exclusive local loan supplies the geometry and lifetime required by a returning foreign ABI call.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Derive the complete live, fresh and exclusive output loan from a resolved typed caller and check that the selected emitted operand preserves its address, extent and alignment.",
+          "status": "open",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "direct-and-normalized-lowering",
       "goal": "Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.",
       "status": "completed",

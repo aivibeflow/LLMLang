@@ -1,6 +1,10 @@
 # ADR-073/074/075 large-SPG scale measurements (2026-12-15)
 
-Study: **LARGE-SPG-SCALE-01** · plan item 135 ("Test large SPGs") · base revision `9e34bcd4` (branch `implement/adr-073-075-bigspg`)
+**Study:** `unified-spg-scale`
+
+Experiment **LARGE-SPG-SCALE-01** covers plan item 135 ("Test large SPGs") at base revision `9e34bcd4` on `implement/adr-073-075-bigspg`.
+
+The registry preserves the existing measurements as historical evidence and leaves stage-specific memory attribution open.
 
 Status: bounded measured observation on one machine. The study adopts no language semantics and changes no accepted decision; it fills the measurement gap plan item 135 records.
 

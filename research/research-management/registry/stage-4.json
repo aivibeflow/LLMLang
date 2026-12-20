@@ -2,6 +2,24 @@
   "version": 1,
   "studies": [
     {
+      "id": "unified-spg-scale",
+      "goal": "Measure time and memory across the five large unified SPG surfaces in plan item 135.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Attribute memory use to each measured stage on the matched fixture and distinguish it from the whole-process high-water mark.",
+          "status": "open",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "replica-object-recovery",
       "goal": "Determine which SPG object envelopes support exact reconstruction of a replica from Git.",
       "status": "completed",
