@@ -1,0 +1,365 @@
+{
+  "archived_seeds": [
+    {
+      "artifact_sha256": "bb035bdb5e6e00a3cfacb335639fa0c7ad31617a6c36870984877a08624001eb",
+      "implementation": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+      "instruction_receipt_sha256": "3efc03df3520a5c54f2d0b85ec757ad818ed41929c305a7c996ec030b2223699",
+      "linked_code_projection_sha256": "b9fd0641ade6a1577cb6bdd9720af8c3327e7b6367d329696d43ab49055e00e3",
+      "native_stream_sha256": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+      "reader_sha256": "41abc70ab330daa3ce5d1d35e3b8d18dbc7193088204a9fdbe2e4c6c1c139a62",
+      "seed": 37,
+      "snapshot": "7db8205c64cf32a22d9f750ccd329c6aeb25aec2c09d0c0c1c6108af2d825338",
+      "source_body_sha256": "244f893b95a3c27aa418c1e6a7743962cf5ad48ca1aaa1c487759783b27e0373",
+      "zero_rows_checked": 4
+    },
+    {
+      "artifact_sha256": "825d91ee28d5e645f3abf5039b27719c7b07783566d8bc23e45b653478b63e96",
+      "implementation": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+      "instruction_receipt_sha256": "3efc03df3520a5c54f2d0b85ec757ad818ed41929c305a7c996ec030b2223699",
+      "linked_code_projection_sha256": "b9fd0641ade6a1577cb6bdd9720af8c3327e7b6367d329696d43ab49055e00e3",
+      "native_stream_sha256": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+      "reader_sha256": "7f0d650490c63cdc99f9d064bc24368ea604f762efb2c8e6028f3776bcd224c4",
+      "seed": 91,
+      "snapshot": "f42e1343f6f2a50979a71307dabc00cafabc8d94bacdd114383029d97d1ceade",
+      "source_body_sha256": "244f893b95a3c27aa418c1e6a7743962cf5ad48ca1aaa1c487759783b27e0373",
+      "zero_rows_checked": 4
+    }
+  ],
+  "assumed_abi_memory_trace": [
+    [
+      "read",
+      "magnitude",
+      8,
+      2
+    ],
+    [
+      "read",
+      "donor",
+      8,
+      2
+    ],
+    [
+      "read",
+      "magnitude",
+      0,
+      8
+    ],
+    [
+      "write",
+      "result",
+      0,
+      8
+    ],
+    [
+      "write",
+      "result",
+      8,
+      2
+    ]
+  ],
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "mnemonic_independence": true,
+  "pins": {
+    ".github/workflows/llmlang-server.yml": {
+      "main": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+      "matches": true,
+      "recorded": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c"
+    },
+    "draft/build/server/mcp_client.py": {
+      "main": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+      "matches": true,
+      "recorded": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f"
+    },
+    "draft/build/server/run_timing.py": {
+      "main": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+      "matches": true,
+      "recorded": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a"
+    },
+    "draft/build/server/tests/f80_copysign_target.py": {
+      "main": "5aa00881ee96db17c0d51518652c64a59e867ff0b5191ff2fa562ee58b2f9f6d",
+      "matches": true,
+      "recorded": "5aa00881ee96db17c0d51518652c64a59e867ff0b5191ff2fa562ee58b2f9f6d"
+    },
+    "draft/build/server/tests/fp8_widening_target.py": {
+      "main": "5a337a4a8f7eb14952b94b0d6eac826c1a71f436455a22c267a8656284240f8f",
+      "matches": true,
+      "recorded": "5a337a4a8f7eb14952b94b0d6eac826c1a71f436455a22c267a8656284240f8f"
+    },
+    "draft/build/server/tests/mcp_e2e.py": {
+      "main": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+      "matches": true,
+      "recorded": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+    },
+    "draft/build/server/tests/mcp_test_daemon.py": {
+      "main": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+      "matches": true,
+      "recorded": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+    },
+    "draft/build/server/tests/package_certificates_target.py": {
+      "main": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+      "matches": true,
+      "recorded": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc"
+    },
+    "draft/src/server/float_verification.rs": {
+      "main": "73d48e31c969b75fefb05647626681d668eb8b9dca709d850536d55e568ed01e",
+      "matches": true,
+      "recorded": "73d48e31c969b75fefb05647626681d668eb8b9dca709d850536d55e568ed01e"
+    },
+    "draft/src/server/floating_native.rs": {
+      "main": "18056e98132c7f7dcd422bb86c216d0a0f1a783349aaa0e3f94c792badc13796",
+      "matches": true,
+      "recorded": "18056e98132c7f7dcd422bb86c216d0a0f1a783349aaa0e3f94c792badc13796"
+    },
+    "draft/src/server/native_f80.rs": {
+      "main": "fe4425c1737954907b84ac58f94eadf9e6098ec70a142676cb445e36204b5167",
+      "matches": true,
+      "recorded": "fe4425c1737954907b84ac58f94eadf9e6098ec70a142676cb445e36204b5167"
+    },
+    "draft/src/server/upgrade/f80_copysign.llm": {
+      "main": "14e4aa62480639ca4032f5ea7142485febb4b9f9998a7e070b60fabf9730696a",
+      "matches": true,
+      "recorded": "14e4aa62480639ca4032f5ea7142485febb4b9f9998a7e070b60fabf9730696a"
+    }
+  },
+  "result": {
+    "altered_bytes_sha256": "ae0707ece4f1c9fda68d8ca0fa9e83b503d83821fefd3fd6c1f20887ee29ffec",
+    "altered_strong_rejections": 65536,
+    "altered_zero_insensitive_rejections": 65534,
+    "decoded": [
+      {
+        "end": 4,
+        "offset": 0,
+        "semantics": [
+          "load",
+          2,
+          0,
+          6,
+          8,
+          4
+        ]
+      },
+      {
+        "end": 9,
+        "offset": 4,
+        "semantics": [
+          "and",
+          4,
+          0,
+          32767
+        ]
+      },
+      {
+        "end": 13,
+        "offset": 9,
+        "semantics": [
+          "load",
+          2,
+          1,
+          2,
+          8,
+          4
+        ]
+      },
+      {
+        "end": 19,
+        "offset": 13,
+        "semantics": [
+          "and",
+          4,
+          1,
+          4294934528
+        ]
+      },
+      {
+        "end": 21,
+        "offset": 19,
+        "semantics": [
+          "or",
+          4,
+          1,
+          0
+        ]
+      },
+      {
+        "end": 24,
+        "offset": 21,
+        "semantics": [
+          "load",
+          8,
+          2,
+          6,
+          0,
+          8
+        ]
+      },
+      {
+        "end": 26,
+        "offset": 24,
+        "semantics": [
+          "test",
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "end": 29,
+        "offset": 26,
+        "semantics": [
+          "set",
+          "nz",
+          0
+        ]
+      },
+      {
+        "end": 32,
+        "offset": 29,
+        "semantics": [
+          "test",
+          8,
+          2,
+          2
+        ]
+      },
+      {
+        "end": 36,
+        "offset": 32,
+        "semantics": [
+          "set",
+          "ns",
+          6
+        ]
+      },
+      {
+        "end": 39,
+        "offset": 36,
+        "semantics": [
+          "xor",
+          1,
+          6,
+          0
+        ]
+      },
+      {
+        "end": 49,
+        "offset": 39,
+        "semantics": [
+          "const",
+          8,
+          6,
+          13835058055282163712
+        ]
+      },
+      {
+        "end": 53,
+        "offset": 49,
+        "semantics": [
+          "cmov",
+          8,
+          6,
+          2
+        ]
+      },
+      {
+        "end": 58,
+        "offset": 53,
+        "semantics": [
+          "const",
+          4,
+          2,
+          32767
+        ]
+      },
+      {
+        "end": 61,
+        "offset": 58,
+        "semantics": [
+          "cmov",
+          4,
+          2,
+          1
+        ]
+      },
+      {
+        "end": 64,
+        "offset": 61,
+        "semantics": [
+          "copy",
+          8,
+          0,
+          7
+        ]
+      },
+      {
+        "end": 67,
+        "offset": 64,
+        "semantics": [
+          "store",
+          8,
+          7,
+          6,
+          0
+        ]
+      },
+      {
+        "end": 71,
+        "offset": 67,
+        "semantics": [
+          "store",
+          2,
+          7,
+          2,
+          8
+        ]
+      },
+      {
+        "end": 72,
+        "offset": 71,
+        "semantics": [
+          "ret"
+        ]
+      }
+    ],
+    "grid_cases": 131072,
+    "positive_differences": 0,
+    "signed_zero": [
+      {
+        "altered": "00000000000000000000",
+        "donor": "00000000000000000000",
+        "expected": "00000000000000000000",
+        "magnitude": "00000000000000000000",
+        "reference": "00000000000000000000",
+        "strong_rejected": false,
+        "zero_insensitive_rejected": false
+      },
+      {
+        "altered": "00000000000000000000",
+        "donor": "00000000000000000080",
+        "expected": "00000000000000000080",
+        "magnitude": "00000000000000000000",
+        "reference": "00000000000000000080",
+        "strong_rejected": true,
+        "zero_insensitive_rejected": false
+      },
+      {
+        "altered": "00000000000000000000",
+        "donor": "00000000000000000000",
+        "expected": "00000000000000000000",
+        "magnitude": "00000000000000000080",
+        "reference": "00000000000000000000",
+        "strong_rejected": false,
+        "zero_insensitive_rejected": false
+      },
+      {
+        "altered": "00000000000000000000",
+        "donor": "00000000000000000080",
+        "expected": "00000000000000000080",
+        "magnitude": "00000000000000000080",
+        "reference": "00000000000000000080",
+        "strong_rejected": true,
+        "zero_insensitive_rejected": false
+      }
+    ],
+    "unsupported_opcode": "unsupported opcode cc at 71"
+  }
+}
