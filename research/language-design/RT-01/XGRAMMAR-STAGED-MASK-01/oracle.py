@@ -26,7 +26,8 @@ def parse(text):
     for stage in row["stages"]:
         if type(stage) is not dict or set(stage) != {"binding", "source"}:
             return None
-        if stage["binding"] not in {"primary", "alternate"} or type(stage["source"]) is not str:
+        if (type(stage["binding"]) is not str or stage["binding"] not in ("primary", "alternate")
+                or type(stage["source"]) is not str):
             return None
     return row
 

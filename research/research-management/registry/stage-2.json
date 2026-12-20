@@ -603,7 +603,8 @@
         "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
         "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md",
         "r9": "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md",
-        "r10": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md",
+        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md"
       },
       "criteria": [
         {
@@ -636,7 +637,8 @@
             "r6",
             "r7",
             "r8",
-            "r10"
+            "r10",
+            "r11"
           ]
         },
         {

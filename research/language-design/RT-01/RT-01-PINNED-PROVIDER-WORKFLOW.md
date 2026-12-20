@@ -34,8 +34,9 @@ have separate acceptance roles.
 ## Scope and method
 
 The [protocol](PINNED-PROVIDER-WORKFLOW-01/protocol.json) and
-[task roster](PINNED-PROVIDER-WORKFLOW-01/tasks.json) were fixed at
-`3384d9c7`. Development uses the exact public
+[task roster](PINNED-PROVIDER-WORKFLOW-01/tasks.json) are published at
+`b5b2906b`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not establish the order of the
+initial roster (`3384d9c7`), correction (`a1d5cf9d`) and inference. Development uses the exact public
 [T03](../../../agent-test-tasks/examples/T03-extract-the-pricing-rule.md)
 and [T04](../../../agent-test-tasks/examples/T04-capped-member-discount.md)
 behavior and complete stated domains. One held-out public configuration
@@ -73,7 +74,7 @@ scalar body or textual LLMLang. Both representations share the same
 business language and tool entry point.
 
 The [preflight correction](PINNED-PROVIDER-WORKFLOW-01/preflight-correction.json)
-at `a1d5cf9d` preceded model inference. Its controls-only attempt
+describes a controls-only attempt. That attempt
 observed that a structured input reads back as textual canonical source.
 The archived first resource now retains both the actual submitted
 representation and exact Toolchain-normalized output for comparison.

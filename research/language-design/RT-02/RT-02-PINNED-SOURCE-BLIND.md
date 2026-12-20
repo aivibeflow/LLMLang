@@ -3,13 +3,14 @@
 - **Registry study** `source-blind-reconstruction/c2`
 - **Experiment** `PINNED-SOURCE-BLIND-01`
 - **Baseline** `a24fdf26c692a16b28a4fa6db61fbf90ddb3a4e7`
-- **Outcome** Completed for both declared corpora and the pinned local profile. All six model responses were unreadable by the independent grammar.
+- **Status** Exploratory observations for both declared corpora. Criterion c2 remains open.
+- **Outcome** All six model responses were unreadable by the independent grammar.
 - **Evidence** Actual local generation, exact typed packets, strict reader, deterministic renderer and independent source evaluators
 - **Decision status** Exploratory
 
 The [inherited live pilot](RT-02-INHERITED-SOURCE-BLIND.md) found faithful drafts that still disagreed with the source. Its model deployment was opaque. This experiment asks the same comparison using an exact local checkpoint and token budget. It measures whether the reader and fixed fallback preserve the supplied clauses when first responses from a small local language model are unusable.
 
-The [protocol](PINNED-SOURCE-BLIND-01/protocol.json) was committed at `29d39f43`. A tokenizer-only preflight found that the first order prompt consumed 193 tokens, one over the allowance left by the 64-token generation cap. The fixture stopped before inference. The concise instructions were frozen at `c4aa687a`; all six typed JSON packets were unchanged, and the maximum prompt was 174 tokens in the model's 256-token context. Each case ran in a separate process with greedy sampling and the same runner, tokenizer and budget.
+The [protocol](PINNED-SOURCE-BLIND-01/protocol.json) is available with the results at `b7613b22`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not recover the reported protocol revision `29d39f43` or prompt revision `c4aa687a`. The order of edits and inference is based on the run account. A tokenizer-only preflight found that the first order prompt consumed 193 tokens, one over the allowance left by the 64-token generation cap. The fixture stopped before inference. With the concise instructions, all six typed JSON packets were unchanged, and the maximum prompt was 174 tokens in the model's 256-token context. Each case ran in a separate process with greedy sampling and the same runner, tokenizer and budget.
 
 ~~~mermaid
 flowchart LR
@@ -66,4 +67,4 @@ The [stable receipt](PINNED-SOURCE-BLIND-01/evidence.json) preserves exact promp
 
 | Criterion | Disposition and limits |
 | --- | --- |
-| c2 · Run the same typed-only inputs with a pinned model and checked fallback for both corpora, retaining settings, costs, parse outcomes and source disagreements | Met for the six exact packets and local checkpoint. The measured language model is a small narrative baseline. The comparison does not establish model success, instruction-tuned model quality, broad prompt robustness or production authorization. |
+| c2 · Run the same typed-only inputs with a pinned model and checked fallback for both corpora, retaining settings, costs, parse outcomes and source disagreements | The six exact packets support a retrospective check. Publish the typed-only inputs, final prompts, model budget and leakage controls before a fresh isolated run. Verify raw drafts and fallback decisions against the withheld source independently. The measured language model is a small narrative baseline. The comparison does not establish model success, instruction-tuned model quality, broad prompt robustness or production authorization. |

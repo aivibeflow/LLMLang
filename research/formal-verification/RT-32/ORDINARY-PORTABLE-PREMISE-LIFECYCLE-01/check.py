@@ -18,8 +18,8 @@ PORTABLE = RT / "PORTABLE-PROVIDER-CLOSURE-01"
 POLICIES = RT / "CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01"
 
 
-def inputs(checkout, server, policy_replay):
-    """Pin primary ordinary inputs and the independent historical policy result."""
+def source_pins(checkout):
+    """Read the study record at BASE and require unchanged executable and policy inputs."""
     names = [PORTABLE / item for item in ("check.py", "protocol.json", "bodies.json", "conditional-caller.bpl",
                                          "replay-37.json", "replay-91.json")]
     names.extend(POLICIES / item for item in ("check.py", "cases.json", "Fixture.lean", "WrongBinding.lean",
@@ -27,13 +27,20 @@ def inputs(checkout, server, policy_replay):
     names.extend(Path(item) for item in ("draft/src/server/main.rs", "draft/src/server/lib.rs",
                                          "draft/src/server/provider_admission.rs", "draft/src/server/verification_runs.rs",
                                          "draft/adr/082-native-verification-ir-and-vcg.md",
-                                         "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md",
-                                         "research/research-management/registry/stage-2.json"))
+                                         "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md"))
+    registry = Path("research/research-management/registry/stage-2.json")
     pins = {}
-    for path in names:
+    for path in [*names, registry]:
         exact = subprocess.check_output(["git", "-C", checkout, "show", f"{BASE}:{path}"])
-        assert exact == (checkout / path).read_bytes()
+        if path != registry and (checkout / path).read_bytes() != exact:
+            raise ValueError(f"replay input differs from {BASE}: {path}")
         pins[str(path)] = sha256(exact).hexdigest()
+    return pins
+
+
+def inputs(checkout, server, policy_replay):
+    """Pin primary ordinary inputs and the independent historical policy result."""
+    pins = source_pins(checkout)
     model = policy_replay.read_bytes()
     assert sha256(model).hexdigest() == pins[str(POLICIES / "evidence.json")]
     spec = importlib.util.spec_from_file_location("portable_provider", checkout / PORTABLE / "check.py")

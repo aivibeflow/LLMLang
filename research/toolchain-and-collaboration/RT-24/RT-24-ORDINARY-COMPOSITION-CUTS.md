@@ -1,6 +1,6 @@
 # RT-24 interrupted Git and ordinary Toolchain sequencing
 
-**Study** `snapshot-mapping-recovery/c2`. **Experiment** `ORDINARY-COMPOSITION-CUTS-01`. **Baseline** `bca03c57a5e3ea9eee960cc7916637c314990f41`. **Disposition** Partial. The [scope](ORDINARY-COMPOSITION-CUTS-01/scope.md) was recorded in commit `04f17f99` before running the comparisons.
+**Study** `snapshot-mapping-recovery/c2`. **Experiment** `ORDINARY-COMPOSITION-CUTS-01`. **Baseline** `bca03c57a5e3ea9eee960cc7916637c314990f41`. **Disposition** Partial. The [scope](ORDINARY-COMPOSITION-CUTS-01/scope.md) documents the composition comparisons published at `341e984f`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported advance registration at `04f17f99`.
 
 ## Question and mechanism
 

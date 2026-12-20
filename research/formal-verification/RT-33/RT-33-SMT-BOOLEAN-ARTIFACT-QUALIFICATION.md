@@ -69,6 +69,25 @@ The required [Toolchain CI workflow](../../../.github/workflows/llmlang-server.y
 
 **Fixture:** [Exact input and build pins](SMT-BOOLEAN-ARTIFACT-QUALIFICATION-01/protocol.json), including shipped verification runs and the two source/query receipts.
 
+Run from the repository root with the full baseline revision available.
+The [runner](SMT-BOOLEAN-ARTIFACT-QUALIFICATION-01/check.py) retrieves the
+historical SMT research roadmap from `1a8ac740` for the profile review.
+It checks the SHA-256 digest of that document and the other 12 inputs
+in the checkout against the original protocol. Subsequent additions
+to the live roadmap leave this historical boundary unchanged.
+
+Validate these inputs without invoking any compiler, solver or server
+by running the following check.
+
+```sh
+python3 -B - <<'PYTHON'
+import runpy
+from pathlib import Path
+study = Path("research/formal-verification/RT-33/SMT-BOOLEAN-ARTIFACT-QUALIFICATION-01")
+runpy.run_path(str(study / "check.py"))["check_inputs"](Path.cwd())
+PYTHON
+```
+
 **Tool versions:** CPython 3.12.14, Rust 1.85.1, Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` and Z3 4.13.3 on Linux x86-64. The ordinary Toolchain executable is built from `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. Use its existing prepared Boogie/Z3 environment, and point the last compiler dependency arguments at the exact cached rlibs recorded in the raw receipt.
 
 **Expected output:** Two confirmed ordinary package rechecks, matching 27 decisions under both compiled checker profiles and the archived Lean axiom transcript. A shell wrapper used during capture has a temporary path and corresponding digest. The two reproducibility comparisons omit only those two wrapper-specific fields and preserve the real solver executable identity and all checker artifact hashes.

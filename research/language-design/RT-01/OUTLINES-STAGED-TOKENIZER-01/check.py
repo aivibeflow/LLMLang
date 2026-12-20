@@ -16,30 +16,11 @@ import tempfile
 from typing import Literal
 from zipfile import ZipFile
 
-from outlines.types import JsonSchema
-from outlines_core import Index, Vocabulary
-from outlines_core.json_schema import build_regex_from_schema
-from pydantic import BaseModel, ConfigDict, Field
-
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 PROTOCOL = json.loads((HERE / "protocol.json").read_bytes())
 STUDY = "research/language-design/RT-01/BAML-INHERITED-LIVE-01/"
 SCOPES = ("held-rebind-04", "held-pin-06", "held-order-07")
-
-
-class Stage(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    binding: Literal["primary", "alternate"]
-    source: str
-
-
-class StagedEdit(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    task: Literal["held-rebind-04", "held-pin-06", "held-order-07"]
-    profile: Literal["infix/1"]
-    stages: list[Stage] = Field(min_length=2, max_length=2)
 
 
 def compact(value):
@@ -117,7 +98,8 @@ def parse(text):
     for stage in row["stages"]:
         if type(stage) is not dict or set(stage) != {"binding", "source"}:
             return None
-        if stage["binding"] not in {"primary", "alternate"} or type(stage["source"]) is not str:
+        if (type(stage["binding"]) is not str or stage["binding"] not in ("primary", "alternate")
+                or type(stage["source"]) is not str):
             return None
     return row
 
@@ -224,6 +206,23 @@ def independent_tokenizer(directory, rows):
 
 
 def main():
+    from outlines.types import JsonSchema
+    from outlines_core import Index, Vocabulary
+    from outlines_core.json_schema import build_regex_from_schema
+    from pydantic import BaseModel, ConfigDict, Field
+
+    class Stage(BaseModel):
+        model_config = ConfigDict(extra="forbid", strict=True)
+        binding: Literal["primary", "alternate"]
+        source: str
+
+
+    class StagedEdit(BaseModel):
+        model_config = ConfigDict(extra="forbid", strict=True)
+        task: Literal["held-rebind-04", "held-pin-06", "held-order-07"]
+        profile: Literal["infix/1"]
+        stages: list[Stage] = Field(min_length=2, max_length=2)
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tokenizer-tools", type=Path, required=True)
     parser.add_argument("--outlines-wheels", type=Path, required=True)

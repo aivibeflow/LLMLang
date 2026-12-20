@@ -18,7 +18,7 @@ Can an exact in-block document name recover a missing endpoint nomination, and d
 
 Exclude foreign HTTP URLs from local identity matching. Use whole-token boundaries and the same exact source block, with no nearest-link, neighboring heading or fuzzy matching. Competing distinct non-self destinations stay ambiguous. A self-reference does not nominate another document. An absent explicit filename stays a missing target, without choosing a path from a later revision. Exclude the originally bound blocks and the copied upstream occurrence errors. For a uniquely recovered candidate, distinguish existing adjudicated or pending pairs, a source-scoped new relationship, and a technical/index mention with no substantive relationship. The historical cue ledger and previous review population remain immutable.
 
-As a separate author-scope census, manually read every unbound source block whose source path begins with research/research-management/. This is the direction responsible for explicit contradiction, supersession and source-evidence triage. Classify each block by whether it actually names or textually identifies a document relationship, presents aggregate review methodology, records a dated disposition without sufficient local evidence, or uses the trigger term in technical subject matter. A qualitative reading can resolve the role of a block without proving there was any eligible target. Use the exact location and original wording, double-check later revisions only for live evidence impact, and never promote an inferred target without an explicit scoped basis.
+As a separate author-scope census, classify every unbound source block whose source path begins with research/research-management/. This is the direction responsible for explicit contradiction, supersession and source-evidence triage. Classify each block by whether it actually names or textually identifies a document relationship, presents aggregate review methodology, records a dated disposition without sufficient local evidence, or uses the trigger term in technical subject matter. A qualitative reading can resolve the role of a block without proving there was any eligible target. Use the exact location and original wording, double-check later revisions only for live evidence impact, and never promote an inferred target without an explicit scoped basis.
 
 In a separately labelled follow-up, resolve only explicit relative file destinations that begin with `./` or `../` using the source file's parent directory, and add the exact root `PLAN.md` because it is the archived corpus criteria authority. Preserve the original-rule outcome for every block. Reject targets outside the eligibility roster, root escapes and URL paths. Match at document level, leaving any fragment validity outside the claim. A literal filename inside a non-rendered table cell qualifies for source audit; it does not certify that the document renderer recognized the link.
 
@@ -59,7 +59,7 @@ flowchart LR
     E --> F["157 individual source-role judgments"]
 ```
 
-The left branches overlap with the author-scope census. Seven of the eight uniquely recovered blocks belong to research management, so the two human reviews touch 158 distinct blocks. The diagram reports counts of source blocks, not pair totals.
+Seven of the eight uniquely recovered blocks also belong to the 157-block research-management census. The two ledgers therefore cover 158 distinct source blocks. They record classifications without identifying the reviewers. Human participation remains unverified.
 
 ## Findings and evidence classes
 
@@ -70,7 +70,7 @@ The [recovered-pair ledger](UNBOUND-CUE-RECOVERY-01/recovered-pairs.tsv) records
 - Explicit relative destinations in table source recovered evidence references that were invisible to the original rendered-block endpoint nomination. Rows 531 and 532 each name both a bounded fixture and an ADR. Those links identify distinct roles and offer no single conflicting destination. Block 465 similarly names both Git authority reports already adjudicated by B13. The recovered evidence edges do not add semantic dispositions to the previous strong or adjacency pairs.
 - One unresolved literal is the old `research/CORE-LANGUAGE-SEMANTICS.md` path, explicitly discussed as missing in a historical account. Two blocks contain SCW work-package IDs without filename-based destinations in the permitted roster. A fourth uses `.ru.md` as a suffix example rather than an instruction to retrieve a specific document. These are four block observations with different causes.
 
-The [author-scope ledger](UNBOUND-CUE-RECOVERY-01/source-roles.tsv) records 69 method/status-vocabulary blocks, 62 dated or already scoped findings, 14 technical uses and 12 document-context blocks. The largest two classes describe how to compare studies or preserve an earlier scope. The technical class includes inconsistent inputs and deprecation inside the thing being modeled. A cue at either of those levels is not a statement that the studies disagree. These classes are manual source readings at the stated pin, not performance or whole-corpus recall measurements.
+The [author-scope ledger](UNBOUND-CUE-RECOVERY-01/source-roles.tsv) records 69 method/status-vocabulary blocks, 62 dated or already scoped findings, 14 technical uses and 12 document-context blocks. The largest two classes describe how to compare studies or preserve an earlier scope. The technical class includes inconsistent inputs and deprecation inside the thing being modeled. A cue at either of those levels is not a statement that the studies disagree. These counts describe recorded judgments at the stated pin. Measuring performance or whole-corpus recall would require independent labels.
 
 ## Limitations and remaining work
 
@@ -82,7 +82,7 @@ The recovered historical identity links improve the §0.1 corpus and §0.2 evide
 
 ## Reproduction and quality review
 
-Use Git 2.56.1 and CPython 3.12.14. The [runner](UNBOUND-CUE-RECOVERY-01/check.py) rebuilds the roster directly from pinned Git objects. The [receipt](UNBOUND-CUE-RECOVERY-01/evidence.json) retains all 379 source coordinates, matches and exact hashes. It verifies the two manual ledgers cover their complete declared cohorts. Seeds 37 and 91 agree byte for byte.
+Use Git 2.56.1 and CPython 3.12.14. The [runner](UNBOUND-CUE-RECOVERY-01/check.py) rebuilds the roster directly from pinned Git objects. The [receipt](UNBOUND-CUE-RECOVERY-01/evidence.json) retains all 379 source coordinates, matches and exact hashes. It verifies the two classification ledgers cover their complete declared cohorts. Seeds 37 and 91 agree byte for byte.
 
 ```sh
 study=research/research-management/RT-00/UNBOUND-CUE-RECOVERY-01
@@ -90,4 +90,4 @@ PYTHONHASHSEED=37 python3 -B "$study/check.py" > /tmp/llmlang-unbound-cue-eviden
 cmp "$study/evidence.json" /tmp/llmlang-unbound-cue-evidence.json
 ```
 
-Q1 passes for exact source and target identity. Q2 passes for inspectable roster, selection and source judgment. Q3 passes for distinguishing structural retrieval from scoped human classification. Q4 passes for independent synthetic controls and retaining ambiguous, self, absent and non-matching cases. Q5 passes for keeping broader criteria open. The two manual ledgers have not been independently reread. The diagram matches the ledger and was not rendered in a hosted environment.
+Q1 passes for exact source and target identity. Q2 passes for inspectable roster, selection and source judgment. Q3 separates deterministic retrieval from the recorded classifications. The ledgers supply no evidence of human assessment. Q4 passes for independent synthetic controls and retaining ambiguous, self, absent and non-matching cases. Q5 passes for keeping broader criteria open. An independent reread of the two ledgers remains outstanding. The diagram matches the ledger and was not rendered in a hosted environment.

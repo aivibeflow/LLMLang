@@ -19,6 +19,12 @@ controls. Record the independent check of publication before observation.
 Identify amendments, failed runs and which trials were repeated. Distinguish
 unverifiable chronology from a verified prospective trial.
 
+When changing a registry criterion to `met`, include the
+[verdict block](../research-management/registry/README.md#closing-a-criterion)
+for that criterion in a cited report. Preserve the original raw inputs and
+observations. Name the separate check and its negative controls. Leave each
+unconfirmed criterion open with the next discriminating test in the plan.
+
 ## Problem and hypotheses
 
 State the answerable question and scope. H1/H2: falsifiable claims, not conclusions.

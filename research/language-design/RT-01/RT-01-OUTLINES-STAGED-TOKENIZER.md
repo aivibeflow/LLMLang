@@ -2,7 +2,7 @@
 
 - **Registry study ID** `outlines-typed-schemas`, criterion c2
 - **Experiment** OUTLINES-STAGED-TOKENIZER-01
-- **Status** Complete for the preregistered offline staged-edit tokenizer comparison
+- **Status** Retrospective offline comparison, prospective c2 confirmation pending
 - **Outcome** Equal schema-origin behavior and scoped grammar/reader disagreements
 - **Baseline** `8b162e7541b5c85ab3c05909d80cb536e8c660c5`
 - **Evidence type** Package-backed token constraint executions over archived live replies and controlled changes
@@ -65,8 +65,9 @@ or permission decision.
 
 ## Experiments and method
 
-The [protocol](OUTLINES-STAGED-TOKENIZER-01/protocol.json) was committed
-in `0ba9919b` before replay. It binds the original task/reply archive and
+The [protocol](OUTLINES-STAGED-TOKENIZER-01/protocol.json) and results first
+appear together in `7e6b6ab9`. The local reference `0ba9919b` cannot
+verify their ordering. It binds the original task/reply archive and
 the installed package artifacts. The runner compares relevant installed
 files against the retained npm archives and Python wheels. The
 [tokenizer bridge](OUTLINES-STAGED-TOKENIZER-01/tokenizer.cjs)
@@ -113,6 +114,17 @@ separately from the examined ordinary-token count. An early refusal
 shrinks examined work without saving already generated tokens. The
 table conveys the complete aggregate without suggesting a timing or
 cost distribution.
+
+The post hoc [paired audit](SGLANG-PINNED-INFERENCE-01/archived-comparison.json)
+retains the three responses per task and enumerates 27 ordered draws
+of three tasks with replacement. Both schema sources jointly accepted
+1/9 archived replies. Their paired difference was zero in every draw.
+These observations provide no population precision bound. Each arm
+examined 111 ordinary tokens per joint acceptance. Collection of
+billed inference cost still requires a live producer. Publish the
+protocol and accounting boundary before the next capture. The revised
+reader rejects non-string bindings without throwing on arrays or
+objects. For the original runner use `880badf2bbc31db96039658d7b6e9729ae80011e`.
 
 ### Negative results, rejected options and UNKNOWN
 

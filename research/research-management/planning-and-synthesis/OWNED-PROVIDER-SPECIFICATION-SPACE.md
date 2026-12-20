@@ -80,8 +80,9 @@ substitution enters the classes.
 ## Experiments and method
 
 The [protocol](OWNED-PROVIDER-SPECIFICATION-01/protocol.json) and
-[family roster](OWNED-PROVIDER-SPECIFICATION-01/families.json) were
-recorded before the first replay in detached commits
+[family roster](OWNED-PROVIDER-SPECIFICATION-01/families.json) are
+published at `1a8ac740`. The [revision audit](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported
+pre-replay revisions
 `831f7c3ca107e0eac3634eee74cb6bf8ffdac8e3` and
 `59911e702bf27a2da1b4d3886d4438376665d4de`.
 The protocol binds all seven historical inputs by baseline path and Git

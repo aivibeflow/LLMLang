@@ -33,9 +33,9 @@ They constrain the direct target/runtime vector and its required
 ABI profile. A common complete observation is evidence for the
 stated requirement on the stated inputs. It carries neither the
 identity of a different provider nor a general capability grant.
-The comparison conditions are recorded before execution in the
-[protocol](DESCRIPTOR-RENUMBER-INTERACTIONS-01/protocol.json)
-and its final input-only preregistration commit `53ca42f9`.
+The [protocol](DESCRIPTOR-RENUMBER-INTERACTIONS-01/protocol.json)
+records the comparison conditions at `7e6b6ab9`. The [revision audit](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090)
+could not verify the reported input-only revision `53ca42f9`.
 
 ```mermaid
 flowchart LR

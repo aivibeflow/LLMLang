@@ -2,7 +2,7 @@
 
 - Study `x64-m7-combined-profile/c3`
 - Experiment `RT38-PC99-COMBINED-MANIFEST-01`
-- LLMLang baseline `c884fbbabf09a6c7c5369a1b102600d2fe0a5e13` and preregistration `1caae273f4f6133d565f3fdc5bd3b0418fdf6e86`
+- LLMLang baseline `c884fbbabf09a6c7c5369a1b102600d2fe0a5e13` and reported local registration `1caae273f4f6133d565f3fdc5bd3b0418fdf6e86`
 - seL4 17.0.0 revision `62e345c240a15671484530b4e6e069ce266c28d7`
 - Evidence covers source identities, clean builds, linked bytes and bounded emulator observations.
 - Updated 2026-12-20.
@@ -132,9 +132,11 @@ Trust remains in the pinned upstream source/tree acquisition, the compiler
 and its system libraries, ELF/disassembly inspection tools, GRUB and firmware,
 Bochs and its debugger, and the host process and pty environment. The detailed observations under seeds 37 and 91 are byte-for-byte identical
 (`d65681ef5bc8becc46829f8708147b397601a4876b3b4b1f85d9b6de55f08e46`).
-The second run used a clean detached worktree at
-`8e92853f6a6b569ef106431f3f6c4095bf396733`, which controls stale working
-files. Both runs rebuilt from a new verified archive extraction and share the
+The second run reports a clean detached worktree at
+`8e92853f6a6b569ef106431f3f6c4095bf396733`. The [revision audit](../../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could recover
+neither that tree nor the earlier registration. The published digests
+allow a content comparison. Rechecking the clean-tree claim requires
+the original tree or a fresh clean run. Both runs rebuilt from a new verified archive extraction and share the
 backend and debugger. The transition table and diagram present categorical
 results without a performance chart.
 

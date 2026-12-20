@@ -89,6 +89,11 @@ def recorded_input_controls():
     other = deepcopy(sibling["execspec_projection"])
     other["files"]["spec/design/API_H.thy"]["sha256"] = "0" * 64
     rejects(lambda: PREPARE["compare_design"](canonical["execspec_projection"], other), "bytes changed")
+    other["machine_file"] = "spec/design/API_H.thy"
+    rejects(lambda: PREPARE["compare_design"](canonical["execspec_projection"], other), "unexpected machine file")
+    other = deepcopy(sibling["execspec_projection"])
+    other["machine_metadata_normalized"].clear()
+    rejects(lambda: PREPARE["compare_design"](canonical["execspec_projection"], other), "incomplete machine metadata")
     return ["generated Git revision", "missing X64 ARCH document", "changed generated API input"]
 
 
@@ -105,7 +110,11 @@ def workflow():
     actions = [step["uses"] for step in job["steps"] if "uses" in step]
     assert len(actions) == 2 and all(re.fullmatch(r"actions/(checkout|upload-artifact)@[a-f0-9]{40}", item)
                                      for item in actions)
-    assert job["steps"][0]["with"]["persist-credentials"] == "false"
+    checkout, guard = job["steps"][:2]
+    assert checkout["with"]["persist-credentials"] == "false"
+    assert checkout["with"]["ref"] == guard["env"]["EXPECTED_PR_HEAD"] == "${{ github.event.pull_request.head.sha }}"
+    assert checkout["with"]["fetch-depth"] == "2"
+    assert 'require-request.py" "$EXPECTED_PR_HEAD" ASpec' in guard["run"]
     assert all("steps.request.outputs.requested == 'true'" in step["if"] for step in job["steps"][2:])
     host = (SHARED / "run-hosted.sh").read_text()
     guest = (SHARED / "session.sh").read_text()

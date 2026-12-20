@@ -2,7 +2,7 @@
 
 - **Registry study ID** `guidance-dependent-fields`, criterion c2
 - **Experiment** GUIDANCE-PINNED-DEPENDENT-01
-- **Status** Criterion c2 met for the declared held-out edits and pinned local model
+- **Status** Exploratory comparison of the declared edits. Criterion c2 remains open.
 - **Outcome** Consistent dependent fields in both routes, with zero independently accepted requested edits
 - **Baseline** `b7613b228c28ca207c9b0a1570a987d4fd9a68c7`
 - **Evidence type** Released Guidance grammars, real local model logits, independent acceptance and paired wall timing
@@ -60,12 +60,14 @@ those native positions.
 
 | Criterion and observable test | Falsifier | Result | Remaining scope |
 | --- | --- | --- | --- |
-| c2 · Compare matched held-out whole and staged generation, real calls, independently accepted edits, inconsistent fields and cost | Input prompt or model differs across arms, staged prefix is discarded, or a consistent but wrong proposal is counted as accepted | Both routes completed all four proposals, with no dependent inconsistency and zero accepted requested edits. Decode calls, actual native forward positions and separate elapsed costs are retained. | More representative tasks, instruction-tuned models, sampling settings and an ordinary publication route. |
+| c2 · Compare matched held-out whole and staged generation, real calls, independently accepted edits, inconsistent fields and cost | Input prompt or model differs across arms, staged prefix is discarded, or a consistent but wrong proposal is counted as accepted | Both routes completed all four proposals, with no dependent inconsistency and zero accepted requested edits. Decode calls, actual native forward positions and separate elapsed costs are retained. | Publish both routes, task roster, controls and budgets before repeating the comparison. Verify the edits and per-task costs independently. |
 
 ## Experiments and method
 
 The [protocol](GUIDANCE-PINNED-DEPENDENT-01/protocol.json)
-was fixed at `4e63f4b9`. It pins the official source runner,
+appears with the results at `4139b8bb`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not
+verify that the reported `4e63f4b9` preceded inference. The protocol
+pins the official source runner,
 tokenizer and LFS model bytes, and the released Guidance wheels.
 The four task records are the exact prior inherited pilot
 holdouts, distinct from the earlier Mock‑only literals. The
@@ -164,8 +166,11 @@ authoring or verified publication route requires separate evidence.
 
 The original registered c2 asks for whole versus staged live
 generation, inconsistency, independent acceptance and costs.
-All are observed at this pinned scope. The comparison does not
-select either grammar for deployment. A broader decision needs
+The archive records those observations. The old pilot tasks are already
+public and the protocol history cannot establish when they were chosen.
+For c2, select fresh held-out cases and verify that each arm can generate
+a valid edit within budget. Count all calls and report paired uncertainty
+by task. The comparison does not select either grammar for deployment. A broader decision needs
 more varied held-out families, at least one representative
 instruction-following checkpoint and exact ordinary admission
 before generalizing acceptance.

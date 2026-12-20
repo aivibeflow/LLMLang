@@ -4,7 +4,7 @@ This report addresses [PLAN §8, step 9](../../../PLAN.md#8-immediate-execution-
 
 ## Verification decisions and remaining work
 
-The [verification authority review](PLAN-RECONCILIATION.md#verification-authority) updates the interpretation of LL-008, LL-019 and LL-028 to LL-030 and the earlier audit. It uses the [RFC](../../../draft/RFC.md) at `a8e39b3b93aea8b4dde7aded2c316946b741ad01`. The original [recommendations at publication](https://github.com/aivibeflow/LLMLang/blob/1b131a3fe48c22c14acbe30be4007a3c86adeae5/research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) remain available for replay.
+The [verification authority review](PLAN-RECONCILIATION.md#verification-authority) updates the interpretation of LL-008, LL-019 and LL-028 to LL-030 and the earlier audit. It uses the [RFC](../../../draft/RFC.md) at `6cde2554e638bd9cd9027eb991c2488b218580ee`. The original [recommendations at publication](https://github.com/aivibeflow/LLMLang/blob/1b131a3fe48c22c14acbe30be4007a3c86adeae5/research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) remain available for replay.
 
 | Decision | Effect on the recommendation | Evidence still needed |
 |---|---|---|

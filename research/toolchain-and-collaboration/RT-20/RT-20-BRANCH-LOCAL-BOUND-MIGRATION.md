@@ -16,9 +16,10 @@ The question separates caller body identity, selected callee identity,
 the versioned interface and the evidence needed for each call. This
 distinction matters when calculating which caller evidence applies
 after a dependency edit.
-[Preregistered protocol](BRANCH-LOCAL-BOUND-MIGRATION-01/protocol.json)
+The [protocol](BRANCH-LOCAL-BOUND-MIGRATION-01/protocol.json)
 and [canonical bodies](BRANCH-LOCAL-BOUND-MIGRATION-01/bodies.json)
-at `06924acd0c07e4fe029b6553b3c0a257453a9d29).
+appear with the results at `8f7fe567`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not
+verify the reported earlier `06924acd0c07e4fe029b6553b3c0a257453a9d29`.
 
 The [guarded split](RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md) checks
 Boolean selection between direct callees. The

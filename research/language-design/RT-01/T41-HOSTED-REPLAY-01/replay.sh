@@ -13,11 +13,10 @@ python3 --version > "$out/python-version.txt"
 for seed in 37 91; do
     PYTHONHASHSEED=$seed python3 -B "$study/check.py" "$repo" "$out/Captured-$seed.lean" \
         > "$out/replay-$seed.json"
-    cmp "$study/evidence.json" "$out/replay-$seed.json"
     cmp "$study/Captured.lean" "$out/Captured-$seed.lean"
     PYTHONHASHSEED=$seed python3 -B "$study/replay_lean.py" "$repo" "$lean" \
         "$out/Captured-$seed.lean" "$out/replay-$seed.json" > "$out/lean-$seed.json"
-    cmp "$study/lean.json" "$out/lean-$seed.json"
+    python3 -B "$study/../T41-HOSTED-REPLAY-01/verify_hosted.py" --compare "$out/replay-$seed.json" "$out/lean-$seed.json"
 done
 
 scratch=$(mktemp -d)

@@ -4,9 +4,6 @@
 import sys
 from pathlib import Path
 
-import yaml
-
-
 WORKFLOW = Path('.github/workflows/ci-required.yml')
 REQUIRED_SUITES = {
     'llmlang-linux-syscalls',
@@ -23,6 +20,43 @@ REQUIRED_SUITES = {
 }
 
 SHARED_SERVER_CONSUMERS = {'llmlang-linux-syscalls', 'llmlang-server'}
+
+PR_BASE = '${{ github.event.pull_request.base.sha }}'
+PREVIOUS_PR_HEAD = "${{ github.event.pull_request && github.event.before || '' }}"
+RESEARCH_CHECKS = {
+    'research registry': (
+        'python3 -B tools/check_research_registry.py --base "$PR_BASE"',
+        {'PR_BASE': PR_BASE},
+    ),
+    'research transitions': (
+        'python3 -B tools/check_research_transitions.py --base "$PR_BASE" --previous "$PREVIOUS_HEAD"',
+        {'PR_BASE': PR_BASE, 'PREVIOUS_HEAD': PREVIOUS_PR_HEAD},
+    ),
+    'research tests': (
+        "python3 -B -m unittest discover -s tools -p 'test_*research*.py'",
+        {},
+    ),
+}
+
+
+def required_step(step):
+    return 'if' not in step and step.get('continue-on-error', 'false') == 'false'
+
+
+def validate_research_steps(steps):
+    """Keep the history and research checks mandatory in both CI modes."""
+    errors = []
+    checkout = [step for step in steps if step.get('uses', '').startswith('actions/checkout@')]
+    if (len(checkout) != 1 or checkout[0] is not steps[0] or not required_step(checkout[0])
+            or checkout[0].get('with') != {'fetch-depth': '0', 'persist-credentials': 'false'}):
+        errors.append('scope must first check out the candidate with full history and no saved credentials')
+
+    for label, (command, env) in RESEARCH_CHECKS.items():
+        matches = [step for step in steps if step.get('run') == command]
+        if (len(matches) != 1 or not required_step(matches[0]) or matches[0].get('env', {}) != env
+                or 'shell' in matches[0] or 'working-directory' in matches[0]):
+            errors.append(f'scope must always run the {label} with the expected inputs and propagate failure')
+    return errors
 
 
 def validate(workflow):
@@ -54,19 +88,13 @@ def validate(workflow):
     steps = scope.get('steps', [])
     classifier = [step for step in steps if step.get('id') == 'classify']
     markdown = [step for step in steps if step.get('run') == 'python3 tools/check_markdown_text.py']
-    if (len(classifier) != 1 or 'if' in classifier[0]
-            or classifier[0].get('continue-on-error', 'false') != 'false'):
+    if len(classifier) != 1 or not required_step(classifier[0]):
         errors.append('scope classification must always run and propagate failure')
     if (len(markdown) != 1 or markdown[0].get('if') != "steps.classify.outputs.mode == 'docs'"
             or markdown[0].get('continue-on-error', 'false') != 'false'):
         errors.append('the documentation path must run and propagate the tracked Markdown check')
 
-    registry = [step for step in steps
-                if step.get('run') == 'python3 -B tools/check_research_registry.py --base "$PR_BASE"']
-    if (len(registry) != 1 or 'if' in registry[0]
-            or registry[0].get('continue-on-error', 'false') != 'false'
-            or registry[0].get('env', {}).get('PR_BASE') != '${{ github.event.pull_request.base.sha }}'):
-        errors.append('scope must always check the research registry against the PR base and propagate failure')
+    errors.extend(validate_research_steps(steps))
 
     for name in sorted(REQUIRED_SUITES):
         job = jobs.get(name, {})
@@ -84,6 +112,9 @@ def validate(workflow):
 
 
 def main():
+    # Only the policy workflow installs PyYAML. Scope tests use the parsed data model.
+    import yaml
+
     try:
         workflow = yaml.load(WORKFLOW.read_text(encoding='utf-8'), Loader=yaml.BaseLoader)
         errors = validate(workflow)

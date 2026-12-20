@@ -1,10 +1,12 @@
 # RT-38 passive PC99 startup across Bochs quantum and IPS
 
 Study `x64-m7-combined-profile/c2/c3`, experiment
-`RT38-PC99-PASSIVE-QUANTUM-01`, updated 2026-12-20. The LLMLang
-baseline was `3446af59972681b9e9c8ee0e8d88e68a8a03d87d`, including the exact
-affinity replay prerequisite. The matrix was preregistered at
-`c09a624245ebfb7f23d9b55755838e61c313fa15`. Both subjects use stock
+`RT38-PC99-PASSIVE-QUANTUM-01`, updated 2026-12-20. The [revision audit](../../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) found neither the
+reported LLMLang baseline `3446af59972681b9e9c8ee0e8d88e68a8a03d87d`
+nor the matrix registration `c09a624245ebfb7f23d9b55755838e61c313fa15`.
+The package at `a24fdf26` preserves the results. Recover the original
+affinity replay prerequisite and registration history before claiming
+an exact reproduction. Both subjects use stock
 seL4 17.0.0 revision `62e345c240a15671484530b4e6e069ce266c28d7` and
 existing linked ELFs. This evidence informs the proposed
 [ADR-084](../../../../draft/adr/084-sel4-x64-end-to-end-verification.md).

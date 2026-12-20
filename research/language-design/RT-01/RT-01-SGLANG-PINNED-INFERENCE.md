@@ -6,7 +6,7 @@
 
 **Baseline** `010724e976153ef454fc5ba687a252983eac7222`
 
-**Preregistration** `b26acdb7730d41590e38ba7d7e3534b59bbad841` and context amendment `339c9969`
+**Published protocol** `b26acdb7730d41590e38ba7d7e3534b59bbad841` and context amendment `339c9969`
 
 **Evidence type** Local generation and independent staged-edit checks
 
@@ -149,6 +149,33 @@ schema bytes and cache setting and performs no generation. That
 diagnostic and common initialization are tracked outside the per-arm
 route totals. They are not estimates of cached server setup.
 
+## Retrospective check of the paired runs
+
+The protocol and context amendment precede the receipt at `d450b87f` in
+Git. Actual launch order and the aborted launch are not independently
+verifiable. The amendment bounded prefix length. It did not demonstrate
+a correct continuation in **each** remaining context.
+
+For `held-order-07`, both `Object only.` and `In order.` left 103
+positions in each of four arms. The shortest path in the separate
+[calibration](XGRAMMAR-PINNED-INFERENCE-01/calibration.json) used 104
+ordinary tokens plus EOS. Thus 8 of 36 attempts lack even that length
+margin. A shorter solution may exist. This check neither establishes
+impossibility nor explains the observed failures. The other slots passed
+the length comparison alone. Criterion c3 remains open for a fresh run.
+
+The [paired audit](SGLANG-PINNED-INFERENCE-01/archived-comparison.json)
+keeps each task's three slots and four arms together and enumerates all
+27 ordered draws of three tasks with replacement. It keeps timing files
+separate. The four mean acceptance contrasts are zero in every draw.
+With zero accepts in every arm, cost per accepted edit is undefined.
+For fork minus independent under schema, mean elapsed differences per
+three-slot task were −7.138 s (range −22.378 to +1.050) in replay 37
+and +4.759 s (−1.253 to +13.208) in replay 91. These post hoc ranges
+describe sensitivity to the observed task mix. They provide no
+population confidence guarantee. The audit includes raw arm totals
+and separate setup time. No invoiced amounts are available.
+
 ## Decision and limits
 
 A verified edit here means acceptance by the pinned independent staged
@@ -171,6 +198,22 @@ setup diagnostic, run `setup_cost.py --assets "$MODEL_ASSETS"` with the
 same dependencies. Compare emitted schema hashes against the exact
 request strings before comparing elapsed time.
 
+### Replay of version 1
+
+To rerun the historical decoder, use the following block from a separate
+full checkout of `880badf2bbc31db96039658d7b6e9729ae80011e`. It retains
+the original source pins and evidence. In the current checkout, the
+standard-library [audit](SGLANG-PINNED-INFERENCE-01/audit_staged.py)
+checks [archived hashes](SGLANG-PINNED-INFERENCE-01/archived-inputs.json)
+and recomputes the comparison without invoking either model.
+
+```sh
+audit=research/language-design/RT-01/SGLANG-PINNED-INFERENCE-01
+python3 -B "$audit/audit_staged.py" | cmp - "$audit/archived-comparison.json"
+```
+
+Historical decoder commands for the version 1 checkout follow.
+
 ```sh
 study=research/language-design/RT-01/SGLANG-PINNED-INFERENCE-01
 out=$(mktemp -d)
@@ -184,6 +227,34 @@ MPLCONFIGDIR="$out/mpl" python3 -B "$study/analyze.py" "$study/evidence.json" \
   "$study/timing-37.json" "$study/timing-91.json" --chart "$out/timing.svg" \
   | cmp - "$study/summary.json"
 cmp "$out/timing.svg" "$study/timing.svg"
+```
+
+### New collection under version 2
+
+Publish the [revised inputs](XGRAMMAR-PINNED-INFERENCE-01/current-inputs.json)
+and decision rule before collecting any new outcomes.
+The shorter shared SGLang instruction changes the prompt.
+The [preflight](XGRAMMAR-PINNED-INFERENCE-01/reachability.py) checks each
+actual prompt separately. A private positive must pass the independent
+semantic gate, decode from the final prompt token, fit the available
+budget including EOS and terminate the native grammar. Each measured
+arm must use the certified prefix IDs and budget. An invalid slot
+aborts collection. Keep any failure and all new ledgers separately.
+Version 2 has no measured result yet. Under the same environment in
+the current checkout, use a fresh output directory.
+
+```sh
+study=research/language-design/RT-01/SGLANG-PINNED-INFERENCE-01
+out=$(mktemp -d)
+for seed in 37 91; do
+  TVM_FFI_DISABLE_TORCH_C_DLPACK=1 PYTHONHASHSEED="$seed" \
+    taskset -c "$RESEARCH_CPU" python3 -B "$study/run.py" --seed "$seed" \
+    --assets "$MODEL_ASSETS" --timing "$out/timing-$seed.json" \
+    > "$out/evidence-$seed.json" || exit 1
+done
+cmp "$out/evidence-37.json" "$out/evidence-91.json" || exit 1
+python3 -B "$study/analyze.py" "$out/evidence-37.json" \
+  "$out/timing-37.json" "$out/timing-91.json" > "$out/summary.json"
 ```
 
 See [PLAN §4.1](../../../PLAN.md#41-model-assisted-authoring) and the

@@ -16,9 +16,9 @@
 - [T08 sealed order preflight](RT-01/RT-01-T08-SEALED-ORDER.md) checks ten changed lifecycle policies over fresh and mixed terminal histories against an independent stock and exact quote model.
 - [T07 sealed policy preflight](RT-01/RT-01-T07-SEALED-STOCK.md) checks ten exact stock cases over five changed command policies and two initial lifecycle histories, with separate organizer custody and proof gaps.
 
-- [Pinned LMQL roster comparison](RT-01/RT-01-LMQL-PINNED-ROSTER.md) runs actual constrained model choices through the ordinary Toolchain and measures legal exclusions and matched costs.
+- [Pinned LMQL roster comparison](RT-01/RT-01-LMQL-PINNED-ROSTER.md) records constrained model choices, legal exclusions and matched costs. The archive lacks per-request evidence linking those choices to Toolchain publication.
 
-- [Pinned local DSPy instruction comparison](RT-01/RT-01-DSPY-PINNED-LOCAL.md) freezes a development-only tie decision and records paired local failures and total model cost for both held-out families.
+- [Pinned local DSPy instruction comparison](RT-01/RT-01-DSPY-PINNED-LOCAL.md) records the development tie, paired failures and total model cost for both held-out families. The timing of the selection remains unverified.
 
 - [Pinned XGrammar inference comparison](RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md) measures actual local inference under matched masked and unmasked settings, with an independent semantic gate and separate mask timing.
 
@@ -28,7 +28,7 @@
 
 - [Ledger author and auditor scoring](RT-01/RT-01-LEDGER-ROLE-SCORING.md) checks actual separated role transport and independent SQLite rollback conditions on exact frozen source, with controlled planted findings. Participant coverage remains open.
 
-- [Inherited live DSPy comparison](RT-01/RT-01-DSPY-INHERITED-LIVE.md) freezes instruction selection using development-only outcomes and compares paired held-out edits, scope failures and visible cost including optimization.
+- [Inherited live DSPy comparison](RT-01/RT-01-DSPY-INHERITED-LIVE.md) reconstructs the instruction choice from development outcomes and compares paired held-out edits, scope failures and visible cost including optimization. The record cannot establish that selection preceded evaluation.
 
 - [Staged XGrammar mask replay](RT-01/RT-01-XGRAMMAR-STAGED-MASK.md) measures full-vocabulary mask and matcher behavior with compact and whitespace-tolerant grammars and separates independent semantic admission and live model cost.
 
@@ -108,7 +108,7 @@ This direction groups related research studies without changing their RT identif
 - [Pactern and LLMLang](RT-01/COMPARISON-PACTERN-LLMLANG.md) compares protected acceptance criteria, semantic changes, verification, and runtime boundaries at pinned revisions.
 - [SGLang and LLMLang](RT-01/COMPARISON-SGLANG-LLMLANG.md) traces a schema-valid proposal through revision checks and contract verification. [Related projects and planned comparisons](../../PLAN.md#41-model-assisted-authoring)
 - [Generated BAML parsing of staged edits](RT-01/RT-01-BAML-STAGED-PARSER.md) compares the delivered binding, scope and ordered effects with a strict JSON client on 68 fixed public replies.
-- Related authoring studies compare [LMQL](RT-01/RT-01-LMQL-OPERATION-WHERE.md), [BAML](RT-01/RT-01-BAML-SCALAR-REPLAY.md), [Guidance](RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md), [Outlines](RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md), [XGrammar](RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md), [DSPy](RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md) and [vLLM with SGLang](RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md). The [SGLang frontend replay](RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md) uses scripted inputs. The [pinned live SGLang study](RT-01/RT-01-SGLANG-PINNED-INFERENCE.md) independently compares schema masking and actual frontend branching on held-out edits.
+- Related authoring studies compare [LMQL](RT-01/RT-01-LMQL-OPERATION-WHERE.md), [BAML](RT-01/RT-01-BAML-SCALAR-REPLAY.md), [Guidance](RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md), [Outlines](RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md), [XGrammar](RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md), [DSPy](RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md) and [vLLM with SGLang](RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md). The [SGLang frontend replay](RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md) uses scripted inputs. The [pinned live SGLang study](RT-01/RT-01-SGLANG-PINNED-INFERENCE.md) compares schema masking and actual frontend branching on held-out edits. Eight attempts lack a demonstrated in-budget control.
 - [Related-project landscape](RT-01/RESEARCH-RELATED-PROJECTS.md) and [focused comparison](RT-01/RESEARCH-DEEP-COMPARISON.md). The focused study updates the overlapping four-project coverage.
 - [RT-04 finite contract relations](RT-04/RT-04-CONTRACT-RELATIONS-FINITE-COMPARISON-2026-11-25.md) — compares exact identity, full and scoped refinement, and value versus trace equivalence.
 - [RT-02 review packet and withdrawal checks](RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md) compares information across the four views and checks reconstruction on a second source-bound requirement.

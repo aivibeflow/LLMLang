@@ -85,6 +85,7 @@ run() {
         --mount "type=bind,src=$source_root/l4v,dst=$checkout_mount,readonly" \
         --mount "type=bind,src=$input_receipt/proof-inputs.sha256,dst=/proof-inputs.sha256,readonly" \
         --mount "type=bind,src=$study/HOSTED-DOCUMENT-RETRY-01/isabelle-root-sources.sha256,dst=/isabelle-root-sources.sha256,readonly" \
+        --mount "type=bind,src=$study/heap-receipt.sh,dst=/heap-receipt.sh,readonly" \
         --mount "type=bind,src=$study/session.sh,dst=/execspec-session.sh,readonly" \
         --entrypoint /bin/bash "$image" /execspec-session.sh "$target" "$checkout_mount" 2>&1 | tee "$proof_log" || status=$?
     printf 'proof_finished_utc=%s

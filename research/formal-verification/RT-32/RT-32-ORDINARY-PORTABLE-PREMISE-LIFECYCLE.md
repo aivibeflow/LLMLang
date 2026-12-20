@@ -1,6 +1,6 @@
 # RT-32 ordinary portable premise lifecycle
 
-**Study** `conditional-proof-authority/c2`. **Experiment** `ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01`. **Baseline** `489f4f227125481d5ae194185a82c8ef04a6b109`. **Disposition** Partial. The [scope](ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01/scope.md) was recorded in commit `84aab65b` before execution.
+**Study** `conditional-proof-authority/c2`. **Experiment** `ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01`. **Baseline** `489f4f227125481d5ae194185a82c8ef04a6b109`. **Disposition** Partial. The [scope](ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01/scope.md) documents the lifecycle checks published at `4c68f734`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported advance registration at `84aab65b`.
 
 ## Question and method
 
@@ -38,7 +38,28 @@ The older Lean/SQLite experiment independently reproduces byte-for-byte under bo
 
 ## Reproduction and remaining evidence
 
-Use CPython 3.12.14, the ordinary server from `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with executable SHA-256 `407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9`, and the prepared Boogie 3.5.5.0 and Z3 4.13.3 environment. Use the exact Lean 4.36.0 installation for the prior fixture. The [runner](ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01/check.py) validates the old conditional query, provider source, server and historical policy replay. The [comparator](ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01/compare.py) independently checks observed phase boundaries and both candidate policy dispositions.
+Run from the repository root with Git revision `489f4f22` available. The
+historical Stage 2 registry supplies the question and criterion as they
+stood before this report was added. Its recorded digest is independent
+of subsequent registry updates. The runner still compares the other
+17 inputs, including the earlier policies, provider fixture, server
+sources and accepted decisions, with the checkout.
+
+The following check compares those 18 source digests to the archived
+first run without loading the server or the policy tools.
+
+```sh
+python3 -B - <<'PYTHON'
+import json, runpy
+from pathlib import Path
+study = Path("research/formal-verification/RT-32/ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01")
+pins = runpy.run_path(str(study / "check.py"))["source_pins"](Path.cwd())
+saved = json.loads((study / "replay-37.json").read_bytes())["sources_sha256"]
+assert len(pins) == 18 and all(saved[path] == digest for path, digest in pins.items())
+PYTHON
+```
+
+For the full replay use CPython 3.12.14, the ordinary server from `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with executable SHA-256 `407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9`, and the prepared Boogie 3.5.5.0 and Z3 4.13.3 environment. Use the exact Lean 4.36.0 installation for the prior fixture. The [runner](ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01/check.py) validates the old conditional query, provider source, server and historical policy replay. The [comparator](ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01/compare.py) independently checks observed phase boundaries and both candidate policy dispositions.
 
 ```sh
 rt=research/formal-verification/RT-32

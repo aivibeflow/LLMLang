@@ -1,6 +1,6 @@
 # Ordinary filter iteration and the callback observation cap
 
-VCG-FILTER-BUDGET-01 tests which obligations the ordinary native verification condition generator emits for a lazy filter. A provider consumes source items and observes a mutable Boolean callback. The reference evaluates the callback once for each visited item. Two matched mutations demand eight or nine nested observations of the same item. The [protocol and exact body records](VCG-FILTER-BUDGET-01/protocol.json) were fixed at `58511745` on `61966419d6d19a4ebca4a84beba93a5bbebcffd9` before measurement.
+VCG-FILTER-BUDGET-01 tests which obligations the ordinary native verification condition generator emits for a lazy filter. A provider consumes source items and observes a mutable Boolean callback. The reference evaluates the callback once for each visited item. Two matched mutations demand eight or nine nested observations of the same item. The [protocol and exact body records](VCG-FILTER-BUDGET-01/protocol.json) refer to baseline `61966419d6d19a4ebca4a84beba93a5bbebcffd9`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) found the records with the measurements at `880badf2`. The earlier `58511745` is unavailable.
 
 ## One loop step and a finite caller
 

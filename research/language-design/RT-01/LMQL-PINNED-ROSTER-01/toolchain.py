@@ -8,7 +8,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
-from run import P
+from audit import check_model, check_server, identity, load, skipped
+
+P = load(Path(__file__).with_name("protocol.json"))
 
 
 def control(client, label, fixture, operation, revision):
@@ -39,16 +41,20 @@ def control(client, label, fixture, operation, revision):
                        "implementation": target, "expected_implementation": prepared["identities"]["original"]})
     stale = revision != fixture["current"]
     selected_revision = ws["revision"] if stale else prepared["revision"]
-    reply = client.call("apply_change_set", apply_request(ws["workspace_id"], selected_revision, label + "-attempt",
-                                                            operations), succeeds=not stale)
+    request = apply_request(ws["workspace_id"], selected_revision, label + "-attempt", operations)
+    reply = client.call("apply_change_set", request, succeeds=not stale)
+    exchange = {"request": request, "workspace_id": ws["workspace_id"],
+                "r0": ws["revision"], "r1": prepared["revision"], "prepared_ids": prepared["identities"]}
     if stale:
         assert reply["code"] == "StaleRevision"
         observed = client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})
         assert observed["revision"] == prepared["revision"]
-        return {"apply": reply["code"], "revision_preserved": True}
+        exchange.update(error_code=reply["code"], observed_revision=observed["revision"])
+        return {"apply": reply["code"], "revision_preserved": True, "exchange": exchange}
     published = client.call("commit_workspace", scope(reply))
-    assert published["snapshot_id"]
-    return {"apply": "accepted", "revision_advanced": reply["revision"] != prepared["revision"],
+    assert published["snapshot_id"] and reply["workspace_id"] == ws["workspace_id"]
+    exchange.update(result_revision=reply["revision"], snapshot_id=published["snapshot_id"])
+    return {"exchange": exchange, "apply": "accepted", "revision_advanced": reply["revision"] != prepared["revision"],
             "publication": "published"}
 
 
@@ -73,8 +79,7 @@ def main():
     result = {}
     joined = {}
     session_times = {}
-    model = json.loads(args.model_receipt.read_bytes())
-    assert model["model_sha256"] == P["assets"]["stories15M.bin"] and len(model["observations"]) == 9
+    attempts = check_model(P, load(args.model_receipt))
     with TemporaryDirectory(prefix="lmql-roster-toolchain-") as scratch:
         try:
             with server(args.server, Path(scratch)) as client:
@@ -83,23 +88,24 @@ def main():
                         for rev in ("r1", "r0"):
                             key = f"{scope}-{operation.replace('_', '-')}-{rev}"
                             result[key] = control(client, "rtlmql-" + key, fixture, operation, rev)
-                for attempt in model["observations"]:
-                    context = attempt["context"]
-                    fixture = P["fixtures"][context]
-                    number = f"{context}-{attempt['arm']}"
-                    operation = attempt["operation"]
-                    if operation not in fixture["valid"]:
-                        joined[number] = {"catalog": "unavailable-operation", "toolchain_submitted": False}
-                    else:
+                for number, attempt in attempts.items():
+                    fixture = P["fixtures"][attempt["context"]]
+                    refusal = skipped(attempt)
+                    joined[number] = {"attempt": identity(attempt), "catalog": refusal or "listed-operation",
+                                      "toolchain_submitted": refusal is None}
+                    if refusal is None:
                         start = perf_counter_ns()
-                        published = control(client, "rtlmql-live-" + number, fixture, operation, attempt["revision"])
+                        published = control(client, "rtlmql-live-" + number, fixture,
+                                            attempt["operation"], attempt["revision"])
                         session_times[number] = perf_counter_ns() - start
-                        joined[number] = {"catalog": "listed-operation", "toolchain_submitted": True, **published}
+                        joined[number].update(published)
         finally:
             shutdown_suite_daemons()
     if args.timing:
         args.timing.write_text(json.dumps(session_times, indent=2, sort_keys=True) + "\n")
-    return {"fixed_positive_and_stale": result, "actual_local_model": joined}
+    receipt = {"fixed_positive_and_stale": result, "actual_local_model": joined}
+    check_server(P, attempts, receipt)
+    return receipt
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 - **Registry study ID** `lmql-operation-constraints`, criterion c2
 - **Experiment** LMQL-PINNED-ROSTER-01
-- **Status** Criterion c2 met for the declared staged roster and pinned local backend
+- **Status** Partial evidence for c2. Per-request publication attribution remains open.
 - **Outcome** Exact contextual constraints preserve all current choices and remove one observed invalid plan.
 - **Baseline** `b7613b228c28ca207c9b0a1570a987d4fd9a68c7`
 - **Evidence type** Pinned local model inference, released LMQL where constraints and ordinary Toolchain publication
@@ -72,12 +72,14 @@ the same authorized catalog after decoding.
 
 | Criterion and observable test | Falsifier | Result | Remaining scope |
 | --- | --- | --- | --- |
-| c2 · Held-out staged edits with independently determined roster per revision, exclusions, Toolchain acceptance and pinned model/tokenizer costs | Native masks fail to reach the backend, the exclusion ledger fails to count the deliberate valid exclusion, or a stale ordinary operation changes state | Nine actual plans, eight ordinary publications and one independent unavailable-operation refusal. Four fixed stale controls leave the workspace revision unchanged. Exact and cut have different choice coverage. | More realistic request types, unrestricted source authoring, larger task and model distributions. |
+| c2 · Held-out staged edits with independently determined roster per revision, exclusions, Toolchain acceptance and pinned model/tokenizer costs | Native masks fail to reach the backend, the exclusion ledger fails to count the deliberate valid exclusion, or a stale ordinary operation changes state | Nine captured plans, eight publication labels and one catalog refusal. The request identities remain unverified. Four fixed stale controls leave the workspace revision unchanged. Exact and cut have different choice coverage. | Repeat with durable advance registration and bind each decoded operation and revision to the ordinary request and response in both runs. |
 
 ## Experiments and method
 
-The [protocol](LMQL-PINNED-ROSTER-01/protocol.json) was fixed at
-`e267a969`. It binds official C runner, tokenizer, LFS pointer,
+The original report cited `e267a969` for the [protocol](LMQL-PINNED-ROSTER-01/protocol.json).
+That commit was unavailable in the [history reviewed at `880badf2`](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090).
+The earliest reachable commit for this directory, `010724e9`, contains
+the protocol and results together. The protocol binds the C runner, tokenizer, LFS pointer,
 weights, exact local Toolchain binary and maintained client source.
 The [native bridge](LMQL-PINNED-ROSTER-01/bridge.c) exposes the
 official forward/tokenizer operations. [LMTP registration](LMQL-PINNED-ROSTER-01/native.py)
@@ -115,7 +117,7 @@ produced before optional cache handling.
 
 ## Results and evidence classification
 
-| Policy | Scope-valid plans | Actual ordinary publications | Valid current choices excluded | Native forward positions | Backend calls |
+| Policy | Scope-valid plans | Recorded publications by context and arm | Valid current choices excluded | Native forward positions | Backend calls |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Broad | 2/3 | 2/3 attempted plans | 0 | 154 | 6 |
 | Exact | 3/3 | 3/3 | 0 | 150 | 4 |
@@ -124,7 +126,7 @@ produced before optional cache handling.
 The broad policy chose replace_body for the binding-only case. The
 independent catalog withheld that plan from submission. Both
 exact and cut selected pin_provider there. All nine plans selected
-r1. Eight actual submitted plans advanced revision and published
+r1. Eight entries report revision advancement and publication
 through the normal local server. The [Toolchain receipt](LMQL-PINNED-ROSTER-01/toolchain.json)
 also records four current fixed positive controls and four stale
 controls. Each stale control returned StaleRevision with unchanged
@@ -132,6 +134,18 @@ workspace revision. The current mixed pin is one of the ordinary
 positive controls, so the cut policy removes an actually usable
 alternative even though both exact and cut happened to choose
 replacement for that case.
+
+### Paired reanalysis of recorded publication labels
+
+The [offline checker](LMQL-PINNED-ROSTER-01/audit.py) pairs the three
+contexts across arms. Both exact and cut improve on broad only for
+binding-only. Their publication rate differences against broad are
++1/3, with no negative pair. Cut minus exact is zero for all three
+contexts. Sampling three contexts with replacement gives 27 ordered
+resamples. The first two differences range from 0 to 1, with counts
+8, 12, 6 and 1 at 0, 1/3, 2/3 and 1. All 27 cut-minus-exact rates
+are zero. These are descriptive sensitivities to context composition.
+They cannot establish the identity of the submitted requests.
 
 | Arm | Full local LMQL decode, run 37 / 91 in seconds | Toolchain sessions, run 37 / 91 in seconds | Decode seconds per ordinary publication, run 37 / 91 |
 | --- | ---: | ---: | ---: |
@@ -175,11 +189,26 @@ contexts. There is no observed repair or hosted inference cost.
 
 ## Decision boundary and recommendation
 
-The actual pinned-model run answers the registered staged
-roster, exclusion, Toolchain acceptance and cost questions at
-the declared scope. Prefer an exact contextual roster when the
-independent catalog is complete. Its publication coverage here
-equals the cut roster and preserves the extra allowed plan.
+The archived [model receipt](LMQL-PINNED-ROSTER-01/evidence.json)
+supports the roster and exclusion counts. The archived Toolchain
+rows use only context and arm. They lack operation, revision, request
+and response identities. The reported publications and costs are
+conditional on that join. The historical checker pins the original
+files, tests the parsed replies against the declared scope, checks
+every control and timing population, and labels request identity
+unrecorded. It cannot independently demonstrate what the server
+received. The additional mixed choice favors the exact roster for
+the tested scope. No policy change follows.
+
+For c2, commit the protocol and independent roster before a fresh
+held-out trial. Preserve that history. In both runs capture the
+decoded prefix and selected text, model attempt digest, concrete
+apply request, prepared revision and identifiers, returned revision
+and snapshot or stale error and observed revision. Validate all
+nine attempts and all eight fixed controls. Count failed generations
+as attempts without submission. An unsupported plan must also stay
+outside the server. A mismatched receipt or changed stale workspace
+invalidates the trial. Retain paired outcomes and costs by context.
 Generalized model quality, catalog construction, and unrelated
 Toolchain authoring remain outside this result.
 
@@ -196,23 +225,33 @@ the pinned assets and the pinned ordinary server with its existing
 verifier environment. The [inference runner](LMQL-PINNED-ROSTER-01/run.py)
 performs actual local inference. The
 [Toolchain checker](LMQL-PINNED-ROSTER-01/toolchain.py)
-submits all eligible captured plans and reserves stale requests
-for the fixed control matrix. Both categorical receipts reproduce
-byte for byte. Fresh wall timings vary.
+checks the complete model roster before submitting eligible plans.
+The new format adds request-level fields. A live replay produces new
+receipts with fresh workspace IDs, snapshot IDs and timings.
+It has not been run as part of this offline audit.
+
+Run the original archive checks from the repository root. The test
+compares all previously published summary fields. The historical mode is restricted to the pinned original receipt pair.
 
 ```sh
 study=research/language-design/RT-01/LMQL-PINNED-ROSTER-01
+python3 -B tools/test_research_model_receipts.py
+python3 -B "$study/summarize.py" "$study" --historical
+```
+
+For a new local replay with the assets and Git baseline above, keep
+both complete runs separate from the retained observations.
+
+```sh
 out=$(mktemp -d)
 for seed in 37 91; do
   PYTHONHASHSEED="$seed" python3 -B "$study/run.py" --assets "$MODEL_ASSETS" \
-    --timing "$out/timing-$seed.json" | cmp - "$study/evidence.json" || exit 1
+    --timing "$out/timing-$seed.json" > "$out/evidence-$seed.json" || exit 1
   PYTHONHASHSEED="$seed" python3 -B "$study/toolchain.py" --source "$PWD" \
-    --server "$LLMLANG_SERVER" --model-receipt "$study/evidence.json" \
-    --timing "$out/tool-timing-$seed.json" | cmp - "$study/toolchain.json" || exit 1
+    --server "$LLMLANG_SERVER" --model-receipt "$out/evidence-$seed.json" \
+    --timing "$out/tool-timing-$seed.json" > "$out/toolchain-$seed.json" || exit 1
 done
-MPLCONFIGDIR="$out/mpl" python3 -B "$study/summarize.py" "$study" --chart "$out/cost.svg" \
-  | cmp - "$study/summary.json"
-cmp "$out/cost.svg" "$study/cost.svg"
+MPLCONFIGDIR="$out/mpl" python3 -B "$study/summarize.py" "$out" --chart "$out/cost.svg"
 ```
 
 Q1–Q3 preserve scope, raw outcomes and local reproduction. Q4

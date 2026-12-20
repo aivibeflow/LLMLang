@@ -1,6 +1,6 @@
 # RT-13 registered ORC source origins after a source edit
 
-**Study** `backend-mode-alternatives/c3`. **Experiment** `MODE-ORC-REGISTERED-ORIGINS-01`. **Baseline** `3db116db5686e213c15240465a4b10269ee97a28`. **Disposition** Partial. The [scope](MODE-ORC-REGISTERED-ORIGINS-01/scope.md) was recorded in commit `71f4a241` before execution.
+**Study** `backend-mode-alternatives/c3`. **Experiment** `MODE-ORC-REGISTERED-ORIGINS-01`. **Baseline** `3db116db5686e213c15240465a4b10269ee97a28`. **Disposition** Partial. The [scope](MODE-ORC-REGISTERED-ORIGINS-01/scope.md) documents the ORC comparisons published at `dcfbc668`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported advance registration at `71f4a241`.
 
 ## Question and method
 
@@ -47,10 +47,14 @@ This preserves the original question of shared and mode-specific alternatives. `
 
 ## Reproduction
 
-Use Linux x86-64, CPython 3.12.14, G++ 14.2.0, LLVM 19.1.7 tools and the matching system library SHA-256 `3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a`. The [runner](MODE-ORC-REGISTERED-ORIGINS-01/check.py) pins the historical bytes with Git and validates each generated IR digest before execution. The [comparator](MODE-ORC-REGISTERED-ORIGINS-01/compare.py) reads the exact symbol files retained as Base64 in both ledgers and checks the asserted section, address and lifecycle relation. Build and run space is limited to the small probe and its disposable outputs. A GDB user session, source-level interactive stepping, live variable inspection and deployment on additional targets remain separate tests.
+Use Linux x86-64, CPython 3.12.14, G++ 14.2.0, LLVM 19.1.7 tools and the matching system library SHA-256 `3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a`. For a fresh run, keep commit `3db116db5686e213c15240465a4b10269ee97a28` available locally. The [runner](MODE-ORC-REGISTERED-ORIGINS-01/check.py) reads the stage 6 criterion from that commit and records its original blob and digest. The live registry can evolve independently. The runner still requires exact local copies of all four comparison reports, the executable inputs and prior records. It validates each generated IR digest before execution. The [comparator](MODE-ORC-REGISTERED-ORIGINS-01/compare.py) reads the exact symbol files retained as Base64 in both ledgers and checks the asserted section, address and lifecycle relation. Build and run space is limited to the small probe and its disposable outputs. A GDB user session, source-level interactive stepping, live variable inspection and deployment on additional targets remain separate tests.
 
 ```sh
 study=research/compiler-and-translation/RT-13/MODE-ORC-REGISTERED-ORIGINS-01
+# Archived observations can be checked without the historical checkout or LLVM.
+python3 -B "$study/compare.py" "$study/replay-37.json" "$study/replay-91.json" | cmp "$study/evidence.json" -
+
+# Fresh execution needs the pinned environment and Git history.
 out=$(mktemp -d)
 for seed in 37 91; do
   PYTHONHASHSEED="$seed" python3 -B "$study/check.py" --llvm "$LLVM19_BIN" \

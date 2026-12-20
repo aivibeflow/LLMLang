@@ -1,6 +1,6 @@
 # Independent ESP32 application image claim audit
 
-**Study** `corpus-claim-evidence/c3,c4`. **Experiment** `ESP32-APP-IMAGE-CLAIM-01`. **Baseline** `8f7706cee61229491b278cf917d22e83fbd6c400`. **Cohort** All three archived original ESP32 builds in the RT-37 SDK link report. The [scope](ESP32-APP-IMAGE-CLAIM-01/scope.md) was recorded in commit `d6892185` before execution.
+**Study** `corpus-claim-evidence/c3,c4`. **Experiment** `ESP32-APP-IMAGE-CLAIM-01`. **Baseline** `8f7706cee61229491b278cf917d22e83fbd6c400`. **Cohort** All three archived original ESP32 builds in the RT-37 SDK link report. The [scope](ESP32-APP-IMAGE-CLAIM-01/scope.md) documents the three-image comparison published at `f26265f0`. The [revision audit](RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported advance registration at `d6892185`.
 
 ## Claim and independent method
 

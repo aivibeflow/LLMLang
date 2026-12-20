@@ -31,8 +31,9 @@ They build on the [sum-type ABI comparison](../../compiler-and-translation/RT-13
 ## Finite configuration and scope
 
 The [protocol](VERSIONED-OWNED-WIRE-SPECIFICATION-01/protocol.json)
-was recorded before all observations in local commit `b79ec8bd`.
-Commit `fd13dfbb` clarified that a replacement yielding the
+is available at `b4e986e7`. The [revision audit](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the timing of
+the original policy (`b79ec8bd`) or its clarification (`fd13dfbb`).
+The clarification states that a replacement yielding the
 same complete bytes satisfies the original byte comparison.
 The cohort crosses two provider versions, three requests, two
 nonzero tokens, six transport shapes and five client policies.

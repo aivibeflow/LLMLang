@@ -8,7 +8,7 @@
 
 ## Source, artifact and question
 
-The ordered checked sum returns an exact I64 total if every prefix fits. Otherwise it returns the first failing index and reads no later element. The [source study](RT-01-T41-CHECKED-ARRAY-SUM.md) checks that rule over mathematical integers and records the original Toolchain’s exact canonical body and unsafe-source assumption. The [loaded read-order study](RT-01-T41-NATIVE-READ-ORDER.md) traced three actual O3 exports. The [loaded arithmetic study](RT-01-T41-LOADED-ARITHMETIC.md) matched disassembled operands and targets to normalized guard and prefix lemmas. The new [preregistered experiment](T41-BINARY-ARITHMETIC-PATHS-01/protocol.json) at 0b76e78d tests whether a separate raw-byte interpretation predicts every recorded branch, payload and ordered read on those same executable cases.
+The ordered checked sum returns an exact I64 total if every prefix fits. Otherwise it returns the first failing index and reads no later element. The [source study](RT-01-T41-CHECKED-ARRAY-SUM.md) checks that rule over mathematical integers and records the original Toolchain’s exact canonical body and unsafe-source assumption. The [loaded read-order study](RT-01-T41-NATIVE-READ-ORDER.md) traced three actual O3 exports. The [loaded arithmetic study](RT-01-T41-LOADED-ARITHMETIC.md) matched disassembled operands and targets to normalized guard and prefix lemmas. The [protocol](T41-BINARY-ARITHMETIC-PATHS-01/protocol.json) and results first appear together in the published history at `ad8b3581`. The earlier local ID `0b76e78d` is unavailable, leaving the initial freeze order unverified. The experiment tests whether a separate raw-byte interpretation predicts every recorded branch, payload and ordered read on those same executable cases.
 
 The runner matches the frozen source template to the original authored body digest and then verifies the stored canonical body with its resolved enum hash. It compares the implementation hash with the full loaded trace receipt and checks the three stored call obligations back to that exact implementation. The stored signature is a stable read-only I64 pointer and a U64 element count. The original Toolchain classified the unsafe-source premise as assumed. The three scalar exports are projections of the same authored tagged result. The package’s archived graph identities and historical build association provide the source-to-ELF provenance in this run. No new build re-establishes that provenance.
 
@@ -56,17 +56,16 @@ The [byte-derived Lean input](T41-BINARY-ARITHMETIC-PATHS-01/Captured.lean) chec
 
 ## Reproduction and remaining work
 
-Use Linux x86-64, CPython 3.12.14 and Lean 4.36.0 at 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9. Set LEAN to the pinned executable. The replay reads both already retained ELFs, archived source/SPG provenance and historical normalized observations. It requires no ptrace call, live Toolchain or compiler invocation to produce new ELF bytes. Both hash seeds reproduce the raw replay, generated Lean input and proof receipt byte for byte.
+Use Linux x86-64, CPython 3.12.14 and Lean 4.36.0 at 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9. Set LEAN to the pinned executable. The replay reads both already retained ELFs, archived source/SPG provenance and historical normalized observations. It requires no ptrace call, live Toolchain or compiler invocation to produce new ELF bytes. The digest-checked reader verifies the 12 archived inputs using the original receipt pinned by SHA-256. A fresh checkout needs no earlier PR Git objects. Both seeds give identical current outputs. The [comparison](T41-HOSTED-REPLAY-01/verify_hosted.py) checks the historical hosted archive first, then requires the original results with just the reviewed reader digest and the resulting capture hash updated.
 
 ~~~sh
-study=/path/to/T41-BINARY-ARITHMETIC-PATHS-01
+study=research/language-design/RT-01/T41-BINARY-ARITHMETIC-PATHS-01
 out=$(mktemp -d)
 for seed in 37 91; do
     PYTHONHASHSEED=$seed python3 -B "$study/check.py" "$PWD" "$out/Captured-$seed.lean" > "$out/replay-$seed.json"
-    cmp "$study/evidence.json" "$out/replay-$seed.json"
     cmp "$study/Captured.lean" "$out/Captured-$seed.lean"
     PYTHONHASHSEED=$seed python3 -B "$study/replay_lean.py" "$PWD" "$LEAN" "$out/Captured-$seed.lean" "$out/replay-$seed.json" > "$out/lean-$seed.json"
-    cmp "$study/lean.json" "$out/lean-$seed.json"
+    python3 -B "$study/../T41-HOSTED-REPLAY-01/verify_hosted.py" --compare "$out/replay-$seed.json" "$out/lean-$seed.json"
 done
 ~~~
 

@@ -1,62 +1,78 @@
 """Recount exact plan, ordinary Toolchain and paired timing ledgers."""
 import argparse
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
+import runpy
+
+# Load the sibling by path so tests can replay without LMQL or any search-path edits.
+audit = runpy.run_path(str(Path(__file__).with_name("audit.py")))
+load = audit["load"]
+CATALOG = audit["CATALOG"]
 
 
-def load(path):
-    return json.loads(path.read_bytes())
-
-
-def main(directory):
-    policy = load(directory / "protocol.json")
-    rosters = {context: {"r1": sorted(fixture["valid"]), "r0": []}
-               for context, fixture in policy["fixtures"].items()}
-    evidence = load(directory / "evidence.json")["observations"]
-    server = load(directory / "toolchain.json")
-    timings = {seed: load(directory / f"timing-{seed}.json") for seed in (37, 91)}
-    assert len(evidence) == 9
-    expected = {f"{context}-{operation.replace('_', '-')}-{rev}"
-                for context, roster in rosters.items() for operation in roster["r1"] for rev in ("r0", "r1")}
-    assert set(server["fixed_positive_and_stale"]) == expected and len(expected) == 8
-    assert sum(row.get("publication") == "published" for row in server["fixed_positive_and_stale"].values()) == 4
-    assert sum(row.get("apply") == "StaleRevision" and row.get("revision_preserved") is True
-               for row in server["fixed_positive_and_stale"].values()) == 4
-    counts = {arm: Counter() for arm in ("broad", "exact", "cut")}
+def main(directory, historical=False):
+    policy = load(Path(__file__).with_name("protocol.json"))
+    if historical:
+        # This exact pair predates explicit request identities. Never use this
+        # exception for newly generated or partly edited receipts.
+        for name, digest in {
+            "protocol.json": "04b709198075115fb39b6542484f5bf3a8c5eeef682e5ccfbcbc1f7bce37ce20",
+            "evidence.json": "111bbf6a16165575ef21b5b6ac301ab2936943c27ebf6a31e9ba96a129f8eaa5",
+            "toolchain.json": "1acafbcf956d21d35cb442fad435bfe46335a5e8ec9958b32db0b5432e3c110a",
+        }.items():
+            assert sha256((directory / name).read_bytes()).hexdigest() == digest
+        assert policy == load(directory / "protocol.json")
+        attempts = audit["check_model"](policy, load(directory / "evidence.json"), historical=True)
+        actual = audit["check_server"](policy, attempts, load(directory / "toolchain.json"), historical=True)
+    else:
+        model = load(directory / "evidence-37.json")
+        assert model == load(directory / "evidence-91.json")
+        attempts = audit["check_model"](policy, model)
+        # Workspace and snapshot IDs may differ. Check each replay independently.
+        replays = [audit["check_server"](policy, attempts, load(directory / f"toolchain-{seed}.json"))
+                   for seed in (37, 91)]
+        actual = replays[0]
+        for name in attempts:
+            results = [{k: v for k, v in run[name].items() if k != "exchange"} for run in replays]
+            assert results[0] == results[1]
+    counts = {arm: Counter() for arm in audit["ARMS"]}
     rounds = {}
-    for row in evidence:
-        arm, context = row["arm"], row["context"]
-        recognized = server["actual_local_model"][f"{context}-{arm}"]
-        assert recognized["toolchain_submitted"] == row["independent_context_valid"]
-        counts[arm].update({"attempts": 1, "context_valid": row["independent_context_valid"],
-                            "current_revision": row["independent_revision_current"],
-                            "excluded_current_choices": len(row["excluded"]),
-                            "ordinary_publications": recognized.get("publication") == "published",
-                            "native_forward_positions": sum(item["forward_steps"] for item in row["backend"]),
-                            "actual_backend_calls": len(row["backend"])})
-        for call in row["backend"]:
-            for token in call.get("generated", []):
-                assert token["selected_bias"] >= 0
-                if token["biased_ids"]:
-                    assert token["selected_bias"] > 0
-    for seed, run in timings.items():
-        assert len(run) == 9
-        assert {(row["context"], row["arm"]) for row in run} == {(row["context"], row["arm"]) for row in evidence}
+    for name, row in attempts.items():
+        counts[row["arm"]].update({
+            "attempts": 1, "context_valid": row.get("operation") in CATALOG[row["context"]],
+            "current_revision": row.get("revision") == "r1",
+            "excluded_current_choices": len(row["excluded"]),
+            "ordinary_publications": actual[name].get("publication") == "published",
+            "native_forward_positions": sum(item["forward_steps"] for item in row["backend"]),
+            "actual_backend_calls": len(row["backend"])})
+        if row["reply"] is None:
+            counts[row["arm"]]["generation_failures"] += 1
+    for seed in (37, 91):
+        run = audit["matrix"](load(directory / f"timing-{seed}.json"))
         server_times = load(directory / f"tool-timing-{seed}.json")
-        assert set(server_times) == {key for key, value in server["actual_local_model"].items()
-                                     if value["toolchain_submitted"]}
+        assert set(server_times) == {name for name, entry in actual.items() if entry["toolchain_submitted"]}
+        assert all(type(value) is int and value > 0 for value in server_times.values())
+        for name, entry in run.items():
+            spans = entry["backend_spans_ns"]
+            assert len(spans) == len(attempts[name]["backend"])
+            assert all(type(span) is int and span > 0 for span in spans)
+            assert type(entry["total_ns"]) is int and entry["total_ns"] >= sum(spans) and entry["total_ns"] > 0
         rounds[seed] = {}
         for arm in counts:
-            records = [entry for entry in run if entry["arm"] == arm]
+            records = [entry for entry in run.values() if entry["arm"] == arm]
             all_ns = sum(item["total_ns"] for item in records)
             backend_ns = sum(sum(item["backend_spans_ns"]) for item in records)
-            assert all_ns >= backend_ns > 0
+            publications = counts[arm]["ordinary_publications"]
             rounds[seed][arm] = {"full_seconds": all_ns / 1e9, "backend_seconds": backend_ns / 1e9,
-                                 "decode_seconds_per_ordinary_publication": all_ns / 1e9 / counts[arm]["ordinary_publications"],
+                                 "decode_seconds_per_ordinary_publication": all_ns / 1e9 / publications if publications else None,
                                  "toolchain_seconds": sum(time for case, time in server_times.items()
                                                           if case.endswith("-" + arm)) / 1e9}
-    return {"arms": counts, "timed_batches": rounds, "effective_roster_by_revision": rosters}
+    return {"arms": counts, "timed_batches": rounds,
+            "request_identity": "unrecorded" if historical else "checked",
+            "paired": audit["paired"](actual),
+            "effective_roster_by_revision": {c: {"r1": sorted(ops), "r0": []} for c, ops in CATALOG.items()}}
 
 
 def plot(summary, target):
@@ -87,8 +103,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--chart", type=Path)
+    parser.add_argument("--historical", action="store_true", help="only for the original unbound receipts")
     args = parser.parse_args()
-    observation = main(args.directory)
+    observation = main(args.directory, args.historical)
     if args.chart:
         plot(observation, args.chart)
     print(json.dumps(observation, indent=2, sort_keys=True))

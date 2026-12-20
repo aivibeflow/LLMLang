@@ -1,8 +1,10 @@
 # RT-38 optional cold X64 ExecSpec one-shot
 
-**Experiment** `X64-EXECSPEC-HOSTED-01` · implementation checked locally
+**Experiment** `X64-EXECSPEC-HOSTED-01` · successful hosted retry
 **Prerequisite** [exact input qualification](REPORT.md)
-**Protocol** [hosted acceptance and budgets](hosted-protocol.md) at `f36d7b885a457c91942c92f2dfae465fdbfedef1`
+**Protocol** [hosted acceptance and budgets](hosted-protocol.md) published with the first request at `ef8dd373`. The earlier local ID
+`f36d7b885a457c91942c92f2dfae465fdbfedef1` is unavailable in this history.
+The order of the original preparation and protocol freeze remains unverified.
 **Evidence** [workflow and request controls](local-hosted-validation.json) ·
 [exact selected ROOT option audit](local-root-options.json)
 
@@ -23,12 +25,15 @@ runs the expensive steps only on a same-repository synchronization of
 PR #1090, against `main`, on attempt 1. It checks out the exact head and
 requires a new or changed regular request blob in that commit. An
 unchanged request inherited from an earlier head leaves the expensive
-steps skipped. There is no request marker in this change.
+steps skipped. The current guard skips a merge that inherits the marker
+from a parent or removes it. A marker created by the merge itself fails
+preflight. Use a single-parent commit to request a run.
 
-An authorized operator can request the one-shot by adding
+The first attempt added
 `research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/pr-1090.request`
-with the exact ASCII line below and a single LF. Subsequent approved
-requests must change the nonzero three-digit request value.
+with the ASCII line below and a single LF. The successful retry used
+value `002` at `9d503e45`. Any subsequent approved request must change
+the nonzero three-digit value.
 
 ~~~text
 X64-EXECSPEC-HOSTED-01 REQUEST 001
@@ -84,8 +89,8 @@ No previously built l4v heap is supplied.
 
 Resource limits are operational budgets. The earlier actual hosted
 smoke shows this image can run the strict options and check a HOL proof
-on the same runner class. Peak cold l4v memory and runtime still need
-this execution. The 10-second disk samples give observed free space
+on the same runner class. The [retry receipt](HOSTED-RETRY-RECEIPT-01/REPORT.md)
+records the cold ExecSpec resource observations. The 10-second disk samples give observed free space
 values and can miss intermediate peaks. Abrupt termination may also
 leave partial cgroup and heap observations.
 
@@ -102,8 +107,13 @@ Temporary Git controls cover absent, new, unchanged, removed, wrong
 head, zero-valued, extra-line and symlink requests. The shell syntax,
 manual request boundary, and immutable action identities were checked.
 Both ordinary local generation runs are archived in the prerequisite
-study. Hosted ExecSpec execution is still awaiting an authorized
-request.
+study. The separate hosted receipts above record the first failure
+and the successful retry. The current [heap check](heap-receipt.sh)
+requires exactly one nonempty regular heap for the selected session
+and propagates digest failures before the script prints success.
+The [offline controls](../../../../tools/test_research_hosted.py) exercise
+the new guard for both ExecSpec and ASpec. These additional checks
+apply to later runs and preserve both historical receipts.
 
 Successful evidence requires an actual passing cold ExecSpec build
 and a fresh heap hash on the exact prepared inputs. This session is

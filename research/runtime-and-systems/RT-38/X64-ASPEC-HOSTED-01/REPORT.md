@@ -1,7 +1,7 @@
 # RT-38 optional cold X64 ASpec one-shot
 
 **Study** `X64-ASPEC-HOSTED-01` · `x64-m0-upstream-refinement/c3` open
-**Protocol** [scope, resource budgets and falsifiers](protocol.md) frozen at `5146729427df01f7622b48e8512e006a2299452c`
+**Protocol** [scope, resource budgets and falsifiers](protocol.md) published with the runner in `f16dbc26`. The earlier local ID `5146729427df01f7622b48e8512e006a2299452c` is unavailable here, so the original freeze order remains unverified.
 **Prerequisites** [paired exact ASpec input runs](../X64-ASPEC-COLD-INPUT-01/REPORT.md) ·
 [qualified cold ExecSpec build](../X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
 **Local checks** [workflow and input controls](local-validation.json) · [eight selected ROOT declarations](local-root-options.json)
@@ -31,8 +31,10 @@ uses the existing sealed PR mechanism and shared strict executor.
 It runs the expensive stages only when the exact same-repository PR
 #1090 head adds or modifies an ASpec request on attempt 1. The existing
 ExecSpec marker does not activate ASpec. The ExecSpec option and
-launch scripts retain their original defaults. No request marker is
-included here.
+launch scripts retain their original defaults. The first ASpec marker
+was published at `f16dbc26`. The shared guard skips markers inherited by
+a merge and rejects a newly created merge request. Only a separate
+single-parent marker change can trigger the expensive stages.
 
 ## Exact generated input and run scope
 
@@ -63,7 +65,10 @@ The runtime also checks the four pinned Isabelle ROOT files and
 both false proof options, supplies both values explicitly, and
 checks that the presentation variant list is empty. Success requires
 a completed `ASpec`, a 100% theory progress line for `ASpec.Syscall_A`,
-and a reported SHA-256 of the resulting fresh ASpec heap.
+and a reported SHA-256 of the resulting fresh ASpec heap. Current runs
+use the [shared heap check](../X64-EXECSPEC-COLD-INPUT-01/heap-receipt.sh)
+to require one nonempty regular heap and a successful digest operation.
+This control applies to future runs, independently of the first request.
 
 The job uses one standard `ubuntu-24.04` runner, with the same 12 GiB
 container memory maximum, two logical CPUs, one Isabelle worker,
@@ -85,17 +90,17 @@ missing X64 architecture document, and a third an altered generated
 API digest. The request tests exercise both workflow families
 independently, plus staleness, incorrect head, malformed family and
 symlink handling. The underlying local ASpec input study completed
-both ordinary generator runs. No new hosted ASpec computation has
-been started by this change.
+both ordinary generator runs. These local checks launch no hosted
+computation and establish no verdict for the requested run.
 
 ~~~sh
 study=research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01
 python3 -B "$study/validate.py" | cmp - "$study/local-validation.json"
 ~~~
 
-A separate authorized commit may request the actual run by adding or
-changing `pr-1090.request` in this directory to the single ASCII
-line below, terminated by LF.
+The first [request](pr-1090.request) used the following ASCII line with
+one LF terminator. Any subsequent authorized run requires a different
+nonzero three-digit value in a separate commit.
 
 ~~~text
 X64-ASPEC-HOSTED-01 REQUEST 001

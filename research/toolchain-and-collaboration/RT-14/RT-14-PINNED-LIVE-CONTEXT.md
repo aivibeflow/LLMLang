@@ -3,7 +3,7 @@
 - **Study** `context-recovery-trials`, criterion c2
 - **Experiment** `PINNED-LIVE-CONTEXT-01`
 - **Baseline** `baec4d49`
-- **Status** Completed for the paired local structured-edit trial
+- **Status** Exploratory paired structured-edit trial. Criterion c2 remains open.
 - **Evidence type** Live local inference, exact disposable file comparison and independent replay
 - **Decision status** Exploratory
 
@@ -40,9 +40,10 @@ required current evidence.
 
 The [protocol](PINNED-LIVE-CONTEXT-01/protocol.json),
 [public fixture](PINNED-LIVE-CONTEXT-01/tasks.json) and
-[independent state oracle](PINNED-LIVE-CONTEXT-01/oracle.json) were frozen
-at `f0229f33`. The runner and judge were frozen at `27b0b055` before the
-successful inference runs. Four independent synthetic task families each
+[independent state oracle](PINNED-LIVE-CONTEXT-01/oracle.json) appear
+with the runner, judge and results at `526c21d5`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090)
+could not verify that the inputs (`f0229f33`) and scoring code
+(`27b0b055`) preceded the successful inference runs. Four independent synthetic task families each
 have two exact revisions. A rule specifies the required new value for
 one field in a two-field disposable record. Both fields are public.
 Each current rule, historical card and optional note has a content digest.
@@ -174,8 +175,10 @@ elapsed time for the allowed repair where applicable.
 
 ## Limitations and decision boundary
 
-This evidence completes the recorded paired live criterion for a finite
-structured-patch model with automated evaluation. Recovering a sufficient
+These observations cover a finite structured-patch model with automated
+evaluation. For c2, publish all four views, task revisions, recovery rules
+and scoring code before the next paired run. Independently check actual
+usage, review work and failures against the raw exchanges. Recovering a sufficient
 context remains distinct from recovering the correct edit. A stale
 fact can have nearly indistinguishable token cost from a usable fact.
 The result supports preserving the exact current required reference in a

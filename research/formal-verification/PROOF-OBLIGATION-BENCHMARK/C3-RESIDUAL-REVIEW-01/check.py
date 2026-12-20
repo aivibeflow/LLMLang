@@ -38,44 +38,65 @@ def evidence(checkout, spec):
     return decompress(payload) if spec["path"].endswith(".gz") else payload
 
 
+def cleanup_trace(n, failure, route):
+    """Derive the full event order and descriptor masks from the ownership stack."""
+    live = list(range(n))
+    events = [100 + slot for slot in live]
+    events.append(900 + int(failure))
+    masks = {events[-1]: (1 << n) - 1, 960: 0}
+    retained = [live.pop()] if route == "deferred" and failure and live else []
+    while live:
+        events.append(200 + live.pop())
+    events.append(950)
+    masks[950] = sum(1 << slot for slot in retained)
+    events.extend(200 + slot for slot in retained)
+    events.append(960)
+    output = "".join(f"e:{event}\n" + (f"live:{masks[event]}\n" if event in masks else "")
+                     for event in events)
+    return events, retained, output.encode("ascii").hex()
+
+
 def cleanup(raw, ledger):
-    """Independently fold each scoped trace and compare the formal and process axes."""
+    """Compare all three ownership and contract pairings against the raw process output."""
+    routes = {"reference/reference", "deferred/reference", "deferred/deferred"}
+    if raw["rows"].keys() != routes or ledger.keys() != routes:
+        raise ValueError("POB-006: incomplete or unexpected route roster")
+    expected = set(product(range(4), (False, True)))
     checked = {}
     for label, variant in raw["rows"].items():
+        route, claim = label.split("/")
         assert variant["formal_status"] == "ASSUMPTIONS_RECORDED"
         assert variant["pending"] == "PROCESS_CASES_PENDING"
         boundary, = variant["primitive_boundaries"]
         assert boundary["primitive"] == "c_import" and boundary["status"] == "ASSUMED"
         rows = ledger[label]["cases"]
-        assert {(row["n"], row["failure"]) for row in rows} == set(product(range(4), (False, True)))
+        if len(rows) != len(expected) or {(r["n"], r["failure"]) for r in rows} != expected:
+            raise ValueError(f"{label}: incomplete or repeated cleanup case")
+        receipts = {entry["case"]["id"]: entry for entry in variant["process_cases"]}
+        if len(variant["process_cases"]) != len(expected) or receipts.keys() != {
+                f"cleanup-{n}-{int(failure)}" for n, failure in expected}:
+            raise ValueError(f"{label}: incomplete or repeated process receipt")
         holds = 0
         for row in rows:
-            trace = row["events"]
-            first = trace.index(950)
-            assert trace[-1] == 960
-            acquired, released, live = set(), set(), set()
-            for event in trace[:first]:
-                if 100 <= event < 104:
-                    slot = event - 100
-                    assert slot not in acquired
-                    acquired.add(slot)
-                    live.add(slot)
-                if 200 <= event < 204:
-                    slot = event - 200
-                    assert slot in live
-                    released.add(slot)
-                    live.remove(slot)
-            assert acquired == set(range(row["n"])) and live == set(row["retained_at_inner"])
-            assert (acquired == released) == row["cleanup_o1"]
-            assert set(trace[first + 1:-1]) == {slot + 200 for slot in live}
-            holds += not live
-        assert holds == (8 if label == "reference/reference" else 5)
-        assert len(variant["process_cases"]) == 8
-        assert all(entry["implementation_hash"] == variant["pins"]["main"]["implementation"]
-                   and entry["contract_role"] == "provided" for entry in variant["process_cases"])
+            n, failure = row["n"], row["failure"]
+            identity = f"cleanup-{n}-{int(failure)}"
+            entry = receipts[identity]
+            events, retained, observed = cleanup_trace(n, failure, route)
+            _, _, claimed = cleanup_trace(n, failure, claim)
+            status = "PASSED" if observed == claimed else "FAILED"
+            if row["events"] != events or row["retained_at_inner"] != retained or row["cleanup_o1"] != (not retained):
+                raise ValueError(f"{label}/{identity}: incorrect close order, count or lifetime")
+            if (entry["observed"]["stdout"] != observed or entry["case"]["stdout"] != claimed
+                    or entry["status"] != status or row["process_status"] != status):
+                raise ValueError(f"{label}/{identity}: process output or decision disagrees with cleanup")
+            assert entry["implementation_hash"] == variant["pins"]["main"]["implementation"]
+            assert entry["contract_hash"] == variant["pins"]["process_contract"]
+            assert entry["contract_role"] == "provided"
+            holds += not retained
+        assert holds == (8 if route == "reference" else 5)
+        assert variant["process_gate"] == ("published" if route == claim else "VerificationFailed")
         checked[label] = {"inner_O1": holds, "backend": variant["formal_status"],
                           "ordinary_process_gate": variant["process_gate"]}
-    assert checked["deferred/reference"]["ordinary_process_gate"] == "VerificationFailed"
     strict, truthful = (raw["rows"][label]["pins"]["main"] for label in ("deferred/reference", "deferred/deferred"))
     assert strict["canonical_sha256"] == truthful["canonical_sha256"]
     assert strict["implementation"] != truthful["implementation"]
@@ -231,8 +252,27 @@ DECISIONS = {
 }
 
 
+READERS = {"006": cleanup, "023": countdown, "025": typed, "039": joint, "040": scanner}
+
+
+def validate_roster():
+    """Require the entire protocol and all input roles before attempting any replay."""
+    expected = {case.removeprefix("POB-") for case in DECISIONS}
+    if not (FILES.keys() == PLAN["inputs"]["patches"].keys() == READERS.keys() == expected):
+        raise ValueError("residual review: protocol, source, reader and decision rosters must match")
+    for case, members in FILES.items():
+        required = {"audit", "bodies", "preregistration", "receipt", "report"}
+        if case == "040":
+            required.update(("O0.rs.gz", "O3.rs.gz"))
+        if members.keys() != required:
+            raise ValueError(f"POB-{case}: incomplete or unexpected evidence roles")
+
+
 def run(checkout):
     """Preserve every previously audited row and substitute only eligible residual evidence."""
+    if not __debug__:
+        raise RuntimeError("replay requires Python assertions")
+    validate_roster()
     relative = PLAN["inputs"]["source"]
     original = pinned(checkout, relative)
     runner = str(Path(relative).parent / "check.py")
@@ -241,8 +281,8 @@ def run(checkout):
                                         cwd=checkout, timeout=60)
     assert original == generated
     old = json.loads(original)
-    assert set(old["scope_gaps"]) == set(DECISIONS)
-    readers = {"006": cleanup, "023": countdown, "025": typed, "039": joint, "040": scanner}
+    if old["scope_gaps"] != {case: list(rows) for case, rows in DECISIONS.items()}:
+        raise ValueError("residual decisions differ from the prior obligation roster")
     results = {}
     for case, members in FILES.items():
         material = {name: evidence(checkout, spec) for name, spec in members.items()}
@@ -251,7 +291,9 @@ def run(checkout):
         arguments = [json.loads(material[name]) for name in ("receipt", "audit")]
         if case == "040":
             arguments.append({mode: material[mode + ".rs.gz"] for mode in ("O0", "O3")})
-        results["POB-" + case] = readers[case](*arguments)
+        results["POB-" + case] = READERS[case](*arguments)
+    if results.keys() != DECISIONS.keys() or not all(results.values()):
+        raise ValueError("every residual case requires a successful evidence review")
     before, after = Counter(), Counter()
     changes = []
     for case in old["cases"]:
@@ -267,6 +309,10 @@ def run(checkout):
             after[new] += 1
             if case_id in DECISIONS and identity in DECISIONS[case_id]:
                 changes.append({"case": case_id, **current[identity], "before": row["coverage"], "after": new})
+    reviewed = {(entry["case"], entry["id"]) for entry in changes}
+    expected = {(case, key) for case, rows in DECISIONS.items() for key in rows}
+    if reviewed != expected or len(changes) != len(expected):
+        raise ValueError("missing or repeated residual obligation")
     assert sum(before.values()) == sum(after.values()) == 56 and len(changes) == 8
     return {"previous_audit_sha256": sha(original), "reviewed_material": FILES,
             "original_scope_counts": before, "revalidated_scope_counts": after,

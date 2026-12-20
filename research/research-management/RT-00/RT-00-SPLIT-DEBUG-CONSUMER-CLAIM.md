@@ -1,6 +1,6 @@
 # Independent consumer audit of ordinary split-debug deliveries
 
-**Study** `corpus-claim-evidence/c3,c4`. **Experiment** `SPLIT-DEBUG-CONSUMER-CLAIM-01`. **Baseline** `f26265f06552d5b84cd64d3db69ffda442ce066d`. **Affected criterion** `build-action-authority/c2`. The [scope](SPLIT-DEBUG-CONSUMER-CLAIM-01/scope.md) was registered in commit `f0ea2e4b` before execution.
+**Study** `corpus-claim-evidence/c3,c4`. **Experiment** `SPLIT-DEBUG-CONSUMER-CLAIM-01`. **Baseline** `f26265f06552d5b84cd64d3db69ffda442ce066d`. **Affected criterion** `build-action-authority/c2`. The [scope](SPLIT-DEBUG-CONSUMER-CLAIM-01/scope.md) documents the split-debug checks at `3db116db`. The [revision audit](RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify advance registration at `f0ea2e4b`.
 
 ## Question and independent method
 

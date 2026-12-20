@@ -1,7 +1,8 @@
 # RT-38 FS base preservation through a stock PC99 timer interrupt
 
 Study `x64-m1-machine-model/c3`, experiment `RT38-PC99-IRQ-FS-CONTEXT-01`.
-The protocol was committed before execution at `80769061` over LLMLang
+The [revision audit](../../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify advance registration at `80769061`.
+The protocol specifies LLMLang baseline
 `d2f666da4f4bb7cb84c3a8be6277c52367cf7df6`. The stock seL4 source is
 `62e345c240a15671484530b4e6e069ce266c28d7` (17.0.0). The bounded experiment
 supports FS base preservation in both sampled single-core emulated profiles.

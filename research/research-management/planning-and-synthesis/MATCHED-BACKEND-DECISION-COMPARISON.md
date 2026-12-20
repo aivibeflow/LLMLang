@@ -86,8 +86,9 @@ tier. Guaranteed membership means every assignment does.
 
 ## Experiments and method
 
-The [policy](MATCHED-BACKEND-DECISION-01/protocol.json) was committed in
-`f217395264090cf1cd3453487876152f60804df2` before this analysis.
+The [policy](MATCHED-BACKEND-DECISION-01/protocol.json) appears with
+the analysis at `0bbb18f0`. The [revision audit](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the earlier
+`f217395264090cf1cd3453487876152f60804df2`.
 The historical reports were available when it was written. Every evidence
 input is pinned to a Git object. The checker uses separate rational
 calculations for median paired ratios and direct integer comparison for

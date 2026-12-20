@@ -14,9 +14,10 @@ imply under different application weights? This isolates an ordinary
 interoperability choice from the preceding comparisons of
 [interpreter profiles](END-TO-END-FIXED-ORDER-PUBLICATION.md) and
 [matched scalar backend modes](MATCHED-BACKEND-DECISION-COMPARISON.md).
-The workload, weights and eligibility requirements were fixed before
-execution. [Preregistration](ORDINARY-STDOUT-DELIVERY-01/protocol.json)
-at `4a252cd0e487882121914338d39dcf4b8aaf8b34).
+The [protocol](ORDINARY-STDOUT-DELIVERY-01/protocol.json) specifies
+the workload, weights and eligibility requirements. The [revision audit](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090)
+could not establish advance registration from the unavailable
+`4a252cd0e487882121914338d39dcf4b8aaf8b34`.
 
 The package contains a single writer that acquires stdout and performs
 an empty write followed by two ordered binary fragments. Its ordinary

@@ -53,7 +53,12 @@ also compares study and criterion IDs with the base commit and checks that
 new research reports belong to a study. Run
 `python3 -B tools/check_research_registry.py --write-index` after editing study
 records or report titles. Review the resulting links and stage new files before
-checking against the base.
+checking against the base. The
+[verdict instructions](research/research-management/registry/README.md#closing-a-criterion)
+describe evidence for a newly met criterion. Run
+`python3 -B tools/check_research_transitions.py --base "$(git rev-parse origin/main)"`
+with full history. Required CI also checks for dropped obligations on a
+shared PR and exercises offline negative controls in both modes.
 
 ## Optional process-case CI
 

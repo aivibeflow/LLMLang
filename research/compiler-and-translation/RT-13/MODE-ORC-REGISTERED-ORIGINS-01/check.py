@@ -36,6 +36,16 @@ def fingerprint(data):
     return {"bytes": len(data), "sha256": sha256(data).hexdigest()}
 
 
+def pin_input(root, relative):
+    """Read the historical blob and verify every file used from the checkout."""
+    blob = run("git", "-C", root, "rev-parse", f"{BASE}:{relative}").strip()
+    data = subprocess.check_output(["git", "-C", root, "cat-file", "blob", blob])
+    # The registry records the original criterion. Only its archived version is used.
+    if relative != REGISTRY and data != (root / relative).read_bytes():
+        raise ValueError(f"changed ORC replay input: {relative}")
+    return {"git_blob": blob, **fingerprint(data)}
+
+
 def load(root):
     """Read the four compared reports and original records at exact Git identities."""
     paths = [ORIGIN / "evidence.json", ORIGIN / "check.py", ORIGIN / "protocol.json",
@@ -43,12 +53,7 @@ def load(root):
     for report in ("RT-13-MATCHED-BACKEND-MODES.md", "RT-13-MODE-ORIGIN-REFRESH.md",
                    "RT-13-MODE-WARM-LOOP.md", "RT-13-MODE-AARCH64-PORTABILITY.md"):
         paths.append(RT / report)
-    pins = {}
-    for relative in paths:
-        blob = run("git", "-C", root, "rev-parse", f"{BASE}:{relative}").strip()
-        data = subprocess.check_output(["git", "-C", root, "cat-file", "blob", blob])
-        assert data == (root / relative).read_bytes()
-        pins[str(relative)] = {"git_blob": blob, **fingerprint(data)}
+    pins = {str(relative): pin_input(root, relative) for relative in paths}
     old = json.loads((root / ORIGIN / "evidence.json").read_text())
     origins = runpy.run_path(str(root / ORIGIN / "check.py"))
     subject = runpy.run_path(str(root / CASES / "run.py"))

@@ -19,10 +19,10 @@ def main():
     parser.add_argument("repo", type=Path)
     parser.add_argument("freeze", type=Path)
     args = parser.parse_args()
-    prior = args.repo / "research/language-design/RT-01/DSPY-INHERITED-LIVE-01/oracle.py"
-    grader = runpy.run_path(str(prior))["grade"]
-    dev = json.loads((HERE / "development.json").read_bytes())
-    frozen = json.loads(args.freeze.read_bytes())
+    audit = runpy.run_path(str(HERE / "audit.py"))
+    frozen = audit["read"](args.freeze)
+    grader, _ = audit["verify_freeze"](args.repo, frozen)
+    dev = audit["read"](HERE / "development.json")
     arms = json.loads((HERE / "arms.json").read_bytes())
     assert arms == frozen["arms"]
     signature = dspy.Signature("task -> edit, sampled_positions", instructions=arms["original"])

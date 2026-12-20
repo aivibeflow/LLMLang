@@ -174,9 +174,8 @@ def main():
     torch.set_num_threads(1)
     with tempfile.TemporaryDirectory(prefix="llmlang-model-xgr-") as scratch:
         directory = Path(scratch)
-        oracle = directory / "oracle.py"
-        oracle.write_bytes(load_pinned(ORACLE))
-        independent = runpy.run_path(str(oracle))
+        load_pinned(ORACLE)  # The archived comparison used this exact historical input.
+        independent, preflight, manifest = runpy.run_path(str(HERE / "current.py"))["load"]()
         setup = clock()
         model = Model(directory, args.assets.resolve())
         try:
@@ -189,6 +188,11 @@ def main():
             compiler = xgr.GrammarCompiler(tokenizer, max_threads=1, cache_enabled=False)
             grammars = {task["id"]: compiler.compile_json_schema(schema(task["id"]), strict_mode=True)
                         for task in data["tasks"]}
+            certified = {}
+            for task in data["tasks"]:
+                key = task["id"]
+                certified[key] = preflight["certify"](task, [prompt(task)], model,
+                    lambda: xgr.GrammarMatcher(grammars[key]), independent, data["integer_inputs"])
             setup_ns = clock() - setup
             records = {}
             samples = []
@@ -202,6 +206,7 @@ def main():
                     modes = POLICY["profiles"] if replay % 2 == 0 else list(reversed(POLICY["profiles"]))
                     for mode in modes:
                         value, timing = generate(model, text, grammars[scope] if mode == "xgrammar" else None)
+                        preflight["check_attempt"](certified[scope][0], value)
                         result = independent["parse"](value["reply"])
                         verdict = independent["semantic"](scope, result, {scope: task}, data["integer_inputs"])
                         value |= {"independent": verdict, "parsed": result is not None}
@@ -210,9 +215,10 @@ def main():
                 assert records[scope]["unconstrained"]["prompt_ids"] == records[scope]["xgrammar"]["prompt_ids"]
         finally:
             model.close()
-    args.timing.write_text(json.dumps({"common_compilation_and_setup_ns": setup_ns, "host": platform.release(),
+    args.timing.write_text(json.dumps({"revision": 2, "common_compilation_and_setup_ns": setup_ns, "host": platform.release(),
         "affinity": sorted(os.sched_getaffinity(0)), "samples": samples}, indent=2, sort_keys=True) + "\n")
-    return {"study": POLICY["id"], "settings": {"context": 256, "vocabulary_size": 32000, "stop": list(STOPS),
+    return {"study": POLICY["id"], "revision": 2, "inputs": manifest, "preflight": certified,
+            "settings": {"context": 256, "vocabulary_size": 32000, "stop": list(STOPS),
         "gcc": subprocess.check_output(["gcc", "--version"], text=True).splitlines()[0]},
         "model_sha256": POLICY["assets"]["stories15M.bin"], "rows": records}
 

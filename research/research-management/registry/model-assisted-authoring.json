@@ -4,7 +4,7 @@
     {
       "id": "sglang-generation-and-branching",
       "goal": "Separate the effects of SGLang schema constraints and branching on the cost of verified edits.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md",
@@ -32,7 +32,7 @@
         {
           "id": "c3",
           "test": "Run matched live comparisons on held-out staged edits. Vary schema constraints and branching separately at equal attempt budgets, check binding, scope and ordered effects, and report paired outcomes and total cost per accepted edit.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r5"
           ]
@@ -51,7 +51,7 @@
     {
       "id": "lmql-operation-constraints",
       "goal": "Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md",
         "r2": "research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md"
@@ -68,7 +68,7 @@
         {
           "id": "c2",
           "test": "Repeat the comparison on held-out staged edits with an independent operation roster per revision. Measure exclusions, Toolchain acceptance and cost with a pinned live model and tokenizer.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2"
           ]
@@ -78,7 +78,7 @@
     {
       "id": "baml-client-parsing",
       "goal": "Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md",
@@ -96,7 +96,7 @@
         {
           "id": "c2",
           "test": "Compare both clients on identical live replies for held-out staged edits. Track changes to binding, scope and effect order after normalization, independent acceptance and cost including retries.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2",
             "r3"
@@ -107,7 +107,7 @@
     {
       "id": "guidance-dependent-fields",
       "goal": "Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md",
         "r2": "research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md",
@@ -125,7 +125,7 @@
         {
           "id": "c2",
           "test": "Compare whole and staged generation on held-out dependent edits. Measure actual model calls, inconsistent fields, independently verified edits and cost under matched live settings.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2",
             "r3"
@@ -136,7 +136,7 @@
     {
       "id": "outlines-typed-schemas",
       "goal": "Check whether typed Outlines constraints and a handwritten schema admit the same edits.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md"
@@ -153,7 +153,7 @@
         {
           "id": "c2",
           "test": "Test both schema sources with a real tokenizer on held-out staged edits. Compare independent parsing, binding and scope checks, ordered effects and cost per accepted edit.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2"
           ]
@@ -163,7 +163,7 @@
     {
       "id": "xgrammar-conformance",
       "goal": "Measure XGrammar acceptance errors and the cost of enforcing reply constraints.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md",
@@ -189,7 +189,7 @@
         {
           "id": "c3",
           "test": "Repeat conformance and timing checks on held-out staged edits with a production tokenizer. Measure the effect of constraints on independently accepted edits and total inference cost separately from matcher time.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2",
             "r3"
@@ -200,7 +200,7 @@
     {
       "id": "dspy-instruction-optimization",
       "goal": "Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md",
@@ -218,7 +218,7 @@
         {
           "id": "c2",
           "test": "Optimize only on development tasks and compare the frozen selection with the original prompt on held-out live task families. Report first-pass and repaired success, individual regressions, paired uncertainty and costs including optimization.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2",
             "r3"

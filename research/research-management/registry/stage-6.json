@@ -147,7 +147,7 @@
     {
       "id": "backend-mode-alternatives",
       "goal": "Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
@@ -180,7 +180,7 @@
         {
           "id": "c3",
           "test": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r2",
             "r3",
@@ -305,7 +305,9 @@
         "r14": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md",
         "r15": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md",
         "r16": "research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md",
-        "r17": "research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md"
+        "r17": "research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md",
+        "r18": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md",
+        "r19": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md"
       },
       "criteria": [
         {
@@ -349,7 +351,9 @@
             "r14",
             "r15",
             "r16",
-            "r17"
+            "r17",
+            "r18",
+            "r19"
           ]
         }
       ]

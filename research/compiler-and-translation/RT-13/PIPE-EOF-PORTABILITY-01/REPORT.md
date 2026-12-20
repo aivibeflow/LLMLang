@@ -2,8 +2,9 @@
 
 Study `backend-effect-portability/c2`, experiment
 `RT13-PIPE-EOF-PORTABILITY-01`, baseline `0bbb18f085bb698f70aa097c48a192b5d7f0ee54`.
-Preregistered at `8088b993fc11322eb3023d26b358d114ee1f71b6`, with the prior
-raw tool receipt and exact emulated profile names pinned before their runs.
+The package at `8b162e75` identifies the prior raw tool receipt and exact
+emulated profiles. The [revision audit](../../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not establish their selection
+before execution from `8088b993fc11322eb3023d26b358d114ee1f71b6`.
 Updated 2026-12-20. The bounded experiment supports a shared ordered effect
 trace and actual descriptor release for the exercised profiles. The
 wider target matrix criterion remains open.

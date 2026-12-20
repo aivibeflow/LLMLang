@@ -1,0 +1,106 @@
+{
+  "artifact": {
+    "digest": "sha256:45c1e5e1f1eedf499f1e43cbf4eff3f27efac9a26c4f40ab035ff607e2feff9d",
+    "id": 17349846694,
+    "name": "t41-archived-proof-replay",
+    "size_in_bytes": 11264,
+    "workflow_run": {
+      "head_branch": "codex/research-continuation-2026-12-18",
+      "head_repository_id": 1459849209,
+      "head_sha": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "id": 50586057803,
+      "repository_id": 1459849209
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "head_sha": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+    "id": 156089461483,
+    "name": "archived-proof",
+    "run_attempt": 1,
+    "run_id": 50586057803,
+    "status": "completed",
+    "steps": [
+      {
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Check out the exact revision and archived input history",
+        "number": 2,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Select the recorded Python version",
+        "number": 3,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Install the exact Lean archive",
+        "number": 4,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Recheck exact archived bytes, Lean facts and input refusal",
+        "number": 5,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Preserve bounded reproduction receipts",
+        "number": 6,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Select the recorded Python version",
+        "number": 11,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Check out the exact revision and archived input history",
+        "number": 12,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 13,
+        "status": "completed"
+      }
+    ]
+  },
+  "merge_checkout": {
+    "parents": [
+      "6cde2554e638bd9cd9027eb991c2488b218580ee",
+      "023b7f5d98db3771dc1b29123c0821b8d3703c42"
+    ],
+    "sha": "3cac16d35526678ced6c640d65433a72615360a5",
+    "tree": "068bb452408cd204e8ac91c796657af5ace7933b"
+  },
+  "run": {
+    "conclusion": "success",
+    "event": "pull_request",
+    "head_branch": "codex/research-continuation-2026-12-18",
+    "head_sha": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+    "id": 50586057803,
+    "name": "RT-01 T41 Archived Proof Replay",
+    "path": ".github/workflows/rt01-t41-exact-replay.yml",
+    "pull_requests": [
+      1090
+    ],
+    "repository": {
+      "full_name": "aivibeflow/LLMLang",
+      "id": 1459849209
+    },
+    "run_attempt": 1,
+    "status": "completed"
+  }
+}

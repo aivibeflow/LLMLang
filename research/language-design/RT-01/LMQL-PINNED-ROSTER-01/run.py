@@ -73,6 +73,10 @@ async def evaluate(assets, directory):
                 assert LocalLMTP.calls
                 model_calls = [entry.copy() for entry in LocalLMTP.calls]
                 elapsed = [entry.pop("elapsed_ns") for entry in model_calls]
+                for entry in model_calls:
+                    if entry["kind"] == "generate":
+                        entry["prefix_text"] = adapter.decode(entry["prefix_ids"][1:])
+                        entry["chosen_text"] = adapter.decode([token["token"] for token in entry["generated"]])
                 timed.append({"context": context, "arm": arm, "total_ns": total, "backend_spans_ns": elapsed})
                 outcomes.append({"context": context, "arm": arm, "query": text, "reply": raw,
                                  "operation": op, "revision": rev, "independent_context_valid": op in valid,

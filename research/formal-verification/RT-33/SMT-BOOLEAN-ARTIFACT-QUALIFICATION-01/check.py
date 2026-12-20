@@ -197,6 +197,19 @@ def make_fixtures(rows, faults):
     return fixtures
 
 
+def check_inputs(root):
+    """Qualify the historical roadmap at its baseline and the executable inputs in place."""
+    roadmap = "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+    for relative, fingerprint in PROTOCOL["pinned_files"].items():
+        if relative == roadmap:
+            revision = PROTOCOL["baseline"]
+            payload = subprocess.check_output(["git", "-C", root, "show", f"{revision}:{relative}"])
+        else:
+            payload = (root / relative).read_bytes()
+        if sha(payload) != fingerprint:
+            raise ValueError(f"input differs from the qualification protocol: {relative}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     for field in ("root", "server", "z3", "rustc", "serde_json", "sha2", "output"):
@@ -204,8 +217,7 @@ def main():
     args = parser.parse_args()
     for key_, value in vars(args).items():
         setattr(args, key_, value.resolve())
-    for relative, fingerprint in PROTOCOL["pinned_files"].items():
-        assert digest(args.root / relative) == fingerprint, relative
+    check_inputs(args.root)
     assert digest(args.server) == PROTOCOL["server_sha256"]
     for directory in ("draft/build/server", "draft/build/server/tests"):
         sys.path.insert(0, str(args.root / directory))

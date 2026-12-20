@@ -922,7 +922,7 @@
     {
       "id": "context-recovery-trials",
       "goal": "Compare full, bounded and incomplete contexts for the same task revisions.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md",
         "r2": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
@@ -941,7 +941,7 @@
         {
           "id": "c2",
           "test": "Run paired live trials and report task success, missed constraints, scope violations, recovery, actual token usage and cost by context. Attribute review effort to the evaluator who performed it.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r3"
           ]
@@ -977,7 +977,7 @@
     {
       "id": "syntax-profile-trials",
       "goal": "Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.",
-      "status": "completed",
+      "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
         "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
@@ -997,7 +997,7 @@
         {
           "id": "c2",
           "test": "Compare at least three profiles on matched live tasks with the same semantic checks and one changed variable per contrast. Record unsupported cases, held-out regressions, attribution and paired uncertainty before recommending a profile.",
-          "status": "met",
+          "status": "open",
           "evidence": [
             "r3",
             "r4"

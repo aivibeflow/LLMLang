@@ -1,6 +1,6 @@
 # Ordinary VCG obligations for repeated projected observations
 
-VCG-REPEATED-OBSERVATION-01 tests whether the native state verification condition generator (VCG) keeps two uses of one exact shared accessor separate when an intervening write changes what the second use can observe. The two calls carry the same callee, required contract and nested receiver pins. A store redirection leaves the final fields unchanged but violates the enclosing invariant at the second call. The [protocol](VCG-REPEATED-OBSERVATION-01/protocol.json) fixed the exact body templates, checks and falsifiers at `fe56fa4a` before measurement on `9d503e45c4fcd05840e1948ef548401c15127a6b`.
+VCG-REPEATED-OBSERVATION-01 tests whether the native state verification condition generator (VCG) keeps two uses of one exact shared accessor separate when an intervening write changes what the second use can observe. The two calls carry the same callee, required contract and nested receiver pins. A store redirection leaves the final fields unchanged but violates the enclosing invariant at the second call. The [protocol](VCG-REPEATED-OBSERVATION-01/protocol.json) specifies the body templates, checks and falsifiers for baseline `9d503e45c4fcd05840e1948ef548401c15127a6b`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) leaves their reported advance selection at `fe56fa4a` unverified.
 
 ## State and obligation model
 

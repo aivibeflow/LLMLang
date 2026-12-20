@@ -2,7 +2,7 @@
 
 - **Registry study ID** `syntax-profile-trials`, criterion c2
 - **Experiment** INHERITED-PROFILES-01
-- **Status** Complete for the preregistered live pilot
+- **Status** Complete for the observed live pilot, registration timing unverified
 - **Outcome** A bounded matched syntax comparison
 - **Baseline** `8b162e7541b5c85ab3c05909d80cb536e8c660c5`
 - **Evidence type** Live inherited assistant replies and checked finite observations
@@ -67,8 +67,9 @@ parsing, graph, semantic and unsupported dispositions separately.
 
 ## Experiments and method
 
-The [protocol](INHERITED-PROFILES-01/protocol.json) was recorded in
-`8d66d819` before the producer calls. The [syntax cards](INHERITED-PROFILES-01/cards.json)
+The [protocol](INHERITED-PROFILES-01/protocol.json) appears with the
+results at `51c6cc70`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify that the
+reported `8d66d819` preceded the producer calls. The [syntax cards](INHERITED-PROFILES-01/cards.json)
 and [prompts](INHERITED-PROFILES-01/prompts.json) were frozen in the same
 commit. The [deterministic preflight](INHERITED-PROFILES-01/preflight.json)
 checked each adapter on all three edit controls before acquisition. Initial calls use separate isolated collaboration children

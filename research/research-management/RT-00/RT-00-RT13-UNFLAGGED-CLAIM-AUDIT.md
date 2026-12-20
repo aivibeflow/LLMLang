@@ -1,6 +1,6 @@
 # RT-00 — Claim audit of five unflagged compiler reports
 
-**Registry study:** Corpus claim evidence, criteria c3 and c4.
+**Registry study:** `corpus-claim-evidence`, criteria c3 and c4.
 **Scope:** All five RT-13 reports added between 24ba4ca6322aafd5c279ce49121eb0be12edcd33 and 3794e115ab7bd27d3b887c9633e86ebd3e6139c8.
 **Decision status:** No new policy or compiler selection.
 

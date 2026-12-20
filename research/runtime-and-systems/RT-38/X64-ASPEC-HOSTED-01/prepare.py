@@ -41,13 +41,18 @@ def compare_documents(local, generated):
 def compare_design(local, generated):
     require(generated["exact_baseline_matches"] == 75 and generated["design_count"] == 72,
             "required baseline design or config matches are absent")
-    special = generated["machine_file"]
+    special = local["machine_file"]
+    require(generated["machine_file"] == special == EXEC["MACHINE"], "unexpected machine file")
     require(generated["files"].keys() == local["files"].keys(), "underlying ExecSpec input inventory differs")
     for path, record in generated["files"].items():
         if path != special:
             require(record == local["files"][path], f"underlying ExecSpec bytes changed: {path}")
     comparison = generated["machine_metadata_normalized"]
     expected = local["machine_metadata_normalized"]
+    require(comparison.keys() == expected.keys(), "incomplete machine metadata")
+    require(generated["files"][special] == {"bytes": comparison["theory_bytes"],
+                                            "sha256": comparison["exact_machine_theory_sha256"]},
+            "machine metadata differs from exact file")
     require(all(comparison[key] == expected[key] for key in comparison.keys()
                 - {"exact_machine_theory_sha256", "theory_bytes"}), "normalized Kernel_Config differs")
 

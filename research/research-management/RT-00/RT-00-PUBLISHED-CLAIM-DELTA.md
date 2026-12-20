@@ -57,8 +57,9 @@ reports or determine the disposition of their claims.
 
 ## Experiments and method
 
-The [protocol](PUBLISHED-CLAIM-DELTA-01/protocol.json) was recorded before
-inventory in `9b861fa3`. It freezes the exact filename rule and report
+The [protocol](PUBLISHED-CLAIM-DELTA-01/protocol.json) appears with the
+inventory at `ad8b3581`. The [revision audit](RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify its earlier
+registration at `9b861fa3`. It specifies the exact filename rule and report
 roster over `d2f666da..ee8451e2` in four RT roots. The audit covers both
 added claim lines of the modified roadmap and the added result reports.
 Auxiliary research protocols and receipts remain input artifacts.

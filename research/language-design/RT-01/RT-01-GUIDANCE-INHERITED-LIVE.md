@@ -61,8 +61,10 @@ generations for each route.
 
 ## Experiments and method
 
-The [preregistration](GUIDANCE-INHERITED-LIVE-01/protocol.json) at
-`09b16809` fixes the [tasks](GUIDANCE-INHERITED-LIVE-01/tasks.json),
+The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) found the protocol and results together at `8b162e75`.
+The reported registration `09b16809` is unavailable, so its timing
+relative to the producer calls is unverified. The published
+[protocol](GUIDANCE-INHERITED-LIVE-01/protocol.json) specifies the [tasks](GUIDANCE-INHERITED-LIVE-01/tasks.json),
 [prompts](GUIDANCE-INHERITED-LIVE-01/prompts.json), two-call cap and
 outcome policy. Whole and staged operation selection used distinct
 isolated collaboration children started without conversation history

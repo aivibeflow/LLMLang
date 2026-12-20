@@ -64,11 +64,15 @@ of the evolving plan, registry, indexes and branch history.
    Reopen unsupported criteria, retaining prior reports and specifying the
    smallest discriminating rerun. Record the independent check, evidence
    and remaining limits in the report when changing a criterion to met.
-   Never close a criterion solely by relabeling intermediate results.
+   For each newly met criterion put one
+   [research-verdict block](research/research-management/registry/README.md#closing-a-criterion)
+   in a cited report. Preserve the original test. Cite a fresh observation
+   and a distinct independent check. Keep selection and held-out work separate.
 5. Run `python3 -B tools/check_research_registry.py --write-index` after
    updating the JSON. Keep manual text outside the generated block. Stage
    new reports and run `python3 -B tools/check_research_registry.py --base
-   "$(git rev-parse origin/main)"` against the PR base. After integrating
+   "$(git rev-parse origin/main)"` and `python3 -B tools/check_research_transitions.py
+   --base "$(git rev-parse origin/main)"` against the PR base. After integrating
    parallel changes, regenerate from both sets of records. Run the study's
    own reproduction and applicable repository checks. Describe blocked checks and what remains.
    Review the evidence behind each verdict separately from document structure.

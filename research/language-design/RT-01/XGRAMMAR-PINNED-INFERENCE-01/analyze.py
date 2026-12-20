@@ -2,16 +2,18 @@
 import argparse
 import base64
 import json
+import runpy
 from pathlib import Path
 from statistics import median
-
-import matplotlib
-matplotlib.use("svg")
-import matplotlib.pyplot as plt
 
 
 def summary(receipt, time):
     rows = receipt["rows"]
+    if receipt.get("revision", 1) not in (1, 2) or receipt.get("revision", 1) != time.get("revision", 1):
+        raise ValueError("mixed experiment revisions")
+    audit = runpy.run_path(str(Path(__file__).resolve().parent.parent / "SGLANG-PINNED-INFERENCE-01/audit_staged.py"))
+    if set(rows) != set(audit["TASKS"]):
+        raise ValueError("incomplete task roster")
     assert len(time["samples"]) == 18
     modes = ("unconstrained", "xgrammar")
     result = {}
@@ -31,6 +33,8 @@ def summary(receipt, time):
         for mode in modes:
             active = [entry["intervals"] for entry in paired if entry["route"] == mode]
             reply = rows[task][mode]
+            audit["check_reply"](task, reply, "independent")
+            audit["check_control"](receipt, task, 0, rows[task]["prompt"], reply, sglang=False)
             raw = base64.b64decode(reply["reply_base64"], validate=True)
             assert raw.decode("utf-8") == reply["reply"]
             assert reply["budget"] == min(144, 256 - len(reply["prompt_ids"]) + 1)
@@ -74,9 +78,14 @@ def main():
     parser.add_argument("--chart", type=Path)
     args = parser.parse_args()
     receipt = json.loads(args.receipt.read_bytes())
+    if args.time37.read_bytes() == args.time91.read_bytes():
+        raise ValueError("duplicate timing capture")
     data = {seed: summary(receipt, json.loads(path.read_bytes()))
             for seed, path in [("37", args.time37), ("91", args.time91)]}
     if args.chart:
+        import matplotlib
+        matplotlib.use("svg")
+        import matplotlib.pyplot as plt
         plt.rcParams.update({"svg.hashsalt": "xgrammar-pinned-inference-01",
                              "svg.fonttype": "none", "font.size": 10})
         fig, axes = plt.subplots(1, 2, sharey=True, figsize=(9.4, 3.4))

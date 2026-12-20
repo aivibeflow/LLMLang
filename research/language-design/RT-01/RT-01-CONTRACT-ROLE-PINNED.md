@@ -40,8 +40,9 @@ has defects separate from this observed implementation behavior.
 
 The [questions and protocol](CONTRACT-ROLE-PINNED-01/protocol.json),
 [role presentation roster](CONTRACT-ROLE-PINNED-01/presentations.json)
-and [scoring key](CONTRACT-ROLE-PINNED-01/oracle.json) were preregistered
-at `a6980758` before model inference. The ordinary assignment CLI
+and [scoring key](CONTRACT-ROLE-PINNED-01/oracle.json) are published
+at `abe59a43`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) leaves the timing of both the
+reported registration (`a6980758`) and the correction (`f698b8be`) unverified. The ordinary assignment CLI
 prepares two exact files for each of T56, T57, T60 and T61. The
 host submits only the expected `contract.md` or `audit.md`. The normal
 final check validates immutable inputs, allowed output and the exact
@@ -76,8 +77,8 @@ experiment does not test an operating-system sandbox for arbitrary
 participant executables.
 
 The 256-position checkpoint cannot take these full briefs plus code
-as one prompt. The [pre-acquisition correction](CONTRACT-ROLE-PINNED-01/preflight-correction.json)
-at `f698b8be` followed two aborted overlength starts with no archived
+as one prompt. The [correction](CONTRACT-ROLE-PINNED-01/preflight-correction.json)
+records two aborted overlength starts with no archived
 submission or inspected outcome. It narrows the source excerpts and
 uses short field headers while preserving the exact current rule or
 clause and intended score. Before generation every possible allowed

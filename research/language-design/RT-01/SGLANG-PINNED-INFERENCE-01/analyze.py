@@ -6,6 +6,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+import runpy
 from statistics import median
 
 ARMS = ("independent/free", "fork/free", "independent/schema", "fork/schema")
@@ -84,6 +85,34 @@ def costs(timing, categorical):
     return output
 
 
+def validate_pairs(evidence, timings):
+    """Keep the historical and revised designs separate and rescore the replies."""
+    version = evidence.get("revision", 1)
+    if len(timings) != 2 or {r["seed"] for r in timings} != {37, 91}:
+        raise ValueError("expected one timing file per seed")
+    if version not in (1, 2) or any(r.get("revision", 1) != version for r in timings):
+        raise ValueError("mixed experiment revisions")
+    audit = runpy.run_path(str(Path(__file__).with_name("audit_staged.py")))
+    cases = evidence["cases"]
+    if set(cases) != set(audit["TASKS"]):
+        raise ValueError("incomplete task roster")
+    for timing in timings:
+        if len(timing["samples"]) != 12 or {(r["case"], r["arm"]) for r in timing["samples"]} != {
+                (task, arm) for task in cases for arm in ARMS}:
+            raise ValueError("incomplete paired times")
+    for task, arms in cases.items():
+        if set(arms) != set(ARMS):
+            raise ValueError("incomplete arm roster")
+        for arm in ARMS:
+            rows = arms[arm]["attempts"]
+            if len(rows) != 3 or len(arms[arm]["requests"]) != 3:
+                raise ValueError("missing generation slot")
+            for i, attempt in enumerate(rows):
+                audit["check_reply"](task, attempt, "verdict")
+                request = arms[arm]["requests"][i]
+                audit["check_control"](evidence, task, i, request["text"], attempt, sglang=True)
+
+
 def chart(path, values):
     import matplotlib
     matplotlib.use("Agg")
@@ -114,8 +143,9 @@ def main():
     parser.add_argument("--chart", type=Path)
     args = parser.parse_args()
     evidence = json.loads(args.evidence.read_bytes())
-    categorical = counts(evidence["cases"])
     timing = [json.loads(path.read_bytes()) for path in args.timings]
+    validate_pairs(evidence, timing)
+    categorical = counts(evidence["cases"])
     samples = {str(run["seed"]): costs(run, categorical) for run in timing}
     if args.chart:
         chart(args.chart, samples)

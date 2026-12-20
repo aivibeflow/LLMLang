@@ -12,14 +12,49 @@ permissions:
   contents: read
 
 jobs:
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      requested: ${{ steps.select.outputs.requested }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: github.event.action == 'synchronize'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          sparse-checkout: .github/workflows
+          persist-credentials: false
+      - id: select
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          # PR path filters see the cumulative diff. Only skip when this update
+          # can be compared and changed no replay input or workflow.
+          requested=true
+          if [[ "$ACTION" == synchronize && "$BEFORE" =~ ^[0-9a-f]{40}$ ]] &&
+             git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+             git diff --quiet --no-renames "$BEFORE" HEAD -- \
+               .github/workflows/rt01-t41-exact-replay.yml 'research/language-design/RT-01/T41-*/**'; then
+            requested=false
+          fi
+          printf 'requested=%s\n' "$requested" >> "$GITHUB_OUTPUT"
+
   archived-proof:
+    needs: select
+    if: needs.select.outputs.requested == 'true'
+    concurrency:
+      group: rt01-t41-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Check out the exact revision and archived input history
+      - name: Check out the merge candidate and archived inputs
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
       - name: Select the recorded Python version
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -46,5 +81,5 @@ jobs:
         with:
           name: t41-archived-proof-replay
           path: ${{ runner.temp }}/t41-replay
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30

@@ -141,12 +141,12 @@ def oracle_controls(oracle, tasks, inputs):
     return verdicts
 
 
-def measure(backend, active, prompts_by_case, module, oracle, compiler, tasks, inputs, seed):
+def measure(backend, active, prompts_by_case, module, oracle, grammars, tasks, inputs, seed, preflight, controls):
     evidence, timings = {}, []
     configurations = list(product(NAMES, MODES))
     for index, (case, (prefix, prompts)) in enumerate(prompts_by_case.items()):
         schema = json.dumps(module["schema"](case))
-        grammar = compiler.compile_json_schema(schema, strict_mode=True)
+        grammar = grammars[case]
         order = configurations[index:] + configurations[:index]
         if seed == 91:
             order.reverse()
@@ -165,6 +165,8 @@ def measure(backend, active, prompts_by_case, module, oracle, compiler, tasks, i
             assert active["error"] is None and len(replies) == len(prompts)
             values = [active["values"][text] for text in prompts]
             assert [value["reply"] for value in values] == replies
+            for control, value in zip(controls[case], values, strict=True):
+                preflight["check_attempt"](control, value)
             verdicts = [oracle["semantic"](case, oracle["parse"](text), tasks, inputs) for text in replies]
             end = clock()
             preloads = [row for row in active["requests"] if row["params"]["max_new_tokens"] == 0]
@@ -195,12 +197,16 @@ def main():
     parser.add_argument("--timing", type=Path, required=True)
     args = parser.parse_args()
     files = list(POLICY["inputs"])
+    # Retain the original input map. Only the revised oracle and decoder have
+    # separate active identities. The fixture, bridge and decoder policy are frozen.
     for name in files:
-        assert (ROOT / name).read_bytes() == pinned(name)
+        historical = pinned(name)
+        if name not in files[1:3] and (ROOT / name).read_bytes() != historical:
+            raise ValueError(f"changed experiment input: {name}")
     fixture = json.loads(pinned(files[0]))
     tasks = {task["id"]: task for task in fixture["tasks"]}
     inputs = fixture["integer_inputs"]
-    oracle = runpy.run_path(str(ROOT / files[1]))
+    oracle, preflight, manifest = runpy.run_path(str((ROOT / files[2]).with_name("current.py")))["load"]()
     controls = oracle_controls(oracle, tasks, inputs)
     module = runpy.run_path(str(ROOT / files[2]))
     for name, expected in module["POLICY"]["assets"].items():
@@ -218,20 +224,26 @@ def main():
             vocab = [model.piece(-1, index) if index not in module["STOPS"] else b"" for index in range(model.size)]
             tokenizer = xgr.TokenizerInfo(vocab, xgr.VocabType.RAW, stop_token_ids=list(module["STOPS"]), add_prefix_space=False)
             compiler = xgr.GrammarCompiler(tokenizer, max_threads=1, cache_enabled=False)
-            prompts_by_case = {}
+            prompts_by_case, certified, grammars = {}, {}, {}
             for key, task in tasks.items():
-                prefix = module["prompt"](task).removesuffix("JSON:\n")
+                # Shorten the common instruction without changing the three slots or edit requests.
+                original = module["prompt"](task)
+                prefix = manifest["sglang_instruction"] + original[original.index("Task "):].removesuffix("JSON:\n")
                 variants = [prefix + slot + "JSON:\n" for slot in SLOTS]
-                assert max(len(model.encode(text)) for text in variants) <= 157
+                grammars[key] = compiler.compile_json_schema(json.dumps(module["schema"](key)), strict_mode=True)
+                certified[key] = preflight["certify"](task, variants, model,
+                    lambda: xgr.GrammarMatcher(grammars[key]), oracle, inputs)
                 prompts_by_case[key] = (prefix, variants)
             with endpoint(model, module["generate"]) as (backend, active):
                 setup_ns = clock() - start
-                records, times = measure(backend, active, prompts_by_case, module, oracle, compiler, tasks, inputs, args.seed)
+                records, times = measure(backend, active, prompts_by_case, module, oracle, grammars,
+                                         tasks, inputs, args.seed, preflight, certified)
         finally:
             model.close()
-    args.timing.write_text(json.dumps({"seed": args.seed, "setup_ns": setup_ns, "host": platform.release(),
+    args.timing.write_text(json.dumps({"seed": args.seed, "revision": 2, "setup_ns": setup_ns, "host": platform.release(),
                                       "affinity": sorted(os.sched_getaffinity(0)), "samples": times}, indent=2) + "\n")
-    return {"id": POLICY["id"], "frontend_sha256": frontend, "oracle_controls": controls,
+    return {"id": POLICY["id"], "revision": 2, "inputs": manifest, "preflight": certified,
+            "frontend_sha256": frontend, "oracle_controls": controls,
             "model_sha256": module["POLICY"]["assets"]["stories15M.bin"], "cases": records}
 
 

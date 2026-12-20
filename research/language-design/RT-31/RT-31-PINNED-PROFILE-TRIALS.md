@@ -2,7 +2,7 @@
 
 - **Registry study ID** `syntax-profile-trials`, criterion c2
 - **Experiment** PINNED-PROFILE-TRIALS-01
-- **Status** Complete for the matched constrained local pilot
+- **Status** Exploratory matched local pilot. Criterion c2 remains open.
 - **Baseline** `4139b8bb9990b3cca1e070e4db15549f38045236`
 - **Evidence type** Actual local model generation, exact profile elaboration, independent paired semantic and timing checks
 - **Decision status** Exploratory
@@ -60,13 +60,14 @@ separate disposition outside the supported-edit denominator.
 
 | Criterion and observable test | Falsifier | Result | Remaining scope |
 | --- | --- | --- | --- |
-| c2 · Match three runtime profiles with the same semantic checks, held-out regressions, unsupported attribution and paired uncertainty | Candidates or instructions differ outside syntax, an equal-value wrong trace passes, or unsupported outcomes enter the successful-edit count | The captured first and repaired choices use the exact pinned model. Graph, value and order checks, model requests and cost are recorded for all profiles. | Arbitrary authored source, larger independent task families and ordinary production authoring. |
+| c2 · Match three runtime profiles with the same semantic checks, held-out regressions, unsupported attribution and paired uncertainty | Candidates or instructions differ outside syntax, an equal-value wrong trace passes, or unsupported outcomes enter the successful-edit count | The captured first and repaired choices use the exact pinned model. Graph, value and order checks, model requests and cost are recorded for all profiles. | Publish the full protocol and diagnostic rules before rerunning all three profiles, with an independent semantic check and paired uncertainty by task family. |
 
 ## Experiments and method
 
 The [protocol](PINNED-PROFILE-TRIALS-01/protocol.json) and
-[public fixtures](PINNED-PROFILE-TRIALS-01/tasks.json) were frozen
-in `efef04f8`. Six supported edits form binding, value and trace
+[public fixtures](PINNED-PROFILE-TRIALS-01/tasks.json) appear with
+the results at `af25f0f7`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) found no reachable
+`efef04f8` to establish the timing of the primary protocol. Six supported edits form binding, value and trace
 families, with two cases per family. The seventh task asks for
 an unavailable async behavior. The same task and finite candidate
 graph roster reach the three adapters. The exact pinned model is
@@ -128,8 +129,8 @@ avoid attributing between-run timing differences to profile syntax.
 ### Post hoc refusal diagnostic
 
 The [diagnostic protocol](PINNED-PROFILE-TRIALS-01/diagnostic-protocol.json)
-was frozen at `4709efe4` after the first primary result and before this
-run. It used the first existing task in each family, only the initial
+is exploratory. The reported local revision `4709efe4` is unavailable,
+so its placement between the primary and diagnostic runs is unverified. It used the first existing task in each family, only the initial
 attempt, and CPU 4. It removed the `UNSUPPORTED` option from the allowed
 choices and preserved the exact prompts and four source options.
 The source options are mandatory in this diagnostic. Keep its results
@@ -179,7 +180,9 @@ Take the measured differences as evidence about the recorded
 candidate-selection workflow and syntax cards. The pinned model,
 native tokenizer, independent graph and repair results address
 the earlier pilot's missing reproducible settings and cost
-boundary. A recommendation about a general user-facing profile
+boundary. The ordering of the primary and diagnostic protocols is
+unverified. A fresh comparison must separate those analyses in advance.
+A recommendation about a general user-facing profile
 requires a broader matched task corpus and actual ordinary
 Toolchain gates.
 

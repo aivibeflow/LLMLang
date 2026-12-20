@@ -1,6 +1,6 @@
 # RT-33 — Public required CI and a clean-discovery migration pilot
 
-[VCG-10](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) requires independent review and a fresh required build, install, verification and publication run without .NET, JVM, Boogie or Why3. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) preserves existing CI and evidence strength during migration. The [previous gate audit](RT-33-VCG-MIGRATION-GATE.md) extracted the workflow graph and exercised aggregate status predicates on synthetic job outcomes. The [state certificate study](RT-33-VCG-STATE-CERTIFICATE-DEADLINE.md) demonstrated a bounded production evidence path. This study compares current main's workflow source with public branch rules and two actual hosted runs, then exercises selected commands with a fresh local daemon and a native-only discovery environment.
+[VCG-10](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) requires independent review and a fresh required build, install, verification and publication run without .NET, JVM, Boogie or Why3. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) preserves existing CI and evidence strength during migration. The [previous gate audit](RT-33-VCG-MIGRATION-GATE.md) extracted the workflow graph and exercised aggregate status predicates on synthetic job outcomes. The [state certificate study](RT-33-VCG-STATE-CERTIFICATE-DEADLINE.md) demonstrated a bounded production evidence path. This study compares the observed main revision's workflow source with public branch rules and two actual hosted runs, then exercises selected commands with a fresh local daemon and a native-only discovery environment.
 
 ## Public protection and exact hosted runs
 
@@ -60,10 +60,40 @@ The workspace overlay had fewer than 40 MiB available at the local storage obser
 
 ## Reproduce
 
-Use CPython 3.12.14 with PyYAML 6.0.3, Git, curl, strace, Rust 1.85.1, the pinned prepared server, Z3 4.13.3-1, Boogie 3.5.5 and .NET SDK 8.0.419. The [audit script](VCG-CLEAN-CI-ACCEPTANCE-01/check.py) records workflow hashes, run and artifact IDs and per-step conclusions in the [public observation](VCG-CLEAN-CI-ACCEPTANCE-01/public.json). Live main, rules and archive accessibility can change. The [local reproduction script](VCG-CLEAN-CI-ACCEPTANCE-01/run-local.sh) captures the actual selected commands and writes an observation in the format of the [local ledger](VCG-CLEAN-CI-ACCEPTANCE-01/local.json). The complete local suite outcome can differ on a host with enough free disk. No timing samples are analyzed. Workflow diagram edges were checked against the declared and recorded jobs. Hosted rendering was not exercised.
+The [local ledger](VCG-CLEAN-CI-ACCEPTANCE-01/local.json) covers the policy and
+test sources at `6cde2554e638bd9cd9027eb991c2488b218580ee`. The
+[audit script](VCG-CLEAN-CI-ACCEPTANCE-01/check.py) checks their exact bytes, including
+`tools/check_required_ci.py`. Neither the local result nor the
+[hosted observation](VCG-CLEAN-CI-ACCEPTANCE-01/public.json) establishes the outcome of
+the revised policy or workflows. Those require a fresh run.
+
+Use CPython 3.12.14 with PyYAML 6.0.3, Git, curl, strace, Rust 1.85.1, the pinned
+prepared server, Z3 4.13.3-1, Boogie 3.5.5 and .NET SDK 8.0.419. Export absolute
+paths for `LLMLANG_SERVER_RESEARCH`, `Z3`, `BOOGIE` and `DOTNET_ROOT` as required by
+the [local reproduction script](VCG-CLEAN-CI-ACCEPTANCE-01/run-local.sh).
+From the current repository root, create a separate worktree at the observed
+revision. The study scripts postdate it, so copy only those two files into their
+original relative location. Keep all captures outside the worktree.
 
 ```sh
+set -eu
 study=research/formal-verification/RT-33/VCG-CLEAN-CI-ACCEPTANCE-01
-python3 -B "$study/check.py" --output /tmp/llmlang-ci-public.json
-bash "$study/run-local.sh" /tmp/llmlang-ci-local-replay
+replay=$(mktemp -d)
+git worktree add --detach "$replay/source" 6cde2554e638bd9cd9027eb991c2488b218580ee
+mkdir -p "$replay/source/$study"
+cp "$study/check.py" "$study/run-local.sh" "$replay/source/$study/"
+bash "$replay/source/$study/run-local.sh" "$replay/local"
+```
+
+The complete local suite outcome can differ on a host with enough free disk.
+No timing samples are analyzed. Workflow diagram edges were checked against
+the declared and recorded jobs. Hosted rendering was not exercised.
+
+The separate public check queries live GitHub state. It requires main to still
+point at the observed revision, with matching branch rules and accessible run
+metadata. A changed branch or expired artifact may prevent reproduction even
+from the pinned worktree. Preserve the archived observation.
+
+```sh
+python3 -B "$study/check.py" --output "$replay/public.json"
 ```

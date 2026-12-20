@@ -1,6 +1,6 @@
 # RT-24 divergent ordinary package recovery
 
-**Study** `snapshot-mapping-recovery/c2`. **Experiment** `DIVERGENT-ORDINARY-PACKAGE-01`. **Baseline** `49759f5d61aa5b67f3c2facf296bab3777e38148`. **Status** Partial evidence for the same-histories comparison. The [scope](DIVERGENT-ORDINARY-PACKAGE-01/scope.md) was recorded in commit `702d2e04` before execution.
+**Study** `snapshot-mapping-recovery/c2`. **Experiment** `DIVERGENT-ORDINARY-PACKAGE-01`. **Baseline** `49759f5d61aa5b67f3c2facf296bab3777e38148`. **Status** Partial evidence for the same-histories comparison. The [scope](DIVERGENT-ORDINARY-PACKAGE-01/scope.md) documents the divergent-package replay published at `bca03c57`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported advance registration at `702d2e04`.
 
 ## Question and alternatives
 

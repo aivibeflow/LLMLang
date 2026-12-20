@@ -19,9 +19,9 @@ local publication when they promise the same one delivered order?
 Would such a comparison leave a route with a reproducibly lower cost?
 
 The [protocol](END-TO-END-FIXED-ORDER-PUBLICATION-01/protocol.json)
-was preregistered in local commit `2238b282`. Commit `20088427`
-corrected the exact filenames and the owner route selector before any
-observations. The study holds the parsed source, provider, inputs, full
+includes the corrected filenames and owner route selector. The [revision audit](../RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090)
+could not establish that the original policy (`2238b282`) and its
+correction (`20088427`) preceded all observations. The study holds the parsed source, provider, inputs, full
 observation requirements and policy fixed. Equal values, effect order,
 branch journals and lease outcomes are prerequisites for comparing cost.
 The test rejects a route if these differ, or if an independently checked

@@ -45,11 +45,12 @@ migration of existing callers.
 ## Method and evidence boundaries
 
 The [protocol](CONTRACT-FEEDBACK-LIVE-01/protocol.json) and
-[fixtures](CONTRACT-FEEDBACK-LIVE-01/fixtures.json) were preregistered at
-`090ea86a`. The [runner](CONTRACT-FEEDBACK-LIVE-01/run.py),
+[fixtures](CONTRACT-FEEDBACK-LIVE-01/fixtures.json) are available at
+`a660d4b2`. The [runner](CONTRACT-FEEDBACK-LIVE-01/run.py),
 [ordinary Toolchain adapter](CONTRACT-FEEDBACK-LIVE-01/toolchain.py) and
-[independent stock oracle](CONTRACT-FEEDBACK-LIVE-01/oracle.py) were
-frozen at `f5102276` before acquisition. The unchanged business inputs
+[independent stock oracle](CONTRACT-FEEDBACK-LIVE-01/oracle.py) appear
+in the same publication. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not establish that
+the fixtures (`090ea86a`) and evaluation code (`f5102276`) preceded acquisition. The unchanged business inputs
 are public. TinyStories 15M from the exact pinned native runner authors
 individual body and contract fields under the same released Guidance
 constraint policy. The candidate syntax is canonical LLMLang text

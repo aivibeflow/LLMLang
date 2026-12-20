@@ -151,6 +151,20 @@ class ResearchRegistryTests(unittest.TestCase):
                 self.write("PLAN.md", plan)
                 self.cli("--write-index", error=error)
 
+    def test_other_markdown_task_markers_cannot_hide_unregistered_work(self):
+        for marker in ("* [x]", "+ [ ]", "1. [X]", "  3) [x]", "-  [ ]", "-\t[x]", "\t- [ ]", "- [x]\t"):
+            with self.subTest(marker=marker):
+                self.write("PLAN.md", PLAN + f"{marker} Unregistered study.\n")
+                self.cli("--write-index", error="expected one study link")
+
+    def test_ordered_and_unordered_checkboxes_validate_wrapping_and_status(self):
+        plan = (PLAN.replace("- [x]", "1. [X]").replace("  - [ ]", "   + [ ]")
+                .replace("    [Study", "     [Study").replace("- [ ] Compare", "* [ ] Compare"))
+        self.write("PLAN.md", plan)
+        self.cli("--write-index")
+        self.write("PLAN.md", plan.replace("+ [ ]", "+ [x]"))
+        self.cli(error="checkbox and status disagree")
+
     def test_plan_and_registry_must_agree_in_both_directions(self):
         self.write("PLAN.md", "".join(PLAN.splitlines(keepends=True)[:-1]))
         self.cli("--write-index", error="missing PLAN.md study")
@@ -205,9 +219,54 @@ class ResearchRegistryTests(unittest.TestCase):
         self.cli("--write-index", error="missing or repeated test")
 
     def test_inline_plan_report_must_be_registered_on_the_same_study(self):
-        self.write(FOLLOWUP, "# Follow-up\n\nSecond run.\n")
-        self.write("PLAN.md", PLAN.replace("Check a second profile.", f"[Results]({FOLLOWUP}#notes)"))
-        self.cli("--write-index", error="unregistered plan reports")
+        for path in (FOLLOWUP, "research/RT-38/COLD-01/RETRY-01/REPORT.md", "research/RT-38/COLD-01/RESULTS.md"):
+            with self.subTest(path=path):
+                self.write(path, "# Follow-up\n\nSecond run.\n")
+                self.write("PLAN.md", PLAN.replace("Check a second profile.", f"[Results]({path}#notes)"))
+                self.cli("--write-index", error="unregistered plan reports")
+
+    def test_report_cannot_declare_another_study_or_uncited_criterion(self):
+        for header, error in (
+            ("**Study** `targets/compare`. **Experiment** `EXAMPLE-01`.", "declared study 'targets'"),
+            ("- **Registry study ID:** `unknown`", "declared study 'unknown'"),
+            ("**Study ID:** `unlisted`", "declared study 'unlisted'"),
+            ("**Registry study:** [extension](../registry/file.json), criterion `extend`.",
+             "declared criterion extension/extend"),
+            ("**Registry study ID:** `baseline`\n**Criterion:** `absent`", "declared criterion baseline/absent"),
+            ("**Registry criterion:** [`baseline/missing`](../registry/file.json)", "declared criterion baseline/missing"),
+            ("**Study** `baseline/run` and `extension/extend`", "declared criterion extension/extend"),
+        ):
+            with self.subTest(header=header):
+                self.write(REPORT, f"# Report\n\n{header}\n\nFindings.\n")
+                self.cli("--write-index", error=error)
+
+    def test_metadata_resolves_shared_reports_and_ignores_historical_experiment_ids(self):
+        self.write(REPORT, "# Results\n\n**Study ID:** `LOCAL-EXPERIMENT-01`\n"
+                           "- **Registry studies** `baseline/run` and `extension/reuse`.\n"
+                           "## Related work\n\n**Study** `targets/compare` remains open.\n")
+        self.cli("--write-index")
+        self.cli()
+
+    def test_all_declared_criterion_ids_must_reference_the_report(self):
+        self.baseline["criteria"][0]["id"] = "c1"
+        self.baseline["criteria"][1]["id"] = "c2"
+        self.save()
+        for declaration in ("`baseline/c1/c2`", "`baseline/c1,c2`", "`baseline`, criteria c1 and c2"):
+            with self.subTest(declaration=declaration):
+                self.write(REPORT, f"# Results\n\n**Registry study** {declaration}\n")
+                self.cli("--write-index")
+                self.write(REPORT, f"# Results\n\n**Registry study** {declaration.replace('c2', 'c3')}\n")
+                self.cli("--write-index", error="declared criterion baseline/c3")
+
+    def test_a_template_index_or_protocol_cannot_stand_in_for_a_report(self):
+        for path in ("research/templates/REPORT-TEMPLATE.md", "research/references/reference.md",
+                     "research/README.md", f"{REGISTRY}/README.md", "research/RT-01/CASE-01/scope.md",
+                     "research/RT-01/CASE-01/protocol.md"):
+            with self.subTest(path=path):
+                self.write(path, "# Study\n\nA document with a title and text.\n")
+                self.baseline["reports"]["reference"] = path
+                self.save()
+                self.cli("--write-index", error="invalid or missing report")
 
     def test_missing_untitled_and_empty_reports_are_rejected(self):
         (self.root / REPORT).unlink()
@@ -283,15 +342,21 @@ class ResearchRegistryTests(unittest.TestCase):
 
     def test_named_report_inside_a_fixture_directory_still_needs_a_study(self):
         base = self.base_commit()
-        path = "research/language-design/RT-01/CASE-01/RT-01-RESULT.md"
-        self.write(path, "# Result\n\nBounded result.\n")
-        self.git("add", "research")
-        self.cli("--base", base, error="new report has no study")
+        for name in ("RT-01-RESULT.md", "REPORT.md", "RETRY-02/REPORT.md", "summary.md"):
+            with self.subTest(name=name):
+                path = "research/language-design/RT-01/CASE-01/" + name
+                self.write(path, "# Result\n\nBounded result.\n")
+                self.git("add", path)
+                self.cli("--base", base, error=f"{path}: new report has no study")
+                (self.root / path).unlink()
 
     def test_base_distinguishes_fixture_inputs_from_reports(self):
         base = self.base_commit()
         for path in ("research/templates/EXAMPLE.md", "research/references/edition.md",
                      "research/language-design/RT-01/README.md",
+                     "research/language-design/RT-01/CASE-01/scope.md",
+                     "research/language-design/RT-01/CASE-01/hosted-protocol.md",
+                     "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md",
                      "research/language-design/RT-01/CASE-01/input.md"):
             self.write(path, "# Fixture\n\nSource material.\n")
         self.git("add", "research")

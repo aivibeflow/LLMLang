@@ -14,9 +14,27 @@ expected_head=${1:?expected PR head commit}
 head=$(git rev-parse --verify 'HEAD^{commit}')
 [[ $head == "$expected_head" ]] || fail 'The checked-out commit differs from the PR head.'
 
-parent=$(git show -s --format=%P "$head")
-[[ $parent =~ ^[0-9a-f]{40}$ ]] || fail 'The exact PR head requires one available parent.'
-git cat-file -e "$parent^{commit}" || fail 'The PR head parent is unavailable.'
+ancestry=$(git show -s --format=%P "$head")
+read -r -a parents <<< "$ancestry"
+((${#parents[@]} > 0)) || fail 'The exact PR head requires one available parent.'
+for parent in "${parents[@]}"; do
+    [[ $parent =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid PR parent.'
+    git cat-file -e "$parent^{commit}" || fail 'The PR head parent is unavailable.'
+done
+
+# Merging another agent's branch cannot request another provisioning run.
+if ((${#parents[@]} > 1)); then
+    current=$(git ls-tree --full-tree "$head" -- "$marker")
+    for parent in "${parents[@]}"; do
+        prior=$(git ls-tree --full-tree "$parent" -- "$marker")
+        if [[ -z $current || $current == "$prior" ]]; then
+            echo false
+            exit 0
+        fi
+    done
+    fail 'Use a separate one-parent commit for a new request.'
+fi
+parent=${parents[0]}
 
 change=$(git diff-tree --no-commit-id --name-status --no-renames -r "$parent" "$head" -- "$marker")
 case $change in

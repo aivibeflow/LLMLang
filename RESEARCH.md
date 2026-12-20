@@ -20,7 +20,7 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ## Current compatibility evidence
 
-The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) recorded 103 checklist entries at `ed47c9fd`, including 77 checked rows and 26 open rows after the SMT-01–06 exit review. The [live plan](PLAN.md) and [study registry](research/research-management/registry/README.md) include restored tasks and reopened criteria for VCG-04 and VCG-08. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
+The [evidence review](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md) records the scope of the work. The [live plan](PLAN.md) and [study registry](research/research-management/registry/README.md) list remaining criteria. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
 The [scenario adjacency audit](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md) adjudicates 83 scenario-bearing pairs from the frozen adjacency queue and replays the pinned contrast fixtures.
 
@@ -3726,31 +3726,31 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
 - **mvp-release** (completed) — Make the archived release profile and replay commands discoverable.
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
-- **sglang-generation-and-branching** (completed) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
+- **sglang-generation-and-branching** (partial) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
   - [RT-01 — SGLang independent requests and shared-prefix DSL branches](research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md)
   - [RT-01 SGLang handoff of a revision-specific response schema](research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md)
   - [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md)
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
   - [RT-01 — SGLang branching and schema on pinned local inference](research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md)
-- **lmql-operation-constraints** (completed) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
+- **lmql-operation-constraints** (partial) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
   - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
-- **baml-client-parsing** (completed) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
+- **baml-client-parsing** (partial) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
   - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
-- **guidance-dependent-fields** (completed) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
+- **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
   - [Whole and staged Guidance decoding on a pinned local model](research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md)
-- **outlines-typed-schemas** (completed) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
+- **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
-- **xgrammar-conformance** (completed) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
+- **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
   - [Pinned local model inference with and without XGrammar](research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md)
-- **dspy-instruction-optimization** (completed) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
+- **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
   - [RT-01 — Development-only instruction selection with a pinned local model](research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md)
@@ -3872,7 +3872,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **requirement-clause-provenance** (completed) — Trace formal clauses to frozen requirements and clarifications for order confirmation and CF-006 withdrawal.
   - [RT-02 — Clause reconstruction and semantic mutation on a finite order contract](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
-- **source-blind-reconstruction** (completed) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
+- **source-blind-reconstruction** (partial) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
   - [RT-02 — Compare independent checks and fallback for reconstruction drafts](research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md)
   - [Source-blind live drafting on order and withdrawal clauses](research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md)
@@ -4148,6 +4148,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Exact joint distribution and success mass for POB-039](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md)
   - [RT-33 — Phase timing with solver-issued certificates](research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md)
   - [RT-33 paired state composition and verification phases](research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md)
+  - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4353,7 +4354,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
-- **backend-mode-alternatives** (completed) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
+- **backend-mode-alternatives** (partial) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
   - [RT-13 source-origin maintenance across Debug, Release and JIT modes](research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md)
@@ -4394,6 +4395,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 exact hosted X64 ExecSpec retry succeeded](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
   - [RT-38 exact X64 ASpec cold-input qualification](research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md)
   - [RT-38 optional cold X64 ASpec one-shot](research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md)
+  - [RT-38 optional cold X64 ExecSpec one-shot](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md)
+  - [X64 ExecSpec build graph and a separate theorem inspection](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4638,13 +4641,13 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
-- **context-recovery-trials** (completed) — Compare full, bounded and incomplete contexts for the same task revisions.
+- **context-recovery-trials** (partial) — Compare full, bounded and incomplete contexts for the same task revisions.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
   - [RT-14 paired live context recovery with a pinned local model](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md)
 - **joint-context-design** (completed) — Compare representations and lifecycle rules for Knowledge Context and Task Context.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
-- **syntax-profile-trials** (completed) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
+- **syntax-profile-trials** (partial) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
   - [RT-31 — Production scalar authoring, identity and native equivalence](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md)
   - [Live authoring across three syntax profiles with a common trace oracle](research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md)

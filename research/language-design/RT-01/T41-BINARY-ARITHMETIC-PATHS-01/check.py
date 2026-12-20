@@ -8,7 +8,6 @@ from itertools import product
 import json
 from pathlib import Path
 import re
-import subprocess
 
 from elf import target_entries
 from x64 import MASK64, execute, partition
@@ -36,9 +35,28 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def archived_inputs():
+    """Load the original per-file identities without relying on a surviving PR ref."""
+    evidence = (HERE / "evidence.json").read_bytes()
+    if digest(evidence) != "f61d54427ba018889ddbeda469f2822fa993de50109f20612a4f0f7a2a942faa":
+        raise ValueError("unexpected archived T41 receipt")
+    original = json.loads(evidence)
+    if original["baseline"] != PLAN["baseline"]:
+        raise ValueError("T41 baseline mismatch")
+    return original["prior_inputs"]
+
+
+PINNED = archived_inputs()
+
+
 def read_pinned(checkout, relative):
-    raw = subprocess.check_output(["git", "-C", checkout, "show", f'{PLAN["baseline"]}:{relative}'])
-    assert raw == (checkout / relative).read_bytes(), relative
+    """Require the exact reviewed input at its original repository location."""
+    path = checkout / relative
+    if relative not in PINNED or path.resolve() != path or not path.is_file():
+        raise ValueError(f"unregistered or redirected T41 input: {relative}")
+    raw = path.read_bytes()
+    if digest(raw) != PINNED[relative]:
+        raise ValueError(f"T41 input digest mismatch: {relative}")
     return raw
 
 
@@ -183,6 +201,8 @@ def main():
              f"{TRACE}/evidence.json", f"{TRACE}/artifact-comparison.json", f"{TRACE}/generated/entries.json",
              f"{TRACE}/generated/trace.jsonl.gz", *(f"{TRACE}/generated/ordered_sum-{seed}.elf.gz" for seed in (37, 91)),
              f"{ARITH}/composition.json", f"{ARITH}/Composition.lean", f"{ARITH}/Guards.lean", f"{SOURCE_CASE}/Prefix.lean"]
+    if set(names) != PINNED.keys():
+        raise ValueError("incomplete T41 input roster")
     frozen = {name: read_pinned(args.checkout, name) for name in names}
     prior = json.loads(frozen[f"{TRACE}/evidence.json"])
     source_archive = json.loads(frozen[f"{SOURCE_CASE}/evidence.json"])

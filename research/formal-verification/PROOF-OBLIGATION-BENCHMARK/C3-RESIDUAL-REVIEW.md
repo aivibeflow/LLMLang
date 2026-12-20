@@ -49,6 +49,23 @@ The [first case census](CURRENT-ROUTE-CENSUS.md) counts any scoped ordinary anch
 
 The reviewer replays the cumulative audit before checking each unchanged case digest and every obligation dependency. The selected evidence files were checked against the exact candidate patch hashes and independently pinned by SHA-256 and Git blob ID. A future checkout with equivalent published files can provide those bytes if the original staged object is unavailable. The reviewer recomputes cleanup ordering and completeness, decodes the complete countdown and compares both native builds, checks direct typed refusal roles, reconstructs the finite joint distribution, and matches each scanner C adapter to the proved implementation and observed result. The earlier fixture executions and solver runs were not repeated here.
 
+### Checks before reclassification
+
+The reviewer requires the five cases named in the protocol, a reader
+and complete evidence for each case, and the same eight obligation IDs
+as the earlier audit. It rejects missing or extra cases and missing
+input roles before assigning any new status. All five readers must
+return a result.
+
+For POB-006, the reviewer constructs the expected sequence from the
+ownership stack for each of eight inputs under each of three body and
+claim combinations. It compares the complete event sequence with the
+ledger, including reverse-order releases, the inner marker, any single
+deferred close and the outer marker. It also compares the raw observed
+and claimed output bytes, descriptor masks and verdicts. A permutation
+or a duplicate release can leave a set of released IDs unchanged.
+Both must fail this review.
+
 ## Completion criteria and observations
 
 | Original row | Revalidated disposition | Exact supporting result and unresolved scope |
@@ -76,7 +93,16 @@ The resulting 53 exact or conditional comparisons span all obligations of 38 dis
 
 ## Reproduction and traceability
 
-Run from the repository root with the audit baseline and the five selected reports and receipts available by pinned blob or exact checkout bytes.
+Run the [regression tests](../../../tools/test_research_residual_review.py)
+from the repository root without Git history or external tools.
+
+```sh
+python3 -B -m unittest discover -s tools -p 'test_research_residual_review.py'
+```
+
+The full historical replay requires the audit baseline and the five
+selected reports and receipts by pinned blob or exact checkout bytes.
+Use Python with assertions enabled.
 
 ```sh
 study=research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW-01

@@ -62,8 +62,9 @@ the evaluator and can remain unresolved for a faithful draft.
 
 The [protocol](INHERITED-SOURCE-BLIND-01/protocol.json),
 [packets](INHERITED-SOURCE-BLIND-01/packets.json) and
-[prompts](INHERITED-SOURCE-BLIND-01/prompts.json) were recorded in
-`673c234f` before generation. A separate fresh assistant child
+[prompts](INHERITED-SOURCE-BLIND-01/prompts.json) appear together
+with the results at `51c6cc70`. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not establish
+that the packets preceded generation from the local reference `673c234f`. A separate fresh assistant child
 with no inherited conversation received each packet. It was asked
 to use only the supplied clauses and no tools. Each call produced
 one three-item response, with no retry. The exact visible prompts

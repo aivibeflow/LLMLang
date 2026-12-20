@@ -42,11 +42,13 @@ T03 helper or T04 membership and cap conditions.
 
 The [protocol](PINNED-TOOLCHAIN-WORKFLOW-01/protocol.json),
 [development and held-out tasks](PINNED-TOOLCHAIN-WORKFLOW-01/tasks.json)
-and [external oracle](PINNED-TOOLCHAIN-WORKFLOW-01/oracle.json) were
-preregistered at `2d726ff9`. The [live runner](PINNED-TOOLCHAIN-WORKFLOW-01/run.py),
+and [external oracle](PINNED-TOOLCHAIN-WORKFLOW-01/oracle.json) are
+available at `6a87c588`. The [live runner](PINNED-TOOLCHAIN-WORKFLOW-01/run.py),
 [Toolchain adapter](PINNED-TOOLCHAIN-WORKFLOW-01/toolchain_trial.py) and
-[native evaluator](PINNED-TOOLCHAIN-WORKFLOW-01/oracle.py) were frozen at
-`65a185e6` before the live acquisition. Both development assignments
+[native evaluator](PINNED-TOOLCHAIN-WORKFLOW-01/oracle.py) appear in
+the same package. The [revision audit](../../research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) found no reachable registration
+for the inputs (`2d726ff9`) or the evaluation code (`65a185e6`)
+establishing their availability before acquisition. Both development assignments
 ran before held-out tasks. Neither settings nor options were tuned on
 measured development outcomes. The held-out fixtures are public research
 artifacts and showed only the current task to the producer. They are
@@ -123,7 +125,7 @@ checkpoint and field protocol. The Toolchain refusals and independently
 verified controls locate the failure in the submitted program choices.
 
 The post-acquisition [reachability protocol](PINNED-TOOLCHAIN-WORKFLOW-01/heldout-control-protocol.json)
-was frozen at `f036eaa5` before its separate run. The
+is included. The reported earlier `f036eaa5` is unavailable. The
 [held-out controls](PINNED-TOOLCHAIN-WORKFLOW-01/heldout-controls.json)
 select one valid body from the original field options for every held-out
 case and route. All eight admitted, built and matched the independent

@@ -7,7 +7,10 @@
 
 The [BAML scalar replay](RT-01-BAML-SCALAR-REPLAY.md) finds that typed parsing can discard a conflicting duplicate field or recover a partial reply. The BAML client criterion in the [model-assisted authoring registry](../../research-management/registry/model-assisted-authoring.json) also asks whether normalization changes binding, allowed scope or ordered effects. This study measures that deterministic part on exact public inputs. Live replies, held-out tasks, retry costs and production publication remain separate.
 
-## Preregistered comparison
+## Recorded comparison
+
+The design and receipt first appear together in `392073a0`. Published
+history cannot verify their ordering.
 
 The [frozen scope and falsifiers](BAML-STAGED-PARSER-01/preregister.json) define 68 fixed replies constructed from the [RT-31 staged corpus](../RT-31/RT-31-STAGED-AUTHORING-CORPUS-2026-11-25.md). The corpus supplies three two-step tasks in four syntax profiles, with independent public expectations for intermediate values, ordered events and changed graph selections. The comparison fixes the issued task and profile outside either parser. Each candidate carries a task, a profile and a list of stage objects with one source string and one binding each.
 

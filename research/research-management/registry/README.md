@@ -81,6 +81,80 @@ raw inputs, failures and limitations in the report.
 | `partial` | At least one report and at least one required test open | `[ ]` |
 | `completed` | Every test is `met` with supporting evidence | `[x]` |
 
+## Closing a criterion
+
+Keep the same study and test IDs and wording. Add a criterion for a new
+question. Intermediate evidence can be published with the test open.
+Leave earlier data and reports intact when reopening a test. Record the
+smallest useful rerun in the plan. Do not archive old plans or produce
+reports on changes in checkbox counts.
+
+1. Register the open test. Publish a protocol with its inputs, roster,
+   exclusions, controls, budgets, decision rule and falsifiers. Confirm the
+   full commit is on the shared branch before collecting data. After any
+   amendment, publish the revision and rerun affected cases. Put the
+   development-only selection in a later, separate commit before examining
+   held-out prompts or responses.
+2. Save raw attempts, including errors, refusals, exclusions and retries.
+   For each actual prompt prove a known valid answer can fit, including
+   termination. Preserve request and response identity, revisions, tool
+   versions, independent acceptance and measured usage. Analyze paired
+   outcomes by independent task or family. Report total spend even for
+   zero successes. Identify missing units and actual human involvement.
+3. Reconstruct the outcome independently from those inputs. For a source
+   review, save the exact source findings and a separate verification of
+   the claims. For a proof, record the statements, premises and checker
+   output. A second copy of a producer summary is insufficient.
+4. For each new `met` verdict include exactly one block like the following
+   in a report cited by that criterion. Use repository-relative paths and
+   actual full commit IDs. Keep the command and its output in the report.
+
+```research-verdict
+{
+  "study": "dspy-instruction-optimization",
+  "criterion": "c2",
+  "protocol": {"commit": "<full protocol SHA>", "path": "research/example/protocol.json"},
+  "selection": {"commit": "<full selection SHA>", "path": "research/example/selection.json"},
+  "observations": ["research/example/held-out.jsonl"],
+  "independent_check": "research/example/audit.py",
+  "controls": "All known-valid edits fit their actual token limits including EOS.",
+  "paired_analysis": "Every independent task had the same outcome in both arms.",
+  "cost": "The usage table includes development, failures and retries.",
+  "outcome": "No candidate passed the independent semantic check.",
+  "limitations": "Only the two stated families were evaluated."
+}
+```
+
+For selection experiments include `selection`. For paired studies include
+`controls`, `paired_analysis` and `cost`. The checker enforces these fields
+for the listed matched trials and the selection for DSPy. Every verdict
+needs the other fields. On a shared PR the protocol and any selection
+must already be reachable from the previous head when submitting the
+verdict. Keep the receipt and its input files intact while the test is
+met. Reopen it if the evidence requires correction and retain the original
+observation separately. Stage distinct files for protocol, observations,
+independent check and report. Cite fresh observations produced after the
+protocol and any selection. A retrospective audit can cite new audit
+observations alongside the original sources. It cannot retroactively
+establish that a trial was registered in advance.
+
+Use full Git history for comparisons. The checker reads the PR base and,
+on synchronization, the previous head. When the base predates this check,
+the first revision introducing it protects the initial obligations. Only
+registry data is compared. No archived plan is required. Git ancestry
+establishes commit order. Reviewers must still verify when collection
+occurred, whether publication preceded it, the independence of the checks
+and the scientific adequacy of each result. CI never executes commands
+specified by a report.
+
+When a historical report from PR #1090 names an object outside a squashed
+main history, fetch `git fetch --no-tags origin refs/pull/1090/head` and
+verify the report's full SHA with `git cat-file -e "$SHA^{commit}"` and
+`git merge-base --is-ancestor "$SHA" FETCH_HEAD`. Use an isolated worktree
+at that exact revision. If the object is absent, record the missing input
+and retain the limitation. A newer file with the same name cannot prove
+historical ordering.
+
 ## Publish on a shared branch
 
 1. Fetch the latest branch and use an isolated worktree. Change only the
@@ -97,17 +171,15 @@ raw inputs, failures and limitations in the report.
 python3 -B tools/check_research_registry.py --write-index
 # Stage the intended files before the Git comparison.
 python3 -B tools/check_research_registry.py --base "$(git rev-parse origin/main)"
-python3 -B -m unittest discover -s tools -p 'test_check_research_registry.py'
+python3 -B tools/check_research_transitions.py --base "$(git rev-parse origin/main)"
+python3 -B -m unittest discover -s tools -p 'test_*research*.py'
 ```
 
 Required CI checks all plan links, IDs, verdicts, report files and the generated
 index in both CI modes. On pull requests it also detects lost base study or
 criterion IDs and new unassigned reports. Directory indexes, templates,
 references and input fixtures in numbered experiment directories are excluded
-from new-report discovery. Explicit RT reports in those directories still count.
+from new-report discovery. Named RT reports and `REPORT.md` in those directories still count.
+Keep declared study and criterion IDs consistent with the cited records.
 These checks establish traceability. A reviewer must still verify the claims,
 the independence of the controls and the adequacy of the tests.
-
-For a reproducible historical inventory see the
-[plan reconciliation](../planning-and-synthesis/PLAN-RECONCILIATION.md#live-study-coverage).
-Its earlier counts apply only to their named commits.

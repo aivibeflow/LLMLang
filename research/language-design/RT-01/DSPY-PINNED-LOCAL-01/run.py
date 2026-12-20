@@ -88,13 +88,11 @@ def develop(args, tools, engine, oracle):
 
 
 def evaluate(args, tools, engine, oracle):
-    frozen = read(args.freeze)
+    audit = runpy.run_path(str(HERE / "audit.py"))
+    frozen = audit["read"](args.freeze)
+    audit["verify_freeze"](args.repo, frozen)
     dev = read(HERE / "development.json")
-    assert fingerprint(dev) == frozen["scope_sha256"]
-    assert frozen["arms"] == read(HERE / "arms.json") and len(frozen["development"]) == 2
-    ranked = max(frozen["scores"], key=lambda x: (frozen["scores"][x]["accepted"],
-                  -frozen["scores"][x]["sampled_tokens"], x == "original"))
-    assert ranked == frozen["selected"]
+    ranked = frozen["selected"]
     heldout = read(HERE / "heldout.json")
     assert {x["id"] for x in dev}.isdisjoint(x["id"] for block in heldout.values() for x in block)
     fixed = {"baseline": frozen["arms"]["original"], "selected": frozen["arms"][ranked]}

@@ -21,8 +21,15 @@ def requested(expected, marker=MARKER, pattern=REQUEST):
     if head != expected:
         raise ValueError("The checkout does not match the exact PR head")
     parents = git("show", "-s", "--format=%P", head).split()
-    if len(parents) != 1 or not re.fullmatch(rb"[a-f0-9]{40}", parents[0]):
-        raise ValueError("The exact PR head needs one available parent")
+    if not parents or any(not re.fullmatch(rb"[a-f0-9]{40}", parent) for parent in parents):
+        raise ValueError("The PR head needs available parents")
+    if len(parents) > 1:
+        # A merge may inherit an already processed request from either side.
+        entries = [git("ls-tree", "--full-tree", ref.decode(), "--", marker) for ref in parents]
+        current = git("ls-tree", "--full-tree", head, "--", marker)
+        if not current or current in entries:
+            return False
+        raise ValueError("Use a separate one-parent commit for a new request")
     change = git("diff-tree", "--no-commit-id", "--name-status", "--no-renames", "-r",
                  parents[0].decode(), head, "--", marker).decode().strip()
     if change in {"", f"D\t{marker}"}:

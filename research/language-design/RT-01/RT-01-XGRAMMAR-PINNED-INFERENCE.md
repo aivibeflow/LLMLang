@@ -2,7 +2,7 @@
 
 - **Registry study ID** `xgrammar-conformance`, criterion c3
 - **Experiment** XGRAMMAR-PINNED-INFERENCE-01
-- **Status** Criterion c3 met for the declared held-out tokenizer and local-model scope
+- **Status** Exploratory archive, prospective confirmation for c3 remains open
 - **Baseline** `a24fdf26c692a16b28a4fa6db61fbf90ddb3a4e7`
 - **Evidence type** Pinned model inference, exact grammar masking, independent staged checks and paired elapsed-time samples
 - **Decision status** Exploratory
@@ -75,8 +75,10 @@ mask intervals remain parts of the whole inference time.
 
 ## Experiments and method
 
-The [protocol](XGRAMMAR-PINNED-INFERENCE-01/protocol.json) was frozen
-at `fcfe2613`. It pins the model, tokenizer and upstream C runner,
+The [protocol](XGRAMMAR-PINNED-INFERENCE-01/protocol.json) and results first
+appear together in the published history at `b7613b22`. The earlier
+local reference `fcfe2613` is unavailable to verify the order of
+registration and execution. The protocol pins the model, tokenizer and upstream C runner,
 and the published held-out task data and independent oracle. The
 checksum-verified model bytes came through Git LFS from the
 [public pointer at `86717a2`](https://github.com/JLucGauvrit/Inference-HW/blob/86717a2ce87aacdaff365418dff45bad4f968c17/model/stories15M.bin).
@@ -171,11 +173,24 @@ checks are finite and do not represent a production verifier.
 
 For this exact model and input roster, treat observable formatting,
 staged acceptance and measured inference resource use as separate
-results. The prior production-tokenizer prefix comparison and this actual
-pinned-model contrast meet the registered comparison within their
-stated scopes. Wider instruction, backend and corpus selection require
+results. The tokenizer and pinned-model contrasts are retrospective.
+A prospective run must bind the inputs and controls before capture.
+Wider instruction, backend and corpus selection require
 matched measurements. A later trial can compare another pinned
 model against these same controls without discarding failed calls.
+
+## Post hoc paired sensitivity
+
+The [archived comparison](SGLANG-PINNED-INFERENCE-01/archived-comparison.json)
+enumerates the 27 ordered draws of three tasks with replacement. Each
+task contains all three timed replay pairs. For XGrammar minus free
+decoding, mean elapsed differences per three-call task were +2.254 s
+(range +1.372 to +3.869) in run 37 and +2.524 s (+1.889 to +3.320)
+in run 91, excluding common setup. Acceptance differences were zero
+for every draw. These ranges describe this task mix only. Neither arm
+had a successful edit, so elapsed cost per success is undefined.
+No billed cost is recorded. The revised reader refuses non-string
+bindings even when the supplied JSON value is an array or object.
 
 ## Draft impact and traceability
 
@@ -191,6 +206,22 @@ is involved. The [analyzer](XGRAMMAR-PINNED-INFERENCE-01/analyze.py)
 recomputes paired timing and the figure from archived data. Regenerated
 timings vary with the host.
 
+### Replay of version 1
+
+To rerun the historical decoder, use the following block from a separate
+full checkout of `880badf2bbc31db96039658d7b6e9729ae80011e`. It retains
+the original source pins and evidence. In the current checkout, the
+standard-library [audit](SGLANG-PINNED-INFERENCE-01/audit_staged.py)
+checks [archived hashes](SGLANG-PINNED-INFERENCE-01/archived-inputs.json)
+and recomputes the comparison without invoking either model.
+
+```sh
+audit=research/language-design/RT-01/SGLANG-PINNED-INFERENCE-01
+python3 -B "$audit/audit_staged.py" | cmp - "$audit/archived-comparison.json"
+```
+
+Historical decoder commands for the version 1 checkout follow.
+
 ```sh
 study=research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01
 out=$(mktemp -d)
@@ -205,6 +236,33 @@ MPLCONFIGDIR="$out/mpl" python3 -B "$study/analyze.py" "$study/evidence.json" \
 cmp "$out/timing.svg" "$study/timing.svg"
 TVM_FFI_DISABLE_TORCH_C_DLPACK=1 python3 -B "$study/calibration.py" \
   --assets "$MODEL_ASSETS" | cmp - "$study/calibration.json"
+```
+
+### New collection under version 2
+
+Publish the [revised inputs](XGRAMMAR-PINNED-INFERENCE-01/current-inputs.json)
+and decision rule before collecting any new outcomes.
+The [preflight](XGRAMMAR-PINNED-INFERENCE-01/reachability.py) checks each
+actual prompt separately. A private positive must pass the independent
+semantic gate, decode from the final prompt token, fit the available
+budget including EOS and terminate the native grammar. Each measured
+arm must use the certified prefix IDs and budget. An invalid slot
+aborts collection. Keep any failure and all new ledgers separately.
+Version 2 has no measured result yet. Under the same environment in
+the current checkout, use a fresh output directory.
+
+```sh
+study=research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01
+out=$(mktemp -d)
+for seed in 37 91; do
+  TVM_FFI_DISABLE_TORCH_C_DLPACK=1 PYTHONHASHSEED="$seed" \
+    taskset -c "$RESEARCH_CPU" python3 -B "$study/run.py" \
+    --assets "$MODEL_ASSETS" --timing "$out/timing-$seed.json" \
+    > "$out/evidence-$seed.json" || exit 1
+done
+cmp "$out/evidence-37.json" "$out/evidence-91.json" || exit 1
+python3 -B "$study/analyze.py" "$out/evidence-37.json" \
+  "$out/timing-37.json" "$out/timing-91.json" > "$out/summary.json"
 ```
 
 Q1–Q3 bind exact inputs, output capture and timing boundaries.

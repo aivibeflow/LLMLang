@@ -21,8 +21,8 @@ PRIOR = RT11 / "CONSUMED-STATE-BUILD-VERIFICATION-01"
 ROUTES = ("warm_base", "warm_base_repeat", "warm_edited", "warm_edited_repeat", "fresh_edited")
 
 
-def load(checkout, server):
-    """Pin the full registered lead-up and load the unchanged ordinary authoring fixture."""
+def source_pins(checkout):
+    """Read the historical plan and registry at BASE and verify all replay dependencies."""
     sources = {"r3": ("CONSUMED-CONTRACT-NATIVE-ACTION", "evidence.json"),
                "r4": ("CONSUMED-CONTRACT-SHARED-LIBRARY", "evidence.json"),
                "r5": ("VERIFIED-CONSUMED-ACTION-REUSE", "raw.json"),
@@ -31,15 +31,21 @@ def load(checkout, server):
     paths = [RT11 / f"RT-11-{study}.md" for study, _ in sources.values()]
     paths.extend(RT11 / f"{study}-01/{ledger}" for study, ledger in sources.values())
     paths.extend(PRIOR / name for name in ("replay-91.json", "check.py", "protocol.json"))
-    paths.extend(Path(name) for name in ("PLAN.md", "draft/src/server/native.rs",
-                                         "research/research-management/registry/stage-3.json"))
+    paths.append(Path("draft/src/server/native.rs"))
+    historical = (Path("PLAN.md"), Path("research/research-management/registry/stage-3.json"))
     pins = {}
-    for relative in paths:
+    for relative in [*paths, *historical]:
         object_id = subprocess.check_output(["git", "-C", checkout, "rev-parse", f"{BASE}:{relative}"], text=True).strip()
         data = subprocess.check_output(["git", "-C", checkout, "cat-file", "blob", object_id])
-        if relative != Path("PLAN.md"):
-            assert (checkout / relative).read_bytes() == data, relative
+        if relative not in historical and (checkout / relative).read_bytes() != data:
+            raise ValueError(f"replay input differs from {BASE}: {relative}")
         pins[str(relative)] = {"git_blob": object_id, "sha256": sha256(data).hexdigest()}
+    return pins
+
+
+def load(checkout, server):
+    """Load the ordinary authoring fixture only after validating its source and receipts."""
+    pins = source_pins(checkout)
     spec = importlib.util.spec_from_file_location("consumed_state_fixture", checkout / PRIOR / "check.py")
     prior = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(prior)

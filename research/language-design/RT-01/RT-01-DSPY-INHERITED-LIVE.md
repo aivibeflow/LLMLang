@@ -2,7 +2,7 @@
 
 - **Registry study ID** `dspy-instruction-optimization`, criterion c2
 - **Experiment** DSPY-INHERITED-LIVE-01
-- **Status** Complete for the scoped inherited-assistant pilot. Criterion c2 remains open.
+- **Status** Partial evidence for c2. The selection chronology remains unverified.
 - **Outcome** The development selector retained the original instruction.
 - **Baseline** `023b7f5d98db3771dc1b29123c0821b8d3703c42`
 - **Evidence type** Live proposal, development and editing calls with an independent reader and actual offline COPRO scoring
@@ -22,7 +22,7 @@ edit families.
 
 The [scripted DSPy comparison](RT-01-DSPY-INSTRUCTION-REPLAY.md)
 used actual COPRO wiring and a real Toolchain gate with DummyLM
-outputs. Here new isolated assistant calls supply an instruction
+outputs. Here the archived assistant transcripts supply an instruction
 and proposals. Independent host logic selects the candidate under
 the frozen metric. The released COPRO implementation separately
 replays those captured responses through its DummyLM adapter to
@@ -59,29 +59,36 @@ sizes, without hidden system text or context-window expansion.
 
 | Criterion and test | Falsifier | Result | Remaining work |
 | --- | --- | --- | --- |
-| c2 · Develop without held-out data and compare original and frozen prompts, including repairs, regression, uncertainty and optimization cost | The proposer sees an evaluation task, substantive wrong edit is accepted, or an optimization or retry call is excluded | Development selected the original in a byte-count tie-break. Both distinct instructions were still evaluated under the prespecified policy. The alternative comparison is exploratory because it lost selection. | A pinned producer and verification environment, repeated held-out task-family blocks and full inference cost measurement. |
+| c2 · Develop without held-out data and compare original and frozen prompts, including repairs, regression, uncertainty and optimization cost | The proposer sees an evaluation task, substantive wrong edit is accepted, or an optimization or retry call is excluded | Development selected the original in a byte-count tie-break. The archive contains both distinct instructions, with no verifiable timestamp for selection. The alternative comparison is exploratory because it lost selection. | Repeat with a verifiable protocol and selection history, pinned producer, independent verification and measured inference costs. |
 
 ## Experiments and method
 
-The [protocol](DSPY-INHERITED-LIVE-01/protocol.json) and
-[fixture](DSPY-INHERITED-LIVE-01/fixtures.json) were fixed at
-`3a776ffe`. The instructions and independently computed development
-decision were frozen at `89eaa8dc` before either held-out family
-was submitted. One fresh child proposed the alternative and two
-other isolated children evaluated the development packet. No
-held-out example or expected answer was sent to those children.
-Four separate children did held-out generation. The precedence
-family used original first and the branch family used alternative
-first. A failed case could receive one diagnostic request in its
-original conversation. The [development capture](DSPY-INHERITED-LIVE-01/development-replies.json)
-and [held-out capture](DSPY-INHERITED-LIVE-01/heldout-replies.json)
-retain every exact prompt and visible reply.
+The original report cited `3a776ffe` for the [protocol](DSPY-INHERITED-LIVE-01/protocol.json)
+and [fixture](DSPY-INHERITED-LIVE-01/fixtures.json), and `89eaa8dc` for the
+[development decision](DSPY-INHERITED-LIVE-01/freeze.json). Neither revision
+resolves in the branch history reviewed at `880badf2`. The first reachable
+commit containing these records, `b4e986e7e8e70698edc0621506a633986cccb67a`,
+also contains the [development capture](DSPY-INHERITED-LIVE-01/development-replies.json)
+and [held-out capture](DSPY-INHERITED-LIVE-01/heldout-replies.json).
+The recorded winner can be recomputed. The history cannot establish
+that selection preceded the evaluation calls.
+
+The [audit](DSPY-INHERITED-LIVE-01/check.py) reconstructs the development
+decision from the proposer and two development replies and checks every
+field of the saved decision. The visible development prompts contain
+only the development examples. The seven distinct agent labels cover
+these three roles and four held-out conversations. The precedence family
+uses original first and the branch family uses alternative first. The
+audit checks every logged attempt against the graded calls, including
+the single repair under the same label with feedback for the refused
+case. Labels and visible text alone cannot establish session isolation,
+hidden context, or the absence of calls outside the archive.
 
 ## Results and evidence classification
 
 Both development replies accepted 3/3 edits. The original's
 162 response bytes beat the alternative's 198 under the
-prespecified tie-break. The [COPRO replay](DSPY-INHERITED-LIVE-01/copro-evidence.json)
+recorded tie-break. The [COPRO replay](DSPY-INHERITED-LIVE-01/copro-evidence.json)
 agrees using the same acceptance-then-bytes ordering. These
 two bounded offline candidate calls and the replayed proposal
 are excluded from the actual model-call count.
@@ -110,7 +117,7 @@ family blocks are insufficient for an inferential confidence interval.
 
 The only initial discordance is precedence h1. The original
 returned `2 * (x - 4)`, which agrees in value at every checked
-input and loses the requested addition node. The same child
+input and loses the requested addition node. The same recorded conversation
 then returned `2 * (x + -4)`, admitted by the prespecified
 scope check. The alternative already preserved the addition.
 There are zero opposite-direction regressions and zero residual
@@ -136,10 +143,13 @@ The scoped optimizer retained the original. The exploratory gain
 of one exact-scoped first-pass edit disappeared after one repair
 and is sensitive to the declared source policy. This pilot gives
 no basis to adopt either instruction as a production default.
-For c2 completion, repeat the predeclared design with an exact
-model and sampler, multiple separate held-out families, ordinary
-Toolchain verification and measured inference resources. Preserve
-the distinction between selector cost and usage cost.
+For c2, publish the protocol and development inputs before the next
+trial. Archive the selected instruction and development ledger in a
+separate durable commit before releasing fresh held-out tasks. Preserve
+the commit chain and bind every request and response to its phase,
+session and selection revision. Repeat with a pinned model and sampler,
+separate family blocks, ordinary Toolchain verification and measured
+inference resources. Account for selection and evaluation separately.
 
 ## Draft impact and traceability
 
@@ -158,6 +168,8 @@ hash seeds 37 and 91.
 ```sh
 study=research/language-design/RT-01/DSPY-INHERITED-LIVE-01
 for seed in 37 91; do
+  PYTHONHASHSEED="$seed" python3 -B "$study/check.py" --freeze \
+    | cmp - "$study/freeze.json" || exit 1
   PYTHONHASHSEED="$seed" python3 -B "$study/check.py" \
     | cmp - "$study/evidence.json" || exit 1
   LITELLM_LOCAL_MODEL_COST_MAP=true PYTHONPATH="$DSPY_DEPS" PYTHONHASHSEED="$seed" \

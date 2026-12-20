@@ -16,7 +16,11 @@ START = "<!-- BEGIN STUDY REPORTS -->"
 END = "<!-- END STUDY REPORTS -->"
 ID = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 STUDY = re.compile(r"\[Study `(" + ID + r")`\]\(([^)]+)\)")
-CHECKBOX = re.compile(r"^( *)- \[([ xX])\] (.+)$")
+CHECKBOX = re.compile(r"^([ \t]*)(?:[-+*]|\d+[.)])[ \t]+\[([ xX\t])\](?:[ \t]+(.*)|$)")
+DECLARATION = re.compile(
+    r"^(?:[-+*] )?(?:\*\*)?((?:registry |parent )?stud(?:y(?: id)?|ies)|"
+    r"(?:registry )?criteri(?:on|a)|registry(?: anchor)?)(?::?\*\*:?|:|(?= `))\s*(.*)$", re.I)
+QUALIFIED = re.compile(rf"(?<![\w/-])({ID})/({ID}(?:[/,]{ID})*)(?![\w/-])")
 ARCHIVE = ("https://github.com/aivibeflow/LLMLang/blob/"
            "138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md")
 
@@ -51,12 +55,13 @@ def checklist(plan):
         match = CHECKBOX.match(line)
         if not match:
             continue
-        body = [match[3]]
+        body = [match[3] or ""]
+        continuation = match[1].expandtabs(4) + "  "
         for following in lines[index + 1:]:
-            if not following.startswith(match[1] + "  ") or CHECKBOX.match(following):
+            if not following.expandtabs(4).startswith(continuation) or CHECKBOX.match(following):
                 break
             body.append(following.strip())
-        text = " ".join(body)
+        text = " ".join(body).strip()
         refs = list(STUDY.finditer(text))
         require(len(refs) == 1 and refs[0].end() == len(text),
                 f"PLAN.md:{index + 1}: expected one study link at the end of the item")
@@ -67,13 +72,35 @@ def checklist(plan):
     return result
 
 
+def is_report(path):
+    """Recognize research reports independently of their RT label or folder depth."""
+    if (not path.startswith("research/") or not path.endswith(".md")
+            or path.startswith(("research/templates/", "research/references/", REGISTRY + "/"))):
+        return False
+    file = Path(path)
+    if file.name == "README.md":
+        # Three historical corpus reports already use this filename.
+        return path in {
+            "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+            "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+            "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md",
+        }
+    if re.fullmatch(r"(?!RT-).+-\d{2}", file.parent.name):
+        # Exempt inputs and protocols, never all documents in an experiment.
+        if file.name in {"input.md", "scope.md", "protocol.md"} or file.name.endswith("-protocol.md"):
+            return False
+        if file.parent.name == "UNISON-IDENTITY-01" and file.name in {"identity.md", "symmetric.md"}:
+            return False
+    return True
+
+
 def report_title(root, target, archived):
     """Check a first-party report or an immutable link to the archived CLI release."""
     require(isinstance(target, str), "report path must be a string")
     if archived and target == ARCHIVE:
         return "Archived scalar MVP release"
     path = root / target
-    require(target.startswith("research/") and target.endswith(".md")
+    require(is_report(target)
             and ".." not in Path(target).parts and path.as_posix() == f"{root.as_posix()}/{target}"
             and not re.search(r"[\s()#\\]", target)
             and path.resolve().is_relative_to((root / "research").resolve())
@@ -82,6 +109,59 @@ def report_title(root, target, archived):
     title = re.search(r"^# (.+)$", text, re.M)
     require(title and len(text.strip()) > len(title[0]), f"empty or untitled report {target}")
     return title[1].replace("[", "").replace("]", "").strip()
+
+
+def declared_evidence(text):
+    """Read explicit study and criterion fields, leaving narrative citations alone."""
+    study = None
+    for line in text.splitlines():
+        if line.startswith(("## ", "```", "~~~")):
+            break
+        field = DECLARATION.match(line.strip())
+        if not field:
+            continue
+        label, value = field[1].lower(), field[2].split("**", 1)[0]
+        value = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", value)
+        value = value.replace("`", "").replace("\\", "").lstrip("— ")
+        # Reports can declare multiple owners or multiple tests (study/c2/c3).
+        pairs = QUALIFIED.findall(value)
+        for study, tests in pairs:
+            for cid in re.split(r"[/,]", tests):
+                yield study, cid
+        if len(pairs) > 1:
+            continue
+        if not pairs:
+            # Older "Study ID" fields can identify local experiments, including RT numbers.
+            if label in {"study id", "study"} and (value[:1].isupper() or re.match(r"rt-\d+-", value)):
+                continue
+            if "criteri" in label:
+                if study:
+                    yield study, re.split(r"[\s,.]", value)[0]
+            else:
+                study = re.split(r"[\s,.]", value)[0]
+                yield study, None
+        if study:
+            named = re.search(rf"\bcriterion\s+({ID})\b", value, re.I)
+            if named:
+                yield study, named[1]
+            for cid in re.findall(r"(?<![\w-])c\d+(?![\w-])", value):
+                yield study, cid
+
+
+def check_declarations(root, records, titles):
+    """Match declared ownership against the complete index, including shared reports."""
+    evidence = {(key, c["id"], entry["reports"][ref]) for key, entry in records.items()
+                for c in entry["criteria"] for ref in c["evidence"]}
+    for target in titles:
+        if target == ARCHIVE:
+            continue
+        text = (root / target).read_text(encoding="utf-8")
+        for key, cid in declared_evidence(text):
+            require(key in records and target in records[key]["reports"].values(),
+                    f"{target}: declared study {key!r} does not list this report")
+            if cid is not None:
+                require((key, cid, target) in evidence,
+                        f"{target}: declared criterion {key}/{cid} does not cite this report")
 
 
 def validate_entry(entry, archived, root, titles):
@@ -135,11 +215,13 @@ def load_registry(root):
             require(source == file.relative_to(root).as_posix(), f"{key}: incorrect registry link")
             validate_entry(entry, file.stem == "archived-mvp", root, titles)
             require(checked == (entry["status"] == "completed"), f"{key}: checkbox and status disagree")
-            linked = set(re.findall(r"\]\((research/[^#)]+/RT-\d+-[^#)]+\.md)(?:#[^)]*)?\)", text))
+            linked = {path for path in re.findall(r"\]\((?:\./)?(research/[^#)]+\.md)(?:#[^)]*)?\)", text)
+                      if is_report(path)}
             missing = linked - set(entry["reports"].values())
             require(not missing, f"{key}: unregistered plan reports {sorted(missing)}")
             records[key] = entry
     require(records.keys() == plan.keys(), f"missing studies {sorted(plan.keys() - records.keys())}")
+    check_declarations(root, records, titles)
     return records, titles
 
 
@@ -162,18 +244,11 @@ def compare_base(root, base, records, titles):
             before = {c["id"] for c in old["criteria"]}
             after = {c["id"] for c in current["criteria"]}
             require(before <= after, f"{key}: lost criteria {sorted(before - after)}")
-    added = git(root, "diff", "--no-renames", "--name-only", "--diff-filter=A",
-                base, "--", "research").splitlines()
+    added = git(root, "diff", "-z", "--no-renames", "--name-only", "--diff-filter=A",
+                base, "--", "research").split("\0")
     for path in added:
-        if not path.endswith(".md") or Path(path).name == "README.md":
-            continue
-        if path.startswith(("research/templates/", "research/references/")):
-            continue
-        # Source examples and raw receipts inside numbered fixture directories are inputs.
-        if (re.search(r"/(?!RT-)[^/]+-\d{2}/[^/]+\.md$", path)
-                and not re.match(r"RT-\d+-", Path(path).name)):
-            continue
-        require(path in titles, f"{path}: new report has no study")
+        if is_report(path):
+            require(path in titles, f"{path}: new report has no study")
 
 
 def render(records, titles):

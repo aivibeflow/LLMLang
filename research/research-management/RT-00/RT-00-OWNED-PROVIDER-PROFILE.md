@@ -1,6 +1,6 @@
 # Independent static receiver publication and profile audit
 
-**Study** `corpus-claim-evidence/c3,c4`. **Experiment** `OWNED-PROVIDER-PROFILE-01`. **Baseline** `341e984f3976185cbcd00f98bedc462025aeb7d9`. **Affected technical study** `type-provider-composition/c2`. The [scope](OWNED-PROVIDER-PROFILE-01/scope.md) was registered at commit `a596a3e4` before the native runs.
+**Study** `corpus-claim-evidence/c3,c4`. **Experiment** `OWNED-PROVIDER-PROFILE-01`. **Baseline** `341e984f3976185cbcd00f98bedc462025aeb7d9`. **Affected technical study** `type-provider-composition/c2`. The [scope](OWNED-PROVIDER-PROFILE-01/scope.md) documents the native runs published at `3db116db`. The [revision audit](RT-00-RESEARCH-BASELINE-PINS.md#registration-history-in-pr-1090) could not verify the reported advance registration at `a596a3e4`.
 
 ## Claim and evidence boundary
 

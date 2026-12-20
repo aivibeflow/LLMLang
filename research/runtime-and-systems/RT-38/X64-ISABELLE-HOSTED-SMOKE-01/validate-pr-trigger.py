@@ -67,8 +67,12 @@ def check_workflow():
     old_steps = old["jobs"]["qualify-isabelle"]["steps"]
     assert host["run"] == old_steps[1]["run"]
     assert upload["uses"] == old_steps[2]["uses"] and upload["with"] == old_steps[2]["with"]
-    for path in (STUDY / "host.sh", STUDY / "prove.sh", STUDY / "require-invalid-proof.sh",
-                 Path(".github/workflows/ci-required.yml")):
+    # The historical deployment had no changes to Required CI. Later CI work
+    # is independent of this optional workflow and has its own policy tests.
+    ci = ".github/workflows/ci-required.yml"
+    first = "3d06989f8f86a5c6d9a2451547894b5357827a27"
+    assert subprocess.check_output(["git", "-C", ROOT, "show", f"{first}:{ci}"]) == pinned(ci)
+    for path in (STUDY / "host.sh", STUDY / "prove.sh", STUDY / "require-invalid-proof.sh"):
         assert (ROOT / path).read_bytes() == pinned(path), path
     return request["run"]
 
@@ -195,7 +199,7 @@ def check_histories(directory, script):
     initial.write_text("main side\n")
     commit(repo, "work parent")
     git(repo, "merge", "--no-ff", "-m", "merge fixture", "other")
-    evaluate("merge_head", git(repo, "rev-parse", "HEAD"), "refused")
+    evaluate("inherited_merge_marker", git(repo, "rev-parse", "HEAD"), "false")
 
     for depth, expected in ((1, "refused"), (2, "true")):
         clone = directory / f"depth-{depth}"
@@ -215,7 +219,8 @@ def main():
     receipt = {
         "workflow_checked": True,
         "workflow_sha256": hashlib.sha256(WORKFLOW.read_bytes()).hexdigest(),
-        "required_ci_and_proof_scripts_byte_identical": True,
+        "original_required_ci_byte_identical": True,
+        "proof_scripts_byte_identical": True,
         "pr_guard_sha256": hashlib.sha256((ROOT / GUARD).read_bytes()).hexdigest(),
         "marker_sha256": hashlib.sha256((ROOT / MARKER).read_bytes()).hexdigest(),
         "git_cases": cases,

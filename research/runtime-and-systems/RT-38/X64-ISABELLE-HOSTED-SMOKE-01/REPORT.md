@@ -41,8 +41,10 @@ retains manual dispatch on the public `ubuntu-24.04` runner and has
 a separate explicit request route for PR #1090. It grants
 `contents: read`, disables persistent checkout credentials, uses
 immutable checkout and upload action references and sets a 25-minute
-job budget. The required CI workflow and the provisioning and proof
-scripts are byte-identical to the baseline.
+job budget. At the original request revision, the required CI workflow and
+the provisioning and proof scripts were byte-identical to the baseline.
+The current optional gate checks this historical comparison separately
+from later changes to Required CI.
 
 The host script requires an x86-64 Linux Docker daemon with a local
 Unix socket and measures filesystem availability at the reported data
@@ -87,7 +89,9 @@ path filter checks up to 3,000. [Pinned documentation and PR input](pr-source-pi
 
 For a PR run, the [request guard](require-pr-request.sh) checks that
 the checkout HEAD matches the event SHA, then compares the exact
-head to its one available parent. Only an addition or modification
+head to its one available parent. A merge never requests a run.
+A missing marker or one inherited from either side skips provisioning.
+A marker introduced by the merge itself fails the guard. Only an addition or modification
 of the [request marker](pr-1090.request) can request provisioning.
 The marker must be a regular non-executable Git blob and consist of
 the declared fixed prefix, a three-digit nonzero request number and
@@ -96,9 +100,11 @@ An unchanged or removed marker skips both Docker and artifact upload.
 An invalid marker, path type or commit fails before either step.
 Subsequent unrelated pushes can invoke the cheap guard. They skip the
 workbench pull. A later explicit marker amendment would be a separate
-request. Manual dispatch retains the direct route. The exact PR
-[scope and falsifiers](pr-trigger-protocol.md) were recorded in
-`eea5bf78d95a4bca35e490da5847fa92bba31025`.
+request. Manual dispatch retains the direct route. The original PR
+[scope and falsifiers](pr-trigger-protocol.md) required refusing every
+merge. The earlier local ID `eea5bf78d95a4bca35e490da5847fa92bba31025`
+is unavailable in the published history. The protocol and guard appear
+together at `3d06989f`. Earlier registration order remains unverified.
 
 ## Validation and next evidence
 
@@ -130,7 +136,7 @@ A separate [PR routing receipt](pr-trigger-validation.json) records
 manual route and the depth-two checkout. Three cases skipped with an
 unchanged, neighboring or removed marker. Thirteen failed closed,
 including wrong head, shallow depth one, merge head, unsafe marker
-types and malformed marker bytes. The test uses actual Git histories
+types and malformed marker bytes. The historical test used actual Git histories
 and invokes the same request-step shell code as the workflow. Seeds
 37 and 91 produced byte-identical receipts. Actionlint 1.7.12 and the
 existing Required CI policy checker passed. The runner jobs and
@@ -138,10 +144,16 @@ resource guards were not executed as part of the PR routing test.
 
 ~~~sh
 study=research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01
-python3 -B "$study/validate-pr-trigger.py" | cmp - "$study/pr-trigger-validation.json"
+python3 -B "$study/validate-pr-trigger.py" | cmp - "$study/pr-trigger-current.json"
 actionlint .github/workflows/rt38-isabelle-hosted-smoke.yml
 python3 -B tools/check_required_ci.py
 ~~~
+
+The [current routing receipt](pr-trigger-current.json) keeps the original
+five request cases. It records four skips and twelve refusals because an
+inherited merge marker now skips. Compare the original receipt using
+the script at `3d06989f`. The [offline regression tests](../../../../tools/test_research_hosted.py)
+also require refusal of a new marker introduced by a merge.
 
 ## Hosted observation on the exact request
 

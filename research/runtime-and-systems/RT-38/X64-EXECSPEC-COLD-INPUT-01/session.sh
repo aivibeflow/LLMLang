@@ -65,7 +65,6 @@ if grep -Eq '^Preparing [^/]+/(document|manual) |Running lualatex' "$USER_HOME/b
     echo 'An unexpected PDF phase ran during the proof-only qualification' >&2
     exit 1
 fi
-find "$user_heaps" -type f -name "$target" -print -quit | grep -q .
 du -sb "$user_heaps"
-find "$user_heaps" -type f -name "$target" -exec sha256sum {} \;
+bash /heap-receipt.sh "$user_heaps" "$target"
 printf 'selected_%s_exit=0\n' "${target,,}"

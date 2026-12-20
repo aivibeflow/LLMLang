@@ -51,7 +51,7 @@ These observations are exhaustive within the pinned cohort. Counts use artifact 
 
 The old audit tree `548182a67afac67c0403c7bef5a7cd84cff821f0` contains incoming manifest blob `e75fb8d1dddc339173386d08b7b88f787e8177e5`. Its internal `revision` field points to `9135dfbe7724e12f2bbd664b53d860ec2f428d8b`. Reading the manifest file at that label retrieves a different blob and yields 609 records and 176 missing paths against the same tree. This negative control shows why the internal source label cannot identify the manifest bytes that entered the original audit, even when both inputs yield the same 24-path queue.
 
-The original reconciliation publication `cd99cef56f51d4811b1b6010d7f3bfa768e08f` repinned each queued row to its published tree. Within the cohort, its research index alone changed between the audit and publication. The publication's structured queue lists all 24 paths. A retained advisory sentence uses 17 changed and 160 added paths. The exact tree comparison and structured lists resolve the discrepancy.
+The original reconciliation publication `cd99cef56f51d4811b1b1b6010d7f3bfa768e08f` repinned each queued row to its published tree. Within the cohort, its research index alone changed between the audit and publication. The publication's structured queue lists all 24 paths. A retained advisory sentence uses 17 changed and 160 added paths. The exact tree comparison and structured lists resolve the discrepancy.
 
 The thematic publication `6ea8f0891190b9c3029a879fd1f7fa61fb84d7b8` preserves that structured reconciliation verbatim in `previous_post_refresh_reconciliation`. Its later record set explicitly marks each of the 24 roles rechecked. The three added mappings were:
 

@@ -67,8 +67,9 @@ branch states for each reached stage.
 
 ## Experiments and method
 
-The [protocol](XGRAMMAR-STAGED-MASK-01/protocol.json) was committed at
-`347fa37c` before replay and defines the two schema conditions,
+The [protocol](XGRAMMAR-STAGED-MASK-01/protocol.json) and receipt first appear
+together at `023b7f5d` in published history. The local reference
+`347fa37c` is unavailable to verify preregistration. The protocol defines the two schema conditions,
 fixed alternatives and measured boundaries. Inputs comprise all
 nine archived live response texts and nineteen synthetic controls.
 The [runner](XGRAMMAR-STAGED-MASK-01/check.py) checks exact Git input
@@ -176,6 +177,12 @@ gate. Record total inference and matcher work separately.
 This audit contributes to [PLAN §4.1](../../../PLAN.md) and its
 [authoring register](../../research-management/registry/model-assisted-authoring.json).
 It sets no schema default or verification policy.
+
+The [pinned-model comparison](RT-01-XGRAMMAR-PINNED-INFERENCE.md)
+reports separate timings and a prospective per-slot gate. The current
+strict reader rejects arrays and objects in either binding field. For
+the byte-exact historical runner use `880badf2bbc31db96039658d7b6e9729ae80011e`.
+A new run needs a published protocol before capture.
 
 ## Reproduction and quality-gate review
 

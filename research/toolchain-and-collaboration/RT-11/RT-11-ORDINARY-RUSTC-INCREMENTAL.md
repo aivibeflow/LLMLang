@@ -65,7 +65,27 @@ No discrepancy justifies skipping ordinary verification or accepting a complete 
 
 ## Reproduction and evidence review
 
-Run from a full checkout with the pinned r7 server image and selected Rust toolchain. The runner validates the image SHA-256, Git blobs and maintained test inputs. The raw samples record Python 3.12.14, Rust 1.85.1 and GNU binutils 2.44 with binary digests. The ordinary negative-control receipt records Z3 4.13.3. Set the two variables below to the exact Toolchain launcher binary and rustc binary before running. Keep new observations in temporary storage and compare them with the committed raw samples.
+Run from the repository root with the full Git history. The
+[runner](ORDINARY-RUSTC-INCREMENTAL-01/check.py) reads the plan and
+Stage 3 registry from `489f4f22` because registering a new report changes
+both live files. Their original blob IDs and SHA-256 digests remain in
+the receipt. The earlier reports, measurements, harness and native
+implementation must still match that revision in the checkout.
+
+To compare all 16 input identities against the archived first sample
+without invoking the compiler or server, run the following check.
+
+```sh
+python3 -B - <<'PYTHON'
+import json, runpy
+from pathlib import Path
+study = Path("research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-INCREMENTAL-01")
+pins = runpy.run_path(str(study / "check.py"))["source_pins"](Path.cwd())
+assert len(pins) == 16 and pins == json.loads((study / "replay-37.json").read_bytes())["pins"]
+PYTHON
+```
+
+For new measurements use the pinned r7 server image and selected Rust toolchain. The runner validates the image SHA-256, Git blobs and maintained test inputs. The raw samples record Python 3.12.14, Rust 1.85.1 and GNU binutils 2.44 with binary digests. The ordinary negative-control receipt records Z3 4.13.3. Set the two variables below to the exact Toolchain launcher binary and rustc binary before running. Keep new observations in temporary storage and compare them with the committed raw samples.
 
 ```sh
 study=research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-INCREMENTAL-01
@@ -73,13 +93,14 @@ evidence=$(mktemp -d)
 for seed in 37 91; do
   PYTHONHASHSEED="$seed" python3 -B "$study/check.py" \
     --server "$LLMLANG_SERVER_RESEARCH" --rustc "$RUSTC_RESEARCH" \
-    > "$evidence/replay-$seed.json"
+    > "$evidence/replay-$seed.json" || exit 1
 done
 RT11_METADATA_DIRECTORY="$evidence" PYTHONHASHSEED=113 python3 -B "$study/check.py" \
   --server "$LLMLANG_SERVER_RESEARCH" --rustc "$RUSTC_RESEARCH" \
-  > "$evidence/replay-113.json"
-python3 -B "$study/metadata.py" "$evidence" > "$evidence/metadata.json"
+  > "$evidence/replay-113.json" || exit 1
+python3 -B "$study/metadata.py" "$evidence" > "$evidence/metadata.json" || exit 1
+python3 -B "$study/summarize.py" --evidence "$evidence" > "$evidence/fresh-summary.json" || exit 1
 python3 -B "$study/summarize.py" --svg "$evidence/latency.svg" > "$evidence/summary.json"
 ```
 
-The last command recomputes the committed comparison and plot from archived observations. Fresh replay timings and inode numbers are expected to vary. Verify the route-level invariants against them by passing the fresh directory to the comparator with `--evidence` and omitting the SVG option to avoid applying the archived plot scale. The archived comparator independently rederives the proof counts, digest matches and work-product classifications. The primary and third seeded runs used the same source and oracle. External reproduction and interpretation of the serialized metadata remain pending. This report supplies experimental evidence, without proposing an architecture decision.
+The last command recomputes the committed comparison and plot from archived observations. Fresh replay timings and inode numbers are expected to vary. The preceding `--evidence` command checks the new route-level invariants without applying the archived plot scale. The archived comparator independently rederives the proof counts, digest matches and work-product classifications. The primary and third seeded runs used the same source and oracle. External reproduction and interpretation of the serialized metadata remain pending. This report supplies experimental evidence, without proposing an architecture decision.
