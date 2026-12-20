@@ -16,7 +16,8 @@ import time
 
 sys.dont_write_bytecode = True
 from observe_stage_rss import descendants, process
-from proc_stat_discovery import AMENDMENT
+from proc_stat_discovery import AMENDMENT, CAPS
+import proof_workload
 
 
 MIB = 1024 ** 2
@@ -30,6 +31,7 @@ LIVE_LIMIT = 128 * MIB
 RETAINED_LIMIT = 32 * MIB
 JOURNAL_RESERVE = MIB
 SUCCESS = {"returncode": 0, "stopped": None}
+PROOF_DISCOVERY = {"mode": "proc-stat", "revision": AMENDMENT, "caps": CAPS}
 
 
 def file_digest(path):
@@ -207,21 +209,30 @@ def summarize_attempt(args, record, paths, environment, scratch, deadline):
     record["timings"] = result_record(paths["timings.jsonl"])
     record["package"] = audit_record(paths["audit.log"].read_text())
     timings = record["timings"]
+    subject = REFERENCE if args.proof is None else args.proof["registration"]["subject_revision"]
     if (timings["suite"], timings["n"], timings["seed"], timings["revision"]) != (
-        record["suite"], record["n"], 0, REFERENCE,
+        record["suite"], record["n"], 0, subject,
     ):
         record["invalid"] = "fixture identity differs from the registered suite, size, seed, or revision"
         return
     if record["suite"] == "migration" and timings["converted_version_hash"] != record["package"]["version_hash"]:
         record["invalid"] = "migration result differs from saved package"
+    if args.proof is not None:
+        proof_workload.ensure_proof(timings, record["package"], paths["mapping.pb"].read_bytes(),
+                                    record["n"], args.machine["proof_tools"])
     if record["arm"] == "instrumented":
+        if args.proof is not None:
+            with paths["samples.jsonl"].open(encoding="utf-8") as samples:
+                proof_workload.ensure_observer_run(json.loads(samples.readline()), record["command"],
+                                                   args.machine, PROOF_DISCOVERY)
         check = [sys.executable, "-B", str(args.checker), "--suite", record["suite"],
                  "--markers", str(paths["markers.jsonl"]), "--samples", str(paths["samples.jsonl"])]
         record["check_command"] = check
         record["check_result"] = process_result(check, environment, paths["checked.json"], scratch, deadline)
         if record["check_result"] == SUCCESS:
             record["checked"] = json.loads(paths["checked.json"].read_text())
-    elif paths["markers.jsonl"].exists() or "marker_overhead_ns" in timings:
+    elif (paths["markers.jsonl"].exists() or "marker_overhead_ns" in timings
+          or (args.proof is not None and paths["samples.jsonl"].exists())):
         record["invalid"] = "control unexpectedly recorded instrumentation"
 
 
@@ -241,6 +252,13 @@ def workload(args, suite, size, round_number, arm, campaign_deadline, journal):
             BASE_ENV + "REVISION": REFERENCE, BASE_ENV + "RESULTS": str(paths["timings.jsonl"]),
             BASE_ENV + "AUDIT_PACKAGE": str(paths["package"]),
         })
+        if args.proof is not None:
+            paths["mapping.pb"] = scratch / "mapping.pb"
+            environment.update({
+                BASE_ENV + "WORKLOAD": proof_workload.MODE,
+                BASE_ENV + "REVISION": args.proof["registration"]["subject_revision"],
+                BASE_ENV + "AUDIT_MAPPING": str(paths["mapping.pb"]),
+            })
         command = [str(getattr(args, suite)), "--ignored", "--exact", TEST[suite], "--test-threads=1"]
         if arm == "instrumented":
             helper_options = ["--helper-period-ms", "10"] if suite == "migration" else []
@@ -255,7 +273,7 @@ def workload(args, suite, size, round_number, arm, campaign_deadline, journal):
                   "command": command, "fixture": observed}
         try:
             summarize_attempt(args, record, paths, environment, scratch, deadline)
-        except (OSError, ValueError, KeyError, AssertionError) as error:
+        except (OSError, ValueError, TypeError, KeyError, AssertionError) as error:
             record["invalid"] = str(error)
         record["files"] = {}
         for name, path in paths.items():
@@ -316,7 +334,11 @@ def append(path, record):
 def pair_status(sampled, control):
     valid = all("invalid" not in record and "timings" in record and "package" in record
                 for record in (sampled, control))
-    match = valid and sampled["package"] == control["package"]
+    proof_arms = tuple(record.get("timings", {}).get("workload") for record in (sampled, control))
+    if valid and proof_arms == (proof_workload.MODE, proof_workload.MODE):
+        match = proof_workload.pair_projection(sampled) == proof_workload.pair_projection(control)
+    else:
+        match = valid and proof_arms == (None, None) and sampled["package"] == control["package"]
     matching_stages = False
     if match and "checked" in sampled:
         checked = {stage["stage"] for stage in sampled["checked"]["parent"]["stages"]}
@@ -333,10 +355,26 @@ def main():
     parser.add_argument("--suite", choices=("migration",))
     parser.add_argument("--helper-discovery", choices=("task-children", "proc-stat"),
                         default="task-children")
+    parser.add_argument("--workload", choices=(proof_workload.MODE,))
+    parser.add_argument("--proof-amendment")
+    parser.add_argument("--subject-revision")
     args = parser.parse_args()
+    args.proof = None
     fallback = args.helper_discovery == "proc-stat"
     if fallback != (args.suite == "migration"):
         parser.error("the registered fallback requires both --suite migration and --helper-discovery proc-stat")
+    requested = (args.workload, args.proof_amendment, args.subject_revision)
+    if any(requested):
+        if not all(requested) or not fallback:
+            parser.error("proof mode requires explicit workload, amendment, subject, and migration proc-stat selection")
+        args.proof = proof_workload.load_registration(args.proof_amendment, args.subject_revision,
+                                                       args.harness_revision, PROTOCOL, AMENDMENT)
+        directory = Path(__file__).resolve().parent
+        proof_workload.verify_harness(args.harness_revision, {
+            name: directory / name for name in ("run_stage_rss.py", "proof_workload.py", "proc_stat_discovery.py")
+        } | {"observe_stage_rss.py": args.observer, "check_stage_rss.py": args.checker}, file_digest)
+        args.machine = tools_and_machine(args)
+        proof_workload.runtime(args.machine, args.proof, file_digest)
     subprocess.run(["git", "merge-base", "--is-ancestor", PROTOCOL, args.harness_revision], check=True)
     if fallback:
         args.harness_revision = subprocess.check_output(
@@ -357,13 +395,17 @@ def main():
     (args.out / "checked-controls.json").write_text(controls)
     journal = args.out / "campaign.jsonl"
     header = {"protocol_revision": PROTOCOL, "implementation_revision": REFERENCE,
-              "harness_revision": args.harness_revision, "machine": tools_and_machine(args),
+              "harness_revision": args.harness_revision,
+              "machine": tools_and_machine(args) if args.proof is None else args.machine,
               "campaign_driver_sha256": file_digest(Path(__file__).resolve()),
               "controls_sha256": file_digest(args.controls)}
     roster = ROSTER
     if fallback:
         header["helper_discovery"] = {"mode": "proc-stat", "revision": AMENDMENT}
         roster = tuple(entry for entry in ROSTER if entry[0] == args.suite)
+    if args.proof is not None:
+        header.update(implementation_revision=args.subject_revision, proof_workload=args.proof, machine=args.machine)
+        roster = (("migration", (proof_workload.N,)),)
     if not append(journal, header):
         return
     deadline = time.monotonic() + 30 * 60
