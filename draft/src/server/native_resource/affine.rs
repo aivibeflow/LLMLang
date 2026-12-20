@@ -11,6 +11,8 @@ pub(crate) mod release;
 pub(super) mod stdio;
 pub(crate) mod stdio_rust;
 #[cfg(test)]
+mod frame_io;
+#[cfg(test)]
 mod worker_tid;
 
 use llmlang_spg::structure::ReceiverMode;

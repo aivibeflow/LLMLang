@@ -1,0 +1,491 @@
+//! Numeric and shared-input bounds for the ordinary validator record prefix.
+//! The claim starts at the returning layout check and ends at opcode narrowing.
+
+use crate::{
+    frame_validator::{checked_provider_facts, resolve_providers},
+    hash, native, validation, Package, Result,
+};
+use llmlang_spg::canonical_ast::{
+    BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, DirectCall,
+    DirectCallSignature, Expression as E, LoopDirection, ScalarBody, ScalarCallSignature,
+    ScalarType::{self, Usize, I32, U8},
+    Statement as S, BOOTSTRAP_LENGTH_CONTRACT,
+};
+use serde::Serialize;
+use serde_json::{json, Value};
+
+const BODY_HASH: &str = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65";
+const TARGET_WIDTHS: [u32; 3] = [64, 32, 8];
+
+#[derive(Serialize)]
+struct Paths {
+    count: usize,
+    layout: usize,
+    record: usize,
+    header_bytes: i64,
+    record_bytes: i64,
+}
+
+impl Paths {
+    fn query_locations(&self) -> Value {
+        let top = |index| format!("/body/statements/{index}");
+        let prefix = |index| format!("{}/body/{index}", top(self.record));
+        json!({
+            "length_guard": top(1),
+            "count": top(self.count),
+            "layout_rejection": top(self.layout),
+            "record_loop": top(self.record),
+            "ordinal_guard": prefix(1),
+            "ordinal_conversion": prefix(2),
+            "stride": prefix(3),
+            "negative_stride_rejection": prefix(4),
+            "offset_widening": prefix(5),
+            "shared_signed_read": prefix(6),
+            "negative_reader_rejection": prefix(7),
+            "opcode_conversion": prefix(8),
+        })
+    }
+}
+
+fn binding(id: u32) -> E {
+    E::Binding { id }
+}
+
+fn integer(ty: ScalarType, value: i64) -> E {
+    E::Integer {
+        ty,
+        value: value.to_string(),
+    }
+}
+
+fn conversion(source: ScalarType, target: ScalarType, id: u32) -> E {
+    E::IntegerConversion {
+        source,
+        target,
+        mode: ConversionMode::Proof,
+        operand: Box::new(binding(id)),
+    }
+}
+
+fn comparison(operator: Comparison, left: E, right: E) -> E {
+    E::Compare {
+        operator,
+        left: Box::new(left),
+        right: Box::new(right),
+    }
+}
+
+fn rejects(statement: &S, expected: E) -> bool {
+    matches!(statement, S::If { condition, then_branch, else_branch }
+        if *condition == expected && then_branch.as_slice() == [S::Return { value: E::Bool { value: false } }]
+            && else_branch.is_empty())
+}
+
+fn local(statement: &S, expected: ScalarType) -> Result<(u32, &E)> {
+    match statement {
+        S::Let {
+            id,
+            ty: BodyType::Scalar(ty),
+            initializer,
+        } if *ty == expected => Ok((*id, initializer)),
+        _ => Err(validation("changed ordinary validator typed binding")),
+    }
+}
+
+fn rejects_value(statement: &S, operator: Comparison, id: u32, ty: ScalarType, value: i64) -> bool {
+    rejects(
+        statement,
+        comparison(operator, binding(id), integer(ty, value)),
+    )
+}
+
+fn shared_call(reference: &DirectCall, shared: &BodyType, input: E, offset: E) -> Result<E> {
+    Ok(E::DirectCall {
+        reference: reference.clone(),
+        signature: DirectCallSignature::borrowed(
+            vec![shared.clone(), BodyType::Scalar(I32)],
+            BodyType::Scalar(I32),
+        )
+        .map_err(validation)?,
+        arguments: vec![input, offset],
+    })
+}
+
+/// Recover the checked frame geometry and dominating bounds from the actual ordinary body.
+fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Paths> {
+    let fail = || validation("changed ordinary validator typed bounds prefix");
+    let shared = BodyType::Sequence {
+        element: Box::new(BodyType::Scalar(U8)),
+        role: BorrowRole::Shared,
+    };
+    if body.parameters != [shared.clone(), BodyType::Scalar(U8)]
+        || body.result != BodyType::Scalar(ScalarType::Bool)
+    {
+        return Err(fail());
+    }
+    let [length, length_guard, ..] = body.statements.as_slice() else {
+        return Err(fail());
+    };
+    let (length, initializer) = local(length, Usize)?;
+    if *initializer
+        != (E::SliceLen {
+            operand: Box::new(binding(0)),
+        })
+        || !rejects_value(
+            length_guard,
+            Comparison::Greater,
+            length,
+            Usize,
+            i64::from(i32::MAX),
+        )
+    {
+        return Err(fail());
+    }
+
+    let (record, record_loop) = body
+        .statements
+        .iter()
+        .enumerate()
+        .find(|(_, statement)| matches!(statement, S::While { .. }))
+        .ok_or_else(fail)?;
+    let S::While {
+        condition,
+        body: record_body,
+        measure,
+    } = record_loop
+    else {
+        return Err(fail());
+    };
+    let E::Binding { id: count_id } = measure.bound else {
+        return Err(fail());
+    };
+    let index = measure.counter;
+    if measure.direction != LoopDirection::IncrementToBound
+        || *condition != comparison(Comparison::Less, binding(index), binding(count_id))
+    {
+        return Err(fail());
+    }
+    let (count, initializer) = body.statements[..record]
+        .iter()
+        .enumerate()
+        .find_map(|(path, statement)| match statement {
+            S::Let {
+                id,
+                ty: BodyType::Scalar(Usize),
+                initializer,
+            } if *id == count_id => Some((path, initializer)),
+            _ => None,
+        })
+        .ok_or_else(fail)?;
+    let E::CheckedArithmetic {
+        operator: CheckedArithmetic::Divide,
+        left,
+        right: width,
+    } = initializer
+    else {
+        return Err(fail());
+    };
+    let E::CheckedArithmetic {
+        operator: CheckedArithmetic::Subtract,
+        left: count_base,
+        right: header,
+    } = left.as_ref()
+    else {
+        return Err(fail());
+    };
+    let read_usize = |value: &E| match value {
+        E::Integer { ty: Usize, value } => value.parse::<i64>().map_err(validation),
+        _ => Err(fail()),
+    };
+    let (header_bytes, record_bytes) = (read_usize(header)?, read_usize(width)?);
+    // On this returning path the subtraction succeeded and division is by
+    // positive record width. The count is no larger than the guarded length.
+    let layout = count + 1;
+    let layout_call = shared_call(
+        &sites[2],
+        &shared,
+        binding(0),
+        conversion(Usize, I32, count_id),
+    )?;
+    if **count_base != binding(length)
+        || layout >= record
+        || !rejects(
+            &body.statements[layout],
+            comparison(Comparison::NotEqual, layout_call, integer(I32, 1)),
+        )
+        || !body.statements[layout + 1..record]
+            .iter()
+            .all(|statement| matches!(statement, S::Let { .. }))
+    {
+        return Err(fail());
+    }
+
+    let [ordinal, ordinal_guard, signed_ordinal, stride, stride_guard, offset, selected, reader_guard, opcode, ..] =
+        record_body.as_slice()
+    else {
+        return Err(fail());
+    };
+    let (ordinal, ordinal_copy) = local(ordinal, Usize)?;
+    let (signed_ordinal, narrowed) = local(signed_ordinal, I32)?;
+    let (stride, stride_call) = local(stride, I32)?;
+    let (_, widened) = local(offset, Usize)?;
+    let (selected, reader) = local(selected, I32)?;
+    let (_, opcode) = local(opcode, U8)?;
+    let stride_expected = E::DirectCall {
+        reference: sites[3].clone(),
+        signature: DirectCallSignature::Scalar(ScalarCallSignature {
+            parameters: vec![I32],
+            result: I32,
+        }),
+        arguments: vec![binding(signed_ordinal)],
+    };
+    if *ordinal_copy != binding(index)
+        || !rejects_value(
+            ordinal_guard,
+            Comparison::Greater,
+            ordinal,
+            Usize,
+            i64::from(i32::MAX),
+        )
+        || *narrowed != conversion(Usize, I32, ordinal)
+        || *stride_call != stride_expected
+        || !rejects_value(stride_guard, Comparison::Less, stride, I32, 0)
+        || *widened != conversion(I32, Usize, stride)
+        || *reader != shared_call(&sites[4], &shared, binding(0), binding(stride))?
+        || !rejects_value(reader_guard, Comparison::Less, selected, I32, 0)
+        || *opcode != conversion(I32, U8, selected)
+    {
+        return Err(fail());
+    }
+    Ok(Paths {
+        count,
+        layout,
+        record,
+        header_bytes,
+        record_bytes,
+    })
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+struct Bounds {
+    count: [i64; 2],
+    ordinal: [i64; 2],
+    input_length: [i64; 2],
+    signed_reader_offset: [i64; 2],
+    remaining_input_minimum: i64,
+    reader_byte: [i64; 2],
+}
+
+/// Use affine endpoints to derive the offset interval and its minimum distance to the end.
+fn derive(paths: &Paths, facts: &Value, widths: [u32; 3]) -> Result<Bounds> {
+    let fail =
+        || validation("ordinary validator bounds changed a provider or representation premise");
+    let [usize_bits, signed_bits, byte_bits] = widths;
+    if widths != TARGET_WIDTHS {
+        return Err(fail());
+    }
+    let [layout, stride, reader] = ["layout", "stride", "read"].map(|field| &facts[field]);
+    let number = |value: &Value| value.as_i64().ok_or_else(fail);
+    let [minimum, maximum] = [number(&layout["count_min"])?, number(&layout["count_max"])?];
+    let [base, step] = [paths.header_bytes, paths.record_bytes];
+    if !(1..=256).contains(&minimum)
+        || !(minimum..=256).contains(&maximum)
+        || base < 0
+        || step <= 0
+        || facts["layout_premises_supported"] != true
+        || layout["success_implies_exact_length"] != true
+        || layout["header_bytes"] != base
+        || layout["record_bytes"] != step
+        || stride["base"] != base
+        || stride["stride"] != step
+        || stride["index_min"] != 0
+        || stride["index_max"] != maximum - 1
+        || stride["arithmetic_can_fail"] != false
+        || reader["input_writes"] != 0
+        || reader["valid_input_reads"] != 1
+        || reader["minimum_valid_result"] != 0
+        || reader["maximum_valid_result"] != 255
+        || reader["invalid_result"] != -1
+    {
+        return Err(fail());
+    }
+    let affine = |ordinal: i64| {
+        ordinal
+            .checked_mul(step)
+            .and_then(|part| part.checked_add(base))
+            .ok_or_else(fail)
+    };
+    let unsigned_max = |bits| (1_i128 << bits) - 1;
+    let signed_max = (1_i128 << (signed_bits - 1)) - 1;
+    let offset_max = affine(maximum - 1)?;
+    let length_max = affine(maximum)?;
+    let length_min = affine(minimum)?;
+    let byte_max = number(&reader["maximum_valid_result"])?;
+    if i128::from(maximum - 1) > signed_max
+        || i128::from(offset_max) > signed_max
+        || i128::from(length_max) > unsigned_max(usize_bits)
+        || i128::from(byte_max) > unsigned_max(byte_bits)
+        || layout["input_length_min"] != length_min
+        || layout["input_length_max"] != length_max
+        || stride["result_min"] != base
+        || stride["result_max"] != offset_max
+        || number(&reader["minimum_converted_index"])? != 0
+        || number(&reader["maximum_converted_index"])? < offset_max
+    {
+        return Err(fail());
+    }
+    // For every reached record, length minus offset is step*(count-index).
+    // The strict typed loop guard makes this at least one positive step.
+    Ok(Bounds {
+        count: [minimum, maximum],
+        ordinal: [0, maximum - 1],
+        input_length: [length_min, length_max],
+        signed_reader_offset: [base, offset_max],
+        remaining_input_minimum: step,
+        reader_byte: [0, byte_max],
+    })
+}
+
+/// Independently enumerate ordinal/length geometry with running sums and real conversions.
+fn check_oracle(paths: &Paths, bounds: &Bounds) -> Result<u64> {
+    let fail = || validation("independent ordinary validator range oracle disagrees");
+    let [min_count, max_count] = bounds.count;
+    let step = usize::try_from(paths.record_bytes).map_err(validation)?;
+    let base = paths.header_bytes;
+    let (mut max_ordinal, mut max_offset, mut length, mut min_length, mut min_remaining, mut pairs) =
+        (0, 0, base, None, i64::MAX, 0);
+    for count in 1..=max_count {
+        length = length.checked_add(paths.record_bytes).ok_or_else(fail)?;
+        if count < min_count {
+            continue;
+        }
+        min_length.get_or_insert(length);
+        for (ordinal, offset) in (base..length).step_by(step).enumerate() {
+            let signed_ordinal = i32::try_from(ordinal).map_err(validation)?;
+            let signed_offset = i32::try_from(offset).map_err(validation)?;
+            if i64::from(signed_ordinal) >= count
+                || u64::try_from(signed_offset).ok() != u64::try_from(offset).ok()
+            {
+                return Err(fail());
+            }
+            max_ordinal = max_ordinal.max(i64::from(signed_ordinal));
+            max_offset = max_offset.max(offset);
+            min_remaining = min_remaining.min(length.checked_sub(offset).ok_or_else(fail)?);
+            pairs += 1;
+        }
+    }
+    for byte in u8::MIN..=u8::MAX {
+        if u8::try_from(i32::from(byte)).ok() != Some(byte) {
+            return Err(fail());
+        }
+    }
+    let observed = Bounds {
+        count: bounds.count,
+        ordinal: [0, max_ordinal],
+        input_length: [min_length.ok_or_else(fail)?, length],
+        signed_reader_offset: [base, max_offset],
+        remaining_input_minimum: min_remaining,
+        reader_byte: [i64::from(u8::MIN), i64::from(u8::MAX)],
+    };
+    if observed != *bounds {
+        return Err(fail());
+    }
+    Ok(pairs)
+}
+
+fn mutation_controls(
+    package: &Package,
+    body: &ScalarBody,
+    paths: &Paths,
+    sites: &[DirectCall; 5],
+    facts: &Value,
+) {
+    for (position, change_role) in [(1, false), (2, false), (6, false), (6, true)] {
+        let mut changed = body.clone();
+        let S::While { body, .. } = &mut changed.statements[paths.record] else {
+            unreachable!()
+        };
+        match &mut body[position] {
+            S::If {
+                condition: E::Compare { right, .. },
+                ..
+            } if position == 1 => {
+                **right = integer(Usize, i64::from(i32::MAX) + 1);
+            }
+            S::Let {
+                initializer: E::IntegerConversion { target, .. },
+                ..
+            } if position == 2 => {
+                *target = U8;
+            }
+            S::Let {
+                initializer:
+                    E::DirectCall {
+                        reference,
+                        signature,
+                        ..
+                    },
+                ..
+            } if position == 6 => {
+                if change_role {
+                    let DirectCallSignature::Borrowed { argument_roles, .. } = signature else {
+                        unreachable!()
+                    };
+                    argument_roles[0] = llmlang_spg::canonical_ast::ArgumentRole::Exclusive;
+                } else {
+                    *reference = sites[2].clone();
+                }
+            }
+            _ => panic!("expected ordinary validator mutation site"),
+        }
+        assert!(inspect(&changed, sites).is_err());
+    }
+    let mut wrong_site = sites.clone();
+    wrong_site.swap(3, 4);
+    assert!(resolve_providers(package, BOOTSTRAP_LENGTH_CONTRACT, &wrong_site).is_err());
+    let mut wrong_reader = facts.clone();
+    wrong_reader["read"]["input_writes"] = json!(1);
+    assert!(derive(paths, &wrong_reader, TARGET_WIDTHS).is_err());
+    let mut wrong_stride = facts.clone();
+    wrong_stride["stride"]["stride"] = json!(paths.record_bytes + 1);
+    assert!(derive(paths, &wrong_stride, TARGET_WIDTHS).is_err());
+    assert!(derive(paths, facts, [32, 32, 8]).is_err());
+}
+
+/// Bind the exact typed prefix, borrowed provider and checked arithmetic evidence.
+pub(super) fn check_controls(
+    body: &ScalarBody,
+    sites: &[DirectCall; 5],
+    package: &Package,
+) -> Result<()> {
+    let paths = inspect(body, sites)?;
+    let body_hash = body.body_hash().map_err(validation)?;
+    if body_hash != BODY_HASH {
+        return Err(validation(
+            "ordinary validator bounds use a different typed body",
+        ));
+    }
+    let providers = resolve_providers(package, BOOTSTRAP_LENGTH_CONTRACT, sites)?;
+    let facts = checked_provider_facts(package, &providers)?;
+    let bounds = derive(&paths, &facts, TARGET_WIDTHS)?;
+    let pairs = check_oracle(&paths, &bounds)?;
+    assert_eq!(pairs, 32_896);
+    mutation_controls(package, body, &paths, sites, &facts);
+    let evidence = hash(&(
+        "llmlang-ordinary-validator-signed-prefix-bounds/v1",
+        native::LINUX_X86_64,
+        TARGET_WIDTHS,
+        body_hash,
+        paths.query_locations(),
+        [
+            "successful exact layout on the same input and count",
+            "returning exact typed providers",
+        ],
+        sites,
+        facts,
+        bounds,
+        pairs,
+    ))?;
+    println!("Exact ordinary validator signed-prefix bounds {evidence}; {pairs} ordinal pairs, 256 reader bytes");
+    Ok(())
+}

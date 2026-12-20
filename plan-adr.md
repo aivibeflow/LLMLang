@@ -3333,6 +3333,21 @@ identity, and an altered state store outside the replaced blocks. The
 correspondence covers the two checked source transformations under the
 retained provider facts.
 
+The [ordinary signed-prefix check](draft/src/server/frame_validator/ordinary_prefix_bounds.rs)
+rederives numeric and shared-read bounds from the new typed body and
+the same exact provider facts. After successful layout, each ordinal
+is in 0 through 255. The checked stride puts the original signed reader
+offset in 4 through 1,279 with at least five input bytes remaining.
+The selected reader's successful result fits U8. Query
+`fdce27bc76afbdf218ea3f8ecd20dc234c05588389f87f41c7f6438ad68baecb`
+binds the typed paths, call occurrences and Linux widths. An independent
+running-sum replay checks all 32,896 count/ordinal pairs and all 256 byte
+results. Changed guards, conversion widths, borrow roles, call pins
+and provider facts fail the scoped checks. The result starts at the
+returning layout check and ends at opcode narrowing. Earlier header
+accesses and later record and state operations still require evidence
+for the new body.
+
 The next [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
 binds query
 `f0c3c2d6c618ce4eeec42aa2ade899b9ec4bf373803f2dbe82fcaabc6331af87`
@@ -4490,6 +4505,33 @@ and I/O query
 Both stores reject the whole proposal and five source or declaration
 controls without changing their workspace, rows or exports. The extra
 control puts an attribute on the matched output initializer.
+
+The [archived File ownership replay](draft/src/server/native_resource/affine/frame_io.rs)
+uses the exact Linux frame, closed source matcher and seven stored call
+contexts. It checks 15 ordinary return sites with the affine checker.
+Interruption and partial progress release the read loan before returning
+to the loop head with the same input owner. After acquiring stdout, both
+write outcomes end the output loan before releasing output, then input.
+The model rejects missing, reordered or duplicate releases and a live
+loan at cleanup. Source and callee-identity mutations also fail.
+
+```mermaid
+flowchart LR
+    S[Acquire input] -->|Failure| N[Return with no File]
+    S -->|Success| I[Read with an exclusive input loan]
+    I -->|Interruption or progress| I
+    I -->|Early return or stdout acquisition fails| C[Attempt input cleanup]
+    I -->|Accepted frame and acquired stdout| O[Write with an exclusive output loan]
+    O -->|Either write outcome| D[Attempt output cleanup]
+    D --> C
+```
+
+Query `735e4ae70fa9af65d333b6b20db2c65e731707b9c86c2645a97b4b9bd02ddcc9`
+assumes complete initialized lexical sinks, returning calls and consuming
+cleanup. The arrows into cleanup follow the end of the corresponding
+receiver loans. The replay checks one release attempt per acquired
+owner on these exits. Binding the selected active providers and their
+native cleanup, cleanup success and termination remain open.
 
 The [command receive comparison](draft/src/server/startup_frame/launcher_receive.rs)
 checks the exact archived `217293a4…` prefix after the mode-zero
