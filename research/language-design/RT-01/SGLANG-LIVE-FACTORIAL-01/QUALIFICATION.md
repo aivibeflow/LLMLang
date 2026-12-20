@@ -26,3 +26,14 @@ flowchart LR
 The [fresh case roster](recovery/cohort.json) and [recovery protocol](recovery/protocol.json) were published before any held-out recovery observation. The [watchdog amendment](recovery/watchdog-amendment.json) changes only a worker-level wall safety bound, not the 72-token per-attempt cap, sample count or assignment. The published independent gate at `e4e0846de83cd72e7c03a436bb739c275c59598f` precedes issuance from both fixed CPU affinities. Durable journals retain every returned model reply before frontend result handling. A timed-out reply or absent batch is not an accepted edit or a refusal: its matched comparison availability and measured time must be reported separately.
 
 No release, runtime policy, verification gate or register changes follow. Closure requires the matched live factorial across the fresh held-out contexts, binding/scope/ordered-effect checks and the exact cost ledger; the positive gates alone do not close c3.
+
+## In-flight matched journal
+
+A [point-in-time copy](recovery/checkpoint/date.json) of the running recovery journals was published after 15 actual backend completions (8 for seed 37, 7 for seed 91). The [separate audit](recovery/partial.py) reconstructs prompt pairs, checks that only the schema field differs within a slot comparison, then runs the ordered staged oracle. Its [checkpoint output](recovery/checkpoint/summary.json) compares only the slots whose four genuine backend replies were all observed. Unmatched rows contribute observable decode effort, not outcomes in the paired comparison.
+
+| Checkpoint lane | Completed / planned | Complete matched slots | Valid schema replies in matched slots | Valid free replies in matched slots |
+|---|---:|---:|---:|---:|
+| 37 | 8 / 24 | 2 | 4 / 4 | 0 / 4 |
+| 91 | 7 / 24 | 1 | 2 / 2 | 0 / 2 |
+
+All three slots are from the same held-out context, `held-iris`. Both schema arms pass in each; both free replies are malformed in each. The independent/fork contrast is zero on those same slots, not a conclusion about other cases or production scheduling. Completed native decode spans broadened from about 42–50 s at the beginning to roughly 184–365 s later in these journals. The checkpoint neither allocates the remaining in-flight cost nor establishes total cost per accepted edit. The freeze, runs, and c3 status are unchanged.
