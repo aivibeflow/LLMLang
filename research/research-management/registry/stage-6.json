@@ -95,6 +95,7 @@
           "test": "Run the same extended effect and resource cases on two backends across the target matrix. Compare trace and rejection outcomes, distinguish artifact inspection from execution and prioritize unresolved disagreements.",
           "status": "open",
           "evidence": [
+            "r3",
             "r4",
             "r5",
             "r6",
