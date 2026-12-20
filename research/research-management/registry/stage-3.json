@@ -97,7 +97,8 @@
         "r1": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
         "r2": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md",
         "r3": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md",
-        "r4": "research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md"
+        "r4": "research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md",
+        "r5": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md"
       },
       "criteria": [
         {
@@ -115,7 +116,8 @@
           "evidence": [
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

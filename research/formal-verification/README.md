@@ -87,9 +87,12 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [F32 verifier-artifact reuse](RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md) compares fresh and reused proof roles across two real binaries with the same reported version.
 - [Guarded-index linked ELF identity](RT-33/RT-33-POB025-CDYLIB-IDENTITY.md) identifies which loaded data changes across ordinary O0 builds.
 - [Sequence provider pin reuse](RT-33/RT-33-SEQUENCE-PIN-REUSE.md) checks ordinary rebinding and exact independent fresh verification for the changed provider.
+- [returned-field replay](RT-33/RT-33-VCG-RETURNED-FIELD.md) follows exact body and public roles and checks all 65,536 native inputs for the same returned-field relation.
+- [portable provider closure replay](RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md) separates a verified local caller from target-wise admission and refusal for a delegated provider.
 - [Two-Boolean DPLL reference](RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md) checks exhaustive tiny formulas and node limits against a truth-table oracle and separate local step lemmas.
 - [Typed SMT command profile](RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md) matches two scoped command round trips with pinned solvers and an independent finite oracle.
 - [Compiled affine checker](RT-33/RT-33-SMT-AFFINE-NATIVE.md) checks the exact typed fixture against native and kernel execution.
+- [Zip Boolean certificate](RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md) checks the exact ordinary source, valuation evidence and cold import recheck.
 - [Affine checker clean rollback](RT-33/RT-33-SMT-AFFINE-ROLLBACK.md) checks selected build inputs, incompatible module refusal and exact independent proof replay.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
 - [Frozen benchmark case and route index](PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md) distinguishes finite coverage from ordinary backend and publication evidence.

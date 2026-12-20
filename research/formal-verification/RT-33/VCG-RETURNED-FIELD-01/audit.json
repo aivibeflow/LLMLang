@@ -1,0 +1,718 @@
+{
+  "groundings": {
+    "different_public": {
+      "rows": [
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 255
+        }
+      ],
+      "sat": 0,
+      "unsat": 16
+    },
+    "reference": {
+      "rows": [
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 0
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 0
+          },
+          "solver_violation": "unsat",
+          "stamp": 0,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 8
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 8
+          },
+          "solver_violation": "unsat",
+          "stamp": 8,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 255
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 255
+          },
+          "solver_violation": "unsat",
+          "stamp": 255,
+          "value": 255
+        }
+      ],
+      "sat": 0,
+      "unsat": 16
+    },
+    "wrong_preserved": {
+      "rows": [
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 0
+          },
+          "solver_violation": "sat",
+          "stamp": 0,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 8
+          },
+          "solver_violation": "sat",
+          "stamp": 8,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 1,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 1,
+            "preserved": 255
+          },
+          "solver_violation": "sat",
+          "stamp": 255,
+          "value": 0
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 0
+          },
+          "solver_violation": "sat",
+          "stamp": 0,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 8
+          },
+          "solver_violation": "sat",
+          "stamp": 8,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 2,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 2,
+            "preserved": 255
+          },
+          "solver_violation": "sat",
+          "stamp": 255,
+          "value": 1
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 0
+          },
+          "solver_violation": "sat",
+          "stamp": 0,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 8
+          },
+          "solver_violation": "sat",
+          "stamp": 8,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 255,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 255,
+            "preserved": 255
+          },
+          "solver_violation": "sat",
+          "stamp": 255,
+          "value": 254
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 0
+          },
+          "solver_violation": "sat",
+          "stamp": 0,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "solver_violation": "unsat",
+          "stamp": 7,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 8
+          },
+          "solver_violation": "sat",
+          "stamp": 8,
+          "value": 255
+        },
+        {
+          "observed_body_model": {
+            "advanced": 256,
+            "preserved": 7
+          },
+          "reference": {
+            "advanced": 256,
+            "preserved": 255
+          },
+          "solver_violation": "sat",
+          "stamp": 255,
+          "value": 255
+        }
+      ],
+      "sat": 12,
+      "unsat": 4
+    }
+  },
+  "native": {
+    "advanced_extrema": [
+      1,
+      256
+    ],
+    "observations": 65536
+  },
+  "roles": {
+    "different_public": {
+      "body_conformance": [
+        "VERIFIED",
+        {
+          "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+          "kind": "body_conformance",
+          "obligation_hash": "30c427dd7cea036a85d8f1a50dbecbd8725512b5b4168b4a11fc0eeefcd9a16f",
+          "verification_context_hash": "5a49d8c706c5277791190ddba68fa1e166681920c3c3a820a57d228ab5c36ef4"
+        }
+      ],
+      "public_refinement": [
+        "UNSUPPORTED",
+        {
+          "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+          "kind": "public_refinement",
+          "obligation_hash": "e38b4495a255e69f70d55eea733cc0ce089ae87e510ac6a550f3e74c7a8235d4",
+          "public_contract_hash": "4e049511837a9802ac89c31c807041f6d65590b13f92348ec295ef3a23e1395b",
+          "verification_context_hash": "f07aecb033ae5a738064273515198390f7cc0b818477e0d6baded753a1cb0e9a"
+        }
+      ]
+    },
+    "reference": {
+      "body_conformance": [
+        "VERIFIED",
+        {
+          "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+          "kind": "body_conformance",
+          "obligation_hash": "99242b5531c5c28f96443833601e025fc35a3333502fcf64e0c06e6ec3cd6d34",
+          "verification_context_hash": "e40874b91ab0e1280559cb653f9c353a9b471524691038e8ba5b2b7216437fcc"
+        }
+      ],
+      "public_refinement": [
+        "VERIFIED",
+        {
+          "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+          "kind": "public_refinement",
+          "obligation_hash": "d9ab8d63140a4c109b57c9d9217282e2cc6f50aeaadc46caec4d843b719c0738",
+          "public_contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "verification_context_hash": "43f458939159da394b61284147aab6d617235809efa0500bf5c90200686c1cc2"
+        }
+      ]
+    },
+    "wrong_preserved": {
+      "body_conformance": [
+        "REJECTED",
+        {
+          "caller_impl_hash": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+          "kind": "body_conformance",
+          "obligation_hash": "fbbd0c8daec486d213e65a2ff3cd4a81716c645171ff9998e689823a592bb29c",
+          "verification_context_hash": "bb58ff4f50ceb72709160ce06799bf5e658f83551f90b26f82f94ef9c5d61e1c"
+        }
+      ],
+      "public_refinement": [
+        "REJECTED",
+        {
+          "caller_impl_hash": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+          "kind": "public_refinement",
+          "obligation_hash": "b3052a3fd998744ccc98e490b582010e19aad9a7365bb9ccaa723185d82898cc",
+          "public_contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "verification_context_hash": "494a3668bc0a81ce3e6cffaf0e8cb532d57c6217dc51a02bc8bfdbbcd7b16e98"
+        }
+      ]
+    }
+  }
+}

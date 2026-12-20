@@ -1,0 +1,20 @@
+{
+  "experiment": "POB-036-STRICT-F64",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "benchmark": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-036.json",
+  "domain": [
+    ["+0","0000000000000000"], ["-0","8000000000000000"],
+    ["+1","3ff0000000000000"], ["-1","bff0000000000000"],
+    ["+inf","7ff0000000000000"], ["-inf","fff0000000000000"],
+    ["nan","7ff8000000000000"]
+  ],
+  "admission": "Strict semantics on the seven stated words. Non-strict rows exist only in the detached finite corpus and are outside ordinary native admission here.",
+  "roles": "O1 preserves NaN classification and infinity signs. O2 preserves the word and sign for all non-NaN binary64 values in scope. NaN payload is not an outcome criterion.",
+  "variants": "Exact identity, explicit U64 bitcast round-trip (pack/reconstruct), real binary64 x + positive zero. The arithmetic body has both a full-goal rejection arm and a separately labeled O1-only publication arm if supported.",
+  "method": "Ordinary authored F64 provider with direct proof-role and saved exact scope capture. Separately scope U64 ABI implementations with the same typed expressions and verify their typed source, report and exact native finite word results. One sequential C shared artifact at a time. Compare prefix-profile benchmark variants with an independently reconstructed bit-word oracle and ground exact live query transport.",
+  "expected": "Identity and pack/reconstruct meet both obligations. Arithmetic preserves both NaN classification and infinity signs over admitted cases, but maps -0 to +0 and cannot satisfy the full claim. Two abstract positive routes preserve both obligations; relaxed-profile negative zero remains an outside-assumption diagnostic only.",
+  "falsifiers": "Any unexplained difference in the exact finite roster, wrong sign or infinity result, spurious rejection of a valid supported reference, rejection of the truthful class-only arithmetic control, missing distinct role, unaccounted wire/query mismatch, or ordinary full-goal mutation admission. Record unsupported cases separately without weakening the full goal.",
+  "limits": "Binary64 F64 addition of positive zero and exact bitcast only. No NaN payload guarantee, arbitrary arithmetic, external model, proof migration, private data, or general compiler proof."
+}

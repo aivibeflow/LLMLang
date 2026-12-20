@@ -8,6 +8,10 @@ The [frozen case and route index](CASE-ROUTE-INDEX.md) independently audits 13 o
 
 The [POB-025 index replay](POB025-GUARDED-INDEX.md) checks admitted slice accesses and exact verifier refusals. The [POB-026 arithmetic replay](POB026-CONDITIONAL-ARITHMETIC.md) separates range from exact value. The [POB-028 frame replay](POB-028-MANAGED-FRAME/README.md) checks neighboring state and role separation in the managed region. The [POB-033 journal replay](POB033-JOURNAL-RECOVERY.md) checks persisted state after process exit and recovery.
 
+The [POB-036 strict F64 replay](POB-036-STRICT-F64.md) compares identity, two bitcasts and arithmetic on seven special values.
+
+The [POB-030 quorum replay](POB030-QUORUM-AGREEMENT.md) compares exact majority and agreement scope across all 64 three-voter mask pairs.
+
 The [POB-010 arithmetic route](POB010-ARITHMETIC-ROUTING.md) checks the complete bounded reassociation inputs and source-confirmed subtraction refusal.
 
 The [POB-009 bounded progress replay](POB009-BOUNDED-PROGRESS.md) checks both deadline completion and its service event.

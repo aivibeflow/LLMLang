@@ -4,6 +4,7 @@
 - [RT-19 persistent edit receipt replay](RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md) checks ordinary process cuts around the durable edit and independent client replay.
 - [RT-19 persistent store benchmark](RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md) records paired local recovery times while checking exact recovered package files.
 - [RT-11 selected static archive identity](RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md) checks selected archive bytes, the linked result and the refused missing input.
+- [RT-11 action result backup recovery](RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md) checks exact output closure, refusal and authorized restoration.
 - [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
 - [RT-11 verified consumed-action reuse](RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md) measures exact local hits and changed-premise rebuilds after ordinary verification.
 - [RT-11 authenticated action transport](RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md) reuses exact C shared artifacts through a real HTTP cache under two scoped accounts.

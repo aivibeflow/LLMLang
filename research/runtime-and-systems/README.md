@@ -29,6 +29,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-38 live frame replacement](RT-38/RT-38-RV64-LIVE-FRAME-IPC-2026-11-25.md) checks private data reallocation before waking a blocked task.
 - [RT-38 scoped SMP and DMA reuse](RT-38/RT-38-SCOPED-SMP-DMA-REUSE-2026-11-25.md) checks distinct CPU and device completion claims before frame reuse.
 - [RT-38 PC99 two-node startup](RT-38/RT-38-X64-PC99-SMP-STARTUP.md) matches the observed AP boot and lock instructions against the exact linked image.
+- [RT-38 PC99 proof launcher preflight](RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md) checks explicit target and environment selection for the pinned session launcher.
 
 ## Studies
 

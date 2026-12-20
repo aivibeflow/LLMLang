@@ -270,7 +270,8 @@
         "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md",
         "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md",
         "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md",
-        "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md"
+        "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md",
+        "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md"
       },
       "criteria": [
         {
@@ -303,7 +304,9 @@
           "id": "c3",
           "test": "Run the complete pinned Isabelle refinement sessions independently without skipped or admitted proofs. Publish the actual theorem coverage, dependencies and results for the selected PC99 configuration.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         }
       ]
     },

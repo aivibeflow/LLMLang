@@ -1,0 +1,30 @@
+{
+  "id": "ACTION-RESULT-BACKUP-RECOVERY-01",
+  "study": "build-action-authority",
+  "criterion": "c2",
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "prior": "research/toolchain-and-collaboration/RT-11/AUTHORIZED-ACTION-TRANSPORT-01",
+  "question": "Can a separately restored authenticated Action Cache supply every exact output of a genuine small native action, and which recovery observation denies reuse when a required content blob is absent?",
+  "toolchain": {
+    "gcc_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "cc1_sha256": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291",
+    "assembler_sha256": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9"
+  },
+  "inputs": "Small public synthetic C17 object action, no includes except the local declaration, one produced object and one copied header. Two independently invoked exact build directories must produce matching bytes.",
+  "cells": [
+    {"name": "origin", "expect_complete": true},
+    {"name": "independent_complete_backup", "expect_complete": true},
+    {"name": "backup_missing_one_result_blob", "expect_complete": false},
+    {"name": "repaired_via_ordinary_put", "expect_complete": true}
+  ],
+  "checks": [
+    "Authorize all operations under disposable loopback cache accounts with known existing normal REST routes.",
+    "Restore a complete and a separately staged incomplete copy of the stopped fixture service data before starting either destination daemon.",
+    "Independently validate result metadata, roles, sizes, digests and exact clean-build bytes before reporting reusable. The incomplete origin may report a miss or incomplete metadata; it must supply no complete result.",
+    "Repair using authorized upload of the exact missing output from the independent clean build, then rewrite the unchanged authentic ActionResult if required by the ordinary service.",
+    "Link and run the authentic recovered object from the complete and repaired services against the separate bounded semantics probe."
+  ],
+  "falsifiers": ["Clean-build output variation, confusing an action record with complete addressed bytes, semantically mismatching retrieved object, or cross-copy effect on original stopped fixture."],
+  "exclusions": ["deployed authentication", "unauthorized requests", "power loss", "concurrent backup", "production Toolchain cache integration", "remote execution", "policy changes"],
+  "hash_seeds": [37, 91]
+}

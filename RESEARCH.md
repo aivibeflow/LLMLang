@@ -3817,6 +3817,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Claim audit of five unflagged compiler reports](research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md)
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
   - [Independent scope review of three recent research receipts](research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md)
+  - [RT-00 independent review of cleanup, sequence and rollback observations](research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3895,6 +3896,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-026 — Conditional two-bit arithmetic through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md)
   - [POB-028 managed mutation and frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md)
   - [POB-033 Undo journal recovery after a process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md)
+  - [POB-036 — Strict binary64 special values through ordinary verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md)
+  - [POB-030 majority and agreement for three exact voters](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -3969,6 +3972,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-36 — Provider contracts and Toolchain verdict boundaries](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
   - [RT-32 conditional premise discharge, revocation and local publication authority](research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md)
+  - [RT-32 — Local caller proof and closure over target-selected providers](research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -3987,6 +3991,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Research Scenario 34 — Source-to-Query Semantic Correspondence](research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md)
   - [RT-00 source correspondence and archival verification boundaries](research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md)
   - [RT-07 source premises of an Alethe state-construction certificate](research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md)
+  - [RT-07 — Source binding of an ordinary iterator-zip certificate](research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -3998,6 +4003,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
   - [RT-13 production checked-add optimization and visibility of ordered effects](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md)
+  - [RT-13 ordinary optimization preserves repeated effectful reads in a bounded fixture](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4032,6 +4038,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 ordered effects of a pinned projected call](research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md)
   - [RT-33 — Separating the proof roles in the mandatory scalar authoring fixture](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md)
   - [Typed modular obligations for two dependent pinned calls](research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md)
+  - [RT-33 — Result conformance, refinement and preservation in a returned record](research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4125,6 +4132,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
   - [RT-11 — Authorized transport of an exact native build result](research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md)
   - [RT-11 — Exact static archive inputs in ordinary C shared-library actions](research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md)
+  - [RT-11 — Exact action result recovery from a copied cache](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4227,6 +4235,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Upstream seL4 X64 Kernel_Config theory generation](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md)
   - [Upstream seL4 X64 bitfield definition theories](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md)
   - [RT-38 X64 proof selection and generated design theories](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md)
+  - [RT-38 X64 proof runner target and option preflight](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)

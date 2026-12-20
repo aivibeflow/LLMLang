@@ -8,7 +8,8 @@
       "reports": {
         "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
         "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
-        "r3": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md"
+        "r3": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md",
+        "r4": "research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md"
       },
       "criteria": [
         {
@@ -25,7 +26,8 @@
           "test": "Independently replay premise discharge and revocation against exact bindings under competing policies. Record local proof, transitive closure and publication outcomes separately for stale, missing and conflicting evidence.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
@@ -134,7 +136,8 @@
         "r2": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-SMT-QUERY.md",
         "r3": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
         "r4": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md",
-        "r5": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md"
+        "r5": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md",
+        "r6": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md"
       },
       "criteria": [
         {
@@ -151,7 +154,8 @@
           "test": "For each admitted certificate profile trace source terms through the encoder and parser. Replay valid proofs and malformed or mismatched controls with each required premise withheld, and identify unsupported translations.",
           "status": "open",
           "evidence": [
-            "r5"
+            "r5",
+            "r6"
           ]
         },
         {
@@ -220,7 +224,8 @@
       "reports": {
         "r1": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
-        "r3": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md"
+        "r3": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md",
+        "r4": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md"
       },
       "criteria": [
         {
@@ -237,7 +242,8 @@
           "test": "Connect the source and graph to the optimized artifact on the same executable reference cases. Reproduce an independent end-to-end proof in CI, list trusted steps and report which effect-changing controls each policy rejects.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
@@ -409,7 +415,8 @@
         "r3": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-RECURSION.md",
         "r4": "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md",
         "r5": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md",
-        "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md"
+        "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md",
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md"
       },
       "criteria": [
         {
@@ -436,7 +443,8 @@
           "test": "Exercise the native generator on the admitted call, loop and recursion inputs. Compare its emitted obligations with the checked rules for provider conformance, public refinement, frames, effects and separate termination checks.",
           "status": "open",
           "evidence": [
-            "r6"
+            "r6",
+            "r7"
           ]
         },
         {
@@ -444,7 +452,8 @@
           "test": "Verify that a missing obligation or a changed provider, write path or rank invalidates the corresponding result.",
           "status": "open",
           "evidence": [
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]

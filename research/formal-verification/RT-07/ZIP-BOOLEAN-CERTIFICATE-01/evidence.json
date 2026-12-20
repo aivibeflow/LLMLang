@@ -1,0 +1,492 @@
+{
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "bodies_sha256": "916e470a08e9b2e4362fa12100bc898c59d67624ed452b44d753a8fe209918c5",
+  "cold": {
+    "certificate_rechecked": true,
+    "current_implementation": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+    "payload": "NDQxZTE3NmU2NDZjZDA2YWRkZTAzODgwZGZlMGYwNGU5Mzc4MTY1M2JhMDJlZWExZjAwMTBkOGNhZGEyYTA0OAAAAAA=",
+    "solver_check_avoided": true,
+    "source": "package",
+    "status": "VERIFIED"
+  },
+  "independent": {
+    "key": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+    "offline_admission_controls": {
+      "missing_pair_renewed_key": false,
+      "out_of_range": false,
+      "right_first_renewed_key": false,
+      "short_payload": false,
+      "withheld_assertion": false,
+      "wrong_key": false
+    },
+    "ordered_witness_indices": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "proof_format": "llmlang-bool-enumeration/v1"
+  },
+  "manifests": {
+    "missing_pair": {
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    },
+    "reference": {
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    },
+    "right_first": {
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    }
+  },
+  "ordinary": {
+    "missing_pair": {
+      "grounded": [
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": false,
+            "right_yields": false
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left"
+          ],
+          "violation": false
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left",
+            "right"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": true,
+            "right_yields": false
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left",
+            "right"
+          ],
+          "violation": false
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": false,
+            "right_yields": true
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left"
+          ],
+          "violation": false
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left",
+            "right"
+          ],
+          "assertions": [
+            true
+          ],
+          "assignment": {
+            "left_yields": true,
+            "right_yields": true
+          },
+          "expected_pair": [
+            "left",
+            "right"
+          ],
+          "expected_pulls": [
+            "left",
+            "right"
+          ],
+          "violation": true
+        }
+      ],
+      "history_key": "f2b2aec604f7a4db06cb0e55927c818fb8535737b93ad79551fa48dd4ce39a89",
+      "implementation": "590bce3cd0c8794ad08382309b8c596a26febe56eafef7b62282bbb55a67e497",
+      "publication": "VerificationFailed",
+      "roles": [
+        {
+          "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+          "history_query_digest": "f2b2aec604f7a4db06cb0e55927c818fb8535737b93ad79551fa48dd4ce39a89",
+          "implementation_hash": "590bce3cd0c8794ad08382309b8c596a26febe56eafef7b62282bbb55a67e497",
+          "kind": "body_conformance",
+          "predicate": "pairs_in_order(left, right)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+          "implementation_hash": "590bce3cd0c8794ad08382309b8c596a26febe56eafef7b62282bbb55a67e497",
+          "interface_hash": "40968893e3ad764673c19c3900f786502282eb63a59da6e44b07ee1372d2e79f",
+          "kind": "public_refinement",
+          "predicate": "pairs_in_order(left, right)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "runs": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "590bce3cd0c8794ad08382309b8c596a26febe56eafef7b62282bbb55a67e497",
+            "kind": "body_conformance",
+            "obligation_hash": "5a572701d8d8a3e6c63f2495884c1d803fd67ac20cb9d862009b82a694cec573",
+            "verification_context_hash": "dbaa47e1ae43b7eb68373cdda7d7571031d0ebe2b10df0ca300d93c8ad6140de"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "590bce3cd0c8794ad08382309b8c596a26febe56eafef7b62282bbb55a67e497",
+            "kind": "public_refinement",
+            "obligation_hash": "98580ef116343d594ec88eb7ab18c95cadf9a2ce2608890b02039f8bc351d352",
+            "public_contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+            "verification_context_hash": "c5aae2d4098dcbe7c9aeb02c9204abc6b0dac2b1c4642cfb8828b3a2d8d032fb"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let mut left = left;\n    let mut right = iterator::into_iter(right);\n    iterator::from_fn(move || {\n        for a in &mut left {\n            for b in &mut right { return None; }\n            return None;\n        }\n        None\n    })\n}",
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not false))))"
+    },
+    "reference": {
+      "grounded": [
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": false,
+            "right_yields": false
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left"
+          ],
+          "violation": false
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left",
+            "right"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": true,
+            "right_yields": false
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left",
+            "right"
+          ],
+          "violation": false
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "left"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": false,
+            "right_yields": true
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left"
+          ],
+          "violation": false
+        },
+        {
+          "actual_pair": [
+            "left",
+            "right"
+          ],
+          "actual_pulls": [
+            "left",
+            "right"
+          ],
+          "assertions": [
+            false
+          ],
+          "assignment": {
+            "left_yields": true,
+            "right_yields": true
+          },
+          "expected_pair": [
+            "left",
+            "right"
+          ],
+          "expected_pulls": [
+            "left",
+            "right"
+          ],
+          "violation": false
+        }
+      ],
+      "history_key": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+      "implementation": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+      "publication": "published",
+      "roles": [
+        {
+          "certificate_evidence": {
+            "query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+            "source": "generated",
+            "tools": {
+              "checker": "native-complete-valuation/v1",
+              "format": "llmlang-bool-enumeration/v1"
+            }
+          },
+          "checked_certificate": {
+            "format": "llmlang-bool-enumeration/v1",
+            "payload": "NDQxZTE3NmU2NDZjZDA2YWRkZTAzODgwZGZlMGYwNGU5Mzc4MTY1M2JhMDJlZWExZjAwMTBkOGNhZGEyYTA0OAAAAAA="
+          },
+          "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+          "history_query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+          "implementation_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+          "kind": "body_conformance",
+          "predicate": "pairs_in_order(left, right)",
+          "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+          "solver_check": true,
+          "status": "VERIFIED"
+        },
+        {
+          "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+          "implementation_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+          "interface_hash": "40968893e3ad764673c19c3900f786502282eb63a59da6e44b07ee1372d2e79f",
+          "kind": "public_refinement",
+          "predicate": "pairs_in_order(left, right)",
+          "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+          "solver_check": false,
+          "status": "VERIFIED"
+        }
+      ],
+      "runs": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+            "kind": "body_conformance",
+            "obligation_hash": "6eddba0daf92bccc10c45261959f749fe38b82b7a1b4d0a34af9bff3d4c6da7a",
+            "verification_context_hash": "9d2a3f93449f057384f2395db25f20d5445a6ac012700c7efd20e808e7c252e3"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": {
+            "format": "llmlang-bool-enumeration/v1",
+            "payload": "NDQxZTE3NmU2NDZjZDA2YWRkZTAzODgwZGZlMGYwNGU5Mzc4MTY1M2JhMDJlZWExZjAwMTBkOGNhZGEyYTA0OAAAAAA="
+          },
+          "obligation": {
+            "caller_impl_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+            "kind": "body_conformance",
+            "obligation_hash": "d65fcc529af9a4bbea6488f200fcb650077dba9e78612913a61a297a429295d3",
+            "verification_context_hash": "d3a47205c021f978527fc1dda7656f7a6aa6f391596a811d5bdc7744918004f3"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+            "kind": "public_refinement",
+            "obligation_hash": "4f6af65b0a2f313043c58dce14b70d33c313ca63c254efef0d1112917c93c970",
+            "public_contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+            "verification_context_hash": "cc261f55173f9436a9f95a1e83eef8f144736b652107f909c3e25d00bda6e323"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "source": "{\n    let mut left = left;\n    let mut right = iterator::into_iter(right);\n    iterator::from_fn(move || {\n        for a in &mut left {\n            for b in &mut right { return Some((a, b)); }\n            return None;\n        }\n        None\n    })\n}",
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+    },
+    "right_first": {
+      "grounded": [
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "right"
+          ],
+          "assertions": [
+            true
+          ],
+          "assignment": {
+            "left_yields": false,
+            "right_yields": false
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left"
+          ],
+          "violation": true
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "right"
+          ],
+          "assertions": [
+            true
+          ],
+          "assignment": {
+            "left_yields": true,
+            "right_yields": false
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left",
+            "right"
+          ],
+          "violation": true
+        },
+        {
+          "actual_pair": null,
+          "actual_pulls": [
+            "right",
+            "left"
+          ],
+          "assertions": [
+            true
+          ],
+          "assignment": {
+            "left_yields": false,
+            "right_yields": true
+          },
+          "expected_pair": null,
+          "expected_pulls": [
+            "left"
+          ],
+          "violation": true
+        },
+        {
+          "actual_pair": [
+            "right",
+            "left"
+          ],
+          "actual_pulls": [
+            "right",
+            "left"
+          ],
+          "assertions": [
+            true
+          ],
+          "assignment": {
+            "left_yields": true,
+            "right_yields": true
+          },
+          "expected_pair": [
+            "left",
+            "right"
+          ],
+          "expected_pulls": [
+            "left",
+            "right"
+          ],
+          "violation": true
+        }
+      ],
+      "history_key": "101c65f421c18cbdfeb1550e427d6d01135049229f7dd14f25c132be16cc192a",
+      "implementation": "b4ed2a03ee3f26aafa5fcfb3e9e098364dc3c1e91ae3242a234d103fa48dd41d",
+      "publication": "VerificationFailed",
+      "roles": [
+        {
+          "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+          "history_query_digest": "101c65f421c18cbdfeb1550e427d6d01135049229f7dd14f25c132be16cc192a",
+          "implementation_hash": "b4ed2a03ee3f26aafa5fcfb3e9e098364dc3c1e91ae3242a234d103fa48dd41d",
+          "kind": "body_conformance",
+          "predicate": "pairs_in_order(left, right)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+          "implementation_hash": "b4ed2a03ee3f26aafa5fcfb3e9e098364dc3c1e91ae3242a234d103fa48dd41d",
+          "interface_hash": "40968893e3ad764673c19c3900f786502282eb63a59da6e44b07ee1372d2e79f",
+          "kind": "public_refinement",
+          "predicate": "pairs_in_order(left, right)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "runs": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "b4ed2a03ee3f26aafa5fcfb3e9e098364dc3c1e91ae3242a234d103fa48dd41d",
+            "kind": "body_conformance",
+            "obligation_hash": "2d89f97d33fe97e5536b894ff72e53d0bc394cb704f5ca39ced809973d6e7e42",
+            "verification_context_hash": "8488c8403c24c987cba33708ba86a6d7121d8068d9b7b4c6385a9118f569e462"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "b4ed2a03ee3f26aafa5fcfb3e9e098364dc3c1e91ae3242a234d103fa48dd41d",
+            "kind": "public_refinement",
+            "obligation_hash": "97a3a485b213e277aba53eb0938a9f721c60d16f234110e8b1bf7b71fd6e2ce6",
+            "public_contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+            "verification_context_hash": "f3dfc1acd5cfef0c11bfbc1b7a247bc7925b1352f8cd13497913a4e51dec4e85"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let mut left = left;\n    let mut right = iterator::into_iter(right);\n    iterator::from_fn(move || {\n        for a in &mut right {\n            for b in &mut left { return Some((a, b)); }\n            return None;\n        }\n        None\n    })\n}",
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not false)\n                     (not (= left_yields right_yields))\n                     (and left_yields right_yields (not false))))"
+    }
+  },
+  "pinned_sources": {
+    "draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/owned_iterator_zip.py": "bf01350ad7a515c4ef5ac9bb8c7c522093743211c6645b6369df6502f86f5364",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/src/server/boolean_certificates.rs": "4727c8640fbbd309aeb589b6636764ebe5ef3d1f905299d6381ea1f0072349dd",
+    "draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439"
+  },
+  "protocol_sha256": "29063e8a3bd4b21ba680db84b49fa5a26cf9c9b50c3d928a251fae7a787acb69",
+  "runner_sha256": "bf0cd552f9e83134440234b587573c6585ceded1cb7d1432ea3d6f1eb1b03a94",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "z3_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+}

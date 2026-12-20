@@ -320,7 +320,9 @@
         "r21": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md",
         "r22": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md",
         "r23": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md",
-        "r24": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md"
+        "r24": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md",
+        "r25": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md",
+        "r26": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md"
       },
       "criteria": [
         {
@@ -369,7 +371,9 @@
             "r21",
             "r22",
             "r23",
-            "r24"
+            "r24",
+            "r25",
+            "r26"
           ]
         },
         {

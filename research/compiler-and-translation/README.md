@@ -10,6 +10,7 @@
 - [RT-13 AArch64 atomic handoff](RT-13/RT-13-AARCH64-SHARED-SLOT.md) compares exclusive and LSE machine instructions and checks the unsupported target feature on a pinned CPU model.
 - [RT-13 RV64GC atomic handoff](RT-13/RT-13-RV64GC-SHARED-SLOT.md) compares the linked Linux-user instructions and effects and measures compiler refusal without extension A.
 - [RT-13 origin refresh](RT-13/RT-13-MODE-ORIGIN-REFRESH.md) measures changed source-origin and debug artifacts while checking AOT and JIT behavior.
+- [RT-13 ordinary read occurrences](RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md) checks effect order across actual O0 and O3 artifacts.
 
 - [RT-13 repository workloads and generated LLVM boundaries](RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md) compares actual package and generated AOT runs at matched optimization intents and documents the supported build entry points.
 - [RT-13 matched Debug, Release and JIT modes](RT-13/RT-13-MATCHED-BACKEND-MODES.md) checks linked callback origins and the same checked-add corpus across six profiles.
