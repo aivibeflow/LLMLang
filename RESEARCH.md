@@ -4038,6 +4038,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — F16 widening, signed zero and public claim scope](research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md)
   - [Durable F32 verification across daemon and solver changes](research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md)
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
+  - [RT-33 — Ordinary integer claims across fresh verification and reuse](research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)

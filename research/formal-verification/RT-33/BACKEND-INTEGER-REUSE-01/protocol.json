@@ -1,0 +1,155 @@
+{
+  "study": "backend-claim-correspondence",
+  "criterion": "c4",
+  "experiment": "BACKEND-INTEGER-REUSE-01",
+  "baseline": "a8b17c5fa5732578d8f44e280ce654d1656a8831",
+  "baselineRef": "refs/pull/1098/head",
+  "serverTree": "13334cefbc0292e144faf2ac0044bab31259426c",
+  "libraryTree": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+  "cargoLockBlob": "afa57b127593dbc905698fa6986099fac0578f43",
+  "tools": {
+    "server": "c12f24db383b374e709439d19190e3d2f9179380987c5e51e81626584d05630c",
+    "boogie": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9",
+    "z3_a": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "z3_b": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+    "version": "Boogie 3.5.5, .NET 8, Z3 A and B both 4.13.3, Python 3.12.14, Linux x86-64, C is Z3 4.15.4 from isolated z3-solver==4.15.4.0",
+    "z3_c": "1bfaf5bbe81fd0b7800500ee08eef426aaabe18f8b9c4c4c32adffcd72f86cd5",
+    "boogie_driver": "ebae9bfbac9628329d4a17bb361232b8f12d7da509795fdbec8afcfa0066ab9e"
+  },
+  "question": "On ordinary scalar verification, do same-catalog proof receipts stay applicable to precisely the stored U8 call and U64 layout subject after separately changing the consumed claim, callee pin, layout premise or real solver artifact?",
+  "order": [
+    "call_base",
+    "call_equiv",
+    "call_weak",
+    "call_binding",
+    "layout_base",
+    "layout_wide",
+    "layout_portable",
+    "tool_b",
+    "tool_c",
+    "fixed_a",
+    "fixed_b",
+    "fixed_c"
+  ],
+  "arms": {
+    "call_base": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true
+    },
+    "call_equiv": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "same_required",
+      "status": "VERIFIED",
+      "publish": true
+    },
+    "call_weak": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "weak_required",
+      "status": "nonverified",
+      "publish": false
+    },
+    "call_binding": {
+      "family": "call",
+      "provider": "provider_b",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true
+    },
+    "layout_base": {
+      "family": "layout",
+      "fields": "reference_fields",
+      "arch": "x86_64",
+      "os": "linux",
+      "status": "VERIFIED",
+      "publish": true
+    },
+    "layout_wide": {
+      "family": "layout",
+      "fields": "wide_fields",
+      "arch": "x86_64",
+      "os": "linux",
+      "status": "REJECTED",
+      "publish": false
+    },
+    "layout_portable": {
+      "family": "layout",
+      "fields": "reference_fields",
+      "arch": "",
+      "os": "",
+      "status": "UNSUPPORTED",
+      "publish": false
+    },
+    "tool_b": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true
+    },
+    "tool_c": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED if applicable, otherwise preserve refusal",
+      "publish": "if applicable"
+    },
+    "fixed_a": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true,
+      "fixedRevision": true
+    },
+    "fixed_b": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true,
+      "fixedRevision": true
+    },
+    "fixed_c": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true,
+      "fixedRevision": true
+    }
+  },
+  "matrix": "Use a persistent A catalog per family, each with a reference preview and exact repeat before publication. Author one separately named/versioned workspace per variant in the same catalog, keeping the package name identical to the corresponding fresh arm. Compare each first preview, exact repeat and ordinary commit with the same arm in its own empty catalog. Distinguish equal applicable parts from changed ones using saved role identities and process capture. Restart the A call catalog with real solver B and author the base workspace under a new version. Compare to an isolated B catalog and to A using the same exact source objects. For tool A and B use two actual 4.13.3 ELFs, so this is artifact applicability at an identical reported release. Likewise try the real 4.15.4 artifact C on the existing catalog and a fresh catalog. Both must report the same applicability and publication. A first C check must run fresh if supported and exact C repeat may reuse. Any actual refusal is a measured unsupported outcome, not a simulated version switch.",
+  "independentOracle": "Enumerate n=0..5 and every U8 result 0..255. Provider A and B return n+1. The equivalent rule admits exactly n+1. Weak rule admits n as well and does not imply n+1. A weak abstract countermodel is not a concrete caller bug. Compute the host SysV padded records independently using U8/U16/U32 sizes and alignments and confirm with a second local ABI representation. Size 4 meets the contract and size 8 violates it. Portable layout has no specified target premise. Compare canonical source, binding, contract, obligation identity, emitted Boogie source, actual solver transport, and publication.",
+  "falsifier": "A changed applicable caller with only old evidence accepted, disagreement between matching fresh and warmed claims or publication, differing current closure for a matched pair, wrong witness, or no separately attributable exact fresh query for a supported factor falsifies the scoped prediction. Per-process query count need not be equal when parts can be reused. Exact repeated positive work should be considered reuse only if captured effects or the verifier role report support that explanation.",
+  "excluded": [
+    "Product source or rules changes",
+    "Prior timing or recursion runs",
+    "Float and seL4",
+    "Separately swappable renderer if stock embeddings expose no such setting",
+    "General resource or security behavior"
+  ],
+  "budget": {
+    "seeds": [
+      37,
+      91
+    ],
+    "rpcTimeoutSeconds": 45,
+    "secondsPerSeed": 360,
+    "noTimingComparison": true
+  },
+  "amendment": {
+    "originalRegistration": "486f8c1ad059fbae3f00df5b2b7fde8d891ccff9",
+    "reason": "Initial B/C switched both solver and package version. The declared source and Boogie matched but persisted non-call role IDs differed. Add restart comparisons on a fixed uncommitted workspace revision to control this scope.",
+    "design": "For each fixed arm boot a clean JSON catalog under A, author one base call at version tool-fixed and preview it. Stop the daemon. Restart on exactly the same catalog and workspace revision with A, B, or C, preview twice, then commit. Pair with an independent fresh same-version catalog using the selected solver. Expect first A restart to reuse with zero solver checks and B/C to solve. All nine original arms are repeated unchanged and preserved.",
+    "controls": [
+      "fixed_a",
+      "fixed_b",
+      "fixed_c"
+    ]
+  }
+}

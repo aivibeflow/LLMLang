@@ -1,0 +1,109 @@
+{
+  "r28ArtifactQueries": {
+    "fresh_A": 5,
+    "isolated_A": 5,
+    "isolated_B": 5,
+    "repeat_A": 0,
+    "repeat_B": 0,
+    "return_A": 0,
+    "switch_B": 5
+  },
+  "r30SequenceGrounded": {
+    "A": {
+      "unsat": 42
+    },
+    "B": {
+      "unsat": 42
+    },
+    "bad": {
+      "sat": 20,
+      "unsat": 22
+    }
+  },
+  "r31Record": {
+    "A": {
+      "firstQueriesEach": 2,
+      "grounded": [
+        {
+          "input_range": [
+            0,
+            255
+          ],
+          "sat": 0,
+          "tag_actual": 1,
+          "tag_claimed": 1,
+          "unsat": 256
+        }
+      ],
+      "status": "VERIFIED"
+    },
+    "B": {
+      "firstQueriesEach": 2,
+      "grounded": [
+        {
+          "input_range": [
+            0,
+            255
+          ],
+          "sat": 0,
+          "tag_actual": 1,
+          "tag_claimed": 1,
+          "unsat": 256
+        }
+      ],
+      "status": "VERIFIED"
+    },
+    "wrong": {
+      "firstQueriesEach": 2,
+      "grounded": [
+        {
+          "input_range": [
+            0,
+            255
+          ],
+          "sat": 256,
+          "tag_actual": 1,
+          "tag_claimed": 2,
+          "unsat": 0
+        }
+      ],
+      "status": "REJECTED"
+    }
+  },
+  "r32F16QueryCounts": {
+    "broadened_public": 5,
+    "lost_sign": 5,
+    "reference": 5,
+    "restricted": 5
+  },
+  "r33RestartQueries": {
+    "json": {
+      "first_A": 5,
+      "isolated_A": 5,
+      "isolated_B": 5,
+      "restart_A": 0,
+      "restart_B": 5,
+      "restart_B_repeat": 0,
+      "restart_return_A": 0,
+      "same_process_A": 0
+    },
+    "sqlite": {
+      "first_A": 5,
+      "isolated_A": 5,
+      "isolated_B": 5,
+      "restart_A": 0,
+      "restart_B": 5,
+      "restart_B_repeat": 0,
+      "restart_return_A": 0,
+      "same_process_A": 0
+    }
+  },
+  "receiptSha256": {
+    "F16-ZERO-CLAIM-BOUNDARY-01/audit-37.json": "bce06bbcf0412302775304e87979252464a9d1ca5bc2d16c550c5f3f45a53001",
+    "F32-VERIFIER-ARTIFACT-REUSE-01/evidence.json": "c75c102ae19918cbc22f9d87ab3d8a633e39ceafe1fd623af410771e523f0751",
+    "F32-VERIFIER-CATALOG-RESTART-01/evidence.json": "9c2db65219a22c61d229ed9cb4fca099598f425b7bae2670474d273c9dc3ccd5",
+    "RECORD-CLAIM-REUSE-01/evidence-37.json": "a0ac56c55dda2c4758b527f0d95a0ca105d36d39475b5aeb8acbe80d7b54cae2",
+    "SEQUENCE-PIN-REUSE-01/evidence-37.json": "acd2fa2c9c6ed2a6714310708feaf02afdd7930a922203faf2a33064d60ca2d6",
+    "SEQUENCE-PIN-REUSE-01/grounded.json": "0be057b60050b4ecba10c0821d623f11533c670fe68990851ba8d9508df05e9e"
+  }
+}
