@@ -65,7 +65,13 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
     // matches every call against the resolved declarations and exact pins.
     let function = decode_candidate(scope, &wire, resolve).map_err(validation)?;
     let body: AstEnvelope = serde_json::from_value(function.canonical_body)?;
-    let capacity = vir_prefix::project_capacity(&body.body).map_err(validation)?;
+    let header = vir_prefix::header::project_header(&body.body).map_err(validation)?;
+    if header.layout_reference != sites[2] {
+        return Err(validation(
+            "ordinary header layout decision uses a different selected provider",
+        ));
+    }
+    let capacity = header.capacity;
     Ok(json!({
         "status": "REQUIRES_WHOLE_BODY_VERIFICATION",
         "owner": OWNER,
@@ -81,7 +87,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         "call_sites": call_site_diagnostics(&sites),
         "providers": provider_diagnostics(package, &providers),
         "vir_prefix": {
-            "schema_version": 2,
+            "schema_version": 3,
             "status": "STRUCTURAL_PROJECTION",
             "extent": capacity.extent,
             "input": { "borrow_role": "shared", "element": "U8" },
@@ -93,7 +99,20 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
             },
             "fallthrough": { "guard_result": false, "conversion": "/body/statements/2/initializer" },
             "capacity_calls": capacity.calls,
-            "first_unprojected_statement": format!("/body/statements/{}", vir_prefix::CAPACITY_END),
+            "header": {
+                "entry_guards": header.entry_guards,
+                "reads": header.reads,
+                "index_type": "usize",
+                "element_type": "u8",
+                "rejection": {
+                    "fallthrough": header.header_rejection,
+                    "returns": false,
+                },
+                "arity_binding": header.arity_binding,
+                "count": header.count,
+                "residual_layout_reference": header.layout_reference,
+            },
+            "first_unprojected_statement": format!("/body/statements/{}", vir_prefix::header::LAYOUT),
         }
     }))
 }
@@ -172,12 +191,12 @@ pub(in crate::frame_validator) fn check_controls(
     assert_eq!(diagnostic["vir_prefix"]["extent"]["reject_above"], i32::MAX);
     assert_eq!(
         diagnostic["vir_prefix"]["first_unprojected_statement"],
-        "/body/statements/7"
+        "/body/statements/15"
     );
     let prefix = &diagnostic["vir_prefix"];
     let calls = prefix["capacity_calls"].as_array().unwrap();
     assert_eq!(calls.len(), 2);
-    assert_eq!(prefix["schema_version"], 2);
+    assert_eq!(prefix["schema_version"], 3);
     for (index, call) in calls.iter().enumerate() {
         assert_eq!(call["statement"], 3 + index);
         assert_eq!(call["reference"]["impl_hash"], ACTIVE_BOOTSTRAP_CAPACITY);
@@ -196,6 +215,37 @@ pub(in crate::frame_validator) fn check_controls(
     }
     assert_eq!(calls[0]["arguments"][0]["value"], 9);
     assert_eq!(calls[1]["arguments"][1]["value"], 1284);
+    let header = &prefix["header"];
+    let reads = header["reads"].as_array().unwrap();
+    assert_eq!(reads.len(), 11);
+    assert_eq!(header["entry_guards"].as_array().unwrap().len(), 3);
+    assert_eq!(
+        header["residual_layout_reference"]["impl_hash"],
+        ACTIVE_BOOTSTRAP_FRAME_LAYOUT
+    );
+    assert_eq!(
+        header["count"]["length_binding"],
+        prefix["extent"]["length_binding"]
+    );
+    assert_eq!(header["count"]["checked_subtract"], 4);
+    assert_eq!(header["count"]["checked_divide"], 5);
+    assert_eq!(
+        reads
+            .iter()
+            .map(|read| read["access"]["index"]["header"].as_u64().unwrap())
+            .collect::<Vec<_>>(),
+        [2, 2, 2, 2, 2, 0, 1, 2, 3, 3, 3],
+    );
+    assert!(reads
+        .iter()
+        .all(|read| read["source_binding"] == prefix["extent"]["argument"]));
+    assert_eq!(reads[5]["when"].as_array().unwrap().len(), 0);
+    assert_eq!(reads[9]["when"][1]["value"], true);
+    assert_eq!(
+        reads[10]["when"][0]["condition"],
+        "/body/statements/12/condition"
+    );
+    assert_eq!(reads[10]["when"][0]["value"], false);
     assert_eq!(diagnostic["call_sites"].as_array().unwrap().len(), 5);
     assert_eq!(diagnostic["providers"].as_array().unwrap().len(), 4);
     assert!(package.tables["functions"]

@@ -3,6 +3,8 @@
 //! The enclosing caller owns subject identity. This projection creates no
 //! verification obligations and conveys no whole-body proof.
 
+pub mod header;
+
 use super::super::{
     BodyType, BorrowRole, Comparison, ConversionMode, DirectCall, DirectCallSignature,
     Expression as E, ScalarBody, ScalarCallSignature, ScalarType, Statement as S,

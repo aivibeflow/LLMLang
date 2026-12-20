@@ -3626,6 +3626,20 @@ The same exact `8ebbc4d8…` body reaches the residual direct header read.
 Wrong guards and targets fall back to refusal. All tested proposals
 preserve the staged graph and workspace.
 
+The extended structural projection also records the 11 direct reads of
+that shared slice in evaluation order. Each conditional read retains its
+short-circuit predecessors. The arity read follows the false edge of
+the complete header rejection. It records the checked subtraction and
+division used to form the record count, with the first residual at the
+layout decision in `/body/statements/15`. The conditional header proof
+reuses this projection and retains its earlier query identity. Blocked
+receipt `e2e2f07a99a6aa444704607c9398349a543d498602839bdde5b470cdbe5530da`
+binds the new structural diagnostic to the same exact named body.
+Cold File and SQLite MCP replays report the same 11 ordered offsets and
+layout residual under record digest
+`e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f`.
+Both refuse the proposal with the original workspace and graph intact.
+
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
 current typed paths. Query
@@ -7714,6 +7728,14 @@ dynamic buffer checks still reach the exact builtin version requirement.
 This diagnostic covers the local lexical proposal and layout. Whole
 `File.open` liveness, selected provider premises and native lowering
 remain open.
+
+The [typed address plan](draft/src/server/fixed_output_diagnostic/address_plan.rs)
+retains six raw words for that lexical request. Its test renderer emits
+the U32 descriptor conversion, the whole mutable array address via a
+byte pointer, and four zero padding words. The independent AST checker
+rejects reordered or inserted words, shifted/shared addresses and
+mistyped extents and alignment. The existing authoring refusal remains
+the boundary for this plan.
 
 Rebuilding the server with fixed-array refusal branches in C ABI
 lowering changes the runtime-source identity consumed by primitive

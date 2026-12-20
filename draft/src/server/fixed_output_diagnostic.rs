@@ -1,13 +1,14 @@
 //! Refusal-only layout and lexical address diagnostic for an fstat proposal.
+#[path = "fixed_output_diagnostic/address_plan.rs"]
+mod address_plan;
+
 use crate::{native, validation, Package, Result};
 use llmlang_spg::{structure_layout::admit_unified_structure_rows, FunctionSignature};
 use quote::ToTokens;
 use serde_json::json;
-use syn::{ext::IdentExt, parse_quote, Block, Expr, ExprLit, Ident, Lit, Pat, Stmt};
+use syn::{ext::IdentExt, parse_quote, Block, Expr, ExprLit, Ident, Lit, LitInt, Pat, Stmt};
 
 const STAT_TYPE: &str = "c8b0e534d0afe8766c7d85b3cdc089ed2bee2b91bfd6657302cb14e12655107d";
-const RAW_ARGUMENT: usize = 1;
-const LINUX_X86_64_ARGUMENTS: [&str; 6] = ["rdi", "rsi", "rdx", "r10", "r8", "r9"];
 
 /// Recognize only the private, count-less fstat-shaped proposal. A checked
 /// candidate still returns an error and leaves all function and binding rows
@@ -27,7 +28,7 @@ pub(super) fn check(
     let raw: Expr = parse_quote!(builtin::syscall);
     if call.func.to_token_stream().to_string() != raw.to_token_stream().to_string()
         || !matches!(call.args.first(), Some(Expr::Lit(ExprLit { lit: Lit::Int(number), .. }))
-            if number.base10_parse::<u16>().ok() == Some(5))
+            if number.base10_parse::<u16>().ok() == Some(address_plan::FSTAT_NUMBER))
     {
         return Ok(());
     }
@@ -75,9 +76,11 @@ pub(super) fn check(
     // Compare every token including the typed initialization and the order
     // of evaluation. The sole older input is a U32 scalar. The fresh,
     // adjacent array cannot have another reachable source-level loan.
+    let elements = LitInt::new(&address_plan::ARRAY_ELEMENTS.to_string(), local.span());
+    let number = LitInt::new(&address_plan::FSTAT_NUMBER.to_string(), local.span());
     let expected: Block = parse_quote!({
-        let mut #local = [0u64; 18];
-        builtin::syscall(5, #descriptor, &mut #local)
+        let mut #local = [0u64; #elements];
+        builtin::syscall(#number, #descriptor, &mut #local)
     });
     if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return Err(bad_source());
@@ -103,39 +106,8 @@ pub(super) fn check(
             "fstat preflight requires the exact staged unbound stat layout",
         ));
     }
-    let (_, stride, alignment) = llmlang_spg::c_scalar_type("U64")
-        .ok_or_else(|| validation("fstat diagnostic requires native U64 array geometry"))?;
-    let capacity = stride
-        .checked_mul(18)
-        .ok_or_else(|| validation("fstat diagnostic array extent overflow"))?;
-    let geometry = layout.geometry();
-    if capacity != geometry.size || alignment != geometry.alignment {
-        return Err(validation(
-            "fstat preflight array and target layout have different geometry",
-        ));
-    }
-    let report = json!({
-        "status": "REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE",
-        "scope": "AUTHORED_LEXICAL_LAYOUT_DIAGNOSTIC",
-        "target": {"arch": target.0, "os": target.1},
-        "syscall_number": 5,
-        "layout_candidate": {
-            "type_hash": STAT_TYPE,
-            "layout_hash": layout_hash,
-            "size_bytes": geometry.size,
-            "alignment_bytes": geometry.alignment,
-        },
-        "output": {
-            "raw_argument": RAW_ARGUMENT,
-            "register": LINUX_X86_64_ARGUMENTS[RAW_ARGUMENT],
-            "operand": "WHOLE_EXCLUSIVE_LOCAL_ARRAY",
-            "element_type": "U64",
-            "element_count": 18,
-            "capacity_bytes": capacity,
-            "natural_alignment_bytes": alignment,
-            "offset_bytes": 0,
-        },
-    });
+    let plan = address_plan::FixedOutputAddressPlan::from_fstat_array(&descriptor, local, layout)?;
+    let report = plan.refusal_report();
     Err(
         validation("ordinary fixed output requires reviewed provider and caller evidence")
             .with_verification(json!({"fixed_output_operand": report})),

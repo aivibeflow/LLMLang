@@ -11,10 +11,10 @@ use crate::{
 use llmlang_spg::canonical_ast::{
     frame_validator::{
         memory::{Access, AccessKind, Extent, Index},
-        vir_prefix::{false_rejection, project_capacity, CapacityOperand, CAPACITY_END},
+        vir_prefix::{header::{project_header, LAYOUT}, project_capacity, CapacityOperand, CAPACITY_END},
     },
-    Comparison, DirectCall, DirectCallSignature, Expression as E, ScalarBody,
-    ScalarType::{self, Usize, I32},
+    DirectCall, DirectCallSignature, Expression as E, ScalarBody,
+    ScalarType::{Usize, I32},
     Statement as S, BOOTSTRAP_LENGTH_CONTRACT,
 };
 use serde_json::{json, Value};
@@ -31,10 +31,6 @@ struct Header {
     reads: Vec<Access>,
 }
 
-fn binding(id: u32) -> E {
-    E::Binding { id }
-}
-
 fn i32_literal(value: i32) -> E {
     E::Integer {
         ty: I32,
@@ -42,105 +38,30 @@ fn i32_literal(value: i32) -> E {
     }
 }
 
-/// Classify only direct shared-input reads with literal offsets after both capacity guards.
-fn collect_reads(
-    value: &Value,
-    path: &str,
-    top: usize,
-    input: u32,
-    reads: &mut Vec<Access>,
-) -> Result<()> {
-    let fail = || validation("ordinary header uses an unguarded or unclassified access");
-    match value {
-        Value::Array(items) => {
-            for (index, item) in items.iter().enumerate() {
-                collect_reads(item, &format!("{path}/{index}"), top, input, reads)?;
-            }
-        }
-        Value::Object(fields) => {
-            match value["kind"].as_str() {
-                Some("index") => {
-                    let E::Index { base, index } = serde_json::from_value(value.clone())? else {
-                        return Err(fail());
-                    };
-                    let E::Integer { ty: Usize, value } = index.as_ref() else {
-                        return Err(fail());
-                    };
-                    if top < CAPACITY_END || *base != binding(input) {
-                        return Err(fail());
-                    }
-                    reads.push(Access {
-                        path: path.into(),
-                        kind: AccessKind::Read,
-                        extent: Extent::Input,
-                        index: Index::Header(value.parse::<u64>().map_err(validation)?),
-                    });
-                }
-                Some("element" | "range_slice" | "assign" | "package_call" | "interface_call") => {
-                    return Err(fail())
-                }
-                Some("direct_call") if !matches!(top, 3 | 4) => return Err(fail()),
-                _ => {}
-            }
-            for (field, entry) in fields {
-                collect_reads(entry, &format!("{path}/{field}"), top, input, reads)?;
-            }
-        }
-        _ => {}
-    }
-    Ok(())
-}
-
 fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
-    let capacity = project_capacity(body).map_err(validation)?;
+    let projected = project_header(body).map_err(validation)?;
+    let capacity = projected.capacity;
     let [minimum, maximum] = &capacity.calls;
     let ([CapacityOperand::LiteralI32 { value: lower }, _],
         [_, CapacityOperand::LiteralI32 { value: upper }]) = (&minimum.arguments, &maximum.arguments)
     else {
         return Err(validation("ordinary header capacity bounds are not I32 literals"));
     };
-    if minimum.reference != sites[0] || maximum.reference != sites[1] {
-        return Err(validation("ordinary header uses different selected capacity providers"));
+    if minimum.reference != sites[0]
+        || maximum.reference != sites[1]
+        || projected.layout_reference != sites[2]
+    {
+        return Err(validation("ordinary header uses different selected providers"));
     }
     let extent = capacity.extent;
-    let layout = body
-        .statements
-        .iter()
-        .enumerate()
-        .skip(CAPACITY_END)
-        .find_map(|(path, statement)| match false_rejection(statement) {
-            Some(E::Compare {
-                operator: Comparison::NotEqual,
-                left,
-                right,
-            }) if **right == i32_literal(1)
-                && matches!(left.as_ref(), E::DirectCall {
-                    reference, arguments, signature: DirectCallSignature::Borrowed { .. },
-                } if *reference == sites[2] && arguments.first() == Some(&binding(extent.argument))) =>
-            {
-                Some(path)
-            }
-            _ => None,
-        })
-        .ok_or_else(|| validation("missing ordinary layout boundary"))?;
-    let mut reads = Vec::new();
-    for (top, statement) in body.statements[..layout].iter().enumerate() {
-        collect_reads(
-            &serde_json::to_value(statement)?,
-            &format!("/body/statements/{top}"),
-            top,
-            extent.argument,
-            &mut reads,
-        )?;
-    }
     Ok(Header {
         input: extent.argument,
         length: extent.length_binding,
         narrowed: extent.narrowed_binding,
         lower: *lower,
         upper: *upper,
-        layout,
-        reads,
+        layout: LAYOUT,
+        reads: projected.reads.into_iter().map(|read| read.access).collect(),
     })
 }
 
@@ -230,17 +151,9 @@ fn mutation_controls(
     reordered.statements.swap(3, 4);
     assert!(inspect(&reordered, sites).is_err());
 
-    let early_access = serde_json::to_value(&body.statements[CAPACITY_END]).unwrap();
-    let mut reads = Vec::new();
-    assert!(collect_reads(
-        &early_access,
-        "/body/statements/6",
-        CAPACITY_END - 1,
-        0,
-        &mut reads
-    )
-    .is_err());
-    assert!(reads.is_empty());
+    let mut early_access = body.clone();
+    early_access.statements.swap(CAPACITY_END - 1, CAPACITY_END);
+    assert!(project_header(&early_access).is_err());
 
     let mut changed_length = body.clone();
     let S::Let {
@@ -301,14 +214,43 @@ fn mutation_controls(
     else {
         panic!("expected first ordinary header read");
     };
+    let E::Index { base, .. } = left.as_mut() else {
+        panic!("expected direct index");
+    };
+    **base = E::Binding { id: 1 };
+    assert!(project_header(&wrong_extent).is_err());
+
+    let mut moved_byte = body.clone();
+    let S::Let { initializer: E::Compare { left, .. }, .. } = &mut moved_byte.statements[CAPACITY_END] else {
+        panic!("expected first ordinary header read");
+    };
     let E::Index { index, .. } = left.as_mut() else {
         panic!("expected direct index");
     };
-    **index = E::Integer {
-        ty: Usize,
-        value: "9".into(),
+    **index = E::Integer { ty: Usize, value: "9".into() };
+    assert!(project_header(&moved_byte).is_err());
+
+    let mut reordered = body.clone();
+    let S::If { condition: E::LogicalOr { left, right }, .. } = &mut reordered.statements[LAYOUT - 3] else {
+        panic!("expected short-circuit header rejection");
     };
-    let damaged = inspect(&wrong_extent, sites).expect("still a classified literal access");
+    std::mem::swap(left, right);
+    assert!(project_header(&reordered).is_err());
+
+    let mut wrong_layout = body.clone();
+    let S::If { condition: E::Compare { left, .. }, .. } = &mut wrong_layout.statements[LAYOUT] else {
+        panic!("expected layout decision boundary");
+    };
+    let E::DirectCall { reference, .. } = left.as_mut() else {
+        panic!("expected exact layout pin");
+    };
+    reference.required_contract_hash = "f".repeat(64);
+    assert!(project_header(&wrong_layout).is_err());
+
+    // Retain the independent exact extent oracle even though the earlier
+    // structural check now rejects this changed index.
+    let mut damaged = inspect(body, sites).expect("exact ordinary header");
+    damaged.reads[0].index = Index::Header(9);
     assert!(replay(&damaged, capacity).is_err());
 
     let mut stale_capacity = capacity.clone();
