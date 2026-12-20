@@ -3992,6 +3992,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-025 source-derived model for direct ByteSlice indexing](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md)
   - [Proof Obligation Benchmark — exact remaining ordinary route blockers](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md)
   - [Fresh ordinary Toolchain run for the three open c3 obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md)
+  - [POB-028 O1 — ordinary detached-record result and frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4363,6 +4364,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [CPU brackets for delegated native reads and task-side observations](research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md)
   - [TCP transport after native task cancellation acknowledgment](research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md)
   - [RT-26 maintained executor quota reachability](research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md)
+  - [RT-26 — Maintained provider and interval-accounting wiring](research/runtime-and-systems/RT-26/RT-26-MAINTAINED-PROVIDER-WIRING.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
