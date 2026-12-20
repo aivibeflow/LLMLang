@@ -1,5 +1,6 @@
 """Independently verify matched domain compatibility and ordinary request outcomes."""
 from collections import Counter
+from copy import deepcopy
 import json
 from pathlib import Path
 import re
@@ -75,8 +76,9 @@ def verify(receipt):
         assert final["response"]["code"]=="VerificationFailed" and final["expected_tool_success"] is False
         evidence=[f["evidence"] for f in final["response"]["verification"]["failures"]
                   if f["kind"]=="managed-publication-rejected" and f["evidence"]["phase"]=="publication"]
-        assert evidence and all(e["before"]=={f"{roles['source']}.balance":8,f"{roles['destination']}.balance":5}
-                                and e["after"]=={f"{roles['source']}.balance":6,f"{roles['destination']}.balance":6}
+        sentinel={"marker":29} if "marker" in layout["fields"] else {}
+        assert evidence and all(e["before"]=={f"{roles['source']}.balance":8,f"{roles['destination']}.balance":5,**sentinel}
+                                and e["after"]=={f"{roles['source']}.balance":6,f"{roles['destination']}.balance":6,**sentinel}
                                 and e["contract_hash"]==ids["static"] for e in evidence)
         assert receipt["layouts"][tag]["v2_archive_unchanged_file_count"]>0
         result[tag]={"ordinary_calls":len(selected),"closed_verified_versions":2,
@@ -88,6 +90,25 @@ def verify(receipt):
 
 
 if __name__=="__main__":
-    expanded=[verify(json.loads(Path(x).read_bytes())) for x in sys.argv[1:]]
+    actual=[json.loads(Path(x).read_bytes()) for x in sys.argv[1:]]
+    expanded=[verify(x) for x in actual]
     assert expanded and all(x==expanded[0] for x in expanded)
-    print(json.dumps(expanded[0],sort_keys=True,indent=2))
+    refused=[]
+    for kind in ("changed-proof-implementation","changed-padded-sentinel","changed-static-authoring-revision"):
+        altered=deepcopy(actual[0])
+        if kind=="changed-proof-implementation":
+            row=next(x for x in altered["ordinary"] if x["method"]=="verify_workspace")
+            row["response"]["report"]["report"]["managed_region_checks"][0]["implementation_hash"]="0"*64
+        elif kind=="changed-padded-sentinel":
+            row=next(x for x in altered["ordinary"] if x["label"]=="padded" and x["method"]=="commit_workspace" and not x["expected_tool_success"])
+            row["response"]["verification"]["failures"][0]["evidence"]["after"]["marker"]=30
+        else:
+            picks=[x for x in altered["ordinary"] if x["method"]=="inspect_workspace"]
+            picks[1]["response"]["revision"]+=1
+        try:
+            verify(altered)
+        except AssertionError:
+            refused.append(kind)
+        else:
+            raise RuntimeError("wrong archived evidence was counted: "+kind)
+    print(json.dumps({"scoped_outcomes":expanded[0],"offline_faults_refused":refused},sort_keys=True,indent=2))
