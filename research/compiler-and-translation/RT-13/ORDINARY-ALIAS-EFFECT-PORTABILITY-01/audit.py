@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from itertools import product
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -66,8 +67,11 @@ def classify(data):
     for variant, disposition in authoring.items():
         if disposition["stage"] == "published":
             sources = {"make": "make", "direct": "direct", "aliased": "aliased" if variant == "positive" else variant}
-            need(disposition["source_roles"] == sources and disposition["stored_bodies"] == {
-                public: bodies[source]["canonicalBody"] for public, source in sources.items()}, "wrong saved source")
+            token = re.compile(r"::|!=|==|[A-Za-z0-9_]+|[^\s]")
+            need(disposition["source_roles"] == sources and {
+                public: token.findall(body) for public, body in disposition["stored_bodies"].items()
+            } == {public: token.findall(bodies[source]["canonicalBody"]) for public, source in sources.items()},
+                 "wrong saved source tokens")
             need(len(set(disposition["implementations"].values())) == 3, "unexpected implementation roster")
         else:
             need(disposition["stage"] in {"author", "publication"} and disposition["code"] != "unknown",

@@ -101,7 +101,13 @@ def author(client, variant, scratch):
     records = json.loads((path / "functions.json").read_bytes())
     stored = {k: next(record["canonicalBody"] for record in records if record["implHash"] == oid)
               for k, oid in names.items()}
-    assert stored == {public: BODIES[source]["canonicalBody"] for public, source in selected.items()}
+    intended = {public: BODIES[source]["canonicalBody"] for public, source in selected.items()}
+    # No literals contain whitespace. Preserve the exact lexical token sequence,
+    # including compound punctuation, across the server's body printer.
+    token = re.compile(r"::|!=|==|[A-Za-z0-9_]+|[^\s]")
+    assert {key: token.findall(value) for key, value in stored.items()} == {
+        key: token.findall(value) for key, value in intended.items()
+    }, (stored, intended)
     metadata = json.loads((path / "package.json").read_bytes())
     assert metadata["snapshot_id"] == published["snapshot_id"]
     return {**prefixed, "stage": "published", "snapshot": published["snapshot_id"],
