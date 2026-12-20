@@ -1,0 +1,14 @@
+{
+  "namespace":"pob028_copy",
+  "version":"1",
+  "edition":"2.5.8.1.1",
+  "function":"advance",
+  "signature":"(target: U8, other: U8) -> Structure<pob028_copy.Snapshot>",
+  "clause":"record_result(target_after = target + 1, other_after = other)",
+  "record":[{"name":"target_after","type":"U16"},{"name":"other_after","type":"U8"}],
+  "source":{
+    "reference":"{ record::pob028_copy::Snapshot { target_after: (target as U16) + 1u16, other_after: other } }",
+    "frame_zero":"{ record::pob028_copy::Snapshot { target_after: (target as U16) + 1u16, other_after: 0u8 } }",
+    "locals_only":"{ let detached = record::pob028_copy::Snapshot { target_after: (target as U16) + 1u16, other_after: other }; detached }"
+  }
+}
