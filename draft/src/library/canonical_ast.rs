@@ -42,6 +42,8 @@ pub mod framing_index;
 pub mod framing_collection;
 pub mod framing_record;
 pub mod framing_spans;
+pub mod framing_digest_match_archive;
+pub mod framing_hex_key_archive;
 pub mod framing_stdout;
 pub mod framing_read_file;
 pub mod frame_validator;
@@ -51,6 +53,8 @@ pub mod byte_expression_source;
 pub mod byte_renderer_source;
 pub mod renderer_header;
 pub mod shared_byte_match;
+pub mod ordinary_validator_source;
+pub mod validator_calls_source;
 pub mod validator_cells_source;
 pub mod validator_dispatch_source;
 mod capacity_pair;
@@ -66,6 +70,7 @@ pub mod file_open;
 pub mod file_seek;
 pub mod file_seek_active;
 pub mod bootstrap_stdio;
+pub mod bootstrap_stdio_forward;
 pub mod bootstrap_launcher;
 pub mod bootstrap_run_frame;
 pub mod stdio_entry;
@@ -225,6 +230,10 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         framing_record::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_spans::KIND {
         framing_spans::canonical_body(ast)?
+    } else if ast["body"]["kind"] == framing_digest_match_archive::KIND {
+        framing_digest_match_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == framing_hex_key_archive::KIND {
+        framing_hex_key_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_stdout::KIND {
         framing_stdout::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_read_file::KIND {
@@ -247,6 +256,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_seek_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {
         bootstrap_stdio::canonical_body(ast)?
+    } else if ast["body"]["kind"] == bootstrap_stdio_forward::KIND {
+        bootstrap_stdio_forward::Forward::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "stdio_entry" {
         stdio_entry::StdioEntry::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "generic_vector_extend" {

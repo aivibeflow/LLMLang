@@ -395,7 +395,7 @@ pub(super) fn check(
         native::compile(&output, &path, TARGET, false, optimize, Some(&server.root))?;
         assert!(
             path.is_file(),
-            "ordinary detached compiler omitted the renderer artifact"
+            "ordinary detached compiler omitted the library artifact"
         );
     }
 

@@ -2,6 +2,8 @@
 
 #[path = "read_exact_loop_native.rs"]
 mod native_comparison;
+#[path = "read_exact_loop_obligations.rs"]
+mod obligation_comparison;
 
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
@@ -510,7 +512,18 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     let query = hash(&("llmlang-read-exact-candidate-loop/v1", &evidence))?;
     println!("Exact ordinary read_exact conditional loop {query}");
     let rust = native_comparison::check(&server, owner, &evidence, &query, &operation, &proof)?;
-    let native_query = rust["query_hash"].as_str().expect("native comparison query");
-    println!("Exact ordinary read_exact private Rust comparison {native_query}");
+    let native_query = rust.evidence()["query_hash"]
+        .as_str()
+        .expect("native comparison query");
+    println!(
+        "Exact ordinary read_exact private Rust comparison {native_query} ({}, observed Linux profiles {})",
+        rust.evidence()["status"], rust.evidence()["observed_kernel_profiles"]
+    );
+    let obligations =
+        obligation_comparison::check(&server, owner, &evidence, &query, &rust, &proof)?;
+    let obligation_query = obligations["query_hash"]
+        .as_str()
+        .expect("candidate obligation query");
+    println!("Exact ordinary read_exact candidate obligations {obligation_query}");
     Ok(())
 }

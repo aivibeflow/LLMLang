@@ -3,8 +3,12 @@
 
 #[path = "ordinary_correspondence.rs"]
 mod ordinary_correspondence;
+#[path = "ordinary_control_coverage.rs"]
+mod ordinary_control_coverage;
 #[path = "ordinary_header_access.rs"]
 mod ordinary_header_access;
+#[path = "ordinary_named_replay.rs"]
+mod ordinary_named_replay;
 #[path = "ordinary_numeric.rs"]
 mod ordinary_numeric;
 #[path = "ordinary_prefix_bounds.rs"]
@@ -366,18 +370,35 @@ pub(crate) fn check_controls(
     let guarded_named = NamedFunctionText::render_frame_validator_candidate(&guarded_ordinal)
         .map_err(validation)?;
     let guarded_ordinal = syn::parse_str(&guarded_named).map_err(validation)?;
-    ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
+    let correspondence = ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
     let reauthored = project(&guarded_ordinal)?;
     let header = ordinary_header_access::check_controls(&reauthored, &sites, package)?;
     let prefix = ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
-    ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
-    ordinary_numeric::check_controls(&original, &reauthored, &header, &prefix)?;
+    let record = ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
+    let numeric = ordinary_numeric::check_controls(&original, &reauthored, &header, &prefix)?;
+    ordinary_control_coverage::check(
+        &reauthored,
+        &prefix,
+        ordinary_control_coverage::Queries {
+            correspondence: &correspondence,
+            header: &header,
+            prefix: &prefix.query_hash,
+            record_and_tail: &record.bounds,
+            block_state: &record.state,
+            dispatch: &record.dispatch,
+            numeric: &numeric,
+        },
+        &sites,
+        package,
+        &providers,
+    )?;
     let reauthored_hash = reauthored.body_hash().map_err(validation)?;
     assert_ne!(reauthored_hash, original.body_hash().map_err(validation)?);
     let envelope = AstEnvelope {
         encoding_version: AST_ENCODING_VERSION,
         body: reauthored.clone(),
     };
+    ordinary_named_replay::check(&guarded_named, signature, &envelope, package, &providers)?;
     assert!(
         NamedFunctionText::from_typed_compound(&guarded_named, signature, &envelope)
             .map_err(validation)?

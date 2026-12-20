@@ -476,13 +476,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "162c5792ee4a84b465552198eb88bdfeacadbd250bec73f274ab779737af42d7",
       "impl_hash": "1d23ce4385dd38b417f0e9eafba160795775a5b08b5d83d806a765d562a63ba7",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "8de0345231214e42227d5b54e330f2a5b1c7091eb25928b54999384905917ba6",
@@ -2046,13 +2044,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 8, column 22: expression outside the callable-source fragment"
-      },
+      "body_hash": "04dae832400417491a3f302a3212ceedffaa81f80071a7ba61ed525716f99f89",
       "impl_hash": "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "no admission mechanism selects the row: the signature surface (key: ByteSlice, material: ByteSlice) -> Bool and the body \"\\n{\\n    // This routine runs after the typed signature check has validated the ke\" stay outside the scalar and float fragments (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "e1621d41b039d5dd7196c7046689643d5680735f20d78a6848c19f2402bed5bf",

@@ -31,6 +31,7 @@ mod file_write_all;
 #[cfg(test)]
 mod file_read_exact_candidate;
 mod stdio_entry;
+mod bootstrap_stdio_forward;
 mod file_release;
 mod file_close;
 mod file_seek;
@@ -2075,6 +2076,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.bootstrap_stdio_forward_body()? {
+            return Ok(body);
+        }
         if let Some(body) = self.layout_size_body()? {
             return Ok(serde_json::to_value(body)?);
         }

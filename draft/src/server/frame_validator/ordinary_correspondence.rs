@@ -242,7 +242,7 @@ pub(super) fn check_controls(
     ordinary: &Block,
     signature: &FunctionSignature,
     package: &Package,
-) -> Result<()> {
+) -> Result<String> {
     let baseline = syn::parse_str(source).map_err(validation)?;
     let original = project_named_byte_body(package, signature.clone(), &baseline)?;
     let sites = checked_calls(&original).map_err(validation)?;
@@ -269,5 +269,5 @@ pub(super) fn check_controls(
         assumptions,
     ))?;
     println!("Exact ordinary validator structural correspondence {evidence} under returning typed providers");
-    Ok(())
+    Ok(evidence)
 }

@@ -129,12 +129,18 @@ fn same_access_roles(original: &[Access], ordinary: &[Access]) -> bool {
         })
 }
 
+pub(super) struct CheckedRecordQueries {
+    pub(super) bounds: String,
+    pub(super) state: String,
+    pub(super) dispatch: String,
+}
+
 /// Recompute ordinary access bounds using the original arithmetic kernels.
 pub(super) fn check_controls(
     original: &ScalarBody,
     ordinary: &ScalarBody,
     prefix: &CheckedPrefix,
-) -> Result<()> {
+) -> Result<CheckedRecordQueries> {
     let body_hash = ordinary.body_hash().map_err(validation)?;
     if prefix.body_hash != body_hash {
         return Err(validation(
@@ -275,11 +281,12 @@ pub(super) fn check_controls(
         "llmlang-ordinary-validator-block-state/v1",
         native::LINUX_X86_64,
         &prefix.query_hash,
-        query,
+        &query,
         state,
     ))?;
     println!("Exact ordinary validator block state {state_query}; 256 supported counts");
-    check_dispatch_controls(original, ordinary, &state_query)
+    let dispatch = check_dispatch_controls(original, ordinary, &state_query)?;
+    Ok(CheckedRecordQueries { bounds: query, state: state_query, dispatch })
 }
 
 /// Compare the ordinary typed paths with the checked rule table.
@@ -287,7 +294,7 @@ fn check_dispatch_controls(
     original: &ScalarBody,
     ordinary: &ScalarBody,
     state_query: &str,
-) -> Result<()> {
+) -> Result<String> {
     let previous = checked_dispatch(original).map_err(validation)?;
     let current = checked_ordinary_dispatch(ordinary).map_err(validation)?;
     let fail = || validation("ordinary validator dispatch differs from the checked rule table");
@@ -320,5 +327,5 @@ fn check_dispatch_controls(
         "Exact ordinary validator dispatch {query}; {} ordered rule arms",
         current.arms.len()
     );
-    Ok(())
+    Ok(query)
 }

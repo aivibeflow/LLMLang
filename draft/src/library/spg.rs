@@ -728,6 +728,12 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
                     return Err(invalid("functions: archived framing collection is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_hex_key_archive::KIND {
+                    return Err(invalid("functions: archived hexadecimal key decoder is available only for comparison"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_digest_match_archive::KIND {
+                    return Err(invalid("functions: archived digest verification caller is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_spans::KIND {
                     return Err(invalid("functions: archived record span parser is available only for comparison"));
                 }
@@ -750,6 +756,9 @@ fn check_semantic_record(
                     return Err(invalid("functions: archived File seek is available only for comparison"));
                 }
                 canonical_ast::file_seek_active::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio_forward::KIND {
+                    return Err(invalid("functions: active bootstrap stdio forward is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio::KIND {
                     return Err(invalid("functions: archived bootstrap stdio is available only for comparison"));
                 }

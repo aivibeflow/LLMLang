@@ -190,3 +190,64 @@ historical dependencies. The [record guard](../draft/src/library/spg.rs)
 refuses this comparison form at storage and before insertion in either
 the [local or linked graph](../draft/src/library/graph.rs). The focused
 test exercises all three paths. The final U141 and U142 reviews remain open.
+
+## Linux socket layout and private frame comparisons
+
+An independent source review traced the ordinary `linux_net` layout path
+and the two comparison fixtures at
+[`e436ecd1`](https://github.com/aivibeflow/LLMLang/commit/e436ecd19c6e5cc5af040b66eb6b9516dbcea0c5).
+It checked retained test results alongside ADR-082 VER-ARCH-005 through
+VER-ARCH-007 and the exact primitive boundary in ADR-040. The review used
+existing tests and did not rerun workloads. It covers these three paths
+only and leaves U141 and U142 open.
+
+```mermaid
+flowchart TD
+    Reader["Named source and exact selected identities"]
+    Reader --> Socket["SockaddrIn layout and ordinary native route"]
+    Reader --> Render["Guarded renderer with vector provider receipts"]
+    Reader --> Read["Private read_exact with File.read receipts"]
+    Socket --> Replay["Cold File and SQLite build and byte oracle"]
+    Render --> Compile["Conditional checks and detached Rust compilation"]
+    Read --> Observe["Bounded Linux runs of a detached executable"]
+```
+
+The endpoints distinguish ordinary package replay, detached source
+compilation and bounded executable observations.
+
+- The layout-size path rederives the same local TypeHash, declaration,
+  LayoutHash and Linux SysV ABI version for verification input and
+  assembled Rust. It binds the owner VersionHash and rechecks the
+  `repr(C)` type, layout assertions and `size_of` call. The constructor
+  independently rederives the exact record layout. The cold File and
+  SQLite witness checks all 65,536 port values and the size at O0 and
+  O3. Separate equality and rule-free packages pass while an incorrect
+  public equality fails verification and commit. The inspected route
+  has no proof or native admission discrepancy. Its geometry oracle
+  supplies no kernel socket-operation observation. [Size checks](../draft/src/server/layout_size.rs)
+  · [Constructor checks](../draft/src/server/structural_result.rs)
+  · [Cold MCP fixture](../draft/build/server/tests/active_linux_net_boundary_e2e.py)
+- The guarded renderer checks 255 local sites and the maximum successful
+  lengths of 164,931 and 329,862 bytes. It then compares the exact
+  selected provider edges and 7 clone and 96 append call sites in
+  assembled Rust. Query
+  `23f7253e446e9cdc5dfb030870bd261a99eee84326868087bf9d37df1cfb63ac`
+  checks the detached library at O0 and O3. The original assertion
+  described the library as the renderer artifact. The assertion now
+  identifies the detached library, whose compilation establishes
+  source and type consistency. Retention of the private renderer
+  function in the object remains unverified. The `Vec::reserve` failure
+  policy also remains open. The registered clone trap is reached on a
+  post-reservation push error. [Detached comparison](../draft/src/server/startup_frame/renderer_joint_preflight.rs)
+  · [Length replay](../draft/src/server/startup_frame/renderer_successful_length.rs)
+- The private `read_exact` witness checks the actual selected reader and
+  wrapper edges and the Rust result and transfer-error layout. The Linux
+  executable observes complete reads, partial EOF, a nonblocking error
+  after two bytes, zero-length read and invalid access. Retained O0 and
+  O3 query `c59a0a3e6ef603f326f8e76022b06a39869deecdb9e752b99a459c802d6607d8`
+  preserves the open errno write frame and general termination. The test
+  used the same comparison label on hosts where it assembled the source
+  without running the witness. The source-only branch now reports a
+  separate status and the output lists which Linux profiles ran.
+  [Private native witness](../draft/src/server/read_exact_loop_native.rs)
+  · [Conditional loop replay](../draft/src/server/read_exact_loop_comparison.rs)

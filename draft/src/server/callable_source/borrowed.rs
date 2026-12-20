@@ -659,6 +659,7 @@ impl Lower<'_> {
         narrowed: Option<AuthoredExpression>,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
         use crate::unified_source;
+        use canonical::validator_calls_source;
         let kinds = &declaration.typed["parameters"];
         llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
             .map_err(validation)?;
@@ -700,24 +701,14 @@ impl Lower<'_> {
         let name = self.binding_path(path)?;
         let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
         let signed = BodyType::Scalar(ScalarType::I32);
+        let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
         let (offset, offset_type) = match (narrowed, unparenthesized(offset)) {
             (Some(narrowed), _) => (narrowed, signed.clone()),
-            (None, Expr::Cast(cast)) if cast.attrs.is_empty()
-                && implementation == canonical::ACTIVE_BOOTSTRAP_FRAME_LAYOUT
-                && matches!(cast.ty.as_ref(), syn::Type::Path(path)
-                    if path.qself.is_none() && path.path.is_ident("I32")) =>
-            {
-                let (operand, ty) = self.expr(&cast.expr)?;
-                if ty != BodyType::Scalar(ScalarType::Usize) {
-                    return Err(diagnostic(cast.span(), "frame count narrowing requires USize"));
-                }
-                (AuthoredExpression::IntegerConversion {
-                    source: ScalarType::Usize,
-                    target: ScalarType::I32,
-                    mode: canonical::ConversionMode::Proof,
-                    operand: Box::new(operand),
-                }, signed.clone())
-            }
+            (None, Expr::Cast(cast)) => match validator_calls_source::layout_count(cast, &reference) {
+                Some(operand) => validator_calls_source::layout_count_conversion(self.expr(operand)?)
+                    .ok_or_else(|| diagnostic(cast.span(), "frame count narrowing requires USize"))?,
+                None => self.expr(offset)?,
+            },
             (None, _) => self.expr(offset)?,
         };
         if !self.slot(&name).is_some_and(|slot| slot.ty == shared) || offset_type != signed {
@@ -725,7 +716,6 @@ impl Lower<'_> {
         }
         let signature = DirectCallSignature::borrowed(vec![shared, signed.clone()], signed.clone())
             .map_err(validation)?;
-        let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
         Ok(Some((AuthoredExpression::DirectCall {
             reference, signature, arguments: vec![AuthoredExpression::Name(name), offset],
         }, signed)))

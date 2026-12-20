@@ -41,6 +41,7 @@ mod bootstrap_scoped_command_projector;
 mod launch_arguments;
 mod startup_frame;
 mod file_seek_diagnostic;
+mod bootstrap_stdio_forward;
 mod file_seek_native;
 mod linear_certificate;
 mod frame_layout;
@@ -105,6 +106,10 @@ mod framing_collection_comparison;
 mod framing_record_comparison;
 #[cfg(test)]
 mod framing_spans_comparison;
+#[cfg(test)]
+mod framing_digest_match_archive_comparison;
+#[cfg(test)]
+mod framing_hex_key_archive_comparison;
 #[cfg(test)]
 mod framing_stdout_comparison;
 #[cfg(test)]
@@ -900,6 +905,7 @@ impl Server {
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
             let error = native_resource::stdio_shape::with_close_selection(self, current, error);
             let error = file_seek_diagnostic::with_provider(self, current, error);
+            let error = bootstrap_stdio_forward::with_provider(self, current, error);
             startup_frame::with_io_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;

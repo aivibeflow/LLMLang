@@ -272,6 +272,15 @@ fn build_witness(
     Ok(owner)
 }
 
+/// Exact comparison evidence produced only by the checked private emission.
+pub(super) struct CheckedNative(Value);
+
+impl CheckedNative {
+    pub(super) fn evidence(&self) -> &Value {
+        &self.0
+    }
+}
+
 /// Check the privately emitted caller against the actual selected Linux reader and raw wrapper.
 pub(super) fn check(
     server: &Server,
@@ -280,7 +289,7 @@ pub(super) fn check(
     source_query: &str,
     operation: &FileTransfer,
     proof: &read_prefix::NativeFileTransfer,
-) -> Result<Value> {
+) -> Result<CheckedNative> {
     let reader = llmlang_spg::canonical_ast::DirectCall {
         impl_hash: READ.into(),
         required_contract_hash: PREFIX.into(),
@@ -333,8 +342,13 @@ pub(super) fn check(
             profiles.push(profile);
         }
     }
+    let status = if profiles.is_empty() {
+        "CHECKED_PRIVATE_SOURCE_COMPARISON"
+    } else {
+        "CHECKED_PRIVATE_NATIVE_COMPARISON"
+    };
     let mut evidence = json!({
-        "status": "CHECKED_PRIVATE_NATIVE_COMPARISON",
+        "status": status,
         "target": target,
         "source_query": source_query,
         "selected_reader_query": proof.evidence["query_hash"],
@@ -353,5 +367,5 @@ pub(super) fn check(
         "llmlang-read-exact-native-comparison/v1",
         &evidence
     ))?);
-    Ok(evidence)
+    Ok(CheckedNative(evidence))
 }

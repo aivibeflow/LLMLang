@@ -16,7 +16,7 @@ pub(super) fn check_controls(
     ordinary: &ScalarBody,
     header: &str,
     prefix: &CheckedPrefix,
-) -> Result<()> {
+) -> Result<String> {
     let body_hash = ordinary.body_hash().map_err(validation)?;
     if prefix.body_hash != body_hash {
         return Err(validation("ordinary numeric replay requires its exact checked prefix"));
@@ -54,5 +54,5 @@ pub(super) fn check_controls(
         "Exact ordinary validator numeric bounds {query}; {} arithmetic sites and {} conversions",
         bounds["arithmetic_count"], bounds["proof_conversion_count"]
     );
-    Ok(())
+    Ok(query)
 }

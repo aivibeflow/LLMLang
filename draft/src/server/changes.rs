@@ -1517,6 +1517,13 @@ fn put_unified_function(
     {
         return super::frame_validator::require_whole_body_verification(package, parsed, source, provided, (arch, os));
     }
+    if owner == super::bootstrap_stdio_forward::OWNER {
+        if let Some(operation) = super::bootstrap_stdio_forward::operation(source) {
+            let import = pinned_native_import(package, "stdlib")?;
+            return Err(super::bootstrap_stdio_forward::refusal(package, parsed, source, provided,
+                (arch, os), operation, import)?);
+        }
+    }
     if source.contains("stdout") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {
