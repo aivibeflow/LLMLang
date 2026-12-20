@@ -212,6 +212,8 @@ mod errno_framing_comparison;
 #[cfg(test)]
 mod errno_access_archive_comparison;
 #[cfg(test)]
+mod libc_archive_comparison;
+#[cfg(test)]
 mod borrowed_iterator_comparison;
 mod suffix_proof;
 mod pointer_origin;

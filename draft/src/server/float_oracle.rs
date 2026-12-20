@@ -5544,6 +5544,11 @@ mod published_rows_tests {
                     {
                         assert!(comparisons.insert(id, comparison).is_none(), "duplicate libc comparison");
                     }
+                    for (id, comparison) in crate::libc_archive_comparison::compare(&package)
+                        .expect("archived libc C veneer comparisons")
+                    {
+                        assert!(comparisons.insert(id, comparison).is_none(), "duplicate libc comparison");
+                    }
                     comparisons
                 }
                 "packages/linux_net" => crate::layout_projection::compare(&package)
