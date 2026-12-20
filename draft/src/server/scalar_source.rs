@@ -1561,6 +1561,13 @@ pub(crate) mod canonical_ast_tests {
     /// call the candidate's own functions.
     pub(crate) trait InterfaceCalls {
         fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)>;
+
+        /// Execute a resolved package call in a fixture that supplies its provider semantics.
+        fn package_call(
+            &self, _reference: &llmlang_spg::canonical_ast::PackageCall, _arguments: &mut [Value],
+        ) -> Value {
+            panic!("no package provider semantics for this fixture")
+        }
     }
 
     /// The call-free evaluator: every interface call panics.
@@ -1624,7 +1631,23 @@ pub(crate) mod canonical_ast_tests {
                 let byte = number_of(&expression(operand, bindings, calls));
                 json!(u8::try_from(byte).expect("fixture byte conversion is lossless"))
             }
-            Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
+            Expression::PackageCall { reference, signature, arguments } => {
+                let llmlang_spg::canonical_ast::PackageCallSignature::Specialized {
+                    argument_roles, ..
+                } = signature else { panic!("fixture package call must be specialized"); };
+                let mut values: Vec<_> = arguments.iter()
+                    .map(|argument| expression(argument, bindings, calls)).collect();
+                let result = calls.package_call(reference, &mut values);
+                for (argument, (role, value)) in arguments.iter().zip(argument_roles.iter().zip(values)) {
+                    if *role == llmlang_spg::canonical_ast::ArgumentRole::Exclusive {
+                        let Expression::Binding { id } = argument
+                        else { panic!("fixture exclusive argument must name its owner"); };
+                        bindings.insert(*id, value);
+                    }
+                }
+                result
+            }
+            Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::LayoutQuery { .. }
             | Expression::RecordLiteral { .. }
             | Expression::MethodCall { .. }
             | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
@@ -2007,6 +2030,10 @@ pub(crate) mod canonical_ast_tests {
                     return (Flow::Exit(expression(value, &mut bindings, calls)), bindings);
                 }
                 Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
+                Statement::Discard { value: value @ Expression::PackageCall { .. } } => {
+                    expression(value, &mut bindings, calls);
+                    Flow::Normal
+                }
                 Statement::Discard { .. } => panic!("discard outside branch fixture"),
                 Statement::Match { scrutinee, arms, temporary } => {
                     // The constructor match over a closed sum: the first

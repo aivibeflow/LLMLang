@@ -4486,6 +4486,59 @@ mod tests {
     }
 
     #[test]
+    fn archived_renderer_candidate_matches_independent_frame_corpus() {
+        use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
+        struct RendererVectors(BTreeMap<String, canonical::PackageCall>);
+        impl InterfaceCalls for RendererVectors {
+            fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)> {
+                panic!("unexpected direct renderer fixture call {implementation}")
+            }
+
+            fn package_call(&self, reference: &canonical::PackageCall, arguments: &mut [Value]) -> Value {
+                assert_eq!(self.0.get(&reference.qualified_interface), Some(reference));
+                match (reference.qualified_interface.as_str(), arguments) {
+                    ("stdlib.to_vec", [source]) => Value::Array(source.as_array().unwrap().clone()),
+                    ("stdlib.extend_from_slice", [output, source]) => {
+                        output.as_array_mut().unwrap().extend(source.as_array().unwrap().iter().cloned());
+                        Value::Null
+                    }
+                    _ => panic!("unexpected renderer fixture requirement {reference:?}"),
+                }
+            }
+        }
+
+        let package = llmlang_spg::load(
+            &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let row = &package.tables["functions"][canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER];
+        let imports = crate::bootstrap_calls::byte_vectors(&package).unwrap();
+        let body = project_with_imports(
+            &package, package.function_signature(row).unwrap(),
+            row["canonical_body"].as_str().unwrap(), &imports,
+        ).unwrap();
+        assert_eq!(body.body_hash().unwrap(),
+            "719388ae866ca3ad6b6f1762fa4d3eb865b6c4d0b87b4a3bbeac0b1bc9d77953");
+        let reference = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/bootstrap_renderer_reference.py");
+        let oracle = std::process::Command::new("python3").arg("-B").arg(reference).arg("--json")
+            .output().expect("run independent renderer reference");
+        assert!(oracle.status.success(), "{}", String::from_utf8_lossy(&oracle.stderr));
+        let cases: Vec<Value> = serde_json::from_slice(&oracle.stdout).unwrap();
+        assert!(!cases.is_empty());
+        let providers = RendererVectors(imports);
+        for case in &cases {
+            let bindings = BTreeMap::from([
+                (0, case["frame"].clone()), (1, case["helper"].clone()), (2, case["arity"].clone()),
+            ]);
+            let (output, _) = run_with_calls(&body.statements, bindings, &providers);
+            assert_eq!(output.as_ref(), Some(&case["expected"]), "{}", case["name"]);
+        }
+        println!("full typed renderer compared with {} independent observations", cases.len());
+    }
+
+    #[test]
     fn archived_renderer_keeps_record_stride_and_inner_unit_measure() {
         let package = llmlang_spg::load(
             &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),

@@ -3008,6 +3008,26 @@ guard permits a byte overflow. The queries assume validator success
 and do not supply a proof of validator success or a renderer
 publication contract.
 
+The [independent renderer corpus](draft/build/server/tests/bootstrap_renderer_reference.py)
+decodes instruction records and constructs output text from opcode,
+header, helper arity and block state. It supplies 595 observations
+covering every byte opcode inside and outside a block, header and
+arity choices, allocation boundaries, and record counts up to 256.
+The correspondence test compiles the exact archived emission at O0
+and O3 with overflow checks enabled. The candidate interpreter runs
+the same cases through the complete typed AST with the two pinned
+vector requirements. The observation is the final output bytes,
+including empty returns. This bounded comparison supplies neither
+an independent BodyHash nor a general frame-safety proof, so the
+U018 count stays unchanged.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  archived_scalar_renderer_preserves_body_and_exact_calls -- --nocapture
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  archived_renderer_candidate_matches_independent_frame_corpus -- --nocapture
+```
+
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
   shipped_renderer_header_keeps_ordered_tuple_observations

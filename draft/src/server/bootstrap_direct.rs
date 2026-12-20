@@ -316,6 +316,17 @@ fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
     };
     check(&bootstrap, &file)?;
 
+    let work = tempfile::tempdir().map_err(validation)?;
+    let emitted = work.path().join("archived_renderer.rs");
+    std::fs::write(&emitted, &bootstrap.output.source).map_err(validation)?;
+    let reference = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/bootstrap_renderer_reference.py");
+    let replay = std::process::Command::new("python3")
+        .arg("-B").arg(reference).arg("--native-source").arg(emitted)
+        .output().map_err(validation)?;
+    assert!(replay.status.success(), "{}\n{}",
+        String::from_utf8_lossy(&replay.stdout), String::from_utf8_lossy(&replay.stderr));
+    print!("{}", String::from_utf8_lossy(&replay.stdout));
+
     for (before, after) in [
         (quote!(offset += 5), quote!(offset += 4)),
         (quote!(&(header)[..]), quote!(&(header)[..1])),
