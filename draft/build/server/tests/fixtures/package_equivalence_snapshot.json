@@ -1620,13 +1620,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 1, column 25: resolved interface calls are outside this projection (slice::len is the only admitted qualified form)"
-      },
+      "body_hash": "764795de75ce70ae0d14472958dc8e045928c4e2d0d6899008bb0167c6b5d20f",
       "impl_hash": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "3b1f315af7d305e2b3051d692b0da3f2c8a2c3265416cca4be5eef1b869cf408",
@@ -2590,13 +2588,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "1beb645bd97487f204ea24f5da449327295100b5e14a3afdccada8bdab5e3c7d",
       "impl_hash": "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "2db09b6d94dada9c53f450eda9b2ddc9ddf61cc65d67b57da784edb537cc94b8",
@@ -3187,13 +3183,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "886ec055cf4e62eb5fc09e9beff4acc9d65946c5b7b1627c39abf72051ba8fc1",
       "impl_hash": "a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "d075a9b7633ec57bda4d60cc41108ae520b0bf8fdff35bc0beb0267b7f2a3289",

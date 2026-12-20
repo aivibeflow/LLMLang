@@ -240,6 +240,10 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
         super::bootstrap_launcher_comparison::compare(package, &bootstrap, &file)?,
     );
     pairs.insert(
+        super::bootstrap_run_frame_comparison::IMPLEMENTATION.into(),
+        super::bootstrap_run_frame_comparison::compare(package, &bootstrap, &file)?,
+    );
+    pairs.insert(
         super::bootstrap_validator_comparison::IMPLEMENTATION.into(),
         super::bootstrap_validator_comparison::compare(package, &bootstrap, &file)?,
     );

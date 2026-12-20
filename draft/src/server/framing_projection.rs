@@ -219,6 +219,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.insert(super::framing_enum_comparison::ENUM.into(), enumeration);
     let map_entry = super::framing_map_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_map_comparison::ENTRY.into(), map_entry);
+    for (implementation, comparison) in super::framing_collection_comparison::compare(package)? {
+        if pairs.insert(implementation, comparison).is_some() {
+            return Err(validation("duplicate archived framing collection comparison"));
+        }
+    }
     let literal = super::framing_literal_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_literal_comparison::LITERAL.into(), literal);
     let rendered_type = super::framing_type_comparison::compare(package, &bootstrap, &file)?;

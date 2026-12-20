@@ -662,6 +662,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_launcher::KIND {
                     return Err(invalid("functions: archived bootstrap launcher is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
+                    return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::frame_validator_archive::KIND {
                     return Err(invalid("functions: archived frame validator is available only for comparison"));
                 }
@@ -676,6 +679,9 @@ fn check_semantic_record(
                 }
                 if function.canonical_body["body"]["kind"] == "framing_index_comparison" {
                     return Err(invalid("functions: archived framing indexes are available only for comparison"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
+                    return Err(invalid("functions: archived framing collection is available only for comparison"));
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_read_exact::KIND {
                     return Err(invalid("functions: archived read_exact is available only for comparison"));

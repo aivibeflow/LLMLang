@@ -23,6 +23,7 @@ pub mod c_string;
 pub mod errno_framing;
 pub mod borrowed_iterators;
 pub mod framing_index;
+pub mod framing_collection;
 pub mod frame_validator;
 pub mod frame_validator_archive;
 mod capacity_pair;
@@ -36,6 +37,7 @@ pub mod file_open;
 pub mod file_seek;
 pub mod bootstrap_stdio;
 pub mod bootstrap_launcher;
+pub mod bootstrap_run_frame;
 pub mod stdio_entry;
 pub mod file_release;
 pub mod dependent_call;
@@ -146,6 +148,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         darwin_stdio_acquisition::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_launcher::KIND {
         bootstrap_launcher::canonical_body(ast)?
+    } else if ast["body"]["kind"] == bootstrap_run_frame::KIND {
+        bootstrap_run_frame::canonical_body(ast)?
     } else if ast["body"]["kind"] == frame_validator_archive::KIND {
         frame_validator_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {
@@ -156,6 +160,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         borrowed_iterators::canonical_body(ast)?
     } else if ast["body"]["kind"] == "framing_index_comparison" {
         framing_index::canonical_body(ast)?
+    } else if ast["body"]["kind"] == framing_collection::KIND {
+        framing_collection::canonical_body(ast)?
     } else if ast["body"]["kind"] == "checked_c_string" {
         c_string::canonical_active_body(ast)?
     } else if ast["body"]["kind"] == "file_acquisition" {

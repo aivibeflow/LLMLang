@@ -94,6 +94,8 @@ mod framing_literal_comparison;
 #[cfg(test)]
 mod framing_map_comparison;
 #[cfg(test)]
+mod framing_collection_comparison;
+#[cfg(test)]
 mod framing_enum_comparison;
 #[cfg(test)]
 mod framing_payload_comparison;
@@ -135,6 +137,8 @@ mod bootstrap_direct;
 mod bootstrap_call_projector_comparison;
 #[cfg(test)]
 mod bootstrap_launcher_comparison;
+#[cfg(test)]
+mod bootstrap_run_frame_comparison;
 #[cfg(test)]
 mod bootstrap_validator_comparison;
 #[cfg(test)]
