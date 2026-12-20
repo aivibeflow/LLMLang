@@ -26,7 +26,10 @@
     "layout_wide",
     "layout_portable",
     "tool_b",
-    "tool_c"
+    "tool_c",
+    "fixed_a",
+    "fixed_b",
+    "fixed_c"
   ],
   "arms": {
     "call_base": {
@@ -94,6 +97,30 @@
       "required": "provided",
       "status": "VERIFIED if applicable, otherwise preserve refusal",
       "publish": "if applicable"
+    },
+    "fixed_a": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true,
+      "fixedRevision": true
+    },
+    "fixed_b": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true,
+      "fixedRevision": true
+    },
+    "fixed_c": {
+      "family": "call",
+      "provider": "provider_a",
+      "required": "provided",
+      "status": "VERIFIED",
+      "publish": true,
+      "fixedRevision": true
     }
   },
   "matrix": "Use a persistent A catalog per family, each with a reference preview and exact repeat before publication. Author one separately named/versioned workspace per variant in the same catalog, keeping the package name identical to the corresponding fresh arm. Compare each first preview, exact repeat and ordinary commit with the same arm in its own empty catalog. Distinguish equal applicable parts from changed ones using saved role identities and process capture. Restart the A call catalog with real solver B and author the base workspace under a new version. Compare to an isolated B catalog and to A using the same exact source objects. For tool A and B use two actual 4.13.3 ELFs, so this is artifact applicability at an identical reported release. Likewise try the real 4.15.4 artifact C on the existing catalog and a fresh catalog. Both must report the same applicability and publication. A first C check must run fresh if supported and exact C repeat may reuse. Any actual refusal is a measured unsupported outcome, not a simulated version switch.",
@@ -112,7 +139,17 @@
       91
     ],
     "rpcTimeoutSeconds": 45,
-    "secondsPerSeed": 300,
+    "secondsPerSeed": 360,
     "noTimingComparison": true
+  },
+  "amendment": {
+    "originalRegistration": "486f8c1ad059fbae3f00df5b2b7fde8d891ccff9",
+    "reason": "Initial B/C switched both solver and package version. The declared source and Boogie matched but persisted non-call role IDs differed. Add restart comparisons on a fixed uncommitted workspace revision to control this scope.",
+    "design": "For each fixed arm boot a clean JSON catalog under A, author one base call at version tool-fixed and preview it. Stop the daemon. Restart on exactly the same catalog and workspace revision with A, B, or C, preview twice, then commit. Pair with an independent fresh same-version catalog using the selected solver. Expect first A restart to reuse with zero solver checks and B/C to solve. All nine original arms are repeated unchanged and preserved.",
+    "controls": [
+      "fixed_a",
+      "fixed_b",
+      "fixed_c"
+    ]
   }
 }

@@ -130,17 +130,42 @@ def author(log, label, arm):
     ])
 
 
-def exercise(client, streams, label, arm, out):
-    log = Log(client, streams)
-    out["transcript"] = log.entries
-    edited = author(log, label, arm)
-    if edited is None or "identities" not in edited:
-        return
+def verify_and_commit(log, edited):
     log.inspect(edited)
     log.call("verify_workspace", scope(edited))
     log.inspect(edited)
     log.call("verify_workspace", scope(edited))
     log.call("commit_workspace", scope(edited))
+
+
+def exercise(client, streams, label, arm, out):
+    log = Log(client, streams)
+    out["transcript"] = log.entries
+    edited = author(log, label, arm)
+    if edited is not None and "identities" in edited:
+        verify_and_commit(log, edited)
+
+
+def fixed_revision(executable, scratch, proxy, wrappers, streams, label, arm, comparison):
+    target = scratch / label
+    mode = comparison["solver"]
+    common = {"BOOGIE": str(proxy), "LC_ALL": "C"}
+    with patch.dict(os.environ, common | {"Z3": str(wrappers["z3_a"])}):
+        with server(executable, target, state_store="json", timeout=45) as client:
+            old = Log(client, streams)
+            edited = author(old, "tool_fixed", arm)
+            old.inspect(edited)
+            old.call("verify_workspace", scope(edited))
+            comparison["training"] = old.entries
+        stop_suite_daemon(target)
+    with patch.dict(os.environ, common | {"Z3": str(wrappers[mode])}):
+        with server(executable, target, state_store="json", timeout=45) as client:
+            warm = Log(client, streams)
+            comparison["same_catalog"]["transcript"] = warm.entries
+            verify_and_commit(warm, edited)
+        stop_suite_daemon(target)
+        run_catalog(executable, scratch / ("fresh-" + label), streams, "tool_fixed", arm, comparison["fresh"],
+                    stop=True)
 
 
 def run_catalog(executable, path, streams, label, arm, out, *, stop):
@@ -183,7 +208,11 @@ def capture(args):
         try:
             for label in PLAN["order"]:
                 arm = PLAN["arms"][label]
-                mode = {"tool_b": "z3_b", "tool_c": "z3_c"}.get(label, "z3_a")
+                mode = {"tool_b": "z3_b", "tool_c": "z3_c", "fixed_b": "z3_b", "fixed_c": "z3_c"}.get(label, "z3_a")
+                if arm.get("fixedRevision"):
+                    comparison = result["arms"][label] = {"same_catalog": {}, "fresh": {}, "solver": mode}
+                    fixed_revision(executable, scratch, proxy, wrappers, streams, label, arm, comparison)
+                    continue
                 target = catalog[arm["family"]]
                 if mode != "z3_a":
                     stop_suite_daemon(target)
