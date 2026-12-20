@@ -2943,9 +2943,20 @@ independent evaluator compares all 256 opcodes with both guard
 inputs varied across their relevant cases (1,024 observations).
 An overlapping arm observes guard fallthrough, and an empty-input
 control checks that a nonmatching arm skips its guard. This is a
-typed comparison fragment. The inventory now reaches the byte-literal
-comparison in `if opcode == b'<'` that selects the operator text.
-The total remains 600 matches out of 684 executable bodies.
+typed comparison fragment.
+
+The renderer's operator choice preserves the byte comparison and
+both shared literals. The allocation length choice preserves its
+byte comparison, lossless byte-to-`USize` conversions, and the
+checked arithmetic in each branch. The comparison tests all 256
+operator bytes and 50 length cases, including the maximum wide
+value and both sides of the narrow/wide selection. A division
+with zero divisor in the unselected branch checks lazy evaluation.
+The wider arithmetic range still requires the separate validator
+premise before use as a hexadecimal index.
+The inventory now reaches the operator match whose wildcard returns
+an owned empty vector from the function. Full matches remain
+600 out of 684 executable bodies.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

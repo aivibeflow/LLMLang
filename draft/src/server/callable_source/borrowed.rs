@@ -189,8 +189,9 @@ impl Lower<'_> {
             Expr::Binary(test) => test.attrs.is_empty()
                 && matches!(unparenthesized(&test.left), Expr::Path(_))
                 && matches!(unparenthesized(&test.right), Expr::Lit(syn::ExprLit {
-                    attrs, lit: syn::Lit::Int(number)
-                }) if attrs.is_empty() && matches!(number.suffix(), "" | "usize")),
+                    attrs, lit
+                }) if attrs.is_empty() && (matches!(lit, syn::Lit::Byte(_))
+                    || matches!(lit, syn::Lit::Int(number) if matches!(number.suffix(), "" | "usize")))),
             _ => false,
         };
         if !supported_condition {

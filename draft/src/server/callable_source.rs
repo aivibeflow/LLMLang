@@ -575,6 +575,8 @@ impl Lower<'_> {
                                 Ok(minimum)
                             } else if let Some(boolean) = self.bootstrap_boolean_choice(choice)? {
                                 Ok(boolean)
+                            } else if let Some(size) = self.bootstrap_size_choice(choice)? {
+                                Ok(size)
                             } else {
                                 self.borrowed_byte_choice(choice)
                             }
@@ -2720,6 +2722,44 @@ impl Lower<'_> {
         }, ty))
     }
 
+    /// Preserve the branches of the renderer's conditional size arithmetic.
+    fn bootstrap_size_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        if !matches!(unparenthesized(&choice.cond), Expr::Binary(test)
+            if test.attrs.is_empty() && matches!(test.op, BinOp::Eq(_))
+                && matches!(unparenthesized(&test.left), Expr::Path(_))
+                && matches!(unparenthesized(&test.right), Expr::Lit(syn::ExprLit { attrs, lit: Lit::Byte(_) })
+                    if attrs.is_empty()))
+        {
+            return Ok(None);
+        }
+        let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
+        let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Ok(None); };
+        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
+            return Ok(None);
+        }
+        let ([Stmt::Expr(then_value, None)], [Stmt::Expr(else_value, None)]) =
+            (choice.then_branch.stmts.as_slice(), otherwise.block.stmts.as_slice())
+        else { return Ok(None); };
+        if ![then_value, else_value].into_iter().all(|value| matches!(unparenthesized(value),
+            Expr::Binary(binary) if binary.attrs.is_empty()
+                && matches!(binary.op, BinOp::Add(_) | BinOp::Sub(_) | BinOp::Mul(_) | BinOp::Div(_))))
+        {
+            return Ok(None);
+        }
+        let (condition, condition_type) = self.expr(&choice.cond)?;
+        let (then_value, then_type) = self.expr(then_value)?;
+        let (else_value, else_type) = self.expr(else_value)?;
+        let ty = BodyType::Scalar(ScalarType::Usize);
+        if condition_type != BodyType::Scalar(ScalarType::Bool) || then_type != ty || else_type != ty {
+            return Err(diagnostic(choice.span(), "a size conditional requires a Boolean test and two USize branches"));
+        }
+        Ok(Some((AuthoredExpression::ValueIf {
+            ty: ty.clone(), condition: Box::new(condition),
+            then_statements: Vec::new(), then_value: Box::new(then_value),
+            else_statements: Vec::new(), else_value: Box::new(else_value),
+        }, ty)))
+    }
+
     fn bootstrap_boolean_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
         let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
         let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Ok(None); };
@@ -4414,6 +4454,63 @@ mod tests {
             assert_ne!(source, wrong);
             assert!(project(&wrong).is_err(), "{wrong}");
         }
+    }
+
+    #[test]
+    fn renderer_byte_conditions_preserve_operator_and_size_branches() {
+        let archive: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let renderer = archive.iter().find(|row| {
+            row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
+        }).unwrap();
+        let body = renderer["canonicalBody"].as_str().unwrap().replace("Usize", "USize");
+        let operator = body.lines().find(|line| line.contains("let operator = if opcode")).unwrap();
+        let (_, length) = body.split_once("let length = if opcode").unwrap();
+        let (length, _) = length.split_once("let digits").unwrap();
+        let operator_source = format!("{{ {operator} slice::len(operator) }}");
+        let length_source = format!("{{ let length = if opcode{length} length }}");
+        let declaration = signature(&json!({
+            "parameters": [{"name": "opcode", "type": "U8"}, {"name": "first", "type": "U8"},
+                           {"name": "second", "type": "U8"}], "result": "USize",
+        }));
+        let package = fixture().package.as_unified_profile().unwrap();
+        let project = |text: &str| project_named_byte_body(
+            &package, declaration.clone(), &syn::parse_str(text).unwrap(),
+        );
+        let operator = project(&operator_source).unwrap();
+        let length = project(&length_source).unwrap();
+        let [branch @ Statement::If { then_branch, .. }, ..] = operator.statements.as_slice()
+        else { panic!("expected an operator choice"); };
+        let [Statement::TempLet { id, .. }] = then_branch.as_slice()
+        else { panic!("expected a shared literal"); };
+        let operator_witness = [branch.clone(), Statement::Return { value: Expression::Binding { id: *id } }];
+        let run = |statements: &[Statement], opcode: u8, first: u8, second: u8| {
+            crate::scalar_source::canonical_ast_tests::evaluate(statements, BTreeMap::from([
+                (0, json!(opcode)), (1, json!(first)), (2, json!(second)),
+            ]))
+        };
+        for opcode in 0..=255_u8 {
+            let expected: &[u8] = if opcode == b'<' { b" < " } else { b" == " };
+            assert_eq!(run(&operator_witness, opcode, 0, 0), Some(json!(expected)));
+        }
+        for opcode in [b'a', b'A'] {
+            for first in [0, 1, 5, 16, 255] {
+                for second in [0, 1, 5, 16, 255] {
+                    let expected = if opcode == b'A' {
+                        u16::from_be_bytes([first, second])
+                    } else {
+                        u16::from(first) + 1
+                    };
+                    assert_eq!(run(&length.statements, opcode, first, second), Some(json!(expected)));
+                }
+            }
+        }
+        let lazy = length_source.replace("(first as USize) * 256 + (second as USize)",
+                                         "(first as USize) / (second as USize)");
+        assert_eq!(run(&project(&lazy).unwrap().statements, b'a', 7, 0), Some(json!(8)));
+        assert!(project(&length_source.replace("(first as USize) + 1", "first + 1")).is_err());
+        assert!(project(&operator_source.replacen("[..]", "[0..1]", 1)).is_err());
     }
 
     #[test]
