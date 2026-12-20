@@ -1,0 +1,15 @@
+{
+  "id": "F32-VERIFIER-ARTIFACT-REUSE-01",
+  "study": "backend-claim-correspondence",
+  "criteria": ["c4"],
+  "baseline": "bd87b16ad9690f912fdb02d22f63f78a082d2fdb",
+  "fixture": "draft/build/server/tests/solver_recovery_target.py",
+  "prior": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md",
+  "decision_pins": ["ADR-082", "ADR-083"],
+  "question": "Does ordinary verification distinguish two actual Z3 distribution artifacts with the same reported version when the exact F32 implementation, contract, binding and workspace revision stay fixed?",
+  "scope": "Linux x86-64, ordinary F32 raw-word identity body and public refinement, complete requests with no timeout injection; Debian package z3 4.13.3-1 and 4.13.3-1.1",
+  "sequence": ["fresh A", "repeat A", "switch to B", "repeat B", "return to A", "fresh A in independent catalog", "fresh B in independent catalog"],
+  "independent_check": "Fresh scoped verification on each selected binary, independent integer equality oracle on raw words, proof role IDs and actual solver dispatch counters. Capture direct query bytes in an isolated forwarding experiment under each actual binary; compare exact assertion/polarity transport independently of whole process/cache identity.",
+  "falsifier": "Any reuse on the first B request, a changed obligation or source across verifier-only changes, mismatch against fresh verification, missing fresh checks, normalized query divergence, or ordinary required publication accepting an unsupported observation. On return to A, record exact behavior without assuming persistence.",
+  "limits": "No version spoofing, credentials, false-result solver, modified verifier executable, renderer replacement, arbitrary arithmetic, independently certified proof, or production policy change."
+}
