@@ -20,5 +20,6 @@
     "Source/build revision or archived report provenance does not match the stated pin."
   ],
   "expected": "Live publication tooling provides ordinary explicit authoring, checking and publication, with no maintained automatic candidate selector; discovery reads only and validates requested scope. Reporting an unavailable publication interface is not a passed c2.",
-  "budget": "Two fresh local daemon sessions, one control draft per session, one disclosure of actual tool definitions per session. No existing workspace access, dynamic unknown tool calls or outbound service."
+  "budget": "Two fresh local daemon sessions, one control draft per session, one disclosure of actual tool definitions per session. No existing workspace access, dynamic unknown tool calls or outbound service.",
+  "amendment": "The source-only preflight showed that three explicit authoring operations use the put schema helper rather than the operation helper. The revised operation-roster check covers both forms before either live daemon sample. The scope, questions, positive control and success/falsifier boundaries are unchanged."
 }
