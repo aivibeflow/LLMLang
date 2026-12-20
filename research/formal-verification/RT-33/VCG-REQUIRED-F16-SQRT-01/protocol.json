@@ -1,0 +1,14 @@
+{
+  "id":"VCG-REQUIRED-F16-SQRT-01",
+  "study":"vcg-10-migration",
+  "criterion":"c5",
+  "baseline":"8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "server_source":"a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question":"Does the exact required numeric F16 square-root leaf preserve definedness, rounding and signed-zero publication controls with managed verifier tooling absent from command discovery, and does the published body agree with a separate native oracle?",
+  "ordinary":"Verify the current required workflow and numeric-suite callsite. Run the unmodified check_f16_sqrt with the prepared server from the pinned source, with a fresh catalog in an empty inherited environment and an explicit native-only PATH. Record actual exec attempts and managed environment keys, not simply the absence of tools from the PATH.",
+  "positive":"Confirm exact provided/public roles and ordinary commit for bits(result)==bits(sqrt(value)). Capture stored subject, returned witnesses, ordinary backend identity and actual normalized requests where available. Build this same published package at O0 and O3 and observe all 65,536 F16 output words through the published Rust ABI.",
+  "negative":"Preserve retired authoring rejection and exact maintained bump-midpoint, erase-negative-zero and undefined subtract witnesses. Run no refused variant. Retain all required gate behavior.",
+  "independent":"Compute finite results as nearest binary16 value to sqrt(x) using integer scaled dyadic squares and squared rational midpoints, with even tie rule; preserve signed zeros and positive infinity, and canonical NaN for negative nonzeros and other NaN inputs under the source-declared behavior. Independently parse signed and rounding controls, verify exact positive artifacts and note scope distinctions.",
+  "falsifier":"Unchanged maintained fixture failure, invocation of managed tools, changed proof/required refusal disposition, kernel malformed result or any mismatch on the declared finite result domain.",
+  "limits":"One actually selected required numeric leaf, one prepared local executable, mandatory workflow unchanged. No fresh full build/install, no hosted full gate, no proof-admission promotion or unrelated workflow changes."
+}

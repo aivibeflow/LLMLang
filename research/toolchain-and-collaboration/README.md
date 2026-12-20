@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [Cross-crate consumed edit replay](RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md) observes real stock Rust reuse after an exact upstream and adapter update, including released API refusal and distinct whole ELF identities.
+
 - [Unoptimized shared ELF path replay](RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md) isolates the absolute source path as sufficient to change mapped read-only data and build ID, then obtains exact equality under two detached remaps.
 
 - [Shallow divergent lineage replay](RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md) recovers exact common ancestry after an explicit unshallow and observes unchanged ordinary import, collision and caller bindings.

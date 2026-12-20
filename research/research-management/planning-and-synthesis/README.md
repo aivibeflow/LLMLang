@@ -1,5 +1,7 @@
 # Planning and synthesis
 
+- [Descriptor renumber interactions](DESCRIPTOR-RENUMBER-INTERACTIONS.md) records a cross-target difference for a vacant destination and distinguishes whole traces from matching byte or status projections.
+
 - [End-to-end fixed-order comparison](END-TO-END-FIXED-ORDER-PUBLICATION.md) joins four parsed routes to actual local publication under preregistered weights. No sole leader persists across both replays.
 
 - [Native evidence recommendation reversals](NATIVE-BOUNDARY-REVERSALS.md) recomputes scope-changing observations for seven native API, artifact, publication and verification questions.

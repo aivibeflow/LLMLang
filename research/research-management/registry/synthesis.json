@@ -39,7 +39,8 @@
         "r2": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
         "r3": "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md",
         "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md",
-        "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md"
+        "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md",
+        "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md"
       },
       "criteria": [
         {
@@ -58,7 +59,8 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]

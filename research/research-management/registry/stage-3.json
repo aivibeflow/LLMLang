@@ -70,7 +70,8 @@
         "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md",
         "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md",
         "r9": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md",
-        "r10": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md"
+        "r10": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md",
+        "r11": "research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md"
       },
       "criteria": [
         {
@@ -94,7 +95,8 @@
             "r7",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         }
       ]

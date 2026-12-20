@@ -13,7 +13,8 @@
         "r5": "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md",
         "r6": "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md",
         "r7": "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md",
-        "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md"
+        "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
+        "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md"
       },
       "criteria": [
         {
@@ -34,7 +35,8 @@
             "r5",
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         },
         {
@@ -91,7 +93,8 @@
         "r8": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
         "r9": "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md",
         "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md",
-        "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md"
+        "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
+        "r12": "research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md"
       },
       "criteria": [
         {
@@ -126,7 +129,8 @@
             "r7",
             "r8",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]

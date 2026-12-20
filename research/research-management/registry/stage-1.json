@@ -689,7 +689,8 @@
         "r5": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
         "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
         "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
-        "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md"
+        "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
+        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md"
       },
       "criteria": [
         {
@@ -722,7 +723,8 @@
             "r5",
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]

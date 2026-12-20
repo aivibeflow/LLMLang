@@ -1,5 +1,9 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 self-priority replay](RT-38/PC99-SELF-PRIORITY-01/REPORT.md) joins exact source, linked comparisons and stores, and userspace replies on two upstream images for selected normal priority changes and an out-of-range refusal.
+
+- [Managed quota CPU observations](RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md) attributes 36 nonoverlapping thread-clock brackets to separate providers and task observations while retaining the prior settlement trace.
+
 - [PC99 runtime image replay](RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md) matches exact linked and originally loaded bytes for live text and read-only data under the active kernel root on both upstream profiles.
 
 - [Movable and cancellable quota replay](RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md) checks actual destination settlement and acknowledged cancellation on separate maintained test-host routes, with a refused dynamic movable offload.

@@ -3740,8 +3740,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
-- **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
+- **outlines-typed-schemas** (completed) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
+  - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
 - **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
 - **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
@@ -3995,6 +3996,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Analysis-budget boundary for the parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md)
   - [RT-03 ordinary cleanup panic during return and unwind](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md)
   - [RT-03 — Ordinary process deadlines on the composed parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md)
+  - [RT-03 — Source-loop budgets on the composed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -4134,6 +4136,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 managed verifier discovery on the retained independent libc route](research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md)
   - [RT-33 mandatory I/O movable-fiber errno leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md)
   - [Verification migration review against current required CI](research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md)
+  - [RT-33 — Required F16 square-root leaf with native-only discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
@@ -4202,6 +4205,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary incremental rustc after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md)
   - [Downstream Rust consumers of unequal incremental archives](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md)
   - [RT-11 rustc metadata views after a consumed contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md)
+  - [Native invalidation after a consumed Rust crate changes](research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4260,6 +4264,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 nominal managed receiver handoff and caller re-admission](research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md)
   - [RT-04 — Static invariants across owned receiver providers](research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md)
   - [RT-04 — Exact-layout invariant at a private by-value receiver](research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md)
+  - [Caller-managed prepare and retention at a provider boundary](research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4276,6 +4281,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary movable-child admission under the five-byte workload](research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md)
   - [RT-26 concurrent movable child mapping accounting](research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md)
   - [Managed read credits across movable delivery and cancellation refusal](research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md)
+  - [CPU brackets for delegated native reads and task-side observations](research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4364,6 +4370,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 — Compose ready priority and queue-head selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md)
   - [RT-38 actual singleton queue and TCB state during PC99 Yield](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md)
   - [PC99 Yield with two same-priority thread control blocks](research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md)
+  - [RT-38 ordinary self-priority changes on exact PC99](research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
@@ -4584,6 +4591,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Typed caller, verification and publication compatibility across four candidate profiles](research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md)
   - [Owned-state and handled-effect compatibility for checked rollback](research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md)
   - [Compatible evidence joins across matched backend modes](research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md)
+  - [Descriptor replacement across ownership and target profiles](research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md)
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)

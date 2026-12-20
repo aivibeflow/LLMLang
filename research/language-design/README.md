@@ -1,5 +1,11 @@
 # Language design, requirements and contracts
 
+- [Outlines staged tokenizer replay](RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md) compares typed and manual schemas against held-out staged replies with a real tokenizer and an independent parser, binding, scope and ordered-effect oracle. It measures offline work per accepted edit.
+
+- [Managed prepare and retain replay](RT-04/RT-04-MANAGED-PREPARE-RETAIN.md) keeps the old owner through separate candidate admission and checks direct, aliased and delegated forwarding through the ordinary Toolchain.
+
+- [Source-loop budget analysis](RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md) derives bounded finite work and a conditional cleanup cycle from both source revisions, with independent Lean facts and matched archived native paths. Maintained admission stays open.
+
 - [Inherited live syntax comparison](RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md) checks the same three edits and unsupported operation across three existing frontends, keeping replication and uncertainty open.
 
 - [Inherited live source-blind reconstruction](RT-02/RT-02-INHERITED-SOURCE-BLIND.md) checks six live typed-only drafts across both corpora and independently detects four genuine source disagreements. The exact deployment identity remains unavailable.
