@@ -1,0 +1,762 @@
+{
+  "finite_proofs": {
+    "O1": {
+      "alt": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_failures": 0,
+        "wire_inputs": 16
+      },
+      "mut": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_failures": 0,
+        "wire_inputs": 16
+      },
+      "ref": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_failures": 0,
+        "wire_inputs": 16
+      }
+    },
+    "O2": {
+      "alt": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_failures": 0,
+        "wire_inputs": 20
+      },
+      "mut": {
+        "counterexample": {
+          "b": 1,
+          "n": 1,
+          "slot": 2
+        },
+        "gate": "VerificationFailed",
+        "roles": {
+          "body_conformance": "REJECTED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_failures": 6,
+        "wire_inputs": 20
+      },
+      "ref": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_failures": 0,
+        "wire_inputs": 20
+      }
+    }
+  },
+  "labels": {
+    "alt": [
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          0
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          1
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          2
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          3
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          1,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 1,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          1,
+          1
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 1,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          1,
+          2
+        ],
+        "label": "admitted_normal",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 1,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          1,
+          3
+        ],
+        "label": "admitted_normal",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          2,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          2,
+          1
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 2,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          2,
+          2
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 2,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          2,
+          3
+        ],
+        "label": "admitted_normal",
+        "live": 0,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          1
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 2,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          2
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 3,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          3,
+          3
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 3
+      }
+    ],
+    "mut": [
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          0
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          1
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          2
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          3
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          1,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": true,
+        "failure": true,
+        "input": [
+          1,
+          1
+        ],
+        "label": "admitted_negative",
+        "live": 1,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": true,
+        "failure": true,
+        "input": [
+          1,
+          2
+        ],
+        "label": "admitted_negative",
+        "live": 1,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": true,
+        "failure": true,
+        "input": [
+          1,
+          3
+        ],
+        "label": "admitted_negative",
+        "live": 1,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          2,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          2,
+          1
+        ],
+        "label": "outside_assumption",
+        "live": 1,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 2,
+        "admitted": true,
+        "failure": true,
+        "input": [
+          2,
+          2
+        ],
+        "label": "admitted_negative",
+        "live": 1,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 2,
+        "admitted": true,
+        "failure": true,
+        "input": [
+          2,
+          3
+        ],
+        "label": "admitted_negative",
+        "live": 1,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          1
+        ],
+        "label": "outside_assumption",
+        "live": 1,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 2,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          2
+        ],
+        "label": "outside_assumption",
+        "live": 1,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 3,
+        "admitted": true,
+        "failure": true,
+        "input": [
+          3,
+          3
+        ],
+        "label": "admitted_negative",
+        "live": 1,
+        "peak": 3
+      }
+    ],
+    "ref": [
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          0
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          1
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          2
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 0,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          0,
+          3
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          1,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 1,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          1,
+          1
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 1,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          1,
+          2
+        ],
+        "label": "admitted_normal",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 1,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          1,
+          3
+        ],
+        "label": "admitted_normal",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          2,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          2,
+          1
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 2,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          2,
+          2
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 2,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          2,
+          3
+        ],
+        "label": "admitted_normal",
+        "live": 0,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 0,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          0
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 1,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          1
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "acquired": 2,
+        "admitted": false,
+        "failure": false,
+        "input": [
+          3,
+          2
+        ],
+        "label": "outside_assumption",
+        "live": 0,
+        "peak": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "acquired": 3,
+        "admitted": true,
+        "failure": false,
+        "input": [
+          3,
+          3
+        ],
+        "label": "admitted_boundary",
+        "live": 0,
+        "peak": 3
+      }
+    ]
+  },
+  "matrix": {
+    "O0": {
+      "abi_scalar_values": 144,
+      "descriptor_cases": 48
+    },
+    "O3": {
+      "abi_scalar_values": 144,
+      "descriptor_cases": 48
+    }
+  },
+  "plain_status": "ASSUMPTIONS_RECORDED",
+  "strong_hosted": {
+    "code": "ValidationFailed",
+    "message": "floating contract \"87428ecd57bc1b369bc4ddd7aa6deff02d56a8320defc179f3f64da1a3242d1f\" on \"ff0891b84e41559412ab66f445cfba09b972554dc7c479734d3b8ed996cfb525\": expected a floating-point operand"
+  }
+}

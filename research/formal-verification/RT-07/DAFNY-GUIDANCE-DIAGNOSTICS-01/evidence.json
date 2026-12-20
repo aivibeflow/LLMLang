@@ -1,0 +1,1963 @@
+{
+  "dafny": {
+    "assemblies": {
+      "Boogie.Core.dll": "51b260f8f0b8983d258dbb339eadc367b81014b764f4b52e8c910caecec9239b",
+      "Boogie.ExecutionEngine.dll": "9a9ad82d4e5a7a1052a11e549a6a721d9e9b7cab683c813650e87e04d8f48ab0",
+      "Dafny.dll": "3551e32edc4ad7669e2af48e2985bbfd988d20ef75ab4f1f254a16414e43b957",
+      "DafnyCore.dll": "6911a615966a3cfbcf81a43c3b8e9706cc1509fe64880dd5ba24307492d5c2ea"
+    },
+    "sha256": "e540b4826363afb87c326446239a682d45086905425fa6299c103eca9693846d",
+    "version": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2"
+  },
+  "options": [
+    "--cores",
+    "1",
+    "--verification-time-limit",
+    "20"
+  ],
+  "outcomes": {
+    "4.12.1": [
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(13,30): Error: this invariant could not be proved to be maintained by the loop",
+          " Related message: loop invariant violation",
+          "   |",
+          "13 |     invariant a[dst..dst + i] == saved[..i]",
+          "   |                               ^^",
+          "",
+          "Cases.dfy(14,58): Error: this invariant could not be proved to be maintained by the loop",
+          " Related message: loop invariant violation",
+          "   |",
+          "14 |     invariant a[..dst] == before[..dst] && a[dst + len..] == before[dst + len..]",
+          "   |                                                           ^^",
+          "",
+          "Cases.dfy(17,5): Error: index out of range",
+          "   |",
+          "17 |     a[dst + i + 1] := saved[i]; // P01 write",
+          "   |      ^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 3 errors"
+        ],
+        "errors": 3,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 30,
+            "line": 13,
+            "message": "this invariant could not be proved to be maintained by the loop"
+          },
+          {
+            "column": 58,
+            "line": 14,
+            "message": "this invariant could not be proved to be maintained by the loop"
+          },
+          {
+            "column": 5,
+            "line": 17,
+            "message": "index out of range"
+          }
+        ],
+        "source_sha256": "07c8ffc1d5c02cf321d50acf894bc8f25556f16d6279023e1047f36c9b8b3999",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Cases.dfy(34,2): Error: decreases expression might not decrease",
+          "   |",
+          "34 |   while lo < hi",
+          "   |   ^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 34,
+            "message": "decreases expression might not decrease"
+          }
+        ],
+        "source_sha256": "68df6c22fea4822eee198fa1cd959aa11d3b06ee1e1add732d0001963dea65d2",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 138 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 138
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(90,6): Error: assertion might not hold",
+          "   |",
+          "90 |       assert multiset(a[start..end]) == multiset(before[start..end]); // P03 multiset guidance",
+          "   |       ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 137 verified, 1 error"
+        ],
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 6,
+            "line": 90,
+            "message": "assertion might not hold"
+          }
+        ],
+        "source_sha256": "d90dee1a4030e5e8261aceaa65f0bb12ce97bb54c4b32e31e454f3fa1d528b48",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 137
+      },
+      {
+        "case": "P04",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P04",
+        "diagnostics": [
+          "Cases.dfy(118,0): Error: a postcondition could not be proved on this return path",
+          "    |",
+          "118 | {",
+          "    | ^",
+          "",
+          "Cases.dfy(114,32): Related location: this is the postcondition that could not be proved",
+          "    |",
+          "114 |   ensures a.next == b && b.prev == a",
+          "    |                                 ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 118,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "source_sha256": "d3c0664d87cf9fe08df026cf93c834021e43b0b3037a4616e206e46857709094",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P05",
+        "diagnostics": [
+          "Dafny program verifier finished with 1 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 1
+      },
+      {
+        "case": "P05",
+        "diagnostics": [
+          "Cases.dfy(138,0): Error: a postcondition could not be proved on this return path",
+          "    |",
+          "138 | {",
+          "    | ^",
+          "",
+          "Cases.dfy(136,23): Related location: this is the postcondition that could not be proved",
+          "    |",
+          "136 |   ensures count as int == Nodes(t)",
+          "    |                        ^^",
+          "",
+          "Cases.dfy(145,43): Error: result of operation might violate newtype constraint for 'Count'",
+          "    |",
+          "145 |     count := (1 + (l as int) + (r as int)) as Count;",
+          "    |                                            ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 0 verified, 2 errors"
+        ],
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 138,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 43,
+            "line": 145,
+            "message": "result of operation might violate newtype constraint for 'Count'"
+          }
+        ],
+        "source_sha256": "6341c8d62541622b4e8fe2ae8df4848b2a18a4a7bf1144b29c8f88f5c5b60cd9",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 0
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(5,28): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "5 |   ensures a[dst..dst + len] == old(a[src..src + len])",
+          "  |                             ^^",
+          "",
+          "Cases.dfy(13,15): Error: upper bound below lower bound or above length of array",
+          "   |",
+          "13 |     invariant a[dst..dst + i] == saved[..i]",
+          "   |                ^",
+          "",
+          "Cases.dfy(13,38): Error: upper bound below lower bound or above length of sequence",
+          "   |",
+          "13 |     invariant a[dst..dst + i] == saved[..i]",
+          "   |                                       ^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 3 errors"
+        ],
+        "end_line": 12,
+        "errors": 3,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 15,
+            "line": 13,
+            "message": "upper bound below lower bound or above length of array"
+          },
+          {
+            "column": 38,
+            "line": 13,
+            "message": "upper bound below lower bound or above length of sequence"
+          }
+        ],
+        "kind": "invariant",
+        "line": 12,
+        "source_sha256": "c7909be1199755bdcd0c1abf63c61663057595c1873dfdc0158005c7e67dfa68",
+        "text": "invariant 0 <= i <= len",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(5,28): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "5 |   ensures a[dst..dst + len] == old(a[src..src + len])",
+          "  |                             ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "end_line": 13,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 13,
+        "source_sha256": "e4a4420d30fdcf7d62632ddf6a28a3852c856b58e86567f7fb94a2e7b97da086",
+        "text": "invariant a[dst..dst + i] == saved[..i]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(6,19): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "6 |   ensures a[..dst] == old(a[..dst]) && a[dst + len..] == old(a[dst + len..])",
+          "  |                    ^^",
+          "",
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(6,54): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "6 |   ensures a[..dst] == old(a[..dst]) && a[dst + len..] == old(a[dst + len..])",
+          "  |                                                       ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 2 errors"
+        ],
+        "end_line": 14,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 14,
+        "source_sha256": "7c15530b52bb693016261dcb9249d5a7e9c2712a0f02efd9dbd237245cbaa634",
+        "text": "invariant a[..dst] == before[..dst] && a[dst + len..] == before[dst + len..]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 15,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 15,
+        "source_sha256": "b0d44f9b6d41172632aaa676e46c9b2e3bb42aa091875dfdab812f21353c9ef9",
+        "text": "decreases len - i",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Cases.dfy(40,8): Error: index out of range",
+          "   |",
+          "40 |     if a[mid] < key {",
+          "   |         ^",
+          "",
+          "Cases.dfy(44,6): Error: assertion might not hold",
+          "   |",
+          "44 |       assert forall j :: mid <= j < hi ==> a[mid] <= a[j];",
+          "   |       ^^^^^^",
+          "",
+          "Cases.dfy(44,54): Error: index out of range",
+          "   |",
+          "44 |       assert forall j :: mid <= j < hi ==> a[mid] <= a[j];",
+          "   |                                                       ^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 3 errors"
+        ],
+        "end_line": 35,
+        "errors": 3,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 8,
+            "line": 40,
+            "message": "index out of range"
+          },
+          {
+            "column": 6,
+            "line": 44,
+            "message": "assertion might not hold"
+          },
+          {
+            "column": 54,
+            "line": 44,
+            "message": "index out of range"
+          }
+        ],
+        "kind": "invariant",
+        "line": 35,
+        "source_sha256": "02a52f057362529ea2c67579d589202a2976880e52a2dfbf9295adb814c694c9",
+        "text": "invariant 0 <= lo <= hi <= a.Length",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Cases.dfy(50,2): Error: assertion might not hold",
+          "   |",
+          "50 |   assert forall j :: 0 <= j < a.Length ==> a[..][j] != key;",
+          "   |   ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "end_line": 36,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 50,
+            "message": "assertion might not hold"
+          }
+        ],
+        "kind": "invariant",
+        "line": 36,
+        "source_sha256": "c97200156115791e32ab98f0959ff5d2c263646dca2bba0e1a3a5e02946ea913",
+        "text": "invariant forall j :: 0 <= j < a.Length && (j < lo || hi <= j) ==> a[j] != key",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 37,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 37,
+        "source_sha256": "5992296926a34bfa9bb2fa60c20c32b5cf83c47d9c544fa3f9a01d02ff521ab6",
+        "text": "decreases hi - lo",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 41,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 41,
+        "source_sha256": "2fd7fa4ed0d9a998618ef012e69c4d7a58b73224e3fb42b55dc7a863bb57dc0c",
+        "text": "assert forall j :: lo <= j <= mid ==> a[j] <= a[mid];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 44,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 44,
+        "source_sha256": "2874fce71c022324c5292cbf576c409502b18a033297be56653be59cb088653d",
+        "text": "assert forall j :: mid <= j < hi ==> a[mid] <= a[j];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 50,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 50,
+        "source_sha256": "b64e599d75529dee9bc4848d11d7ec6fabe0492feb6b9007c46612ba14132e4f",
+        "text": "assert forall j :: 0 <= j < a.Length ==> a[..][j] != key;",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(66,57): Error: index out of range",
+          "   |",
+          "66 |     invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+          "   |                                                          ^",
+          "",
+          "Cases.dfy(66,65): Error: index out of range",
+          "   |",
+          "66 |     invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+          "   |                                                                  ^",
+          "",
+          "",
+          "Dafny program verifier finished with 132 verified, 2 errors"
+        ],
+        "end_line": 65,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 57,
+            "line": 66,
+            "message": "index out of range"
+          },
+          {
+            "column": 65,
+            "line": 66,
+            "message": "index out of range"
+          }
+        ],
+        "kind": "invariant",
+        "line": 65,
+        "source_sha256": "f33b7e6e7b52ad6fd09a90a383901a72deaec17a137acef5bd8b568ae85724f4",
+        "text": "invariant start <= head <= end",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 132
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(94,2): Error: assertion might not hold",
+          "   |",
+          "94 |   assert forall i, j :: 0 <= i <= j < len ==> a[start..end][i] <= a[start..end][j];",
+          "   |   ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 131 verified, 1 error"
+        ],
+        "end_line": 66,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 94,
+            "message": "assertion might not hold"
+          }
+        ],
+        "kind": "invariant",
+        "line": 66,
+        "source_sha256": "860d54fe712400689b7616fa76343cbbd3f825e3a2de5e2b227ac92ffd5d5d5c",
+        "text": "invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 131
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(66,14): Error: this invariant could not be proved to be maintained by the loop",
+          " Related message: loop invariant violation",
+          "   |",
+          "66 |     invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+          "   |               ^^^^^^",
+          "",
+          "Cases.dfy(86,6): Error: assertion might not hold",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |       ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 130 verified, 2 errors"
+        ],
+        "end_line": 67,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 14,
+            "line": 66,
+            "message": "this invariant could not be proved to be maintained by the loop"
+          },
+          {
+            "column": 6,
+            "line": 86,
+            "message": "assertion might not hold"
+          }
+        ],
+        "kind": "invariant",
+        "line": 67,
+        "source_sha256": "f61c5ba3623c9606b17dec138c3d0c596d122d2dba003a30f6c1dcc9dc769582",
+        "text": "invariant forall i, j :: start <= i < head <= j < end ==> a[i] <= a[j]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 130
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(61,0): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "61 | {",
+          "   | ^",
+          "",
+          "Cases.dfy(59,42): Related location: this is the postcondition that could not be proved",
+          "   |",
+          "59 |   ensures multiset(a[start..start + len]) == multiset(old(a[start..start + len]))",
+          "   |                                           ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 128 verified, 1 error"
+        ],
+        "end_line": 68,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 61,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 68,
+        "source_sha256": "2396e0353c8d060c46496d7b4cf916d352972353f230f7ed11107aa951668e63",
+        "text": "invariant multiset(a[start..end]) == multiset(old(a[start..end]))",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 128
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(61,0): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "61 | {",
+          "   | ^",
+          "",
+          "Cases.dfy(60,21): Related location: this is the postcondition that could not be proved",
+          "   |",
+          "60 |   ensures a[..start] == old(a[..start]) && a[start + len..] == old(a[start + len..])",
+          "   |                      ^^",
+          "",
+          "Cases.dfy(61,0): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "61 | {",
+          "   | ^",
+          "",
+          "Cases.dfy(60,60): Related location: this is the postcondition that could not be proved",
+          "   |",
+          "60 |   ensures a[..start] == old(a[..start]) && a[start + len..] == old(a[start + len..])",
+          "   |                                                             ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 122 verified, 2 errors"
+        ],
+        "end_line": 69,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 61,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 0,
+            "line": 61,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 69,
+        "source_sha256": "0d0b9ccaf465fa3908c5e75e4f9a69edd80d2aaebb60d4d6f62ad0503b370328",
+        "text": "invariant a[..start] == old(a[..start]) && a[end..] == old(a[end..])",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 122
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 138 verified, 0 errors"
+        ],
+        "end_line": 70,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 70,
+        "source_sha256": "2a1f3a284b32d9d9397e0d09cd4defb9b033273ee8e504db60b27d5f6b588d89",
+        "text": "decreases end - head",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 138
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(75,50): Error: index out of range",
+          "   |",
+          "75 |       invariant forall k :: head <= k < scan ==> a[best] <= a[k]",
+          "   |                                                   ^",
+          "",
+          "Cases.dfy(75,61): Error: index out of range",
+          "   |",
+          "75 |       invariant forall k :: head <= k < scan ==> a[best] <= a[k]",
+          "   |                                                              ^",
+          "",
+          "Cases.dfy(78,20): Error: index out of range",
+          "   |",
+          "78 |       if a[scan] < a[best] {",
+          "   |                     ^",
+          "",
+          "Cases.dfy(85,35): Error: index out of range",
+          "   |",
+          "85 |       var left, right := a[head], a[best];",
+          "   |                                    ^",
+          "",
+          "Cases.dfy(86,6): Error: assertion might not hold",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |       ^^^^^^",
+          "",
+          "Cases.dfy(86,57): Error: upper bound below lower bound or above length of array",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |                                                          ^",
+          "",
+          "Cases.dfy(86,87): Error: upper bound below lower bound or above length of array",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |                                                                                        ^",
+          "",
+          "",
+          "Dafny program verifier finished with 125 verified, 7 errors"
+        ],
+        "end_line": 74,
+        "errors": 7,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 50,
+            "line": 75,
+            "message": "index out of range"
+          },
+          {
+            "column": 61,
+            "line": 75,
+            "message": "index out of range"
+          },
+          {
+            "column": 20,
+            "line": 78,
+            "message": "index out of range"
+          },
+          {
+            "column": 35,
+            "line": 85,
+            "message": "index out of range"
+          },
+          {
+            "column": 6,
+            "line": 86,
+            "message": "assertion might not hold"
+          },
+          {
+            "column": 57,
+            "line": 86,
+            "message": "upper bound below lower bound or above length of array"
+          },
+          {
+            "column": 87,
+            "line": 86,
+            "message": "upper bound below lower bound or above length of array"
+          }
+        ],
+        "kind": "invariant",
+        "line": 74,
+        "source_sha256": "ad11a14245a2c0894ad6c6a3bfc6c614bac7a7b2666ab7a09c2ad0deeb891ac5",
+        "text": "invariant head <= best < scan <= end",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 125
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(67,14): Error: this invariant could not be proved to be maintained by the loop",
+          " Related message: loop invariant violation",
+          "   |",
+          "67 |     invariant forall i, j :: start <= i < head <= j < end ==> a[i] <= a[j]",
+          "   |               ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 131 verified, 1 error"
+        ],
+        "end_line": 75,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 14,
+            "line": 67,
+            "message": "this invariant could not be proved to be maintained by the loop"
+          }
+        ],
+        "kind": "invariant",
+        "line": 75,
+        "source_sha256": "f708cf42823a90fdd1501310009499316c828d517b1822055f35a0cdfe5033f3",
+        "text": "invariant forall k :: head <= k < scan ==> a[best] <= a[k]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 131
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 138 verified, 0 errors"
+        ],
+        "end_line": 76,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 76,
+        "source_sha256": "c276d1e02d4bf5c14bce3ba1f40dcd2d66f73f0780998058d0809c8ddb361ee6",
+        "text": "decreases end - scan",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 138
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(88,6): Error: assertion might not hold",
+          "   |",
+          "88 |       assert a[start..end] ==",
+          "   |       ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 124 verified, 1 error"
+        ],
+        "end_line": 86,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 6,
+            "line": 88,
+            "message": "assertion might not hold"
+          }
+        ],
+        "kind": "assert",
+        "line": 86,
+        "source_sha256": "43c945b03500f86a18f39185b2c5a0736b774b4dd77759f1280c7939bdd24ada",
+        "text": "assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 124
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 124 verified, 0 errors"
+        ],
+        "end_line": 89,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 88,
+        "source_sha256": "935f0c39dac0f62eda568b4e8c3414ea24a67a32f2d3eff5db832d103965747a",
+        "text": "assert a[start..end] ==\n        before[start..head] + [a[head]] + before[head + 1..best] + [a[best]] + before[best + 1..end];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 124
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 132 verified, 0 errors"
+        ],
+        "end_line": 90,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 90,
+        "source_sha256": "d9c5697e3de2b377b908a8590ae8eab9687057efdf22c92a0ec3ad40669fdfd1",
+        "text": "assert multiset(a[start..end]) == multiset(before[start..end]); // P03 multiset guidance",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 132
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 129 verified, 0 errors"
+        ],
+        "end_line": 94,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 94,
+        "source_sha256": "ca2bf73353b7720061662c3a28a21726fdf295f574eccbe76e43c6c0eba59cb9",
+        "text": "assert forall i, j :: 0 <= i <= j < len ==> a[start..end][i] <= a[start..end][j];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 129
+      },
+      {
+        "case": "P05",
+        "diagnostics": [
+          "Dafny program verifier finished with 1 verified, 0 errors"
+        ],
+        "end_line": 137,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 137,
+        "source_sha256": "c062cad8ed263e75e6281c4127644bbb8c7a69414566bf03c47e9f2e79526e9a",
+        "text": "decreases t",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 1
+      }
+    ],
+    "4.14.1": [
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(13,30): Error: this invariant could not be proved to be maintained by the loop",
+          " Related message: loop invariant violation",
+          "   |",
+          "13 |     invariant a[dst..dst + i] == saved[..i]",
+          "   |                               ^^",
+          "",
+          "Cases.dfy(14,58): Error: this invariant could not be proved to be maintained by the loop",
+          " Related message: loop invariant violation",
+          "   |",
+          "14 |     invariant a[..dst] == before[..dst] && a[dst + len..] == before[dst + len..]",
+          "   |                                                           ^^",
+          "",
+          "Cases.dfy(17,5): Error: index out of range",
+          "   |",
+          "17 |     a[dst + i + 1] := saved[i]; // P01 write",
+          "   |      ^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 3 errors"
+        ],
+        "errors": 3,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 30,
+            "line": 13,
+            "message": "this invariant could not be proved to be maintained by the loop"
+          },
+          {
+            "column": 58,
+            "line": 14,
+            "message": "this invariant could not be proved to be maintained by the loop"
+          },
+          {
+            "column": 5,
+            "line": 17,
+            "message": "index out of range"
+          }
+        ],
+        "source_sha256": "07c8ffc1d5c02cf321d50acf894bc8f25556f16d6279023e1047f36c9b8b3999",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Cases.dfy(34,2): Error: decreases expression might not decrease",
+          "   |",
+          "34 |   while lo < hi",
+          "   |   ^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 34,
+            "message": "decreases expression might not decrease"
+          }
+        ],
+        "source_sha256": "68df6c22fea4822eee198fa1cd959aa11d3b06ee1e1add732d0001963dea65d2",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 138 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 138
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(90,6): Error: assertion might not hold",
+          "   |",
+          "90 |       assert multiset(a[start..end]) == multiset(before[start..end]); // P03 multiset guidance",
+          "   |       ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 137 verified, 1 error"
+        ],
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 6,
+            "line": 90,
+            "message": "assertion might not hold"
+          }
+        ],
+        "source_sha256": "d90dee1a4030e5e8261aceaa65f0bb12ce97bb54c4b32e31e454f3fa1d528b48",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 137
+      },
+      {
+        "case": "P04",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P04",
+        "diagnostics": [
+          "Cases.dfy(118,0): Error: a postcondition could not be proved on this return path",
+          "    |",
+          "118 | {",
+          "    | ^",
+          "",
+          "Cases.dfy(114,32): Related location: this is the postcondition that could not be proved",
+          "    |",
+          "114 |   ensures a.next == b && b.prev == a",
+          "    |                                 ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 118,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "source_sha256": "d3c0664d87cf9fe08df026cf93c834021e43b0b3037a4616e206e46857709094",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P05",
+        "diagnostics": [
+          "Dafny program verifier finished with 1 verified, 0 errors"
+        ],
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+        "variant": "reference",
+        "verdict": "verified",
+        "verified": 1
+      },
+      {
+        "case": "P05",
+        "diagnostics": [
+          "Cases.dfy(138,0): Error: a postcondition could not be proved on this return path",
+          "    |",
+          "138 | {",
+          "    | ^",
+          "",
+          "Cases.dfy(136,23): Related location: this is the postcondition that could not be proved",
+          "    |",
+          "136 |   ensures count as int == Nodes(t)",
+          "    |                        ^^",
+          "",
+          "Cases.dfy(145,43): Error: result of operation might violate newtype constraint for 'Count'",
+          "    |",
+          "145 |     count := (1 + (l as int) + (r as int)) as Count;",
+          "    |                                            ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 0 verified, 2 errors"
+        ],
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 138,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 43,
+            "line": 145,
+            "message": "result of operation might violate newtype constraint for 'Count'"
+          }
+        ],
+        "source_sha256": "6341c8d62541622b4e8fe2ae8df4848b2a18a4a7bf1144b29c8f88f5c5b60cd9",
+        "variant": "fault",
+        "verdict": "unproved-obligation",
+        "verified": 0
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(5,28): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "5 |   ensures a[dst..dst + len] == old(a[src..src + len])",
+          "  |                             ^^",
+          "",
+          "Cases.dfy(13,15): Error: upper bound below lower bound or above length of array",
+          "   |",
+          "13 |     invariant a[dst..dst + i] == saved[..i]",
+          "   |                ^",
+          "",
+          "Cases.dfy(13,38): Error: upper bound below lower bound or above length of sequence",
+          "   |",
+          "13 |     invariant a[dst..dst + i] == saved[..i]",
+          "   |                                       ^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 3 errors"
+        ],
+        "end_line": 12,
+        "errors": 3,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 15,
+            "line": 13,
+            "message": "upper bound below lower bound or above length of array"
+          },
+          {
+            "column": 38,
+            "line": 13,
+            "message": "upper bound below lower bound or above length of sequence"
+          }
+        ],
+        "kind": "invariant",
+        "line": 12,
+        "source_sha256": "c7909be1199755bdcd0c1abf63c61663057595c1873dfdc0158005c7e67dfa68",
+        "text": "invariant 0 <= i <= len",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(5,28): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "5 |   ensures a[dst..dst + len] == old(a[src..src + len])",
+          "  |                             ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "end_line": 13,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 13,
+        "source_sha256": "e4a4420d30fdcf7d62632ddf6a28a3852c856b58e86567f7fb94a2e7b97da086",
+        "text": "invariant a[dst..dst + i] == saved[..i]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(6,19): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "6 |   ensures a[..dst] == old(a[..dst]) && a[dst + len..] == old(a[dst + len..])",
+          "  |                    ^^",
+          "",
+          "Cases.dfy(11,2): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "11 |   while i < len",
+          "   |   ^^^^^",
+          "",
+          "Cases.dfy(6,54): Related location: this is the postcondition that could not be proved",
+          "  |",
+          "6 |   ensures a[..dst] == old(a[..dst]) && a[dst + len..] == old(a[dst + len..])",
+          "  |                                                       ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 2 errors"
+        ],
+        "end_line": 14,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 2,
+            "line": 11,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 14,
+        "source_sha256": "7c15530b52bb693016261dcb9249d5a7e9c2712a0f02efd9dbd237245cbaa634",
+        "text": "invariant a[..dst] == before[..dst] && a[dst + len..] == before[dst + len..]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P01",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 15,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 15,
+        "source_sha256": "b0d44f9b6d41172632aaa676e46c9b2e3bb42aa091875dfdab812f21353c9ef9",
+        "text": "decreases len - i",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Cases.dfy(40,8): Error: index out of range",
+          "   |",
+          "40 |     if a[mid] < key {",
+          "   |         ^",
+          "",
+          "Cases.dfy(44,6): Error: assertion might not hold",
+          "   |",
+          "44 |       assert forall j :: mid <= j < hi ==> a[mid] <= a[j];",
+          "   |       ^^^^^^",
+          "",
+          "Cases.dfy(44,54): Error: index out of range",
+          "   |",
+          "44 |       assert forall j :: mid <= j < hi ==> a[mid] <= a[j];",
+          "   |                                                       ^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 3 errors"
+        ],
+        "end_line": 35,
+        "errors": 3,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 8,
+            "line": 40,
+            "message": "index out of range"
+          },
+          {
+            "column": 6,
+            "line": 44,
+            "message": "assertion might not hold"
+          },
+          {
+            "column": 54,
+            "line": 44,
+            "message": "index out of range"
+          }
+        ],
+        "kind": "invariant",
+        "line": 35,
+        "source_sha256": "02a52f057362529ea2c67579d589202a2976880e52a2dfbf9295adb814c694c9",
+        "text": "invariant 0 <= lo <= hi <= a.Length",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Cases.dfy(50,2): Error: assertion might not hold",
+          "   |",
+          "50 |   assert forall j :: 0 <= j < a.Length ==> a[..][j] != key;",
+          "   |   ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 1 verified, 1 error"
+        ],
+        "end_line": 36,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 50,
+            "message": "assertion might not hold"
+          }
+        ],
+        "kind": "invariant",
+        "line": 36,
+        "source_sha256": "c97200156115791e32ab98f0959ff5d2c263646dca2bba0e1a3a5e02946ea913",
+        "text": "invariant forall j :: 0 <= j < a.Length && (j < lo || hi <= j) ==> a[j] != key",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 1
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 37,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 37,
+        "source_sha256": "5992296926a34bfa9bb2fa60c20c32b5cf83c47d9c544fa3f9a01d02ff521ab6",
+        "text": "decreases hi - lo",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 41,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 41,
+        "source_sha256": "2fd7fa4ed0d9a998618ef012e69c4d7a58b73224e3fb42b55dc7a863bb57dc0c",
+        "text": "assert forall j :: lo <= j <= mid ==> a[j] <= a[mid];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 44,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 44,
+        "source_sha256": "2874fce71c022324c5292cbf576c409502b18a033297be56653be59cb088653d",
+        "text": "assert forall j :: mid <= j < hi ==> a[mid] <= a[j];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P02",
+        "diagnostics": [
+          "Dafny program verifier finished with 2 verified, 0 errors"
+        ],
+        "end_line": 50,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 50,
+        "source_sha256": "b64e599d75529dee9bc4848d11d7ec6fabe0492feb6b9007c46612ba14132e4f",
+        "text": "assert forall j :: 0 <= j < a.Length ==> a[..][j] != key;",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 2
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(66,57): Error: index out of range",
+          "   |",
+          "66 |     invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+          "   |                                                          ^",
+          "",
+          "Cases.dfy(66,65): Error: index out of range",
+          "   |",
+          "66 |     invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+          "   |                                                                  ^",
+          "",
+          "",
+          "Dafny program verifier finished with 132 verified, 2 errors"
+        ],
+        "end_line": 65,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 57,
+            "line": 66,
+            "message": "index out of range"
+          },
+          {
+            "column": 65,
+            "line": 66,
+            "message": "index out of range"
+          }
+        ],
+        "kind": "invariant",
+        "line": 65,
+        "source_sha256": "f33b7e6e7b52ad6fd09a90a383901a72deaec17a137acef5bd8b568ae85724f4",
+        "text": "invariant start <= head <= end",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 132
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(94,2): Error: assertion might not hold",
+          "   |",
+          "94 |   assert forall i, j :: 0 <= i <= j < len ==> a[start..end][i] <= a[start..end][j];",
+          "   |   ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 131 verified, 1 error"
+        ],
+        "end_line": 66,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 2,
+            "line": 94,
+            "message": "assertion might not hold"
+          }
+        ],
+        "kind": "invariant",
+        "line": 66,
+        "source_sha256": "860d54fe712400689b7616fa76343cbbd3f825e3a2de5e2b227ac92ffd5d5d5c",
+        "text": "invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 131
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(66,14): Error: Verification of 'Sort' timed out after 20 seconds. (the limit can be increased using --verification-time-limit)",
+          "   |",
+          "66 |     invariant forall i, j :: start <= i <= j < head ==> a[i] <= a[j]",
+          "   |               ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 131 verified, 0 errors, 1 time out"
+        ],
+        "end_line": 67,
+        "errors": 0,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 14,
+            "line": 66,
+            "message": "Verification of 'Sort' timed out after 20 seconds. (the limit can be increased using --verification-time-limit)"
+          }
+        ],
+        "kind": "invariant",
+        "line": 67,
+        "source_sha256": "f61c5ba3623c9606b17dec138c3d0c596d122d2dba003a30f6c1dcc9dc769582",
+        "text": "invariant forall i, j :: start <= i < head <= j < end ==> a[i] <= a[j]",
+        "variant": "single-hint-deletion",
+        "verdict": "incomplete-verifier",
+        "verified": 131
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(61,0): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "61 | {",
+          "   | ^",
+          "",
+          "Cases.dfy(59,42): Related location: this is the postcondition that could not be proved",
+          "   |",
+          "59 |   ensures multiset(a[start..start + len]) == multiset(old(a[start..start + len]))",
+          "   |                                           ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 128 verified, 1 error"
+        ],
+        "end_line": 68,
+        "errors": 1,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 61,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 68,
+        "source_sha256": "2396e0353c8d060c46496d7b4cf916d352972353f230f7ed11107aa951668e63",
+        "text": "invariant multiset(a[start..end]) == multiset(old(a[start..end]))",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 128
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(61,0): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "61 | {",
+          "   | ^",
+          "",
+          "Cases.dfy(60,21): Related location: this is the postcondition that could not be proved",
+          "   |",
+          "60 |   ensures a[..start] == old(a[..start]) && a[start + len..] == old(a[start + len..])",
+          "   |                      ^^",
+          "",
+          "Cases.dfy(61,0): Error: a postcondition could not be proved on this return path",
+          "   |",
+          "61 | {",
+          "   | ^",
+          "",
+          "Cases.dfy(60,60): Related location: this is the postcondition that could not be proved",
+          "   |",
+          "60 |   ensures a[..start] == old(a[..start]) && a[start + len..] == old(a[start + len..])",
+          "   |                                                             ^^",
+          "",
+          "",
+          "Dafny program verifier finished with 122 verified, 2 errors"
+        ],
+        "end_line": 69,
+        "errors": 2,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 0,
+            "line": 61,
+            "message": "a postcondition could not be proved on this return path"
+          },
+          {
+            "column": 0,
+            "line": 61,
+            "message": "a postcondition could not be proved on this return path"
+          }
+        ],
+        "kind": "invariant",
+        "line": 69,
+        "source_sha256": "0d0b9ccaf465fa3908c5e75e4f9a69edd80d2aaebb60d4d6f62ad0503b370328",
+        "text": "invariant a[..start] == old(a[..start]) && a[end..] == old(a[end..])",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 122
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 138 verified, 0 errors"
+        ],
+        "end_line": 70,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 70,
+        "source_sha256": "2a1f3a284b32d9d9397e0d09cd4defb9b033273ee8e504db60b27d5f6b588d89",
+        "text": "decreases end - head",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 138
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(75,50): Error: index out of range",
+          "   |",
+          "75 |       invariant forall k :: head <= k < scan ==> a[best] <= a[k]",
+          "   |                                                   ^",
+          "",
+          "Cases.dfy(75,61): Error: index out of range",
+          "   |",
+          "75 |       invariant forall k :: head <= k < scan ==> a[best] <= a[k]",
+          "   |                                                              ^",
+          "",
+          "Cases.dfy(78,20): Error: index out of range",
+          "   |",
+          "78 |       if a[scan] < a[best] {",
+          "   |                     ^",
+          "",
+          "Cases.dfy(85,35): Error: index out of range",
+          "   |",
+          "85 |       var left, right := a[head], a[best];",
+          "   |                                    ^",
+          "",
+          "Cases.dfy(86,6): Error: assertion might not hold",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |       ^^^^^^",
+          "",
+          "Cases.dfy(86,57): Error: upper bound below lower bound or above length of array",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |                                                          ^",
+          "",
+          "Cases.dfy(86,87): Error: upper bound below lower bound or above length of array",
+          "   |",
+          "86 |       assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+          "   |                                                                                        ^",
+          "",
+          "",
+          "Dafny program verifier finished with 125 verified, 7 errors"
+        ],
+        "end_line": 74,
+        "errors": 7,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 50,
+            "line": 75,
+            "message": "index out of range"
+          },
+          {
+            "column": 61,
+            "line": 75,
+            "message": "index out of range"
+          },
+          {
+            "column": 20,
+            "line": 78,
+            "message": "index out of range"
+          },
+          {
+            "column": 35,
+            "line": 85,
+            "message": "index out of range"
+          },
+          {
+            "column": 6,
+            "line": 86,
+            "message": "assertion might not hold"
+          },
+          {
+            "column": 57,
+            "line": 86,
+            "message": "upper bound below lower bound or above length of array"
+          },
+          {
+            "column": 87,
+            "line": 86,
+            "message": "upper bound below lower bound or above length of array"
+          }
+        ],
+        "kind": "invariant",
+        "line": 74,
+        "source_sha256": "ad11a14245a2c0894ad6c6a3bfc6c614bac7a7b2666ab7a09c2ad0deeb891ac5",
+        "text": "invariant head <= best < scan <= end",
+        "variant": "single-hint-deletion",
+        "verdict": "unproved-obligation",
+        "verified": 125
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Cases.dfy(67,14): Error: Verification of 'Sort' timed out after 20 seconds. (the limit can be increased using --verification-time-limit)",
+          "   |",
+          "67 |     invariant forall i, j :: start <= i < head <= j < end ==> a[i] <= a[j]",
+          "   |               ^^^^^^",
+          "",
+          "",
+          "Dafny program verifier finished with 131 verified, 0 errors, 1 time out"
+        ],
+        "end_line": 75,
+        "errors": 0,
+        "exit": 4,
+        "issues": [
+          {
+            "column": 14,
+            "line": 67,
+            "message": "Verification of 'Sort' timed out after 20 seconds. (the limit can be increased using --verification-time-limit)"
+          }
+        ],
+        "kind": "invariant",
+        "line": 75,
+        "source_sha256": "f708cf42823a90fdd1501310009499316c828d517b1822055f35a0cdfe5033f3",
+        "text": "invariant forall k :: head <= k < scan ==> a[best] <= a[k]",
+        "variant": "single-hint-deletion",
+        "verdict": "incomplete-verifier",
+        "verified": 131
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 138 verified, 0 errors"
+        ],
+        "end_line": 76,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 76,
+        "source_sha256": "c276d1e02d4bf5c14bce3ba1f40dcd2d66f73f0780998058d0809c8ddb361ee6",
+        "text": "decreases end - scan",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 138
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 125 verified, 0 errors"
+        ],
+        "end_line": 86,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 86,
+        "source_sha256": "43c945b03500f86a18f39185b2c5a0736b774b4dd77759f1280c7939bdd24ada",
+        "text": "assert a[start..end] == a[start..head] + [left] + a[head + 1..best] + [right] + a[best + 1..end];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 125
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 124 verified, 0 errors"
+        ],
+        "end_line": 89,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 88,
+        "source_sha256": "935f0c39dac0f62eda568b4e8c3414ea24a67a32f2d3eff5db832d103965747a",
+        "text": "assert a[start..end] ==\n        before[start..head] + [a[head]] + before[head + 1..best] + [a[best]] + before[best + 1..end];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 124
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 132 verified, 0 errors"
+        ],
+        "end_line": 90,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 90,
+        "source_sha256": "d9c5697e3de2b377b908a8590ae8eab9687057efdf22c92a0ec3ad40669fdfd1",
+        "text": "assert multiset(a[start..end]) == multiset(before[start..end]); // P03 multiset guidance",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 132
+      },
+      {
+        "case": "P03",
+        "diagnostics": [
+          "Dafny program verifier finished with 129 verified, 0 errors"
+        ],
+        "end_line": 94,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "assert",
+        "line": 94,
+        "source_sha256": "ca2bf73353b7720061662c3a28a21726fdf295f574eccbe76e43c6c0eba59cb9",
+        "text": "assert forall i, j :: 0 <= i <= j < len ==> a[start..end][i] <= a[start..end][j];",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 129
+      },
+      {
+        "case": "P05",
+        "diagnostics": [
+          "Dafny program verifier finished with 1 verified, 0 errors"
+        ],
+        "end_line": 137,
+        "errors": 0,
+        "exit": 0,
+        "issues": [],
+        "kind": "decreases",
+        "line": 137,
+        "source_sha256": "c062cad8ed263e75e6281c4127644bbb8c7a69414566bf03c47e9f2e79526e9a",
+        "text": "decreases t",
+        "variant": "single-hint-deletion",
+        "verdict": "verified",
+        "verified": 1
+      }
+    ]
+  },
+  "process_deadline_seconds": 75,
+  "python": "3.12.14",
+  "solvers": [
+    {
+      "sha256": "22214e518eed9eec867d18b485e7b2570d09cbf1d94a47c8eec6ec4de0287eff",
+      "version": "Z3 version 4.12.1 - 64 bit"
+    },
+    {
+      "sha256": "5a4f295b2e64abd2e2463a321d33f8054585083230203a55fa57982a1843d559",
+      "version": "Z3 version 4.14.1 - 64 bit"
+    }
+  ],
+  "sources_sha256": {
+    "Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "acceptance.json": "2b9e80a17e0d9a2e830d7aff4edae7d089b711b4d78e3bebeb950a07a6180146",
+    "run.py": "1e6b1abcbe1d1c98d32f477ceae024e4d14a72dd726323a908ce3c2d63fd0589"
+  }
+}

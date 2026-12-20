@@ -1,0 +1,1 @@
+{"clock":"perf_counter_ns","phases":{"cvc5":{"current_isolated_ns":14551458,"parallel_total_ns":8687128,"race_total_ns":13722517,"serial_total_ns":26165380,"warm_total_ns":17178913},"z3":{"current_isolated_ns":14636634,"parallel_total_ns":31387829,"race_total_ns":28156497,"serial_total_ns":55348472,"warm_total_ns":14796028}},"python":"3.12.14","sqlite":"3.53.1"}

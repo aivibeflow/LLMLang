@@ -1,0 +1,37 @@
+{
+  "blobs": {
+    "source": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+    "target": "dfe11ecc1443b7dec051b1b1b9a93982b735c647"
+  },
+  "explicit_route_redirects": [],
+  "github_render": {
+    "hrefs": [
+      "#_meta"
+    ],
+    "html_sha256": "e8b18744a06ef0b7990c9ffaa06e41459df78c432992b6c2fda404fa10a4209c",
+    "ids": [
+      "user-content-_meta"
+    ],
+    "source": "docs/specification/2026-07-28/basic/index.mdx"
+  },
+  "local_link_checker": {
+    "binary_sha256": "87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d",
+    "resolved": "_meta",
+    "result": "Cannot find fragment",
+    "unresolved": "meta",
+    "version": "lychee 0.24.2"
+  },
+  "local_pin": "eeb529bc7dd4538b7ee8e4cd778b1bbe1ce73f7b",
+  "mintlify_config_blob": "f5c6a8f171a7bbf570b11708fc4c6aa235973787",
+  "official_host": {
+    "curl_exit": 56,
+    "http_status": null,
+    "transport": "proxy-connect-refused",
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/index"
+  },
+  "repository": "modelcontextprotocol/modelcontextprotocol",
+  "revision": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+  "runner_sha256": "57e547612b070214d3833856e14af0f4ee0b97743c6af49e2ca143b313a4a1a0",
+  "source_route": "/specification/2026-07-28/basic/index#meta",
+  "target_heading": "_meta"
+}

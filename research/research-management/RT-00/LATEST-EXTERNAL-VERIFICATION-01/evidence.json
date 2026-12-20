@@ -1,0 +1,299 @@
+{
+  "boogie_archive": {
+    "bytes": 2872146,
+    "declared_source": {
+      "commit": "d90c6c9ef7e0e244cef55ddd0557e28a1a1301d8",
+      "type": "git",
+      "url": "https://github.com/boogie-org/boogie"
+    },
+    "distinct_recorded_hash_values": 3,
+    "embedded_signature_sha256": "f0881db65ad4117d4a4a2e59a5349d35f94b06ebf963298ad9b791d37791dc37",
+    "entrypoint": "BoogieDriver.dll",
+    "historical_revocation_warnings": [
+      "warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: unable to get certificate CRL",
+      "warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.",
+      "warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: unable to get certificate CRL",
+      "warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode."
+    ],
+    "members": 54,
+    "sha256": "f3efd91c962f680a771285860ca7550d6304bf543c31d4eccc353dc45a4a0469",
+    "sha512_base64": "Sr5EJeFk329tuLTKUpyaJkqL8Sa2ui7goDzSPSvGsWMzC/W2pMa84/vCa6GqoLhXkwmqGjs4NI0eaiWHXNoJ8Q==",
+    "verified_payload_members": 48
+  },
+  "checkpoint": "f7848a551848d90c0a0545075fd34c8a88347fbc",
+  "git_inputs": {
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/evidence.json": {
+      "blob": "9d6950ee3c92f4fd7b25a6022a00441901e6a85c",
+      "bytes": 187790,
+      "sha256": "ee0507eaaa74bd5dd2a636c18bedeb58fae82f9c28cc8de8e4cbf5d1e34c38a4"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/generated/guarded_fault.bpl": {
+      "blob": "b0a01a923c56d1f312a5381ad7b9394681b68755",
+      "bytes": 2588,
+      "sha256": "4d0a2ccc53d57f96b10b798c3805f5fde9f7181d69ec2a07c600e6ad8ed1fade"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/generated/guarded_reference.bpl": {
+      "blob": "3b06b2c2468a4fbcce22e98b3e95a59bb715d056",
+      "bytes": 2588,
+      "sha256": "6629584cc17fca3134ae97125b3564b02858a8bd100463dd08cc4a0058dc5525"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/generated/increment_fault.bpl": {
+      "blob": "96eb985925e05da73b3fcbd9bd4cb1bacc2de224",
+      "bytes": 2257,
+      "sha256": "3be1d813a94fefb99b3c5de044802735ce35dfb017a01f7dc5bd17630521086b"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/generated/increment_reference.bpl": {
+      "blob": "ce8c8d0ed574cedb62cf0cf96dd87f4de88d19d7",
+      "bytes": 2257,
+      "sha256": "bc65b6e90d4f384fb756d693f72291b636d1cc4c01effcfe84a0ce9e12bb7a0d"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/generated/saturating_fault.bpl": {
+      "blob": "20572ec0a4db6b96cbece5e8ece78ee4f180cecf",
+      "bytes": 2657,
+      "sha256": "5f18eceb95a1ec9e67e6d208881bf95532a03058cbe8849e51f867f13ab6f815"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/generated/saturating_reference.bpl": {
+      "blob": "478d1ecb564aa9a155c8aa8059ec7c18f85447df",
+      "bytes": 2751,
+      "sha256": "ea4177bef89eeb511e28efb86a4040c109ba6939f1d1351d29f381c3d95f8aee"
+    },
+    "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd:research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/evidence.json": {
+      "blob": "da66e23995e8a891827991311736c90e43efcd24",
+      "bytes": 20751,
+      "sha256": "23fa460c60ede813bf7ce1866bb1b747ea0dcd89a59e5081a54cb9711e9ed0f9"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/BOOGIE-NUGET-355-01/evidence.json": {
+      "blob": "8ac6ca63565d23f27d368b965aac6f456fea0b10",
+      "bytes": 30162,
+      "sha256": "39895dfcc570d9f0136f0d211b0981ca7df6aa57b62ab2583688d8b9eb261141"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/SMT-LIB-SUBMISSIONS-SUDOKU-01/Oracle.lean": {
+      "blob": "ba10e0eac8ad498abcdba89a7663d966f9dac16f",
+      "bytes": 1074,
+      "sha256": "024230e4ac3212e86fc4e075c72124fbe6686e136e33849fd1d42284ceb7978d"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/SMT-LIB-SUBMISSIONS-SUDOKU-01/RC-02.smt2": {
+      "blob": "17cd8dda0f11a15674cea170f3bed595793482b4",
+      "bytes": 1020,
+      "sha256": "a02f4f2d53b69dd644658a0c542849985ec536b7a039cc849eea11027df24217"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/SMT-LIB-SUBMISSIONS-SUDOKU-01/RC-04.smt2": {
+      "blob": "0763ec959252d3945a83ef0a40a48e03f677081e",
+      "bytes": 1018,
+      "sha256": "26497be57f9fa820ac937bea62120001bc05c13c88a196390e3f2003bfdc2057"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/SMT-LIB-SUBMISSIONS-SUDOKU-01/RF-03.smt2": {
+      "blob": "451d9fe8bab1c92c8246b1fa579b6b4d6fee4085",
+      "bytes": 1053,
+      "sha256": "797e7f40652ccaab6fb93e7d45088fabaeeac707494d5b955211aad9c445cc2d"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/SMT-LIB-SUBMISSIONS-SUDOKU-01/evidence.json": {
+      "blob": "31972dea311b1d126c92f6fd9c9b13683a5972fb",
+      "bytes": 4156,
+      "sha256": "4c57837a6d48bd884c4710971a42bb9c486b3debfe05d33781b58a9f53e7b224"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/VERIT-ARTIFACT-AVAILABILITY-01/evidence.json": {
+      "blob": "84790acf80cef4bf3f0cd34f8a35eff7dff2ac60",
+      "bytes": 9329,
+      "sha256": "d8f49bed5509e5c76626f34eb8f7d9533a08fb75b7fa5b3afcf4ef043fbb6040"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/VERIT-ARTIFACT-AVAILABILITY-01/named-affine.smt2": {
+      "blob": "9e6c8c3b20b86106c4a2cf92c014a520319e3868",
+      "bytes": 185,
+      "sha256": "cafbad7637cdbf26ad2c9c061bd7fb48e7638dd5f5566550c689e8763ef2d84d"
+    },
+    "f7848a551848d90c0a0545075fd34c8a88347fbc:research/formal-verification/RT-33/VERIT-ARTIFACT-AVAILABILITY-01/pins.json": {
+      "blob": "484c189988a5bcf5e396e0ff08e75766489a9489",
+      "bytes": 2262,
+      "sha256": "d33a9039a13a8efd86d610b3c31c55112a8f17820abea474d15942a3af3119a2"
+    }
+  },
+  "historical_verit": {
+    "archived_component_executable_sha256": "b4d29e0298fce0c6d971d8d133f39d3fb9e8602985ef20edd3db5104e4a2ee8d",
+    "archived_component_manifest_sha256": "afd072657fb877e75a434ba66d345e11f79f978fd3e97571cd3912ed90863d2a",
+    "checked_archived_proofs": {
+      "unsat-0": {
+        "new_carcara_replay": {
+          "exit": 1,
+          "stderr": "error: unexpected token: '1'\n  --> in file unsat-0.proof:1:1\n\n",
+          "stdout": "invalid\n"
+        },
+        "proof_sha256": "15ed5cd5777c4982da09d75c245fb05aa2fc9c3838f0fed54552a73b4829d99b"
+      },
+      "unsat-1": {
+        "new_carcara_replay": {
+          "exit": 1,
+          "stderr": "error: unexpected token: 'set'\n  --> in file unsat-1.proof:1:2\n\n",
+          "stdout": "invalid\n"
+        },
+        "proof_sha256": "1b181c2e2e4388c4bde84d2d9777ffe58e7b65af986dc4ae58297f42c4fca077"
+      },
+      "unsat-2": {
+        "new_carcara_replay": {
+          "exit": 1,
+          "stderr": "error: unexpected token: 'set'\n  --> in file unsat-2.proof:1:2\n\n",
+          "stdout": "invalid\n"
+        },
+        "proof_sha256": "1b181c2e2e4388c4bde84d2d9777ffe58e7b65af986dc4ae58297f42c4fca077"
+      }
+    },
+    "producer_release": "This is veriT, version dev",
+    "rational_control_witness": "1/2",
+    "retained_cases": 5
+  },
+  "named_boogie_queries": {
+    "archived_missing_name": {
+      "counts": [
+        0,
+        0
+      ],
+      "diagnostic": "no selected obligation",
+      "exit": 0
+    },
+    "cases": {
+      "guarded_fault": {
+        "boogie_input_sha256": "4d0a2ccc53d57f96b10b798c3805f5fde9f7181d69ec2a07c600e6ad8ed1fade",
+        "goal": "body_function_24399946523c61c0978246174b041f3656c7974aa8849b1cd37ce7fea6111b8c",
+        "new_z3_replay": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        },
+        "query_sha256": "ac24884a91e3e79f67863e1e624967f8b3a8b933b53e64620ee598b74847fa54"
+      },
+      "guarded_reference": {
+        "boogie_input_sha256": "6629584cc17fca3134ae97125b3564b02858a8bd100463dd08cc4a0058dc5525",
+        "goal": "body_function_65df1f67ad50ab0416c6d7c99dd705666990fa34e6fe2fd9bf85db2f087e6fdb",
+        "new_z3_replay": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "query_sha256": "62169cdcf45c1aea54375cf5a6b84bb676430c6a8262a16a026eb994933aed98"
+      },
+      "increment_fault": {
+        "boogie_input_sha256": "3be1d813a94fefb99b3c5de044802735ce35dfb017a01f7dc5bd17630521086b",
+        "goal": "body_function_4583fa898c31af490e0449b3d3bd60f8c5d696adde7c169cd05d7fccfbb8021c",
+        "new_z3_replay": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        },
+        "query_sha256": "5e0c78c594d063557034f4191edc92e5b03e372147bb447dbbc4f143e6f6c272"
+      },
+      "increment_reference": {
+        "boogie_input_sha256": "bc65b6e90d4f384fb756d693f72291b636d1cc4c01effcfe84a0ce9e12bb7a0d",
+        "goal": "body_function_97d0b414d4a77b1b579dbfa45bb3dfd2d2fbfc360754746b9a64bb9ad725937a",
+        "new_z3_replay": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "query_sha256": "5644ee7df49ff81c8814fffaf80fa07e5fe600d2c34b80a7beef4d2ce4856839"
+      },
+      "saturating_fault": {
+        "boogie_input_sha256": "5f18eceb95a1ec9e67e6d208881bf95532a03058cbe8849e51f867f13ab6f815",
+        "goal": "body_function_a5d789620523a13d866777e0f1e7049fc2c7036d60b14cfd03f12a4606959f80",
+        "new_z3_replay": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        },
+        "query_sha256": "e5bb2de635ea199dbbd4713caeadbf87fc46e59141ca240dc5b30d09d7bee0c3"
+      },
+      "saturating_reference": {
+        "boogie_input_sha256": "ea4177bef89eeb511e28efb86a4040c109ba6939f1d1351d29f381c3d95f8aee",
+        "goal": "body_function_c26adbf4fc5d315e6abf62fe1500ca382cea412eb46b5caac5cb714d5d2c8661",
+        "new_z3_replay": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "query_sha256": "bc107a336f482d24bc67714e441c90316d0ba90a4f756272c8b0480c63aa76ff"
+      }
+    }
+  },
+  "refused_z3_pin_swaps": 2,
+  "schema": "llmlang.rt00.latest-external-verification.v1",
+  "sudoku": {
+    "cases": {
+      "RC-02": {
+        "declared_status": "sat",
+        "label": "sat",
+        "models": [
+          {
+            "Board_0_0_0": 1,
+            "Cells_0_0": 0,
+            "Columns_0_0": 0,
+            "Rows_0_0": 0,
+            "a1": 1
+          },
+          {
+            "Board_0_0_0": 0,
+            "Cells_0_0": 1,
+            "Columns_0_0": 1,
+            "Rows_0_0": 1,
+            "a1": 1
+          }
+        ],
+        "process_exits": {
+          "cvc5": 0,
+          "z3": 0
+        }
+      },
+      "RC-04": {
+        "declared_status": "unsat",
+        "label": "unsat",
+        "models": [],
+        "process_exits": {
+          "cvc5": 0,
+          "z3": 0
+        }
+      },
+      "RF-03": {
+        "declared_status": "sat",
+        "label": "sat",
+        "models": [
+          {
+            "Board_0_0_0": 0,
+            "Cells_0_0": 1,
+            "Columns_0_0": 1,
+            "Rows_0_0": 1,
+            "a1": 1
+          }
+        ],
+        "process_exits": {
+          "cvc5": 0,
+          "z3": 0
+        }
+      },
+      "SWAPPED-RC-02": {
+        "declared_status": "sat",
+        "label": "unsat",
+        "models": [],
+        "process_exits": {
+          "cvc5": 1,
+          "z3": 1
+        }
+      }
+    },
+    "lean": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "'rc02_witness' does not depend on any axioms\n'rf03_witness' does not depend on any axioms\n'rc04_refuted' depends on axioms: [propext, Quot.sound]\n'swapped_rc02_refuted' depends on axioms: [propext, Quot.sound]\n"
+    },
+    "metadata_only_control_replays": {
+      "cvc5": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "unsat\n"
+      },
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "unsat\n"
+      }
+    },
+    "metadata_only_control_sha256": "d764b2480cef4b5998c680a0fc48ee6faff69a855c867707a51503b3433b5e66"
+  }
+}

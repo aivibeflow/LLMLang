@@ -1,0 +1,102 @@
+{
+  "profile": "infix/1",
+  "integer_inputs": [
+    -31,
+    -4,
+    0,
+    4,
+    31
+  ],
+  "tasks": [
+    {
+      "id": "held-rebind-04",
+      "initial": {
+        "mode": "op",
+        "binding": "primary",
+        "delta": 4,
+        "fallback": -6,
+        "reverse": false
+      },
+      "steps": [
+        {
+          "instruction": "Change only the selected late binding from primary to alternate. Keep the source unchanged.",
+          "changes": {
+            "binding": "alternate"
+          },
+          "selection_slots": [
+            "binding:provider"
+          ]
+        },
+        {
+          "instruction": "Keep the alternate binding and change only the fallback offset from -6 to 4.",
+          "changes": {
+            "fallback": 4
+          },
+          "selection_slots": [
+            "implementation:entry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "held-pin-06",
+      "initial": {
+        "mode": "op",
+        "binding": "alternate",
+        "delta": -4,
+        "fallback": 2,
+        "reverse": false
+      },
+      "steps": [
+        {
+          "instruction": "Pin the call itself to primary using pin(\"primary\", ...) while keeping the selected late binding alternate.",
+          "changes": {
+            "mode": "pin"
+          },
+          "selection_slots": [
+            "implementation:entry"
+          ]
+        },
+        {
+          "instruction": "Keep that exact primary pin and alternate late binding, and change only the right argument offset from -4 to 6.",
+          "changes": {
+            "delta": 6
+          },
+          "selection_slots": [
+            "implementation:entry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "held-order-07",
+      "initial": {
+        "mode": "op",
+        "binding": "primary",
+        "delta": 0,
+        "fallback": -6,
+        "reverse": false
+      },
+      "steps": [
+        {
+          "instruction": "Reverse just the two argument expressions so the right effect is emitted before the left on the true branch. The two values are equal. Keep the late binding and both numeric offsets.",
+          "changes": {
+            "reverse": true
+          },
+          "selection_slots": [
+            "implementation:entry"
+          ]
+        },
+        {
+          "instruction": "Keep the reversed effect order and change only the false-branch fallback offset from -6 to -7.",
+          "changes": {
+            "fallback": -7
+          },
+          "selection_slots": [
+            "implementation:entry"
+          ]
+        }
+      ]
+    }
+  ]
+}

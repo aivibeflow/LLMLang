@@ -1,0 +1,14 @@
+{
+  "experiment": "POB019-EXACT-MASS-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "question": "Can ordinary verified integer composition justify the exact POB-019 output mass under the independently assumed four-element uniform sample space?",
+  "cohort": {"sample_indices":[0,1,2,3],"weights":[[1,4],[1,4],[1,4],[1,4]],"mappings":{"low":[0,1,0,1],"high":[0,0,1,1],"biased":[0,0,0,1]}},
+  "tests": [
+    "Give each mapper its exact finite table and independently verify its body. Compose four exact calls on indices 0 through 3 and check the required mass as the sum of 1 bits. Confirm the submitted Boogie route and exact stored caller occurrences. The low/high candidates publish under their exact contracts, and the biased tally is rejected before publication.",
+    "Compute exact rational mass from a separate declared measure over the complete index roster. Measure both correct body exports and their tally on actual ordinary native output on the complete domain.",
+    "Discriminate scope: a locally valid biased mapper cannot satisfy the composed mass contract, and equal output counts under a uniform roster do not justify a changed nonuniform input measure."
+  ],
+  "scope": "Exact finite deterministic mappings and a separately assumed input measure. No random generator, cryptography, independence, adversarial sampling or probability claim outside this model."
+}

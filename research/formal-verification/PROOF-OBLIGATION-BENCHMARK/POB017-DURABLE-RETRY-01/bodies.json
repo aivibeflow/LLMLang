@@ -1,0 +1,5 @@
+{
+  "guarded": "{ if prior != 0 { return 8 * credit + prior; } return 9 * (credit + 1); }",
+  "cardinality": "{ let existing = a + b; if prior != 0 { return 8 * existing + prior; } return 9 * (existing + 1); }",
+  "increment_every": "{ if prior != 0 { return 8 * (credit + 1) + prior; } return 9 * (credit + 1); }"
+}

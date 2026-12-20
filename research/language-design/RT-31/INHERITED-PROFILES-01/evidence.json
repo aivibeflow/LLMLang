@@ -1,0 +1,153 @@
+{
+  "live_calls": 3,
+  "paired_cases": {
+    "infix/1 / json-tree/1": {
+      "both_accepted": 3,
+      "left_only": 0,
+      "neither_accepted": 0,
+      "right_only": 0
+    },
+    "infix/1 / s-expression/1": {
+      "both_accepted": 3,
+      "left_only": 0,
+      "neither_accepted": 0,
+      "right_only": 0
+    },
+    "json-tree/1 / s-expression/1": {
+      "both_accepted": 3,
+      "left_only": 0,
+      "neither_accepted": 0,
+      "right_only": 0
+    }
+  },
+  "profiles": {
+    "infix/1": {
+      "cases": {
+        "P": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "2ae2cb949e6d1f6a3a3f89a48e7b15c5198a5c63070048e1f5f29e3975446102",
+          "matches_expected_graph": true,
+          "observations": 14
+        },
+        "Q": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "aa5b3e4fe5635d61244b6cfa7cd7b3fc853caad005b401a6212bc134519ba40d",
+          "matches_expected_graph": true,
+          "observations": 14
+        },
+        "R": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "67ef71a68ae77c9ea235b023511d9cb0e1d187eaca2a51d7a21450852b0d22fc",
+          "matches_expected_graph": true,
+          "observations": 14
+        }
+      },
+      "prompt_sha256": "1f689ecfd5240b5e40814b6a44c71801bbb6f798118b91703ac5aba807d6c968",
+      "response_bytes": 378,
+      "response_sha256": "6cc3dd5b777849608f4866ac2b3eb31e0952de17770f7cc95da69fbc7cb10fd9",
+      "unsupported": "declared-unsupported",
+      "wrong_order_control": {
+        "ordered_events": 7,
+        "value": 0
+      }
+    },
+    "json-tree/1": {
+      "cases": {
+        "P": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "2ae2cb949e6d1f6a3a3f89a48e7b15c5198a5c63070048e1f5f29e3975446102",
+          "matches_expected_graph": true,
+          "observations": 14
+        },
+        "Q": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "aa5b3e4fe5635d61244b6cfa7cd7b3fc853caad005b401a6212bc134519ba40d",
+          "matches_expected_graph": true,
+          "observations": 14
+        },
+        "R": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "67ef71a68ae77c9ea235b023511d9cb0e1d187eaca2a51d7a21450852b0d22fc",
+          "matches_expected_graph": true,
+          "observations": 14
+        }
+      },
+      "prompt_sha256": "aa2b7b5935d3a0297363f457572bb81d5f1d0c0fdf75af8d7479f31d1b779ff0",
+      "response_bytes": 607,
+      "response_sha256": "480f0936659027f845451bfd114488ce8f58f34d523b8e2ee6fce07de5fe48fb",
+      "unsupported": "declared-unsupported",
+      "wrong_order_control": {
+        "ordered_events": 7,
+        "value": 0
+      }
+    },
+    "s-expression/1": {
+      "cases": {
+        "P": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "2ae2cb949e6d1f6a3a3f89a48e7b15c5198a5c63070048e1f5f29e3975446102",
+          "matches_expected_graph": true,
+          "observations": 14
+        },
+        "Q": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "aa5b3e4fe5635d61244b6cfa7cd7b3fc853caad005b401a6212bc134519ba40d",
+          "matches_expected_graph": true,
+          "observations": 14
+        },
+        "R": {
+          "differences": {
+            "ordered_events": 0,
+            "value": 0
+          },
+          "disposition": "accepted",
+          "graph_sha256": "67ef71a68ae77c9ea235b023511d9cb0e1d187eaca2a51d7a21450852b0d22fc",
+          "matches_expected_graph": true,
+          "observations": 14
+        }
+      },
+      "prompt_sha256": "6ee45514cee62cd99097e1d2e9c67c70d1fcc6228b408cc81061eb1c1d2ee162",
+      "response_bytes": 492,
+      "response_sha256": "f5177b4580bb5a3526bef487f573d61fe98abdfa8a0629dc65b215f26ce12414",
+      "unsupported": "declared-unsupported",
+      "wrong_order_control": {
+        "ordered_events": 7,
+        "value": 0
+      }
+    }
+  },
+  "prototype_src_tree": "41c98f41a24dd70a42bda1d5b32d2ace1042cc4f",
+  "timing_samples": 0
+}

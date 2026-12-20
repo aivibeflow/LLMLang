@@ -1,0 +1,14 @@
+use std::io::{self, BufRead};
+use llmlang_native::{{REFERENCE}} as reference;
+use llmlang_native::{{ALTERNATIVE}} as alternative;
+use llmlang_native::{{SHIFTED}} as shifted;
+
+fn main() {
+    for input in io::stdin().lock().lines() {
+        let line = input.unwrap();
+        let mut tokens = line.split_whitespace();
+        let requested: i64 = tokens.next().unwrap().parse().unwrap();
+        let data: Vec<u8> = tokens.map(|token| token.parse().unwrap()).collect();
+        println!("{} {} {}", reference(&data, requested), alternative(&data, requested), shifted(&data, requested));
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "parentExperiment": "RECORD-CLAIM-REUSE-01",
+  "question": "Does advancing only the package binding version explain fresh solver calls in the edited B subject?",
+  "procedure": "After ordinary A publication, open it in its existing daemon and advance the draft version from 1 to 2 with no source, record, binding or contract object edit. Verify the ordinary draft without publishing it. Separately open A again and apply the original B edit. Use a fresh catalog with initial A authored at version 2 as a matched control.",
+  "prediction": "The warmed version-only draft reuses the same two verified state rows without new Z3 calls; the fresh version-only fixture verifies the same roles with two direct checks. This checks the solver memo cache. Historical publication identity is a separate scope.",
+  "falsifier": "A version-only warm request has no reuse or differs from the baseline/fresh role rows, leaving an unresolved confound for the B edit.",
+  "seedPlan": [37, 91]
+}

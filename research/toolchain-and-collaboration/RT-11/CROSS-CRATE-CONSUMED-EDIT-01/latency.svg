@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-labelledby="t d">
+<title id="t">Elapsed stock rustc time</title><desc id="d">Two primary seeds in milliseconds, circles for 37 and squares for 91.</desc>
+<rect width="760" height="250" fill="white"/>
+<g font-family="sans-serif" font-size="14" fill="#213846">
+<text x="22" y="24">Rust compiler elapsed (ms) · seed 37 circle · seed 91 square</text>
+<text x="22" y="56">Prime v1</text><path d="M155 52h540" stroke="#a0b0ba"/>
+<circle cx="564.81" cy="48" r="4" fill="#166783"><title>217.335 ms</title></circle>
+<rect x="662.72" y="52" width="8" height="8" fill="#b74d20"><title>271.377 ms</title></rect>
+<text x="22" y="90">Repeat v1</text><path d="M155 86h540" stroke="#a0b0ba"/>
+<circle cx="477.26" cy="82" r="4" fill="#166783"><title>170.902 ms</title></circle>
+<rect x="462.28" y="86" width="8" height="8" fill="#b74d20"><title>165.079 ms</title></rect>
+<text x="22" y="124">First v2</text><path d="M155 120h540" stroke="#a0b0ba"/>
+<circle cx="465.81" cy="116" r="4" fill="#166783"><title>164.832 ms</title></circle>
+<rect x="462.16" y="120" width="8" height="8" fill="#b74d20"><title>165.015 ms</title></rect>
+<text x="22" y="158">Repeat v2</text><path d="M155 154h540" stroke="#a0b0ba"/>
+<circle cx="469.80" cy="150" r="4" fill="#166783"><title>166.947 ms</title></circle>
+<rect x="461.47" y="154" width="8" height="8" fill="#b74d20"><title>164.654 ms</title></rect>
+<text x="22" y="192">Empty-cache v2</text><path d="M155 188h540" stroke="#a0b0ba"/>
+<circle cx="562.28" cy="184" r="4" fill="#166783"><title>215.995 ms</title></circle>
+<rect x="461.46" y="188" width="8" height="8" fill="#b74d20"><title>164.644 ms</title></rect>
+<text x="155" y="226">0</text><text x="695" y="226" text-anchor="end">286 ms</text>
+</g></svg>

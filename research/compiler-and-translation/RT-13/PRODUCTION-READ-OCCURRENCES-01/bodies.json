@@ -1,0 +1,11 @@
+{
+  "preserving": {
+    "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = cell_occurrences::read_cell(0i32);\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}"
+  },
+  "node_only": {
+    "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = first;\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}"
+  },
+  "value_key": {
+    "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = if mode == 1i32 && before != after { cell_occurrences::read_cell(0i32) } else { first };\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}"
+  }
+}

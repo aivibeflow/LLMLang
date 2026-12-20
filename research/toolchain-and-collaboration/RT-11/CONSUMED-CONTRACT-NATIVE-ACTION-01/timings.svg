@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="274" viewBox="0 0 612 274" role="img" aria-labelledby="title desc">
+<title id="title">Edited consumer build request duration</title>
+<desc id="desc">Three matched pairs. Each line joins its fresh circle and baseline-primed square.</desc>
+<rect width="612" height="274" fill="#ffffff"/>
+<g font-family="sans-serif" fill="#223247">
+<text x="18" y="27" font-size="18" font-weight="bold">Edited consumer build duration</text>
+<text x="18" y="48" font-size="13">Three paired requests on one host</text>
+<line x1="131.00" x2="131.00" y1="73" y2="207" stroke="#d6dce3"/>
+<text x="131.00" y="224" text-anchor="middle" font-size="12">0</text>
+<line x1="210.80" x2="210.80" y1="73" y2="207" stroke="#d6dce3"/>
+<text x="210.80" y="224" text-anchor="middle" font-size="12">80</text>
+<line x1="290.60" x2="290.60" y1="73" y2="207" stroke="#d6dce3"/>
+<text x="290.60" y="224" text-anchor="middle" font-size="12">160</text>
+<line x1="370.40" x2="370.40" y1="73" y2="207" stroke="#d6dce3"/>
+<text x="370.40" y="224" text-anchor="middle" font-size="12">240</text>
+<line x1="450.20" x2="450.20" y1="73" y2="207" stroke="#d6dce3"/>
+<text x="450.20" y="224" text-anchor="middle" font-size="12">320</text>
+<line x1="530.00" x2="530.00" y1="73" y2="207" stroke="#d6dce3"/>
+<text x="530.00" y="224" text-anchor="middle" font-size="12">400</text>
+<text x="18" y="109" font-size="13">Pair 1</text>
+<line x1="476.42" x2="485.14" y1="105" y2="105" stroke="#66788e" stroke-width="2"/>
+<circle cx="476.42" cy="105" r="5.5" fill="#155f9c"/>
+<rect x="480.14" y="100" width="10" height="10" fill="#ce6d25"/>
+<text x="542" y="109" font-size="11">346 / 355</text>
+<text x="18" y="151" font-size="13">Pair 2</text>
+<line x1="438.09" x2="508.86" y1="147" y2="147" stroke="#66788e" stroke-width="2"/>
+<circle cx="438.09" cy="147" r="5.5" fill="#155f9c"/>
+<rect x="503.86" y="142" width="10" height="10" fill="#ce6d25"/>
+<text x="542" y="151" font-size="11">308 / 379</text>
+<text x="18" y="193" font-size="13">Pair 3</text>
+<line x1="499.99" x2="518.35" y1="189" y2="189" stroke="#66788e" stroke-width="2"/>
+<circle cx="499.99" cy="189" r="5.5" fill="#155f9c"/>
+<rect x="513.35" y="184" width="10" height="10" fill="#ce6d25"/>
+<text x="542" y="193" font-size="11">370 / 388</text>
+<circle cx="23" cy="245" r="5.5" fill="#155f9c"/>
+<text x="34" y="249" font-size="12">Fresh</text>
+<rect x="107" y="240" width="10" height="10" fill="#ce6d25"/>
+<text x="124" y="249" font-size="12">Baseline-primed</text>
+<text x="360" y="249" font-size="12">Elapsed request (ms)</text>
+</g></svg>

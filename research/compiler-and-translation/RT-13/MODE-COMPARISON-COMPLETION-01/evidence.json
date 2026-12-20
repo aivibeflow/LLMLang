@@ -1,0 +1,336 @@
+{
+  "baseline": "dcfbc6680f71f4a2845737456602857d93d42d26",
+  "checked": {
+    "guest": {
+      "calls_per_sample": 4596000,
+      "runtime_members_including_loader": {
+        "cranelift-speed": 3,
+        "gcc-cpp-debug-Og": 2,
+        "llvm-orc-O3": 16,
+        "rust-release-O3": 2,
+        "shared-llvm-debug-O0": 2,
+        "shared-llvm-release-O3": 2
+      },
+      "warm_common_driver": {
+        "cranelift-speed": {
+          "max_ns": 490634771,
+          "median_ns": 486187082.0,
+          "min_ns": 481739393,
+          "run_ns": [
+            481739393,
+            490634771
+          ],
+          "samples": 2
+        },
+        "gcc-cpp-debug-Og": {
+          "max_ns": 560037773,
+          "median_ns": 555526457.5,
+          "min_ns": 551015142,
+          "run_ns": [
+            551015142,
+            560037773
+          ],
+          "samples": 2
+        },
+        "llvm-orc-O3": {
+          "max_ns": 551616365,
+          "median_ns": 512259368.0,
+          "min_ns": 472902371,
+          "run_ns": [
+            472902371,
+            551616365
+          ],
+          "samples": 2
+        },
+        "rust-release-O3": {
+          "max_ns": 531699047,
+          "median_ns": 514559655.0,
+          "min_ns": 497420263,
+          "run_ns": [
+            531699047,
+            497420263
+          ],
+          "samples": 2
+        },
+        "shared-llvm-debug-O0": {
+          "max_ns": 503121231,
+          "median_ns": 488881649.5,
+          "min_ns": 474642068,
+          "run_ns": [
+            474642068,
+            503121231
+          ],
+          "samples": 2
+        },
+        "shared-llvm-release-O3": {
+          "max_ns": 490873819,
+          "median_ns": 469721623.0,
+          "min_ns": 448569427,
+          "run_ns": [
+            448569427,
+            490873819
+          ],
+          "samples": 2
+        }
+      }
+    },
+    "guest_aot_normalization": {
+      "profiles": {
+        "gcc-cpp-debug-Og": {
+          "distinct_normalized_elf_digests": 1,
+          "distinct_original_elf_digests": 2,
+          "same_elf_across_original_and_normalized": false
+        },
+        "rust-release-O3": {
+          "distinct_normalized_elf_digests": 1,
+          "distinct_original_elf_digests": 1,
+          "same_elf_across_original_and_normalized": true
+        }
+      },
+      "rust_detached_bytes": 10352
+    },
+    "maintenance": {
+      "aot": {
+        "gcc-cpp-debug-Og": {
+          "carrier_replacements": 1,
+          "changed_artifacts": [
+            "object",
+            "elf"
+          ],
+          "map_rows_replaced": 0
+        },
+        "rust-release-O3": {
+          "carrier_replacements": 0,
+          "changed_artifacts": [],
+          "map_rows_replaced": 1
+        },
+        "shared-llvm-debug-O0": {
+          "carrier_replacements": 1,
+          "changed_artifacts": [
+            "object",
+            "elf"
+          ],
+          "map_rows_replaced": 0
+        },
+        "shared-llvm-release-O3": {
+          "carrier_replacements": 1,
+          "changed_artifacts": [
+            "object",
+            "elf",
+            "detached"
+          ],
+          "map_rows_replaced": 0
+        }
+      },
+      "changed_aot_artifact_identities": 7,
+      "cranelift_fixed_outputs": [
+        452,
+        174
+      ],
+      "cranelift_linked_origin_observation": "unavailable",
+      "orc_line_table_bytes": [
+        83,
+        85
+      ]
+    },
+    "native": {
+      "jit_materialization": {
+        "cranelift-speed": {
+          "max_ns": 578495,
+          "median_ns": 389617.0,
+          "min_ns": 358581,
+          "samples": 14
+        },
+        "llvm-orc-O3": {
+          "max_ns": 9465787,
+          "median_ns": 7243681.0,
+          "min_ns": 6748380,
+          "samples": 14
+        }
+      },
+      "warm_common_driver": {
+        "cranelift-speed": {
+          "max_ns": 31753931,
+          "median_ns": 27168256.5,
+          "min_ns": 26313631,
+          "samples": 14
+        },
+        "llvm-orc-O3": {
+          "max_ns": 33088187,
+          "median_ns": 30406951.0,
+          "min_ns": 29037572,
+          "samples": 14
+        },
+        "shared-llvm-debug-O0": {
+          "max_ns": 35383169,
+          "median_ns": 29803643.5,
+          "min_ns": 28852027,
+          "samples": 14
+        },
+        "shared-llvm-release-O3": {
+          "max_ns": 29282452,
+          "median_ns": 27786244.5,
+          "min_ns": 26941226,
+          "samples": 14
+        }
+      },
+      "whole_process": {
+        "cranelift-speed": {
+          "max_ns": 14532780,
+          "median_ns": 9083670.0,
+          "min_ns": 8426781,
+          "samples": 10
+        },
+        "gcc-cpp-debug-Og": {
+          "max_ns": 14152203,
+          "median_ns": 5161426.0,
+          "min_ns": 4351511,
+          "samples": 10
+        },
+        "llvm-orc-O3": {
+          "max_ns": 112286678,
+          "median_ns": 30578664.0,
+          "min_ns": 28483555,
+          "samples": 10
+        },
+        "rust-release-O3": {
+          "max_ns": 7188837,
+          "median_ns": 5048761.5,
+          "min_ns": 4024507,
+          "samples": 10
+        },
+        "shared-llvm-debug-O0": {
+          "max_ns": 13039861,
+          "median_ns": 5763875.5,
+          "min_ns": 4308373,
+          "samples": 10
+        },
+        "shared-llvm-release-O3": {
+          "max_ns": 6854065,
+          "median_ns": 5156281.0,
+          "min_ns": 3700117,
+          "samples": 10
+        }
+      }
+    }
+  },
+  "criterion": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
+  "new_aot_revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+  "pinned": {
+    "PLAN.md": {
+      "git_blob": "a1510fa0c0c318759aca19f0d118a08363ce9f5e",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "dec00cc1116c038e96af3fc59f7505f8bfc8d1a86976ab00ada796d09143d0aa"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-AARCH64-PORTABILITY-01/replay37.json": {
+      "git_blob": "1009bedee6ab79e23ad17f9a3436c53fe36e07b4",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "0a96c296ada1927b7fd1aa3ab206864dd25872976a37dc94fc73b016b6abb472"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-AARCH64-PORTABILITY-01/replay91.json": {
+      "git_blob": "294e17f323ded056ef97456ea7254b37da9c6a72",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "0fc16293c8eec12aed5bc187feae7bcc1784b12a48f98383c3d9ba7027aa5f75"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01/37.json": {
+      "git_blob": "146c2098d745359e02c1e934461f8887a62cb514",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "96ffe64eede12756c669e4d4eb6c5829c4d86160355ef5568fa9d319b022ebf0"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01/91.json": {
+      "git_blob": "cc60803155116e41accd3d961cb2ed8e87703f5d",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "8663ca9500da191ff836fc7ab950fd00f32ed40b909e5db32d983617c595f34d"
+    },
+    "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/evidence.json": {
+      "git_blob": "ccc411cfb04dba98f0ea5cc9a5a008957506c138",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "927f2bcca99d9a894dfcd7dd5c35c408398d96ab7d988b5ce4cac646b59ce79c"
+    },
+    "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/replay.json": {
+      "git_blob": "fe4fdf5dba1d63e4c10280b9d8c349e25b34c22c",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "8905e2c5687526036b3ed21f905131b8f86a2f08000d6de2ad9bf5bf3fe62709"
+    },
+    "research/compiler-and-translation/RT-13/MODE-AARCH64-PORTABILITY-01/replay37.json": {
+      "git_blob": "b0d69db71466d133d5b8b26c99388bb081ffb007",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "9954d70720d777f86bae8738fc17c88ff873fd947701d40d34f852e3b2a54a17"
+    },
+    "research/compiler-and-translation/RT-13/MODE-AARCH64-PORTABILITY-01/replay91.json": {
+      "git_blob": "f8db6def77cd698e25d0d7584954fc8540f73a9b",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "b54b59003ed5abb74fb9f17706fbf2d1bb6fb7d81e5035be636fc89aeef66257"
+    },
+    "research/compiler-and-translation/RT-13/MODE-ORC-REGISTERED-ORIGINS-01/evidence.json": {
+      "git_blob": "0e10e973ec248e2bec1d965b7b3e2b3b033d4ff5",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "3cbf08d07adf1eb267dbb384bdb9b4fa274b62a0109942c11391704af1754ca0"
+    },
+    "research/compiler-and-translation/RT-13/MODE-ORIGIN-REFRESH-01/evidence.json": {
+      "git_blob": "663eee3a9f23e43478d10caca521171eee1719ed",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "a6559c97f6b0124e2c4994e0691e92c4381bfd65d8789d1d4de1a1256465ee6f"
+    },
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/37.json": {
+      "git_blob": "ccb720ae78899977783016dd5a21a91bce2faa83",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "1fa55ee0f67472fa81491fe3d9ba4886505434d53c5c194f48c507503ef77a7e"
+    },
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/91.json": {
+      "git_blob": "d1213a09a48af84be8ef679c324911b22c4a96c9",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "8341ba804127d9b85ae18bb05c21886264e388d7ad3628c7c7cc4d1be12e11ed"
+    },
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/driver.c": {
+      "git_blob": "8254dcdf0d3f72d1461cef72ebe30c4647b80ff8",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "c785c0323c24c3e37c0298935cba3a400b3e7f8caf6c7321c66fd86fe324a9c8"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-SEPARATE-AOT-AARCH64.md": {
+      "git_blob": "a20a62cbf53f2a1edf8681425323cfe478e5bfc4",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "6ec278051f7058037d19a38cd20e47ffb493656ab7d2fbd1cc9248435e666e4e"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/debug-path-protocol.json": {
+      "git_blob": "a8505723c1b83d53d37cd3a8e67dddbb12ab499c",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "48c7c32400b98a3f7b16ec9965c5d11a359c338b9e60e3f42e4212b7744caa67"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/normalized37.json": {
+      "git_blob": "907babd5875c6065a0d2e66e3538911f2ee70850",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "3168ea6310e383a34253c46003ad73ee4272e67e3e50c181d7c9c03d5e14266a"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/normalized91.json": {
+      "git_blob": "ee15554978ef91ec1727641cc4e328b3d981e880",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "0fbf08c281c9b48b0c30d921943e4b8503b1f977d2b616e447514bdd53e622f4"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/protocol.json": {
+      "git_blob": "a16b63d5805a7052a6cf61c969b2de8aef2ea553",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "b77862c9315bb37f9163c5d47de0ace34a84f9a5fbf60ba462e7e8125f99961b"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/replay37.json": {
+      "git_blob": "7a9ccf166c7a1a36ebf806e65e3b10bdaa80e505",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "f5d9d5b8451a18d6bdc854418f8b1bfebc5002fcae036dd1be6c40c6c924860c"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/replay91.json": {
+      "git_blob": "4c44b70dd8128680b25adf5bb61978054e05210a",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "6faa44c603bfee8a460bc6a9209aa812b443d8e8b2e8549f8c70d8ed40637cfa"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/run.py": {
+      "git_blob": "b499cdbe6500269f6bc880e5a0877088bde4dbbd",
+      "revision": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+      "sha256": "c697fab8af802462352d8f583ca3674965f542e4d21692e594264851502259d4"
+    },
+    "research/research-management/registry/stage-6.json": {
+      "git_blob": "b2622d53c7200d95baed17919347506417d31d8a",
+      "revision": "dcfbc6680f71f4a2845737456602857d93d42d26",
+      "sha256": "f2374283d071d059260068343e14ec24b471191b5e181c769ba238ca15cdd881"
+    }
+  }
+}

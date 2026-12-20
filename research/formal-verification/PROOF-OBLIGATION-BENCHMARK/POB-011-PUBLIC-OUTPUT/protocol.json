@@ -1,0 +1,34 @@
+{
+  "id": "POB-011-PUBLIC-OUTPUT",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "case": "cases/POB-011.json",
+  "case_sha256": "05309f390fee850709701240b20c6109c47f35a0648e5f1f8f0085e01e4210c3",
+  "question": "Does ordinary checked public projection establish both the equal-output and public-value requirements of POB-011 on two pinned calls with an explicit no-read precondition?",
+  "domain": "Public value and both inert integer markers in 0..2, no-read proof flag 0; all 27 ordered pairs including equal tags. Flag 1 is solely a proof-precondition control; never use it at an execution boundary.",
+  "variants": {
+    "pair": "Two exact calls to a pure public-value projection with the same public value and flag, variable tags. Encode both outputs as 4*left+right.",
+    "constant": "Harmless constant pair of zeros, independent of both tags, suitable as wrong-public-value control.",
+    "widened": "Same pinned pair body, wider declared flag precondition. Ordinary required proof must refuse the unsatisfied callee assumption. No runtime request under the widened claim."
+  },
+  "observables": [
+    "Real provided/public contract and call identities, emitted driver preconditions and returned pair, verification and required commit, source-confirmed negatives",
+    "Compute independent reference (public, public) and exhaust all 27 rows in native positive and inert constant control on O0 and O3.",
+    "Retain archived finite baseline scope. No executable candidate that discloses protected data, secret-derived output, capability operations, or use of real tokens."
+  ],
+  "falsifiers": [
+    "Positive execution outside fixed scope, wrong pair or wrong exact provider binding.",
+    "A missing proof for an exact call, accepted broadened caller, or accepted equality-only negative.",
+    "Treating rejection of a public-constant mutation as evidence about the seed's historical disclosure fault."
+  ],
+  "excluded": [
+    "Security or physical timing guarantees, OS resources, credentials, real authorization, actual secret values or network actions"
+  ],
+  "hash_seeds": [
+    37,
+    91
+  ]
+}

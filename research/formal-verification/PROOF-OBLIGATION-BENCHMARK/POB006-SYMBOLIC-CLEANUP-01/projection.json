@@ -1,0 +1,306 @@
+{
+  "extracted_source": {
+    "acq": 100,
+    "defer_acquires": [
+      0,
+      1,
+      2
+    ],
+    "failed": 901,
+    "failed_result": 17,
+    "fine": 900,
+    "fine_result": 0,
+    "inner": 950,
+    "outer": 960,
+    "ref_acquires": [
+      0,
+      1,
+      2
+    ],
+    "ref_cutoffs": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "release": 200
+  },
+  "pinned_inputs": {
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERS-01/bodies.json": "aaf4e4541dbbf1c85b7b76a358f7477e1dce252fe05f44ca2cbaee090128c371",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/audit.json": "bf1cebcc3eccca8e54624c5c00e2a72de3cc43052ef982dfa3868c0527701e94",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/bodies.json": "4a28ff7f5c8202b174241c50fb6d92163c1295800066c310ab191a4610b47d2d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/observer.c": "85d366bceada9fc40a8c82089a370a960cf9524828147a11e193e08e7a2512c9"
+  },
+  "rows": [
+    {
+      "count": 0,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        900,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 0,
+      "failure": true,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        901,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 1,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        100,
+        900,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 1,
+      "failure": true,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        100,
+        901,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 2,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        100,
+        101,
+        900,
+        201,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 2,
+      "failure": true,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        100,
+        101,
+        901,
+        201,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 3,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        100,
+        101,
+        102,
+        900,
+        202,
+        201,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 3,
+      "failure": true,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "reference",
+      "trace": [
+        100,
+        101,
+        102,
+        901,
+        202,
+        201,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 0,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        900,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 0,
+      "failure": true,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        901,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 1,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        100,
+        900,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 1,
+      "failure": true,
+      "inner_o1": false,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        100,
+        901,
+        950,
+        200,
+        960
+      ],
+      "transferred": [
+        0
+      ]
+    },
+    {
+      "count": 2,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        100,
+        101,
+        900,
+        201,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 2,
+      "failure": true,
+      "inner_o1": false,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        100,
+        101,
+        901,
+        200,
+        950,
+        201,
+        960
+      ],
+      "transferred": [
+        1
+      ]
+    },
+    {
+      "count": 3,
+      "failure": false,
+      "inner_o1": true,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        100,
+        101,
+        102,
+        900,
+        202,
+        201,
+        200,
+        950,
+        960
+      ],
+      "transferred": []
+    },
+    {
+      "count": 3,
+      "failure": true,
+      "inner_o1": false,
+      "outer_o1": true,
+      "route": "deferred",
+      "trace": [
+        100,
+        101,
+        102,
+        901,
+        201,
+        200,
+        950,
+        202,
+        960
+      ],
+      "transferred": [
+        2
+      ]
+    }
+  ]
+}

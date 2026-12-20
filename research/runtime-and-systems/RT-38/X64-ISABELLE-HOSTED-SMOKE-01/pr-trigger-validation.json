@@ -1,0 +1,116 @@
+{
+  "docker_runs": 0,
+  "git_cases": {
+    "malformed_request_spelling": {
+      "diagnostic": "The request marker has an invalid request value.",
+      "exit": 1,
+      "output": ""
+    },
+    "manual_dispatch": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=true"
+    },
+    "marker_missing_final_lf": {
+      "diagnostic": "Unexpected request marker byte count.",
+      "exit": 1,
+      "output": ""
+    },
+    "marker_removal": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=false"
+    },
+    "marker_with_an_extra_lf": {
+      "diagnostic": "Unexpected request marker byte count.",
+      "exit": 1,
+      "output": ""
+    },
+    "marker_with_crlf": {
+      "diagnostic": "Unexpected request marker byte count.",
+      "exit": 1,
+      "output": ""
+    },
+    "merge_head": {
+      "diagnostic": "The exact PR head requires one available parent.",
+      "exit": 1,
+      "output": ""
+    },
+    "neighbor_path_only": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=false"
+    },
+    "non_commit_argument": {
+      "diagnostic": "Expected a full PR head commit ID.",
+      "exit": 1,
+      "output": ""
+    },
+    "regular_added": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=true"
+    },
+    "regular_changed": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=true"
+    },
+    "root_without_parent": {
+      "diagnostic": "The exact PR head requires one available parent.",
+      "exit": 1,
+      "output": ""
+    },
+    "shallow_depth_1": {
+      "diagnostic": "The exact PR head requires one available parent.",
+      "exit": 1,
+      "output": ""
+    },
+    "shallow_depth_2": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=true"
+    },
+    "tracked_executable_marker": {
+      "diagnostic": "The PR head has an unsupported change at the request path.",
+      "exit": 1,
+      "output": ""
+    },
+    "tracked_marker_directory": {
+      "diagnostic": "The PR head has an unsupported change at the request path.",
+      "exit": 1,
+      "output": ""
+    },
+    "tracked_marker_symlink": {
+      "diagnostic": "The request path must name a regular, non-executable Git blob.",
+      "exit": 1,
+      "output": ""
+    },
+    "unchanged_marker_with_unrelated_push": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=false"
+    },
+    "uncommitted_marker_symlink_cannot_change_pinned_blob": {
+      "diagnostic": "",
+      "exit": 0,
+      "output": "requested=true"
+    },
+    "wrong_checked_out_head": {
+      "diagnostic": "The checked-out commit differs from the PR head.",
+      "exit": 1,
+      "output": ""
+    },
+    "zero_request": {
+      "diagnostic": "The request marker has an invalid request value.",
+      "exit": 1,
+      "output": ""
+    }
+  },
+  "hosted_launches": 0,
+  "marker_sha256": "7f01cfe4a03514bc57b571928df3c0a5037e0dbc5fe1e070030bbdde6aa0a254",
+  "pr_guard_sha256": "48742556ebdfea8d70699ba629c95e920a8714474538aeceb28c94224a583bdc",
+  "required_ci_and_proof_scripts_byte_identical": true,
+  "workflow_checked": true,
+  "workflow_sha256": "bf4a8847072184981e724e0daa05beca1592d92f8f6fbc726275e8e928e11cd1"
+}

@@ -1,0 +1,18 @@
+{
+  "id":"MUTABLE-CURSOR-CERTIFICATE-BOUNDARY-01",
+  "study":"certificate-source-correspondence",
+  "criterion":"c2",
+  "baseline":"8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "server_source":"a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question":"Can a Boolean certificate for ordinary next coexist with a trusted integer proof for the mutable cursor without covering the cursor's exclusive interval and restoration premises?",
+  "source":"Use one ordinary versioned package with maintained generic iter_mut and next, their exact contracts and intrinsic profiles. Extract selected source, owned mutable suffix, and the typed exact body and public-refinement roles separately. Capture selected wires on fresh and cold imported packages.",
+  "cases":{
+    "reference":"Ordinary exact Option::take and split-first-mutable cursor, restoring the tail and returning the original item. Observe cursor and next statuses, distinct evidence scope and whether either has a package-checker hit cold.",
+    "lost_tail":"Replace the restored Some(tail) only by None. Required commit should refuse. Independent head witnesses must distinguish singleton tail exhaustion from premature tail loss.",
+    "lost_item":"Replace only final Some(item) by None. Required commit should refuse, including on nonempty singleton.",
+    "grouped_tail":"Make only replacement Some({ tail }) where canonical source remains typeable. If encoder refuses the grouped term, retain the precise absence of cursor wire and the separate next certificate."
+  },
+  "independent":"Ground exact cursor arithmetic and all next Boolean assignments separately. Verify emitted selected payload layout and query key and one-at-a-time detached interval guard deletions. A Lean finite/integer interval model checks old/current, current/tail disjointness and false aliases when the strict earlier premise is removed. Ordinary native consumer keeps two exclusive borrows alive and writes them in reverse, then separately observes current slot and repeated exhaustion. No altered packages or evidence are executed.",
+  "falsifier":"An accepted faulty cursor, stale/cross-role certificate, loss of interval premise, wrong restored item, or claiming its trusted Z3 result carries a portable checked certificate.",
+  "limits":"One ordinary intrinsic iterator/cursor and one local host. No general Rust borrow or source lowering theorem, production issuer revocation, certificate format changes or new admission rules."
+}

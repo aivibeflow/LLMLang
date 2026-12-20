@@ -1,0 +1,6 @@
+{
+  "default": {"canonicalBody": "{ return 37i32; }"},
+  "override": {"canonicalBody": "{ return 81i32; }"},
+  "delegation_template": {"canonicalBody": "{ return call(\"{leaf}\", \"{required}\"); }"},
+  "qualified_caller": {"canonicalBody": "{ portable_closure_provider::variant() }"}
+}

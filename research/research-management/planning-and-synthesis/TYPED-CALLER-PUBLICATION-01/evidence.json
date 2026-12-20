@@ -1,0 +1,1169 @@
+{
+  "authorities": {
+    "014-git-semantic-merge": "- **Status:** Accepted",
+    "020-immutable-objects-and-implhash-calls": "- **Status** \u2014 Accepted",
+    "082-native-verification-ir-and-vcg": "- **Status** \u2014 Accepted",
+    "083-self-hosted-sat-smt-and-certified-proof-checking": "- **Status** \u2014 Accepted"
+  },
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "counts": {
+    "bounded_compatible_keep": 84,
+    "competing_callee_conflict_classes": {
+      "retarget": 12,
+      "update-update": 72
+    },
+    "mutation_count": 7,
+    "profiles": [
+      "C1-pure",
+      "C2-mutable",
+      "C3-actor",
+      "C4-handler"
+    ],
+    "rebind": {
+      "conflicts-with-finite-required-contract": 36,
+      "unresolved-semantics-and-admission": 48
+    },
+    "schemes": [
+      "stable_entity",
+      "explicit_lineage",
+      "scoped_slot"
+    ],
+    "scope_limited_structural_refusals": 504
+  },
+  "cross_study_joins": [
+    {
+      "edge": "parsed publication \u2192 typed caller",
+      "observation": "same profile labels; typed mutation workload differs and complete trace/authority bridge absent",
+      "result": "unresolved",
+      "support": [
+        "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json",
+        "research/toolchain-and-collaboration/RT-24/TYPED-CALLER-MERGE-01/evidence.json"
+      ]
+    },
+    {
+      "edge": "mixed proof archive \u2192 exact checker request",
+      "observation": "checker binary matches; no supplied proof root, assertion or checker request bridge",
+      "result": "unresolved",
+      "support": [
+        "research/semantic-representation/RT-05/MIXED-NATIVE-ARCHIVE-01/evidence.json",
+        "research/formal-verification/RT-33/LEAN-SMT-ARTIFACT-CACHE-01/raw-37.json"
+      ]
+    },
+    {
+      "edge": "Git replica \u2192 typed caller",
+      "observation": "three physical layouts share the replica root; selected implementation pins differ from typed fixture",
+      "result": "unresolved",
+      "support": [
+        "research/toolchain-and-collaboration/RT-19/REPLICA-ENVELOPE-RECOVERY-01/evidence.json",
+        "research/toolchain-and-collaboration/RT-24/TYPED-CALLER-MERGE-01/evidence.json"
+      ]
+    },
+    {
+      "edge": "replica revision \u2192 publication authority",
+      "observation": "fixture pins constrain derived replica selection; current publisher generation and parent require separate check",
+      "result": "unresolved",
+      "support": [
+        "research/toolchain-and-collaboration/RT-19/REPLICA-ENVELOPE-RECOVERY-01/evidence.json",
+        "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json"
+      ]
+    }
+  ],
+  "dependency_edges": {
+    "DEP-007": "RT-03 \u2192 RT-07",
+    "DEP-012": "RT-05 \u2192 RT-11",
+    "DEP-046": "RT-05 \u2192 RT-19",
+    "DEP-068": "RT-20 \u2192 RT-22",
+    "DEP-087": "RT-05 \u2192 RT-24",
+    "DEP-091": "RT-20 \u2192 RT-24",
+    "DEP-093": "RT-23 \u2192 RT-24"
+  },
+  "exact_inputs": {
+    "2093c13d05c6b7728b8cc2cbdf0071aefbb1274f:research/toolchain-and-collaboration/RT-24/COMMON-IDENTITY-HISTORIES-01/run.py": {
+      "blob": "9150fea7ebcb991ab8357fe7d8ce2c3f6d7af38b",
+      "sha256": "aacb4953afa2eaf8442f53bee3f24607c7fe69a0647431d610043814d6d0f81f"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:PLAN.md": {
+      "blob": "14c1b24e83aedc7937cd97201b46bdd63acc4491",
+      "sha256": "0feafd7d0c0522f45f5dabf529e96bf3e5e02fc776edb292f6c8d49e774e6697"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:draft/adr/014-git-semantic-merge.md": {
+      "blob": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+      "sha256": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:draft/adr/020-immutable-objects-and-implhash-calls.md": {
+      "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+      "sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:draft/adr/082-native-verification-ir-and-vcg.md": {
+      "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+      "sha256": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md": {
+      "blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+      "sha256": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/formal-verification/RT-33/LEAN-SMT-ARTIFACT-CACHE-01/raw-37.json": {
+      "blob": "98199b167550dd2a9f657c8876ab85c39ac0ba6f",
+      "sha256": "efc975355465f4a3ab220deced49ce2ac88f4beba0a3a62dc2334999ba878b0f"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+      "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+      "sha256": "867a72b1ddcef64d4dcd36d60fda81ec5fdf40b37e63164a89f52b5306976dd8"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/research-management/RESEARCH-OPTION-MATRIX-01.md": {
+      "blob": "9e51dcb94c4b64572b8ef53654d9976042862669",
+      "sha256": "1bafed85293cf360251fdd820b0ad55f44073ac42a5e988c0a1526605b25d5fe"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json": {
+      "blob": "b9d5b8924b3fb403929e956c23414fec87336d38",
+      "sha256": "bdaccef3b3d488508fa11d0e5224be946d7b385c780ea8fddf4d99c79b5efe6f"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/semantic-representation/RT-05/MIXED-NATIVE-ARCHIVE-01/evidence.json": {
+      "blob": "4beee0dc5d80e6c0d8652ce0d10b556d6fe13dc7",
+      "sha256": "bc129e2f82a3d1b3c47c8b2427bbe2159fcd61f4c5e74e565aa19257653f3d28"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/toolchain-and-collaboration/RT-19/REPLICA-ENVELOPE-RECOVERY-01/evidence.json": {
+      "blob": "76b6ab42a84569aa5fdb6c7fcacb65374a97821b",
+      "sha256": "1fbfc9b98a1849ee3ccc1d63afa1c724276b176a7914fb52d3155df8408cf0c9"
+    },
+    "f25984aa44fd6294f31c4b1700fb23e963d99f24:research/toolchain-and-collaboration/RT-24/TYPED-CALLER-MERGE-01/evidence.json": {
+      "blob": "ad1917471ed083f02bbf6b73499471877d45dd57",
+      "sha256": "52c672a3adb9945c546a8bea0ed44de313b0ad0160a5ef0257ce019cc661102d"
+    }
+  },
+  "git": "git version 2.56.1",
+  "matrix": [
+    {
+      "candidate_callee": "8da0e59d2d0eefa415bc8870d4e6545e7795711e5b6075bbb588bd8b584138ca",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "8da0e59d2d0eefa415bc8870d4e6545e7795711e5b6075bbb588bd8b584138ca",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "8da0e59d2d0eefa415bc8870d4e6545e7795711e5b6075bbb588bd8b584138ca",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "0013b98804d4b1b002487289c023ffaf6eab3c6a405c53bdbce86d421403b149",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "0013b98804d4b1b002487289c023ffaf6eab3c6a405c53bdbce86d421403b149",
+      "continuity": "scoped_slot",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "0013b98804d4b1b002487289c023ffaf6eab3c6a405c53bdbce86d421403b149",
+      "continuity": "stable_entity",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "5eda209cfa8bca49e29e4b29a3220584ef4c4ace386a39c7b298488efd4825c3",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "5eda209cfa8bca49e29e4b29a3220584ef4c4ace386a39c7b298488efd4825c3",
+      "continuity": "scoped_slot",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "5eda209cfa8bca49e29e4b29a3220584ef4c4ace386a39c7b298488efd4825c3",
+      "continuity": "stable_entity",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "fb18ab6e1685d0ef77f959671283e34671ffd56c63c0618cf471bb5d3263c2e8",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "fb18ab6e1685d0ef77f959671283e34671ffd56c63c0618cf471bb5d3263c2e8",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "fb18ab6e1685d0ef77f959671283e34671ffd56c63c0618cf471bb5d3263c2e8",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "4c05f0f514666dbe092ed79e00667562fd6808911169f0c1c2a61773d367dc3f",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "4c05f0f514666dbe092ed79e00667562fd6808911169f0c1c2a61773d367dc3f",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "4c05f0f514666dbe092ed79e00667562fd6808911169f0c1c2a61773d367dc3f",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "cb3c8589a8b17b5b4ef1aff1a03c98a1c1a7ccdc53cd6f9f62fa15d25b926918",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "cb3c8589a8b17b5b4ef1aff1a03c98a1c1a7ccdc53cd6f9f62fa15d25b926918",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "cb3c8589a8b17b5b4ef1aff1a03c98a1c1a7ccdc53cd6f9f62fa15d25b926918",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "2c9d72211a5cbac42ff064aab7d14cb0938f7a39aa84cd393616f667216d20df",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "2c9d72211a5cbac42ff064aab7d14cb0938f7a39aa84cd393616f667216d20df",
+      "continuity": "scoped_slot",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "2c9d72211a5cbac42ff064aab7d14cb0938f7a39aa84cd393616f667216d20df",
+      "continuity": "stable_entity",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5b7ecb58d3ad6b9ddab51974c200491b399b2f76d77268777d8c568d0c5e0ad4",
+      "profile": "C1-pure",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "b83a1e7e6470f5ffed250801486b02e7a1ccf8468208fe85b144688586acdc71"
+    },
+    {
+      "candidate_callee": "f84bd0792b11a45b69e3f9f3f305b9cc0d2cc4aedbe3e72bf67c58d42c4fe927",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "f84bd0792b11a45b69e3f9f3f305b9cc0d2cc4aedbe3e72bf67c58d42c4fe927",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "f84bd0792b11a45b69e3f9f3f305b9cc0d2cc4aedbe3e72bf67c58d42c4fe927",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "250ea56f1f4b79118f48951a0a9b4fe7d542f709d7aa7169a87f79f2edd84e8b",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "250ea56f1f4b79118f48951a0a9b4fe7d542f709d7aa7169a87f79f2edd84e8b",
+      "continuity": "scoped_slot",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "250ea56f1f4b79118f48951a0a9b4fe7d542f709d7aa7169a87f79f2edd84e8b",
+      "continuity": "stable_entity",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "04b691b787be5b5c28455300f9af7729ca102b4b37c2a5ba463ed438e1ca68c7",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "04b691b787be5b5c28455300f9af7729ca102b4b37c2a5ba463ed438e1ca68c7",
+      "continuity": "scoped_slot",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "04b691b787be5b5c28455300f9af7729ca102b4b37c2a5ba463ed438e1ca68c7",
+      "continuity": "stable_entity",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "ae4e1a9488309cfd0268c1c164aa0f57ee417f297222a7ce38f135777d520233",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "ae4e1a9488309cfd0268c1c164aa0f57ee417f297222a7ce38f135777d520233",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "ae4e1a9488309cfd0268c1c164aa0f57ee417f297222a7ce38f135777d520233",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "28aa5e4ecedfa2dae91e7aa9802f2df675f665af65748f226282a266a7f222f0",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "28aa5e4ecedfa2dae91e7aa9802f2df675f665af65748f226282a266a7f222f0",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "28aa5e4ecedfa2dae91e7aa9802f2df675f665af65748f226282a266a7f222f0",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "afdfbcfd455bbb808ee25a08b7f423802c0c2f407de229913022bc06ab8c78a3",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "afdfbcfd455bbb808ee25a08b7f423802c0c2f407de229913022bc06ab8c78a3",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "afdfbcfd455bbb808ee25a08b7f423802c0c2f407de229913022bc06ab8c78a3",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "abfc6a99c7846b04eef19c67a0c5abd5c7602c92242e6ee6cfb5a9a70e01d3b0",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "abfc6a99c7846b04eef19c67a0c5abd5c7602c92242e6ee6cfb5a9a70e01d3b0",
+      "continuity": "scoped_slot",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "abfc6a99c7846b04eef19c67a0c5abd5c7602c92242e6ee6cfb5a9a70e01d3b0",
+      "continuity": "stable_entity",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "67fdf0d5e95009dda5a4d7491080849c8a54f6992eecbf2b1b33b2956a3a2071",
+      "profile": "C2-mutable",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "69a3428404cd636ca787cd5becb4a7baaa133fe2b065787e039e0fd824b8207d"
+    },
+    {
+      "candidate_callee": "1b75cb68ee00a53766273edbae51dde15f1bcf82fb029b508ff1a012ae835432",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "1b75cb68ee00a53766273edbae51dde15f1bcf82fb029b508ff1a012ae835432",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "1b75cb68ee00a53766273edbae51dde15f1bcf82fb029b508ff1a012ae835432",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "57ce8b9b4c8840f1472f9c336e18aad460db4f67d9f8fe2f899991e958c10def",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "57ce8b9b4c8840f1472f9c336e18aad460db4f67d9f8fe2f899991e958c10def",
+      "continuity": "scoped_slot",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "57ce8b9b4c8840f1472f9c336e18aad460db4f67d9f8fe2f899991e958c10def",
+      "continuity": "stable_entity",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "6519980f2fd17628e2bb3585c976d208430d3c0219d9022b1a3d4cae825815f8",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "6519980f2fd17628e2bb3585c976d208430d3c0219d9022b1a3d4cae825815f8",
+      "continuity": "scoped_slot",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "6519980f2fd17628e2bb3585c976d208430d3c0219d9022b1a3d4cae825815f8",
+      "continuity": "stable_entity",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "25d880deff32210f0cdf8223440e45b160fa7fe3505a78e570da3c3287a911a7",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "25d880deff32210f0cdf8223440e45b160fa7fe3505a78e570da3c3287a911a7",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "25d880deff32210f0cdf8223440e45b160fa7fe3505a78e570da3c3287a911a7",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "6e6ef4132ef817500d0a984573eaf8371e271f151b8c65fdf867a867b7608fd5",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "6e6ef4132ef817500d0a984573eaf8371e271f151b8c65fdf867a867b7608fd5",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "6e6ef4132ef817500d0a984573eaf8371e271f151b8c65fdf867a867b7608fd5",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "c3a8d8c0771a922f22ea188761081c1744481f7ad121bb1c5d77a7a978aebc0a",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "c3a8d8c0771a922f22ea188761081c1744481f7ad121bb1c5d77a7a978aebc0a",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "c3a8d8c0771a922f22ea188761081c1744481f7ad121bb1c5d77a7a978aebc0a",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "e95d47ca199a09994fdede6ee4e3bb0ec45dd66f7c76746bb09d19d62c7114d4",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "e95d47ca199a09994fdede6ee4e3bb0ec45dd66f7c76746bb09d19d62c7114d4",
+      "continuity": "scoped_slot",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "e95d47ca199a09994fdede6ee4e3bb0ec45dd66f7c76746bb09d19d62c7114d4",
+      "continuity": "stable_entity",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5f9576193231e1ee0d213f91eb43a7b604444215f4b7d6ccff287d9813610cd9",
+      "profile": "C3-actor",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "23fd086e617ec077f0ee8689bd565eea9eeae5a2831a41953f2137ab9fb0ef30"
+    },
+    {
+      "candidate_callee": "4faab8a7f064000519888c45ce35e2fffdaedba345d0ef9c3988cabfd1bc3f16",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "4faab8a7f064000519888c45ce35e2fffdaedba345d0ef9c3988cabfd1bc3f16",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "4faab8a7f064000519888c45ce35e2fffdaedba345d0ef9c3988cabfd1bc3f16",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "body",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "0228381a0058544aba4bd052793e80759966ee2805ea31e7d15b715d77c679e7",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "0228381a0058544aba4bd052793e80759966ee2805ea31e7d15b715d77c679e7",
+      "continuity": "scoped_slot",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "0228381a0058544aba4bd052793e80759966ee2805ea31e7d15b715d77c679e7",
+      "continuity": "stable_entity",
+      "finite_model_id": "90603643d96c10d2af00f63e1987ef5785042e64ffbaf5512e7f7f00eb0f4c0a",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "effect_order",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "e224e1cbff54132940b7e54f65e974e29e30b22dcc396be1cda1bb30eed1907e",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "e224e1cbff54132940b7e54f65e974e29e30b22dcc396be1cda1bb30eed1907e",
+      "continuity": "scoped_slot",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "e224e1cbff54132940b7e54f65e974e29e30b22dcc396be1cda1bb30eed1907e",
+      "continuity": "stable_entity",
+      "finite_model_id": "74fe4c09643f374505f3fb0964b6cf0a4b716e04f196258a34a9261f6aa7c62f",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "ownership",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "562c91f1feedc61328c4b31e8cc35da6500d736c1039e5d4126db3ca2b291a6c",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "562c91f1feedc61328c4b31e8cc35da6500d736c1039e5d4126db3ca2b291a6c",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "562c91f1feedc61328c4b31e8cc35da6500d736c1039e5d4126db3ca2b291a6c",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "public_contract",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "086999116dd4dd92ded1cdc2e72469234f2177ef1f47395b49445e1ea3f4539e",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "086999116dd4dd92ded1cdc2e72469234f2177ef1f47395b49445e1ea3f4539e",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "086999116dd4dd92ded1cdc2e72469234f2177ef1f47395b49445e1ea3f4539e",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "repr",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "c16ba259027576df1721461dab9ed86dc89d4eb22d5476027051958dfb83cb54",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "c16ba259027576df1721461dab9ed86dc89d4eb22d5476027051958dfb83cb54",
+      "continuity": "scoped_slot",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "c16ba259027576df1721461dab9ed86dc89d4eb22d5476027051958dfb83cb54",
+      "continuity": "stable_entity",
+      "finite_model_id": "f3abbf97b6e68f157a52051b0bd1ecdd949edddefe2af51deb6d519b1c77ed7e",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "required_contract",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "unresolved-semantics-and-admission",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "55c9b7057270cc7fbf1d472fa3ba816b10b2d1b4ee9d9811360eb37aafd78f67",
+      "continuity": "explicit_lineage",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "55c9b7057270cc7fbf1d472fa3ba816b10b2d1b4ee9d9811360eb37aafd78f67",
+      "continuity": "scoped_slot",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    },
+    {
+      "candidate_callee": "55c9b7057270cc7fbf1d472fa3ba816b10b2d1b4ee9d9811360eb37aafd78f67",
+      "continuity": "stable_entity",
+      "finite_model_id": "8d6e57da57fcc0fa54980f537a80d2a096afc4a75f5052e305416c83ca1ea5f6",
+      "keep": "structurally-compatible-if-original-pin-and-contract-remain",
+      "keep_composed_admission": "unresolved-without-matching-installed-evidence",
+      "mutation": "signature",
+      "old_callee": "5de575e08043f30bab767eca9e733ef59c4ce8163ec59a0a907daa1d981adaea",
+      "profile": "C4-handler",
+      "rebind": "conflicts-with-finite-required-contract",
+      "required_contract": "4fd49277e70385e2daddc7e0bca1d71d5431d2c2a3155369060709044d86d5ca"
+    }
+  ],
+  "python": "3.12.14",
+  "schema": "llmlang.synthesis.typed-caller-publication.v1",
+  "vectors": {
+    "C1": {
+      "core_bundle": "S-A + T-A + R-A or R-C + V-A + B-A then B-C + Q-A",
+      "title": "C1 \u2014 Verifiable pure-first language",
+      "typed_fixture_tag": "C1-pure"
+    },
+    "C2": {
+      "core_bundle": "S-B + T-B + R-A + V-A/V-C + B-A or B-B then native + Q-A/Q-B",
+      "title": "C2 \u2014 Systems language with explicit ownership",
+      "typed_fixture_tag": "C2-mutable"
+    },
+    "C3": {
+      "core_bundle": "S-C + T-C + R-A/R-C + V-A plus trace/model checking + B-B/B-C + Q-B/Q-C",
+      "title": "C3 \u2014 Isolated concurrent language",
+      "typed_fixture_tag": "C3-actor"
+    },
+    "C4": {
+      "core_bundle": "S-D + T-A with handlers + R-A/R-C + V-A or V-C + B-A with explicit runtime handlers + Q-A",
+      "title": "C4 \u2014 Effectful functional language",
+      "typed_fixture_tag": "C4-handler"
+    }
+  }
+}

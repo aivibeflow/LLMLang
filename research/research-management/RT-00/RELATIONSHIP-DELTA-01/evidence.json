@@ -1,0 +1,1447 @@
+{
+  "base": {
+    "candidate_counts": {
+      "direct_cue": 446,
+      "reciprocal_language_navigation": 2,
+      "shared_citation": 153,
+      "shared_literal_reference": 175,
+      "shared_paragraph": 2
+    },
+    "distinct_research_blobs": 1249,
+    "known_controls": [
+      {
+        "candidate_outside_research_management": false,
+        "candidates": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+              23
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+              78
+            ],
+            [
+              "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+              265
+            ],
+            [
+              "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+              611
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md",
+              81
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md",
+              104
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md",
+              128
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md",
+              41
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+              14
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-16-EXPLICIT-RELATIONSHIP-SCREEN-2026-11-25.md",
+              26
+            ],
+            [
+              "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+              23
+            ]
+          ]
+        },
+        "has_direct_reference": false,
+        "identity_comparison": {
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md": {
+            "archived": "d9ed864000747071b81390972d4824683184cc63",
+            "pinned": "d9ed864000747071b81390972d4824683184cc63"
+          },
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md": {
+            "archived": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae",
+            "pinned": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae"
+          }
+        },
+        "pair": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md"
+        ],
+        "recorded_relationship": "section-level supersession from text-oriented query representation to canonical typed query IR"
+      },
+      {
+        "candidate_outside_research_management": true,
+        "candidates": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md",
+              220
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+              80
+            ],
+            [
+              "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+              60
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md",
+              101
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md",
+              139
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+              15
+            ]
+          ]
+        },
+        "has_direct_reference": true,
+        "identity_comparison": {
+          "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md": {
+            "archived": "f5961f5e42cee1f927467672071159a767571a83",
+            "pinned": "c503d9c057f22f032dbc91f68852f15216b5dcf1"
+          },
+          "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md": {
+            "archived": "a079f82f102da12695d63bae80460885484e6227",
+            "pinned": "efedcd00187827fdcb334a53109172b73bb61717"
+          }
+        },
+        "pair": [
+          "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+          "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+        ],
+        "recorded_relationship": "partial supersession of current architecture guidance and embedded proposal"
+      },
+      {
+        "candidate_outside_research_management": false,
+        "candidates": {
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+              16
+            ]
+          ]
+        },
+        "has_direct_reference": false,
+        "identity_comparison": {
+          "research/language-design/RT-01/RESEARCH-DEEP-COMPARISON.md": {
+            "archived": "7194d2435ece2fb8cb3a3891d898dc142f37370e",
+            "pinned": "7194d2435ece2fb8cb3a3891d898dc142f37370e"
+          },
+          "research/language-design/RT-01/RESEARCH-RELATED-PROJECTS.md": {
+            "archived": "534108da6ad042ce3466be72f2507307f030b1ac",
+            "pinned": "534108da6ad042ce3466be72f2507307f030b1ac"
+          }
+        },
+        "pair": [
+          "research/language-design/RT-01/RESEARCH-DEEP-COMPARISON.md",
+          "research/language-design/RT-01/RESEARCH-RELATED-PROJECTS.md"
+        ],
+        "recorded_relationship": "scoped supersession for overlapping claims on four deeply reviewed projects"
+      },
+      {
+        "candidate_outside_research_management": true,
+        "candidates": {
+          "reciprocal_language_navigation": [
+            [
+              "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+              "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md"
+            ]
+          ]
+        },
+        "has_direct_reference": true,
+        "identity_comparison": {
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md": {
+            "archived": "0deb6541cb0704681747b151d7415ac4cf0b2c0b",
+            "pinned": "0deb6541cb0704681747b151d7415ac4cf0b2c0b"
+          },
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md": {
+            "archived": "58a8bd7716130a86ddce7f1a91e3eb2c341248ae",
+            "pinned": "58a8bd7716130a86ddce7f1a91e3eb2c341248ae"
+          }
+        },
+        "pair": [
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md"
+        ],
+        "recorded_relationship": "maintained language companions with reciprocal navigation"
+      }
+    ],
+    "repeated_markdown_blob_groups": 0,
+    "research_markdown": 1249,
+    "revision": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+    "unique_pairs": 623,
+    "unreached_research": [
+      "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md",
+      "research/references/snapshots/MCP/LICENSE.md",
+      "research/references/snapshots/MCP/authorization.mdx",
+      "research/references/snapshots/MCP/basic-index.mdx",
+      "research/references/snapshots/MCP/transports.mdx",
+      "research/references/snapshots/OCI/descriptor.md",
+      "research/references/snapshots/OCI/image-layout.md",
+      "research/references/snapshots/OCI/manifest.md",
+      "research/runtime-and-systems/pthread-publication/README.md"
+    ],
+    "zero_tracked_markdown_inbound": [
+      "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md",
+      "research/references/snapshots/MCP/LICENSE.md",
+      "research/references/snapshots/MCP/authorization.mdx",
+      "research/references/snapshots/MCP/basic-index.mdx",
+      "research/references/snapshots/MCP/transports.mdx",
+      "research/references/snapshots/OCI/image-layout.md",
+      "research/runtime-and-systems/pthread-publication/README.md"
+    ]
+  },
+  "documents": {
+    "added": {
+      "research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md": "7c89945797a0c16adf4a1b475f4c8b0e283a40e3",
+      "research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md": "ce6326452359d755a0191257591e8a7004a6643d",
+      "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md": "0045b318265c490cf0f563a6ae9831109adc083d",
+      "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md": "84cd9fc7cf348763e0c521e87f284c81a8f20beb",
+      "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md": "51813a7b1e558c97dcd21859eede67145c2a1585",
+      "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md": "7c5eda69f53b6ed12389ca68aeabe8526de72787",
+      "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md": "74a4fefea40ed39391143f2f6d18f42f3cbab916",
+      "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+      "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md": "1b2e869bf0bc4c2203e60a5973d1272e2cd59d2d",
+      "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md": "964501953b9f117181a6fd7a5d54596f689475d3",
+      "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md": "4d60fae8fd6718d73bde2d3ca55bf120f302443c",
+      "research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md": "d4e87658dd10314c25d9f3a1e377428b817015ca",
+      "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md": "6c9c4e91c812628d8c190de13415d036304ef16c",
+      "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md": "871ef5bbe9822704c64199790a8f30c7d9b5a872",
+      "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md": "9829bec94058836136c542f1b4259ca863538f04",
+      "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": "c4cc7a6da114c93a2d790dafc4a7fd3c2018c69f",
+      "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md": "e7df5b1ab1284b81353ac8e21cc60c3cfe824c26",
+      "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": "f8cbbe9c0a14ca2085b6d569dde49704d2f79320",
+      "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md": "a0f80452e40659101691d76f891ed3a404277288",
+      "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md": "d892d68585baed0dbafe4cb7477ad5fb0305997c",
+      "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md": "4f12b8ed8de64cfa999e67213e6e3d8583b7a0aa",
+      "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md": "f88e5957705dab369eda32abf8903ef4abc1892a",
+      "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md": "4684b3d2bc8124a3b60bee734080f824c5433aaa",
+      "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md": "423d53e98fd1e053030615371a48cf5a9c7f93f9",
+      "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md": "a5aa7fa4ff395c8b7f7f54837bc43f115ff0b564",
+      "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md": "fcfb01249aac37caba5a81f431fe030a843b3556",
+      "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": "ad04ba42ae2e1b9358ee88b9126477568398406a",
+      "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md": "f1b0fd5023561c62ac110858426c52b912bd2274",
+      "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md": "501aabc645ffd0fc7390b3e39d5adbb74b569492",
+      "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md": "c511684ae4a381f954890772800bd64c06d7f62a",
+      "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md": "cc48a39651d1c7f5c6396f87604a85066c935ba5",
+      "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md": "f8ce1037cc00d22429617f45346aada3f083c8f3",
+      "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md": "a6f1442ae12514e68b62e8605f5f84400b79ef85",
+      "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md": "d524e30a6ed1ba58940fd9fcc152190238207fc5",
+      "research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md": "6d4655c8e9594db99c628214b95f72ca06abfa87",
+      "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md": "6a6e47d951e91d0bfdd180b6b96060d2826daaba",
+      "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md": "eeaf53c9ff93f58a450cbf3c522884e39a6dc7ca",
+      "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md": "4902c6c6b38d31eba24d578df26cca7839b01296",
+      "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md": "8551e67ab17add4be86f300c155a6d1afdac118d",
+      "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md": "cb4cb3ac68c021d15b1ccfef9b28ff90709d2e3a",
+      "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": "1fc04745a35cc3ff476742561f07c13686979eb6",
+      "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md": "2363f490b850ec6550535638eb6d2b65b7b501b2",
+      "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md": "e9806ebe1a379daca649fb796665b92f01feea9a",
+      "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md": "ea8a244ec320b45b918ba5162538fd3f5f91110a",
+      "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md": "f1708a3ace61d1b1e7c5efdd8ccef982825e7a4e",
+      "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md": "098cbd6df5af4f07492f3d8dbe16a42af9396c7b",
+      "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md": "c10f5008ac4ad6cd8a11a9b696c379347ee9d2c2",
+      "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md": "9ef31000ed76968e46cc0e051c426aaeaf1f51fb",
+      "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md": "ecc1546f0f3a5addd02316e20d556ae055f3aecc",
+      "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md": "329da6381381757ddb117962ea2b34661943d327",
+      "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md": "3beca659f81d41c99fb1b7b4d2dc70149ef95f72",
+      "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md": "af26729ff5ddab93dd16e5dde2dddf524edab1fe",
+      "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+      "research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md": "42d2226045a6af20b3abc1f47930ad7f1ec9f275",
+      "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md": "92251d3dded2affedb599aa13b4e2d7108164507",
+      "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md": "63284fa8a966d4209e05b05e4443d2a6520b316c",
+      "research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md": "8745dd2dd2bea58bcddf0d588f9bad7e1f89cf1c",
+      "research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md": "3f7b0ef64453aeb7e602b56e440d4f742544eb9a",
+      "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md": "1cdd3fc9eec24aa898aa0d7fe01a5859be1615c9",
+      "research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md": "c7a7ccaf5831671c28cbee452ae64c2ff3427737",
+      "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md": "a7845c4f0a5e10616aaa9258bec4342f3bb83e63",
+      "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md": "890fedc239d47a911fb82bebf5f006fa72900602",
+      "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md": "acfadc1d5c35d2a7c0f16f6925a5759a5cf30660",
+      "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md": "6f00ca7f5ab3965fca7ec52db9e9a53587cfd790",
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md": "ca06e61a4db580cbcba2a993b2b36771deb4e457",
+      "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md": "8c11e9443cd628eec09a0a9bd316ceb0842afade",
+      "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md": "ecb76c601cc3b60485bf57fe5bc5e80d46f8b348",
+      "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md": "2f1aec3afc49d405e21d4637cbe7b4784ebe3b82",
+      "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md": "618c87b7f94ea19dee6eecea2cb9e9ec41f3adfc",
+      "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md": "876ba7b47da63caceed7ed073996a2541cc3df6d",
+      "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md": "efc623d06acdd6e5e9ce167f624eda945f00a34b",
+      "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/symmetric.md": "402564844393ea028a4f542b30559379bea791a2",
+      "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md": "bb3db3237dfa1b2b1768c15d31154d3031c80680",
+      "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md": "a409b329cf263f800f51bae56f8e6a25ae383d34",
+      "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md": "9317b49a02dfd1b0cdce3d150823b213bc9fa003",
+      "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md": "ce0791ba4a35bdb7ad3e48bc5399f2c1aae62ba5"
+    },
+    "changed": {
+      "research/README.md": [
+        "27de522510070d1fef83dece5a4fea29facf85a6",
+        "2fb0924448e04e5d1738e7d8e444bffdee265eb9"
+      ],
+      "research/compiler-and-translation/README.md": [
+        "6e5b50c46d11c442f061e96aa69d720a76cb8b3f",
+        "59959f25da79f82bb2417095c1eedd517cb5e11a"
+      ],
+      "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md": [
+        "43530df72bb1399ebbc1c85fe54b3cba326b11d4",
+        "84f7f71896d292db475178c6d31bf4c197c1b6d7"
+      ],
+      "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md": [
+        "1e08dfeea40984b628db309e46f18bfd8d3b937e",
+        "9c6e924eb16c28817f93ff449b7b6f818584c92a"
+      ],
+      "research/formal-verification/README.md": [
+        "da294cfa43c4ee56a4fe47f19de7616612d9bd51",
+        "e4b0409e1424b9f27697b5299ff11464159f7e79"
+      ],
+      "research/language-design/README.md": [
+        "686e40c47b93e1d0744834a4be3823e74bdf0d13",
+        "29cec2605fd162482e07a95ddbed531b0b592710"
+      ],
+      "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md": [
+        "91ad88bf1964cf0cb2441865b65edf8f1da4bc5f",
+        "558d01c282020502216e1f824302bf4cd6b7377d"
+      ],
+      "research/packages-and-ecosystem/README.md": [
+        "8e437c7d6444127f2dd31bdc3dae0ce71d5176ad",
+        "f9a7deb30448909850be3b4a0a39f8da46dd8a51"
+      ],
+      "research/research-management/README.md": [
+        "5951dd9127e54d4aad67929ee0570add0e127b63",
+        "565ce7821952b593fd21af21a5825b35a7574852"
+      ],
+      "research/research-management/RESEARCH-DEPENDENCY-MAP.md": [
+        "51e3066b83e894f7a50e360d5b95b70bac7e8fd1",
+        "c92414e00fb4c1514e5bcb666fec8f7604ed85ec"
+      ],
+      "research/research-management/RESEARCH-OPTION-MATRIX-01.md": [
+        "bfc52e6dac9d08b3ad488f3e9c7a5057f1fd7633",
+        "b65647a874b38e5b8fc807f5eb61fd341dd4cf41"
+      ],
+      "research/research-management/RESEARCH-TAXONOMY.md": [
+        "9f8a790a634bd1b2c24928430713bd69d0ff01db",
+        "8ca619587e726067c14838b439e9a546d80a28ef"
+      ],
+      "research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md": [
+        "dcba2717393cda324435bdcc0966d579ed0023c9",
+        "acf50c043991ecb4ebde5e359c8e6d5c06f0f63e"
+      ],
+      "research/research-management/SCALABILITY-METRICS-2026-11-25.md": [
+        "cec2a451d2da99c3162224362b2bc2672c95c6ea",
+        "4e3b2040d6c7b49d044bf18004671bc7ee763643"
+      ],
+      "research/research-management/inventory-quality-and-reproduction/README.md": [
+        "0a4e1b4e3876b558b72c3c0b244f3bc7120691ff",
+        "4ff8ebb3a00a4b981c2b7723c46ffdff06e25e2c"
+      ],
+      "research/research-management/planning-and-synthesis/README.md": [
+        "e64284a3402bc300db93cc5c9d46bf78a8da5511",
+        "1c0d2d90a8f7ed6d00c8381b72649c533bc77e0e"
+      ],
+      "research/runtime-and-systems/README.md": [
+        "d26f0861f46aa17f65a70c49b2ff474bacf665f0",
+        "f311f1bacddbc44473d53aee728cbb867ecb2efb"
+      ],
+      "research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md": [
+        "9191850f82a24ff8a3a42b19b58b87c36d4bfd91",
+        "1631b60c288b5b477a35412d4383bc0e49e10ed8"
+      ],
+      "research/runtime-and-systems/RT-10/RT-10-SYNCHRONOUS-FILE-IO.md": [
+        "2daa63e337df220d1f5cde7357d51e478bb7cbbc",
+        "5cbb8e73b8562ba5ad00d5cf4f65f123ca15be50"
+      ],
+      "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md": [
+        "191eee073abab315185d05e77cf3940dd629fa89",
+        "a765169ac6129bd48f08b28ed1167a71f823e609"
+      ],
+      "research/semantic-representation/README.md": [
+        "6656e203e7c6f6811cd147f1ce362cca0c6382ca",
+        "34251bfa87e118771fc65dd992ca2988ff788139"
+      ],
+      "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md": [
+        "1404a544cf9ae3a48a59ccc17521df82e9efd50c",
+        "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7"
+      ],
+      "research/toolchain-and-collaboration/README.md": [
+        "5dc9c3d46c305bab2c181d3a840a782ef658f452",
+        "30869ca137fba23633a34e0566bed123a5f35d4b"
+      ],
+      "research/toolchain-and-collaboration/RT-15/RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md": [
+        "76fa364567981ffb28879c151b80d698df3d016c",
+        "a44bb4a03994627b5cdbbf4bba681739f7172678"
+      ],
+      "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md": [
+        "a80e89d5604610f9f551026994693340896be587",
+        "0dbfa0e530b3b85470cd203c0a4829461711284d"
+      ]
+    },
+    "removed": {}
+  },
+  "follow_up": {
+    "candidate_counts": {
+      "direct_cue": 490,
+      "reciprocal_language_navigation": 2,
+      "shared_citation": 168,
+      "shared_literal_reference": 191,
+      "shared_paragraph": 2
+    },
+    "distinct_research_blobs": 1325,
+    "known_controls": [
+      {
+        "candidate_outside_research_management": false,
+        "candidates": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+              23
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+              78
+            ],
+            [
+              "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+              265
+            ],
+            [
+              "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+              611
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md",
+              81
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md",
+              104
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md",
+              128
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md",
+              41
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+              14
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-16-EXPLICIT-RELATIONSHIP-SCREEN-2026-11-25.md",
+              26
+            ],
+            [
+              "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+              23
+            ]
+          ]
+        },
+        "has_direct_reference": false,
+        "identity_comparison": {
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md": {
+            "archived": "d9ed864000747071b81390972d4824683184cc63",
+            "pinned": "d9ed864000747071b81390972d4824683184cc63"
+          },
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md": {
+            "archived": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae",
+            "pinned": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae"
+          }
+        },
+        "pair": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md"
+        ],
+        "recorded_relationship": "section-level supersession from text-oriented query representation to canonical typed query IR"
+      },
+      {
+        "candidate_outside_research_management": true,
+        "candidates": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md",
+              220
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+              80
+            ],
+            [
+              "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+              60
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md",
+              101
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md",
+              139
+            ],
+            [
+              "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+              15
+            ]
+          ]
+        },
+        "has_direct_reference": true,
+        "identity_comparison": {
+          "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md": {
+            "archived": "f5961f5e42cee1f927467672071159a767571a83",
+            "pinned": "c503d9c057f22f032dbc91f68852f15216b5dcf1"
+          },
+          "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md": {
+            "archived": "a079f82f102da12695d63bae80460885484e6227",
+            "pinned": "efedcd00187827fdcb334a53109172b73bb61717"
+          }
+        },
+        "pair": [
+          "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+          "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+        ],
+        "recorded_relationship": "partial supersession of current architecture guidance and embedded proposal"
+      },
+      {
+        "candidate_outside_research_management": false,
+        "candidates": {
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+              16
+            ]
+          ]
+        },
+        "has_direct_reference": false,
+        "identity_comparison": {
+          "research/language-design/RT-01/RESEARCH-DEEP-COMPARISON.md": {
+            "archived": "7194d2435ece2fb8cb3a3891d898dc142f37370e",
+            "pinned": "7194d2435ece2fb8cb3a3891d898dc142f37370e"
+          },
+          "research/language-design/RT-01/RESEARCH-RELATED-PROJECTS.md": {
+            "archived": "534108da6ad042ce3466be72f2507307f030b1ac",
+            "pinned": "534108da6ad042ce3466be72f2507307f030b1ac"
+          }
+        },
+        "pair": [
+          "research/language-design/RT-01/RESEARCH-DEEP-COMPARISON.md",
+          "research/language-design/RT-01/RESEARCH-RELATED-PROJECTS.md"
+        ],
+        "recorded_relationship": "scoped supersession for overlapping claims on four deeply reviewed projects"
+      },
+      {
+        "candidate_outside_research_management": true,
+        "candidates": {
+          "reciprocal_language_navigation": [
+            [
+              "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+              "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md"
+            ]
+          ],
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ]
+        },
+        "has_direct_reference": true,
+        "identity_comparison": {
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md": {
+            "archived": "0deb6541cb0704681747b151d7415ac4cf0b2c0b",
+            "pinned": "0deb6541cb0704681747b151d7415ac4cf0b2c0b"
+          },
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md": {
+            "archived": "58a8bd7716130a86ddce7f1a91e3eb2c341248ae",
+            "pinned": "58a8bd7716130a86ddce7f1a91e3eb2c341248ae"
+          }
+        },
+        "pair": [
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md"
+        ],
+        "recorded_relationship": "maintained language companions with reciprocal navigation"
+      }
+    ],
+    "repeated_markdown_blob_groups": 0,
+    "research_markdown": 1325,
+    "revision": "41e87eb8f8ab366b09fea096d0b6c0c76d731d23",
+    "unique_pairs": 683,
+    "unreached_research": [
+      "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md",
+      "research/references/snapshots/MCP/LICENSE.md",
+      "research/references/snapshots/MCP/authorization.mdx",
+      "research/references/snapshots/MCP/basic-index.mdx",
+      "research/references/snapshots/MCP/transports.mdx",
+      "research/references/snapshots/OCI/descriptor.md",
+      "research/references/snapshots/OCI/image-layout.md",
+      "research/references/snapshots/OCI/manifest.md",
+      "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md",
+      "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/symmetric.md"
+    ],
+    "zero_tracked_markdown_inbound": [
+      "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md",
+      "research/references/snapshots/MCP/LICENSE.md",
+      "research/references/snapshots/MCP/authorization.mdx",
+      "research/references/snapshots/MCP/basic-index.mdx",
+      "research/references/snapshots/MCP/transports.mdx",
+      "research/references/snapshots/OCI/image-layout.md",
+      "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md",
+      "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/symmetric.md"
+    ]
+  },
+  "relationships": {
+    "added": [
+      {
+        "first": "research/README.md",
+        "second": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/README.md",
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md",
+        "second": "research/research-management/RESEARCH-TAXONOMY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RESEARCH-TAXONOMY.md",
+              117
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+              400
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+              56
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-LLMLANG-WEB-DEPLOYMENT-AND-BROWSER-JS.md",
+        "second": "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+              38
+            ],
+            [
+              "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+              33
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md",
+        "second": "research/language-design/RT-03/RT-03-FOUR-RESOURCE-PROFILES-2026-11-25.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+              10
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+              10
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md",
+        "second": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+              10
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "second": "research/research-management/RESEARCH-TAXONOMY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RESEARCH-TAXONOMY.md",
+              21
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "second": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "second": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "second": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "second": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "second": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md",
+        "second": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md",
+        "second": "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+              20
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "second": "research/research-management/RT-00/RT-00-B-CONCEPT-TRANSLATION-PROOF-BOUNDARY-2026-11-25.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+        "second": "research/research-management/RT-00/RT-00-B-CONCEPT-TRANSLATION-PROOF-BOUNDARY-2026-11-25.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+        "second": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+        "sources": {
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              48
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+        "second": "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md",
+        "second": "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+        "second": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/README.md",
+              40
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/README.md",
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md",
+        "second": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/README.md",
+              40
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/README.md",
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md",
+        "second": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md",
+              35
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+        "second": "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+        "sources": {
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              63
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+        "second": "research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md",
+        "sources": {
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              63
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+        "second": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-03/RT-03-FOUR-RESOURCE-PROFILES-2026-11-25.md",
+        "second": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+              10
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/packages-and-ecosystem/RT-12/RT-12-DECLARED-PACKAGE-RIGHTS-2026-11-25.md",
+        "second": "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+              46
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/packages-and-ecosystem/RT-12/RT-12-DECLARED-PACKAGE-RIGHTS-2026-11-25.md",
+        "second": "research/packages-and-ecosystem/RT-12/RT-12-PUBLICATION-RETENTION-LIFECYCLE-2026-11-25.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+              46
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+              46
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+        "second": "research/packages-and-ecosystem/RT-12/RT-12-PUBLICATION-RETENTION-LIFECYCLE-2026-11-25.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+              46
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/quality-audit/2026-11-23-independent-review-handoff.md",
+        "second": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+              13
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/QUALITY-REVIEW-PROTOCOL.md",
+        "second": "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+              33
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/README.md",
+        "second": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              98
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/README.md",
+        "second": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              98
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+        "second": "research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              63
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              63
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+        "second": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              63
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+        "second": "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md",
+              17
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md",
+        "second": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              63
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              48
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-19-PLAN-PATHS-AND-NAVIGATION-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-CONCEPT-TRANSLATION-PROOF-BOUNDARY-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+              17
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-CONCEPT-TRANSLATION-PROOF-BOUNDARY-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-CONCEPT-TRANSLATION-PROOF-BOUNDARY-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              56
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "second": "research/research-management/inventory-quality-and-reproduction/README.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/inventory-quality-and-reproduction/README.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-C-SCENARIO-133-CURRENT-MAIN-REPLAY-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "second": "research/research-management/inventory-quality-and-reproduction/README.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/inventory-quality-and-reproduction/README.md",
+              12
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "second": "research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "second": "research/runtime-and-systems/RT-10/RT-10-SYNCHRONOUS-FILE-IO.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+        "second": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+              98
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+              17
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+        "second": "research/research-management/inventory-quality-and-reproduction/README.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/inventory-quality-and-reproduction/README.md",
+              14
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-QUALITY-RULES-QUEUE-RELOCATION-2026-11-24.md",
+        "second": "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+              17
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md",
+        "second": "research/research-management/inventory-quality-and-reproduction/README.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/inventory-quality-and-reproduction/README.md",
+              13
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md",
+        "second": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+              24
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+        "second": "research/toolchain-and-collaboration/RT-11/RT-11-SEMANTIC-ACTION-ARTIFACT-IDENTITIES-2026-11-25.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+              33
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+        "second": "research/toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+              33
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-11/RT-11-SEMANTIC-ACTION-ARTIFACT-IDENTITIES-2026-11-25.md",
+        "second": "research/toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+              33
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+              33
+            ]
+          ]
+        }
+      }
+    ],
+    "added_by_signal": {
+      "direct_cue": 44,
+      "shared_citation": 13,
+      "shared_literal_reference": 13
+    },
+    "changed_signal_modes": [
+      {
+        "after_modes": [
+          "direct_cue",
+          "shared_literal_reference"
+        ],
+        "before_modes": [
+          "direct_cue"
+        ],
+        "first": "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md",
+        "second": "research/research-management/RT-00/RT-00-C-SCENARIO-133-CURRENT-MAIN-REPLAY-2026-11-25.md"
+      },
+      {
+        "after_modes": [
+          "reciprocal_language_navigation",
+          "shared_citation",
+          "shared_literal_reference"
+        ],
+        "before_modes": [
+          "reciprocal_language_navigation"
+        ],
+        "first": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "second": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md"
+      },
+      {
+        "after_modes": [
+          "direct_cue",
+          "shared_citation",
+          "shared_literal_reference"
+        ],
+        "before_modes": [
+          "direct_cue"
+        ],
+        "first": "research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md",
+        "second": "research/runtime-and-systems/RT-10/RT-10-SYNCHRONOUS-FILE-IO.md"
+      }
+    ],
+    "removed": []
+  },
+  "scanner_sha256": "ce7cea029cc0ea2cb209ed54e6a0ee5462aa8c2acaf07d47a41e479389f068d2"
+}

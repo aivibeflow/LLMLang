@@ -1,0 +1,66 @@
+{
+  "carcara_sha256": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+  "protocol_sha256": "beefd4aae0341bee1922a14adf39f534996a8358be207411c1c0afb59df788b1",
+  "results": {
+    "embedded": {
+      "assembly_ns": 6452,
+      "checks": {
+        "changed_proof": {
+          "elapsed_ns": 2224433,
+          "exit": 1,
+          "peak_wait4_kib": 4128,
+          "stderr": "error: could not match term to any of the original problem premises: (< field_0 1)\n  --> in file mutated.alethe\n  note: checking failed on step left with rule assume\n\n",
+          "stdout": "invalid\n"
+        },
+        "changed_query": {
+          "elapsed_ns": 2417367,
+          "exit": 1,
+          "peak_wait4_kib": 4128,
+          "stderr": "error: could not match term to any of the original problem premises: (< field_0 0)\n  --> in file exact.alethe\n  note: checking failed on step left with rule assume\n\n",
+          "stdout": "invalid\n"
+        },
+        "exact": {
+          "elapsed_ns": 4650587,
+          "exit": 0,
+          "peak_wait4_kib": 3872,
+          "stderr": "",
+          "stdout": "valid\n"
+        }
+      },
+      "proof": "(assume left (< field_0 0))\n(assume right (>= field_0 0))\n(step contradiction (cl (not (< field_0 0)) (not (>= field_0 0))) :rule la_generic :args (1 1))\n(step remainder (cl (not (>= field_0 0))) :rule resolution :premises (contradiction left))\n(step result (cl) :rule resolution :premises (remainder right))\n",
+      "proof_bytes": 309,
+      "proof_sha256": "11794aecc6ca53702414f4df9851bd6860e85172102d063821a574643e30986e",
+      "query_sha256": "90d7aa3438a4ba794f750f61d54d7706147d318530ce6c9ab21ed8b398748d01"
+    },
+    "parent": {
+      "assembly_ns": 4818,
+      "checks": {
+        "changed_proof": {
+          "elapsed_ns": 2207921,
+          "exit": 1,
+          "peak_wait4_kib": 4128,
+          "stderr": "error: could not match term to any of the original problem premises: (< field_0 1)\n  --> in file mutated.alethe\n  note: checking failed on step left with rule assume\n\n",
+          "stdout": "invalid\n"
+        },
+        "changed_query": {
+          "elapsed_ns": 2857723,
+          "exit": 1,
+          "peak_wait4_kib": 4128,
+          "stderr": "error: could not match term to any of the original problem premises: (< field_0 0)\n  --> in file exact.alethe\n  note: checking failed on step left with rule assume\n\n",
+          "stdout": "invalid\n"
+        },
+        "exact": {
+          "elapsed_ns": 3535473,
+          "exit": 0,
+          "peak_wait4_kib": 3872,
+          "stderr": "",
+          "stdout": "valid\n"
+        }
+      },
+      "proof": "(assume left (< field_0 0))\n(assume right (>= field_0 0))\n(step contradiction (cl (not (< field_0 0)) (not (>= field_0 0))) :rule la_generic :args (1 1))\n(step remainder (cl (not (>= field_0 0))) :rule resolution :premises (contradiction left))\n(step result (cl) :rule resolution :premises (remainder right))\n",
+      "proof_bytes": 309,
+      "proof_sha256": "11794aecc6ca53702414f4df9851bd6860e85172102d063821a574643e30986e",
+      "query_sha256": "90d7aa3438a4ba794f750f61d54d7706147d318530ce6c9ab21ed8b398748d01"
+    }
+  }
+}

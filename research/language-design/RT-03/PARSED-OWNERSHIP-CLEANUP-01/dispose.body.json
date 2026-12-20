@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    owned_paths::event(self.tag + 100i32);\n    if self.tag == 4i32 {\n        while owned_paths::event(4i32) == 0i32 {}\n    }\n    owned_paths::event(self.tag + 200i32);\n}"
+}

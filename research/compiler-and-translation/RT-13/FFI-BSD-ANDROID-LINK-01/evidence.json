@@ -1,0 +1,729 @@
+{
+  "schema": "llmlang-bsd-android-cross-link/1",
+  "baseline": "9c586efc6a13677fc36407bbb0399c70306d12c3",
+  "tools": {
+    "clang": {
+      "version": "Debian clang version 19.1.7 (3+b1)",
+      "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+    },
+    "linker": {
+      "version": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e"
+    },
+    "ar": {
+      "version": "Debian LLVM version 19.1.7",
+      "sha256": "e15ccf58a2db49c1d9589a515bebc191abee12db35c809f092a70ed8e1ea2f8e"
+    },
+    "readelf": {
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44",
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+    }
+  },
+  "sources": {
+    "run.py": "25ee4ad49ea51dac7742f33c5c8c572e9407a499fd14db361c59b5170645be30",
+    "client.c": "eebdb16a0e96cdbb90c82976bb6f46545515e31e7cd0296389c3178d704fd960",
+    "provider.c": "3217c68a235602045a154380546d006401d78a5985c629da84a3f6f28d264d83",
+    "abi.h": "51554a98baa48a90613c1f316e413bb6d293d9a8c8b6726d602eed0bf099312d"
+  },
+  "matrix_sha256": "9d3be6f96fa9499cefafd52ac1dc2a976d7b647097cc0405af3b0f965e330144",
+  "profiles": {
+    "freebsd-x86_64": {
+      "triple": "x86_64-unknown-freebsd14.4",
+      "archive_sha256": "b73de76bf90f1022cc98a3412c2d81f8df88ebf42bbfff9888ba097caa3ce68a",
+      "provider": {
+        "sha256": "9525e90bee234c04572e188b2922d569f40a5de5280afe7aa42d45bf07164484",
+        "osabi": "UNIX - FreeBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "901c640c5f6f521410a22c4207ca9b87189f4a471c3812ed86033b012b00a2bf",
+        "osabi": "UNIX - FreeBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "4a8808be32aed89a80df30007c28d3478f34873398326077976a196a2bf99310",
+          "osabi": "UNIX - FreeBSD",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "829b78e4e5337b1ee4b7915d1d3bb3ff0b3478b52449dec1eab30063266dad8f",
+          "osabi": "UNIX - FreeBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "829b78e4e5337b1ee4b7915d1d3bb3ff0b3478b52449dec1eab30063266dad8f",
+          "osabi": "UNIX - FreeBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 0,
+        "missing": []
+      },
+      "foreign_architecture": "refused"
+    },
+    "freebsd-aarch64": {
+      "triple": "aarch64-unknown-freebsd14.4",
+      "archive_sha256": "035e9606db439e3756f28e6cbf123855327a122d9c5ff3d87388cb340b3e6f5d",
+      "provider": {
+        "sha256": "8451b794d4faf81744d7183d986957f9629651d4580d7ba08a1479ea0f845605",
+        "osabi": "UNIX - FreeBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "a7e75538b0e49bb8f02a3924d09ccd6ca00e4b88d34509fde9a28c3b303af993",
+        "osabi": "UNIX - FreeBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "ffddb6bf18a460cf0a7fa0122d9789bffd46cc8796e2856cbb0a2d6baffd18fb",
+          "osabi": "UNIX - FreeBSD",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "fc639dd2de43094a5bc92b3d75f7d8ca2de6324f6d1099405738e2ff035b9a8a",
+          "osabi": "UNIX - FreeBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "fc639dd2de43094a5bc92b3d75f7d8ca2de6324f6d1099405738e2ff035b9a8a",
+          "osabi": "UNIX - FreeBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 0,
+        "missing": []
+      },
+      "foreign_architecture": "refused"
+    },
+    "openbsd-x86_64": {
+      "triple": "x86_64-unknown-openbsd7.7",
+      "archive_sha256": "319ca389954944e4cab22c137fe9059a5549b3bda70836462516583ac11510af",
+      "provider": {
+        "sha256": "a4b8adead7220c15f36c0e2e75d63d08e4412b856b630d56b1dc559fdbe73fd9",
+        "osabi": "UNIX - OpenBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "a03ad0b0b34e3a1ee7f89d6d6d13f0930add29a9cd56b96ede419f5688a7df75",
+        "osabi": "UNIX - OpenBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "3d71c93a749e77db83a888728016365c0466294feeadf1f8d18337d19ced8955",
+          "osabi": "UNIX - OpenBSD",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "659b78a80feaf0987a4b8b65e0b14e52af11f9de9dc664add3252c3ee1389640",
+          "osabi": "UNIX - OpenBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "659b78a80feaf0987a4b8b65e0b14e52af11f9de9dc664add3252c3ee1389640",
+          "osabi": "UNIX - OpenBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 1,
+        "missing": [
+          "__stack_smash_handler"
+        ]
+      },
+      "foreign_architecture": "refused"
+    },
+    "openbsd-aarch64": {
+      "triple": "aarch64-unknown-openbsd7.7",
+      "archive_sha256": "b0a0ec429d1286e780d963684b9cae48c394a516fdf0c8031bace3b7324a91db",
+      "provider": {
+        "sha256": "d2bb1b98fa33b7f84349d5a188ccc7d126ec4ba4999c08590dfabcca85336fbe",
+        "osabi": "UNIX - OpenBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "aea7acab1000dfa6a7716aeb34ee24421f87b45ea854ef2e14fa48409142d8d7",
+        "osabi": "UNIX - OpenBSD",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "de8148f32a3ae8aadf1ff5a061ea690f95769e6d90c50c148d6e9ac622dd4330",
+          "osabi": "UNIX - OpenBSD",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "3358746906816245c747e0d190d9fd0f798af82e21575c77dc3f180cb3501dcb",
+          "osabi": "UNIX - OpenBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "3358746906816245c747e0d190d9fd0f798af82e21575c77dc3f180cb3501dcb",
+          "osabi": "UNIX - OpenBSD",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "compile",
+        "exit": 139,
+        "diagnostic": "compiler frontend failed"
+      },
+      "foreign_architecture": "refused"
+    },
+    "netbsd-x86_64": {
+      "triple": "x86_64-unknown-netbsd10.1",
+      "archive_sha256": "091378a4b1a6c1132f396311652a84b4285cad58dfbc610cbe899648f432e408",
+      "provider": {
+        "sha256": "68c347a8c9e26674f5d23918647e1c2fc927939747f8aa9e7b6a2c055b5e59b5",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "6f49834cca304b3685767088110f67fbf63102ad5aab1bbf3e5e8c5c1d1e3235",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "a66da7be5eaa32976e56be8ffe7fa01ad59a28581488d0f07ee0a3cbb1a791b2",
+          "osabi": "UNIX - System V",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "7b66aa5b7675b0fd74b3350f9908ddd2c9f80ac2d54e9b8c707a108dc90cb2a1",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "7b66aa5b7675b0fd74b3350f9908ddd2c9f80ac2d54e9b8c707a108dc90cb2a1",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 0,
+        "missing": []
+      },
+      "foreign_architecture": "refused"
+    },
+    "netbsd-aarch64": {
+      "triple": "aarch64-unknown-netbsd10.1",
+      "archive_sha256": "3cbc5b7ddabb8d162863d20eb58e055b8e4bc2106ec40c5c4e1cc73ab668439a",
+      "provider": {
+        "sha256": "6e5fab6bd967604c4a85f12e4669ff72864b83eb4832094c10fa25faaed8cbb0",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "cc59d96ddd5101d0e893fca1c6545da1d366726936befc5ac058e26cdf61d1fd",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "2cc6a12d40cfce757a36befdc7383ff9e6a1a19ee7d3c28c57a12a38522b587e",
+          "osabi": "UNIX - System V",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "25c1a9d6133ca6b3c926e221fc5049e34537346ef6a98cade535e4ff33de6431",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "25c1a9d6133ca6b3c926e221fc5049e34537346ef6a98cade535e4ff33de6431",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 0,
+        "missing": []
+      },
+      "foreign_architecture": "refused"
+    },
+    "android-x86_64": {
+      "triple": "x86_64-linux-android29",
+      "archive_sha256": "2f76d37b6c7b5757abec1d4b1cb69dab999d1bc6cd66f9070e6b464f32a5f154",
+      "provider": {
+        "sha256": "e2b7f546711ffbaaeaae7b76ff58e0399a8374d5b9b74bbaba5d762d295cead6",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "d82d98fd4d5e310c884c966e755a802283d0526f69e1b49a58299c20e78c3bfa",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "5560877198eba47a0f8c7313b61bf861a621baf5f02a6e6bb6e3aef31e7c1f1c",
+          "osabi": "UNIX - System V",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "b3c53b8b5b7bfb0d97e6d4415c47f5151881632ad19475b2e73fa05331bdff01",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "b3c53b8b5b7bfb0d97e6d4415c47f5151881632ad19475b2e73fa05331bdff01",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 0,
+        "missing": []
+      },
+      "foreign_architecture": "refused"
+    },
+    "android-aarch64": {
+      "triple": "aarch64-linux-android29",
+      "archive_sha256": "3770174e03fc1570fb1a84c8a9586e37e5150093c453ee64c48a3fa115c7e7b0",
+      "provider": {
+        "sha256": "7b02f5c2330d5e7ca1ae92774d29ed2686181c07fb9d2d25dde241112e6f4410",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "alternate_provider": {
+        "sha256": "010713cd1c22ee1b98cef4dddfc19b01afd3ea47c646542005918549ccb6e2ec",
+        "osabi": "UNIX - System V",
+        "needed": [],
+        "soname": [
+          "libtransition.so"
+        ],
+        "symbols": {
+          "transition": [
+            "5"
+          ],
+          "run_transition": []
+        }
+      },
+      "links": {
+        "archive": {
+          "sha256": "23b536ab6db45ef85028ed25a1710c58ea8fa2516a7cd8e924a60f87972a096e",
+          "osabi": "UNIX - System V",
+          "needed": [],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "6"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "shared": {
+          "sha256": "e3dd7e4814cd0689286869205a865568527685357719ed0922e23e987f14fc2d",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        },
+        "alternate": {
+          "sha256": "e3dd7e4814cd0689286869205a865568527685357719ed0922e23e987f14fc2d",
+          "osabi": "UNIX - System V",
+          "needed": [
+            "libtransition.so"
+          ],
+          "soname": [],
+          "symbols": {
+            "transition": [
+              "UND"
+            ],
+            "run_transition": [
+              "6"
+            ]
+          }
+        }
+      },
+      "missing_provider": "refused",
+      "compiler_default": {
+        "stage": "link",
+        "exit": 0,
+        "missing": []
+      },
+      "foreign_architecture": "refused"
+    }
+  }
+}

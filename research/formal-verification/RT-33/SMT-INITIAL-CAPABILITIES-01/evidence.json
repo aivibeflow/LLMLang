@@ -1,0 +1,50 @@
+{
+  "division_outcomes": {
+    "divisionByZero": 16,
+    "overflow": 1,
+    "value": 239
+  },
+  "experimental_certificate_selection": "ordered_ascii_lrat_rup",
+  "four_bit_add_shift_outcomes": 1024,
+  "frozen_queries": 297,
+  "manifest_sha256": "9bc3057a9f0ac982cf4fcaf3cec104ce85890dc03fe04ec433ef6444e9cad98c",
+  "verified_artifacts": 11,
+  "verified_observed_bindings": {
+    "array_bad_index_sort": "typed_declarations",
+    "array_bad_value_sort": "typed_declarations",
+    "changed_affine_order": "ordered_assertions",
+    "changed_domain": "query_identity",
+    "changed_formula_polarity": "polarity",
+    "closed_bool_proof": "evidence_rule",
+    "crlf_formula": "decoder",
+    "cross_scope_frame": "scope_and_source",
+    "deleted_hint": "evidence_rule",
+    "escaped_alethe_assumption_scope": "proof_scope",
+    "foreign_projection_receipt": "query_identity",
+    "foreign_typed_witness": "model_projection",
+    "inserted_formula_assumption": "active_assumptions",
+    "int_equals_bool": "typed_declarations",
+    "missing_affine_proof": "evidence_policy",
+    "missing_empty_ending": "evidence_rule",
+    "missing_explicit_alethe_discharge": "evidence_policy",
+    "missing_first_guard": "active_assumptions",
+    "missing_second_guard": "active_assumptions",
+    "mixed_sort_division_cvc5": "wire_correspondence",
+    "mixed_sort_division_z3": "wire_correspondence",
+    "proof_size_limit": "resource_bound",
+    "reordered_formula_replay": "query_identity",
+    "stale_affine_scope": "scope_and_source",
+    "swapped_formula_replay": "query_identity",
+    "trailing_proof_step": "evidence_rule",
+    "unsupported_affine_rule": "evidence_rule"
+  },
+  "verified_profiles": [
+    "affine_rational_rows",
+    "bool_counterexample",
+    "checked_bv4",
+    "cnf_bool_3",
+    "int_array_header",
+    "scalar_affine_int",
+    "typed_array_frame"
+  ]
+}

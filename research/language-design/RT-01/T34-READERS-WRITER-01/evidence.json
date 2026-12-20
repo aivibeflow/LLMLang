@@ -1,0 +1,1861 @@
+{
+  "bindings": {
+    "reader": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "writer_holds",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "writer_ahead",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "state",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "writer_holds",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "0"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "writer_ahead",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "0"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "state",
+            "type": "I64"
+          },
+          {
+            "name": "writer_holds",
+            "type": "I64"
+          },
+          {
+            "name": "writer_ahead",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "writer_holds",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "writer_holds",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "writer_ahead",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "writer_ahead",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "873aec0859ad39fb01a41290b5d213ee96f8a1d02adb32000786d7d1a36a452d",
+        "function": "5e5efc1d098c0fdda8d709ec2a4cb861b90d4d1ed30b46b20805ba9e95b92006",
+        "interface": "b63fbd1190a9adabb420f16eafe81cbd9fd73c3e6179cdcbbee49584d818f59f"
+      },
+      "package": "t34_reader",
+      "status": "VERIFIED"
+    },
+    "release": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "state",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "cb365a5791e67524afc0e45fafb5b0aa96c36a84c2ad06165498ea76e24c589c",
+        "function": "ae40a68b52b01e033a0058627aa9ee4a44614a222c6b302defd1f213d00300e4",
+        "interface": "58108e17bff48fe688b14baecf0b389379120b3303952dbe668f3a0d9f83daff"
+      },
+      "package": "t34_release",
+      "status": "VERIFIED"
+    },
+    "request": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "state",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "715e31752c1978acdac6cd779bdc6a2b4a236c9fa2c2187de88d381284302462",
+        "function": "0f2a8f8b3202d19329ed1de6eedf06df7025d8828d018fd0f39838bad08b02d5",
+        "interface": "50f35e7bc2f8e501bf2833186167c456821cb3e2b52393d67188e0f60034b348"
+      },
+      "package": "t34_request",
+      "status": "VERIFIED"
+    },
+    "writer": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "front",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "empty",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "state",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "front",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "empty",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "state",
+            "type": "I64"
+          },
+          {
+            "name": "front",
+            "type": "I64"
+          },
+          {
+            "name": "empty",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "state",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "front",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "front",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "empty",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "empty",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "09436225995910a9e3b9ecc59c18205affa984e898d0ec040fce228cc4ed17dd",
+        "function": "9da2e1111764bffa6da0e2225e227c2b4f33af8f4781e28453de805b1cb431d9",
+        "interface": "12606c32d13034957a491ec8a68f857aa2af6779a7378fa7464ebcf968211bb5"
+      },
+      "package": "t34_writer",
+      "status": "VERIFIED"
+    }
+  },
+  "graph": {
+    "by_action": {
+      "Grant": 284,
+      "Release": 284,
+      "Request": 376
+    },
+    "edge_rows": 944,
+    "edges": 944,
+    "shared_reader_states": 22,
+    "states": 545
+  },
+  "java": "openjdk version \"21.0.13\" 2026-10-20",
+  "model_sha256": "7cbdda7adea1d85761d0e96a3ea85182b23207ece3c60e10567b3dc8c8b49bbc",
+  "native_guards": {
+    "reader": {
+      "inputs": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ]
+      ],
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "release": {
+      "inputs": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "outcomes": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "request": {
+      "inputs": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "outcomes": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "writer": {
+      "inputs": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ]
+      ],
+      "outcomes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "native_overlap": [
+    {
+      "commands": [
+        [
+          "Grant",
+          1
+        ],
+        [
+          "Request",
+          3
+        ]
+      ],
+      "holders": [
+        1
+      ],
+      "phases": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "queue": [
+        3
+      ],
+      "replies": [
+        "Granted",
+        "Queued"
+      ],
+      "witnesses": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "commands": [
+        [
+          "Grant",
+          1
+        ],
+        [
+          "Grant",
+          2
+        ]
+      ],
+      "holders": [
+        1,
+        2
+      ],
+      "phases": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "queue": [],
+      "replies": [
+        "Granted",
+        "Granted"
+      ],
+      "witnesses": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "commands": [
+        [
+          "Grant",
+          3
+        ],
+        [
+          "Grant",
+          4
+        ]
+      ],
+      "holders": [
+        3
+      ],
+      "phases": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "queue": [
+        4
+      ],
+      "replies": [
+        "Granted",
+        "Wait"
+      ],
+      "witnesses": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ],
+  "native_sequential": [
+    {
+      "cmd": [
+        "Request",
+        1
+      ],
+      "holders": [],
+      "issued": [
+        1
+      ],
+      "phases": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        1
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Request",
+        3
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        3
+      ],
+      "phases": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "queue": [
+        1,
+        3
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Request",
+        2
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        3,
+        2
+      ],
+      "phases": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "queue": [
+        1,
+        3,
+        2
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Request",
+        4
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "queue": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Grant",
+        1
+      ],
+      "holders": [
+        1
+      ],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "queue": [
+        3,
+        2,
+        4
+      ],
+      "reply": "Granted"
+    },
+    {
+      "cmd": [
+        "Grant",
+        2
+      ],
+      "holders": [
+        1
+      ],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "queue": [
+        3,
+        2,
+        4
+      ],
+      "reply": "Wait"
+    },
+    {
+      "cmd": [
+        "Release",
+        1
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "queue": [
+        3,
+        2,
+        4
+      ],
+      "reply": "Released"
+    },
+    {
+      "cmd": [
+        "Grant",
+        3
+      ],
+      "holders": [
+        3
+      ],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        3,
+        1,
+        2,
+        1
+      ],
+      "queue": [
+        2,
+        4
+      ],
+      "reply": "Granted"
+    },
+    {
+      "cmd": [
+        "Grant",
+        4
+      ],
+      "holders": [
+        3
+      ],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        3,
+        1,
+        2,
+        1
+      ],
+      "queue": [
+        2,
+        4
+      ],
+      "reply": "Wait"
+    },
+    {
+      "cmd": [
+        "Release",
+        3
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        3,
+        1,
+        3,
+        1
+      ],
+      "queue": [
+        2,
+        4
+      ],
+      "reply": "Released"
+    },
+    {
+      "cmd": [
+        "Grant",
+        2
+      ],
+      "holders": [
+        2
+      ],
+      "issued": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "phases": [
+        3,
+        2,
+        3,
+        1
+      ],
+      "queue": [
+        4
+      ],
+      "reply": "Granted"
+    },
+    {
+      "cmd": [
+        "Request",
+        1
+      ],
+      "holders": [],
+      "issued": [
+        1
+      ],
+      "phases": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "queue": [
+        1
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Request",
+        2
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        2
+      ],
+      "phases": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "queue": [
+        1,
+        2
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Request",
+        3
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "queue": [
+        1,
+        2,
+        3
+      ],
+      "reply": "Queued"
+    },
+    {
+      "cmd": [
+        "Grant",
+        2
+      ],
+      "holders": [
+        2
+      ],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "queue": [
+        1,
+        3
+      ],
+      "reply": "Granted"
+    },
+    {
+      "cmd": [
+        "Grant",
+        1
+      ],
+      "holders": [
+        1,
+        2
+      ],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        2,
+        2,
+        1,
+        0
+      ],
+      "queue": [
+        3
+      ],
+      "reply": "Granted"
+    },
+    {
+      "cmd": [
+        "Release",
+        1
+      ],
+      "holders": [
+        2
+      ],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "queue": [
+        3
+      ],
+      "reply": "Released"
+    },
+    {
+      "cmd": [
+        "Release",
+        1
+      ],
+      "holders": [
+        2
+      ],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "queue": [
+        3
+      ],
+      "reply": "Denied"
+    },
+    {
+      "cmd": [
+        "Grant",
+        3
+      ],
+      "holders": [
+        2
+      ],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "queue": [
+        3
+      ],
+      "reply": "Wait"
+    },
+    {
+      "cmd": [
+        "Release",
+        2
+      ],
+      "holders": [],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        3,
+        3,
+        1,
+        0
+      ],
+      "queue": [
+        3
+      ],
+      "reply": "Released"
+    },
+    {
+      "cmd": [
+        "Grant",
+        3
+      ],
+      "holders": [
+        3
+      ],
+      "issued": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        3,
+        3,
+        2,
+        0
+      ],
+      "queue": [],
+      "reply": "Granted"
+    }
+  ],
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T34-readers-writer-lock.md": "3f1dbc23188fb6dd0f0569cb853f698f21d216a65d05c13e01753e95499fc78e",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T34-READERS-WRITER-01/ReadersWriter.template.tla": "fc3906ca275d14ed2fe2d743f2db8b84aa2e6d81107ed224694f9b38bbb68bde",
+    "research/language-design/RT-01/T34-READERS-WRITER-01/run.py": "5f0f7b25004b0e7c04358ac450ed75fa2a8447f69ac7461de8652a20acd21428"
+  },
+  "tlc": {
+    "bypass": {
+      "distinct": 44,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ phases = <<0, 0, 0, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<>>",
+        "/\\ queue = <<>>",
+        "",
+        "State 2: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<0, 0, 1, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<3>>",
+        "/\\ queue = <<3>>",
+        "",
+        "State 3: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<1, 0, 1, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<3, 1>>",
+        "/\\ queue = <<3, 1>>",
+        "",
+        "State 4: <Grant line 41, col 5 to line 45, col 23 of module ReadersWriter>",
+        "/\\ phases = <<2, 0, 1, 0>>",
+        "/\\ holders = {1}",
+        "/\\ issued = <<3, 1>>",
+        "/\\ queue = <<3>>",
+        ""
+      ]
+    },
+    "collision": {
+      "distinct": 71,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ phases = <<0, 0, 0, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<>>",
+        "/\\ queue = <<>>",
+        "",
+        "State 2: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<1, 0, 0, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<1>>",
+        "/\\ queue = <<1>>",
+        "",
+        "State 3: <Grant line 41, col 5 to line 45, col 23 of module ReadersWriter>",
+        "/\\ phases = <<2, 0, 0, 0>>",
+        "/\\ holders = {1}",
+        "/\\ issued = <<1>>",
+        "/\\ queue = <<>>",
+        "",
+        "State 4: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<2, 0, 1, 0>>",
+        "/\\ holders = {1}",
+        "/\\ issued = <<1, 3>>",
+        "/\\ queue = <<3>>",
+        "",
+        "State 5: <Grant line 41, col 5 to line 45, col 23 of module ReadersWriter>",
+        "/\\ phases = <<2, 0, 2, 0>>",
+        "/\\ holders = {1, 3}",
+        "/\\ issued = <<1, 3>>",
+        "/\\ queue = <<>>",
+        ""
+      ]
+    },
+    "missing_writer_fairness": {
+      "distinct": 545,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ phases = <<0, 0, 0, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<>>",
+        "/\\ queue = <<>>",
+        "",
+        "State 2: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<0, 0, 1, 0>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<3>>",
+        "/\\ queue = <<3>>",
+        "",
+        "State 3: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<0, 0, 1, 1>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<3, 4>>",
+        "/\\ queue = <<3, 4>>",
+        "",
+        "State 4: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<1, 0, 1, 1>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<3, 4, 1>>",
+        "/\\ queue = <<3, 4, 1>>",
+        "",
+        "State 5: <Request line 24, col 5 to line 28, col 24 of module ReadersWriter>",
+        "/\\ phases = <<1, 1, 1, 1>>",
+        "/\\ holders = {}",
+        "/\\ issued = <<3, 4, 1, 2>>",
+        "/\\ queue = <<3, 4, 1, 2>>",
+        "",
+        "State 6: Stuttering"
+      ]
+    },
+    "progress": {
+      "distinct": 545,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "safety": {
+      "distinct": 545,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    }
+  },
+  "tlc_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+}

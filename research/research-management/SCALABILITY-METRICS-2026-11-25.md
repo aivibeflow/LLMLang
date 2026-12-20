@@ -24,6 +24,8 @@ The persistent-cache fixture observed 0 hits in 100 cold action requests, 100 in
 
 [Graph traversal](../semantic-representation/RT-05/RT-05-REVERSE-TRAVERSAL-BENCHMARK-2026-11-25.md) · [Canonical encoding](../semantic-representation/RT-05/RT-05-CANONICAL-HASH-COST-2026-11-25.md) · [Impact planning](../semantic-representation/RT-06/RT-06-IMPACT-PLANNING-BENCHMARK-2026-11-25.md) · [Proof and test costs](../formal-verification/PROOF-OBLIGATION-BENCHMARK/PROOF-AND-TEST-COST-2026-11-25.md) · [SQLite retention](../toolchain-and-collaboration/RT-27/RT-27-SQLITE-RETENTION-BENCHMARK-2026-11-25.md) · [Large Git graph](../toolchain-and-collaboration/RT-27/RT-27-LARGE-GIT-GRAPH-BENCHMARK-2026-11-25.md) · [Concurrent publication](../toolchain-and-collaboration/RT-24/RT-24-CONCURRENT-PUBLICATION-COST-2026-11-25.md)
 
+The later [RT-11 concurrent Toolchain benchmark](../toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md) measures batch throughput and queueing for up to four real MCP clients using the same SQLite daemon. It keeps daemon lifetime peak RSS and generated workload size in the raw ledger. The [RT-12 snapshot benchmark](../packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) separately measures package operations under two codecs and two index budgets. These later studies retain their own samples and comparison denominators.
+
 ## Reproduction
 
 Use CPython 3.12.14. This replays the statistics over committed measurements. Each source report records how to collect fresh samples.

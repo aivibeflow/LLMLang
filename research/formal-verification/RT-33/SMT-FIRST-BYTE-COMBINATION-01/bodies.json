@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+  },
+  "skipped_byte": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 2;\n    }\n    None\n}"
+  },
+  "unsupported_needle_expression": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle + 0u8 { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+  },
+  "wrong_comparison": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] != needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+  },
+  "wrong_position": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index + 1); }\n        index = index + 1;\n    }\n    None\n}"
+  }
+}

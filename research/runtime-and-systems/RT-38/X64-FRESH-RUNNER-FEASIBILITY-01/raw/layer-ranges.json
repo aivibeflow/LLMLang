@@ -1,0 +1,44 @@
+[
+  {
+    "compressed": 29726011,
+    "digest": "sha256:a3629ac5b9f4680dc2032439ff2354e73b06aecc2e68f0035a2d7c001c8b4114",
+    "gzip_footer": "11c19a86006ace04",
+    "range": "bytes 29726003-29726010/29726011",
+    "status": 206
+  },
+  {
+    "compressed": 74226919,
+    "digest": "sha256:3f265aa4c22843e4078b7e2ab083c2c1083cdfb2bd6306592431a295afaf54df",
+    "gzip_footer": "1123ba26006c330a",
+    "range": "bytes 74226911-74226918/74226919",
+    "status": 206
+  },
+  {
+    "compressed": 3661,
+    "digest": "sha256:deac8678d9c56ea4a4f36090bb5b713531bcd80a311949cc4bed568aaf20bd0f",
+    "gzip_footer": "fcf75cb000620000",
+    "range": "bytes 3653-3660/3661",
+    "status": 206
+  },
+  {
+    "compressed": 32,
+    "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+    "gzip_footer": "2eafb5ef00040000",
+    "range": "bytes 24-31/32",
+    "status": 206
+  },
+  {
+    "compressed": 1226084247,
+    "digest": "sha256:938800551b485f10bfb868661c10df1bdf5725eee60e2ed4cd565cf235665ce7",
+    "gzip_footer": "88326dc8002c3949",
+    "range": "bytes 1226084239-1226084246/1226084247",
+    "status": 206
+  },
+  {
+    "compressed": 1234983766,
+    "digest": "sha256:f7469e3dcdb67ea5c6876b5bd3e216c65aa130d917ca5c9ff52b8922026744eb",
+    "gzip_footer": "88ef50920064678a",
+    "range": "bytes 1234983758-1234983765/1234983766",
+    "status": 206
+  }
+]

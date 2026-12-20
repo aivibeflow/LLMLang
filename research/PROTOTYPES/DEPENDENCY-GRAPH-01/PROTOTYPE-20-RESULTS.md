@@ -20,3 +20,5 @@ The prototype covers evidence-preserving merge of multiple discovery sources, ex
 Twelve focused tests were added for evidence merging, static/dynamic unknowns, missing dependencies, scoped support, provenance-only and incidental observations, empty evidence, artifact/scope mismatch, classification without evidence, and digest sensitivity.
 
 **Execution status:** tests have been added but have not been run in this commit.
+
+A later [pinned replay](../../research-management/RT-00/RT-00-TEXT-OVERLAP.md) at `b2ed6c43ba1d05d4b1d54ff73d56834a4c3b2e00` runs the then-current exact source and test files. All 14 tests in that suite pass.

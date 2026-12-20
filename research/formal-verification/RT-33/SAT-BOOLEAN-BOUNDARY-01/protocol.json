@@ -1,0 +1,19 @@
+{
+  "experiment": "SAT-BOOLEAN-BOUNDARY-01",
+  "study": "smt-13-19-sat-search",
+  "criteria": [
+    "c1",
+    "c2",
+    "c3"
+  ],
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "question": "Do existing ordinary Boolean routes produce correct complete model and refutation observations and keep small scope changes and interruption separate from valid verdicts?",
+  "domain": "Public synthetic CNF only. All 512 conjunctions of the nine canonical clauses over two Booleans; all 256 subsets of the eight clauses that exclude exactly one valuation over three Booleans; eight explicit everyday Boolean fixture controls with up to four variables, including duplicates, tautologies, units and exact one-of selections. No optimization algorithms or hard-instance design. Compare against exhaustive truth enumeration on the exact finite input.",
+  "c1": "Reproduce unchanged archival two-Boolean reference and count all exact rows. Compare an existing external solver on the full finite cohort, record complete returned assignments, use only general-purpose public Boolean constraints. Native CDCL/search, full proof and executable correspondence are separate unless an existing maintained implementation is located.",
+  "c2": "Compile the unchanged, exact native Boolean Query parse/issue/check kernel and its formula-key binding in a tiny local research harness. Evaluate every emitted certificate position independently against the actual signed clauses, and independently evaluate every returned external model. Check false witness, truncated evidence and old-key replay controls. Keep external search, native kernel producer/checker and independent finite semantics distinct.",
+  "c3": "Drive a conventional external solver process with a seven-query small scope/assumption sequence and compare each result and applicable model to fresh solving of the explicit active clauses and independent truth values. Exercise the existing ordinary Rust Z3 supervisor reset path from compiled exact code, test an already expired deadline and an intentionally interrupted stopped session, then replay both verdict polarities from a fresh solver. Leave native CDCL learned-clause lifecycle and general concurrent cancellation unmeasured.",
+  "interruption": "Use a local forwarding process that passes through the genuine tool startup and withholds only the tiny fixture's next check at a controlled boundary long enough to trigger the ordinary supervisor deadline. In-flight timeout and already-expired budget must be UNKNOWN and must never supply a model or refutation; fresh retries must agree with noninterrupted inputs.",
+  "falsifiers": "An incorrect SAT or UNSAT result, false or incomplete model, wrong binding or truncated refutation accepted, escaped temporary assumption or scope, incorrect expiry/interruption status, stale result used after stopping, or result transposed from the external solver to an unimplemented native search path.",
+  "limits": "No production modification, no mandatory new dependency, no new general-purpose SAT search or learned-clause algorithm, no crypto or security problem encoding, no performance claims, and no new evidence-admission behavior.",
+  "negative_extension": "After the initial run and before the two final repetitions, add an independently selected true assertion at an in-range ordinal where the finite formula permits this mutation. The native kernel must refuse it. Retain existing out-of-range, truncation and exact query-rebinding controls. Normalize temporary source paths in the standalone compiler invocation for exact binary comparison."
+}

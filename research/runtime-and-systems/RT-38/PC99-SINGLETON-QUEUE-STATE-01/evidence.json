@@ -1,0 +1,473 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "checker_sha256": "64463e595c3d27a8206bcde35f7608bd1e3220c50ece7ac0af221e540da84d1d",
+  "id": "RT38-PC99-SINGLETON-QUEUE-STATE-01",
+  "pinned_source": {
+    "choose_new": 1,
+    "levels": [
+      1,
+      4
+    ],
+    "queue_entries": 256,
+    "resume_current": 0,
+    "root_domain": 0,
+    "root_priority": 255,
+    "running_tag": 1
+  },
+  "profiles": {
+    "fastpath-disabled": {
+      "decoded": {
+        "after-schedule": {
+          "action": 0,
+          "bitmap_l1": 0,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupied": {},
+          "priority": 255,
+          "queued_word": 0,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "before-append": {
+          "action": 0,
+          "bitmap_l1": 0,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupied": {},
+          "priority": 255,
+          "queued_word": 0,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "before-dequeue": {
+          "action": 0,
+          "bitmap_l1": 0,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupied": {},
+          "priority": 255,
+          "queued_word": 0,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "before-schedule": {
+          "action": 1,
+          "bitmap_l1": 8,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            9223372036854775808,
+            0,
+            0,
+            0
+          ],
+          "occupied": {
+            "255": [
+              18446743524205429760,
+              18446743524205429760
+            ]
+          },
+          "priority": 255,
+          "queued_word": 1,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "switch-to-thread": {
+          "action": 1,
+          "bitmap_l1": 8,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            9223372036854775808,
+            0,
+            0,
+            0
+          ],
+          "occupied": {
+            "255": [
+              18446743524205429760,
+              18446743524205429760
+            ]
+          },
+          "priority": 255,
+          "queued_word": 1,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        }
+      },
+      "linked": {
+        "calls": {
+          "activateThread": {
+            "bytes": "e8e758ffff",
+            "site": 18446744071570542340,
+            "target": 18446744071570499568
+          },
+          "schedule": {
+            "bytes": "e8ac96ffff",
+            "site": 18446744071570542335,
+            "target": 18446744071570515376
+          },
+          "tcbSchedAppend": {
+            "bytes": "e88891ffff",
+            "site": 18446744071570542515,
+            "target": 18446744071570514240
+          },
+          "tcbSchedDequeue": {
+            "bytes": "e80493ffff",
+            "site": 18446744071570542503,
+            "target": 18446744071570514608
+          }
+        },
+        "field_offsets": {
+          "domain": 840,
+          "priority": 856,
+          "queued_word": 776,
+          "scheduler_next": 888,
+          "scheduler_previous": 896,
+          "state_tag": 768
+        },
+        "selection": 18446744071570514960,
+        "symbols": {
+          "ksCurDomain": [
+            18446744071572554584,
+            8
+          ],
+          "ksCurThread": [
+            18446744071572571152,
+            8
+          ],
+          "ksIdleThread": [
+            18446744071572571144,
+            8
+          ],
+          "ksReadyQueues": [
+            18446744071572571808,
+            65536
+          ],
+          "ksReadyQueuesL1Bitmap": [
+            18446744071572571680,
+            128
+          ],
+          "ksReadyQueuesL2Bitmap": [
+            18446744071572571168,
+            512
+          ],
+          "ksSchedulerAction": [
+            18446744071572571136,
+            8
+          ]
+        }
+      },
+      "media": {
+        "compact_probe_sha256": "af8bbd02fa6ab73a60f737ece852f1616f4a0c20f89e32d229fca04b3a298aeb",
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "padded_probe_sha256": "57ba3c2f047107609b9fae8f12e3da0b31e85562dfb531acded71abe680f1c5e"
+      },
+      "offline_refusals": [
+        "changed-current",
+        "missing-queued",
+        "wrong-head",
+        "wrong-l2"
+      ],
+      "tcbrdi": 18446743524205429760
+    },
+    "upstream-default": {
+      "decoded": {
+        "after-schedule": {
+          "action": 0,
+          "bitmap_l1": 0,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupied": {},
+          "priority": 255,
+          "queued_word": 0,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "before-append": {
+          "action": 0,
+          "bitmap_l1": 0,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupied": {},
+          "priority": 255,
+          "queued_word": 0,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "before-dequeue": {
+          "action": 0,
+          "bitmap_l1": 0,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupied": {},
+          "priority": 255,
+          "queued_word": 0,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "before-schedule": {
+          "action": 1,
+          "bitmap_l1": 8,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            9223372036854775808,
+            0,
+            0,
+            0
+          ],
+          "occupied": {
+            "255": [
+              18446743524205429760,
+              18446743524205429760
+            ]
+          },
+          "priority": 255,
+          "queued_word": 1,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        },
+        "switch-to-thread": {
+          "action": 1,
+          "bitmap_l1": 8,
+          "current": 18446743524205429760,
+          "domain": 0,
+          "domain_now": 0,
+          "idle": 18446744071572685824,
+          "l2": [
+            9223372036854775808,
+            0,
+            0,
+            0
+          ],
+          "occupied": {
+            "255": [
+              18446743524205429760,
+              18446743524205429760
+            ]
+          },
+          "priority": 255,
+          "queued_word": 1,
+          "scheduler_next": 0,
+          "scheduler_previous": 0,
+          "state_tag": 1
+        }
+      },
+      "linked": {
+        "calls": {
+          "activateThread": {
+            "bytes": "e8e758ffff",
+            "site": 18446744071570542340,
+            "target": 18446744071570499568
+          },
+          "schedule": {
+            "bytes": "e8ac96ffff",
+            "site": 18446744071570542335,
+            "target": 18446744071570515376
+          },
+          "tcbSchedAppend": {
+            "bytes": "e88891ffff",
+            "site": 18446744071570542515,
+            "target": 18446744071570514240
+          },
+          "tcbSchedDequeue": {
+            "bytes": "e80493ffff",
+            "site": 18446744071570542503,
+            "target": 18446744071570514608
+          }
+        },
+        "field_offsets": {
+          "domain": 840,
+          "priority": 856,
+          "queued_word": 776,
+          "scheduler_next": 888,
+          "scheduler_previous": 896,
+          "state_tag": 768
+        },
+        "selection": 18446744071570514960,
+        "symbols": {
+          "ksCurDomain": [
+            18446744071572554584,
+            8
+          ],
+          "ksCurThread": [
+            18446744071572571152,
+            8
+          ],
+          "ksIdleThread": [
+            18446744071572571144,
+            8
+          ],
+          "ksReadyQueues": [
+            18446744071572571808,
+            65536
+          ],
+          "ksReadyQueuesL1Bitmap": [
+            18446744071572571680,
+            128
+          ],
+          "ksReadyQueuesL2Bitmap": [
+            18446744071572571168,
+            512
+          ],
+          "ksSchedulerAction": [
+            18446744071572571136,
+            8
+          ]
+        }
+      },
+      "media": {
+        "compact_probe_sha256": "af8bbd02fa6ab73a60f737ece852f1616f4a0c20f89e32d229fca04b3a298aeb",
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "padded_probe_sha256": "57ba3c2f047107609b9fae8f12e3da0b31e85562dfb531acded71abe680f1c5e"
+      },
+      "offline_refusals": [
+        "changed-current",
+        "missing-queued",
+        "wrong-head",
+        "wrong-l2"
+      ],
+      "tcbrdi": 18446743524205429760
+    }
+  },
+  "protocol_sha256": "e078976b1335ad3799717750ca9c63da6c5c7922384905705de49f76e49d3aea",
+  "tools_sha256": {
+    "BIOS-bochs-latest": "a40f2454f2a09374425482b09bf01c8e87aeedc48ee443c67e9f89d882201f27",
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bochs-bin": "07fc8c4bee6efb24d690302db0f07159ad5a153c88bca64bb9345a4263ceb5aa",
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "libbx_acpi.so.0.0.0": "6590774c2a154c29ccbf5e8345038591e2b632f53ee0ee49f32f98501af70806",
+    "libbx_biosdev.so.0.0.0": "cd929d8e83a2803f780ab8ab2229e02429c886b27f3be170c298b6edaca9af0e",
+    "libbx_busmouse.so.0.0.0": "90a731b461915ae15712a8a6831bdbb31e0678782fa294e8b3dd5c09ffedbb1d",
+    "libbx_cmos.so.0.0.0": "f857934489298b80175a30c92dea6e7e81e5147d275e8aea5100aa76d3ce4faa",
+    "libbx_dma.so.0.0.0": "48360d1473d45e0c0b17c7c89907420ad9e731a3918622500626bc33f1be9eab",
+    "libbx_e1000.so.0.0.0": "dbe9734a24d2e215d8ba7dccdbde3538f4c536a9b98e3eda30d4b79d0198bcf6",
+    "libbx_es1370.so.0.0.0": "08960ac82e5b44d36aa07e5f8de503f02e1df63f3977ae6e520c5b4ff7b44d8e",
+    "libbx_eth_linux.so.0.0.0": "5e1ad58c9bcb102662c85541223009dd70f0f5dfbbceb399e51bb006416a7538",
+    "libbx_eth_null.so.0.0.0": "cc6c90126b2ede45283e593d520b2d9e3a9ead99296ab9c9f083b9404f6d2b63",
+    "libbx_eth_slirp.so.0.0.0": "db37f3a854e9e15448017a0c18ed8097611670fdf2b46f8540e8c3cce3d0b2f4",
+    "libbx_eth_socket.so.0.0.0": "2e47d6674693451f1a3528af1ead1f80b4bde2493dec5d87eefbd62395e8ba16",
+    "libbx_eth_tuntap.so.0.0.0": "f6ea1a4043c947ed3b756baac416e8b8334a6876f7462791217b3db79889392f",
+    "libbx_eth_vde.so.0.0.0": "daf9e929b6b7ff5571d2bb25a7caf9947c2d6600af3a4a48ae2f9b760308a954",
+    "libbx_eth_vnet.so.0.0.0": "e23f2d02bed1c2b97695bf1283c9314b57586f67a87b3359ee49aad6ec3c064f",
+    "libbx_extfpuirq.so.0.0.0": "61001cafeb09f5a89a31ab611946c98b1fa7fbd92bf7c21e4b0a54ccc7cfebcd",
+    "libbx_floppy.so.0.0.0": "fad72eb585ad2abb7d81c6fb1e23086bbd36455a9782de0d0124b71b77864707",
+    "libbx_gameport.so.0.0.0": "2ffaa434fa19287517e803cfb75e18f4e7d52bc7c2c5ada224499a264c63881b",
+    "libbx_harddrv.so.0.0.0": "6d390965a8b3dc7644a3839e48aba3528fe909d0d242ce08644f5cbe7f391704",
+    "libbx_hpet.so.0.0.0": "ed1274cf2cc64dc3ed0002744a66962a4416ef89c70bc91285c5934a810f5786",
+    "libbx_ioapic.so.0.0.0": "752b948290752a724b6f155a41225ec39976380c423deb7088dffc82f6eb72fb",
+    "libbx_iodebug.so.0.0.0": "f525808d3110d0b04c99eb7b6223a165db19461b9d54b62fdc7b666ffc0af7c9",
+    "libbx_keyboard.so.0.0.0": "bf34bb870890ca72cdd49d42ca0b2d1ba14900cad2c80cd59f01b82c39729442",
+    "libbx_ne2k.so.0.0.0": "e6e36fd9444509701cd13a57b9471a46079a6389ac47d79797a41f37b2d84755",
+    "libbx_parallel.so.0.0.0": "9d256d5b09ebe286ce3a9bca95a7078241fb231dc729874e86a706a210e7bee9",
+    "libbx_pci.so.0.0.0": "d2ffb3e61d07af279345ba02be6a28dcac6b099f6bfdf8ae8d3e01b1a17b8e74",
+    "libbx_pci2isa.so.0.0.0": "0bbcc2e60900d310767fa39ced620e09d9d8128fbb537fedb033c30535e43ed7",
+    "libbx_pci_ide.so.0.0.0": "de7df040284c69287b62cc78888325886e222c03af1e8a86abf9471bb39cb5c3",
+    "libbx_pcidev.so.0.0.0": "0625221d96e84b368c78ec32b986339c45d8a7486e3820928835a4bd79025655",
+    "libbx_pcipnic.so.0.0.0": "7b7f0168feb1f115f59de028a45c438a40f7d15cef0205854292a54992911852",
+    "libbx_pic.so.0.0.0": "b12b420e22754f6ed4af3ec4a897b156d4d9c504e3fa85349ded26d4704377e1",
+    "libbx_pit.so.0.0.0": "ffce54edbf3e96d6866ef63e08f5cf623efb0988e82d21c6ae6da9764b8745d8",
+    "libbx_rfb_gui.so.0.0.0": "9c560cfdbd46af82453792253a1a9fbcfca6fe48ff0830638e2c1ae57c8a27e0",
+    "libbx_sb16.so.0.0.0": "91eaf4392e4ced449128ed1b172fbf4915376032721016a5a607a3600d8b647f",
+    "libbx_serial.so.0.0.0": "b07a243564933473e7e7bc82096307fc754df19771de19890e8f383a82789d0c",
+    "libbx_soundalsa.so.0.0.0": "e28959fbb1c1fd672f4a03bde842d6994c741e05065c778ee6444bccaa363d6c",
+    "libbx_sounddummy.so.0.0.0": "657105a60443592586f2a52ca09aacb7dc13a49b97fb0c9143be2d6be0fc470d",
+    "libbx_soundfile.so.0.0.0": "6cfff41bedac6bfc79b884888b0d125ebe39eddb987f2af8a0bfb5daa6a6c89f",
+    "libbx_soundoss.so.0.0.0": "83136a7d2a0b290b868d72c07b554c49f7312c7f3d0610dc799c2d7dc28dc72e",
+    "libbx_soundpulse.so.0.0.0": "7694abc0c62d3dc3ed52694f22ab71dc0caa84346bad44f229a5dbc62c08821b",
+    "libbx_speaker.so.0.0.0": "c4611b28c464cb3bd4bddc8b3343b9e326b53dc800f914c588c3f0e0313b0eb6",
+    "libbx_svga_cirrus.so.0.0.0": "95468fcd82b08dbf64164a402512740362b46027be639c2cf823ece80f313238",
+    "libbx_term_gui.so.0.0.0": "47c331cac429b933e14ba1b0cb2cfb7ca6997f195886a77ac30958a4bfbfb4ca",
+    "libbx_textconfig.so.0.0.0": "a8e2e8b1aff55db2e0189176928aa91460a0769c489c50244d8ad4e9a1ce1dcd",
+    "libbx_unmapped.so.0.0.0": "8c890f712611837a31f35441a30bce217ad820ea3ddd3dded3a089a1801a94a1",
+    "libbx_usb_ehci.so.0.0.0": "71b16993630f3925a6dda98cb98b0748f08b67ce67a3d42a58ffc3a1685006e8",
+    "libbx_usb_floppy.so.0.0.0": "87f9f7940da6f215c3f8fef081fd6209f5675a6f5bc4b1327d8ecad4362c26cf",
+    "libbx_usb_hid.so.0.0.0": "3b3e668c3d79cca2194890563d0504a9edc4596b41320a480796d808e5180798",
+    "libbx_usb_hub.so.0.0.0": "2412c946b1bf52e65e44616e555578451164485e73c7f2f112c5ae08b0fbb571",
+    "libbx_usb_msd.so.0.0.0": "77b42aee629ff49ea377daca5730b4421a9cd848fd954aeec06e0e6ce1279d84",
+    "libbx_usb_ohci.so.0.0.0": "31d2e2ee74d45adc6889689cb4fdd1c62c579e0ede9c09976133248b9f2902fa",
+    "libbx_usb_printer.so.0.0.0": "bbac5c3230db841a4a49dbccad92261b4229c093bd5bac6dd0e544d6b547f79a",
+    "libbx_usb_uhci.so.0.0.0": "8fe1e5af71fbbd945c06b7dd7268269d38af99e65949de81565e8c8b1fc4420d",
+    "libbx_usb_xhci.so.0.0.0": "ab77bb824ac0bbffc830a56928903028a8f1b84dcec5b3bc1010fe0b05528baf",
+    "libbx_vbox_img.so.0.0.0": "e44f3005d03e23f5ae92360633ab394e26ee1a9a880083931bacaae4db2a512d",
+    "libbx_vga.so.0.0.0": "30f4b75000deaae6a05d7d7c29ff455ec9376a4f9beb0fcc8f58f65379bd6ba4",
+    "libbx_vmware3_img.so.0.0.0": "197e854e79b787c15db5b606a68820ec70cfc2694d36896a5858f7c4ece9c54f",
+    "libbx_vmware4_img.so.0.0.0": "848279373902c861f0747d56093f5d152ce404cb6a7498a09338cb31f0cce941",
+    "libbx_voodoo.so.0.0.0": "d2586ee261bef0c418f024977d06cae1c7ea17520501e649a3b79c70ebe48946",
+    "libbx_vpc_img.so.0.0.0": "34d0a90a2b3de01fc862afae1e7208fb855ef1106ae020ffc9f3f263b97007df",
+    "libbx_vvfat_img.so.0.0.0": "16266540664e72addee474c79190de3df8f78cbdb76f1a652f8bbd549de06032",
+    "nm": "ddb55c0685721bf494aa2d090056b8b32a40614ad4464b305896f527d882c3c1",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "script": "f8a06924c5f5ef0047609e0a1b4f69543a96ce03709932f94f65a5debcfa9760",
+    "vgabios.bin": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+  }
+}

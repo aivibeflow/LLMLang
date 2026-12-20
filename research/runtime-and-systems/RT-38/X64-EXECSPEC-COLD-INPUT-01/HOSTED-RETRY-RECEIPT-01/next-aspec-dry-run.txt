@@ -1,0 +1,26 @@
+Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''
+6 tests selected:
+isabelle
+  #> cd <l4v>
+  #> isabelle/bin/isabelle build -d . -vb Word_Lib
+  -- depends: []
+Lib
+  #> cd <l4v>/lib
+  #> ../isabelle/bin/isabelle build -v -d .. Lib
+  -- depends: ['isabelle']
+kernel-config
+  #> cd <l4v>/spec
+  #> make c-config
+  -- depends: []
+haskell-translator
+  #> cd <l4v>/spec
+  #> make design-spec
+  -- depends: ['kernel-config']
+ASpec-files
+  #> cd <l4v>/spec
+  #> make ASpec-files
+  -- depends: ['isabelle', 'Lib']
+ASpec
+  #> cd <l4v>/spec
+  #> make ASpec
+  -- depends: ['isabelle', 'ASpec-files', 'kernel-config', 'haskell-translator', 'Lib']

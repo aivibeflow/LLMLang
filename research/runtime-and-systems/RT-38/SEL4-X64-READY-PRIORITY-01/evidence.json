@@ -1,0 +1,650 @@
+{
+  "cases": 33009,
+  "cases_sha256": "d6f58c2e43177e4ff8bd79a6c1884d5f0dd7866ecb7198fd89a63457d04ac19e",
+  "graph": {
+    "entries": {
+      "lowest_group": {
+        "binding": {
+          "arch": "",
+          "implHash": "8dabe78f50375e00803ba0a22faaaa0c3bcd77181b6780b6d6dfdf012d458d05",
+          "interfaceHash": "13428bdfd7f5f91aa95d4dda2e2376be699935d5d6d96baa13a8bc082eeece9c",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "canonical_body_sha256": "b255b77147ac39f44722b476d7c5fa23cabaf65cacd862b7e4026d5d32a84e2c",
+        "export": [
+          {
+            "declaration": {
+              "abi": "linux-x86_64-sysv",
+              "symbol": "llmlang_c_lowest_group"
+            },
+            "interfaceHash": "13428bdfd7f5f91aa95d4dda2e2376be699935d5d6d96baa13a8bc082eeece9c",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "implementation": "8dabe78f50375e00803ba0a22faaaa0c3bcd77181b6780b6d6dfdf012d458d05",
+        "interface": "13428bdfd7f5f91aa95d4dda2e2376be699935d5d6d96baa13a8bc082eeece9c",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "3c51e0e2063538d4fffe2e964d2efb27672424dce03efd277f27ca95e26fe136"
+      },
+      "no_summary_guard": {
+        "binding": {
+          "arch": "",
+          "implHash": "9062919cd7d3d9a2a074a685233b4e9951d4b9f42fd072898759185a5ca4cf5d",
+          "interfaceHash": "a34abfe20e11d6e34a149c98cef27ca7f2ec004f632717693e3d5960f8ad1271",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "canonical_body_sha256": "09d8d9b18d2f40e6167bf1aa328ee815dcdcbc1bc43ce1464b69c7aab69d0af4",
+        "export": [
+          {
+            "declaration": {
+              "abi": "linux-x86_64-sysv",
+              "symbol": "llmlang_c_no_summary_guard"
+            },
+            "interfaceHash": "a34abfe20e11d6e34a149c98cef27ca7f2ec004f632717693e3d5960f8ad1271",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "implementation": "9062919cd7d3d9a2a074a685233b4e9951d4b9f42fd072898759185a5ca4cf5d",
+        "interface": "a34abfe20e11d6e34a149c98cef27ca7f2ec004f632717693e3d5960f8ad1271",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "3c51e0e2063538d4fffe2e964d2efb27672424dce03efd277f27ca95e26fe136"
+      },
+      "select_ready": {
+        "binding": {
+          "arch": "",
+          "implHash": "7be3c834bdd8280b876e04813f7337651842b8b061fb4cf5be5ba0186efb77b0",
+          "interfaceHash": "a734b51048f0815de573a6a52a18263bbba8513782153cf859358368624c8cf7",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "canonical_body_sha256": "9998bd178cca316eb342e0495152e72acd613770dcb92066a969916674bd8585",
+        "export": [
+          {
+            "declaration": {
+              "abi": "linux-x86_64-sysv",
+              "symbol": "llmlang_c_select_ready"
+            },
+            "interfaceHash": "a734b51048f0815de573a6a52a18263bbba8513782153cf859358368624c8cf7",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "implementation": "7be3c834bdd8280b876e04813f7337651842b8b061fb4cf5be5ba0186efb77b0",
+        "interface": "a734b51048f0815de573a6a52a18263bbba8513782153cf859358368624c8cf7",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "3c51e0e2063538d4fffe2e964d2efb27672424dce03efd277f27ca95e26fe136"
+      },
+      "top_bit": {
+        "binding": {
+          "arch": "",
+          "implHash": "bbcc03619dc15f0e66278cf41722d41383d86eda0896df58c1d9aab9285c8b57",
+          "interfaceHash": "a0741360ca541adea0c7e07007d02b54e7ee883804f06a2314db070d5cc7ef0d",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "canonical_body_sha256": "4ce5581fc6ff8f50bd8ad770416c79e7d4751c3d971384ee312edc020f5937eb",
+        "export": [],
+        "implementation": "bbcc03619dc15f0e66278cf41722d41383d86eda0896df58c1d9aab9285c8b57",
+        "interface": "a0741360ca541adea0c7e07007d02b54e7ee883804f06a2314db070d5cc7ef0d",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "2739afbc38981959337d3888d1544464c439eb4b02a99dcfa832eef313febd48"
+      },
+      "wrong_bank": {
+        "binding": {
+          "arch": "",
+          "implHash": "e7baf154049e2e4df38dfae17f3769faee137fd2e1c72fa0499024663080003e",
+          "interfaceHash": "1020069b9e0ffa7e0f887899e7905a932ace8cbdefe54a1e1364ab9481625a5b",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "canonical_body_sha256": "65ce88c88827216779f4d8f287d831cabf0288121768fce870d57b3b6488c394",
+        "export": [
+          {
+            "declaration": {
+              "abi": "linux-x86_64-sysv",
+              "symbol": "llmlang_c_wrong_bank"
+            },
+            "interfaceHash": "1020069b9e0ffa7e0f887899e7905a932ace8cbdefe54a1e1364ab9481625a5b",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "implementation": "e7baf154049e2e4df38dfae17f3769faee137fd2e1c72fa0499024663080003e",
+        "interface": "1020069b9e0ffa7e0f887899e7905a932ace8cbdefe54a1e1364ab9481625a5b",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "3c51e0e2063538d4fffe2e964d2efb27672424dce03efd277f27ca95e26fe136"
+      }
+    },
+    "snapshot": "241fcc0bb6ed8ef3afc42ce515f7d4fd3f6e913d40fc05d8832a91761d0e026f",
+    "source_validation_refusals": {
+      "initial-rejected-selector.json": {
+        "code": "ValidationFailed",
+        "message": "scalar body line 2, column 9: expected a plain immutable local name"
+      },
+      "mask-rejected-selector.json": {
+        "code": "ValidationFailed",
+        "message": "scalar body line 2, column 14: unsupported scalar operator"
+      }
+    },
+    "tables": {
+      "bindings.json": {
+        "bytes": 1318,
+        "sha256": "f1108902c2f06f39235dbb380e5014cd63af12b7d93f125d5f4af36ba8bb58b8"
+      },
+      "contracts.json": {
+        "bytes": 114,
+        "sha256": "a3733a721622ef2c9ea16b58761abb0d48ea43c81f9aeb4676af7239a4561412"
+      },
+      "exports.json": {
+        "bytes": 977,
+        "sha256": "7ef25b089ab1d0308db58de92038c8b146a99b9e638562afdad8df77dc938fcd"
+      },
+      "function_signatures.json": {
+        "bytes": 334,
+        "sha256": "d31921dd68ba60ba8e42c51b614452378c7367e353ec5481faf0dd2d678dc777"
+      },
+      "functions.json": {
+        "bytes": 10477,
+        "sha256": "2e74a5bfa462bd7c5ee1666fbb01851bb3d32a11bca18b3dfcdff648ade683eb"
+      },
+      "interfaces.json": {
+        "bytes": 980,
+        "sha256": "e3ad0d8ca9e05d3c16b8584608988d19cea9e612ddaa0a75876bb8017cbe2d8b"
+      },
+      "package.json": {
+        "bytes": 154,
+        "sha256": "d52d1748b942947a167a51474a9ab7b3eafcb30482b88af9989fa1adcce1b4a4"
+      }
+    }
+  },
+  "inputs": {
+    "Selector.lean": {
+      "bytes": 7282,
+      "sha256": "22637c9137895dac7b08ccb2f2d4a62ed8368aa1060929182fa4dfc13958e125"
+    },
+    "criteria.json": {
+      "bytes": 1858,
+      "sha256": "7ee7d91ea47c34e94613c5afcb74da7dc149527e57a310af5ccdd9d1e1f08b03"
+    },
+    "initial-rejected-selector.json": {
+      "bytes": 996,
+      "sha256": "64d02515d76bcb0d187983fe9482c0778ffd3bc45bf65189e92a8994d4b6bc5b"
+    },
+    "mask-rejected-selector.json": {
+      "bytes": 4497,
+      "sha256": "53f4f9b2bc7122711914f7e5e911b994b2955fcc1b7ac9665ee6cda811bae15e"
+    },
+    "run.py": {
+      "bytes": 14070,
+      "sha256": "03b22275c4c2d9e47ed7d7f0a830c0912ab1936f335915663c8a000060d82dd1"
+    },
+    "selector.json": {
+      "bytes": 4513,
+      "sha256": "facb473cd46f2e388a021e14be7a6f85e6a593a9cdffcb8681c3c33b7ab41a02"
+    }
+  },
+  "lean": {
+    "axioms": [
+      "'scan_sound' depends on axioms: [propext, Quot.sound]",
+      "'scan_empty' depends on axioms: [propext, Quot.sound]",
+      "'select_maximal' depends on axioms: [propext, Quot.sound]",
+      "'select_idle' depends on axioms: [propext, Quot.sound]",
+      "'bit_scan_log2' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'threshold_scan_log2' depends on axioms: [propext, Quot.sound]",
+      "'zero_threshold_scan' depends on axioms: [propext, Quot.sound]",
+      "'select_projection' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'quotient_parity' depends on axioms: [propext, Quot.sound]"
+    ],
+    "tool": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "levels": {
+    "0": {
+      "adapters": {
+        "llmlang_c_lowest_group": "llmlang_source_8dabe78f50375e00803ba0a22faaaa0c3bcd77181b6780b6d6dfdf012d458d05",
+        "llmlang_c_no_summary_guard": "llmlang_source_9062919cd7d3d9a2a074a685233b4e9951d4b9f42fd072898759185a5ca4cf5d",
+        "llmlang_c_select_ready": "llmlang_source_7be3c834bdd8280b876e04813f7337651842b8b061fb4cf5be5ba0186efb77b0",
+        "llmlang_c_wrong_bank": "llmlang_source_e7baf154049e2e4df38dfae17f3769faee137fd2e1c72fa0499024663080003e"
+      },
+      "artifact": {
+        "bytes": 3564784,
+        "sha256": "69099417d4b9c0ef05b44dc36441d8e6b0129a914df5ae89c93b3d3a1422b97b"
+      },
+      "compiler": {
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "bytes": 43791,
+        "sha256": "476e834608c7ce57a2c34a75cc730ec7d2ce32485822d4b2692811f3b9af19a1"
+      },
+      "header": {
+        "bytes": 566,
+        "sha256": "5191cb9d9a2f48b8481d7640c02d13aeb836ea5cbbdc3fa6c5b4d9e5ff66615b"
+      },
+      "observations": {
+        "lowest_group": {
+          "empty_with_summary_bit_63": -2,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 11,
+              "first_difference": {
+                "expected": 126,
+                "input": [
+                  3,
+                  0,
+                  0,
+                  4611686018427387905,
+                  9223372036854775811
+                ],
+                "observed": 63
+              }
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 0
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 0
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 24576,
+              "first_difference": {
+                "expected": 64,
+                "input": [
+                  3,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "observed": 0
+              }
+            }
+          },
+          "observations_sha256": "36d9ab408b167025c5cf74bd6694496c6611899873ea5c90583b7cf225c29f17"
+        },
+        "no_summary_guard": {
+          "empty_with_summary_bit_63": -1,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 0
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 96,
+              "first_difference": {
+                "expected": -2,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "observed": -1
+              }
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 0
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 0
+            }
+          },
+          "observations_sha256": "bfd49def52d455c8825b88785fdbf0b13db8d57eaf731f0136260f2054cc45fd"
+        },
+        "select_ready": {
+          "empty_with_summary_bit_63": -2,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 0
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 0
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 0
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 0
+            }
+          },
+          "observations_sha256": "c6e4a854d5192ecf41a39c24a3335ee4afac431b692d1291a269dbd8084a5dfe"
+        },
+        "wrong_bank": {
+          "empty_with_summary_bit_63": -2,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 15,
+              "first_difference": {
+                "expected": 63,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  9223372036854775811
+                ],
+                "observed": -1
+              }
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 0
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 256,
+              "first_difference": {
+                "expected": 0,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "observed": -1
+              }
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 32512,
+              "first_difference": {
+                "expected": 1,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  3
+                ],
+                "observed": -1
+              }
+            }
+          },
+          "observations_sha256": "fc334e96ecb3501021882f530ed682462ca9b2fa738bb0916df4844355d9cdeb"
+        }
+      },
+      "status": "unchecked"
+    },
+    "3": {
+      "adapters": {
+        "llmlang_c_lowest_group": "llmlang_source_8dabe78f50375e00803ba0a22faaaa0c3bcd77181b6780b6d6dfdf012d458d05",
+        "llmlang_c_no_summary_guard": "llmlang_source_9062919cd7d3d9a2a074a685233b4e9951d4b9f42fd072898759185a5ca4cf5d",
+        "llmlang_c_select_ready": "llmlang_source_7be3c834bdd8280b876e04813f7337651842b8b061fb4cf5be5ba0186efb77b0",
+        "llmlang_c_wrong_bank": "llmlang_source_e7baf154049e2e4df38dfae17f3769faee137fd2e1c72fa0499024663080003e"
+      },
+      "artifact": {
+        "bytes": 3550744,
+        "sha256": "2e534d1c08c1e29e1fe1d82d1383fa55ba5a0fe8c3e3cc97956f63ba9b1e53af"
+      },
+      "compiler": {
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "bytes": 43791,
+        "sha256": "476e834608c7ce57a2c34a75cc730ec7d2ce32485822d4b2692811f3b9af19a1"
+      },
+      "header": {
+        "bytes": 566,
+        "sha256": "5191cb9d9a2f48b8481d7640c02d13aeb836ea5cbbdc3fa6c5b4d9e5ff66615b"
+      },
+      "observations": {
+        "lowest_group": {
+          "empty_with_summary_bit_63": -2,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 11,
+              "first_difference": {
+                "expected": 126,
+                "input": [
+                  3,
+                  0,
+                  0,
+                  4611686018427387905,
+                  9223372036854775811
+                ],
+                "observed": 63
+              }
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 0
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 0
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 24576,
+              "first_difference": {
+                "expected": 64,
+                "input": [
+                  3,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "observed": 0
+              }
+            }
+          },
+          "observations_sha256": "36d9ab408b167025c5cf74bd6694496c6611899873ea5c90583b7cf225c29f17"
+        },
+        "no_summary_guard": {
+          "empty_with_summary_bit_63": -1,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 0
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 96,
+              "first_difference": {
+                "expected": -2,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "observed": -1
+              }
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 0
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 0
+            }
+          },
+          "observations_sha256": "bfd49def52d455c8825b88785fdbf0b13db8d57eaf731f0136260f2054cc45fd"
+        },
+        "select_ready": {
+          "empty_with_summary_bit_63": -2,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 0
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 0
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 0
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 0
+            }
+          },
+          "observations_sha256": "c6e4a854d5192ecf41a39c24a3335ee4afac431b692d1291a269dbd8084a5dfe"
+        },
+        "wrong_bank": {
+          "empty_with_summary_bit_63": -2,
+          "groups": {
+            "dense_occupancy": {
+              "cases": 16,
+              "differences": 15,
+              "first_difference": {
+                "expected": 63,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  9223372036854775811
+                ],
+                "observed": -1
+              }
+            },
+            "incoherent_summary": {
+              "cases": 96,
+              "differences": 0
+            },
+            "population_0": {
+              "cases": 1,
+              "differences": 0
+            },
+            "population_1": {
+              "cases": 256,
+              "differences": 256,
+              "first_difference": {
+                "expected": 0,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "observed": -1
+              }
+            },
+            "population_2": {
+              "cases": 32640,
+              "differences": 32512,
+              "first_difference": {
+                "expected": 1,
+                "input": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  3
+                ],
+                "observed": -1
+              }
+            }
+          },
+          "observations_sha256": "fc334e96ecb3501021882f530ed682462ca9b2fa738bb0916df4844355d9cdeb"
+        }
+      },
+      "status": "unchecked"
+    }
+  },
+  "python": "3.12.14",
+  "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+  "rustc": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "rustc_trace": {
+    "bytes": 1003,
+    "sha256": "3694001a055b0e67c0685e35eabd4cf823ea48aa74f9e5b827125d11b48b7148"
+  },
+  "server": {
+    "bytes": 212418440,
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "cases_per_session": 9192,
+  "closed_c3": false,
+  "registration_events_per_session": 4,
+  "shared_stable_observations": {
+    "base": {
+      "callback_return_offsets": [
+        28,
+        48
+      ],
+      "callback_sites": [
+        {
+          "file": "/llmlang/source/checked_add.fixture",
+          "line": 2,
+          "offset": 26
+        },
+        {
+          "file": "/llmlang/source/checked_add.fixture",
+          "line": 7,
+          "offset": 45
+        }
+      ],
+      "cases": 4596,
+      "line_table_bytes": 83,
+      "register_action": 1,
+      "symbol_file_bytes": 2344,
+      "text": {
+        "bytes": 61,
+        "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+      },
+      "unregister_action": 2
+    },
+    "edit": {
+      "callback_return_offsets": [
+        28,
+        48
+      ],
+      "callback_sites": [
+        {
+          "file": "/llmlang/source/checked_add.fixture",
+          "line": 2,
+          "offset": 26
+        },
+        {
+          "file": "/llmlang/source/checked_add.fixture",
+          "line": 9,
+          "offset": 45
+        }
+      ],
+      "cases": 4596,
+      "line_table_bytes": 85,
+      "register_action": 1,
+      "symbol_file_bytes": 2344,
+      "text": {
+        "bytes": 61,
+        "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+      },
+      "unregister_action": 2
+    }
+  }
+}

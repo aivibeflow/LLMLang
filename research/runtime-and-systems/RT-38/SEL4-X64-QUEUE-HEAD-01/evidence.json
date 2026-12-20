@@ -1,0 +1,2018 @@
+{
+  "controls": {
+    "choose_second": {
+      "body": "{\n    total_scalar({\n        if priority == -1i64 { return 0i64; }\n        if priority < 0i64 { return -1i64; }\n        if priority > 255i64 { return -1i64; }\n        if head <= 0i64 { return -1i64; }\n        if state == 1i64 { return second; }\n        if state == 2i64 { return second; }\n        return -1i64;\n    })\n}",
+      "failure": {
+        "contract": {
+          "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+          "contract_kind": "function",
+          "ir": {
+            "ensures": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "255"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "head",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": ">",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "state",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "state",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "2"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "or",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "head",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "priority",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "priority",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "255"
+                              }
+                            ],
+                            "op": ">",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "head",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "state",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "1"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "state",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "2"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              }
+                            ],
+                            "op": "and",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "or",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "or",
+                "type": "Bool"
+              }
+            ],
+            "errors": {},
+            "parameters": [
+              {
+                "name": "priority",
+                "type": "I64"
+              },
+              {
+                "name": "head",
+                "type": "I64"
+              },
+              {
+                "name": "second",
+                "type": "I64"
+              },
+              {
+                "name": "state",
+                "type": "I64"
+              }
+            ],
+            "requires": [],
+            "returns": "I64",
+            "schema": "llmlang-contract-ir/scalar-v1"
+          },
+          "review_records": [],
+          "rules": [
+            {
+              "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+              "kind": "ensures",
+              "predicate": "(priority == -1 and result == 0) or (priority >= 0 and priority <= 255 and head > 0 and (state == 1 or state == 2) and result == head) or (priority != -1 and (priority < 0 or priority > 255 or head <= 0 or (state != 1 and state != 2)) and result == -1)",
+              "rule_hash": "e71d4dd5215e1e479c88b72d719cfb8879e1dcdf54784125c91f5acc1322bfce"
+            }
+          ],
+          "user_request_texts": []
+        },
+        "contract_role": "provided",
+        "evidence": {
+          "arguments": {
+            "head": 1,
+            "priority": 0,
+            "second": -9223372036854775808,
+            "state": 1
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": -9223372036854775808
+          },
+          "status": "confirmed-source"
+        },
+        "function": {
+          "arch": "",
+          "canonical_body": "{\n    total_scalar({\n        if priority == -1i64 { return 0i64; }\n        if priority < 0i64 { return -1i64; }\n        if priority > 255i64 { return -1i64; }\n        if head <= 0i64 { return -1i64; }\n        if state == 1i64 { return second; }\n        if state == 2i64 { return second; }\n        return -1i64;\n    })\n}",
+          "function_signature": {
+            "function_signature_content": "(priority: I64, head: I64, second: I64, state: I64) -> I64",
+            "function_signature_hash": "ca1c35242dc7c80d198cd04ef739b8ea4fe6a6bad60ad4653cf303b139dca5f3",
+            "typed_signature": {
+              "parameters": [
+                {
+                  "name": "priority",
+                  "type": "I64"
+                },
+                {
+                  "name": "head",
+                  "type": "I64"
+                },
+                {
+                  "name": "second",
+                  "type": "I64"
+                },
+                {
+                  "name": "state",
+                  "type": "I64"
+                }
+              ],
+              "result": "I64"
+            }
+          },
+          "function_signature_hash": "ca1c35242dc7c80d198cd04ef739b8ea4fe6a6bad60ad4653cf303b139dca5f3",
+          "impl_hash": "88fc0941c9d3381a68519ac54c3f7fc15efd63393e31802085be907ecbcd3f8c",
+          "os": "",
+          "provided_contract": {
+            "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+            "contract_kind": "function",
+            "ir": {
+              "ensures": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": ">=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "255"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "head",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": ">",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "state",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "state",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "2"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "head",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "priority",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "<",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "priority",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "255"
+                                }
+                              ],
+                              "op": ">",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "head",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "<=",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "args": [
+                                    {
+                                      "name": "state",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "op": "literal",
+                                      "type": "Int",
+                                      "value": "1"
+                                    }
+                                  ],
+                                  "op": "!=",
+                                  "type": "Bool"
+                                },
+                                {
+                                  "args": [
+                                    {
+                                      "name": "state",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "op": "literal",
+                                      "type": "Int",
+                                      "value": "2"
+                                    }
+                                  ],
+                                  "op": "!=",
+                                  "type": "Bool"
+                                }
+                              ],
+                              "op": "and",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                }
+              ],
+              "errors": {},
+              "parameters": [
+                {
+                  "name": "priority",
+                  "type": "I64"
+                },
+                {
+                  "name": "head",
+                  "type": "I64"
+                },
+                {
+                  "name": "second",
+                  "type": "I64"
+                },
+                {
+                  "name": "state",
+                  "type": "I64"
+                }
+              ],
+              "requires": [],
+              "returns": "I64",
+              "schema": "llmlang-contract-ir/scalar-v1"
+            },
+            "review_records": [],
+            "rules": [
+              {
+                "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+                "kind": "ensures",
+                "predicate": "(priority == -1 and result == 0) or (priority >= 0 and priority <= 255 and head > 0 and (state == 1 or state == 2) and result == head) or (priority != -1 and (priority < 0 or priority > 255 or head <= 0 or (state != 1 and state != 2)) and result == -1)",
+                "rule_hash": "e71d4dd5215e1e479c88b72d719cfb8879e1dcdf54784125c91f5acc1322bfce"
+              }
+            ],
+            "user_request_texts": []
+          },
+          "provided_contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a"
+        },
+        "kind": "body-postcondition"
+      },
+      "implementation": "88fc0941c9d3381a68519ac54c3f7fc15efd63393e31802085be907ecbcd3f8c",
+      "independent_expected": 1
+    },
+    "drop_running": {
+      "body": "{\n    total_scalar({\n        if priority == -1i64 { return 0i64; }\n        if priority < 0i64 { return -1i64; }\n        if priority > 255i64 { return -1i64; }\n        if head <= 0i64 { return -1i64; }\n        if state == 2i64 { return head; }\n        return -1i64;\n    })\n}",
+      "failure": {
+        "contract": {
+          "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+          "contract_kind": "function",
+          "ir": {
+            "ensures": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "255"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "head",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": ">",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "state",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "state",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "2"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "or",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "head",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "priority",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "priority",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "priority",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "255"
+                              }
+                            ],
+                            "op": ">",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "head",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "state",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "1"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "state",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "2"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              }
+                            ],
+                            "op": "and",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "or",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "or",
+                "type": "Bool"
+              }
+            ],
+            "errors": {},
+            "parameters": [
+              {
+                "name": "priority",
+                "type": "I64"
+              },
+              {
+                "name": "head",
+                "type": "I64"
+              },
+              {
+                "name": "second",
+                "type": "I64"
+              },
+              {
+                "name": "state",
+                "type": "I64"
+              }
+            ],
+            "requires": [],
+            "returns": "I64",
+            "schema": "llmlang-contract-ir/scalar-v1"
+          },
+          "review_records": [],
+          "rules": [
+            {
+              "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+              "kind": "ensures",
+              "predicate": "(priority == -1 and result == 0) or (priority >= 0 and priority <= 255 and head > 0 and (state == 1 or state == 2) and result == head) or (priority != -1 and (priority < 0 or priority > 255 or head <= 0 or (state != 1 and state != 2)) and result == -1)",
+              "rule_hash": "e71d4dd5215e1e479c88b72d719cfb8879e1dcdf54784125c91f5acc1322bfce"
+            }
+          ],
+          "user_request_texts": []
+        },
+        "contract_role": "provided",
+        "evidence": {
+          "arguments": {
+            "head": 1,
+            "priority": 0,
+            "second": 0,
+            "state": 1
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": -1
+          },
+          "status": "confirmed-source"
+        },
+        "function": {
+          "arch": "",
+          "canonical_body": "{\n    total_scalar({\n        if priority == -1i64 { return 0i64; }\n        if priority < 0i64 { return -1i64; }\n        if priority > 255i64 { return -1i64; }\n        if head <= 0i64 { return -1i64; }\n        if state == 2i64 { return head; }\n        return -1i64;\n    })\n}",
+          "function_signature": {
+            "function_signature_content": "(priority: I64, head: I64, second: I64, state: I64) -> I64",
+            "function_signature_hash": "ca1c35242dc7c80d198cd04ef739b8ea4fe6a6bad60ad4653cf303b139dca5f3",
+            "typed_signature": {
+              "parameters": [
+                {
+                  "name": "priority",
+                  "type": "I64"
+                },
+                {
+                  "name": "head",
+                  "type": "I64"
+                },
+                {
+                  "name": "second",
+                  "type": "I64"
+                },
+                {
+                  "name": "state",
+                  "type": "I64"
+                }
+              ],
+              "result": "I64"
+            }
+          },
+          "function_signature_hash": "ca1c35242dc7c80d198cd04ef739b8ea4fe6a6bad60ad4653cf303b139dca5f3",
+          "impl_hash": "1198011e9e67cc71a874adb333c3f78faa54e3dd06b7a2a1e1daeeac3ec0bdf7",
+          "os": "",
+          "provided_contract": {
+            "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+            "contract_kind": "function",
+            "ir": {
+              "ensures": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": ">=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "255"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "head",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": ">",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "state",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "state",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "2"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "head",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "priority",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "<",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "priority",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "255"
+                                }
+                              ],
+                              "op": ">",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "head",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "<=",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "args": [
+                                    {
+                                      "name": "state",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "op": "literal",
+                                      "type": "Int",
+                                      "value": "1"
+                                    }
+                                  ],
+                                  "op": "!=",
+                                  "type": "Bool"
+                                },
+                                {
+                                  "args": [
+                                    {
+                                      "name": "state",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "op": "literal",
+                                      "type": "Int",
+                                      "value": "2"
+                                    }
+                                  ],
+                                  "op": "!=",
+                                  "type": "Bool"
+                                }
+                              ],
+                              "op": "and",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                }
+              ],
+              "errors": {},
+              "parameters": [
+                {
+                  "name": "priority",
+                  "type": "I64"
+                },
+                {
+                  "name": "head",
+                  "type": "I64"
+                },
+                {
+                  "name": "second",
+                  "type": "I64"
+                },
+                {
+                  "name": "state",
+                  "type": "I64"
+                }
+              ],
+              "requires": [],
+              "returns": "I64",
+              "schema": "llmlang-contract-ir/scalar-v1"
+            },
+            "review_records": [],
+            "rules": [
+              {
+                "contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+                "kind": "ensures",
+                "predicate": "(priority == -1 and result == 0) or (priority >= 0 and priority <= 255 and head > 0 and (state == 1 or state == 2) and result == head) or (priority != -1 and (priority < 0 or priority > 255 or head <= 0 or (state != 1 and state != 2)) and result == -1)",
+                "rule_hash": "e71d4dd5215e1e479c88b72d719cfb8879e1dcdf54784125c91f5acc1322bfce"
+              }
+            ],
+            "user_request_texts": []
+          },
+          "provided_contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a"
+        },
+        "kind": "body-postcondition"
+      },
+      "implementation": "1198011e9e67cc71a874adb333c3f78faa54e3dd06b7a2a1e1daeeac3ec0bdf7",
+      "independent_expected": 1
+    }
+  },
+  "graph": {
+    "function": {
+      "arch": "",
+      "canonicalBody": "{\n    total_scalar({\n        if priority == -1i64 { return 0i64; }\n        if priority < 0i64 { return -1i64; }\n        if priority > 255i64 { return -1i64; }\n        if head <= 0i64 { return -1i64; }\n        if state == 1i64 { return head; }\n        if state == 2i64 { return head; }\n        return -1i64;\n    })\n}",
+      "functionSignatureHash": "ca1c35242dc7c80d198cd04ef739b8ea4fe6a6bad60ad4653cf303b139dca5f3",
+      "implHash": "49331684fd064a832a7a4e495f0ea638686ff7db594b69b68dbe3f36190d4aa0",
+      "os": "",
+      "providedContractHash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a"
+    },
+    "resolved": {
+      "projection": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+      "queue_head": "49331684fd064a832a7a4e495f0ea638686ff7db594b69b68dbe3f36190d4aa0",
+      "queue_head_api": "88e3743347751c8e01c41952638b8a5732e58cd143191054d46ff9aae7f6e72b"
+    },
+    "snapshot": "33a28129d2e7a332cef4589cac31a5c3f14a9a047274217002be1daf8500ee8d",
+    "tables": {
+      "bindings.json": {
+        "bytes": 266,
+        "sha256": "32e987c63b19d756b7689808b815d442638eab205cda78a364fb8c9086546465"
+      },
+      "contract_rules.json": {
+        "bytes": 465,
+        "sha256": "dd831b11c261fb49ea90e922e1b8a41375053dd2c0052d4bf8145a07b770664a"
+      },
+      "contracts.json": {
+        "bytes": 114,
+        "sha256": "7853655b9bd2c710d8597145b98183a74c4822f35db80065072914f447db94a0"
+      },
+      "exports.json": {
+        "bytes": 244,
+        "sha256": "f9f0ba36e58ac6f33bdf84733bfaa06cfa2ea0d573bae7e9a0d85fe4dc730870"
+      },
+      "functions.json": {
+        "bytes": 627,
+        "sha256": "c949cc11d525a170002df65fac107434a5cc4da53fa12c2d20d65b259ddcc86f"
+      },
+      "interfaces.json": {
+        "bytes": 197,
+        "sha256": "418f7dee667298ea70b9515c11535870fac0f3217b50b85a280d68d6aa7640d3"
+      },
+      "verification_obligations.json": {
+        "bytes": 672,
+        "sha256": "513cf0a389bbe83d3cedf92c3a713084a7d72ad76a62b9d0613f8dfdde52dd49"
+      },
+      "verification_runs.json": {
+        "bytes": 1207,
+        "sha256": "58030f98a101ad7740abd62b8afe3c3ebd666228473da3f4de944634d41678b2"
+      }
+    }
+  },
+  "inputs": {
+    "QueueHead.lean": {
+      "bytes": 3294,
+      "sha256": "12a3346e87312552350fa49a60b1f25fd0ef91ea4e90ace4a78f8862ee302b9d"
+    },
+    "criteria.json": {
+      "bytes": 1978,
+      "sha256": "ebc55ebf2b29eed663d2a30663275a325fa505d49997fa5bd49365a6557da370"
+    },
+    "fixture.json": {
+      "bytes": 694,
+      "sha256": "964b99d9298e77ca6a0ea011922da2497c8029ca8ac6503e15e0d12ad20041a4"
+    },
+    "run.py": {
+      "bytes": 10379,
+      "sha256": "8ed051a8a7bd0196127c6e08023850e458e69ecbfacf89b4c4f9851866b5875a"
+    }
+  },
+  "lean": {
+    "audit": [
+      "'idle_projection' does not depend on any axioms",
+      "'choose_head' depends on axioms: [propext, Quot.sound]",
+      "'no_swap_when_identities_differ' depends on axioms: [propext, Quot.sound]",
+      "'absent_refused' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "native": {
+    "adapter": "llmlang_source_49331684fd064a832a7a4e495f0ea638686ff7db594b69b68dbe3f36190d4aa0",
+    "artifact": {
+      "bytes": 3550264,
+      "sha256": "3c50dddd568f934cac4bcb6965c32d5e946e919ef84ed2819ef410b2b677149e"
+    },
+    "compiler": {
+      "args": [
+        "--edition=2021",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-name",
+        "llmlang_native",
+        "--crate-type",
+        "cdylib",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "panic=abort",
+        "-C",
+        "relocation-model=pic",
+        "-C",
+        "opt-level=3",
+        "-o",
+        "$OUTPUT/program",
+        "$SOURCE/package.rs"
+      ],
+      "bytes": 26445,
+      "sha256": "3c92173654d07a26e8bb1dececa6843f0eb003ac40f20ea5bdd70544f0eec19a"
+    },
+    "groups": {
+      "boundaries": {
+        "head": 480,
+        "idle": 288,
+        "refusal": 3552
+      },
+      "every_priority_order": {
+        "head": 1024
+      }
+    },
+    "header": {
+      "bytes": 206,
+      "sha256": "ef6b717d3132f150582650eaa9ef218928047accd4cc1d063037eea822b23a57"
+    },
+    "observations_sha256": "d4a9447acf0b75ee1413dcbf6e4ffa0cf546b0be9c3d438decf19ff0f99f6fec",
+    "toolchain_status": "unchecked"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+    "rustc": [
+      "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "binary: rustc",
+      "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+      "commit-date: 2025-03-15",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.85.1",
+      "LLVM version: 19.1.7"
+    ],
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+    }
+  },
+  "upstream": {
+    "bytes": 9130,
+    "sha256": "53634ecf4e47b3bc42ced01f845775d8de85948939a964ce697b89b1a8204d2e"
+  },
+  "verification": {
+    "boogie_source_sha256": "2530cc9425991a2f5f491a7b7e9b3c111347f987f7d776588a5f19d18965363f",
+    "boogie_summary": {
+      "errors": 0,
+      "expected_input_domain_probe_errors": 0,
+      "verified": 2
+    },
+    "calls": [],
+    "checks": [
+      {
+        "body": "verified",
+        "body_procedure": "body_function_deced11083de6f3b97fa121af9f5320d6c0ae455dda43a999947d68ae28cb9a6",
+        "domains": {
+          "provided": {
+            "arguments": {
+              "head": 0,
+              "priority": 0,
+              "second": 0,
+              "state": 0
+            },
+            "status": "inhabited"
+          },
+          "public": {
+            "arguments": {
+              "head": 0,
+              "priority": 0,
+              "second": 0,
+              "state": 0
+            },
+            "status": "inhabited"
+          }
+        },
+        "function": "function_deced11083de6f3b97fa121af9f5320d6c0ae455dda43a999947d68ae28cb9a6",
+        "impl_hash": "sha256:d6df20b911a1ced853783c7a8f3e741f87c68de7008bd59a4e8edcc75c858176",
+        "provided_contract_hash": "sha256:0a19f17a4fea5d916bdd2c5c8444c72c594a36c22e8cb06a3460396668c1a5f6",
+        "public_contract_hash": "sha256:0a19f17a4fea5d916bdd2c5c8444c72c594a36c22e8cb06a3460396668c1a5f6",
+        "refinement": "verified",
+        "refinement_procedure": "refinement_function_deced11083de6f3b97fa121af9f5320d6c0ae455dda43a999947d68ae28cb9a6"
+      }
+    ],
+    "contract_ir": {
+      "49331684fd064a832a7a4e495f0ea638686ff7db594b69b68dbe3f36190d4aa0": {
+        "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a": {
+          "ensures": [
+            {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "name": "priority",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "negate",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "name": "priority",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        }
+                      ],
+                      "op": ">=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "priority",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "255"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "head",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        }
+                      ],
+                      "op": ">",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "state",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "state",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "name": "head",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "name": "priority",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "negate",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "!=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "priority",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "255"
+                            }
+                          ],
+                          "op": ">",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "head",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "state",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "!=",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "state",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "2"
+                                }
+                              ],
+                              "op": "!=",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "and",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "negate",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                }
+              ],
+              "op": "or",
+              "type": "Bool"
+            }
+          ],
+          "errors": {},
+          "parameters": [
+            {
+              "name": "priority",
+              "type": "I64"
+            },
+            {
+              "name": "head",
+              "type": "I64"
+            },
+            {
+              "name": "second",
+              "type": "I64"
+            },
+            {
+              "name": "state",
+              "type": "I64"
+            }
+          ],
+          "requires": [],
+          "returns": "I64",
+          "schema": "llmlang-contract-ir/scalar-v1"
+        }
+      }
+    },
+    "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_deced11083de6f3b97fa121af9f5320d6c0ae455dda43a999947d68ae28cb9a6 ...\n\nVerifying refinement_function_deced11083de6f3b97fa121af9f5320d6c0ae455dda43a999947d68ae28cb9a6 ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+    "identities": {
+      "function_deced11083de6f3b97fa121af9f5320d6c0ae455dda43a999947d68ae28cb9a6": {
+        "implementation_hash": "49331684fd064a832a7a4e495f0ea638686ff7db594b69b68dbe3f36190d4aa0",
+        "provided_contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a",
+        "required_or_public_contract_hash": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a"
+      }
+    },
+    "no_behavioral_obligations": [],
+    "primitive_boundaries": [],
+    "scalar_status": "VERIFIED",
+    "status": "VERIFIED",
+    "timeout_seconds": 30,
+    "tools": {
+      "Boogie": {
+        "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+        "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+      },
+      "Z3": {
+        "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+        "version": "Z3 version 4.13.3 - 64 bit"
+      }
+    }
+  }
+}

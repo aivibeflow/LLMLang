@@ -1,0 +1,206 @@
+{
+  "builds": {
+    "fresh_edited": {
+      "build_status": "unchecked",
+      "checked_history_rows": 0,
+      "direct_z3_checks_started": 19,
+      "generated_or_replayed_certificates": 0,
+      "generation": {
+        "hits": 1,
+        "misses": 2
+      },
+      "incumbent": {},
+      "native_states": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          1,
+          2,
+          7
+        ]
+      ],
+      "source_sha256": "fd043056b5482c9249b88c67fcab00c3cf7978c9660187b0d5a8506038ce8691",
+      "traced_rustc_invocations": 1,
+      "verdicts": {
+        "hits": 0,
+        "misses": 4
+      }
+    },
+    "warm_baseline": {
+      "build_status": "unchecked",
+      "checked_history_rows": 0,
+      "direct_z3_checks_started": 19,
+      "generated_or_replayed_certificates": 0,
+      "generation": {
+        "hits": 1,
+        "misses": 2
+      },
+      "incumbent": {},
+      "native_states": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          1,
+          2,
+          7
+        ]
+      ],
+      "source_sha256": "c357525cc2128d40722bb724c725f864e24b7df94f5b7dd9985618ada6d51b60",
+      "traced_rustc_invocations": 1,
+      "verdicts": {
+        "hits": 0,
+        "misses": 4
+      }
+    },
+    "warm_baseline_repeat": {
+      "build_status": "unchecked",
+      "checked_history_rows": 0,
+      "direct_z3_checks_started": 0,
+      "generated_or_replayed_certificates": 0,
+      "generation": {
+        "hits": 3,
+        "misses": 0
+      },
+      "incumbent": {
+        "identical_archive_bytes": false,
+        "inode_replaced": true
+      },
+      "native_states": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          1,
+          2,
+          7
+        ]
+      ],
+      "source_sha256": "c357525cc2128d40722bb724c725f864e24b7df94f5b7dd9985618ada6d51b60",
+      "traced_rustc_invocations": 1,
+      "verdicts": {
+        "hits": 4,
+        "misses": 0
+      }
+    },
+    "warm_edited": {
+      "build_status": "unchecked",
+      "checked_history_rows": 0,
+      "direct_z3_checks_started": 19,
+      "generated_or_replayed_certificates": 0,
+      "generation": {
+        "hits": 1,
+        "misses": 2
+      },
+      "incumbent": {},
+      "native_states": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          1,
+          2,
+          7
+        ]
+      ],
+      "source_sha256": "fd043056b5482c9249b88c67fcab00c3cf7978c9660187b0d5a8506038ce8691",
+      "traced_rustc_invocations": 1,
+      "verdicts": {
+        "hits": 0,
+        "misses": 4
+      }
+    },
+    "warm_edited_repeat": {
+      "build_status": "unchecked",
+      "checked_history_rows": 0,
+      "direct_z3_checks_started": 0,
+      "generated_or_replayed_certificates": 0,
+      "generation": {
+        "hits": 3,
+        "misses": 0
+      },
+      "incumbent": {
+        "identical_archive_bytes": false,
+        "inode_replaced": true
+      },
+      "native_states": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          1,
+          2,
+          7
+        ]
+      ],
+      "source_sha256": "fd043056b5482c9249b88c67fcab00c3cf7978c9660187b0d5a8506038ce8691",
+      "traced_rustc_invocations": 1,
+      "verdicts": {
+        "hits": 4,
+        "misses": 0
+      }
+    }
+  },
+  "initial_fixture_refusal": {
+    "after_upper": 2,
+    "before_upper": 3,
+    "kind": "transition"
+  },
+  "ordinary_equalities": {
+    "baseline_repeat": {
+      "archive": false,
+      "emitted_source": true,
+      "linked_probe": true,
+      "metadata": false,
+      "native_code": false
+    },
+    "baseline_to_edit": {
+      "archive": false,
+      "emitted_source": false,
+      "linked_probe": true,
+      "metadata": false,
+      "native_code": false
+    },
+    "edited_fresh": {
+      "archive": false,
+      "emitted_source": true,
+      "linked_probe": true,
+      "metadata": false,
+      "native_code": false
+    },
+    "edited_repeat": {
+      "archive": false,
+      "emitted_source": true,
+      "linked_probe": true,
+      "metadata": false,
+      "native_code": false
+    }
+  },
+  "path_equalities": {
+    "physical": {
+      "archive": false,
+      "metadata": false,
+      "native_code": false
+    },
+    "remapped": {
+      "archive": true,
+      "metadata": true,
+      "native_code": true
+    }
+  },
+  "published_state_obligations": {
+    "1": 10,
+    "2": 10
+  }
+}

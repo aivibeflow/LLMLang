@@ -3,7 +3,7 @@
 **Evidence** — Bounded experiment with an in-memory workspace engine.
 **Baseline** — LLMLang `e7d5181f72601f6c5e446beeb3b397bc90241fbc`.
 **Tracking** — [RT-19](RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md) · [Issue #337](https://github.com/aivibeflow/LLMLang/issues/337).
-**Decisions** — Proposed [ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) and accepted [ADR-017](../../../draft/adr/017-mcp-agent-object-format.md).
+**Decisions** — At the experiment baseline, [ADR-015](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/015-toolchain-server-semantic-api.md) was proposed and [ADR-017](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/017-mcp-agent-object-format.md) was accepted. [Current ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) is accepted.
 
 ## Question and setup
 

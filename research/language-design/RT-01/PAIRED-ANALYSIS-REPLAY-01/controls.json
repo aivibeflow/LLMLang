@@ -1,0 +1,25 @@
+{
+  "purpose": "invented accounting controls only",
+  "contrast": "instruction",
+  "replicates_per_variant": 2,
+  "bootstrap_seed": 314159,
+  "bootstrap_draws": 10000,
+  "clusters": {
+    "T01": {
+      "baseline": [["accepted", 100], ["accepted", 120]],
+      "intervention": [["accepted", 90], ["rejected", 150]]
+    },
+    "T02": {
+      "baseline": [["rejected", 90], ["rejected", 60]],
+      "intervention": [["accepted", 100], ["accepted", 120]]
+    },
+    "T03": {
+      "baseline": [["rejected", 130], ["rejected", 140]],
+      "intervention": [["rejected", 90], ["budget", 150]]
+    },
+    "T04": {
+      "baseline": [["accepted", 90], ["rejected", 100]],
+      "intervention": [["rejected", 50], ["rejected", 60]]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "per_replay": {
+    "deferred_inner_o1": 5,
+    "deferred_outer_o1": 8,
+    "loss_duplicate_reorder_audits": 2,
+    "native_mir_matches": 16,
+    "normal_mir_controls": 3,
+    "reference_inner_o1": 8,
+    "reference_outer_o1": 8
+  },
+  "replays": 2
+}

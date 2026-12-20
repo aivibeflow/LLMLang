@@ -1,0 +1,11 @@
+{
+  "reference": {
+    "canonicalBody": "{ if cut == 2 { if durable == 1 { return prior + 5; } } return prior; }"
+  },
+  "committed_log": {
+    "canonicalBody": "{ if durable == 0 { return prior; } if cut < 2 { return prior; } let committed = prior + 1; return 4 + committed; }"
+  },
+  "prepared_only": {
+    "canonicalBody": "{ if cut == 2 { if durable == 1 { return prior + 5; } } if cut >= 1 { return prior + 1; } return prior; }"
+  }
+}

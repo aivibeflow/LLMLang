@@ -1,0 +1,8 @@
+{
+  "name": "llmlang-mcp-snapshot-check",
+  "private": true,
+  "dependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  }
+}

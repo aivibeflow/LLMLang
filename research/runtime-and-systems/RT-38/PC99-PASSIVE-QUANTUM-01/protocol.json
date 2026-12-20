@@ -1,0 +1,64 @@
+{
+  "baseline": "3446af59972681b9e9c8ee0e8d88e68a8a03d87d",
+  "bounds": {
+    "cpu": "corei7_haswell_4770",
+    "max_parallel_emulators": 4,
+    "memory_mib": 256,
+    "post_kernel_sipi_seconds": 8,
+    "repetitions_per_cell": 2,
+    "vcpus": 2,
+    "wall_limit_seconds": 105
+  },
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "id": "RT38-PC99-PASSIVE-QUANTUM-01",
+  "inputs": {
+    "PC99-APIC-OBSERVER-01/check.py": "e20f1be96ae18adcd91c8d131865c8773954e6ee448f3a2f67223242b337941e",
+    "PC99-APIC-OBSERVER-01/evidence.json": "a38e6e978698367d07d4906ddc4819a67967343b1f5d66c2191dca3817636bd3",
+    "PC99-APIC-OBSERVER-01/raw-observation.json": "697e3e1c40608c37407617ef53705b30e41a6f27484daf12e573b1eab798ccc7",
+    "PC99-SMP-AFFINITY-MIGRATION-01/raw-observation.json": "696772f7cb1ecd2974fd5c78d9c991360d0f5e0311dd17a2bcdfd9f173e66784",
+    "PC99-SMP-AFFINITY-MIGRATION-01/startup-protocol.json": "4f7ff0421204652690cd7a01192e6d0e4ede321f123eef13faad0f621c9de6c9",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55"
+  },
+  "limits": "No guest launch, device action, CPU register write, instruction stepping or breakpoints. No physical claim or architectural timing conclusion. Kernel APIC log is evidence of trampoline acceptance only.",
+  "question": "Do explicit Bochs scheduler quantum and nominal IPS settings qualify repeatable kernel AP startup under passive observation of the identical combined ELF/ISO, and does a smaller paired subset carry to the separate prior SMP affinity image?",
+  "study": "x64-m7-combined-profile",
+  "subjects": {
+    "combined": {
+      "ips": [
+        40000000,
+        80000000
+      ],
+      "iso_sha256": "80497a56cd6acdefb9022ecdac9108974ce76f4fc68458f9c459fec6849ebd5a",
+      "kernel_sha256": "fbf0770559f38bb4afd628c86bbaa023b7c19a6ef658539b7a048158f31e8df4",
+      "module_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+      "quantums": [
+        1,
+        4,
+        16
+      ]
+    },
+    "smp-affinity-keep": {
+      "ips": [
+        80000000
+      ],
+      "iso_sha256": "f1dee567be6ed2206227eb930c312470c36bc1122c61185a2d218da73a893775",
+      "kernel_sha256": "2cae6ab55a9951860c28317e9c76de60ded3d6095d4595aaa68875d4b4cfbbba",
+      "module_sha256": "b3a9e762017a372bcfb161ab0acd3b604bbad4ded0f447bcce3f86610e02dd9c",
+      "quantums": [
+        4,
+        16
+      ]
+    }
+  },
+  "tests": {
+    "comparison": "Report event ticks, relative delta, repetitions and where outcomes vary or agree within each cell. Compare the exact same artifact q16/80M explicitly configured against the archived passive run. Keep the separate SMP workload and its previously stepped setup distinct.",
+    "evidence": "Decode BIOS and kernel APIC episodes separately. Count successful kernel vector 0100 only after observed INIT, reset and SIPI. Record same-tick early SIPI, missing record, timeouts and inconclusive cases separately. Stop observation eight host seconds after the second logged SIPI or at the fixed wall limit.",
+    "falsifiers": "Reject accepting firmware vector as kernel startup, fabricating a user endpoint from passive output, ignoring receiver reset order, or reusing a different exact kernel/ISO. Two matching observations are bounded repeatability.",
+    "launch": "Run Bochs without -debugger or -rc, without sending any console command, for each cold process. Explicitly set crossed scheduler quantum (instructions per virtual CPU slice) and nominal IPS (simulated instructions per second), holding identical ISO per subject, cores, CPU model, firmware, host kernel and other Bochs options. Compare expected and actual logged quantum."
+  },
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "RT13-JS-HOST-DESCRIPTOR-01",
+  "registry": "backend-effect-portability/c2",
+  "baseline": "ac1434d2406977a774de23f6625cddfa1461dbd8",
+  "question": "Does the same descriptor operation preserve exact results, file contents, lifecycle and rejected effects on a native Linux and a freestanding JS-hosted Wasm backend?",
+  "scope": "Shared C operation compiled with GCC and LLVM Wasm. Browser-like core Wasm ABI with named node:fs lease provider, no WASI or arbitrary guest-supplied paths. Native and JS adapters operate only on locally generated isolated test files. O0 and O2 are independent target-local intents. No physical foreign platform, browser conformance or Toolchain C lowering claim.",
+  "criteria": {
+    "artifact": {
+      "test": "Check real native ELF and Wasm imports, including the exact explicit three-call host namespace and no WASI. Instantiate and execute on prepared Node.",
+      "falsifier": "Wrong artifact, unexpected import or provider, implicit WASI dependency, or inspection claimed as execution."
+    },
+    "effects": {
+      "test": "Compare normal, zero-length, host-shortened, read-only and absent-file operations. Record exact accepted bytes, ordered effects and underlying descriptor readback.",
+      "falsifier": "Different scoped result, accepted bytes, resource liveness, acquisition, write or close order in either lane."
+    },
+    "rejection": {
+      "test": "Exercise invalid signed lengths, an unknown grant, absent file, omitted close and a missing JS import. Cross-check selected real effects with Linux strace when available and independently read each local file.",
+      "falsifier": "Any rejected length or grant causing underlying resource effects; the missing import usable; the omitted-close witness accepted by the full oracle; or unreported unavailable tracing."
+    },
+    "matrix": {
+      "test": "Diff against all eleven archived target rows and distinguish the JS-only executed lane from prior WASI and native/emulated Linux evidence.",
+      "falsifier": "Unexamined matrix row, hardware conclusion from an adjacent profile, or unchecked pairing labelled resolved."
+    }
+  }
+}

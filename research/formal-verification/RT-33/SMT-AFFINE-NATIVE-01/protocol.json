@@ -1,0 +1,20 @@
+{
+  "id": "SMT-AFFINE-NATIVE-01",
+  "study": "smt-38-40-bootstrap",
+  "criterion": "c2",
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "question": "Do native O0 and O2 executions of the unchanged, kernel-proved affine certificate checker match kernel reduction and an independent integer-column oracle for every historical typed fixture?",
+  "source": "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean",
+  "fixture": "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/evidence.json",
+  "prior_qualification": "research/formal-verification/RT-33/SMT-KERNEL-EXPORT-RECHECK-01/evidence.json",
+  "cases": [
+    "changed_coefficient", "changed_order", "changed_polarity", "direct", "extra_weights", "fractional_model",
+    "missing_cancellation", "negative_weight", "nonnegative_bound", "regenerated_order", "short_weights",
+    "stale_scope", "unsupported_polarity", "weighted", "zero_sum"
+  ],
+  "expected_acceptances": ["direct", "regenerated_order", "weighted"],
+  "typed_oracle": "Check exact ordered subject and interpretation, nonnegative complete multiplicity, zero variable columns and negative upper column using independent integer calculations.",
+  "artifact_observation": "Use pinned Lean 4.36.0 to generate C from the exact same module and generated fixture. Prove the list of expected decisions by kernel reduction. Link two small native callbacks/executables with the pinned distribution's shared runtime and system compiler at O0 and O2, observe every case, and check symbol/ELF/runtime identities.",
+  "falsifiers": ["A typed subject differs from the archived fixture or from the independent oracle.", "A false assertion is accepted by kernel reduction or expected axiom boundary changes.", "Any compiled case differs from its mathematically derived disposition or the executed artifact lacks the expected checker link and pinned runtime."],
+  "limits": "Only the typed function exercised by these 15 inputs. Twelve decoder-refused inputs and one proof-withheld case stay outside native scope. No new decoder, compiler proof, tool replacement, trust claim about the shared runtime or production bootstrap."
+}

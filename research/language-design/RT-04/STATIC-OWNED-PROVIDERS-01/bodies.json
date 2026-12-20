@@ -1,0 +1,26 @@
+{
+  "construct_flat": {
+    "canonicalBody": "{ record::{package}::{state} {{ lower: {value}i64, upper: {value}i64 }} }"
+  },
+  "construct_embedded": {
+    "canonicalBody": "{ record::{package}::{state} {{ cell: record::{package}::Cell {{ lower: {value}i64, upper: {value}i64 }} }} }"
+  },
+  "v1": {
+    "canonicalBody": "{ self.{prefix}upper = 2i64; }"
+  },
+  "v2": {
+    "canonicalBody": "{ self.{prefix}upper = 2i64; self.{prefix}lower = 2i64; }"
+  },
+  "invalid_order": {
+    "canonicalBody": "{ self.{prefix}lower = 2i64; self.{prefix}upper = 2i64; }"
+  },
+  "settle_flat": {
+    "canonicalBody": "{ record::{package}::Settled {{ lower: owner.lower, upper: owner.upper }} }"
+  },
+  "settle_embedded": {
+    "canonicalBody": "{ record::{package}::Settled {{ cell: record::{package}::Cell {{ lower: owner.cell.lower, upper: owner.cell.upper }} }} }"
+  },
+  "pilot_v1": {
+    "canonicalBody": "{ self.{prefix}upper = 1i64; }"
+  }
+}

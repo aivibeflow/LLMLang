@@ -1,0 +1,38 @@
+{
+  "experiment": "PROVIDER-POLICY-ADAPTER-01",
+  "study": "provider-selection-races",
+  "criterion": "c2",
+  "baseline": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "What checked publication follows when a research client carries the retained discovery response to an ordinary binding API after a separate client's edit, and how does that outcome compare to selection using every matching active row?",
+  "target": ["x86_64", "linux"],
+  "providers": {
+    "fallback": {"value": 41, "canonicalBody": "{ return 41i32; }"},
+    "arch": {"value": 42, "canonicalBody": "{ return 42i32; }"},
+    "os": {"value": 43, "canonicalBody": "{ return 43i32; }"},
+    "exact": {"value": 44, "canonicalBody": "{ return 44i32; }"},
+    "new_fallback": {"value": 46, "canonicalBody": "{ return 46i32; }"}
+  },
+  "cases": {
+    "unique": {"bound": 42, "add_linux_row": false},
+    "tie": {"bound": 42, "add_linux_row": true},
+    "incompatible": {"bound": 43, "add_linux_row": false}
+  },
+  "policy_matrix": ["active-exhaustive", "retained-snapshot", "candidate-only"],
+  "sequence": [
+    "Obtain the same initial provider via immutable snapshot and revision-anchored discovery. Open a disposable authoring branch per case and policy.",
+    "A second normal client edits the contract and the fallback in the active branch and adds a same-priority Linux row only in the tie case. Send a request anchored to the original observed workspace revision where applicable, and require stale refusal.",
+    "In retained branches, carry the actual older discovered implementation and the older public interface to an exact target row in a new retained version. Keep the original active post-edit workspace as a separate control.",
+    "Let the active policy submit the exact active discovery match only if exhaustive scope finds one compatible winner. Let the candidate-only research policy submit the actual cached provider only if it remains in the applicable active table and its literal result meets the public lower bound, with no preselected implementation hash.",
+    "Use ordinary caller-selected exact-row compare-and-set operations for research submissions. For the incompatible active case, test a separate deliberate exact binding control with the old observed provider and require checked-publication refusal. Confirm unchanged original snapshots and matching published refinement records on every accepted route."
+  ],
+  "oracle": "Derive exact, single-axis and fallback populations directly from inspected SPG tables using set construction. Parse constant bodies and authored policy bounds independently, enumerate all winning rows and compare exact observed public identity, selection and persisted refinement. Compare refusals with unchanged revisions and resulting stored snapshots.",
+  "falsifiers": [
+    "An older active workspace revision advances a draft or changes a snapshot.",
+    "A retained branch substitutes a provider or public interface absent from the original observed response.",
+    "The two active policies agree in the tie despite the old compatible provider remaining eligible, or candidate-only submits when its cached provider is incompatible.",
+    "The maintained API advertises a combined automatic selector and binder, or checked commits diverge from the independently predicted full row identities or contracts."
+  ],
+  "bounds": "Disposable local ordinary authoring with one daemon, two clients, one target, three hand-constructed finite cases and two hash seeds. A research policy adapter exercises a real explicit binding API. It does not assert a maintained automatic policy, production request concurrency, distributed discovery or new target conformance."
+}

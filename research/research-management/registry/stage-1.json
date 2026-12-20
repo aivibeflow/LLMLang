@@ -1,0 +1,909 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "requirement-clause-provenance",
+      "goal": "Trace formal clauses to frozen requirements and clarifications for order confirmation and CF-006 withdrawal.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md",
+        "r2": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The order fixture fixes expected traces and seeded errors across 19 cases. Absent, dangling and conflicting source references leave eligibility unknown.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The withdrawal evaluator maps clauses to three source sentences and checks 3,402 observations per case. It detects an omitted failure frame and an unsupported restriction on the initial balance.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source-blind-reconstruction",
+      "goal": "Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+        "r2": "research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md",
+        "r3": "research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md",
+        "r4": "research/language-design/RT-02/RT-02-PINNED-SOURCE-BLIND.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Independent decoding separates fidelity to the input model from agreement with the source requirements. Checked fallback recovers five seeded draft failures on the order fixture.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run the same typed-only inputs through a pinned model and hybrid fallback. Record runner and model revisions, settings, budgets, raw outputs, leakage controls, parse failures and source disagreements for both corpora.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-view-discrimination",
+      "goal": "Determine which discrepancies the prompt, formal clauses, reconstructed text and text augmented with scenarios and provenance expose on identical cases.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md",
+        "r2": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The automated check fixes denominators of four eligible, nine differing and six unknown cases. Reconstructed text distinguishes all nine differences by disposition. The expanded view also distinguishes all six unknowns.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "An independent trace check exposes all eight model mutations and distinguishes a rendering error. The 304 packets yielded zero participant observations. Human performance remains unmeasured.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-revision-binding",
+      "goal": "Check that a synthetic approval authorizes only the reviewed revision, evidence, scope, round and reviewer grant.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-02/RT-02-EXACT-HUMAN-APPROVAL-2026-11-25.md",
+        "r2": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The 28 controls include an exact repeat and changes to individual approval inputs. Stale records fail and an applicable approval still leaves failed, unsupported or unknown formal checks blocking admission.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The proposed workflow checks reconstruction, source agreement, scoped approval and formal evidence separately. The controls exercise synthetic records only.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spg-artifact-layouts",
+      "goal": "Compare reuse and invalidation when operations, interfaces, contracts, types, implementations, tests, models and proofs are stored together or separately.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md",
+        "r2": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+        "r3": "research/semantic-representation/RT-05/RT-05-MIXED-NATIVE-ARCHIVE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The versioned scalar archive reconstructs identical typed graphs across 81 exports and imports under whole, per-kind and per-record layouts. Edit costs count new logical bytes.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Seven negative controls distinguish physical integrity from evidence applicability. The proof role uses a finite observation receipt.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Repeat edits and round trips with recursive and foreign references and actual proof artifacts in a common repository schema. Measure native storage costs separately from logical bytes.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-wire-migration",
+      "goal": "Compare canonical wire formats and digest suites with independent encoders and publish exact migration vectors for LL-004.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md",
+        "r2": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Python and Node agree on JSON and CBOR bytes and SHA-256 and SHA-512 digests for 374 typed inputs. Migration back recovers the original JSON bytes. Both CBOR encoders share normalization.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The separate closure replay checks 20 migration controls, including interrupted staging and mismatched aliases. ADR-030 covers repository dumps. The results leave the production identity format undecided.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identifier-lifetime-policy",
+      "goal": "Compare who allocates identifiers, how namespaces survive renames, splits and merges, and which historical versions each retention policy permits callers to execute under LL-002.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+        "r2": "research/semantic-representation/RT-05/RT-05-STABLE-ID-PUBLICATION-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The comparison distinguishes deterministic content addresses, authored IDs and catalog-issued IDs. The catalog checks live allocations, retired IDs and competing requests in 36 ordered pairs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Exact publication pairs match expected resolutions at all 112 checkpoints under two archive policies. Alias and latest-ID lookups yield wrong targets or denials. These are modeled permissions to execute.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operation-implementation-identity",
+      "goal": "Specify candidate OpHash and ImplHash inputs for LL-001 and compare dependency boundaries under recursion, equivalent renames and provider changes.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+        "r2": "research/semantic-representation/RT-05/RT-05-RECURSIVE-IDENTITY-EXPERIMENT.md",
+        "r3": "research/semantic-representation/RT-05/RT-05-RECURSIVE-TOPOLOGY-EDITS-2026-11-25.md",
+        "r4": "research/semantic-representation/RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The candidate operation binds the interface, public contract and interpretation profile. The implementation also binds the canonical body and exact material dependencies. Provider changes can preserve the operation while changing the selected binding.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Display renames preserve recursive addresses in the tested orders. Across 23,040 root comparisons both group schemes match independent reachability. Local bodies miss invalidations and whole snapshots invalidate independent roots.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Check the proposed operation envelope on recursive provider changes where call pins, public names and interpretation profiles vary independently. Preserve exact implementation binding under ADR-020.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "public-provider-binding",
+      "goal": "Test exact provider binding against incompatible signatures, stronger preconditions, changed effects and stale evidence under ADR-020.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "r2": "research/semantic-representation/RT-05/RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-05/RT-05-PUBLIC-PROVIDER-LIFETIMES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The finite refinement comparison separates body conformance from public guarantees. The combined check admits three fixtures, rejects eleven and leaves one unknown. Rebinding requires current caller and provider evidence.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Independent public observations match 320 native conformance decisions and expose reordered effects. The recommendation retains separate checks within the single-Toolchain scope.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Extend the observation model to protocol progress and resource lifetimes. Test whether a provider can preserve the returned value while violating a promised progress or cleanup obligation.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract-corpus-routing",
+      "goal": "Check requirement fidelity, obligation generation, backend selection and evidence admission against the two reference corpora.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "r2": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "r3": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
+        "r4": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
+        "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md",
+        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md",
+        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING.md",
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md",
+        "r9": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION.md",
+        "r10": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB018-NEAREST-EVEN.md",
+        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB016-CALL-PRECONDITION.md",
+        "r12": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB019-EXACT-MASS.md",
+        "r13": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB021-WIRE-DEFAULT.md",
+        "r14": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
+        "r15": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB009-BOUNDED-PROGRESS.md",
+        "r16": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB017-DURABLE-RETRY.md",
+        "r17": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB008-SEQUENTIAL-FIFO.md",
+        "r18": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
+        "r19": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md",
+        "r20": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERSHIP-CLEANUP.md",
+        "r21": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md",
+        "r22": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md",
+        "r23": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md",
+        "r24": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md",
+        "r25": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md",
+        "r26": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md",
+        "r27": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md",
+        "r28": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md",
+        "r29": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md",
+        "r30": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md",
+        "r31": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-001-BOUNDED-SUM.md",
+        "r32": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-002-FIRST-MATCH.md",
+        "r33": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-003-BOUNDED-SORT.md",
+        "r34": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-004-REVERSAL-FRAME.md",
+        "r35": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-005-TREE-ROTATION.md",
+        "r36": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-020-SC-COUNTER.md",
+        "r37": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-027-CONDITIONAL-REASSOCIATION.md",
+        "r38": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-031-PERIODIC-PROGRESS.md",
+        "r39": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-032-PUBLICATION-VISIBILITY.md",
+        "r40": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-035-OVERLAPPING-QUEUE.md",
+        "r41": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-011-PUBLIC-OUTPUT.md",
+        "r42": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-022-ABSTRACT-TRACE.md",
+        "r43": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-033-ORDINARY-JOURNAL.md",
+        "r44": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-029-OWNED-BUDGET.md",
+        "r45": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-034-PUBLIC-TAG.md",
+        "r46": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-OBLIGATION-AUDIT.md",
+        "r47": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-LINKED-COUNTDOWN.md",
+        "r48": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS.md",
+        "r49": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md",
+        "r50": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md",
+        "r51": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md",
+        "r52": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md",
+        "r53": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md",
+        "r54": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md",
+        "r55": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md",
+        "r56": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The contract studies compared expected behavior with seeded faults, including incomplete refunds and short writes.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The proof benchmark checked finite witnesses and dependency coverage. A separate composition experiment tested receipt admission under a supplied plan.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Compare generated obligations and chosen backend routes with independently specified expectations for the benchmark cases.",
+          "status": "open",
+          "evidence": [
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18",
+            "r19",
+            "r20",
+            "r21",
+            "r22",
+            "r23",
+            "r24",
+            "r25",
+            "r26",
+            "r27",
+            "r28",
+            "r29",
+            "r30",
+            "r31",
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53",
+            "r54",
+            "r55",
+            "r56"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Exercise unsupported and partial routes and verify that missing or inapplicable evidence cannot admit the associated claim.",
+          "status": "met",
+          "evidence": [
+            "r5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract-clause-mutations",
+      "goal": "Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md",
+        "r2": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "r3": "research/formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "All 60 admitted clause forms survived both sentence and hybrid round trips.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Mutations of five baseline clauses produced 66 changed, parsable packets. Exact comparison rejected all 66 and independent scenarios distinguished 62. Both readers and renderers rejected the empty roster.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Apply each relevant mutation to every supported form and explain any inapplicable combinations. Cover insertion, omission, role, polarity, quantifier, time, state and effect changes.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Record which check rejects each lossy or altered packet, including faithful renderings of contracts that violate the source requirement.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provider-contract-refinement",
+      "goal": "Distinguish provider body conformance from preservation of the public contract in the bounded F64 profile.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The two-value domain isolated a narrowed input, a weaker guarantee and a faulty body. Each failed its corresponding obligation and blocked publication.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The accepted cases retained both contract identities, the interface and implementation, the semantic profile and the verification toolchain identity. Native assumption controls retained their explicit premises.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backend-claim-correspondence",
+      "goal": "Establish when a backend result applies to the exact source claim and when changes invalidate it.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "r2": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md",
+        "r3": "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "r4": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "r5": "research/formal-verification/RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md",
+        "r6": "research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md",
+        "r7": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "r8": "research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md",
+        "r9": "research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md",
+        "r10": "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+        "r11": "research/formal-verification/RT-33/RT-33-I64-BINDING-REUSE.md",
+        "r12": "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+        "r13": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+        "r14": "research/formal-verification/RT-33/RT-33-I64-TWO-ERROR-ORDER.md",
+        "r15": "research/formal-verification/RT-33/RT-33-I64-CALL-PREMISE-REUSE.md",
+        "r16": "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md",
+        "r17": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md",
+        "r18": "research/language-design/RT-01/RT-01-T41-NATIVE-READ-ORDER.md",
+        "r19": "research/language-design/RT-01/RT-01-T41-LOADED-ARITHMETIC.md",
+        "r20": "research/language-design/RT-01/RT-01-T50-STEP-CORRESPONDENCE.md",
+        "r21": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md",
+        "r22": "research/formal-verification/RT-33/RT-33-VCG-STATE-CERTIFICATE-DEADLINE.md",
+        "r23": "research/formal-verification/RT-33/RT-33-FP8-CLASSIFICATION-CORRESPONDENCE.md",
+        "r24": "research/formal-verification/RT-33/RT-33-EXACT-LAYOUT-DUAL-ABI.md",
+        "r25": "research/formal-verification/RT-33/RT-33-EXACT-RUST-METADATA-PATH.md",
+        "r26": "research/formal-verification/RT-33/RT-33-PRODUCTION-CORRESPONDENCE-MATRIX.md",
+        "r27": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md",
+        "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md",
+        "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md",
+        "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
+        "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md",
+        "r33": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md",
+        "r34": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The verdict controls distinguish unknown, unsupported, tool failure, conditional evidence and replayed source failures.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The nine-profile matrix records where each evidence chain ends. Scalar and floating-point studies tested selected contract, binding, premise and verifier changes. Two renderers were compared in a separate model.",
+          "status": "met",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r7",
+            "r20",
+            "r23",
+            "r26",
+            "r27"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Check source, generated obligations, exact queries and publication decisions together on each supported production route.",
+          "status": "open",
+          "evidence": [
+            "r29",
+            "r30",
+            "r32",
+            "r34"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Test production invalidation after changes to contracts, bindings, consumed premises and applicable renderer or verifier versions. Compare each reuse decision with fresh verification.",
+          "status": "open",
+          "evidence": [
+            "r28",
+            "r30",
+            "r31",
+            "r32",
+            "r33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-scenarios-provenance",
+      "goal": "Measure how scenarios and provenance affect the review of controlled prose.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md",
+        "r2": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md",
+        "r3": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+        "r4": "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-FACTORIAL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The four-view study compared which of 19 fixed cases each packet could distinguish.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The mutation study timed parsing, scenario checks and exact comparisons for three requirement families. No participant outcomes were measured.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Compare controlled prose with and without scenarios and provenance on matched cases.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Report false acceptances, missed defects, abstentions and elapsed time by requirement class and method. Keep automated results separate from human benefit.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parsed-resource-profiles",
+      "goal": "Compare profiles A–D on the same parsed resource program and delivery orders.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "All 18,432 observations matched the reference for return values, ownership, ordered effects and payloads.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Each profile exercised every typed call and both outcomes of every branch. The comparison checked decreasing cleanup depth and finite mailbox progress under the enumerated schedules.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source-paths-and-cleanup",
+      "goal": "Preserve satisfiable, infeasible and unresolved paths across mutation, revision changes and resource exhaustion before extending the expression fragment.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+        "r2": "research/language-design/RT-03/RT-03-SOURCE-ROUTE-RESOURCE-GATE-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+        "r4": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md",
+        "r5": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
+        "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
+        "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
+        "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
+        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Of 108 solver runs, 18 yield verified possible paths, 36 permit pruning and 54 remain unresolved. Separate controls retain timed-out queries and expose unsound reuse of one predicate identity across a write.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Separate fixtures exercise returned ownership, cleanup, bounded recursion and cancellation visibility.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Compose cross-call unwinding, transfer and return of ownership, asynchronous cancellation, divergent cleanup and exhausted termination budgets in one parsed workload. Check revisions and keep timeouts and unknown paths visible.",
+          "status": "open",
+          "evidence": [
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "execution-profile-oracles",
+      "goal": "Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md",
+        "r2": "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+        "r3": "research/language-design/RT-03/RT-03-SEMANTIC-PROFILES-FOR-SYNTHESIS-2026-11-25.md",
+        "r4": "research/language-design/RT-03/RT-03-PROFILE-FAILURE-CANCELLATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The four routes share a parser and interpreter. A separate trace checker agrees on 18,432 observations for the admitted schedules. Changing actor delivery can preserve the balance while changing ordered effects.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The synthesis retains all four alternatives, recommends explicit effect order and separate cleanup failures for sequential cases, and requires scheduling and progress assumptions for actors.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Cross-check the combined failure and cancellation workload with an independent interpreter or formal model. Report any disagreement in effect order, resource disposition or progress and revise the recommendation under the tested assumptions.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capability-issuers",
+      "goal": "Compare capability issuers and trust policies during grant, transfer and concurrent revocation.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md",
+        "r2": "research/language-design/RT-04/RT-04-MATCHED-ISSUERS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The Linux descriptor and emulated Cortex-M3 studies compared possession, rechecking and serialized effects under one assumed issuer identity.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "All 54 observations matched the expected traces, including unrecognized issuers, excessive grants and revocation between a check and its effect.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Vary the issuing authority and its trust assumptions on matched grant, transfer and revocation schedules. Record which operations each issuer and policy combination permits or refuses.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parsed-effect-rows",
+      "goal": "Check parsed control flow, call coverage and effect-row constraints under a lexical handler.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+        "r2": "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+        "r3": "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The 16 bounded executions covered both call sites and all six predicate outcomes with and without the handler.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "An independent oracle checked effect order, payloads and cleanup. Removing the handler required a write effect in the exported row and invalidated the closed annotation.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proof-reuse-fields",
+      "goal": "Identify which fields must govern proof reuse and which changes can support a narrower transfer rule.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+        "r2": "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Fourteen single-field changes were compared with fresh Lean checks and a finite observation oracle. A reduced key reused four refuted cases and seven exact misses still verified.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The studies separated semantic identity from proof applicability and recommended exact binding unless checked correspondence supports transfer.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recursive-identity-transfer",
+      "goal": "Determine which published identity rules preserve LLMLang references through rename, recursion and replacement.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+        "r2": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md",
+        "r3": "research/toolchain-and-collaboration/RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Unison preserved references on rename, updated a dependent on provider replacement and refused a symmetric recursive pair. The Toolchain replay distinguished pinned and selected callers.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run the matching recursive and rename cases on LLMLang candidates, including symmetric members. Compare encodings and check that each member and affected caller resolves as expected.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    }
+  ]
+}

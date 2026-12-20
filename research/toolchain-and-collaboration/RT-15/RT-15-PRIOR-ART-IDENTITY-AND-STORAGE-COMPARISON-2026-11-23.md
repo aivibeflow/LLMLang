@@ -1,5 +1,7 @@
 # RT-15: Prior-art comparison for semantic identity and storage
 
+The [UCM replay](RT-15-UNISON-IDENTITY-REPLAY.md) adds executable rename, recursion and replacement observations to this earlier source comparison.
+
 **Date:** 2026-11-23  
 **Baseline:** `b10edf42486bb91791af5489c2bf581d6250d8b6` (`main`)  
 **Scope:** PLAN §1.5. This is a comparative primary-source review, not a compatibility test, architecture decision, or endorsement of any project's whole model. Official documentation was reviewed on 2026-11-23 alongside current LLMLang research.

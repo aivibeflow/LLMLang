@@ -1,0 +1,145 @@
+{
+  "baseline": "913e03e8319d1ef79e4f023215262eeb292a365b",
+  "body_identities": {
+    "event": {
+      "implementation": "329733ad2ace321171936a48a0897fd2a284230298292892c3e0339843549db2",
+      "stored_body_sha256": "e0b2872684259c54de842c20e68f95c865c524661a13b831999c6314f64de8d7",
+      "template_sha256": "e0b2872684259c54de842c20e68f95c865c524661a13b831999c6314f64de8d7"
+    },
+    "main": {
+      "implementation": "0eeeb77f703b5e718b5a3e08765f6f175e3faa0f3766c2a3f93876592e2cdf9a",
+      "stored_body_sha256": "153c719ae18be004a93361900f62af951f961d7d2c349fb1ee06194c6de6efc7",
+      "template_sha256": "153c719ae18be004a93361900f62af951f961d7d2c349fb1ee06194c6de6efc7"
+    },
+    "worker": {
+      "implementation": "5cb42411e241b63570b1feb883f628fd0fd79c3d6feb2e25c49e00ad2b61d5db",
+      "stored_body_sha256": "1a6bdfc3f63b7554c0dbdf853edf13d7c5c67f8b55e02842c61bf90cafb0bc92",
+      "template_sha256": "1a6bdfc3f63b7554c0dbdf853edf13d7c5c67f8b55e02842c61bf90cafb0bc92"
+    }
+  },
+  "budget_attachment_refusal": {
+    "code": "ValidationFailed",
+    "message": "task_run_movable_scope_i64: wrong thread argument count"
+  },
+  "build": {
+    "optimize": true,
+    "snapshot_id": "682596016af7363808a5373e6dd8e8b32ef9340e0b5de90b82adcd5724602740",
+    "target": "linux-x86_64"
+  },
+  "host": {
+    "machine": "x86_64",
+    "node": "9e063501aec6",
+    "processor": "",
+    "release": "6.18.64",
+    "system": "Linux",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026"
+  },
+  "maintained_sources_sha256": {
+    "draft/adr/056-resource-accounting-and-attribution.md": "2ed144c497ab7e7bb3c1ad499c1078f5d8baaf9ad667428f8291c77681c22305",
+    "draft/build/server/README.md": "849b8abd0df426092aa68117a7708e181acbbf39b2ec12cfd1bc85b7a6af7725",
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/builtin.rs": "eaa1a293ce11368c89a8a81bccd8a63343dffcdd64c98f1930f3d32ee033d00a",
+    "draft/src/server/native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac"
+  },
+  "native_bytes": 478008,
+  "native_sha256": "1722a6bfff07c25c87626623030f8f2ab4e22d82c534a136a69935c38d63d828",
+  "observations": [
+    [
+      "reserve_a",
+      3,
+      0,
+      2,
+      0
+    ],
+    [
+      "refuse_b",
+      3,
+      0,
+      2,
+      0
+    ],
+    [
+      "acknowledge_cancel",
+      3,
+      0,
+      2,
+      0
+    ],
+    [
+      "refuse_b_after_ack",
+      3,
+      0,
+      2,
+      0
+    ],
+    [
+      "read_result",
+      3,
+      0,
+      2,
+      1
+    ],
+    [
+      "refuse_wrong_result",
+      3,
+      0,
+      2,
+      1
+    ],
+    [
+      "settle_a",
+      0,
+      2,
+      3,
+      1
+    ],
+    [
+      "refuse_duplicate",
+      0,
+      2,
+      3,
+      1
+    ],
+    [
+      "reserve_b_after_settlement",
+      3,
+      2,
+      0,
+      1
+    ]
+  ],
+  "prepared_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "primitive_boundaries": {
+    "builtin__task_cancel_movable_child_i64": "ASSUMED",
+    "builtin__task_completion_is_ready": "ASSUMED",
+    "builtin__task_current_cancel_requested": "ASSUMED",
+    "builtin__task_movable_child_completion": "ASSUMED",
+    "builtin__task_run_movable_scope_i64": "ASSUMED",
+    "builtin__task_submit_movable_child_i64": "ASSUMED",
+    "builtin__task_take_movable_result_i64": "ASSUMED",
+    "c_import": "ASSUMED"
+  },
+  "provider_archive_sha256": "c70ddab3f732689d7389f0ed10b672aa3c56b985f88d02b4cf4a0ba41bfb3e50",
+  "provider_source_sha256": "2b9ce8bd2e2eeeb5da7c34cac031db477fd8bd939e63a5dbe35d9a0b6a121b11",
+  "publication": "682596016af7363808a5373e6dd8e8b32ef9340e0b5de90b82adcd5724602740",
+  "python": "3.12.14",
+  "python_hash_seed": "37",
+  "reimport": "unchecked",
+  "reimport_snapshot": "682596016af7363808a5373e6dd8e8b32ef9340e0b5de90b82adcd5724602740",
+  "sampled_scratch_bytes": 10383180,
+  "tool_sha256": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "verification_status": "ASSUMPTIONS_RECORDED"
+}

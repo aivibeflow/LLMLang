@@ -13,7 +13,7 @@ flowchart LR
     B["Exact source envelope and CPC parser binding"] --> S["Source observation composition"]
     V["Valuation table validation and base model"] --> S
     L["Pinned Logos rule proof and Cpc.ApiCorrect"] --> S
-    W["Original well-formed model witness"] --> V
+    W["Pinned Nonvacuity module and original model witness"] --> V
     S --> C["Equal observations for admitted pairs with different selected inputs"]
     L --> A["Collect transitive axiom names"]
     S --> A
@@ -33,6 +33,14 @@ The replay uses Logos `cf18742973861b3718d04c5f25775448098ff474`, Mathlib `5ed29
 
 The names come from `Lean.collectAxioms` as complete constant names. This matters because Lean's display can shorten differently scoped private constants to the same string. Each number counts distinct transitive axiom constants per theorem, and the standard three are `propext`, `Classical.choice`, and `Quot.sound`. All other collected names are pinned `native_decide` declarations. No `sorryAx` is present. The upstream verdict, upstream proof checker, and both LLMLang statements have identical axiom sets. The original model witness's single native axiom is already present in the upstream verdict set.
 
+## Resumed build and restricted comparison
+
+A Linux x86-64 rebuild resumed the pinned Lake cache, completed all 614 single-target rule batches, and completed the 1,900-job target build of `Cpc.ApiCorrect`. The resulting `Cpc.ApiCorrect.olean` has the same SHA-256 as the original build record. This is a resumed build with cached prerequisites. The first standalone source replay then failed because `Cpc.Proofs.TypePreservation.Nonvacuity` was absent. It is imported by the LLMLang model-extension module. Compiling that additional pinned target fixed the replay. The complete-build path now requests both verification modules, and the cached replay checks both before compiling the source composition.
+
+The subsequent Lean axiom audit reproduces the complete original receipt byte for byte. The four verdict and source conclusions retain exactly the same 2,118 native computation axiom names alongside the three standard axioms. The original model witness has one native computation axiom and it remains a member of that set. The [build receipt](LOGOS-VERDICT-PROOF-01/rebuild-evidence.json) records the two proof module digests, the completed batch roster and the normalized theorem identities.
+
+The [restricted affine certificate replay](RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md) independently reproduces its five archived query results and all 18 Lean statements. Three queries have checked refutations. The partial-branch and integer-only controls both return `UNKNOWN` in the restricted checker. The complete restricted certificate proof reports only the three standard axioms. This comparison supports recording the native trust decision explicitly and selecting the restricted checker when its exact arithmetic fragment supplies a full certificate. The comparison covers the five pinned queries and does not establish a replacement for the full CPC rule set.
+
 ## Implications for the implementation choice
 
 There are two distinct evidence boundaries. Runtime checking rejects wrong certificates and binds checked certificates to the exact source query. The formal implication uses the Logos proof relative to its transitive axioms. Lean verifies terms relative to those assumptions. Accepting this verifier requires a documented trust decision for the upstream native computation path or a proof revision whose dependencies satisfy the chosen policy.
@@ -41,7 +49,7 @@ The [isolated `rfl` model witness](RT-07-LOGOS-KERNEL-MODEL-WITNESS-2026-11-24.m
 
 ## Reproduce
 
-Use CPython 3.12.14 and Lean 4.34.0, with a clean local checkout of the pinned Logos revision. Supply `--complete-build` for a fresh upstream proof build. The default mode reuses its exact Lake build and reruns the source composition and audit. The ledger stores every exact native axiom name and a digest for each theorem's full set.
+Use CPython 3.12.14 and Lean 4.34.0, with a clean local checkout of the pinned Logos revision. Supply `--complete-build` for a fresh upstream proof build. The default mode reuses the exact Lake build of both proof targets and reruns the source composition and audit. The ledger stores every exact native axiom name and a digest for each theorem's full set.
 
 ```sh
 fixture=research/formal-verification/RT-07/LOGOS-VERDICT-PROOF-01
@@ -52,5 +60,26 @@ python3 "$fixture/audit.py" "$raw" > "$normalized"
 cmp "$fixture/evidence.json" "$normalized"
 python3 "$fixture/chart.py"
 ```
+
+To derive a build receipt for a resumed recheck, redirect the rule batch build and the `Cpc.ApiCorrect` build to one log and build `Cpc.Proofs.TypePreservation.Nonvacuity` into a second log. Use the pinned checkout and one worker. Build job counts, cache reuse, log digests and artifact digests are observations from that run. Compare the normalized axiom receipt against the original. Run the restricted arithmetic checker using the command in its linked report.
+
+```sh
+(
+  cd "$LOGOS_CHECKOUT"
+  export LEAN_NUM_THREADS=1
+  bash scripts/build-all-cpc-rules.sh --batch-size 1 -j1
+  lake -d verification --verbose --no-ansi build Cpc.ApiCorrect
+) > "$build_log"
+(
+  cd "$LOGOS_CHECKOUT"
+  export LEAN_NUM_THREADS=1
+  bash scripts/build.sh Cpc.Proofs.TypePreservation.Nonvacuity --verbose --no-ansi
+) > "$nonvacuity_log"
+python3 -B "$fixture/replay.py" --checkout "$LOGOS_CHECKOUT" > "$raw"
+python3 -B "$fixture/rebuild_receipt.py" "$LOGOS_CHECKOUT" "$build_log" \
+  "$nonvacuity_log" "$raw" "$affine_receipt" > "$build_receipt"
+```
+
+The existing proof diagram now names the second verification module. Its edges were inspected against the source imports and replay sequence. Hosted Mermaid rendering was not exercised.
 
 [Lean proof and axiom command](LOGOS-VERDICT-PROOF-01/CheckedVerdict.lean) · [Replay](LOGOS-VERDICT-PROOF-01/replay.py) · [Exact axiom ledger](LOGOS-VERDICT-PROOF-01/evidence.json)

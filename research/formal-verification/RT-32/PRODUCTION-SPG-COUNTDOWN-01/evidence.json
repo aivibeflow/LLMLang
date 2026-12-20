@@ -1,0 +1,442 @@
+{
+  "baseline": "ab2087a6f6c99d8c67ec77f472aad56d7433a023",
+  "helpers_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "proof": {
+    "checked_proof_sha256": "e31dab47eea5d0c39cbdc4e7a4b6dd0dbbaff84cd573b0c0eab9e2602ed379ab",
+    "generated_sources": {
+      "BaselineModel": "import Scope\nnamespace BaselineModel\ndef subject : String := \"9f69a21b1c4c74c28e2ad55ea7dbb5f8777d319290b623013528904450f6dbae\"\ndef countdown (n : Nat) : Nat :=\n  if n > 0 then countdown (n - 1) else n + 0\ntermination_by n\ndecreasing_by omega\ntheorem exitValue (n : Nat) : countdown n = 0 := by\n  rw [countdown]\n  split\n  \u00b7 exact exitValue (n - 1)\n  \u00b7 omega\ntermination_by n\ndecreasing_by omega\n\ntheorem decreaseAndRange (n : Nat) (positive : 0 < n) (bounded : n \u2264 8) :\n    n - 1 < n \u2227 n - 1 \u2264 18446744073709551615 := by\n  omega\n\ndef claim : Prop := \u2200 n : Nat, n \u2264 8 \u2192 countdown n = 0\n#eval (BaselineModel.countdown <$> List.range 9)\n#print axioms exitValue\n#print axioms decreaseAndRange\nend BaselineModel\n",
+      "BaselineProof": "import BaselineModel\ntheorem baselinePinned : ExactProof BaselineModel.subject BaselineModel.claim :=\n  \u27e8fun n _ => BaselineModel.exitValue n\u27e9\n#print axioms baselinePinned\n",
+      "ChangedResult": "import Scope\nnamespace ChangedResult\ndef subject : String := \"d8563ff64955a82a5d385321a943398c7103a77461aef3fae594af5cf0d627a7\"\ndef countdown (n : Nat) : Nat :=\n  if n > 0 then countdown (n - 1) else n + 1\ntermination_by n\ndecreasing_by omega\ntheorem exitValue (n : Nat) : countdown n = 1 := by\n  rw [countdown]\n  split\n  \u00b7 exact exitValue (n - 1)\n  \u00b7 omega\ntermination_by n\ndecreasing_by omega\n\ntheorem decreaseAndRange (n : Nat) (positive : 0 < n) (bounded : n \u2264 8) :\n    n - 1 < n \u2227 n - 1 \u2264 18446744073709551615 := by\n  omega\n\ndef claim : Prop := \u2200 n : Nat, n \u2264 8 \u2192 countdown n = 0\n#eval (ChangedResult.countdown <$> List.range 9)\n#print axioms exitValue\n#print axioms decreaseAndRange\nend ChangedResult\n",
+      "Scope": "structure ExactProof (subject : String) (claim : Prop) : Prop where\n  checked : claim\n",
+      "Stalled": "import Scope\nnamespace Stalled\ndef subject : String := \"b006ad160b984fa14a936ad3561dcf9589b7082f1bc4e6d456fa4364f7e445e1\"\ndef countdown (n : Nat) : Nat :=\n  if n > 0 then countdown (n - 0) else n + 0\ntermination_by n\ndecreasing_by omega\ntheorem exitValue (n : Nat) : countdown n = 0 := by\n  rw [countdown]\n  split\n  \u00b7 exact exitValue (n - 0)\n  \u00b7 omega\ntermination_by n\ndecreasing_by omega\n\ntheorem decreaseAndRange (n : Nat) (positive : 0 < n) (bounded : n \u2264 8) :\n    n - 0 < n \u2227 n - 0 \u2264 18446744073709551615 := by\n  omega\n\ndef claim : Prop := \u2200 n : Nat, n \u2264 8 \u2192 countdown n = 0\n#eval (Stalled.countdown <$> List.range 9)\n#print axioms exitValue\n#print axioms decreaseAndRange\nend Stalled\n",
+      "WrongContract": "import ChangedResult\nexample : ChangedResult.claim := by\n  intro n _\n  rw [ChangedResult.exitValue]\n",
+      "WrongSubject": "import BaselineProof\nimport ChangedResult\nexample : ExactProof ChangedResult.subject BaselineModel.claim := baselinePinned\n"
+    },
+    "models": {
+      "baseline": {
+        "axioms": [
+          "'BaselineModel.exitValue' depends on axioms: [propext, Quot.sound]",
+          "'BaselineModel.decreaseAndRange' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        ],
+        "contract_axioms": [
+          "'baselinePinned' depends on axioms: [propext, Quot.sound]"
+        ],
+        "exact_subject_sha256": "9f69a21b1c4c74c28e2ad55ea7dbb5f8777d319290b623013528904450f6dbae",
+        "interpreted_observations": [
+          {
+            "argument": 0,
+            "result": 0,
+            "steps": 0
+          },
+          {
+            "argument": 1,
+            "result": 0,
+            "steps": 1
+          },
+          {
+            "argument": 2,
+            "result": 0,
+            "steps": 2
+          },
+          {
+            "argument": 3,
+            "result": 0,
+            "steps": 3
+          },
+          {
+            "argument": 4,
+            "result": 0,
+            "steps": 4
+          },
+          {
+            "argument": 5,
+            "result": 0,
+            "steps": 5
+          },
+          {
+            "argument": 6,
+            "result": 0,
+            "steps": 6
+          },
+          {
+            "argument": 7,
+            "result": 0,
+            "steps": 7
+          },
+          {
+            "argument": 8,
+            "result": 0,
+            "steps": 8
+          }
+        ],
+        "module_sha256": "5cfbfdc006037af9b2ab8506235da0b8816aeb8672161817805cf0c27e75db76"
+      },
+      "changed-result": {
+        "axioms": [
+          "'ChangedResult.exitValue' depends on axioms: [propext, Quot.sound]",
+          "'ChangedResult.decreaseAndRange' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        ],
+        "contract_obligation": "kernel-refused-with-1-equals-0",
+        "exact_subject_sha256": "d8563ff64955a82a5d385321a943398c7103a77461aef3fae594af5cf0d627a7",
+        "interpreted_observations": [
+          {
+            "argument": 0,
+            "result": 1,
+            "steps": 0
+          },
+          {
+            "argument": 1,
+            "result": 1,
+            "steps": 1
+          },
+          {
+            "argument": 2,
+            "result": 1,
+            "steps": 2
+          },
+          {
+            "argument": 3,
+            "result": 1,
+            "steps": 3
+          },
+          {
+            "argument": 4,
+            "result": 1,
+            "steps": 4
+          },
+          {
+            "argument": 5,
+            "result": 1,
+            "steps": 5
+          },
+          {
+            "argument": 6,
+            "result": 1,
+            "steps": 6
+          },
+          {
+            "argument": 7,
+            "result": 1,
+            "steps": 7
+          },
+          {
+            "argument": 8,
+            "result": 1,
+            "steps": 8
+          }
+        ],
+        "module_sha256": "1fcf6f50ea20c5f83cff67e0f54f57808049194cc5adbc0e52420a2b0f0178cd"
+      },
+      "stalled": {
+        "decrease_obligation": "kernel-refused",
+        "exact_subject_sha256": "b006ad160b984fa14a936ad3561dcf9589b7082f1bc4e6d456fa4364f7e445e1",
+        "positive_input_witness": {
+          "remaining_after": 1,
+          "remaining_before": 1
+        }
+      }
+    },
+    "wrong_binding_of_valid_proof": "kernel-refused"
+  },
+  "python": "3.12.14",
+  "schema": "llmlang.rt32.production-spg-countdown.v1",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "variants": {
+    "baseline": {
+      "commit": {
+        "code": "VerificationFailed",
+        "message": "required obligations are unsupported",
+        "publication_absent": true
+      },
+      "native_build": "unattempted-required-gate-blocked",
+      "plain_apply_refusal": {
+        "code": "ValidationFailed",
+        "message": "scalar body line 1, column 7: expected a plain immutable local name"
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "39d19a926a4a1bb0ca959001c4e1f88452a9b088bb517f7149a452bcd682c556",
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "os": "",
+          "version_hash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "body": {
+          "arch": "",
+          "canonical_body": "{ let mut remaining = n; while remaining > 0u64 { remaining = remaining - 1u64; } remaining }",
+          "function_signature_hash": "8afaa4be812914c7795c7e604f838086d32633fffe76af467b006f789b074193",
+          "impl_hash": "39d19a926a4a1bb0ca959001c4e1f88452a9b088bb517f7149a452bcd682c556",
+          "os": "",
+          "provided_contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a"
+        },
+        "contract": {
+          "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+          "contract_kind": "function",
+          "review_records": [],
+          "user_request_texts": []
+        },
+        "domain_max": 8,
+        "exit_offset": 0,
+        "expected_result": 0,
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_countdown"
+          },
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "version_hash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "interface": {
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "name": "countdown",
+          "public_contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1"
+        },
+        "rules": [
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "kind": "ensures",
+            "predicate": "result == 0",
+            "rule_hash": "51fd42898a00be114ff3c00cd87342b069109ab4e2b71181d0b9ff40ab69f28d"
+          },
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "kind": "requires",
+            "predicate": "n <= 8",
+            "rule_hash": "5d56a97ce827a49f252a66fb9eb63291e86d15bd4b07c61a1fd3feea8996d689"
+          }
+        ],
+        "signature": {
+          "function_signature_content": "safe (n: U64) -> U64",
+          "function_signature_hash": "8afaa4be812914c7795c7e604f838086d32633fffe76af467b006f789b074193"
+        },
+        "stride": 1
+      },
+      "verification": {
+        "checks": [],
+        "no_behavioral_obligations": [],
+        "primitive_boundaries": [],
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "implementation_hash": "39d19a926a4a1bb0ca959001c4e1f88452a9b088bb517f7149a452bcd682c556",
+            "kind": "body_conformance",
+            "reason": "the verifier has no model for this callable signature and body"
+          },
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "implementation_hash": "39d19a926a4a1bb0ca959001c4e1f88452a9b088bb517f7149a452bcd682c556",
+            "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ]
+      },
+      "workspace_snapshot_id": null
+    },
+    "changed-result": {
+      "commit": null,
+      "native_build": "unattempted-required-gate-blocked",
+      "plain_apply_refusal": {
+        "code": "ValidationFailed",
+        "message": "scalar body line 1, column 7: expected a plain immutable local name"
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "19c95e5063c84a2f46f4c14d72ff96bf2a838940c027621cf1f4ccb4cbcdd0a8",
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "os": "",
+          "version_hash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "body": {
+          "arch": "",
+          "canonical_body": "{ let mut remaining = n; while remaining > 0u64 { remaining = remaining - 1u64; } remaining + 1u64 }",
+          "function_signature_hash": "8afaa4be812914c7795c7e604f838086d32633fffe76af467b006f789b074193",
+          "impl_hash": "19c95e5063c84a2f46f4c14d72ff96bf2a838940c027621cf1f4ccb4cbcdd0a8",
+          "os": "",
+          "provided_contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a"
+        },
+        "contract": {
+          "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+          "contract_kind": "function",
+          "review_records": [],
+          "user_request_texts": []
+        },
+        "domain_max": 8,
+        "exit_offset": 1,
+        "expected_result": 0,
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_countdown"
+          },
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "version_hash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "interface": {
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "name": "countdown",
+          "public_contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1"
+        },
+        "rules": [
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "kind": "ensures",
+            "predicate": "result == 0",
+            "rule_hash": "51fd42898a00be114ff3c00cd87342b069109ab4e2b71181d0b9ff40ab69f28d"
+          },
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "kind": "requires",
+            "predicate": "n <= 8",
+            "rule_hash": "5d56a97ce827a49f252a66fb9eb63291e86d15bd4b07c61a1fd3feea8996d689"
+          }
+        ],
+        "signature": {
+          "function_signature_content": "safe (n: U64) -> U64",
+          "function_signature_hash": "8afaa4be812914c7795c7e604f838086d32633fffe76af467b006f789b074193"
+        },
+        "stride": 1
+      },
+      "verification": {
+        "checks": [],
+        "no_behavioral_obligations": [],
+        "primitive_boundaries": [],
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "implementation_hash": "19c95e5063c84a2f46f4c14d72ff96bf2a838940c027621cf1f4ccb4cbcdd0a8",
+            "kind": "body_conformance",
+            "reason": "the verifier has no model for this callable signature and body"
+          },
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "implementation_hash": "19c95e5063c84a2f46f4c14d72ff96bf2a838940c027621cf1f4ccb4cbcdd0a8",
+            "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ]
+      },
+      "workspace_snapshot_id": null
+    },
+    "stalled": {
+      "commit": null,
+      "native_build": "unattempted-required-gate-blocked",
+      "plain_apply_refusal": {
+        "code": "ValidationFailed",
+        "message": "scalar body line 1, column 7: expected a plain immutable local name"
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "6010d8e9a8cf74e1261cb26f8c8ecf5cf19aa101f7bcc917a6c893c5b9bd1b4c",
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "os": "",
+          "version_hash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "body": {
+          "arch": "",
+          "canonical_body": "{ let mut remaining = n; while remaining > 0u64 { remaining = remaining - 0u64; } remaining }",
+          "function_signature_hash": "8afaa4be812914c7795c7e604f838086d32633fffe76af467b006f789b074193",
+          "impl_hash": "6010d8e9a8cf74e1261cb26f8c8ecf5cf19aa101f7bcc917a6c893c5b9bd1b4c",
+          "os": "",
+          "provided_contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a"
+        },
+        "contract": {
+          "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+          "contract_kind": "function",
+          "review_records": [],
+          "user_request_texts": []
+        },
+        "domain_max": 8,
+        "exit_offset": 0,
+        "expected_result": 0,
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_countdown"
+          },
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "version_hash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "interface": {
+          "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+          "name": "countdown",
+          "public_contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1"
+        },
+        "rules": [
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "kind": "ensures",
+            "predicate": "result == 0",
+            "rule_hash": "51fd42898a00be114ff3c00cd87342b069109ab4e2b71181d0b9ff40ab69f28d"
+          },
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "kind": "requires",
+            "predicate": "n <= 8",
+            "rule_hash": "5d56a97ce827a49f252a66fb9eb63291e86d15bd4b07c61a1fd3feea8996d689"
+          }
+        ],
+        "signature": {
+          "function_signature_content": "safe (n: U64) -> U64",
+          "function_signature_hash": "8afaa4be812914c7795c7e604f838086d32633fffe76af467b006f789b074193"
+        },
+        "stride": 0
+      },
+      "verification": {
+        "checks": [],
+        "no_behavioral_obligations": [],
+        "primitive_boundaries": [],
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "implementation_hash": "6010d8e9a8cf74e1261cb26f8c8ecf5cf19aa101f7bcc917a6c893c5b9bd1b4c",
+            "kind": "body_conformance",
+            "reason": "the verifier has no model for this callable signature and body"
+          },
+          {
+            "contract_hash": "16318343f50cb1b6e2e8dcbcd85921b64a23a94921396d8faac06bdd404ee16a",
+            "implementation_hash": "6010d8e9a8cf74e1261cb26f8c8ecf5cf19aa101f7bcc917a6c893c5b9bd1b4c",
+            "interface_hash": "4672fdc30440cff3e7f611a3f6e7c0ca1ec5736883523354e6b6b1a30643889c",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ]
+      },
+      "workspace_snapshot_id": null
+    }
+  }
+}

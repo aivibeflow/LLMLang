@@ -1,0 +1,175 @@
+{
+  "findings": {
+    "T14": {
+      "archived_prices": 160004,
+      "recovery_modes": 4,
+      "successful_resume_modes": 2
+    },
+    "T15": {
+      "always_exclusive": {
+        "both": 76558
+      },
+      "reference": {},
+      "stacked_exclusive": {
+        "amount": 78646
+      },
+      "wrong_tie_tag": {
+        "tag": 24
+      }
+    },
+    "T16": {
+      "per_call_rounding": {
+        "faults": {
+          "partitions": 27035,
+          "steps": 58732
+        },
+        "partitions": 32193,
+        "steps": 145152
+      },
+      "reference": {
+        "faults": {},
+        "partitions": 32193,
+        "steps": 145152
+      },
+      "remaining_balance": {
+        "faults": {
+          "partitions": 11888,
+          "steps": 25294
+        },
+        "partitions": 32193,
+        "steps": 145152
+      }
+    },
+    "T17": {
+      "misdirected_cent": {
+        "faults": {
+          "positions": 115184,
+          "vectors": 57592
+        },
+        "positions": 264501,
+        "vectors": 67882
+      },
+      "reference": {
+        "faults": {},
+        "positions": 264501,
+        "vectors": 67882
+      },
+      "reverse_ties": {
+        "faults": {
+          "positions": 27076,
+          "vectors": 13230
+        },
+        "positions": 264501,
+        "vectors": 67882
+      }
+    }
+  },
+  "inputs": {
+    "research/language-design/RT-01/RT-01-T14-POLICY-CUTOVER.md": {
+      "git_blob": "1d8ae30a01edd2daf7600d723581ff94fbcafe69",
+      "sha256": "6d9755fdf1ccb1b02f4146e83ca7e861eb0f8a5a70f09e5f1ada90d687d10627"
+    },
+    "research/language-design/RT-01/RT-01-T15-PROMOTION-CHOICE.md": {
+      "git_blob": "b55de4077726075371d7fd2244bdb04f44bfed53",
+      "sha256": "631f293a521a925de95ef6e19a17903c1173c40db9b017fb7ebeeca55c7dcb1b"
+    },
+    "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md": {
+      "git_blob": "8ab76c6b2230e9acee25ef6bda47c8e320957250",
+      "sha256": "f19c9a03bbbae8a18b573cabbf1a05be050a7b59752c2d2bdea24f6d724c38ca"
+    },
+    "research/language-design/RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md": {
+      "git_blob": "adfe2b68d6f77ef9f79596b258de05ec36557396",
+      "sha256": "dae36ed785198eea6c5e0526e55f2d34269d1ee453dde910806017c80256a973"
+    },
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/evidence.json": {
+      "git_blob": "f3a917213efccb322d058f08f910b34e680cbcf0",
+      "sha256": "5ca01cb5c39b770a8686c0b2c16f7dd2d0d1be5f996da7470cca2d16e373da8c"
+    },
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/generated/policy-1.words.gz": {
+      "git_blob": "96aefd1e590246f8575f1b1df484259213f315da",
+      "sha256": "ad4a9c1fe7665a46ee0788c05b9116c3cdcfe2ff427b39b5c657a3bf8d3ffc9e"
+    },
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/generated/policy-2.words.gz": {
+      "git_blob": "3e31df33f33b517ba4291eb37038e83aa5c54a40",
+      "sha256": "2843f3a727328015f17490a15f09aa2a144702b34008e1da87a70680b480c412"
+    },
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/evidence.json": {
+      "git_blob": "804d475f82e99a3f8d30e8f7ec9dda9f6fa3553b",
+      "sha256": "d305779a91ba185535c0a5a4fbbc30110da5fcc04c7a1c3a4406b285cffbc2bf"
+    },
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/generated/always_exclusive.words.gz": {
+      "git_blob": "aa58b96416e5425049de84e3f9382e32f6a95e0c",
+      "sha256": "f3818f91c1b231753b67b9d252a276cea44368d4c965dfa66e9b31a1afe8354e"
+    },
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/generated/reference.words.gz": {
+      "git_blob": "2b73cabb8fa623d2c9d4b9f4787eca689cc9d79a",
+      "sha256": "37beca1ed4f9a50b5ad8e679beb78f76d4ecc82e4ae39b68f3194d599cc546aa"
+    },
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/generated/stacked_exclusive.words.gz": {
+      "git_blob": "6b9dae5467656b23471550aa487046ab5beee50f",
+      "sha256": "7e1e3894abf10161271ed3b2d4b3641c927ff671018ef6cb032fd3b528d0b4c2"
+    },
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/generated/wrong_tie_tag.words.gz": {
+      "git_blob": "805ff256264648be3f4cb57df2575edfdec145df",
+      "sha256": "03abe177763f485981532933086f261fa7902e72c7597dba627468f1f7cf79fd"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/evidence.json": {
+      "git_blob": "40f6b42920db0917377e58743e4c0d59d5fa142d",
+      "sha256": "c2dfccfeaf88441429cb13ef954f7886e69d6a4b83b2870ddf333a138dbb2447"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/per_call_rounding-ground.bpl": {
+      "git_blob": "384716bdcbdc01b9a9b7ee922fade90c412b994b",
+      "sha256": "946e37e0baa15f041345e3d773494504bced9e438883a42a9b8ffcddcb277323"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/per_call_rounding.bpl": {
+      "git_blob": "565e42571d5f67d1bfbda156f2324cb905c11b7c",
+      "sha256": "525e510d7b610e3bd9feb359ede4aecfd76fc3c71dd22808a99937af2c03e0ef"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/per_call_rounding.jsonl.gz": {
+      "git_blob": "4ea5bc302c8a314ddc446f39b4da5b2fac326ed1",
+      "sha256": "2931427ef8ee6ee53c1ea3afc9ef5ac319b05a69dc7ac5d35a30bf0c784c7947"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/reference-ground.bpl": {
+      "git_blob": "ebfa3f30633399533ac45465ec95b1d33d95f994",
+      "sha256": "64ea23ae50139caafd74b879ccf9ac7a3f4bbd51b111a7b970370e77877a2048"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/reference.bpl": {
+      "git_blob": "44d7f7e1c83a3361b2e696573176e26b1c2b4830",
+      "sha256": "903ec9e8db38a02d6da13cd77e518603970d0e21e374c9144341e1ae46621db2"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/reference.jsonl.gz": {
+      "git_blob": "91cd81e35d407f806bbe97463cabc3a831992a7b",
+      "sha256": "b131acc1c789f38845f79c70867dfd86e2d561335625229d68ae72ef9c63da86"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/remaining_balance-ground.bpl": {
+      "git_blob": "b8aca9945648601b44b1e7a5c66fc4f93486f011",
+      "sha256": "fcb2615ea0023cb3080203aa491ae06fdbea042290ee99e0398937ea2b429cb5"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/remaining_balance.bpl": {
+      "git_blob": "3bf7bec4bcad4d9bd0e044d46e69ccf949bb8c3a",
+      "sha256": "1b104aa8cc6d51533d8888c8695cea03d08d1b1dcaa5c2fafd1e6f54ff1d4588"
+    },
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/remaining_balance.jsonl.gz": {
+      "git_blob": "19954c3a1d8f3d59ee83d5b9e8cee5c22592b5f7",
+      "sha256": "633a5750a8f6db82dceb62f8df4c64231b6e46cd0ae0cb2586941f4887ea806d"
+    },
+    "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/evidence.json": {
+      "git_blob": "cb019f12ef8663611a6873bc92f3d166e881736a",
+      "sha256": "93d336498fa9418ffaeeadfa8f91d35ed6c12edf6d094643800be217535cc821"
+    },
+    "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/generated/misdirected_cent.jsonl.gz": {
+      "git_blob": "0d6b6fe57e6590d67e2982a7a38c57eb2383d852",
+      "sha256": "27dbca3f37f1dbe55b155f85b0773d44c0265596ae7ada9fc887ded652f2cd7f"
+    },
+    "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/generated/reference.jsonl.gz": {
+      "git_blob": "1865d37ab54081f5d108cb6b13c44d16822ef9b0",
+      "sha256": "864b3bdc0bfbc7bda2126e676f6a3ee6210c026121b0a4e3419bd57d8439e4e6"
+    },
+    "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/generated/reverse_ties.jsonl.gz": {
+      "git_blob": "dee7801a7bf505f1cad7d16e3e757a8db74306e7",
+      "sha256": "7b127ffa5e3fc79b81f58fe2d70bc201d75a11137e7e972d534d2f136751aa8c"
+    }
+  },
+  "python": "3.12.14",
+  "revision": "2851dd71a397ddfbaeec18e0284bf2e39a19b347"
+}

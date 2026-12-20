@@ -1,0 +1,29 @@
+{
+  "forward": {
+    "canonicalBody": "{ return receiver; }"
+  },
+  "open_source": {
+    "canonicalBody": "{ region_read(receiver, |view| view.left.balance) }"
+  },
+  "open_destination": {
+    "canonicalBody": "{ region_read(receiver, |view| view.right.balance) }"
+  },
+  "open_consume": {
+    "canonicalBody": "{ region_read(&receiver, |view| view.left.balance) }"
+  },
+  "settled_source": {
+    "canonicalBody": "{ region_read(receiver, |view| view.debit.balance) }"
+  },
+  "settled_destination": {
+    "canonicalBody": "{ region_read(receiver, |view| view.credit.balance) }"
+  },
+  "settled_consume": {
+    "canonicalBody": "{ region_read(&receiver, |view| view.debit.balance) }"
+  },
+  "literal_factory": {
+    "canonicalBody": "{ region_admit(\"$settled_domain\", \"$settled_record\", record::nominal_rt04::Settled {\n    debit: record::nominal_rt04::Account { balance: 6i64 },\n    credit: record::nominal_rt04::Account { balance: 7i64 },\n    pad: 99i64,\n}, [(\"debit_role\", \"debit\"), (\"credit_role\", \"credit\")]) }"
+  },
+  "entry": {
+    "canonicalBody": "{\n    let Some(owner) = region_admit(\"$open_domain\", \"$open_record\", record::nominal_rt04::Open {\n        left: record::nominal_rt04::Account { balance: 9i64 },\n        right: record::nominal_rt04::Account { balance: 4i64 },\n    }, [(\"payer\", \"left\"), (\"payee\", \"right\")]) else { return -1i64; };\n    let source = nominal_rt04::open_source(&owner);\n    let destination = nominal_rt04::open_destination(&owner);\n    let consumed = nominal_rt04::open_consume(owner);\n    let amount = if mode == 0i64 { 2i64 } else if mode == 1i64 { 3i64 } else { 4i64 };\n    let proposed_source = source - amount;\n    let proposed_destination = destination + amount + drift;\n    let before = source + 16i64 * destination + 256i64 * consumed;\n    let Some(replacement) = region_admit(\"$settled_domain\", \"$settled_record\", record::nominal_rt04::Settled {\n        debit: record::nominal_rt04::Account { balance: proposed_source },\n        credit: record::nominal_rt04::Account { balance: proposed_destination },\n        pad: 99i64,\n    }, [(\"debit_role\", \"debit\"), (\"credit_role\", \"credit\")]) else {\n        return before + 4096i64 * proposed_source + 65536i64 * proposed_destination;\n    };\n    let debit = nominal_rt04::settled_source(&replacement);\n    let credit = nominal_rt04::settled_destination(&replacement);\n    let terminal = nominal_rt04::settled_consume(replacement);\n    before + 4096i64 * proposed_source + 65536i64 * proposed_destination +\n        1048576i64 + 16777216i64 * debit + 268435456i64 * credit + 4294967296i64 * terminal\n}"
+  }
+}

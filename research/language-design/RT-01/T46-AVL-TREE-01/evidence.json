@@ -1,0 +1,2708 @@
+{
+  "axioms": [
+    "'AVLStudy.scan_exact' depends on axioms: [propext]",
+    "'AVLStudy.key_count' depends on axioms: [propext, Quot.sound]",
+    "'AVLStudy.child_ranks' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.left_keys' depends on axioms: [propext]",
+    "'AVLStudy.right_keys' depends on axioms: [propext]",
+    "'AVLStudy.rebalance_keys' depends on axioms: [propext]",
+    "'AVLStudy.rebalance_local' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.insertion_avl' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.insertion_count' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.insertion_order' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.insertion_flag' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.unchanged_when_refused' depends on axioms: [propext]",
+    "'AVLStudy.completed_insert' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.arena_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AVLStudy.omitted_child' does not depend on any axioms",
+    "'AVLStudy.examples' depends on axioms: [propext]"
+  ],
+  "capacity": 12,
+  "keys": [
+    -2147483648,
+    -20,
+    -8,
+    -2,
+    0,
+    3,
+    9,
+    20,
+    2147483647
+  ],
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T46-balanced-search-tree.md": "19f3bcb4b4765e507610be720684fc1734fb708f9af0b6a706cd1ceefa7ec570",
+    "research/language-design/RT-01/T46-AVL-TREE-01/Tree.lean": "7c984bb665e9432d4e2a84a7a96e698ecb16ea7ac6735f88f0b697196f95c578",
+    "research/language-design/RT-01/T46-AVL-TREE-01/height.llmlang": "ac6f297a1584847262b15920336d07303077af65693bae1aad8d25c7706c8175",
+    "research/language-design/RT-01/T46-AVL-TREE-01/insert.llmlang": "0cb5961a278dab979048f2d482f123b043f65d16f6ddbd8848aa138b90b32a4b",
+    "research/language-design/RT-01/T46-AVL-TREE-01/refresh.llmlang": "e8c1b063cb8c48838d64a5d80fa8f5aa7070d145cb78132c3c06b489dfc6f3e2",
+    "research/language-design/RT-01/T46-AVL-TREE-01/rotate.llmlang": "11d26eab21ed3363c83b21a1b8bfba9140f38e71386bd71524829602f76b5ff4",
+    "research/language-design/RT-01/T46-AVL-TREE-01/run.py": "e2d37e2ed355e47d31cef8527d01af165200a82984312ac74143a7b4590589d0",
+    "research/language-design/RT-01/T46-AVL-TREE-01/scan.llmlang": "19c314d223783a6e7baa8ac1c4fb77fcbe5986b3f25a893558959bba4f0a5db4"
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "variants": {
+    "lost_middle": {
+      "binding": "94a699768219ab14138e499b71c63d4ab164bbd5ce5f957c31b8a0c171548e7f",
+      "builds": {
+        "O0": {
+          "counts": {
+            "LL": 1056,
+            "LL_middle": 168,
+            "LR": 1056,
+            "LR_middle": 168,
+            "RL": 1056,
+            "RL_middle": 168,
+            "RR": 1056,
+            "RR_middle": 168,
+            "cases": 21366,
+            "detached": 672,
+            "duplicate": 12501,
+            "entry_scans": 4748,
+            "entry_wrong_scan": 0,
+            "imbalanced_shape": 0,
+            "inserted": 8865,
+            "lost_membership": 672,
+            "traversed": 120702,
+            "wrong_scan": 0
+          },
+          "digest": "5cb6ab1341cb1349cc0679ee8e754dbef0c2c50c4f81a26ea65d8b0cc4aaf7c3",
+          "examples": {
+            "lost_membership": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_LL": [
+              [
+                0,
+                [
+                  -8,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -2,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -20,
+              [
+                -8,
+                [
+                  -2147483648,
+                  null,
+                  [
+                    -20,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_LR": [
+              [
+                0,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_RL": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_RR": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ]
+          }
+        },
+        "O3": {
+          "counts": {
+            "LL": 1056,
+            "LL_middle": 168,
+            "LR": 1056,
+            "LR_middle": 168,
+            "RL": 1056,
+            "RL_middle": 168,
+            "RR": 1056,
+            "RR_middle": 168,
+            "cases": 21366,
+            "detached": 672,
+            "duplicate": 12501,
+            "entry_scans": 4748,
+            "entry_wrong_scan": 0,
+            "imbalanced_shape": 0,
+            "inserted": 8865,
+            "lost_membership": 672,
+            "traversed": 120702,
+            "wrong_scan": 0
+          },
+          "digest": "5cb6ab1341cb1349cc0679ee8e754dbef0c2c50c4f81a26ea65d8b0cc4aaf7c3",
+          "examples": {
+            "lost_membership": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_LL": [
+              [
+                0,
+                [
+                  -8,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -2,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -20,
+              [
+                -8,
+                [
+                  -2147483648,
+                  null,
+                  [
+                    -20,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_LR": [
+              [
+                0,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_RL": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ],
+            "transferred_middle_RR": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 1
+              }
+            ]
+          }
+        }
+      },
+      "subject": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "objects": {
+          "height": {
+            "body": "{\n    if root < 0i64 { return 0i64; }\n    unsafe { *c_offset(cells, root * 5i64 + 4i64) }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+                  "caller_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "47ec3410f0e4885f03ffdbbb8eabe2d85972af192941fd89d07a0c17b0837836",
+                  "verification_context_hash": "f8efa0be6bf5cd3ff9f9468ecba59c6eeb818ca287de5dba490cc39c4d530cc1"
+                },
+                {
+                  "callee_impl_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "6f80f94d5629856b7417cfd532b633e569f4006638634e3e6ff469ca25c1624f",
+                  "verification_context_hash": "f8efa0be6bf5cd3ff9f9468ecba59c6eeb818ca287de5dba490cc39c4d530cc1"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:59b26b5904fa02342cb27a56960282ab8931bf97aaa42423f2c88f1d72a37a5f",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [],
+              "RequiredContract": []
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64) -> I64",
+              "function_signature_hash": "8a84bacde2abeae382a6974a76959ed5dd72cc585250f965b2dbb0116616590c"
+            }
+          },
+          "insert": {
+            "body": "{\n    unsafe {\n        let before = *used;\n        if root < 0i64 {\n            let free = before * 5i64;\n            *c_offset(cells, free) = key as I64;\n            *c_offset(cells, free + 1i64) = -1i64;\n            *c_offset(cells, free + 2i64) = -1i64;\n            *c_offset(cells, free + 3i64) = 1i64;\n            *c_offset(cells, free + 4i64) = 1i64;\n            *used = before + 1i64;\n            return before;\n        }\n        let base = root * 5i64;\n        let current = *c_offset(cells, base);\n        if current == key as I64 { return root; }\n        let side = if (key as I64) < current { 1i64 } else { 2i64 };\n        let old_child = *c_offset(cells, base + side);\n        let child = t46_avl::insert(cells, used, old_child, key);\n        if *used == before { return root; }\n        *c_offset(cells, base + side) = child;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let lh = t46_avl::height(cells, left);\n        let rh = t46_avl::height(cells, right);\n        if lh > rh + 1i64 {\n            let ll = *c_offset(cells, left * 5i64 + 1i64);\n            let lr = *c_offset(cells, left * 5i64 + 2i64);\n            if t46_avl::height(cells, lr) > t46_avl::height(cells, ll) {\n                *c_offset(cells, base + 1i64) = t46_avl::rotate(cells, left, true);\n            }\n            return t46_avl::rotate(cells, root, false);\n        }\n        if rh > lh + 1i64 {\n            let rl = *c_offset(cells, right * 5i64 + 1i64);\n            let rr = *c_offset(cells, right * 5i64 + 2i64);\n            if t46_avl::height(cells, rl) > t46_avl::height(cells, rr) {\n                *c_offset(cells, base + 2i64) = t46_avl::rotate(cells, right, false);\n            }\n            return t46_avl::rotate(cells, root, true);\n        }\n        t46_avl::refresh(cells, root)\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "66f5c683c6efae02461e995930d60bb00d691be3bb4fbdfdd4c1817911323ed3",
+                  "verification_context_hash": "e32e77e30159094bc3adafcb4b8f51522ab3b621e14d5dcae3d0c2c074e16cec"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:b092d3c7ee0f58f40598501b41aaddcbd134f1e207e08322fadb052b39b6d22b",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "ac73a061bcc64a49a443f4d9af8659e055d7ec4f2f4cf600c2153ec6db936192",
+                "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, used: CMutPtr<I64>, root: I64, key: I32) -> I64",
+              "function_signature_hash": "d8bfe4396f87c30a4d508592819557fb9d04461882dcf7db96346511f0f05bc3"
+            }
+          },
+          "refresh": {
+            "body": "{\n    unsafe {\n        let base = root * 5i64;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let lh = t46_avl::height(cells, left);\n        let rh = t46_avl::height(cells, right);\n        let ls = if left < 0i64 { 0i64 } else { *c_offset(cells, left * 5i64 + 3i64) };\n        let rs = if right < 0i64 { 0i64 } else { *c_offset(cells, right * 5i64 + 3i64) };\n        *c_offset(cells, base + 3i64) = 1i64 + ls + rs;\n        *c_offset(cells, base + 4i64) = 1i64 + if lh > rh { lh } else { rh };\n        root\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "85461847009e949d508d3f37caa831224fcb6880978b7e27772f74ba358091f4",
+                  "verification_context_hash": "8536563c61d6f436def24a1a875e76932a3a4c54c295f831316a4b76bdce4e61"
+                },
+                {
+                  "callee_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_impl_hash": "ac73a061bcc64a49a443f4d9af8659e055d7ec4f2f4cf600c2153ec6db936192",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "f07479d0ed906a9ec341213ae8f4155e9b7b23db9a914311fdc69a1e33220901",
+                  "verification_context_hash": "8536563c61d6f436def24a1a875e76932a3a4c54c295f831316a4b76bdce4e61"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:eaf95f185608bec71b8cb37f84886eaf0a9dd11244b25fbceea8678aacb91d82",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64) -> I64",
+              "function_signature_hash": "8a84bacde2abeae382a6974a76959ed5dd72cc585250f965b2dbb0116616590c"
+            }
+          },
+          "rotate": {
+            "body": "{\n    unsafe {\n        let toward = if leftward { 2i64 } else { 1i64 };\n        let back = 3i64 - toward;\n        let edge = root * 5i64 + toward;\n        let pivot = *c_offset(cells, edge);\n        let moved_edge = pivot * 5i64 + back;\n        let middle = *c_offset(cells, moved_edge);\n        *c_offset(cells, edge) = -1i64;\n        *c_offset(cells, moved_edge) = root;\n        t46_avl::refresh(cells, root);\n        t46_avl::refresh(cells, pivot)\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "ac73a061bcc64a49a443f4d9af8659e055d7ec4f2f4cf600c2153ec6db936192",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "ff6aeddb2de1770e4ba7000dec5a9df12a7a33e7a062f18b27269faae599b230",
+                  "verification_context_hash": "d740ceb95fa52c451050b9f96810663b12b747006274537978d52e1ee62fa0dd"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "ac73a061bcc64a49a443f4d9af8659e055d7ec4f2f4cf600c2153ec6db936192",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:2660803c9e4009a640ed3f748c0a0d71bd637d90d24773ed72c45a8846d8f7b3",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "ac73a061bcc64a49a443f4d9af8659e055d7ec4f2f4cf600c2153ec6db936192",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64, leftward: Bool) -> I64",
+              "function_signature_hash": "33c2fbe2eb5fce5ab8d5e33a9d5412a8a18e068cfa268816e02f128708fb35c0"
+            }
+          },
+          "scan": {
+            "body": "{\n    if root < 0i64 { return 0u64; }\n    unsafe {\n        let base = root * 5i64;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let before = t46_avl::scan(cells, left, out);\n        *c_offset(out, before as I64) = *c_offset(cells, base);\n        let after = t46_avl::scan(cells, right, c_offset(out, before as I64 + 1i64));\n        before + 1u64 + after\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+                  "caller_impl_hash": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "e61af939e193bcc6e829582338863104f78db943ffd9c4b44cd1eeeb2da4a26d",
+                  "verification_context_hash": "ccb4388118192f136e322530e781056d9a760fc60fb8b0beff1fca8ab8cb2a1d"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:0ef876bfb66d7fd345369f7ba2e25a94dec8720de10a32656d4ca2816dc26965",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CConstPtr<I64>, root: I64, out: CMutPtr<I64>) -> U64",
+              "function_signature_hash": "fef24d39271e66217ef3955b44a396c03ae43c60dc6123225d9f59e595204e37"
+            }
+          }
+        },
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "omitted_child": {
+      "binding": "245a31633446c7431ec301b447265cdae9198ea106f69e4cde79fd5ea432e290",
+      "builds": {
+        "O0": {
+          "counts": {
+            "LL": 1056,
+            "LL_middle": 168,
+            "LR": 1056,
+            "LR_middle": 168,
+            "RL": 1056,
+            "RL_middle": 168,
+            "RR": 1056,
+            "RR_middle": 168,
+            "cases": 21366,
+            "detached": 0,
+            "duplicate": 12501,
+            "entry_scans": 4748,
+            "entry_wrong_scan": 4728,
+            "imbalanced_shape": 0,
+            "inserted": 8865,
+            "lost_membership": 0,
+            "traversed": 121710,
+            "wrong_scan": 21348
+          },
+          "digest": "84f82bceaba782fbfdf576f2fe56594736347ff305b1c6e09d521a9ae74c6f95",
+          "examples": {
+            "transferred_middle_LL": [
+              [
+                0,
+                [
+                  -8,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -2,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -20,
+              [
+                -8,
+                [
+                  -2147483648,
+                  null,
+                  [
+                    -20,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -8,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_LR": [
+              [
+                0,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2147483648,
+                -8,
+                -2147483648,
+                -20,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RL": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2147483648,
+                -8,
+                -2147483648,
+                -20,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RR": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2147483648,
+                -2,
+                -2147483648,
+                -20,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "wrong_scan": [
+              [
+                -2147483648,
+                null,
+                null
+              ],
+              -20,
+              [
+                -2147483648,
+                null,
+                [
+                  -20,
+                  null,
+                  null
+                ]
+              ],
+              1,
+              [],
+              [
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ]
+          }
+        },
+        "O3": {
+          "counts": {
+            "LL": 1056,
+            "LL_middle": 168,
+            "LR": 1056,
+            "LR_middle": 168,
+            "RL": 1056,
+            "RL_middle": 168,
+            "RR": 1056,
+            "RR_middle": 168,
+            "cases": 21366,
+            "detached": 0,
+            "duplicate": 12501,
+            "entry_scans": 4748,
+            "entry_wrong_scan": 4728,
+            "imbalanced_shape": 0,
+            "inserted": 8865,
+            "lost_membership": 0,
+            "traversed": 121710,
+            "wrong_scan": 21348
+          },
+          "digest": "84f82bceaba782fbfdf576f2fe56594736347ff305b1c6e09d521a9ae74c6f95",
+          "examples": {
+            "transferred_middle_LL": [
+              [
+                0,
+                [
+                  -8,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -2,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -20,
+              [
+                -8,
+                [
+                  -2147483648,
+                  null,
+                  [
+                    -20,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -8,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_LR": [
+              [
+                0,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2147483648,
+                -8,
+                -2147483648,
+                -20,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RL": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2147483648,
+                -8,
+                -2147483648,
+                -20,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RR": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -2147483648,
+                -2,
+                -2147483648,
+                -20,
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "wrong_scan": [
+              [
+                -2147483648,
+                null,
+                null
+              ],
+              -20,
+              [
+                -2147483648,
+                null,
+                [
+                  -20,
+                  null,
+                  null
+                ]
+              ],
+              1,
+              [],
+              [
+                -2147483648
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ]
+          }
+        }
+      },
+      "subject": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "objects": {
+          "height": {
+            "body": "{\n    if root < 0i64 { return 0i64; }\n    unsafe { *c_offset(cells, root * 5i64 + 4i64) }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+                  "caller_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "47ec3410f0e4885f03ffdbbb8eabe2d85972af192941fd89d07a0c17b0837836",
+                  "verification_context_hash": "f8efa0be6bf5cd3ff9f9468ecba59c6eeb818ca287de5dba490cc39c4d530cc1"
+                },
+                {
+                  "callee_impl_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "6f80f94d5629856b7417cfd532b633e569f4006638634e3e6ff469ca25c1624f",
+                  "verification_context_hash": "f8efa0be6bf5cd3ff9f9468ecba59c6eeb818ca287de5dba490cc39c4d530cc1"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:59b26b5904fa02342cb27a56960282ab8931bf97aaa42423f2c88f1d72a37a5f",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [],
+              "RequiredContract": []
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64) -> I64",
+              "function_signature_hash": "8a84bacde2abeae382a6974a76959ed5dd72cc585250f965b2dbb0116616590c"
+            }
+          },
+          "insert": {
+            "body": "{\n    unsafe {\n        let before = *used;\n        if root < 0i64 {\n            let free = before * 5i64;\n            *c_offset(cells, free) = key as I64;\n            *c_offset(cells, free + 1i64) = -1i64;\n            *c_offset(cells, free + 2i64) = -1i64;\n            *c_offset(cells, free + 3i64) = 1i64;\n            *c_offset(cells, free + 4i64) = 1i64;\n            *used = before + 1i64;\n            return before;\n        }\n        let base = root * 5i64;\n        let current = *c_offset(cells, base);\n        if current == key as I64 { return root; }\n        let side = if (key as I64) < current { 1i64 } else { 2i64 };\n        let old_child = *c_offset(cells, base + side);\n        let child = t46_avl::insert(cells, used, old_child, key);\n        if *used == before { return root; }\n        *c_offset(cells, base + side) = child;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let lh = t46_avl::height(cells, left);\n        let rh = t46_avl::height(cells, right);\n        if lh > rh + 1i64 {\n            let ll = *c_offset(cells, left * 5i64 + 1i64);\n            let lr = *c_offset(cells, left * 5i64 + 2i64);\n            if t46_avl::height(cells, lr) > t46_avl::height(cells, ll) {\n                *c_offset(cells, base + 1i64) = t46_avl::rotate(cells, left, true);\n            }\n            return t46_avl::rotate(cells, root, false);\n        }\n        if rh > lh + 1i64 {\n            let rl = *c_offset(cells, right * 5i64 + 1i64);\n            let rr = *c_offset(cells, right * 5i64 + 2i64);\n            if t46_avl::height(cells, rl) > t46_avl::height(cells, rr) {\n                *c_offset(cells, base + 2i64) = t46_avl::rotate(cells, right, false);\n            }\n            return t46_avl::rotate(cells, root, true);\n        }\n        t46_avl::refresh(cells, root)\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "66f5c683c6efae02461e995930d60bb00d691be3bb4fbdfdd4c1817911323ed3",
+                  "verification_context_hash": "e32e77e30159094bc3adafcb4b8f51522ab3b621e14d5dcae3d0c2c074e16cec"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:b092d3c7ee0f58f40598501b41aaddcbd134f1e207e08322fadb052b39b6d22b",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+                "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, used: CMutPtr<I64>, root: I64, key: I32) -> I64",
+              "function_signature_hash": "d8bfe4396f87c30a4d508592819557fb9d04461882dcf7db96346511f0f05bc3"
+            }
+          },
+          "refresh": {
+            "body": "{\n    unsafe {\n        let base = root * 5i64;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let lh = t46_avl::height(cells, left);\n        let rh = t46_avl::height(cells, right);\n        let ls = if left < 0i64 { 0i64 } else { *c_offset(cells, left * 5i64 + 3i64) };\n        let rs = if right < 0i64 { 0i64 } else { *c_offset(cells, right * 5i64 + 3i64) };\n        *c_offset(cells, base + 3i64) = 1i64 + ls + rs;\n        *c_offset(cells, base + 4i64) = 1i64 + if lh > rh { lh } else { rh };\n        root\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_impl_hash": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "69e05839efb132738b7726c31d2d06121f40e187f6e0351b95b3e62845a261c2",
+                  "verification_context_hash": "8536563c61d6f436def24a1a875e76932a3a4c54c295f831316a4b76bdce4e61"
+                },
+                {
+                  "callee_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "85461847009e949d508d3f37caa831224fcb6880978b7e27772f74ba358091f4",
+                  "verification_context_hash": "8536563c61d6f436def24a1a875e76932a3a4c54c295f831316a4b76bdce4e61"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:eaf95f185608bec71b8cb37f84886eaf0a9dd11244b25fbceea8678aacb91d82",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64) -> I64",
+              "function_signature_hash": "8a84bacde2abeae382a6974a76959ed5dd72cc585250f965b2dbb0116616590c"
+            }
+          },
+          "rotate": {
+            "body": "{\n    unsafe {\n        let toward = if leftward { 2i64 } else { 1i64 };\n        let back = 3i64 - toward;\n        let edge = root * 5i64 + toward;\n        let pivot = *c_offset(cells, edge);\n        let moved_edge = pivot * 5i64 + back;\n        let middle = *c_offset(cells, moved_edge);\n        *c_offset(cells, edge) = middle;\n        *c_offset(cells, moved_edge) = root;\n        t46_avl::refresh(cells, root);\n        t46_avl::refresh(cells, pivot)\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "40ecffca3a0fcc49702a64f515ae7763e1752bc06fb70054bc931507de9dd2e4",
+                  "verification_context_hash": "d740ceb95fa52c451050b9f96810663b12b747006274537978d52e1ee62fa0dd"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:ba2c198e7ff3b3e244f4a72e6dc726f49ba4f7b97bbe1f3dcba064bb4fcdb962",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64, leftward: Bool) -> I64",
+              "function_signature_hash": "33c2fbe2eb5fce5ab8d5e33a9d5412a8a18e068cfa268816e02f128708fb35c0"
+            }
+          },
+          "scan": {
+            "body": "{\n    if root < 0i64 { return 0u64; }\n    unsafe {\n        let base = root * 5i64;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let before = t46_avl::scan(cells, left, out);\n        *c_offset(out, before as I64) = *c_offset(cells, base);\n        let after = t46_avl::scan(cells, left, c_offset(out, before as I64 + 1i64));\n        before + 1u64 + after\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "727557439758bd0f592ca370eca0102a5ca6209cfb0c2b0ad0ec7c12a9e470bb",
+                  "caller_impl_hash": "727557439758bd0f592ca370eca0102a5ca6209cfb0c2b0ad0ec7c12a9e470bb",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "1f0778bc75c2631441996e162ae568ffee4f7936468b43d30cd280285091a507",
+                  "verification_context_hash": "ccb4388118192f136e322530e781056d9a760fc60fb8b0beff1fca8ab8cb2a1d"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "727557439758bd0f592ca370eca0102a5ca6209cfb0c2b0ad0ec7c12a9e470bb",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:41dc14457355103cfaa98050c72fe481c7d1878ff21b7e848880f9e4f82aa944",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "727557439758bd0f592ca370eca0102a5ca6209cfb0c2b0ad0ec7c12a9e470bb",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "727557439758bd0f592ca370eca0102a5ca6209cfb0c2b0ad0ec7c12a9e470bb"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CConstPtr<I64>, root: I64, out: CMutPtr<I64>) -> U64",
+              "function_signature_hash": "fef24d39271e66217ef3955b44a396c03ae43c60dc6123225d9f59e595204e37"
+            }
+          }
+        },
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "reference": {
+      "binding": "e8938915481a76ea45f32655852621862117405861f68577787d7e51e10d5d0b",
+      "builds": {
+        "O0": {
+          "counts": {
+            "LL": 1056,
+            "LL_middle": 168,
+            "LR": 1056,
+            "LR_middle": 168,
+            "RL": 1056,
+            "RL_middle": 168,
+            "RR": 1056,
+            "RR_middle": 168,
+            "cases": 21366,
+            "detached": 0,
+            "duplicate": 12501,
+            "entry_scans": 4748,
+            "entry_wrong_scan": 0,
+            "imbalanced_shape": 0,
+            "inserted": 8865,
+            "lost_membership": 0,
+            "traversed": 121374,
+            "wrong_scan": 0
+          },
+          "digest": "ddd2822e37a64995d437765ffe3e97dd658fabce0711790e79a1ce3661a2ed50",
+          "examples": {
+            "transferred_middle_LL": [
+              [
+                0,
+                [
+                  -8,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -2,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -20,
+              [
+                -8,
+                [
+                  -2147483648,
+                  null,
+                  [
+                    -20,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_LR": [
+              [
+                0,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RL": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RR": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ]
+          }
+        },
+        "O3": {
+          "counts": {
+            "LL": 1056,
+            "LL_middle": 168,
+            "LR": 1056,
+            "LR_middle": 168,
+            "RL": 1056,
+            "RL_middle": 168,
+            "RR": 1056,
+            "RR_middle": 168,
+            "cases": 21366,
+            "detached": 0,
+            "duplicate": 12501,
+            "entry_scans": 4748,
+            "entry_wrong_scan": 0,
+            "imbalanced_shape": 0,
+            "inserted": 8865,
+            "lost_membership": 0,
+            "traversed": 121374,
+            "wrong_scan": 0
+          },
+          "digest": "ddd2822e37a64995d437765ffe3e97dd658fabce0711790e79a1ce3661a2ed50",
+          "examples": {
+            "transferred_middle_LL": [
+              [
+                0,
+                [
+                  -8,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -2,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -20,
+              [
+                -8,
+                [
+                  -2147483648,
+                  null,
+                  [
+                    -20,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_LR": [
+              [
+                0,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  3,
+                  null,
+                  null
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "LR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RL": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              -2,
+              [
+                -8,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                [
+                  0,
+                  [
+                    -2,
+                    null,
+                    null
+                  ],
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RL",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ],
+            "transferred_middle_RR": [
+              [
+                -20,
+                [
+                  -2147483648,
+                  null,
+                  null
+                ],
+                [
+                  -2,
+                  [
+                    -8,
+                    null,
+                    null
+                  ],
+                  [
+                    0,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              3,
+              [
+                -2,
+                [
+                  -20,
+                  [
+                    -2147483648,
+                    null,
+                    null
+                  ],
+                  [
+                    -8,
+                    null,
+                    null
+                  ]
+                ],
+                [
+                  0,
+                  null,
+                  [
+                    3,
+                    null,
+                    null
+                  ]
+                ]
+              ],
+              1,
+              [
+                [
+                  "RR",
+                  true
+                ]
+              ],
+              [
+                -2147483648,
+                -20,
+                -8,
+                -2,
+                0,
+                3
+              ],
+              {
+                "imbalanced_nodes": 0,
+                "unreachable_nodes": 0
+              }
+            ]
+          }
+        }
+      },
+      "subject": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "objects": {
+          "height": {
+            "body": "{\n    if root < 0i64 { return 0i64; }\n    unsafe { *c_offset(cells, root * 5i64 + 4i64) }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+                  "caller_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "47ec3410f0e4885f03ffdbbb8eabe2d85972af192941fd89d07a0c17b0837836",
+                  "verification_context_hash": "f8efa0be6bf5cd3ff9f9468ecba59c6eeb818ca287de5dba490cc39c4d530cc1"
+                },
+                {
+                  "callee_impl_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "6f80f94d5629856b7417cfd532b633e569f4006638634e3e6ff469ca25c1624f",
+                  "verification_context_hash": "f8efa0be6bf5cd3ff9f9468ecba59c6eeb818ca287de5dba490cc39c4d530cc1"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:59b26b5904fa02342cb27a56960282ab8931bf97aaa42423f2c88f1d72a37a5f",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [],
+              "RequiredContract": []
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64) -> I64",
+              "function_signature_hash": "8a84bacde2abeae382a6974a76959ed5dd72cc585250f965b2dbb0116616590c"
+            }
+          },
+          "insert": {
+            "body": "{\n    unsafe {\n        let before = *used;\n        if root < 0i64 {\n            let free = before * 5i64;\n            *c_offset(cells, free) = key as I64;\n            *c_offset(cells, free + 1i64) = -1i64;\n            *c_offset(cells, free + 2i64) = -1i64;\n            *c_offset(cells, free + 3i64) = 1i64;\n            *c_offset(cells, free + 4i64) = 1i64;\n            *used = before + 1i64;\n            return before;\n        }\n        let base = root * 5i64;\n        let current = *c_offset(cells, base);\n        if current == key as I64 { return root; }\n        let side = if (key as I64) < current { 1i64 } else { 2i64 };\n        let old_child = *c_offset(cells, base + side);\n        let child = t46_avl::insert(cells, used, old_child, key);\n        if *used == before { return root; }\n        *c_offset(cells, base + side) = child;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let lh = t46_avl::height(cells, left);\n        let rh = t46_avl::height(cells, right);\n        if lh > rh + 1i64 {\n            let ll = *c_offset(cells, left * 5i64 + 1i64);\n            let lr = *c_offset(cells, left * 5i64 + 2i64);\n            if t46_avl::height(cells, lr) > t46_avl::height(cells, ll) {\n                *c_offset(cells, base + 1i64) = t46_avl::rotate(cells, left, true);\n            }\n            return t46_avl::rotate(cells, root, false);\n        }\n        if rh > lh + 1i64 {\n            let rl = *c_offset(cells, right * 5i64 + 1i64);\n            let rr = *c_offset(cells, right * 5i64 + 2i64);\n            if t46_avl::height(cells, rl) > t46_avl::height(cells, rr) {\n                *c_offset(cells, base + 2i64) = t46_avl::rotate(cells, right, false);\n            }\n            return t46_avl::rotate(cells, root, true);\n        }\n        t46_avl::refresh(cells, root)\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "66f5c683c6efae02461e995930d60bb00d691be3bb4fbdfdd4c1817911323ed3",
+                  "verification_context_hash": "e32e77e30159094bc3adafcb4b8f51522ab3b621e14d5dcae3d0c2c074e16cec"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:b092d3c7ee0f58f40598501b41aaddcbd134f1e207e08322fadb052b39b6d22b",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+                "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, used: CMutPtr<I64>, root: I64, key: I32) -> I64",
+              "function_signature_hash": "d8bfe4396f87c30a4d508592819557fb9d04461882dcf7db96346511f0f05bc3"
+            }
+          },
+          "refresh": {
+            "body": "{\n    unsafe {\n        let base = root * 5i64;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let lh = t46_avl::height(cells, left);\n        let rh = t46_avl::height(cells, right);\n        let ls = if left < 0i64 { 0i64 } else { *c_offset(cells, left * 5i64 + 3i64) };\n        let rs = if right < 0i64 { 0i64 } else { *c_offset(cells, right * 5i64 + 3i64) };\n        *c_offset(cells, base + 3i64) = 1i64 + ls + rs;\n        *c_offset(cells, base + 4i64) = 1i64 + if lh > rh { lh } else { rh };\n        root\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_impl_hash": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "69e05839efb132738b7726c31d2d06121f40e187f6e0351b95b3e62845a261c2",
+                  "verification_context_hash": "8536563c61d6f436def24a1a875e76932a3a4c54c295f831316a4b76bdce4e61"
+                },
+                {
+                  "callee_impl_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "85461847009e949d508d3f37caa831224fcb6880978b7e27772f74ba358091f4",
+                  "verification_context_hash": "8536563c61d6f436def24a1a875e76932a3a4c54c295f831316a4b76bdce4e61"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:eaf95f185608bec71b8cb37f84886eaf0a9dd11244b25fbceea8678aacb91d82",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "dde8a1fce133f6596561e585a351a394308b00124a55e313d6e15bca919e13e7"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64) -> I64",
+              "function_signature_hash": "8a84bacde2abeae382a6974a76959ed5dd72cc585250f965b2dbb0116616590c"
+            }
+          },
+          "rotate": {
+            "body": "{\n    unsafe {\n        let toward = if leftward { 2i64 } else { 1i64 };\n        let back = 3i64 - toward;\n        let edge = root * 5i64 + toward;\n        let pivot = *c_offset(cells, edge);\n        let moved_edge = pivot * 5i64 + back;\n        let middle = *c_offset(cells, moved_edge);\n        *c_offset(cells, edge) = middle;\n        *c_offset(cells, moved_edge) = root;\n        t46_avl::refresh(cells, root);\n        t46_avl::refresh(cells, pivot)\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+                  "caller_impl_hash": "c91cf0cdd12d62646bd72e2538c14777e9f9091af5fec2360b6c10ac194c8384",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "40ecffca3a0fcc49702a64f515ae7763e1752bc06fb70054bc931507de9dd2e4",
+                  "verification_context_hash": "d740ceb95fa52c451050b9f96810663b12b747006274537978d52e1ee62fa0dd"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:ba2c198e7ff3b3e244f4a72e6dc726f49ba4f7b97bbe1f3dcba064bb4fcdb962",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "63b51f275130d836e99e404f42f4d4841f0bc2da8e5fe549f1e4bd3af1043860",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "dd667fb3011e44f780bb0a933878036e3dffe02550f4fab620496bf1d4f11d73"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CMutPtr<I64>, root: I64, leftward: Bool) -> I64",
+              "function_signature_hash": "33c2fbe2eb5fce5ab8d5e33a9d5412a8a18e068cfa268816e02f128708fb35c0"
+            }
+          },
+          "scan": {
+            "body": "{\n    if root < 0i64 { return 0u64; }\n    unsafe {\n        let base = root * 5i64;\n        let left = *c_offset(cells, base + 1i64);\n        let right = *c_offset(cells, base + 2i64);\n        let before = t46_avl::scan(cells, left, out);\n        *c_offset(out, before as I64) = *c_offset(cells, base);\n        let after = t46_avl::scan(cells, right, c_offset(out, before as I64 + 1i64));\n        before + 1u64 + after\n    }\n}",
+            "boundary": {
+              "calls": [
+                {
+                  "callee_impl_hash": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+                  "caller_impl_hash": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+                  "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "kind": "call_compatibility",
+                  "obligation_hash": "e61af939e193bcc6e829582338863104f78db943ffd9c4b44cd1eeeb2da4a26d",
+                  "verification_context_hash": "ccb4388118192f136e322530e781056d9a760fc60fb8b0beff1fca8ab8cb2a1d"
+                }
+              ],
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "implementation_hash": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+              "kind": "primitive_conformance",
+              "primitive": "unsafe_source",
+              "primitive_contract": {
+                "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+              },
+              "primitive_contract_hash": "sha256:0ef876bfb66d7fd345369f7ba2e25a94dec8720de10a32656d4ca2816dc26965",
+              "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+              "status": "ASSUMED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              }
+            },
+            "implementation": "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145",
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "relations": {
+              "Callee": [
+                "a843db625d76ad9d8030dc7bb063634ce7f3cbe05586bf8c301fc117a2f1a145"
+              ],
+              "RequiredContract": [
+                "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              ]
+            },
+            "signature": {
+              "function_signature_content": "(cells: CConstPtr<I64>, root: I64, out: CMutPtr<I64>) -> U64",
+              "function_signature_hash": "fef24d39271e66217ef3955b44a396c03ae43c60dc6123225d9f59e595204e37"
+            }
+          }
+        },
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    }
+  }
+}

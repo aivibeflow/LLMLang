@@ -1,0 +1,14 @@
+{
+  "falsifier": "If the conditions agree, one VMXON step alone is insufficient to reproduce the preceding coarse failure in this exact pair. If they differ, qualify the observed effect for these two scripts with no extrapolation to CPU semantics, a timer requirement or physical timing.",
+  "id": "RT38-PC99-APIC-OBSERVER-01-step-control",
+  "media": "Reuse the read-only passive/minimal combined ISO byte-for-byte, independently extract and compare its exact kernel and inert module, and check final SHA-256.",
+  "modes": [
+    "vmxon-stop",
+    "vmxon-step"
+  ],
+  "observer_correction": "Delete the VMXON breakpoint after its first CPU0 stop in both variants. The first measurement attempt reached the same address on CPU1 and stopped the checker because it treated that extra breakpoint as a CPU0 endpoint. Removing the shared breakpoint preserves a pair whose only distinguishing command is the CPU0 single-step.",
+  "question": "On the same byte-exact combined ISO, is one single-step at the linked CPU0 VMXON sufficient to change the later APIC ordering or user endpoint compared with the same breakpoint and continue?",
+  "repeats": 2,
+  "same_stops": "CPU0 VMXON and user marker in both modes. Both modes compare the same linked breakpoint bytes. Only vmxon-step issues one step 0 1 at the first stop. Compare events and endpoint from both, including refusal or bounded timeout.",
+  "trigger": "The passive and minimally observed boots accept the kernel SIPI, while the previous more frequently interrupted coarse replay did not."
+}

@@ -1,0 +1,2498 @@
+{
+  "native": {
+    "fold": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          0
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          1
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          2
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          3
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          1,
+          3
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 3
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          0
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          1
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          2
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 4
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          2,
+          3
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 6
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          0
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          1
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 3
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          2
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 6
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          3,
+          3
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 9
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          0
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          1
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 4
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          2
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 8
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          4,
+          3
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 12
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          0
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          1
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 5
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          2
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 10
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          5,
+          3
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 15
+      }
+    ],
+    "reference": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          0
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          1
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          2
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          3
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          1,
+          3
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 3
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          0
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          1
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          2
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 4
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          2,
+          3
+        ],
+        "outer": 2,
+        "visits": 2,
+        "work": 6
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          0
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          1
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 3
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          2
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 6
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          3,
+          3
+        ],
+        "outer": 3,
+        "visits": 3,
+        "work": 9
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          0
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          1
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 4
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          2
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 8
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          4,
+          3
+        ],
+        "outer": 4,
+        "visits": 4,
+        "work": 12
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          0
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          1
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 5
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          2
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 10
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          5,
+          3
+        ],
+        "outer": 5,
+        "visits": 5,
+        "work": 15
+      }
+    ],
+    "rescan": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          0
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          1
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          0,
+          2
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          3
+        ],
+        "outer": 0,
+        "visits": 0,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 2
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          1,
+          3
+        ],
+        "outer": 1,
+        "visits": 1,
+        "work": 3
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          0
+        ],
+        "outer": 2,
+        "visits": 4,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          2,
+          1
+        ],
+        "outer": 2,
+        "visits": 4,
+        "work": 4
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          2,
+          2
+        ],
+        "outer": 2,
+        "visits": 4,
+        "work": 8
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          2,
+          3
+        ],
+        "outer": 2,
+        "visits": 4,
+        "work": 12
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          3,
+          0
+        ],
+        "outer": 3,
+        "visits": 9,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          3,
+          1
+        ],
+        "outer": 3,
+        "visits": 9,
+        "work": 9
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          3,
+          2
+        ],
+        "outer": 3,
+        "visits": 9,
+        "work": 18
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          3,
+          3
+        ],
+        "outer": 3,
+        "visits": 9,
+        "work": 27
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          4,
+          0
+        ],
+        "outer": 4,
+        "visits": 16,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          4,
+          1
+        ],
+        "outer": 4,
+        "visits": 16,
+        "work": 16
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          4,
+          2
+        ],
+        "outer": 4,
+        "visits": 16,
+        "work": 32
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          4,
+          3
+        ],
+        "outer": 4,
+        "visits": 16,
+        "work": 48
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          5,
+          0
+        ],
+        "outer": 5,
+        "visits": 25,
+        "work": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          5,
+          1
+        ],
+        "outer": 5,
+        "visits": 25,
+        "work": 25
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          5,
+          2
+        ],
+        "outer": 5,
+        "visits": 25,
+        "work": 50
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          5,
+          3
+        ],
+        "outer": 5,
+        "visits": 25,
+        "work": 75
+      }
+    ]
+  },
+  "original_finite_corpus": [
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        3
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        1,
+        3
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        2,
+        3
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        3,
+        3
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        4,
+        3
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        5,
+        3
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        0
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        1
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        2
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        3
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        1,
+        3
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        0
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        1
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        2
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        2,
+        3
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        0
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        1
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        2
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        3,
+        3
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        0
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        1
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        2
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        4,
+        3
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        0
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        1
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        2
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        5,
+        3
+      ],
+      "variant": "fold"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        0
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        1
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        0,
+        2
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        3
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        1,
+        3
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        0
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        2,
+        1
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        2,
+        2
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        2,
+        3
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        3,
+        0
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        3,
+        1
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        3,
+        2
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        3,
+        3
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        4,
+        0
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        4,
+        1
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        4,
+        2
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        4,
+        3
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        5,
+        0
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        5,
+        1
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        5,
+        2
+      ],
+      "variant": "rescan"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        5,
+        3
+      ],
+      "variant": "rescan"
+    }
+  ],
+  "scalar": {
+    "accepted": {
+      "fold": {
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "samples": [
+          {
+            "admitted": true,
+            "input": [
+              0,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": false,
+            "input": [
+              0,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 128
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 129
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 130
+          },
+          {
+            "admitted": false,
+            "input": [
+              1,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 131
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 256
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 258
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 260
+          },
+          {
+            "admitted": false,
+            "input": [
+              2,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 262
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 384
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 387
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 390
+          },
+          {
+            "admitted": false,
+            "input": [
+              3,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 393
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 512
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 516
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 520
+          },
+          {
+            "admitted": false,
+            "input": [
+              4,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 524
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 640
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 645
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 650
+          },
+          {
+            "admitted": false,
+            "input": [
+              5,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 655
+          }
+        ]
+      },
+      "reference": {
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "samples": [
+          {
+            "admitted": true,
+            "input": [
+              0,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": false,
+            "input": [
+              0,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 128
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 129
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 130
+          },
+          {
+            "admitted": false,
+            "input": [
+              1,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 131
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 256
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 258
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 260
+          },
+          {
+            "admitted": false,
+            "input": [
+              2,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 262
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 384
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 387
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 390
+          },
+          {
+            "admitted": false,
+            "input": [
+              3,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 393
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 512
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 516
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 520
+          },
+          {
+            "admitted": false,
+            "input": [
+              4,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 524
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 640
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 645
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 650
+          },
+          {
+            "admitted": false,
+            "input": [
+              5,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 655
+          }
+        ]
+      },
+      "rescan": {
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "samples": [
+          {
+            "admitted": true,
+            "input": [
+              0,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": false,
+            "input": [
+              0,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 128
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 129
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 130
+          },
+          {
+            "admitted": false,
+            "input": [
+              1,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 131
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 256
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 260
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 264
+          },
+          {
+            "admitted": false,
+            "input": [
+              2,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 268
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 384
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 393
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 402
+          },
+          {
+            "admitted": false,
+            "input": [
+              3,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 411
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 512
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 528
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 544
+          },
+          {
+            "admitted": false,
+            "input": [
+              4,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 560
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 640
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 665
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 690
+          },
+          {
+            "admitted": false,
+            "input": [
+              5,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 715
+          }
+        ]
+      }
+    },
+    "refused": {
+      "rescan": {
+        "roles": {
+          "body_conformance": "REJECTED",
+          "public_refinement": "VERIFIED"
+        },
+        "samples": [
+          {
+            "admitted": true,
+            "input": [
+              0,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              0,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 0
+          },
+          {
+            "admitted": false,
+            "input": [
+              0,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 0
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 128
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 129
+          },
+          {
+            "admitted": true,
+            "input": [
+              1,
+              2
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 130
+          },
+          {
+            "admitted": false,
+            "input": [
+              1,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 131
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 256
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              1
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 260
+          },
+          {
+            "admitted": true,
+            "input": [
+              2,
+              2
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 264
+          },
+          {
+            "admitted": false,
+            "input": [
+              2,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 268
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 384
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              1
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 393
+          },
+          {
+            "admitted": true,
+            "input": [
+              3,
+              2
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 402
+          },
+          {
+            "admitted": false,
+            "input": [
+              3,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 411
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 512
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              1
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 528
+          },
+          {
+            "admitted": true,
+            "input": [
+              4,
+              2
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 544
+          },
+          {
+            "admitted": false,
+            "input": [
+              4,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 560
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              0
+            ],
+            "ordinary_goal_holds": true,
+            "packed": 640
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              1
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 665
+          },
+          {
+            "admitted": true,
+            "input": [
+              5,
+              2
+            ],
+            "ordinary_goal_holds": false,
+            "packed": 690
+          },
+          {
+            "admitted": false,
+            "input": [
+              5,
+              3
+            ],
+            "ordinary_goal_holds": null,
+            "packed": 715
+          }
+        ]
+      }
+    }
+  }
+}

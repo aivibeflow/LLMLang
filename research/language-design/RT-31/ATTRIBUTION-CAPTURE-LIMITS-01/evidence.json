@@ -1,0 +1,660 @@
+{
+  "arrival_orders": [
+    "forward",
+    "reverse"
+  ],
+  "by_setting": {
+    "metadata/2/0/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 336,
+      "unknown_slots": 736,
+      "unsealed": 160,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/0/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 328,
+      "unknown_slots": 704,
+      "unsealed": 160,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/10/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 336,
+      "unknown_slots": 736,
+      "unsealed": 160,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/10/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 328,
+      "unknown_slots": 704,
+      "unsealed": 160,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/19/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 336,
+      "unknown_slots": 736,
+      "unsealed": 160,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/19/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 328,
+      "unknown_slots": 704,
+      "unsealed": 160,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/20/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "metadata/2/20/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "metadata/2/9/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 336,
+      "unknown_slots": 736,
+      "unsealed": 160,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/2/9/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 328,
+      "unknown_slots": 704,
+      "unsealed": 160,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 576
+    },
+    "metadata/4/0/guarded": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 80,
+      "unknown_slots": 224,
+      "unsealed": 144,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/0/prefix": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 72,
+      "unknown_slots": 192,
+      "unsealed": 144,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/10/guarded": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 80,
+      "unknown_slots": 224,
+      "unsealed": 144,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/10/prefix": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 72,
+      "unknown_slots": 192,
+      "unsealed": 144,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/19/guarded": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 80,
+      "unknown_slots": 224,
+      "unsealed": 144,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/19/prefix": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 72,
+      "unknown_slots": 192,
+      "unsealed": 144,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/20/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "metadata/4/20/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "metadata/4/9/guarded": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 80,
+      "unknown_slots": 224,
+      "unsealed": 144,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/4/9/prefix": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 72,
+      "unknown_slots": 192,
+      "unsealed": 144,
+      "unsupported_causes": 8,
+      "visible_codes": 0,
+      "visible_reports": 1152
+    },
+    "metadata/6/0/guarded": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/0/prefix": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/10/guarded": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/10/prefix": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/19/guarded": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/19/prefix": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/20/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "metadata/6/20/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "metadata/6/9/guarded": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "metadata/6/9/prefix": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 1440
+    },
+    "redacted/2/0/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 336,
+      "unknown_slots": 736,
+      "unsealed": 160,
+      "unsupported_causes": 0,
+      "visible_codes": 288,
+      "visible_reports": 576
+    },
+    "redacted/2/0/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 328,
+      "unknown_slots": 704,
+      "unsealed": 160,
+      "unsupported_causes": 8,
+      "visible_codes": 288,
+      "visible_reports": 576
+    },
+    "redacted/2/10/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/2/10/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/2/19/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/2/19/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/2/20/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/2/20/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/2/9/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 336,
+      "unknown_slots": 736,
+      "unsealed": 160,
+      "unsupported_causes": 0,
+      "visible_codes": 288,
+      "visible_reports": 576
+    },
+    "redacted/2/9/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 328,
+      "unknown_slots": 704,
+      "unsealed": 160,
+      "unsupported_causes": 8,
+      "visible_codes": 288,
+      "visible_reports": 576
+    },
+    "redacted/4/0/guarded": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 80,
+      "unknown_slots": 224,
+      "unsealed": 144,
+      "unsupported_causes": 0,
+      "visible_codes": 576,
+      "visible_reports": 1152
+    },
+    "redacted/4/0/prefix": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 72,
+      "unknown_slots": 192,
+      "unsealed": 144,
+      "unsupported_causes": 8,
+      "visible_codes": 576,
+      "visible_reports": 1152
+    },
+    "redacted/4/10/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/4/10/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/4/19/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/4/19/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/4/20/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/4/20/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/4/9/guarded": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 80,
+      "unknown_slots": 224,
+      "unsealed": 144,
+      "unsupported_causes": 0,
+      "visible_codes": 576,
+      "visible_reports": 1152
+    },
+    "redacted/4/9/prefix": {
+      "cases": 288,
+      "exact": 64,
+      "missed_known_causes": 72,
+      "unknown_slots": 192,
+      "unsealed": 144,
+      "unsupported_causes": 8,
+      "visible_codes": 576,
+      "visible_reports": 1152
+    },
+    "redacted/6/0/guarded": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 704,
+      "visible_reports": 1440
+    },
+    "redacted/6/0/prefix": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 704,
+      "visible_reports": 1440
+    },
+    "redacted/6/10/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/6/10/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/6/19/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/6/19/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/6/20/guarded": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/6/20/prefix": {
+      "cases": 288,
+      "exact": 0,
+      "missed_known_causes": 544,
+      "unknown_slots": 1152,
+      "unsealed": 288,
+      "unsupported_causes": 0,
+      "visible_codes": 0,
+      "visible_reports": 0
+    },
+    "redacted/6/9/guarded": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 704,
+      "visible_reports": 1440
+    },
+    "redacted/6/9/prefix": {
+      "cases": 288,
+      "exact": 288,
+      "missed_known_causes": 0,
+      "unknown_slots": 64,
+      "unsealed": 32,
+      "unsupported_causes": 0,
+      "visible_codes": 704,
+      "visible_reports": 1440
+    }
+  },
+  "capture_limits": [
+    2,
+    4,
+    6
+  ],
+  "delivery_variants": 9,
+  "fault_masks": 16,
+  "first_unsupported_attribution": {
+    "delivery_variant": "conflicting-toolchain-check",
+    "expected": [
+      [],
+      [
+        "toolchain"
+      ],
+      false
+    ],
+    "fault_mask": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "observed": [
+      [
+        "toolchain"
+      ],
+      [
+        "model",
+        "task-context",
+        "environment"
+      ],
+      false
+    ],
+    "setting": "metadata/2/0/prefix"
+  },
+  "observation_ticks": [
+    0,
+    9,
+    10,
+    19,
+    20
+  ],
+  "python": "3.12.14",
+  "retention_ticks": {
+    "metadata": 20,
+    "redacted": 10
+  },
+  "source_sha256": {
+    "MCP-ATTRIBUTION-01/run.py": "7dbcaf82a7511c3211bcc77f68e5537efaa15c4c8400a92e5af75d52efce0527",
+    "run.py": "d60f4c96211146521ed3961aeb6221470d511955ff4b7a86dd5000aa09b38094"
+  },
+  "sqlite": "3.53.1"
+}

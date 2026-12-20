@@ -1,0 +1,66 @@
+{
+  "audit_sha256": "95ce93f0be6f168730de367546bcaccc9fffb4b72e60086f175ba41a3d96e397",
+  "cursor_results": {
+    "grouped_tail": {
+      "cursor_query": null,
+      "next_query_key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8"
+    },
+    "lost_item": {
+      "checked": 133,
+      "cursor_query": "dec7c3fbd8434d324869b85b6bd18df48ee0e9121e1eba74e06852f9464f72ad",
+      "first_witness": [
+        1,
+        0,
+        -1
+      ],
+      "next_query_key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+      "violations": 133
+    },
+    "lost_tail": {
+      "checked": 133,
+      "cursor_query": "44076a5dd67a7b74d77f67a4daf4a1390499da0bed1490ef09bbedfd0ba98c9d",
+      "first_witness": [
+        2,
+        0,
+        -1
+      ],
+      "next_query_key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+      "violations": 100
+    },
+    "reference": {
+      "checked": 133,
+      "cursor_query": "86573da348eeeba2068c958e92e17366c8d9ac17e35e1423b831f059cbee360b",
+      "first_witness": null,
+      "next_query_key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+      "violations": 0
+    }
+  },
+  "detached_controls": {
+    "current_range": {
+      "status": "sat",
+      "wire": "(declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const earlier Int)\n        (assert (and (<= 0 cursor) true))\n        (assert (or\n          (not (and true (= (+ cursor 1) (+ cursor 1)) (<= (+ cursor 1) len)))\n          (> (+ cursor 1) (+ cursor 1))\n          (and (<= 0 earlier) (< earlier cursor) (> (+ earlier 1) cursor))))"
+    },
+    "nonnegative_current": {
+      "status": "unsat",
+      "wire": "(declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const earlier Int)\n        (assert (and true (< cursor len)))\n        (assert (or\n          (not (and true (= (+ cursor 1) (+ cursor 1)) (<= (+ cursor 1) len)))\n          (> (+ cursor 1) (+ cursor 1))\n          (and (<= 0 earlier) (< earlier cursor) (> (+ earlier 1) cursor))))"
+    },
+    "nonnegative_old": {
+      "status": "unsat",
+      "wire": "(declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const earlier Int)\n        (assert (and (<= 0 cursor) (< cursor len)))\n        (assert (or\n          (not (and true (= (+ cursor 1) (+ cursor 1)) (<= (+ cursor 1) len)))\n          (> (+ cursor 1) (+ cursor 1))\n          (and true (< earlier cursor) (> (+ earlier 1) cursor))))"
+    },
+    "strict_old_order": {
+      "status": "sat",
+      "wire": "(declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const earlier Int)\n        (assert (and (<= 0 cursor) (< cursor len)))\n        (assert (or\n          (not (and true (= (+ cursor 1) (+ cursor 1)) (<= (+ cursor 1) len)))\n          (> (+ cursor 1) (+ cursor 1))\n          (and (<= 0 earlier) true (> (+ earlier 1) cursor))))"
+    }
+  },
+  "proof_axioms": [
+    "'cursorWithin' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'earlierDisjoint' depends on axioms: [propext, Quot.sound]",
+    "'tailDisjoint' depends on axioms: [propext, Quot.sound]",
+    "'omittedOrderOverlap' does not depend on any axioms",
+    "'singletonTailEnd' does not depend on any axioms",
+    "'twoElementTailLost' does not depend on any axioms"
+  ],
+  "proof_sha256": "987c13fbce00c11467c52a100eaacd1e4c6c5a0689d2c695ee33a5a3ecbb3fe3",
+  "raw_sha256": "17bbe32dcdce0a5fdf1b40c0e0bc0bdb4e5949308202fcfc0c6c5df9ab4640b1"
+}

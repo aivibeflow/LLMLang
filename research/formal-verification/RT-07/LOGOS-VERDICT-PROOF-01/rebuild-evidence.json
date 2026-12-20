@@ -1,0 +1,2500 @@
+{
+  "affine_receipt_sha256": "67850b9d9ea3833c3552189645396395652a1be16a7bac63e13119392daec2a8",
+  "api_correct_olean_sha256": "84fa21a4ef5d956cfd9c15c6b7774e6074f75d1917744b75af7a0ca817243ff1",
+  "api_correct_source_sha256": "00a5c9adf1be72448c38182a7ab2ca56a26d7b8546c8b44f15dddf4e7b07e3b7",
+  "combined_rule_and_verification_log_sha256": "2cd86774733135f4f3a7c0d50e1d35990f8150f9b03a027a3cfd6bfc07e8cc81",
+  "lean_revision": "293d5d0c0c3f3dded4688b3ccd6a33939ac5102b",
+  "lean_stdout_sha256": "2f2bd11a42bfdfb84503a50baede175368aee03c7c60bfd0971c2772b76093f4",
+  "logos_revision": "cf18742973861b3718d04c5f25775448098ff474",
+  "mathlib_revision": "5ed2965256430c3649e86755f9576b54eca72435",
+  "nonvacuity_build_jobs": 983,
+  "nonvacuity_build_log_sha256": "d65d1e45b4cfa8db5c0840d2cf6b72323d7b1e128ad0bf9393700a190889226a",
+  "nonvacuity_olean_sha256": "b8720222644bc86d5ee9577d2faea41b9108b38b27061a0b50d4ac1658714639",
+  "rule_batch_jobs": [
+    {
+      "batch": 1,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 2,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 3,
+      "reported_jobs": 1067
+    },
+    {
+      "batch": 4,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 5,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 6,
+      "reported_jobs": 1071
+    },
+    {
+      "batch": 7,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 8,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 9,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 10,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 11,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 12,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 13,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 14,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 15,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 16,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 17,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 18,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 19,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 20,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 21,
+      "reported_jobs": 1071
+    },
+    {
+      "batch": 22,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 23,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 24,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 25,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 26,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 27,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 28,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 29,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 30,
+      "reported_jobs": 1071
+    },
+    {
+      "batch": 31,
+      "reported_jobs": 1071
+    },
+    {
+      "batch": 32,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 33,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 34,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 35,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 36,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 37,
+      "reported_jobs": 1071
+    },
+    {
+      "batch": 38,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 39,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 40,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 41,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 42,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 43,
+      "reported_jobs": 1074
+    },
+    {
+      "batch": 44,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 45,
+      "reported_jobs": 1074
+    },
+    {
+      "batch": 46,
+      "reported_jobs": 1078
+    },
+    {
+      "batch": 47,
+      "reported_jobs": 1078
+    },
+    {
+      "batch": 48,
+      "reported_jobs": 1078
+    },
+    {
+      "batch": 49,
+      "reported_jobs": 1070
+    },
+    {
+      "batch": 50,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 51,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 52,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 53,
+      "reported_jobs": 1067
+    },
+    {
+      "batch": 54,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 55,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 56,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 57,
+      "reported_jobs": 1076
+    },
+    {
+      "batch": 58,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 59,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 60,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 61,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 62,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 63,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 64,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 65,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 66,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 67,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 68,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 69,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 70,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 71,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 72,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 73,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 74,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 75,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 76,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 77,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 78,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 79,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 80,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 81,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 82,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 83,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 84,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 85,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 86,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 87,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 88,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 89,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 90,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 91,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 92,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 93,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 94,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 95,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 96,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 97,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 98,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 99,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 100,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 101,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 102,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 103,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 104,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 105,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 106,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 107,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 108,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 109,
+      "reported_jobs": 1145
+    },
+    {
+      "batch": 110,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 111,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 112,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 113,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 114,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 115,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 116,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 117,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 118,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 119,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 120,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 121,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 122,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 123,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 124,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 125,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 126,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 127,
+      "reported_jobs": 1140
+    },
+    {
+      "batch": 128,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 129,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 130,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 131,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 132,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 133,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 134,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 135,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 136,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 137,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 138,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 139,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 140,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 141,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 142,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 143,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 144,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 145,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 146,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 147,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 148,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 149,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 150,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 151,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 152,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 153,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 154,
+      "reported_jobs": 1047
+    },
+    {
+      "batch": 155,
+      "reported_jobs": 1047
+    },
+    {
+      "batch": 156,
+      "reported_jobs": 1041
+    },
+    {
+      "batch": 157,
+      "reported_jobs": 1138
+    },
+    {
+      "batch": 158,
+      "reported_jobs": 1138
+    },
+    {
+      "batch": 159,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 160,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 161,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 162,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 163,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 164,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 165,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 166,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 167,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 168,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 169,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 170,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 171,
+      "reported_jobs": 1068
+    },
+    {
+      "batch": 172,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 173,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 174,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 175,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 176,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 177,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 178,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 179,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 180,
+      "reported_jobs": 1035
+    },
+    {
+      "batch": 181,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 182,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 183,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 184,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 185,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 186,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 187,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 188,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 189,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 190,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 191,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 192,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 193,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 194,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 195,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 196,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 197,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 198,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 199,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 200,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 201,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 202,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 203,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 204,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 205,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 206,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 207,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 208,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 209,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 210,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 211,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 212,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 213,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 214,
+      "reported_jobs": 1042
+    },
+    {
+      "batch": 215,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 216,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 217,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 218,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 219,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 220,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 221,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 222,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 223,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 224,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 225,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 226,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 227,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 228,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 229,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 230,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 231,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 232,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 233,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 234,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 235,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 236,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 237,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 238,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 239,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 240,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 241,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 242,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 243,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 244,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 245,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 246,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 247,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 248,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 249,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 250,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 251,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 252,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 253,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 254,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 255,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 256,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 257,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 258,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 259,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 260,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 261,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 262,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 263,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 264,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 265,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 266,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 267,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 268,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 269,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 270,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 271,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 272,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 273,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 274,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 275,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 276,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 277,
+      "reported_jobs": 1047
+    },
+    {
+      "batch": 278,
+      "reported_jobs": 1047
+    },
+    {
+      "batch": 279,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 280,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 281,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 282,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 283,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 284,
+      "reported_jobs": 1047
+    },
+    {
+      "batch": 285,
+      "reported_jobs": 1041
+    },
+    {
+      "batch": 286,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 287,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 288,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 289,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 290,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 291,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 292,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 293,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 294,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 295,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 296,
+      "reported_jobs": 1132
+    },
+    {
+      "batch": 297,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 298,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 299,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 300,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 301,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 302,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 303,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 304,
+      "reported_jobs": 1066
+    },
+    {
+      "batch": 305,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 306,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 307,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 308,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 309,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 310,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 311,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 312,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 313,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 314,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 315,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 316,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 317,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 318,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 319,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 320,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 321,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 322,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 323,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 324,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 325,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 326,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 327,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 328,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 329,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 330,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 331,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 332,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 333,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 334,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 335,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 336,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 337,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 338,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 339,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 340,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 341,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 342,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 343,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 344,
+      "reported_jobs": 1086
+    },
+    {
+      "batch": 345,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 346,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 347,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 348,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 349,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 350,
+      "reported_jobs": 1083
+    },
+    {
+      "batch": 351,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 352,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 353,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 354,
+      "reported_jobs": 1042
+    },
+    {
+      "batch": 355,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 356,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 357,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 358,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 359,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 360,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 361,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 362,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 363,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 364,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 365,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 366,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 367,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 368,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 369,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 370,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 371,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 372,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 373,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 374,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 375,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 376,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 377,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 378,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 379,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 380,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 381,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 382,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 383,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 384,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 385,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 386,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 387,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 388,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 389,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 390,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 391,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 392,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 393,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 394,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 395,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 396,
+      "reported_jobs": 1053
+    },
+    {
+      "batch": 397,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 398,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 399,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 400,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 401,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 402,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 403,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 404,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 405,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 406,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 407,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 408,
+      "reported_jobs": 1051
+    },
+    {
+      "batch": 409,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 410,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 411,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 412,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 413,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 414,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 415,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 416,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 417,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 418,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 419,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 420,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 421,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 422,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 423,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 424,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 425,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 426,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 427,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 428,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 429,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 430,
+      "reported_jobs": 1066
+    },
+    {
+      "batch": 431,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 432,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 433,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 434,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 435,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 436,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 437,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 438,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 439,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 440,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 441,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 442,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 443,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 444,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 445,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 446,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 447,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 448,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 449,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 450,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 451,
+      "reported_jobs": 1034
+    },
+    {
+      "batch": 452,
+      "reported_jobs": 1057
+    },
+    {
+      "batch": 453,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 454,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 455,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 456,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 457,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 458,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 459,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 460,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 461,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 462,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 463,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 464,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 465,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 466,
+      "reported_jobs": 1042
+    },
+    {
+      "batch": 467,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 468,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 469,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 470,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 471,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 472,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 473,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 474,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 475,
+      "reported_jobs": 1037
+    },
+    {
+      "batch": 476,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 477,
+      "reported_jobs": 1034
+    },
+    {
+      "batch": 478,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 479,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 480,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 481,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 482,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 483,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 484,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 485,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 486,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 487,
+      "reported_jobs": 1038
+    },
+    {
+      "batch": 488,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 489,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 490,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 491,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 492,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 493,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 494,
+      "reported_jobs": 1053
+    },
+    {
+      "batch": 495,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 496,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 497,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 498,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 499,
+      "reported_jobs": 1030
+    },
+    {
+      "batch": 500,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 501,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 502,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 503,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 504,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 505,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 506,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 507,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 508,
+      "reported_jobs": 1052
+    },
+    {
+      "batch": 509,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 510,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 511,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 512,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 513,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 514,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 515,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 516,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 517,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 518,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 519,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 520,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 521,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 522,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 523,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 524,
+      "reported_jobs": 1053
+    },
+    {
+      "batch": 525,
+      "reported_jobs": 1069
+    },
+    {
+      "batch": 526,
+      "reported_jobs": 1069
+    },
+    {
+      "batch": 527,
+      "reported_jobs": 1053
+    },
+    {
+      "batch": 528,
+      "reported_jobs": 1053
+    },
+    {
+      "batch": 529,
+      "reported_jobs": 1053
+    },
+    {
+      "batch": 530,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 531,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 532,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 533,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 534,
+      "reported_jobs": 1035
+    },
+    {
+      "batch": 535,
+      "reported_jobs": 1035
+    },
+    {
+      "batch": 536,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 537,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 538,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 539,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 540,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 541,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 542,
+      "reported_jobs": 1040
+    },
+    {
+      "batch": 543,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 544,
+      "reported_jobs": 1039
+    },
+    {
+      "batch": 545,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 546,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 547,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 548,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 549,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 550,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 551,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 552,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 553,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 554,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 555,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 556,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 557,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 558,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 559,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 560,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 561,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 562,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 563,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 564,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 565,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 566,
+      "reported_jobs": 1033
+    },
+    {
+      "batch": 567,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 568,
+      "reported_jobs": 1032
+    },
+    {
+      "batch": 569,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 570,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 571,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 572,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 573,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 574,
+      "reported_jobs": 1036
+    },
+    {
+      "batch": 575,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 576,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 577,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 578,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 579,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 580,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 581,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 582,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 583,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 584,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 585,
+      "reported_jobs": 1031
+    },
+    {
+      "batch": 586,
+      "reported_jobs": 1049
+    },
+    {
+      "batch": 587,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 588,
+      "reported_jobs": 1034
+    },
+    {
+      "batch": 589,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 590,
+      "reported_jobs": 1029
+    },
+    {
+      "batch": 591,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 592,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 593,
+      "reported_jobs": 1027
+    },
+    {
+      "batch": 594,
+      "reported_jobs": 1028
+    },
+    {
+      "batch": 595,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 596,
+      "reported_jobs": 1024
+    },
+    {
+      "batch": 597,
+      "reported_jobs": 1070
+    },
+    {
+      "batch": 598,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 599,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 600,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 601,
+      "reported_jobs": 1023
+    },
+    {
+      "batch": 602,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 603,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 604,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 605,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 606,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 607,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 608,
+      "reported_jobs": 1026
+    },
+    {
+      "batch": 609,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 610,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 611,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 612,
+      "reported_jobs": 1022
+    },
+    {
+      "batch": 613,
+      "reported_jobs": 1025
+    },
+    {
+      "batch": 614,
+      "reported_jobs": 1025
+    }
+  ],
+  "successful_rule_batches": 614,
+  "theorems": {
+    "LLMLang.LogosScalarDenotation.pinnedVerdict_noDependence": {
+      "native_decide_axioms": 2118,
+      "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+      "total_axioms": 2121
+    },
+    "LLMLang.LogosScalarDenotation.pinnedVerdict_noDependence_withBase": {
+      "native_decide_axioms": 2118,
+      "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+      "total_axioms": 2121
+    },
+    "Smtm.model_wf_nonvacuous": {
+      "native_decide_axioms": 1,
+      "set_sha256": "c71992902ed0e8d9e2da9ea1fa61cfb0e9d118aeddcb4f9866227a8b8fac98b1",
+      "total_axioms": 4
+    },
+    "correct___logos_check_proof": {
+      "native_decide_axioms": 2118,
+      "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+      "total_axioms": 2121
+    },
+    "correct___logos_verdict": {
+      "native_decide_axioms": 2118,
+      "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+      "total_axioms": 2121
+    }
+  },
+  "verification_jobs": 1900
+}

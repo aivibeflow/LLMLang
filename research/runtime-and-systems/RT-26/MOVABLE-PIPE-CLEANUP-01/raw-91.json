@@ -1,0 +1,734 @@
+{
+  "baseline": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "files": {
+    "bodies.json": "d0e509983e663b44a6bf520c72c669d81c77c0e8dfc188c6ea3c6f8ab39f9cf5",
+    "check.py": "128c16445f5b20ae2abe65a62b664d7cd08b5b7c9588749eacc21e3d3061d854",
+    "protocol.json": "17dc6016f069837f8b891ef81973433e772e7d0e31b5412fb7019667885727ed",
+    "provider.c": "1f6b36a379c3cf5eaa1a88c1894de78efc7c052438feb380dc84f7b8013f20d3"
+  },
+  "identity": {
+    "archive_sha256": "24b1425f310399190e9711b6a8165d47c6e1dbe575a9f7c67121d52e3aea968d",
+    "builtin_snapshot": "75861101a3e8f89eba21a25f39a30b16cc47adf5d2c5914af608fc861a32c4c5",
+    "functions": {
+      "before_cleanup": {
+        "canonicalBody": "{\n    if pipe_owner::witness(20i32, 0i32) != 0i32 { return 11i64; }\n    let view = builtin::task_movable_child_completion(target);\n    let _ = pipe_owner::witness(21i32, 0i32);\n    if builtin::task_completion_block_for(&view, 8u32) != Some(false) { return 12i64; }\n    let _ = pipe_owner::witness(22i32, 0i32);\n    match builtin::task_take_movable_result_i64(target) {\n        Ok(None) => (),\n        _ => return 13i64,\n    };\n    if mode == 0i32 {\n        let _ = pipe_owner::witness(23i32, 0i32);\n    } else {\n        let _ = pipe_owner::witness(24i32, 0i32);\n        if !builtin::task_cancel_movable_child_i64(target) { return 14i64; }\n        let _ = pipe_owner::witness(24i32, 1i32);\n    }\n    let queued = pipe_owner::witness(25i32, 0i32);\n    if (mode == 0i32 && queued != 20i32) || (mode == 1i32 && queued != 0i32) {\n        return 15i64;\n    }\n    0i64\n}",
+        "implementation": "b88877672361b56e4fa2440276300240ab9fa563b546477661dc0c2d0d7accb8"
+      },
+      "dispose": {
+        "canonicalBody": "{\n    let _ = pipe_owner::witness(14i32, self.fd);\n}",
+        "implementation": "ac4f9d0c74e2a5ece067190789ca378826451285e29a68780ab00e73eb3c9c43"
+      },
+      "main": {
+        "canonicalBody": "{\n    let mode = pipe_owner::witness(0i32, 0i32);\n    match builtin::task_run_movable_scope_i64(|scope| pipe_owner::scope_body(scope, mode)) {\n        Some(0i64) => { let _ = pipe_owner::witness(34i32, 0i32); 0i32 },\n        Some(code) => code as I32,\n        None => 99i32,\n    }\n}",
+        "implementation": "50d9cc4df128dfb10cce65da44afa7ad83353daba94757919b6b66c15f86f840"
+      },
+      "scope_body": {
+        "canonicalBody": "{\n    let mut child = match builtin::task_submit_movable_child_i64(scope, pipe_owner::worker()) {\n        Some(child) => child,\n        None => return 31i64,\n    };\n    match builtin::thread_run_scoped_i64(|| pipe_owner::before_cleanup(&mut child, mode), || {}) {\n        Ok(0i64) => (),\n        Ok(error) => { let _ = pipe_owner::witness(31i32, 0i32); return error; },\n        Err(_) => { let _ = pipe_owner::witness(31i32, 0i32); return 32i64; },\n    }\n    let mut sibling = match builtin::task_submit_movable_child_i64(scope, pipe_owner::sibling()) {\n        Some(child) => child,\n        None => { let _ = pipe_owner::witness(31i32, 0i32); return 33i64; },\n    };\n    match builtin::thread_run_scoped_i64(|| pipe_owner::while_cleaning(&mut child, &mut sibling, mode), || {}) {\n        Ok(code) => code,\n        Err(_) => 34i64,\n    }\n}",
+        "implementation": "662952b2b22b2e376685b3aa473b5f66d895994e2881c78e54281ef54000b1dd"
+      },
+      "sibling": {
+        "canonicalBody": "{\n    let _ = pipe_owner::witness(26i32, 2i32);\n    23i64\n}",
+        "implementation": "aed68a4376e693ab04a7ba60153769e62b16bbc74e58fdd9cc1f883d622eac0d"
+      },
+      "while_cleaning": {
+        "canonicalBody": "{\n    let view = builtin::task_movable_child_completion(target);\n    let other = builtin::task_movable_child_completion(sibling);\n    if builtin::task_completion_block_for(&other, 2000u32) != Some(true) { return 21i64; }\n    match builtin::task_take_movable_result_i64(sibling) {\n        Ok(Some(Some(23i64))) => (),\n        _ => return 22i64,\n    };\n    match builtin::task_take_movable_result_i64(sibling) {\n        Err(_) => (),\n        _ => return 23i64,\n    };\n    let _ = pipe_owner::witness(27i32, 23i32);\n    let _ = pipe_owner::witness(28i32, 0i32);\n    if builtin::task_completion_block_for(&view, 8u32) != Some(false) { return 24i64; }\n    let _ = pipe_owner::witness(29i32, 0i32);\n    if builtin::task_completion_is_ready(&view) { return 25i64; }\n    match builtin::task_take_movable_result_i64(target) {\n        Ok(None) => (),\n        _ => return 26i64,\n    };\n    let late = builtin::task_cancel_movable_child_i64(target);\n    let _ = pipe_owner::witness(30i32, if late { 1i32 } else { 0i32 });\n    if builtin::task_cancel_movable_child_i64(target) { return 27i64; }\n    let _ = pipe_owner::witness(36i32, 0i32);\n    let _ = pipe_owner::witness(31i32, 0i32);\n    if builtin::task_completion_block_for(&view, 2000u32) != Some(true) { return 28i64; }\n    match builtin::task_take_movable_result_i64(target) {\n        Ok(Some(Some(2i64))) if mode == 0i32 => { let _ = pipe_owner::witness(32i32, 2i32); },\n        Ok(Some(None)) if mode == 1i32 => { let _ = pipe_owner::witness(32i32, -1i32); },\n        _ => return 29i64,\n    };\n    match builtin::task_take_movable_result_i64(target) {\n        Err(_) => { let _ = pipe_owner::witness(33i32, 1i32); },\n        _ => return 30i64,\n    };\n    if builtin::task_cancel_movable_child_i64(target) { return 35i64; }\n    let _ = pipe_owner::witness(37i32, 0i32);\n    0i64\n}",
+        "implementation": "9981a325d62683b6b6414bd4edb98fa89d037737ca880ac67da05f9ed8c402f1"
+      },
+      "witness": {
+        "canonicalBody": "{ pipe_owner::witness_c(code, value) }",
+        "implementation": "3c5c01a8618fd34413ad42836990694d5c071296de5b0a6cf5bca9a6c9e0a5dc"
+      },
+      "worker": {
+        "canonicalBody": "{ let _ = pipe_owner :: witness (10i32 , 1i32) ; if ! builtin :: task_switch_worker () . await { return - 1i64 ; } let fd = pipe_owner :: witness (11i32 , 0i32) ; let _writer = Record_f98acd41d2af414085c4616178176775262616ed88c188e2e415018ed3c7f31a { fd : fd } ; let _ = pipe_owner :: witness (15i32 , 1i32) ; while pipe_owner :: witness (12i32 , 0i32) == 0i32 { builtin :: task_sleep_for (1u32) . await ; } let _ = pipe_owner :: witness (13i32 , fd) ; 2i64 }",
+        "implementation": "d1560e50db18899dad44ab29d6f56fa97707ece3e5f88835ac741bf1d1310f95"
+      }
+    },
+    "snapshot": "08adab24ab93b0bf87cc4135f79a7feadc5b4ae80867e57671acdd0b08c68983",
+    "verify_status": "ASSUMPTIONS_RECORDED",
+    "writer": "f98acd41d2af414085c4616178176775262616ed88c188e2e415018ed3c7f31a"
+  },
+  "inputs": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "matrix": {
+    "O0": {
+      "artifact_sha256": "b85a45ca113e8a39c92912b1ab57605d144a3855912896117a0313c886efed34",
+      "cases": {
+        "0": {
+          "exit": 0,
+          "observed": {
+            "eof": true,
+            "events": [
+              [
+                0,
+                980797,
+                0,
+                112155109807248,
+                1466068
+              ],
+              [
+                10,
+                980798,
+                1,
+                112155110058503,
+                152496
+              ],
+              [
+                15,
+                980799,
+                1,
+                112155110136398,
+                159574
+              ],
+              [
+                20,
+                980800,
+                0,
+                112155110194606,
+                143047
+              ],
+              [
+                21,
+                980800,
+                0,
+                112155110195954,
+                144080
+              ],
+              [
+                22,
+                980800,
+                0,
+                112155118331581,
+                173015
+              ],
+              [
+                23,
+                980800,
+                0,
+                112155118333862,
+                174568
+              ],
+              [
+                13,
+                980799,
+                2,
+                112155118954845,
+                396584
+              ],
+              [
+                14,
+                980799,
+                20,
+                112155118957431,
+                398904
+              ],
+              [
+                25,
+                980800,
+                20,
+                112155118987554,
+                181617
+              ],
+              [
+                26,
+                980798,
+                2,
+                112155119116324,
+                178540
+              ],
+              [
+                27,
+                980801,
+                23,
+                112155119189238,
+                64530
+              ],
+              [
+                28,
+                980801,
+                0,
+                112155119190766,
+                65514
+              ],
+              [
+                29,
+                980801,
+                0,
+                112155127277435,
+                86311
+              ],
+              [
+                30,
+                980801,
+                1,
+                112155127280566,
+                88927
+              ],
+              [
+                36,
+                980801,
+                0,
+                112155127280984,
+                89343
+              ],
+              [
+                31,
+                980801,
+                0,
+                112155127281413,
+                89773
+              ],
+              [
+                35,
+                980799,
+                21,
+                112155127320279,
+                427380
+              ],
+              [
+                32,
+                980801,
+                2,
+                112155127366536,
+                107220
+              ],
+              [
+                33,
+                980801,
+                1,
+                112155127367438,
+                108003
+              ],
+              [
+                37,
+                980801,
+                0,
+                112155127367986,
+                108549
+              ],
+              [
+                34,
+                980797,
+                21,
+                112155127582834,
+                1909535
+              ]
+            ],
+            "mode": 0,
+            "pipe_payload": "OK"
+          }
+        },
+        "1": {
+          "exit": 0,
+          "observed": {
+            "eof": true,
+            "events": [
+              [
+                0,
+                980802,
+                1,
+                112155131013295,
+                2617571
+              ],
+              [
+                10,
+                980803,
+                1,
+                112155131365493,
+                229636
+              ],
+              [
+                15,
+                980804,
+                1,
+                112155131405760,
+                163980
+              ],
+              [
+                20,
+                980805,
+                0,
+                112155131418762,
+                107794
+              ],
+              [
+                21,
+                980805,
+                0,
+                112155131420581,
+                109204
+              ],
+              [
+                22,
+                980805,
+                0,
+                112155139503721,
+                131573
+              ],
+              [
+                24,
+                980805,
+                0,
+                112155139506065,
+                133429
+              ],
+              [
+                24,
+                980805,
+                1,
+                112155139522572,
+                149987
+              ],
+              [
+                14,
+                980804,
+                0,
+                112155139548976,
+                353025
+              ],
+              [
+                25,
+                980805,
+                0,
+                112155139600407,
+                158522
+              ],
+              [
+                26,
+                980803,
+                2,
+                112155139701612,
+                266203
+              ],
+              [
+                27,
+                980806,
+                23,
+                112155139765584,
+                55316
+              ],
+              [
+                28,
+                980806,
+                0,
+                112155139767247,
+                56487
+              ],
+              [
+                29,
+                980806,
+                0,
+                112155147857206,
+                79800
+              ],
+              [
+                30,
+                980806,
+                0,
+                112155147861027,
+                83119
+              ],
+              [
+                36,
+                980806,
+                0,
+                112155147918075,
+                140088
+              ],
+              [
+                31,
+                980806,
+                0,
+                112155147919149,
+                141011
+              ],
+              [
+                35,
+                980804,
+                1,
+                112155147964334,
+                417905
+              ],
+              [
+                32,
+                980806,
+                -1,
+                112155148045482,
+                166346
+              ],
+              [
+                33,
+                980806,
+                1,
+                112155148046639,
+                167289
+              ],
+              [
+                37,
+                980806,
+                0,
+                112155148047479,
+                168143
+              ],
+              [
+                34,
+                980802,
+                1,
+                112155148293601,
+                2903107
+              ]
+            ],
+            "mode": 1,
+            "pipe_payload": ""
+          }
+        }
+      }
+    },
+    "O3": {
+      "artifact_sha256": "13673e1a58364ffdfff5b02d86b4537283ace8f5416799f0b06954061db58ad7",
+      "cases": {
+        "0": {
+          "exit": 0,
+          "observed": {
+            "eof": true,
+            "events": [
+              [
+                0,
+                980865,
+                0,
+                112158080882440,
+                2949752
+              ],
+              [
+                10,
+                980866,
+                1,
+                112158081196032,
+                172061
+              ],
+              [
+                15,
+                980867,
+                1,
+                112158081211689,
+                148677
+              ],
+              [
+                20,
+                980868,
+                0,
+                112158081236613,
+                137687
+              ],
+              [
+                21,
+                980868,
+                0,
+                112158081238265,
+                138964
+              ],
+              [
+                22,
+                980868,
+                0,
+                112158089323776,
+                156770
+              ],
+              [
+                23,
+                980868,
+                0,
+                112158089326603,
+                159039
+              ],
+              [
+                13,
+                980867,
+                2,
+                112158089910304,
+                297964
+              ],
+              [
+                14,
+                980867,
+                20,
+                112158089913043,
+                300309
+              ],
+              [
+                25,
+                980868,
+                20,
+                112158089942014,
+                168501
+              ],
+              [
+                26,
+                980866,
+                2,
+                112158090066025,
+                190463
+              ],
+              [
+                27,
+                980869,
+                23,
+                112158090147915,
+                74509
+              ],
+              [
+                28,
+                980869,
+                0,
+                112158090149312,
+                75377
+              ],
+              [
+                29,
+                980869,
+                0,
+                112158098227669,
+                92078
+              ],
+              [
+                30,
+                980869,
+                1,
+                112158098230142,
+                93822
+              ],
+              [
+                36,
+                980869,
+                0,
+                112158098230484,
+                94163
+              ],
+              [
+                31,
+                980869,
+                0,
+                112158098230905,
+                94584
+              ],
+              [
+                35,
+                980867,
+                21,
+                112158098284779,
+                336222
+              ],
+              [
+                32,
+                980869,
+                2,
+                112158098324699,
+                109764
+              ],
+              [
+                33,
+                980869,
+                1,
+                112158098325371,
+                110332
+              ],
+              [
+                37,
+                980869,
+                0,
+                112158098325796,
+                110749
+              ],
+              [
+                34,
+                980865,
+                21,
+                112158098486646,
+                3212521
+              ]
+            ],
+            "mode": 0,
+            "pipe_payload": "OK"
+          }
+        },
+        "1": {
+          "exit": 0,
+          "observed": {
+            "eof": true,
+            "events": [
+              [
+                0,
+                980870,
+                1,
+                112158100784589,
+                1607554
+              ],
+              [
+                10,
+                980871,
+                1,
+                112158101205355,
+                230998
+              ],
+              [
+                15,
+                980872,
+                1,
+                112158101243294,
+                188751
+              ],
+              [
+                20,
+                980873,
+                0,
+                112158101375282,
+                166504
+              ],
+              [
+                21,
+                980873,
+                0,
+                112158101377148,
+                168069
+              ],
+              [
+                22,
+                980873,
+                0,
+                112158109460208,
+                184472
+              ],
+              [
+                24,
+                980873,
+                0,
+                112158109462435,
+                186105
+              ],
+              [
+                24,
+                980873,
+                1,
+                112158109481660,
+                205407
+              ],
+              [
+                14,
+                980872,
+                0,
+                112158109501759,
+                359803
+              ],
+              [
+                25,
+                980873,
+                0,
+                112158109528827,
+                213980
+              ],
+              [
+                26,
+                980871,
+                2,
+                112158109682537,
+                389393
+              ],
+              [
+                27,
+                980874,
+                23,
+                112158109741850,
+                45064
+              ],
+              [
+                28,
+                980874,
+                0,
+                112158109742623,
+                45663
+              ],
+              [
+                29,
+                980874,
+                0,
+                112158117827568,
+                64043
+              ],
+              [
+                30,
+                980874,
+                0,
+                112158117830309,
+                66047
+              ],
+              [
+                36,
+                980874,
+                0,
+                112158117830645,
+                66382
+              ],
+              [
+                31,
+                980874,
+                0,
+                112158117831130,
+                66867
+              ],
+              [
+                35,
+                980872,
+                1,
+                112158117869673,
+                387298
+              ],
+              [
+                32,
+                980874,
+                -1,
+                112158117934893,
+                82275
+              ],
+              [
+                33,
+                980874,
+                1,
+                112158117935852,
+                83024
+              ],
+              [
+                37,
+                980874,
+                0,
+                112158117936421,
+                83599
+              ],
+              [
+                34,
+                980870,
+                1,
+                112158118128952,
+                1888365
+              ]
+            ],
+            "mode": 1,
+            "pipe_payload": ""
+          }
+        }
+      }
+    }
+  },
+  "tools": {
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "kernel": "6.18.64",
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

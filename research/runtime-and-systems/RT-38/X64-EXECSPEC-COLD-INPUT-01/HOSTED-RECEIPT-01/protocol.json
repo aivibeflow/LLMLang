@@ -1,0 +1,24 @@
+{
+  "id": "X64-EXECSPEC-HOSTED-RECEIPT-01",
+  "study": "x64-m0-upstream-refinement/c3",
+  "head": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "repository": "aivibeflow/LLMLang",
+  "workflow": ".github/workflows/rt38-execspec-hosted.yml",
+  "pull_request": 1090,
+  "run": 50593978041,
+  "job": 156113834044,
+  "attempt": 1,
+  "image_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+  "image_config": "sha256:56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77",
+  "credits": "Public GitHub run, job and artifact receipts, pinned LLMLang Git blobs, prior source and preparation receipts. Finish disposition was unobserved when this protocol was frozen.",
+  "accept": [
+    "Associate API and artifact metadata with exact job, run, same-repository PR head and one-shot request blob. Verify artifact digest and each bounded, expected member.",
+    "Match clean source commits and normalized machine config, exact unchanged design inputs and 76 proof-input checks across the independently prepared and archived runner phases. Refuse stale hash, wrong root or missing selected inputs.",
+    "Compare declared selected session dependencies to actual session starts and finishes. Require strict global flags, pinned command, fresh user-heap path and no restored l4v heaps, reported ExecSpec heap hash inside that path and successful prover and job events for a positive verdict.",
+    "Report official runtime and per-step timing, capped or missing samples distinctly, disk pre/post provision and sampled proof period, reported cgroup memory peak and outcome diagnostics. Keep actual theorem-object dependency and oracle inspection outside the transcript verdict."
+  ],
+  "falsifiers": [
+    "Changed run or ZIP identity, unqualified strict flags, unknown or uncompleted cold session, changed generated input, unavailable heap digest, failed session, or incomplete required evidence falsifies successful qualification.",
+    "Source axiomatization or an observable source shortcut is not evidence of a checked theorem dependency; absence of admission diagnostics is not a proof of absence of theorem-object admissions."
+  ]
+}

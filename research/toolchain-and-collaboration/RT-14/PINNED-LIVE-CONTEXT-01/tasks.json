@@ -1,0 +1,10 @@
+{
+  "tasks": [
+    {"id":"banner", "target":"banner", "other":"footer", "note":"The picture stays the same.", "values":["green","blue","red"], "initial":{"banner":"white","footer":"small"}, "permutation":[1,3,0,2]},
+    {"id":"fruit", "target":"fruit", "other":"basket", "note":"Keep the basket on the table.", "values":["apple","pear","plum"], "initial":{"fruit":"peach","basket":"brown"}, "permutation":[0,1,2,3]},
+    {"id":"bird", "target":"bird", "other":"tree", "note":"The drawing has two clouds.", "values":["owl","duck","robin"], "initial":{"bird":"crow","tree":"oak"}, "permutation":[3,0,2,1]},
+    {"id":"music", "target":"music", "other":"room", "note":"Keep the window open.", "values":["jazz","folk","pop"], "initial":{"music":"rock","room":"quiet"}, "permutation":[2,3,1,0]}
+  ],
+  "labels":["A","B","C","D"],
+  "defer":"Wait"
+}

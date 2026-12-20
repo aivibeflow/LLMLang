@@ -1,0 +1,26 @@
+{
+  "studyId": "vcg-08-paired-benchmark",
+  "experimentId": "VCG-COMPOSITION-PHASE-01",
+  "criteria": {
+    "c3": "Compare exact ordinary parent and embedded structure compatibility jobs with a separately encoded Boogie consistency test and a complete oracle for this comparison grammar. Report runtime-deferred omissions, mismatches, unsupported results and false decisions separately.",
+    "c4": "Measure first and identical repeat native verify_workspace; extract native generation and solver journal events, exact selected wire sizes, cache row counts and server process VmHWM. In a separate CLI lane measure legacy obligation derivation, BPL encoding and whole fresh Boogie commands; repeat identical inputs without claiming Boogie cache reuse. Measure independent receipt checking separately."
+  },
+  "question": "Do ordinary state composition and the legacy Boogie adapter agree about consistency of two exact structure invariants, and what latency evidence can be attributed to each phase?",
+  "base": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "family": "Static consistency of a root and its exact parent or embedded component, with a runtime-deferred embedded control.",
+  "fixtures": [
+    ["parent", "ge", "static"], ["parent", "lt", "static"],
+    ["embedded", "ge", "static"], ["embedded", "lt", "static"], ["embedded", "lt", "runtime"]
+  ],
+  "inputDomain": "I64 for the shared part.amount field. Both formulas compare this field to zero. The exhaustive sign quotient uses MIN_I64, -1, 0, 1, MAX_I64.",
+  "expected": "Two consistent cases with concrete checked native witnesses, two conflicts with both exact rule origins, and one explicitly unscheduled joint composition in both lanes. Warm verified rows may be reused; rejected rows must be recomputed.",
+  "falsifiers": [
+    "Any checked route classifies a static case differently from the oracle, or a result fails exact component rule provenance or witness checks.",
+    "A missing joint obligation is counted as a successful check, or an unsupported diagnostic is counted as a consistency decision.",
+    "A reported omitted phase has an invented duration, phases with overlapping intervals are added together, or a legacy rerun is counted as cache reuse."
+  ],
+  "samplePlan": "One native first/repeat pair per case in separate fresh memory daemons, one warm process reseed run for sensitivity at Python hash seeds 37 and 91, two identical fresh Boogie commands per static case per run. Static case order follows the fixture list. No page-cache flush. Chart seed 37 only.",
+  "timingLimits": "Only native journal events are individually attributable to native generation or Z3 checks. Native SMT encoding and checked-certificate replay, and solver-only partition within Boogie, remain unavailable unless separately evidenced. Legacy CLI peak RSS uses Linux wait4, native daemon lifetime peak RSS from /proc; treat them as distinct boundaries.",
+  "independence": "Closed-form sign partition and replay of admitted native model and constraint origins; ordinary proof gates unchanged. Boogie uses Z3 backend so shares solver TCB. Boogie assertion failure means consistency in this adapter. A legacy proof verdict and a native solver verdict do not stand in for independent certificate checks."
+}

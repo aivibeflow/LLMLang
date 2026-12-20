@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if key == 0 { return 28; }\n    if key < 0 { return 27; }\n    if key == erased { return 27; }\n    if key > initial {\n        if key != initial + 1 { return 27; }\n        if added == 0 { return 27; }\n        return added;\n    }\n    if key == 1 { return first; }\n    if key == 2 { return second; }\n    return third;\n}\n"
+}

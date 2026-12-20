@@ -1,0 +1,20 @@
+{
+  "acknowledged_before_release": 0,
+  "acknowledged_notices": 8,
+  "actual_checks": 24,
+  "grounded": {
+    "A": {
+      "sat": 0,
+      "unsat": 256
+    },
+    "wrong": {
+      "sat": 256,
+      "unsat": 0
+    }
+  },
+  "live_first_results": 12,
+  "published": 3,
+  "refused_commits": 3,
+  "requests_ended_before_release": 0,
+  "verify_requests": 6
+}

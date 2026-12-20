@@ -1,5 +1,7 @@
 # Packages, libraries and ecosystem
 
+- [RT-12 matched snapshot protocols and cache indexes](RT-12/RT-12-SNAPSHOT-PROTOCOL-INDEX.md) measures verified loopback delivery through three request profiles on the same three package workloads.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
@@ -27,6 +29,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-12 package and library contracts](RT-12/RT-12-PACKAGE-AND-LIBRARY-CONTRACTS-2026-11-25.md) checks separately addressed specifications, designs and implementations across verified archives.
 - [RT-12 typed target closure](RT-12/RT-12-TYPED-TARGET-CLOSURE-2026-11-25.md) compares independent target edge interpretations and fail-closed exact resolution.
 - [RT-12 portable manifest scalars](RT-12/RT-12-PORTABLE-MANIFEST-SCALARS-2026-11-25.md) compares exact version types and signed TOML integer limits in two readers.
+- [RT-12 distribution envelope replay](RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) compares exact transport bytes, pins, declared rights and retention.
 - [RT-12 authorized index reconstruction](RT-12/RT-12-AUTHORIZED-INDEX-RECONSTRUCTION-2026-11-25.md) checks signed physical projections and reconstruction from the canonical table.
 - [RT-12 logical package content](RT-12/RT-12-LOGICAL-PACKAGE-CONTENT-2026-11-25.md) checks package selections, typed index relationships, included evidence and separate provenance.
 - [PROTOTYPES](PROTOTYPES/)
@@ -42,3 +45,10 @@ This direction groups related research studies without changing their RT identif
 - [RT-12 concrete storage layouts](RT-12/RT-12-CONCRETE-STORAGE-LAYOUTS-2026-11-25.md) — measures persisted data for four layouts over the same closed graph corpus.
 - [RT-12 local and shared repository closures](RT-12/RT-12-REPOSITORY-LOCAL-AND-SHARED-CLOSURES-2026-11-25.md) — compares deduplication, exact scope and pinned offline availability.
 - [RT-12 — Immutable object insertion and retry](RT-12/RT-12-IMMUTABLE-OBJECT-INSERTION-2026-11-25.md)
+
+## Additional study reports
+
+- [RT-12 — Exact Dynamic Package requests and pinned Provider views](RT-12/RT-12-DYNAMIC-REQUEST-2026-11-25.md)
+- [RT-12 — Sparse lookup directories at several scales](RT-12/RT-12-HIERARCHICAL-DIRECTORY-2026-11-25.md)
+- [RT-12 Optional package cache transport and exact result admission](RT-12/RT-12-OPTIONAL-ACTION-CACHE-2026-11-25.md)
+- [RT-12 — Static package archives and a derived human index](RT-12/RT-12-STATIC-INDEX-2026-11-25.md)

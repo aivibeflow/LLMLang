@@ -1,0 +1,57 @@
+{
+  "kernel_checks": [
+    "'OrderedSum.lower_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OrderedSum.upper_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OrderedSum.lower_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OrderedSum.upper_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OrderedSum.add_flag' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OrderedSum.successful_add' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OrderedSum.initial_safe' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "matching_guard_layouts": {
+    "index": {
+      "checked_add_offset": 51,
+      "completed_offset": 99,
+      "empty_offset": 99,
+      "lower_guard_offset": 32,
+      "overflow_offset": 98,
+      "panic_offset": 102,
+      "upper_guard_offset": 69
+    },
+    "tag": {
+      "checked_add_offset": 51,
+      "completed_offset": 98,
+      "empty_offset": 98,
+      "lower_guard_offset": 32,
+      "overflow_offset": 97,
+      "panic_offset": 101,
+      "upper_guard_offset": 65
+    },
+    "total": {
+      "checked_add_offset": 51,
+      "completed_offset": 99,
+      "empty_offset": 97,
+      "lower_guard_offset": 32,
+      "overflow_offset": 97,
+      "panic_offset": 100,
+      "upper_guard_offset": 65
+    }
+  },
+  "sources_sha256": {
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/Guards.lean": "ff08d3e2003309c685a751de138b1579eaff1f47eff2aaff2dc1f04117379622",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/check.py": "224d05793537b3b63a149f96af4b094f543a5e33e3c34a970a68f87231728f5f",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/artifact-comparison.json": "4ac961ed50c9bfc8d31b3e20d244eb25445b6cee450399763ab07780f349f792",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/check.py": "9dca412842d399930d0c3cb3271ac10d1e8242aea2d9ea5a2280dd81942a4890",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/entries.json": "20f35322aca9177042f6a428a4caf6b64d7e7f5c0ce225a34be2f0e10a89a08c",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/ordered_sum-37.elf.gz": "e910f20ef9a0dd3c4f68eac4f662658adeacf8b3977378ebc8a26487280faf31",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/ordered_sum-91.elf.gz": "645318ec45a0c20eac6ccec503ce8878c44f44cdd63c431502e525383aed2b32"
+  },
+  "subject_artifact_sha256": [
+    "c78127b50fddbeca6f2e596a0804e45930272ced3a328d28dc345d766460e13c",
+    "06e8366e6c52acc964127fc4747be2814c98abe6482beffa693d91b4a036c712"
+  ],
+  "tool_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+  }
+}

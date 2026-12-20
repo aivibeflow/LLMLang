@@ -1,0 +1,182 @@
+[
+  {
+    "package": "t27_query_01",
+    "role": "historical",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_02",
+    "role": "live",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_03",
+    "role": "independent",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_04",
+    "role": "live",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_05",
+    "role": "independent",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_06",
+    "role": "historical",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_07",
+    "role": "live",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_08",
+    "role": "historical",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_09",
+    "role": "independent",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_10",
+    "role": "live",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_11",
+    "role": "independent",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_12",
+    "role": "independent",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_13",
+    "role": "independent",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_14",
+    "role": "historical",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_15",
+    "role": "live",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_16",
+    "role": "historical",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_17",
+    "role": "historical",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_18",
+    "role": "independent",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_19",
+    "role": "independent",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_20",
+    "role": "live",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_21",
+    "role": "live",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_22",
+    "role": "historical",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_23",
+    "role": "live",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_24",
+    "role": "live",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_25",
+    "role": "historical",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_26",
+    "role": "live",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_27",
+    "role": "independent",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_28",
+    "role": "live",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_29",
+    "role": "historical",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_30",
+    "role": "independent",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_31",
+    "role": "independent",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_32",
+    "role": "live",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_33",
+    "role": "historical",
+    "query": "net"
+  },
+  {
+    "package": "t27_query_34",
+    "role": "historical",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_35",
+    "role": "independent",
+    "query": "rebate"
+  },
+  {
+    "package": "t27_query_36",
+    "role": "historical",
+    "query": "net"
+  }
+]

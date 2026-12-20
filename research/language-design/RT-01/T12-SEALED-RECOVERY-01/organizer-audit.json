@@ -1,0 +1,33 @@
+{
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "checkout_status_with_exact_pins": "VERIFIED",
+  "durable_proof_scope": "single-writer SQLite process-fault observations",
+  "inputs_sha256": {
+    "audit.py": "001cf4cbf3e2d2a293041faaeecae18cae799a43f59f324baf8471e836510ac5",
+    "case_storage.py": "301b04e85f434519d64415f2bb86e75fd7759db16e9bb806aa5f8ef7182730e9",
+    "check.py": "6fb37172f359f40331d76451fbaf6562dd59be9da41bc177c2bcc87bd4dbc692",
+    "oracle.py": "b6789a4b891b867e9b95ac6b9a09957faedb861e1c45911540ea030c48187adf",
+    "protocol.json": "dbdd40b76edac5997857390a76ae3d18d5f53f07224d589d6e00cb7da97375f9",
+    "worker.py": "e02cee1b3316f6f6d7133c3d39f526623f4f985aee48001e015049bfaf88c2e2"
+  },
+  "matching_replays": [
+    "O0_seed37",
+    "O3_seed91"
+  ],
+  "participant_trials": 0,
+  "python": "3.12.14",
+  "reference_coverage_per_replay": {
+    "crashes_after_commit": 5,
+    "crashes_before_commit": 5,
+    "distinguished_policy_omissions": 10,
+    "independent_reopens_at_crash_and_retry": 40,
+    "logical_expiry_events_final": 20,
+    "native_effect_calls_in_crashing_processes": 28,
+    "native_effect_calls_on_retry": 14
+  },
+  "reference_divergences": 0,
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "sqlite_version": "3.53.1"
+}

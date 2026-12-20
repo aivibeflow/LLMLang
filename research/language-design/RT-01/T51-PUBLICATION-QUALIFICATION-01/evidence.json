@@ -1,0 +1,141 @@
+{
+  "schema": "llmlang-t51-publication-qualification/1",
+  "baseline": "cd373a24920d0684d78089c946cf4196a10f8261",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "kernel": "6.18.64",
+  "sources": {
+    "run.py": "8275e3c6579919da5ff736e30faab7230707e62e468671e133bfd117ac4c433e",
+    "t51_control.py": "b223bce8eb874b4490e2164a0731ca7ebf5a1c2f41b4fa0b760061ff63b17e53"
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "lean": {
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "source_sha256": "26ee4def3c2801435857ec5c534a68550ca91cdffc601cf09af9705b6ee9cf8a",
+    "axioms": [
+      "'step_preserves_sum' depends on axioms: [propext, Quot.sound]",
+      "'stale_refusal_preserves_sum_but_differs' does not depend on any axioms"
+    ]
+  },
+  "results": {
+    "oracle_serial": [
+      [
+        "Y",
+        "Posted",
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        "X",
+        "Posted",
+        [
+          0,
+          1
+        ],
+        2
+      ]
+    ],
+    "oracle_stale_mutant": [
+      [
+        1,
+        0
+      ],
+      [
+        [
+          "Y",
+          "Posted",
+          [
+            1,
+            0
+          ],
+          1
+        ],
+        [
+          "X",
+          "Insufficient",
+          [
+            1,
+            0
+          ],
+          2
+        ]
+      ],
+      [
+        [
+          "X",
+          "Read",
+          [
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          "Y",
+          "Read",
+          [
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          "Y",
+          "Posted",
+          [
+            1,
+            0
+          ],
+          1
+        ],
+        [
+          "X",
+          "Insufficient",
+          [
+            1,
+            0
+          ],
+          2
+        ]
+      ]
+    ],
+    "stale_commit": {
+      "code": "StaleRevision",
+      "message": "current revision is 1"
+    },
+    "candidate_revision_after_stale_request": 1,
+    "fresh_import_history": [
+      {
+        "version": "1",
+        "revision": 1,
+        "snapshot": "0ee2b7d61bf3a0c03534f0287c846cd7a0294b2b6ea289fe569131efeab4a936",
+        "balances": [
+          0,
+          1
+        ]
+      },
+      {
+        "version": "2",
+        "revision": 1,
+        "snapshot": "4a5deb631aaff1974c854640534762cd2d0be100ad2a35d83758a5c70c11cdf4",
+        "balances": [
+          1,
+          0
+        ]
+      },
+      {
+        "version": "3",
+        "revision": 1,
+        "snapshot": "787b35c53a3e4930a56cc908bc89caab62392205ac3998058b5692b2428dcea3",
+        "balances": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

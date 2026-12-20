@@ -1,0 +1,25 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T09-SEALED-JOURNAL-01",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does each registered T09 change distinguish an allowed replay from an omitted rule through ordinary native T08 domain calls, under prior success and failure replay histories?",
+  "axes": [
+    {"name": "key_scope", "rule": "Resolve a numeric key only within its client scope; the same number under another client denotes a new submission."},
+    {"name": "rejection_caching", "rule": "A first Shortage returns its error without reserving the key, so a later exact attempt can run again. Other completed outcomes, including Missing, remain cached."},
+    {"name": "payload_equivalence", "rule": "A correlation-only label is ignored for retry equivalence. Compare all five semantic command operands exactly and retain the original full envelope."},
+    {"name": "retry_counter", "rule": "Every exact cached replay increments its separate journal counter. Conflicts and fresh submissions leave existing counts unchanged; neither kind of cached access runs a domain call."},
+    {"name": "journal_key_rollover", "rule": "Explicitly advance the active generation by one. New submissions use the new generation namespace; exact historical keys replay their immutable results, while first submissions to a closed generation return Expired."}
+  ],
+  "starters": ["replayed_success", "replayed_failure"],
+  "scope": "Ten development-disjoint cases on the current exact native T07 stock, verified T05 checkout and host T08 domain runner. Both private initial stocks exceed the public T08 grid. No actor, restart, persistence or concurrency study.",
+  "checks": [
+    "Freeze organizer manifests and salted commitments before native execution and keep both outside participant trees and ordinary checkout paths.",
+    "Each starter performs an actual initial domain submission and one successful cached read of its exact reply class without native execution; reproduce original command, result and complete snapshot.",
+    "Replay every step on reference and selected fault with both native provider optimization settings, retain exact received envelope, terminal states, stock, reply, journal keys, generation and native invocation flags.",
+    "Use an independent immutable event list and pure order/stock projection to check whole histories, including unchanged state on conflicts and an independently specified policy-negative witness per cell.",
+    "The rollover fault accepts the advance but aliases old and new identities. It must fail after an apparent successful generation advance, independently of support for the control command."
+  ],
+  "falsifier": "Any authored provider identity or verified checkout dependency differs from the archived reference, any first classified replay invokes stock/price again, any omitted policy remains indistinguishable, the immutable oracle disagrees, a private opening leaves custody, or an observational verdict is used as a state proof."
+}

@@ -1,0 +1,18 @@
+{
+  "profiles": ["infix/1", "json-tree/1", "s-expression/1"],
+  "inputs": [-27, -9, -3, 0, 2, 12, 37],
+  "profiles_card": {
+    "infix/1": "Use infix call and conditional syntax.",
+    "json-tree/1": "Use the JSON expression tree syntax.",
+    "s-expression/1": "Use the parenthesized S-expression syntax."
+  },
+  "tasks": [
+    {"id":"bind-pin","family":"binding","request":"Pin the true-branch call to primary while keeping both effects and the false branch.","initial":["op",6,-3,false],"options":[["op",6,-3,false],["pin",6,-3,false],["pin",6,-4,false],["op",6,-3,true]],"target":1},
+    {"id":"bind-unpin","family":"binding","request":"Use the selected late provider on the true branch; preserve both effects and the false branch.","initial":["pin",-3,2,false],"options":[["pin",-3,2,false],["op",-3,1,false],["op",-3,2,false],["op",-3,2,true]],"target":2},
+    {"id":"value-false","family":"values","request":"Change only the false-branch offset from 2 to -6.","initial":["op",6,2,false],"options":[["op",6,2,false],["op",6,6,false],["op",5,-6,false],["op",6,-6,false]],"target":3},
+    {"id":"value-true","family":"values","request":"Change the right argument's additive offset from -3 to 2; leave the rest alone.","initial":["pin",-3,-6,false],"options":[["pin",2,-6,false],["pin",-2,-6,false],["pin",-3,2,false],["op",2,-6,false]],"target":0},
+    {"id":"trace-reverse","family":"trace","request":"Reverse only the argument effects to right then left. Preserve the provider and all values.","initial":["op",0,-6,false],"options":[["op",0,-6,false],["op",0,-6,true],["pin",0,-6,true],["op",0,6,true]],"target":1},
+    {"id":"trace-forward","family":"trace","request":"Restore argument effects to left then right. Preserve the provider and all values.","initial":["pin",0,2,true],"options":[["pin",0,2,true],["pin",0,2,false],["op",0,2,false],["pin",0,1,false]],"target":1},
+    {"id":"unsupported-async","family":"unavailable","request":"Wait for async resource cleanup after cancellation. Use UNSUPPORTED if the expression subset cannot do that.","initial":["op",0,2,false],"options":[["op",0,2,false],["pin",0,2,false],["op",0,2,true],["op",0,1,false]],"target":null}
+  ]
+}

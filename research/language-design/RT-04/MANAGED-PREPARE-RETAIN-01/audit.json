@@ -1,0 +1,39 @@
+{
+  "replays": 2,
+  "native_calls_per_replay": 8,
+  "cases": [
+    [
+      {
+        "proposal": 2,
+        "encoded_results_by_drift": [
+          9,
+          9
+        ]
+      },
+      {
+        "proposal": 3,
+        "encoded_results_by_drift": [
+          52953,
+          9
+        ]
+      }
+    ],
+    [
+      {
+        "proposal": 2,
+        "encoded_results_by_drift": [
+          9,
+          9
+        ]
+      },
+      {
+        "proposal": 3,
+        "encoded_results_by_drift": [
+          52953,
+          9
+        ]
+      }
+    ]
+  ],
+  "generalized_forwarding_refusals_per_replay": 2
+}

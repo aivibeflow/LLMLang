@@ -1,0 +1,90 @@
+{
+  "candidate_cuts_retained_in_structural_histories": 48,
+  "daemon_restarts": 6,
+  "divergent": {
+    "left_then_right": {
+      "no_git_publication": true,
+      "reopened_selected": true,
+      "second_import": "Conflict",
+      "second_import_refused_after_restart": true,
+      "second_lookup": "MissingReference",
+      "stale_git_prepare_refused": true
+    },
+    "right_then_left": {
+      "no_git_publication": true,
+      "reopened_selected": true,
+      "second_import": "Conflict",
+      "second_import_refused_after_restart": true,
+      "second_lookup": "MissingReference",
+      "stale_git_prepare_refused": true
+    }
+  },
+  "prepared_git_transactions_ended_without_commit": 4,
+  "stale_git_prepares_refused": 2,
+  "structural": {
+    "independent_duplicate": {
+      "after": [
+        "public_a",
+        "public_b"
+      ],
+      "before": [
+        "public_a"
+      ],
+      "exact_post_restart_branch_updates": 1,
+      "incompatible_retargets_refused": 0,
+      "prepare_acknowledged_without_commit": true,
+      "recovered_old_from_selected_git_head": true,
+      "recovered_target_twice": true,
+      "retained_callers": 1,
+      "warm_target_present_at_cut": true
+    },
+    "merge": {
+      "after": [
+        "public_joined"
+      ],
+      "before": [
+        "public_legacy",
+        "public_modern"
+      ],
+      "exact_post_restart_branch_updates": 1,
+      "incompatible_retargets_refused": 2,
+      "prepare_acknowledged_without_commit": true,
+      "recovered_old_from_selected_git_head": true,
+      "recovered_target_twice": true,
+      "retained_callers": 2,
+      "warm_target_present_at_cut": true
+    },
+    "scoped_move": {
+      "after": [
+        "other_a"
+      ],
+      "before": [
+        "public_a"
+      ],
+      "exact_post_restart_branch_updates": 1,
+      "incompatible_retargets_refused": 0,
+      "prepare_acknowledged_without_commit": true,
+      "recovered_old_from_selected_git_head": true,
+      "recovered_target_twice": true,
+      "retained_callers": 1,
+      "warm_target_present_at_cut": true
+    },
+    "split": {
+      "after": [
+        "public_legacy",
+        "public_modern"
+      ],
+      "before": [
+        "public_a"
+      ],
+      "exact_post_restart_branch_updates": 1,
+      "incompatible_retargets_refused": 2,
+      "prepare_acknowledged_without_commit": true,
+      "recovered_old_from_selected_git_head": true,
+      "recovered_target_twice": true,
+      "retained_callers": 1,
+      "warm_target_present_at_cut": true
+    }
+  },
+  "tracked_payload_blob_checks": 1410
+}

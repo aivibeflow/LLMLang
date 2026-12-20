@@ -1,0 +1,19 @@
+{
+  "study": "verified-caller-migration/c4",
+  "experiment": "ORDINARY-CALLER-REVISION-COMMIT-01",
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "criterion": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing.",
+  "question": "Can the ordinary Toolchain commit gate distinguish a formerly verified workspace revision from a subsequent candidate with an incompatible substituted provider, and can an independently checked exact sibling still publish?",
+  "fixture_numbers": [37, 91],
+  "observations": [
+    "Publish a base with a typed local provider and exact direct caller. Commit all returned package members in a disposable local Git repository, and record exact blob, index, ref and state observations.",
+    "Send an otherwise structured apply with an unsupported incomplete Change Impact Plan field. Require a schema refusal and unchanged workspace revision, SPG, Git and published packages. This is a schema control, not CIP completion coverage.",
+    "Apply and verify candidate A at the first revision. Apply another valid typed caller edit to the same workspace selecting the retained old provider and keeping the new stronger call contract. Require a changed exact call edge.",
+    "Try commit at the previously verified revision and require StaleRevision. Try commit at the new incompatible current revision without a preliminary verification and require VerificationFailed with a provider-guarantee failure for that exact caller, provider and required contract. In both controls require unchanged Git and published-package state. Rejected verification history may be recorded and is inspected separately.",
+    "Open a sibling on the base, migrate to independently valid candidate C, verify and publish via the ordinary gate. Record the exact returned artifact, open it again and independently reconcile checked SPG with exported canonical source and exact Git blob bytes after an explicit external Git commit."
+  ],
+  "falsifier": "Unsupported plan field mutates state, verified old revision commits after the subject changes, incompatible current revision publishes, scope or graph identity diverges from raw in-memory and Git evidence, or the valid sibling cannot publish by the ordinary route.",
+  "limits": ["Disposable local SQLite daemon and Git repository, one authorized principal", "One statically bound direct call per active entry and no remote operations", "Ordinary API has no CIP, execution receipt or Git tree field, so unsupported-field refusal and explicit external Git commit are separate observations"]
+}

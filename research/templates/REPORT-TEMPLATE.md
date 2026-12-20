@@ -1,6 +1,8 @@
 # <Research item / question>
 
-**Research item:** RT-XX / Scenario N / PLAN §X.Y  
+**Registry study ID:** `<stable-id>` from the [plan](../../PLAN.md)
+
+**Research item:** RT-XX / Scenario N / PLAN §X.Y / local experiment ID
 **Status:** Not started / In progress / Completed for current scope
 
 **Outcome:** Supported within scope / Refuted within scope / Conditional / Inconclusive
@@ -12,9 +14,49 @@
 **Updated:** YYYY-MM-DD  
 **Normative boundary:** Exploratory only; no `draft/` rule accepted
 
+**Protocol and inputs** — Full published commit SHA, files and frozen
+controls. Record the independent check of publication before observation.
+Identify amendments, failed runs and which trials were repeated. Distinguish
+unverifiable chronology from a verified prospective trial.
+
+When changing a registry criterion to `met`, include the
+[verdict block](../research-management/registry/README.md#closing-a-criterion)
+for that criterion in a cited report. Preserve the original raw inputs and
+observations. Name the separate check and its negative controls. Leave each
+unconfirmed criterion open with the next discriminating test in the plan.
+
 ## Problem and hypotheses
 
 State the answerable question and scope. H1/H2: falsifiable claims, not conclusions.
+
+## Completion criteria and evidence
+
+Copy the study ID and the agreed criteria before running the experiment.
+Keep each criterion separately assessable. Include a row for every pending
+criterion. Explain which question each negative result resolves and what
+remains open after a bounded check.
+
+| Criterion ID and observable test | Expected outcome or falsifier | Observed result and scope | Evidence link and independent check | Remaining work and next test |
+| --- | --- | --- | --- | --- |
+| c1 · ... | ... | ... | ... | ... |
+
+Recompute every summary from the archived data. Check values, units,
+denominators, sign and range against the prose and chart. Record the exact
+revision used for historical reproduction separately from the revisions
+reviewed for current applicability.
+
+For live comparisons record each matched task, model and tokenizer identity,
+budget, reachable positive control and raw response, including failed or
+excluded attempts. Separate development and held-out data. Link the frozen
+selection and independently recompute its identity. Report uncertainty by
+independent task, all retries and total costs in the observed units.
+Keep unmeasured costs explicit. Distinguish automated review from documented
+human observations.
+
+Identify the independent evaluator and its shared dependencies. Link the
+raw inputs and demonstrate detection of changed verdicts, omitted or
+duplicated rows and incorrect subject bindings. Give the exact clean-checkout
+reproduction command and next test for every unresolved criterion.
 
 ## Prior art and alternatives
 

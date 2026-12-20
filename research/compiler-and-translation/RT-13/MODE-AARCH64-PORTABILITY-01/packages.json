@@ -1,0 +1,146 @@
+{
+  "packages": {
+    "libbsd0": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/libb/libbsd/libbsd0_0.12.2-2_arm64.deb",
+      "SHA256": "6827c1b3ad8dcbf3478803f9150359433e3376a3bde01c4503888a22eb3924e3",
+      "Size": "128944",
+      "Version": "0.12.2-2"
+    },
+    "libc6": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/glibc/libc6_2.41-12+deb13u5_arm64.deb",
+      "SHA256": "0966fc3da1a26cc57647c68b5736f791b6e7eb498173a7993f63b6c89b4ed4f5",
+      "Size": "2488872",
+      "Version": "2.41-12+deb13u5"
+    },
+    "libc6-dev": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/glibc/libc6-dev_2.41-12+deb13u5_arm64.deb",
+      "SHA256": "ff13ef61799ef4a9526a9e9568a8b91311f25f4211ea2ab1dd63028c000b0451",
+      "Size": "1626676",
+      "Version": "2.41-12+deb13u5"
+    },
+    "libedit2": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/libe/libedit/libedit2_3.1-20250104-1_arm64.deb",
+      "SHA256": "496c31df89fac9cb7e98102fcc21daf887376dcd9914f6322c86dd5bd4360ff1",
+      "Size": "89296",
+      "Version": "3.1-20250104-1"
+    },
+    "libffi8": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/libf/libffi/libffi8_3.4.8-2_arm64.deb",
+      "SHA256": "d84a783b818f2386627604e64b793eb4ac5bb9ea1ba321a194a1c9c82fe09a01",
+      "Size": "21260",
+      "Version": "3.4.8-2"
+    },
+    "libgcc-14-dev": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/gcc-14/libgcc-14-dev_14.2.0-19_arm64.deb",
+      "SHA256": "64b8ebc7182a69aa9525df6eab5e7eb849b947e350d821549f8a8a3e9b19e5ba",
+      "Size": "2358568",
+      "Version": "14.2.0-19"
+    },
+    "libgcc-s1": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/gcc-14/libgcc-s1_14.2.0-19_arm64.deb",
+      "SHA256": "1108bc87879833d6d9a145f22a4a15cddb34e065b4b5f4b97bee586adbac2851",
+      "Size": "54104",
+      "Version": "14.2.0-19"
+    },
+    "libllvm19": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/l/llvm-toolchain-19/libllvm19_19.1.7-3+b1_arm64.deb",
+      "SHA256": "8a48e1a49f7fcc3be74e697767d72902f4b03041401d1529bcfad1849df39148",
+      "Size": "23285344",
+      "Version": "1:19.1.7-3+b1"
+    },
+    "liblzma5": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u2_arm64.deb",
+      "SHA256": "88f3aa499dc30edf01b9209ab40f11e37edfbecef971f84f4721de1874ed4827",
+      "Size": "302984",
+      "Version": "5.8.1-1+deb13u2"
+    },
+    "libmd0": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/libm/libmd/libmd0_1.1.0-2+b1_arm64.deb",
+      "SHA256": "772e86842fd3fa1816a0cfee4833a73996aaa550461491543b886b9c8f999052",
+      "Size": "33664",
+      "Version": "1.1.0-2+b1"
+    },
+    "libstdc++-14-dev": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/gcc-14/libstdc++-14-dev_14.2.0-19_arm64.deb",
+      "SHA256": "8760122d044cd8eb8c69426311d6b5ce7bb8f0f76e9cda1944d153ae878138f8",
+      "Size": "2294728",
+      "Version": "14.2.0-19"
+    },
+    "libstdc++6": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/gcc-14/libstdc++6_14.2.0-19_arm64.deb",
+      "SHA256": "6669b0c52a2e7c6af9adfdabce3ff6e286065cdfbc7b85280862b5f799daebee",
+      "Size": "637536",
+      "Version": "14.2.0-19"
+    },
+    "libtinfo6": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/n/ncurses/libtinfo6_6.5+20250216-2_arm64.deb",
+      "SHA256": "2a747f7fff3c2347c357387a7133df997410f07ba1b1df1a1461a97bd7fbc2fc",
+      "Size": "341360",
+      "Version": "6.5+20250216-2"
+    },
+    "libxml2": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/libx/libxml2/libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_arm64.deb",
+      "SHA256": "a66b9c960acef8ed9653223cbd00b155a92ebb758ea13a788c41609246c23bc7",
+      "Size": "631428",
+      "Version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+    },
+    "libz3-4": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/z/z3/libz3-4_4.13.3-1_arm64.deb",
+      "SHA256": "29a7b924a5a38c9ac4e2a64aa11586a9c54f26b579b18e4f75adf8f7c1106e45",
+      "Size": "7506868",
+      "Version": "4.13.3-1"
+    },
+    "libzstd1": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-1_arm64.deb",
+      "SHA256": "924540bd59fdbfa77a0604360efdaca54411a43daf11c7e002a3c64791b67448",
+      "Size": "266052",
+      "Version": "1.5.7+dfsg-1"
+    },
+    "linux-libc-dev": {
+      "Architecture": "all",
+      "Filename": "pool/main/l/linux/linux-libc-dev_6.12.117-1_all.deb",
+      "SHA256": "8b4848725a2705e5b1612f2135c44300716690ba762368ab87df127e9a5ed416",
+      "Size": "3085840",
+      "Version": "6.12.117-1"
+    },
+    "llvm-19-dev": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/l/llvm-toolchain-19/llvm-19-dev_19.1.7-3+b1_arm64.deb",
+      "SHA256": "67605868e29398a5b92b418b2ec67fb0b2065ea463ebc2a271af690bbd70bc4a",
+      "Size": "40119872",
+      "Version": "1:19.1.7-3+b1"
+    },
+    "zlib1g": {
+      "Architecture": "arm64",
+      "Filename": "pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_arm64.deb",
+      "SHA256": "0e41b3d7ad8ad7fcd36dd4d61ca91a70018478fc4af652e044f4be770784ddff",
+      "Size": "85028",
+      "Version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    }
+  },
+  "release_date": "Sat, 21 Nov 2026 09:15:44 UTC",
+  "release_sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+  "release_url": "https://deb.debian.org/debian/dists/trixie/InRelease",
+  "signature_fingerprints": [
+    "4CB50190207B4758A3F73A796ED0E7B82643E131",
+    "B8E5F13176D2A7A75220028078DBA3BC47EF2265",
+    "41587F7DB8C774BCCF131416762F67A0B2C39DE4"
+  ],
+  "signed_index_sha256": "5b9a010e6730e4019e90fcb81c92ad59f061955890d691b7d111637d3f8d3dab"
+}

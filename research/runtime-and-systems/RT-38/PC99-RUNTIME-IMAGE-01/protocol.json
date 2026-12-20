@@ -1,0 +1,26 @@
+{
+  "baseline": "8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "checks": {
+    "loaded": "At the known ordinary Yield dispatcher on both unchanged stock kernel ELFs and archived user fixture, read each entire section through the debugger and obtain all covered page translations. Compare exact bytes and expected physical address/frame from PT_LOAD. Record page-table form and CR3/PCID where observed. Stop at the known user continuation to confirm normal return.",
+    "mutation": "Change one local post-boot section byte, one reported backing frame, or swap phase/profile identity and demand rejection. Remain on ordinary in-scope executable path with no guest or debugger memory write.",
+    "section": "Independently parse section and program headers, compare .text/.rodata bounds to readelf, confirm exact linked handleSyscall belongs to .text and match the scope to earlier three load records."
+  },
+  "criterion": "c3",
+  "id": "RT38-PC99-RUNTIME-IMAGE-01",
+  "inputs": {
+    "PC99-M1-TRANSITION-CENSUS-01/elf.py": "aa54aa49c7741fd50728341f7b0069aaf1266d10eaff2a5668d6baa2845c53e5",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOCHS-YIELD-01/evidence.json": "34da75015c3294242c33b1903a8a5dddba3225ee27e6a108eebf92466778e691",
+    "SEL4-X64-BOCHS-YIELD-01/probe.S": "8f70980015b32d2c22b47f76145a868335e7ce1c1ee22f047947f1531dfdd012",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-LOADER-MATERIAL-01/evidence.json": "d96b651426ae2339d2e8e324d321193c134517084dc5adf87c8e548b89dd4d8f",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec",
+    "SEL4-X64-YIELD-DISPATCH-01/evidence.json": "0ec7a3b6f5cc9ed8db63d70b86502eabf241f301d464177a9ffe1cab515bf885"
+  },
+  "limits": "Mapped material identity at one kernel checkpoint, not exhaustive execution, hardware permissions proof, root-case security test, staged kernel construction, compiler theorem or physical observation. No faults, exploits or unauthorized runtime probing.",
+  "question": "During the ordinary post-boot Yield C dispatch boundary, do the whole static kernel .text and .rodata bytes and every mapped 4-KiB subpage still agree with the exact linked ELF and its earlier GRUB handoff physical mapping?",
+  "study": "x64-m3-binary-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

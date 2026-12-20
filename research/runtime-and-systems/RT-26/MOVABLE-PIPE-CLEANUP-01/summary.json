@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "buffered_bytes_while_open": 2,
+      "early_cancel": false,
+      "late_cancel_acknowledged": true,
+      "native_thread_count": 5,
+      "optimization": "O0",
+      "seed": 37,
+      "sibling_value": 23,
+      "terminal_value": 2,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8105571,
+          "observer_cpu_ns": 25343
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8083965,
+          "observer_cpu_ns": 18270
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 0,
+      "early_cancel": true,
+      "late_cancel_acknowledged": false,
+      "native_thread_count": 5,
+      "optimization": "O0",
+      "seed": 37,
+      "sibling_value": 23,
+      "terminal_value": null,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8083418,
+          "observer_cpu_ns": 20110
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8084381,
+          "observer_cpu_ns": 18175
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 2,
+      "early_cancel": false,
+      "late_cancel_acknowledged": true,
+      "native_thread_count": 5,
+      "optimization": "O3",
+      "seed": 37,
+      "sibling_value": 23,
+      "terminal_value": 2,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8085143,
+          "observer_cpu_ns": 23034
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8106948,
+          "observer_cpu_ns": 24608
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 0,
+      "early_cancel": true,
+      "late_cancel_acknowledged": false,
+      "native_thread_count": 5,
+      "optimization": "O3",
+      "seed": 37,
+      "sibling_value": 23,
+      "terminal_value": null,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8144974,
+          "observer_cpu_ns": 19855
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8110519,
+          "observer_cpu_ns": 28723
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 2,
+      "early_cancel": false,
+      "late_cancel_acknowledged": true,
+      "native_thread_count": 5,
+      "optimization": "O0",
+      "seed": 91,
+      "sibling_value": 23,
+      "terminal_value": 2,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8135627,
+          "observer_cpu_ns": 28935
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8086669,
+          "observer_cpu_ns": 20797
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 0,
+      "early_cancel": true,
+      "late_cancel_acknowledged": false,
+      "native_thread_count": 5,
+      "optimization": "O0",
+      "seed": 91,
+      "sibling_value": 23,
+      "terminal_value": null,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8083140,
+          "observer_cpu_ns": 22369
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8089959,
+          "observer_cpu_ns": 23313
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 2,
+      "early_cancel": false,
+      "late_cancel_acknowledged": true,
+      "native_thread_count": 5,
+      "optimization": "O3",
+      "seed": 91,
+      "sibling_value": 23,
+      "terminal_value": 2,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8085511,
+          "observer_cpu_ns": 17806
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8078357,
+          "observer_cpu_ns": 16701
+        }
+      }
+    },
+    {
+      "buffered_bytes_while_open": 0,
+      "early_cancel": true,
+      "late_cancel_acknowledged": false,
+      "native_thread_count": 5,
+      "optimization": "O3",
+      "seed": 91,
+      "sibling_value": 23,
+      "terminal_value": null,
+      "wait": {
+        "before_cleanup": {
+          "monotonic_elapsed_ns": 8083060,
+          "observer_cpu_ns": 16403
+        },
+        "while_cleaning": {
+          "monotonic_elapsed_ns": 8084945,
+          "observer_cpu_ns": 18380
+        }
+      }
+    }
+  ],
+  "monotonic_elapsed_ns_minmax": [
+    8078357,
+    8144974
+  ],
+  "observer_cpu_ns_minmax": [
+    16403,
+    28935
+  ],
+  "wait_count": 16
+}

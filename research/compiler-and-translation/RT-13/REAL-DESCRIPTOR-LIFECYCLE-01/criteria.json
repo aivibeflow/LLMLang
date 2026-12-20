@@ -1,0 +1,21 @@
+{
+  "study_id": "RT13-REAL-DESCRIPTOR-LIFECYCLE-01",
+  "criterion": "backend-effect-portability/c2",
+  "question": "Do two executable prototype backends preserve the same ordered write, cleanup, and descriptor liveness contract against real file descriptors?",
+  "profiles": ["GCC C17 Linux x86-64 libc", "LLVM 19 wasm32 Node WASI Preview 1"],
+  "intents": [0, 2],
+  "cases": [
+    {"id": "complete-write", "access": "write", "fd": "present", "length": 3},
+    {"id": "partial-payload", "access": "write", "fd": "present", "length": 1},
+    {"id": "zero-length", "access": "write", "fd": "present", "length": 0},
+    {"id": "readonly", "access": "read", "fd": "present", "length": 3},
+    {"id": "absent", "access": "write", "fd": "absent", "length": 3},
+    {"id": "reject-too-long", "access": "write", "fd": "present", "length": 4},
+    {"id": "reject-negative", "access": "read", "fd": "present", "length": -1}
+  ],
+  "tests": [
+    {"id": "C1", "check": "Run both real backends from immutable inputs and record exact binary identity and raw statuses.", "falsifier": "Neither target executes against an actual host file."},
+    {"id": "C2", "check": "Derive complete expected event sequence, result status, bytes and descriptor liveness independently from input scenario and resource rules.", "falsifier": "A matching return code hides a dropped close, changed bytes, or a live descriptor after cleanup."},
+    {"id": "C3", "check": "Exercise skipped close as an executable control and remove the mandatory Wasm close import as a link control.", "falsifier": "The trace oracle accepts a skipped close or the stripped import can instantiate."}
+  ]
+}

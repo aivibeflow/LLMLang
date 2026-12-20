@@ -1,0 +1,15 @@
+{
+  "experiment": "POB014-OPTION-ROUTING-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "4e83e8b1adfdd86ceccb1ecab65e0848e76400a5",
+  "question": "Which ordinary source and proof routes preserve explicit option presence, including zero, for the exact POB-014 case and truthiness fault?",
+  "cases": [["absent",0,0],["present-negative",1,-1],["present-zero",1,0],["present-positive",1,1]],
+  "encoding": "One scalar export with an exact tag argument. Absent is encoded as -2 outside the admitted payload range, while present values preserve -1, 0 or 1.",
+  "tests": [
+    "Use genuine Option construction and elimination in the ordinary explicit-safe source, and a separate tagged scalar conditional profile. Observe both in their declared proof routes, then use a separate plain-contract ordinary research fixture to observe native behavior without claiming checked option semantics.",
+    "Under the unchanged strong input/result contract, record exact body and public refinement outcomes and whether normal publication succeeds. An unsupported route must not publish as verified and is distinct from measured native behavior.",
+    "Independently compute the four benchmark outcomes and the present-zero witness. The negative typed truthiness variant must differ exactly at present zero in both native builds if the ordinary source route admits it."
+  ],
+  "scope": "Four abstract benchmark cases, one explicit scalar representation across the native C boundary, and ordinary Toolchain evidence routes. No foreign pointer or production option proof-translation theorem."
+}

@@ -1,0 +1,32 @@
+{
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "cases": {
+    "empty": "",
+    "five-byte": "414243007a"
+  },
+  "checks": {
+    "ordinary": "Create a fresh anonymous input pipe from the Python process. Send the declared bytes in a single write smaller than PIPE_BUF, close the sole producer write end, expect data counts/bytes, repeated successful EOF and then successful release. Test a five-byte payload and empty payload.",
+    "ownership": "Probe valid guest descriptor and independent host F_GETFD/fstat before and after release. Distinguish guest fd-table refusal and actual close on host. If supported in the execution environment, use Linux user emulation syscall records as an independent Linux backend readback.",
+    "pins": "Reuse exact tools, loaders, target libc and routines from the previous study. Do not simulate pipe provisioning as a WASI target API.",
+    "refusal": "Sample valid zero-length read, read using a fixed invalid descriptor, subsequent uninterrupted valid payload, read and double close after close. Guard bytes and raw count are preserved when no bytes are returned. Also omit fd_read during WASI instantiation and require LinkError with zero WASI calls."
+  },
+  "criterion": "c2",
+  "id": "RT13-PIPE-EOF-PORTABILITY-01",
+  "inputs": {
+    "POSITIONED-DESCRIPTOR-PORTABILITY-01/check.py": "89f886e24d3b65059d1822b473d2ec9491238456d39d7a3825fbcd2f85ea7e40",
+    "POSITIONED-DESCRIPTOR-PORTABILITY-01/evidence.json": "d0734e0909e769b792eb64670dc0124b884dbb0d3eff7f176f0ee5a0d3ad18db",
+    "POSITIONED-DESCRIPTOR-PORTABILITY-01/raw-observation.json": "d232adb73312949b533b9b200bc25b579bbe762cc86a160a7f74d4aad1042552",
+    "REAL-DESCRIPTOR-LINUX-USER-01/evidence.json": "51663b64d373b9fe227b35d3a81c0f5d399acb8c0afbbcdb6c5e6601911e2b42",
+    "REAL-DESCRIPTOR-LINUX-USER-01/run.py": "4e1b8aa3f83b97466d6c62f9079ec2d0cb1ff04d6dc23902dc830e6aac5cdc28"
+  },
+  "limits": "Linux x86-64 host kernel, two user-mode emulated Linux targets and Node-hosted WASI Preview 1. No scheduling/cancellation, no physical ARM/RV claim, and no portable guest pipe creation or generic backend production acceptance.",
+  "optimization": 2,
+  "profiles": [
+    "linux-x86_64-gcc",
+    "linux-aarch64-clang-qemu",
+    "linux-rv64gc-clang-qemu",
+    "wasm32-clang-node-wasi"
+  ],
+  "question": "Do exact native Linux or emulated Linux guest and loaded WASI modules agree on inherited real pipe short-read, repeated EOF, rejected reads and close effects, including actual host descriptor release?",
+  "study": "backend-effect-portability"
+}

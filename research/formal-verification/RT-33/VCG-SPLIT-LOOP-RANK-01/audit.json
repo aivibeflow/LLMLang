@@ -1,0 +1,96 @@
+{
+  "auditor_sha256": "6c6bcc3197ee284ff722d87cbc326886d1df335bf0520be14723a06237930b15",
+  "axioms": [
+    "'missStep' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'hitStep' depends on axioms: [propext, Quot.sound]",
+    "'terminalStep' depends on axioms: [propext, Quot.sound]",
+    "'stutterFails' depends on axioms: [propext, Quot.sound]",
+    "'skipDecreasesButSkips' does not depend on any axioms",
+    "'repeatingTailFails' depends on axioms: [propext, Quot.sound]"
+  ],
+  "checks": {
+    "reference": {
+      "directed": 6,
+      "first_witness": {},
+      "fresh_z3": "unsat",
+      "head_rows": 118,
+      "skipping_with_in_bounds_decrease": 0,
+      "violations": {
+        "callback": 0,
+        "match": 0,
+        "miss": 0,
+        "terminal": 0
+      }
+    },
+    "repeat_tail": {
+      "directed": 6,
+      "first_witness": {
+        "terminal": [
+          0,
+          0,
+          0,
+          false
+        ]
+      },
+      "fresh_z3": "sat",
+      "head_rows": 118,
+      "skipping_with_in_bounds_decrease": 0,
+      "violations": {
+        "callback": 0,
+        "match": 0,
+        "miss": 0,
+        "terminal": 44
+      }
+    },
+    "skip": {
+      "directed": 6,
+      "first_witness": {
+        "miss": [
+          1,
+          0,
+          0,
+          false
+        ]
+      },
+      "fresh_z3": "sat",
+      "head_rows": 118,
+      "skipping_with_in_bounds_decrease": 21,
+      "violations": {
+        "callback": 0,
+        "match": 0,
+        "miss": 37,
+        "terminal": 0
+      }
+    },
+    "stutter": {
+      "directed": 6,
+      "first_witness": {
+        "miss": [
+          1,
+          0,
+          0,
+          false
+        ]
+      },
+      "fresh_z3": "sat",
+      "head_rows": 118,
+      "skipping_with_in_bounds_decrease": 0,
+      "violations": {
+        "callback": 0,
+        "match": 0,
+        "miss": 37,
+        "terminal": 0
+      }
+    },
+    "unsupported": {
+      "selected_query": null
+    }
+  },
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "omitted_miss_arm": {
+    "detached_z3": "unsat",
+    "wire": "(define-fun max_usize () Int 18446744073709551615)\n(declare-const len Int)\n(declare-const start Int)\n(declare-const end Int)\n(declare-const matched Bool)\n(assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))\n(assert (or (and (< end len) (not (and true (<= end max_usize) (and (= end end) (< end len))))) (and (< end len) matched (not (and true (<= start max_usize) (<= end max_usize) (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= start start) (= end end) (= (+ end 1) (+ end 1)) (<= (+ end 1) len))))) (and (= end len) (not (and true (<= start max_usize) (<= len max_usize) (and (= start start) (= len len) true))))))"
+  },
+  "rank_sha256": "194cbe0e7353cd418aff37068209d31c17c6981a0c9e38810ba20cba63cfb2b5",
+  "source_sha256": "3d3c464da2b42a1c08b9d25c55d8c8b27029fc762d0a6352ece89ff9047a97a0"
+}

@@ -1,0 +1,7 @@
+{
+  "sources": [
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCE-SLICES-01/evidence-37.json",
+    "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/replay.json"
+  ],
+  "purpose": "Recompute exact raw occurrence and downstream artifact observations at the original registered baseline."
+}

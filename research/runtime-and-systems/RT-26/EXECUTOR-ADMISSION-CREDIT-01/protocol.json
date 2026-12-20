@@ -1,0 +1,50 @@
+{
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "criteria": {
+    "archive": "Re-derive the exact two archived C-provider traces from the previous independent arithmetic oracle. If the same prepared executor is available, run one archived positive history with exact fixture hashes; distinguish provider-owned values from maintained task terminal delivery.",
+    "credit": "Derive the 5-3=2 credit at both refusal checkpoints and 5-2=3 after settlement using the archive reference only. The new executor B admission outcome is a live reachability test and does not instantiate a maintained hard quota. Compare identical platform/source and build/runtime identities within each recorded run.",
+    "ordinary": "Use published movable-scope and child builtins and real Linux pipe reads. A switches workers and holds a live poll before its read. B is a separate actual child with a three-byte read before A gets a result. Execute distinct pre-acknowledgment and post-acknowledgment open modes. Keep the A gate closed until B returns, then require actual cancel observed, A count 2, and one-shot rejection of another native take.",
+    "specific-control": "The same B body is submitted after the actual scope admission is closed, with A active and cancellation acknowledged. Require ordinary None and no B poll/read. Test the actual authoring route with an extra 3-byte argument on ordinary child submission and record the named disposition; an accepted supported quota route would refute the scoped claim."
+  },
+  "criterion": "c2",
+  "falsifiers": [
+    "B is refused by an open ordinary route for the proposed byte amount",
+    "The cancelled A terminal result or its one-shot check differs",
+    "A crosses the gate before the B control finishes",
+    "The closed-scope B is polled",
+    "The archived credit witness or independent conservation differs"
+  ],
+  "id": "RT26-EXECUTOR-ADMISSION-CREDIT-01",
+  "inputs": {
+    "draft/adr/056-resource-accounting-and-attribution.md": "2ed144c497ab7e7bb3c1ad499c1078f5d8baaf9ad667428f8291c77681c22305",
+    "draft/build/server/README.md": "849b8abd0df426092aa68117a7708e181acbbf39b2ec12cfd1bc85b7a6af7725",
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/builtin.rs": "eaa1a293ce11368c89a8a81bccd8a63343dffcdd64c98f1930f3d32ee033d00a",
+    "draft/src/server/native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/check.py": "6e4d5bd0294e262aa339f313a10338409b74261603ce2f707d3fdf4524cc2dd2",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/event.body.json": "2d7c1eea2067be44b4700456fc20e6755a5eae120952262dda36879dfe1d0ddc",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/main.body.json": "f0713fc7b3296023a859594a5a3b4c7772c6dc12ac7500a8f9de2828c955f51d",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/preregister.json": "87897c6a65e82097e0eef7cb9bc9748c460ab8cd9bccb4e1230a1d66fcd6424f",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/provider.c": "2b9ce8bd2e2eeeb5da7c34cac031db477fd8bd939e63a5dbe35d9a0b6a121b11",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/raw-37.json": "9f9317492b1512b733ceacc53211386f05cddea2f134a719fb2204ab5439daf2",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/raw-91.json": "aae2bcef6bfc5a7ea8625be7b153857fc2cfd2c1b2801da930d37997721f3303",
+    "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/worker.body.json": "d4475adc89bf0aeb0ea6649f4a66f19121ab4a1fee12397d2ce749e465aff441"
+  },
+  "limits": "One bounded Linux x86-64 fixture and the explicit maintained movable-child scope boundary. No new authority, production implementation, migration accounting or delegated c3 claim.",
+  "prepared_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Can an ordinary second movable child submit convey or enforce the exact five-byte budget while the first, acknowledged-cancelled child still holds three bytes in the separate provider reference?",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "study": "runtime-budget-settlement",
+  "workload": {
+    "a_pipe_payload": "OK",
+    "a_request_bytes": 3,
+    "b_pipe_payload": "XYZ",
+    "b_request_bytes": 3,
+    "shared_limit_reference_bytes": 5
+  }
+}

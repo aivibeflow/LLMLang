@@ -1,0 +1,12 @@
+{
+  "id": "NOMINAL-MANAGED-HANDOFF-01",
+  "baseline": "bd87b16ad9690f912fdb02d22f63f78a082d2fdb",
+  "study": "type-provider-composition/c2",
+  "scope": "One Open owner with exact sum 13, then a freshly admitted distinct Settled owner with exact sum 13 and destination at least 7. Different record identity, layout, role labels and domain identity.",
+  "oracle": "From (9,4), debit and credit equal selected amount; drift applies to credit only. Settled admission requires sum 13 and destination at least 7. Compare the explicitly typed read/consume ABI outputs independently.",
+  "cases": [[1,0],[2,0],[0,0],[1,1]],
+  "proposal_by_mode": {"0": 2, "1": 3, "2": 4},
+  "criteria": ["Attempt ordinary exact typed Open-to-Settled managed return and parameterized optional factory. Retain named refusals if unsupported.", "Inspect resolved old/new managed receiver, record, role map and provider call identities.", "An ordinary hosted caller takes observations from an owned Open receiver, consumes that owner and attempts fresh admission of a nominally different Settled record. Probe both supported proposals and distinguish rejection by phase constraint from rejection by total constraint."],
+  "falsifiers": ["A native admitted record loses balances or selects the wrong provider.", "A Settled receiver is reachable after either failed invariant.", "The replay equates freshly admitting a new owner after consuming the original with an atomic nominal provider handoff."],
+  "limits": "No preservation claim for caller state after refused transition, atomic cross-owner update, symbolic structure proof or general inferred effects. Use one native artifact if available."
+}

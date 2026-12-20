@@ -1,0 +1,6649 @@
+{
+  "archive": {
+    "bytes": 2218,
+    "sha256": "d559b83943ecaf188a6529708c7129a1a98155fac5433bed27a28f0ae129d6ec"
+  },
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "generated_rust": {
+    "bytes": 30418,
+    "sha256": "c59451439a7b62bd93d7308fd55b48ad23f9ac97ef3d88a509668965cb5d15e4"
+  },
+  "graph": {
+    "node_only": {
+      "binding": {
+        "arch": "",
+        "implHash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+        "interfaceHash": "16421c146fbfac1544973de854a274c60215d2c565c51d79caea1858dac2eb7c",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "c_export": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_node_only"
+        },
+        "interfaceHash": "16421c146fbfac1544973de854a274c60215d2c565c51d79caea1858dac2eb7c",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "callees": [
+        "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+        "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+        "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+        "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+      ],
+      "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = first;\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}",
+      "read_occurrence_offsets": [
+        68
+      ]
+    },
+    "preserving": {
+      "binding": {
+        "arch": "",
+        "implHash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+        "interfaceHash": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "c_export": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_preserving"
+        },
+        "interfaceHash": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "callees": [
+        "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+        "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+        "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+        "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+      ],
+      "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = cell_occurrences::read_cell(0i32);\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}",
+      "read_occurrence_offsets": [
+        68,
+        299
+      ]
+    },
+    "value_key": {
+      "binding": {
+        "arch": "",
+        "implHash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+        "interfaceHash": "9a842af3928597e389adef78c9f2b71d3c6ec2ab00ade885dcb9204a4743fbc4",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "c_export": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_value_key"
+        },
+        "interfaceHash": "9a842af3928597e389adef78c9f2b71d3c6ec2ab00ade885dcb9204a4743fbc4",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "callees": [
+        "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+        "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+        "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+        "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+      ],
+      "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = if mode == 1i32 && before != after { cell_occurrences::read_cell(0i32) } else { first };\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}",
+      "read_occurrence_offsets": [
+        68,
+        336
+      ]
+    }
+  },
+  "llvm": {
+    "bytes": 16671,
+    "sha256": "17445e51eefbaff800243f234fbce741e2b9cf602b38d00ac4576d0b1ae31e02"
+  },
+  "modes": {
+    "link_only": {
+      "artifact": {
+        "bytes": 3939304,
+        "sha256": "8af3bf70fd1a5b11ecb67e27178da706a4ffd570140511a22535871d4f655af7"
+      },
+      "binding": {
+        "node_only": {
+          "c_export": "llmlang_c_node_only",
+          "read_offsets_in_rust_fn": [
+            245
+          ],
+          "read_target": "llmlang_source_7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+          "rust_fn": "llmlang_source_60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa"
+        },
+        "preserving": {
+          "c_export": "llmlang_c_preserving",
+          "read_offsets_in_rust_fn": [
+            245,
+            600
+          ],
+          "read_target": "llmlang_source_7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+          "rust_fn": "llmlang_source_08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf"
+        },
+        "value_key": {
+          "c_export": "llmlang_c_value_key",
+          "read_offsets_in_rust_fn": [
+            245,
+            637
+          ],
+          "read_target": "llmlang_source_7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+          "rust_fn": "llmlang_source_730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0"
+        }
+      },
+      "build_status": "unchecked",
+      "compiler": {
+        "add_ir": false,
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$SOURCE",
+          "-l",
+          "static=llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ]
+      },
+      "native": {
+        "node_only": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21760
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 697600
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21840
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 699648
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21920
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 701696
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23813
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 763221
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23893
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 765269
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23973
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 767317
+          },
+          {
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25866
+          },
+          {
+            "input": [
+              2,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 828842
+          },
+          {
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25946
+          },
+          {
+            "input": [
+              2,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 830890
+          },
+          {
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26026
+          },
+          {
+            "input": [
+              2,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 832938
+          }
+        ],
+        "preserving": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21120
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 696960
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 22323840
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21120
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                0,
+                1
+              ]
+            },
+            "packed": 699089
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 22389376
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21120
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                0,
+                2
+              ]
+            },
+            "packed": 701218
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 22454912
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23253
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                1,
+                0
+              ]
+            },
+            "packed": 762500
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 24423125
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23253
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 764629
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 24488661
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23253
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                1,
+                2
+              ]
+            },
+            "packed": 766758
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 24554197
+          },
+          {
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25386
+          },
+          {
+            "input": [
+              2,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                2,
+                0
+              ]
+            },
+            "packed": 828040
+          },
+          {
+            "input": [
+              2,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26522410
+          },
+          {
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25386
+          },
+          {
+            "input": [
+              2,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                2,
+                1
+              ]
+            },
+            "packed": 830169
+          },
+          {
+            "input": [
+              2,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26587946
+          },
+          {
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25386
+          },
+          {
+            "input": [
+              2,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 832298
+          },
+          {
+            "input": [
+              2,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26653482
+          }
+        ],
+        "value_key": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21760
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 697600
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                0,
+                1
+              ]
+            },
+            "packed": 699089
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 699648
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                0,
+                2
+              ]
+            },
+            "packed": 701218
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 701696
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                1,
+                0
+              ]
+            },
+            "packed": 762500
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 763221
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23893
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 765269
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                1,
+                2
+              ]
+            },
+            "packed": 766758
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 767317
+          },
+          {
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                2,
+                0
+              ]
+            },
+            "packed": 828040
+          },
+          {
+            "input": [
+              2,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 828842
+          },
+          {
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                2,
+                1
+              ]
+            },
+            "packed": 830169
+          },
+          {
+            "input": [
+              2,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 830890
+          },
+          {
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26026
+          },
+          {
+            "input": [
+              2,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 832938
+          }
+        ]
+      },
+      "provider_symbols": [
+        "   447: 0000000000006600    28 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_read",
+        "   468: 0000000000006640    16 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_finish",
+        "   618: 00000000000065e0    19 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_reset",
+        "   661: 0000000000006620    28 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_write"
+      ],
+      "relevant_relocations": [
+        "00000000000519d0  0000000000000008 R_X86_64_RELATIVE                         6600",
+        "0000000000051a50  0000000000000008 R_X86_64_RELATIVE                         6640",
+        "0000000000051eb8  0000000000000008 R_X86_64_RELATIVE                         65e0",
+        "0000000000051fd8  0000000000000008 R_X86_64_RELATIVE                         6620"
+      ],
+      "slices": {
+        "node_only": {
+          "address": 25440,
+          "elf_bytes": 169,
+          "elf_file_offset": 25440,
+          "elf_slice_sha256": "926202f00c74c4533b61eebb7c98831722bd6cbed8580de114402bba02f6f04e",
+          "instructions": [
+            {
+              "address": 25440,
+              "bytes": "55",
+              "text": "push   rbp"
+            },
+            {
+              "address": 25441,
+              "bytes": "41 57",
+              "text": "push   r15"
+            },
+            {
+              "address": 25443,
+              "bytes": "41 56",
+              "text": "push   r14"
+            },
+            {
+              "address": 25445,
+              "bytes": "53",
+              "text": "push   rbx"
+            },
+            {
+              "address": 25446,
+              "bytes": "50",
+              "text": "push   rax"
+            },
+            {
+              "address": 25447,
+              "bytes": "41 89 d6",
+              "text": "mov    r14d,edx"
+            },
+            {
+              "address": 25450,
+              "bytes": "41 89 f7",
+              "text": "mov    r15d,esi"
+            },
+            {
+              "address": 25453,
+              "bytes": "89 fd",
+              "text": "mov    ebp,edi"
+            },
+            {
+              "address": 25455,
+              "bytes": "ff 15 43 bb 04 00",
+              "text": "call   QWORD PTR [rip+0x4bb43]        # 51eb8 <_GLOBAL_OFFSET_TABLE_+0x650>"
+            },
+            {
+              "address": 25461,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25463,
+              "bytes": "ff 15 53 b6 04 00",
+              "text": "call   QWORD PTR [rip+0x4b653]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25469,
+              "bytes": "89 c3",
+              "text": "mov    ebx,eax"
+            },
+            {
+              "address": 25471,
+              "bytes": "41 8d 46 ff",
+              "text": "lea    eax,[r14-0x1]"
+            },
+            {
+              "address": 25475,
+              "bytes": "83 f8 01",
+              "text": "cmp    eax,0x1"
+            },
+            {
+              "address": 25478,
+              "bytes": "77 17",
+              "text": "ja     639f <llmlang_c_node_only+0x3f>"
+            },
+            {
+              "address": 25480,
+              "bytes": "44 89 ff",
+              "text": "mov    edi,r15d"
+            },
+            {
+              "address": 25483,
+              "bytes": "ff 15 47 bc 04 00",
+              "text": "call   QWORD PTR [rip+0x4bc47]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25489,
+              "bytes": "41 83 fe 02",
+              "text": "cmp    r14d,0x2"
+            },
+            {
+              "address": 25493,
+              "bytes": "75 08",
+              "text": "jne    639f <llmlang_c_node_only+0x3f>"
+            },
+            {
+              "address": 25495,
+              "bytes": "89 ef",
+              "text": "mov    edi,ebp"
+            },
+            {
+              "address": 25497,
+              "bytes": "ff 15 39 bc 04 00",
+              "text": "call   QWORD PTR [rip+0x4bc39]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25503,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25505,
+              "bytes": "ff 15 a9 b6 04 00",
+              "text": "call   QWORD PTR [rip+0x4b6a9]        # 51a50 <_GLOBAL_OFFSET_TABLE_+0x1e8>"
+            },
+            {
+              "address": 25511,
+              "bytes": "8d 88 00 00 00 f8",
+              "text": "lea    ecx,[rax-0x8000000]"
+            },
+            {
+              "address": 25517,
+              "bytes": "81 f9 00 00 00 f0",
+              "text": "cmp    ecx,0xf0000000"
+            },
+            {
+              "address": 25523,
+              "bytes": "72 3a",
+              "text": "jb     63ef <llmlang_c_node_only+0x8f>"
+            },
+            {
+              "address": 25525,
+              "bytes": "8d 8b 00 00 00 e0",
+              "text": "lea    ecx,[rbx-0x20000000]"
+            },
+            {
+              "address": 25531,
+              "bytes": "81 f9 00 00 00 c0",
+              "text": "cmp    ecx,0xc0000000"
+            },
+            {
+              "address": 25537,
+              "bytes": "72 39",
+              "text": "jb     63fc <llmlang_c_node_only+0x9c>"
+            },
+            {
+              "address": 25539,
+              "bytes": "c1 e0 04",
+              "text": "shl    eax,0x4"
+            },
+            {
+              "address": 25542,
+              "bytes": "8d 0c 9d 00 00 00 00",
+              "text": "lea    ecx,[rbx*4+0x0]"
+            },
+            {
+              "address": 25549,
+              "bytes": "01 c1",
+              "text": "add    ecx,eax"
+            },
+            {
+              "address": 25551,
+              "bytes": "70 11",
+              "text": "jo     63e2 <llmlang_c_node_only+0x82>"
+            },
+            {
+              "address": 25553,
+              "bytes": "01 d9",
+              "text": "add    ecx,ebx"
+            },
+            {
+              "address": 25555,
+              "bytes": "70 0d",
+              "text": "jo     63e2 <llmlang_c_node_only+0x82>"
+            },
+            {
+              "address": 25557,
+              "bytes": "89 c8",
+              "text": "mov    eax,ecx"
+            },
+            {
+              "address": 25559,
+              "bytes": "48 83 c4 08",
+              "text": "add    rsp,0x8"
+            },
+            {
+              "address": 25563,
+              "bytes": "5b",
+              "text": "pop    rbx"
+            },
+            {
+              "address": 25564,
+              "bytes": "41 5e",
+              "text": "pop    r14"
+            },
+            {
+              "address": 25566,
+              "bytes": "41 5f",
+              "text": "pop    r15"
+            },
+            {
+              "address": 25568,
+              "bytes": "5d",
+              "text": "pop    rbp"
+            },
+            {
+              "address": 25569,
+              "bytes": "c3",
+              "text": "ret"
+            },
+            {
+              "address": 25570,
+              "bytes": "48 8d 3d 37 91 04 00",
+              "text": "lea    rdi,[rip+0x49137]        # 4f520 <__do_global_dtors_aux_fini_array_entry+0x38>"
+            },
+            {
+              "address": 25577,
+              "bytes": "ff 15 b9 b9 04 00",
+              "text": "call   QWORD PTR [rip+0x4b9b9]        # 51da8 <_GLOBAL_OFFSET_TABLE_+0x540>"
+            },
+            {
+              "address": 25583,
+              "bytes": "48 8d 3d 2a 91 04 00",
+              "text": "lea    rdi,[rip+0x4912a]        # 4f520 <__do_global_dtors_aux_fini_array_entry+0x38>"
+            },
+            {
+              "address": 25590,
+              "bytes": "ff 15 54 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b554]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            },
+            {
+              "address": 25596,
+              "bytes": "48 8d 3d 35 91 04 00",
+              "text": "lea    rdi,[rip+0x49135]        # 4f538 <__do_global_dtors_aux_fini_array_entry+0x50>"
+            },
+            {
+              "address": 25603,
+              "bytes": "ff 15 47 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b547]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            }
+          ],
+          "symbol": "llmlang_c_node_only"
+        },
+        "preserving": {
+          "address": 25616,
+          "elf_bytes": 175,
+          "elf_file_offset": 25616,
+          "elf_slice_sha256": "6e33faa27ca46f98598cb207b0f8625fb454f24829d17d58085110739b5b9dbf",
+          "instructions": [
+            {
+              "address": 25616,
+              "bytes": "55",
+              "text": "push   rbp"
+            },
+            {
+              "address": 25617,
+              "bytes": "41 57",
+              "text": "push   r15"
+            },
+            {
+              "address": 25619,
+              "bytes": "41 56",
+              "text": "push   r14"
+            },
+            {
+              "address": 25621,
+              "bytes": "53",
+              "text": "push   rbx"
+            },
+            {
+              "address": 25622,
+              "bytes": "50",
+              "text": "push   rax"
+            },
+            {
+              "address": 25623,
+              "bytes": "41 89 d6",
+              "text": "mov    r14d,edx"
+            },
+            {
+              "address": 25626,
+              "bytes": "41 89 f7",
+              "text": "mov    r15d,esi"
+            },
+            {
+              "address": 25629,
+              "bytes": "89 fd",
+              "text": "mov    ebp,edi"
+            },
+            {
+              "address": 25631,
+              "bytes": "ff 15 93 ba 04 00",
+              "text": "call   QWORD PTR [rip+0x4ba93]        # 51eb8 <_GLOBAL_OFFSET_TABLE_+0x650>"
+            },
+            {
+              "address": 25637,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25639,
+              "bytes": "ff 15 a3 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b5a3]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25645,
+              "bytes": "89 c3",
+              "text": "mov    ebx,eax"
+            },
+            {
+              "address": 25647,
+              "bytes": "41 8d 46 ff",
+              "text": "lea    eax,[r14-0x1]"
+            },
+            {
+              "address": 25651,
+              "bytes": "83 f8 01",
+              "text": "cmp    eax,0x1"
+            },
+            {
+              "address": 25654,
+              "bytes": "77 17",
+              "text": "ja     644f <llmlang_c_preserving+0x3f>"
+            },
+            {
+              "address": 25656,
+              "bytes": "44 89 ff",
+              "text": "mov    edi,r15d"
+            },
+            {
+              "address": 25659,
+              "bytes": "ff 15 97 bb 04 00",
+              "text": "call   QWORD PTR [rip+0x4bb97]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25665,
+              "bytes": "41 83 fe 02",
+              "text": "cmp    r14d,0x2"
+            },
+            {
+              "address": 25669,
+              "bytes": "75 08",
+              "text": "jne    644f <llmlang_c_preserving+0x3f>"
+            },
+            {
+              "address": 25671,
+              "bytes": "89 ef",
+              "text": "mov    edi,ebp"
+            },
+            {
+              "address": 25673,
+              "bytes": "ff 15 89 bb 04 00",
+              "text": "call   QWORD PTR [rip+0x4bb89]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25679,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25681,
+              "bytes": "ff 15 79 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b579]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25687,
+              "bytes": "89 c5",
+              "text": "mov    ebp,eax"
+            },
+            {
+              "address": 25689,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25691,
+              "bytes": "ff 15 ef b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b5ef]        # 51a50 <_GLOBAL_OFFSET_TABLE_+0x1e8>"
+            },
+            {
+              "address": 25697,
+              "bytes": "8d 88 00 00 00 f8",
+              "text": "lea    ecx,[rax-0x8000000]"
+            },
+            {
+              "address": 25703,
+              "bytes": "81 f9 00 00 00 f0",
+              "text": "cmp    ecx,0xf0000000"
+            },
+            {
+              "address": 25709,
+              "bytes": "72 36",
+              "text": "jb     64a5 <llmlang_c_preserving+0x95>"
+            },
+            {
+              "address": 25711,
+              "bytes": "8d 8b 00 00 00 e0",
+              "text": "lea    ecx,[rbx-0x20000000]"
+            },
+            {
+              "address": 25717,
+              "bytes": "81 f9 00 00 00 c0",
+              "text": "cmp    ecx,0xc0000000"
+            },
+            {
+              "address": 25723,
+              "bytes": "72 35",
+              "text": "jb     64b2 <llmlang_c_preserving+0xa2>"
+            },
+            {
+              "address": 25725,
+              "bytes": "c1 e0 04",
+              "text": "shl    eax,0x4"
+            },
+            {
+              "address": 25728,
+              "bytes": "c1 e3 02",
+              "text": "shl    ebx,0x2"
+            },
+            {
+              "address": 25731,
+              "bytes": "01 c3",
+              "text": "add    ebx,eax"
+            },
+            {
+              "address": 25733,
+              "bytes": "70 11",
+              "text": "jo     6498 <llmlang_c_preserving+0x88>"
+            },
+            {
+              "address": 25735,
+              "bytes": "01 eb",
+              "text": "add    ebx,ebp"
+            },
+            {
+              "address": 25737,
+              "bytes": "70 0d",
+              "text": "jo     6498 <llmlang_c_preserving+0x88>"
+            },
+            {
+              "address": 25739,
+              "bytes": "89 d8",
+              "text": "mov    eax,ebx"
+            },
+            {
+              "address": 25741,
+              "bytes": "48 83 c4 08",
+              "text": "add    rsp,0x8"
+            },
+            {
+              "address": 25745,
+              "bytes": "5b",
+              "text": "pop    rbx"
+            },
+            {
+              "address": 25746,
+              "bytes": "41 5e",
+              "text": "pop    r14"
+            },
+            {
+              "address": 25748,
+              "bytes": "41 5f",
+              "text": "pop    r15"
+            },
+            {
+              "address": 25750,
+              "bytes": "5d",
+              "text": "pop    rbp"
+            },
+            {
+              "address": 25751,
+              "bytes": "c3",
+              "text": "ret"
+            },
+            {
+              "address": 25752,
+              "bytes": "48 8d 3d 51 90 04 00",
+              "text": "lea    rdi,[rip+0x49051]        # 4f4f0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+            },
+            {
+              "address": 25759,
+              "bytes": "ff 15 03 b9 04 00",
+              "text": "call   QWORD PTR [rip+0x4b903]        # 51da8 <_GLOBAL_OFFSET_TABLE_+0x540>"
+            },
+            {
+              "address": 25765,
+              "bytes": "48 8d 3d 44 90 04 00",
+              "text": "lea    rdi,[rip+0x49044]        # 4f4f0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+            },
+            {
+              "address": 25772,
+              "bytes": "ff 15 9e b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b49e]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            },
+            {
+              "address": 25778,
+              "bytes": "48 8d 3d 4f 90 04 00",
+              "text": "lea    rdi,[rip+0x4904f]        # 4f508 <__do_global_dtors_aux_fini_array_entry+0x20>"
+            },
+            {
+              "address": 25785,
+              "bytes": "ff 15 91 b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b491]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            }
+          ],
+          "symbol": "llmlang_c_preserving"
+        },
+        "value_key": {
+          "address": 25792,
+          "elf_bytes": 198,
+          "elf_file_offset": 25792,
+          "elf_slice_sha256": "6c2c905d65131b99d9eac0725e569eca096622cdebb648f10fcc8855e8c6192d",
+          "instructions": [
+            {
+              "address": 25792,
+              "bytes": "55",
+              "text": "push   rbp"
+            },
+            {
+              "address": 25793,
+              "bytes": "41 57",
+              "text": "push   r15"
+            },
+            {
+              "address": 25795,
+              "bytes": "41 56",
+              "text": "push   r14"
+            },
+            {
+              "address": 25797,
+              "bytes": "41 54",
+              "text": "push   r12"
+            },
+            {
+              "address": 25799,
+              "bytes": "53",
+              "text": "push   rbx"
+            },
+            {
+              "address": 25800,
+              "bytes": "41 89 d4",
+              "text": "mov    r12d,edx"
+            },
+            {
+              "address": 25803,
+              "bytes": "41 89 f7",
+              "text": "mov    r15d,esi"
+            },
+            {
+              "address": 25806,
+              "bytes": "41 89 fe",
+              "text": "mov    r14d,edi"
+            },
+            {
+              "address": 25809,
+              "bytes": "ff 15 e1 b9 04 00",
+              "text": "call   QWORD PTR [rip+0x4b9e1]        # 51eb8 <_GLOBAL_OFFSET_TABLE_+0x650>"
+            },
+            {
+              "address": 25815,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25817,
+              "bytes": "ff 15 f1 b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b4f1]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25823,
+              "bytes": "89 c3",
+              "text": "mov    ebx,eax"
+            },
+            {
+              "address": 25825,
+              "bytes": "89 c5",
+              "text": "mov    ebp,eax"
+            },
+            {
+              "address": 25827,
+              "bytes": "41 8d 44 24 ff",
+              "text": "lea    eax,[r12-0x1]"
+            },
+            {
+              "address": 25832,
+              "bytes": "83 f8 01",
+              "text": "cmp    eax,0x1"
+            },
+            {
+              "address": 25835,
+              "bytes": "77 35",
+              "text": "ja     6522 <llmlang_c_value_key+0x62>"
+            },
+            {
+              "address": 25837,
+              "bytes": "44 89 ff",
+              "text": "mov    edi,r15d"
+            },
+            {
+              "address": 25840,
+              "bytes": "ff 15 e2 ba 04 00",
+              "text": "call   QWORD PTR [rip+0x4bae2]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25846,
+              "bytes": "41 83 fc 02",
+              "text": "cmp    r12d,0x2"
+            },
+            {
+              "address": 25850,
+              "bytes": "75 0b",
+              "text": "jne    6507 <llmlang_c_value_key+0x47>"
+            },
+            {
+              "address": 25852,
+              "bytes": "44 89 f7",
+              "text": "mov    edi,r14d"
+            },
+            {
+              "address": 25855,
+              "bytes": "ff 15 d3 ba 04 00",
+              "text": "call   QWORD PTR [rip+0x4bad3]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25861,
+              "bytes": "eb 1b",
+              "text": "jmp    6522 <llmlang_c_value_key+0x62>"
+            },
+            {
+              "address": 25863,
+              "bytes": "41 83 fc 01",
+              "text": "cmp    r12d,0x1"
+            },
+            {
+              "address": 25867,
+              "bytes": "0f 95 c0",
+              "text": "setne  al"
+            },
+            {
+              "address": 25870,
+              "bytes": "45 39 fe",
+              "text": "cmp    r14d,r15d"
+            },
+            {
+              "address": 25873,
+              "bytes": "0f 94 c1",
+              "text": "sete   cl"
+            },
+            {
+              "address": 25876,
+              "bytes": "08 c1",
+              "text": "or     cl,al"
+            },
+            {
+              "address": 25878,
+              "bytes": "75 0a",
+              "text": "jne    6522 <llmlang_c_value_key+0x62>"
+            },
+            {
+              "address": 25880,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25882,
+              "bytes": "ff 15 b0 b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b4b0]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25888,
+              "bytes": "89 c5",
+              "text": "mov    ebp,eax"
+            },
+            {
+              "address": 25890,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25892,
+              "bytes": "ff 15 26 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b526]        # 51a50 <_GLOBAL_OFFSET_TABLE_+0x1e8>"
+            },
+            {
+              "address": 25898,
+              "bytes": "8d 88 00 00 00 f8",
+              "text": "lea    ecx,[rax-0x8000000]"
+            },
+            {
+              "address": 25904,
+              "bytes": "81 f9 00 00 00 f0",
+              "text": "cmp    ecx,0xf0000000"
+            },
+            {
+              "address": 25910,
+              "bytes": "72 34",
+              "text": "jb     656c <llmlang_c_value_key+0xac>"
+            },
+            {
+              "address": 25912,
+              "bytes": "8d 8b 00 00 00 e0",
+              "text": "lea    ecx,[rbx-0x20000000]"
+            },
+            {
+              "address": 25918,
+              "bytes": "81 f9 00 00 00 c0",
+              "text": "cmp    ecx,0xc0000000"
+            },
+            {
+              "address": 25924,
+              "bytes": "72 33",
+              "text": "jb     6579 <llmlang_c_value_key+0xb9>"
+            },
+            {
+              "address": 25926,
+              "bytes": "c1 e0 04",
+              "text": "shl    eax,0x4"
+            },
+            {
+              "address": 25929,
+              "bytes": "c1 e3 02",
+              "text": "shl    ebx,0x2"
+            },
+            {
+              "address": 25932,
+              "bytes": "01 c3",
+              "text": "add    ebx,eax"
+            },
+            {
+              "address": 25934,
+              "bytes": "70 0f",
+              "text": "jo     655f <llmlang_c_value_key+0x9f>"
+            },
+            {
+              "address": 25936,
+              "bytes": "01 eb",
+              "text": "add    ebx,ebp"
+            },
+            {
+              "address": 25938,
+              "bytes": "70 0b",
+              "text": "jo     655f <llmlang_c_value_key+0x9f>"
+            },
+            {
+              "address": 25940,
+              "bytes": "89 d8",
+              "text": "mov    eax,ebx"
+            },
+            {
+              "address": 25942,
+              "bytes": "5b",
+              "text": "pop    rbx"
+            },
+            {
+              "address": 25943,
+              "bytes": "41 5c",
+              "text": "pop    r12"
+            },
+            {
+              "address": 25945,
+              "bytes": "41 5e",
+              "text": "pop    r14"
+            },
+            {
+              "address": 25947,
+              "bytes": "41 5f",
+              "text": "pop    r15"
+            },
+            {
+              "address": 25949,
+              "bytes": "5d",
+              "text": "pop    rbp"
+            },
+            {
+              "address": 25950,
+              "bytes": "c3",
+              "text": "ret"
+            },
+            {
+              "address": 25951,
+              "bytes": "48 8d 3d ea 8f 04 00",
+              "text": "lea    rdi,[rip+0x48fea]        # 4f550 <__do_global_dtors_aux_fini_array_entry+0x68>"
+            },
+            {
+              "address": 25958,
+              "bytes": "ff 15 3c b8 04 00",
+              "text": "call   QWORD PTR [rip+0x4b83c]        # 51da8 <_GLOBAL_OFFSET_TABLE_+0x540>"
+            },
+            {
+              "address": 25964,
+              "bytes": "48 8d 3d dd 8f 04 00",
+              "text": "lea    rdi,[rip+0x48fdd]        # 4f550 <__do_global_dtors_aux_fini_array_entry+0x68>"
+            },
+            {
+              "address": 25971,
+              "bytes": "ff 15 d7 b3 04 00",
+              "text": "call   QWORD PTR [rip+0x4b3d7]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            },
+            {
+              "address": 25977,
+              "bytes": "48 8d 3d e8 8f 04 00",
+              "text": "lea    rdi,[rip+0x48fe8]        # 4f568 <__do_global_dtors_aux_fini_array_entry+0x80>"
+            },
+            {
+              "address": 25984,
+              "bytes": "ff 15 ca b3 04 00",
+              "text": "call   QWORD PTR [rip+0x4b3ca]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            }
+          ],
+          "symbol": "llmlang_c_value_key"
+        }
+      },
+      "snapshot": "cc1417664f7cd42af2ccac4c412e34e3192f882862b2c8706ae8d79092aaaf1b",
+      "verification": {
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "e30bcd93db347f9d73bd304203f69c37c9c936ee3b9ca39338d91d0baf22de88",
+                "verification_context_hash": "68f86f9100916438455e75a5331d5bb3318a6d057429d2d1855c63ed23ff5220"
+              },
+              {
+                "callee_impl_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "e97d5c1ac6b2168d8c41a2f67691e4986ac511840ba3ebc9e292718d38b64447",
+                "verification_context_hash": "68f86f9100916438455e75a5331d5bb3318a6d057429d2d1855c63ed23ff5220"
+              },
+              {
+                "callee_impl_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "ea73b3eee61095588bb30af4805c4394bf83d1fb641f3e92219b68e20471ba36",
+                "verification_context_hash": "68f86f9100916438455e75a5331d5bb3318a6d057429d2d1855c63ed23ff5220"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_reset"
+              }
+            },
+            "primitive_contract_hash": "sha256:a97106fb0f7ac6aba3c07823e147f79b064d0f13149231045f76e858001d34b5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "015b1ae8fcaddac327a2b59355bde5bcb4268943007b6ee883d7b379e524d4b3",
+                "verification_context_hash": "ae3e686f6d3c11f4894941e28114f4e7e2095d99d7f73ba396f6b578330f796b"
+              },
+              {
+                "callee_impl_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "da5aeecdd994ba9faedad57619ffba0fdf1013c4639b2e97358dbf320e1f5c37",
+                "verification_context_hash": "ae3e686f6d3c11f4894941e28114f4e7e2095d99d7f73ba396f6b578330f796b"
+              },
+              {
+                "callee_impl_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "efa6b8c5a4ec555709a42a18e381542db40e27b9de843f515a8b4d6cfbd84de8",
+                "verification_context_hash": "ae3e686f6d3c11f4894941e28114f4e7e2095d99d7f73ba396f6b578330f796b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_read"
+              }
+            },
+            "primitive_contract_hash": "sha256:8d9ed1ed1763a402200c4b21efc30d68839e53f7dea8042c1e584c62bb1c69be",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "58c8a23d23782044831192a9da7ba6cbbda9be15c65cef83e4131590a766eaa3",
+                "verification_context_hash": "be5ea770f54157465e3cceaea06c2fe87dbc8cdfa8fe5bbc768bc2e71895ac28"
+              },
+              {
+                "callee_impl_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "7e3c1874f5af591cc35a556631ccbc3fa3b4cf42815b43c592ccd1481661c203",
+                "verification_context_hash": "be5ea770f54157465e3cceaea06c2fe87dbc8cdfa8fe5bbc768bc2e71895ac28"
+              },
+              {
+                "callee_impl_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "9e4dcf9f39c0eadf3caee709221fe9deb38f177890b333a28361936bb6eab0c0",
+                "verification_context_hash": "be5ea770f54157465e3cceaea06c2fe87dbc8cdfa8fe5bbc768bc2e71895ac28"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_finish"
+              }
+            },
+            "primitive_contract_hash": "sha256:0a92fde1ad80f917f1aa6809c25d1da0cd1b467f4aa24fbb2c6fc59284820e52",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "87d5d062e0ae4b193aba2135c1c96ea2edf6c67828e7ced549899be355e20198",
+                "verification_context_hash": "639f8cbf3e776b33bb4068be6701ff4c5215158268953071f5a039e91b9c89eb"
+              },
+              {
+                "callee_impl_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "ae6b08a2fa5e42dc764b4f490fd9006afd1db4d9192a07a8fc7da16e3edede8b",
+                "verification_context_hash": "639f8cbf3e776b33bb4068be6701ff4c5215158268953071f5a039e91b9c89eb"
+              },
+              {
+                "callee_impl_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "dcdd427228390abe9a8197b2f7e30532a4ce267b679cb5c83d03f649905617b5",
+                "verification_context_hash": "639f8cbf3e776b33bb4068be6701ff4c5215158268953071f5a039e91b9c89eb"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_write"
+              }
+            },
+            "primitive_contract_hash": "sha256:29e83fad072273b934f5ce3e4ff112f63980e7c67e306a31821f6e7732d267e3",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "reimport_status": "unchecked",
+        "report": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "with_ir": {
+      "artifact": {
+        "bytes": 3939304,
+        "sha256": "5ca4b56d4384ff7e00e48742615dae07e58551829ecfe3ad7f5e6afad04aea0e"
+      },
+      "binding": {
+        "node_only": {
+          "c_export": "llmlang_c_node_only",
+          "read_offsets_in_rust_fn": [
+            245
+          ],
+          "read_target": "llmlang_source_7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+          "rust_fn": "llmlang_source_60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa"
+        },
+        "preserving": {
+          "c_export": "llmlang_c_preserving",
+          "read_offsets_in_rust_fn": [
+            245,
+            600
+          ],
+          "read_target": "llmlang_source_7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+          "rust_fn": "llmlang_source_08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf"
+        },
+        "value_key": {
+          "c_export": "llmlang_c_value_key",
+          "read_offsets_in_rust_fn": [
+            245,
+            637
+          ],
+          "read_target": "llmlang_source_7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+          "rust_fn": "llmlang_source_730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0"
+        }
+      },
+      "build_status": "unchecked",
+      "compiler": {
+        "add_ir": true,
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$SOURCE",
+          "-l",
+          "static=llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ]
+      },
+      "native": {
+        "node_only": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21760
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 697600
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21840
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 699648
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21920
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 701696
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23813
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 763221
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23893
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 765269
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23973
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 767317
+          },
+          {
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25866
+          },
+          {
+            "input": [
+              2,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 828842
+          },
+          {
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25946
+          },
+          {
+            "input": [
+              2,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 830890
+          },
+          {
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26026
+          },
+          {
+            "input": [
+              2,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 832938
+          }
+        ],
+        "preserving": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21120
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 696960
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 22323840
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21120
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                0,
+                1
+              ]
+            },
+            "packed": 699089
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 22389376
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21120
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                0,
+                2
+              ]
+            },
+            "packed": 701218
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 22454912
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23253
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                1,
+                0
+              ]
+            },
+            "packed": 762500
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 24423125
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23253
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 764629
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 24488661
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23253
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                1,
+                2
+              ]
+            },
+            "packed": 766758
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 24554197
+          },
+          {
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25386
+          },
+          {
+            "input": [
+              2,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                2,
+                0
+              ]
+            },
+            "packed": 828040
+          },
+          {
+            "input": [
+              2,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26522410
+          },
+          {
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25386
+          },
+          {
+            "input": [
+              2,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                2,
+                1
+              ]
+            },
+            "packed": 830169
+          },
+          {
+            "input": [
+              2,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26587946
+          },
+          {
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 25386
+          },
+          {
+            "input": [
+              2,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 832298
+          },
+          {
+            "input": [
+              2,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26653482
+          }
+        ],
+        "value_key": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 21760
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 697600
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                0,
+                1
+              ]
+            },
+            "packed": 699089
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 699648
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 640
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                0,
+                2
+              ]
+            },
+            "packed": 701218
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ]
+              ],
+              "returned": [
+                0,
+                0
+              ]
+            },
+            "packed": 701696
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                1,
+                0
+              ]
+            },
+            "packed": 762500
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 763221
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 23893
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 765269
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 725
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                1,
+                2
+              ]
+            },
+            "packed": 766758
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ]
+              ],
+              "returned": [
+                1,
+                1
+              ]
+            },
+            "packed": 767317
+          },
+          {
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              0,
+              1
+            ],
+            "observation": {
+              "cell": 0,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "read",
+                  0
+                ]
+              ],
+              "returned": [
+                2,
+                0
+              ]
+            },
+            "packed": 828040
+          },
+          {
+            "input": [
+              2,
+              0,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  0
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 828842
+          },
+          {
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              1,
+              1
+            ],
+            "observation": {
+              "cell": 1,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "read",
+                  1
+                ]
+              ],
+              "returned": [
+                2,
+                1
+              ]
+            },
+            "packed": 830169
+          },
+          {
+            "input": [
+              2,
+              1,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  1
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 830890
+          },
+          {
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 810
+          },
+          {
+            "input": [
+              2,
+              2,
+              1
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 26026
+          },
+          {
+            "input": [
+              2,
+              2,
+              2
+            ],
+            "observation": {
+              "cell": 2,
+              "effects": [
+                [
+                  "read",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ],
+                [
+                  "write",
+                  2
+                ]
+              ],
+              "returned": [
+                2,
+                2
+              ]
+            },
+            "packed": 832938
+          }
+        ]
+      },
+      "provider_symbols": [
+        "   447: 0000000000006600    28 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_read",
+        "   468: 0000000000006640    16 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_finish",
+        "   618: 00000000000065e0    19 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_reset",
+        "   661: 0000000000006620    28 FUNC    LOCAL  DEFAULT   12 llmlang_import_5aa442946cde74f0bb079b313c847fa688cc8dd5039c456aea0c4b17e42f1a8d_rt13_occurrence_write"
+      ],
+      "relevant_relocations": [
+        "00000000000519d0  0000000000000008 R_X86_64_RELATIVE                         6600",
+        "0000000000051a50  0000000000000008 R_X86_64_RELATIVE                         6640",
+        "0000000000051eb8  0000000000000008 R_X86_64_RELATIVE                         65e0",
+        "0000000000051fd8  0000000000000008 R_X86_64_RELATIVE                         6620"
+      ],
+      "slices": {
+        "node_only": {
+          "address": 25440,
+          "elf_bytes": 169,
+          "elf_file_offset": 25440,
+          "elf_slice_sha256": "926202f00c74c4533b61eebb7c98831722bd6cbed8580de114402bba02f6f04e",
+          "instructions": [
+            {
+              "address": 25440,
+              "bytes": "55",
+              "text": "push   rbp"
+            },
+            {
+              "address": 25441,
+              "bytes": "41 57",
+              "text": "push   r15"
+            },
+            {
+              "address": 25443,
+              "bytes": "41 56",
+              "text": "push   r14"
+            },
+            {
+              "address": 25445,
+              "bytes": "53",
+              "text": "push   rbx"
+            },
+            {
+              "address": 25446,
+              "bytes": "50",
+              "text": "push   rax"
+            },
+            {
+              "address": 25447,
+              "bytes": "41 89 d6",
+              "text": "mov    r14d,edx"
+            },
+            {
+              "address": 25450,
+              "bytes": "41 89 f7",
+              "text": "mov    r15d,esi"
+            },
+            {
+              "address": 25453,
+              "bytes": "89 fd",
+              "text": "mov    ebp,edi"
+            },
+            {
+              "address": 25455,
+              "bytes": "ff 15 43 bb 04 00",
+              "text": "call   QWORD PTR [rip+0x4bb43]        # 51eb8 <_GLOBAL_OFFSET_TABLE_+0x650>"
+            },
+            {
+              "address": 25461,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25463,
+              "bytes": "ff 15 53 b6 04 00",
+              "text": "call   QWORD PTR [rip+0x4b653]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25469,
+              "bytes": "89 c3",
+              "text": "mov    ebx,eax"
+            },
+            {
+              "address": 25471,
+              "bytes": "41 8d 46 ff",
+              "text": "lea    eax,[r14-0x1]"
+            },
+            {
+              "address": 25475,
+              "bytes": "83 f8 01",
+              "text": "cmp    eax,0x1"
+            },
+            {
+              "address": 25478,
+              "bytes": "77 17",
+              "text": "ja     639f <llmlang_c_node_only+0x3f>"
+            },
+            {
+              "address": 25480,
+              "bytes": "44 89 ff",
+              "text": "mov    edi,r15d"
+            },
+            {
+              "address": 25483,
+              "bytes": "ff 15 47 bc 04 00",
+              "text": "call   QWORD PTR [rip+0x4bc47]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25489,
+              "bytes": "41 83 fe 02",
+              "text": "cmp    r14d,0x2"
+            },
+            {
+              "address": 25493,
+              "bytes": "75 08",
+              "text": "jne    639f <llmlang_c_node_only+0x3f>"
+            },
+            {
+              "address": 25495,
+              "bytes": "89 ef",
+              "text": "mov    edi,ebp"
+            },
+            {
+              "address": 25497,
+              "bytes": "ff 15 39 bc 04 00",
+              "text": "call   QWORD PTR [rip+0x4bc39]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25503,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25505,
+              "bytes": "ff 15 a9 b6 04 00",
+              "text": "call   QWORD PTR [rip+0x4b6a9]        # 51a50 <_GLOBAL_OFFSET_TABLE_+0x1e8>"
+            },
+            {
+              "address": 25511,
+              "bytes": "8d 88 00 00 00 f8",
+              "text": "lea    ecx,[rax-0x8000000]"
+            },
+            {
+              "address": 25517,
+              "bytes": "81 f9 00 00 00 f0",
+              "text": "cmp    ecx,0xf0000000"
+            },
+            {
+              "address": 25523,
+              "bytes": "72 3a",
+              "text": "jb     63ef <llmlang_c_node_only+0x8f>"
+            },
+            {
+              "address": 25525,
+              "bytes": "8d 8b 00 00 00 e0",
+              "text": "lea    ecx,[rbx-0x20000000]"
+            },
+            {
+              "address": 25531,
+              "bytes": "81 f9 00 00 00 c0",
+              "text": "cmp    ecx,0xc0000000"
+            },
+            {
+              "address": 25537,
+              "bytes": "72 39",
+              "text": "jb     63fc <llmlang_c_node_only+0x9c>"
+            },
+            {
+              "address": 25539,
+              "bytes": "c1 e0 04",
+              "text": "shl    eax,0x4"
+            },
+            {
+              "address": 25542,
+              "bytes": "8d 0c 9d 00 00 00 00",
+              "text": "lea    ecx,[rbx*4+0x0]"
+            },
+            {
+              "address": 25549,
+              "bytes": "01 c1",
+              "text": "add    ecx,eax"
+            },
+            {
+              "address": 25551,
+              "bytes": "70 11",
+              "text": "jo     63e2 <llmlang_c_node_only+0x82>"
+            },
+            {
+              "address": 25553,
+              "bytes": "01 d9",
+              "text": "add    ecx,ebx"
+            },
+            {
+              "address": 25555,
+              "bytes": "70 0d",
+              "text": "jo     63e2 <llmlang_c_node_only+0x82>"
+            },
+            {
+              "address": 25557,
+              "bytes": "89 c8",
+              "text": "mov    eax,ecx"
+            },
+            {
+              "address": 25559,
+              "bytes": "48 83 c4 08",
+              "text": "add    rsp,0x8"
+            },
+            {
+              "address": 25563,
+              "bytes": "5b",
+              "text": "pop    rbx"
+            },
+            {
+              "address": 25564,
+              "bytes": "41 5e",
+              "text": "pop    r14"
+            },
+            {
+              "address": 25566,
+              "bytes": "41 5f",
+              "text": "pop    r15"
+            },
+            {
+              "address": 25568,
+              "bytes": "5d",
+              "text": "pop    rbp"
+            },
+            {
+              "address": 25569,
+              "bytes": "c3",
+              "text": "ret"
+            },
+            {
+              "address": 25570,
+              "bytes": "48 8d 3d 37 91 04 00",
+              "text": "lea    rdi,[rip+0x49137]        # 4f520 <__do_global_dtors_aux_fini_array_entry+0x38>"
+            },
+            {
+              "address": 25577,
+              "bytes": "ff 15 b9 b9 04 00",
+              "text": "call   QWORD PTR [rip+0x4b9b9]        # 51da8 <_GLOBAL_OFFSET_TABLE_+0x540>"
+            },
+            {
+              "address": 25583,
+              "bytes": "48 8d 3d 2a 91 04 00",
+              "text": "lea    rdi,[rip+0x4912a]        # 4f520 <__do_global_dtors_aux_fini_array_entry+0x38>"
+            },
+            {
+              "address": 25590,
+              "bytes": "ff 15 54 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b554]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            },
+            {
+              "address": 25596,
+              "bytes": "48 8d 3d 35 91 04 00",
+              "text": "lea    rdi,[rip+0x49135]        # 4f538 <__do_global_dtors_aux_fini_array_entry+0x50>"
+            },
+            {
+              "address": 25603,
+              "bytes": "ff 15 47 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b547]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            }
+          ],
+          "symbol": "llmlang_c_node_only"
+        },
+        "preserving": {
+          "address": 25616,
+          "elf_bytes": 175,
+          "elf_file_offset": 25616,
+          "elf_slice_sha256": "6e33faa27ca46f98598cb207b0f8625fb454f24829d17d58085110739b5b9dbf",
+          "instructions": [
+            {
+              "address": 25616,
+              "bytes": "55",
+              "text": "push   rbp"
+            },
+            {
+              "address": 25617,
+              "bytes": "41 57",
+              "text": "push   r15"
+            },
+            {
+              "address": 25619,
+              "bytes": "41 56",
+              "text": "push   r14"
+            },
+            {
+              "address": 25621,
+              "bytes": "53",
+              "text": "push   rbx"
+            },
+            {
+              "address": 25622,
+              "bytes": "50",
+              "text": "push   rax"
+            },
+            {
+              "address": 25623,
+              "bytes": "41 89 d6",
+              "text": "mov    r14d,edx"
+            },
+            {
+              "address": 25626,
+              "bytes": "41 89 f7",
+              "text": "mov    r15d,esi"
+            },
+            {
+              "address": 25629,
+              "bytes": "89 fd",
+              "text": "mov    ebp,edi"
+            },
+            {
+              "address": 25631,
+              "bytes": "ff 15 93 ba 04 00",
+              "text": "call   QWORD PTR [rip+0x4ba93]        # 51eb8 <_GLOBAL_OFFSET_TABLE_+0x650>"
+            },
+            {
+              "address": 25637,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25639,
+              "bytes": "ff 15 a3 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b5a3]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25645,
+              "bytes": "89 c3",
+              "text": "mov    ebx,eax"
+            },
+            {
+              "address": 25647,
+              "bytes": "41 8d 46 ff",
+              "text": "lea    eax,[r14-0x1]"
+            },
+            {
+              "address": 25651,
+              "bytes": "83 f8 01",
+              "text": "cmp    eax,0x1"
+            },
+            {
+              "address": 25654,
+              "bytes": "77 17",
+              "text": "ja     644f <llmlang_c_preserving+0x3f>"
+            },
+            {
+              "address": 25656,
+              "bytes": "44 89 ff",
+              "text": "mov    edi,r15d"
+            },
+            {
+              "address": 25659,
+              "bytes": "ff 15 97 bb 04 00",
+              "text": "call   QWORD PTR [rip+0x4bb97]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25665,
+              "bytes": "41 83 fe 02",
+              "text": "cmp    r14d,0x2"
+            },
+            {
+              "address": 25669,
+              "bytes": "75 08",
+              "text": "jne    644f <llmlang_c_preserving+0x3f>"
+            },
+            {
+              "address": 25671,
+              "bytes": "89 ef",
+              "text": "mov    edi,ebp"
+            },
+            {
+              "address": 25673,
+              "bytes": "ff 15 89 bb 04 00",
+              "text": "call   QWORD PTR [rip+0x4bb89]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25679,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25681,
+              "bytes": "ff 15 79 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b579]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25687,
+              "bytes": "89 c5",
+              "text": "mov    ebp,eax"
+            },
+            {
+              "address": 25689,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25691,
+              "bytes": "ff 15 ef b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b5ef]        # 51a50 <_GLOBAL_OFFSET_TABLE_+0x1e8>"
+            },
+            {
+              "address": 25697,
+              "bytes": "8d 88 00 00 00 f8",
+              "text": "lea    ecx,[rax-0x8000000]"
+            },
+            {
+              "address": 25703,
+              "bytes": "81 f9 00 00 00 f0",
+              "text": "cmp    ecx,0xf0000000"
+            },
+            {
+              "address": 25709,
+              "bytes": "72 36",
+              "text": "jb     64a5 <llmlang_c_preserving+0x95>"
+            },
+            {
+              "address": 25711,
+              "bytes": "8d 8b 00 00 00 e0",
+              "text": "lea    ecx,[rbx-0x20000000]"
+            },
+            {
+              "address": 25717,
+              "bytes": "81 f9 00 00 00 c0",
+              "text": "cmp    ecx,0xc0000000"
+            },
+            {
+              "address": 25723,
+              "bytes": "72 35",
+              "text": "jb     64b2 <llmlang_c_preserving+0xa2>"
+            },
+            {
+              "address": 25725,
+              "bytes": "c1 e0 04",
+              "text": "shl    eax,0x4"
+            },
+            {
+              "address": 25728,
+              "bytes": "c1 e3 02",
+              "text": "shl    ebx,0x2"
+            },
+            {
+              "address": 25731,
+              "bytes": "01 c3",
+              "text": "add    ebx,eax"
+            },
+            {
+              "address": 25733,
+              "bytes": "70 11",
+              "text": "jo     6498 <llmlang_c_preserving+0x88>"
+            },
+            {
+              "address": 25735,
+              "bytes": "01 eb",
+              "text": "add    ebx,ebp"
+            },
+            {
+              "address": 25737,
+              "bytes": "70 0d",
+              "text": "jo     6498 <llmlang_c_preserving+0x88>"
+            },
+            {
+              "address": 25739,
+              "bytes": "89 d8",
+              "text": "mov    eax,ebx"
+            },
+            {
+              "address": 25741,
+              "bytes": "48 83 c4 08",
+              "text": "add    rsp,0x8"
+            },
+            {
+              "address": 25745,
+              "bytes": "5b",
+              "text": "pop    rbx"
+            },
+            {
+              "address": 25746,
+              "bytes": "41 5e",
+              "text": "pop    r14"
+            },
+            {
+              "address": 25748,
+              "bytes": "41 5f",
+              "text": "pop    r15"
+            },
+            {
+              "address": 25750,
+              "bytes": "5d",
+              "text": "pop    rbp"
+            },
+            {
+              "address": 25751,
+              "bytes": "c3",
+              "text": "ret"
+            },
+            {
+              "address": 25752,
+              "bytes": "48 8d 3d 51 90 04 00",
+              "text": "lea    rdi,[rip+0x49051]        # 4f4f0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+            },
+            {
+              "address": 25759,
+              "bytes": "ff 15 03 b9 04 00",
+              "text": "call   QWORD PTR [rip+0x4b903]        # 51da8 <_GLOBAL_OFFSET_TABLE_+0x540>"
+            },
+            {
+              "address": 25765,
+              "bytes": "48 8d 3d 44 90 04 00",
+              "text": "lea    rdi,[rip+0x49044]        # 4f4f0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+            },
+            {
+              "address": 25772,
+              "bytes": "ff 15 9e b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b49e]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            },
+            {
+              "address": 25778,
+              "bytes": "48 8d 3d 4f 90 04 00",
+              "text": "lea    rdi,[rip+0x4904f]        # 4f508 <__do_global_dtors_aux_fini_array_entry+0x20>"
+            },
+            {
+              "address": 25785,
+              "bytes": "ff 15 91 b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b491]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            }
+          ],
+          "symbol": "llmlang_c_preserving"
+        },
+        "value_key": {
+          "address": 25792,
+          "elf_bytes": 198,
+          "elf_file_offset": 25792,
+          "elf_slice_sha256": "6c2c905d65131b99d9eac0725e569eca096622cdebb648f10fcc8855e8c6192d",
+          "instructions": [
+            {
+              "address": 25792,
+              "bytes": "55",
+              "text": "push   rbp"
+            },
+            {
+              "address": 25793,
+              "bytes": "41 57",
+              "text": "push   r15"
+            },
+            {
+              "address": 25795,
+              "bytes": "41 56",
+              "text": "push   r14"
+            },
+            {
+              "address": 25797,
+              "bytes": "41 54",
+              "text": "push   r12"
+            },
+            {
+              "address": 25799,
+              "bytes": "53",
+              "text": "push   rbx"
+            },
+            {
+              "address": 25800,
+              "bytes": "41 89 d4",
+              "text": "mov    r12d,edx"
+            },
+            {
+              "address": 25803,
+              "bytes": "41 89 f7",
+              "text": "mov    r15d,esi"
+            },
+            {
+              "address": 25806,
+              "bytes": "41 89 fe",
+              "text": "mov    r14d,edi"
+            },
+            {
+              "address": 25809,
+              "bytes": "ff 15 e1 b9 04 00",
+              "text": "call   QWORD PTR [rip+0x4b9e1]        # 51eb8 <_GLOBAL_OFFSET_TABLE_+0x650>"
+            },
+            {
+              "address": 25815,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25817,
+              "bytes": "ff 15 f1 b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b4f1]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25823,
+              "bytes": "89 c3",
+              "text": "mov    ebx,eax"
+            },
+            {
+              "address": 25825,
+              "bytes": "89 c5",
+              "text": "mov    ebp,eax"
+            },
+            {
+              "address": 25827,
+              "bytes": "41 8d 44 24 ff",
+              "text": "lea    eax,[r12-0x1]"
+            },
+            {
+              "address": 25832,
+              "bytes": "83 f8 01",
+              "text": "cmp    eax,0x1"
+            },
+            {
+              "address": 25835,
+              "bytes": "77 35",
+              "text": "ja     6522 <llmlang_c_value_key+0x62>"
+            },
+            {
+              "address": 25837,
+              "bytes": "44 89 ff",
+              "text": "mov    edi,r15d"
+            },
+            {
+              "address": 25840,
+              "bytes": "ff 15 e2 ba 04 00",
+              "text": "call   QWORD PTR [rip+0x4bae2]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25846,
+              "bytes": "41 83 fc 02",
+              "text": "cmp    r12d,0x2"
+            },
+            {
+              "address": 25850,
+              "bytes": "75 0b",
+              "text": "jne    6507 <llmlang_c_value_key+0x47>"
+            },
+            {
+              "address": 25852,
+              "bytes": "44 89 f7",
+              "text": "mov    edi,r14d"
+            },
+            {
+              "address": 25855,
+              "bytes": "ff 15 d3 ba 04 00",
+              "text": "call   QWORD PTR [rip+0x4bad3]        # 51fd8 <_GLOBAL_OFFSET_TABLE_+0x770>"
+            },
+            {
+              "address": 25861,
+              "bytes": "eb 1b",
+              "text": "jmp    6522 <llmlang_c_value_key+0x62>"
+            },
+            {
+              "address": 25863,
+              "bytes": "41 83 fc 01",
+              "text": "cmp    r12d,0x1"
+            },
+            {
+              "address": 25867,
+              "bytes": "0f 95 c0",
+              "text": "setne  al"
+            },
+            {
+              "address": 25870,
+              "bytes": "45 39 fe",
+              "text": "cmp    r14d,r15d"
+            },
+            {
+              "address": 25873,
+              "bytes": "0f 94 c1",
+              "text": "sete   cl"
+            },
+            {
+              "address": 25876,
+              "bytes": "08 c1",
+              "text": "or     cl,al"
+            },
+            {
+              "address": 25878,
+              "bytes": "75 0a",
+              "text": "jne    6522 <llmlang_c_value_key+0x62>"
+            },
+            {
+              "address": 25880,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25882,
+              "bytes": "ff 15 b0 b4 04 00",
+              "text": "call   QWORD PTR [rip+0x4b4b0]        # 519d0 <_GLOBAL_OFFSET_TABLE_+0x168>"
+            },
+            {
+              "address": 25888,
+              "bytes": "89 c5",
+              "text": "mov    ebp,eax"
+            },
+            {
+              "address": 25890,
+              "bytes": "31 ff",
+              "text": "xor    edi,edi"
+            },
+            {
+              "address": 25892,
+              "bytes": "ff 15 26 b5 04 00",
+              "text": "call   QWORD PTR [rip+0x4b526]        # 51a50 <_GLOBAL_OFFSET_TABLE_+0x1e8>"
+            },
+            {
+              "address": 25898,
+              "bytes": "8d 88 00 00 00 f8",
+              "text": "lea    ecx,[rax-0x8000000]"
+            },
+            {
+              "address": 25904,
+              "bytes": "81 f9 00 00 00 f0",
+              "text": "cmp    ecx,0xf0000000"
+            },
+            {
+              "address": 25910,
+              "bytes": "72 34",
+              "text": "jb     656c <llmlang_c_value_key+0xac>"
+            },
+            {
+              "address": 25912,
+              "bytes": "8d 8b 00 00 00 e0",
+              "text": "lea    ecx,[rbx-0x20000000]"
+            },
+            {
+              "address": 25918,
+              "bytes": "81 f9 00 00 00 c0",
+              "text": "cmp    ecx,0xc0000000"
+            },
+            {
+              "address": 25924,
+              "bytes": "72 33",
+              "text": "jb     6579 <llmlang_c_value_key+0xb9>"
+            },
+            {
+              "address": 25926,
+              "bytes": "c1 e0 04",
+              "text": "shl    eax,0x4"
+            },
+            {
+              "address": 25929,
+              "bytes": "c1 e3 02",
+              "text": "shl    ebx,0x2"
+            },
+            {
+              "address": 25932,
+              "bytes": "01 c3",
+              "text": "add    ebx,eax"
+            },
+            {
+              "address": 25934,
+              "bytes": "70 0f",
+              "text": "jo     655f <llmlang_c_value_key+0x9f>"
+            },
+            {
+              "address": 25936,
+              "bytes": "01 eb",
+              "text": "add    ebx,ebp"
+            },
+            {
+              "address": 25938,
+              "bytes": "70 0b",
+              "text": "jo     655f <llmlang_c_value_key+0x9f>"
+            },
+            {
+              "address": 25940,
+              "bytes": "89 d8",
+              "text": "mov    eax,ebx"
+            },
+            {
+              "address": 25942,
+              "bytes": "5b",
+              "text": "pop    rbx"
+            },
+            {
+              "address": 25943,
+              "bytes": "41 5c",
+              "text": "pop    r12"
+            },
+            {
+              "address": 25945,
+              "bytes": "41 5e",
+              "text": "pop    r14"
+            },
+            {
+              "address": 25947,
+              "bytes": "41 5f",
+              "text": "pop    r15"
+            },
+            {
+              "address": 25949,
+              "bytes": "5d",
+              "text": "pop    rbp"
+            },
+            {
+              "address": 25950,
+              "bytes": "c3",
+              "text": "ret"
+            },
+            {
+              "address": 25951,
+              "bytes": "48 8d 3d ea 8f 04 00",
+              "text": "lea    rdi,[rip+0x48fea]        # 4f550 <__do_global_dtors_aux_fini_array_entry+0x68>"
+            },
+            {
+              "address": 25958,
+              "bytes": "ff 15 3c b8 04 00",
+              "text": "call   QWORD PTR [rip+0x4b83c]        # 51da8 <_GLOBAL_OFFSET_TABLE_+0x540>"
+            },
+            {
+              "address": 25964,
+              "bytes": "48 8d 3d dd 8f 04 00",
+              "text": "lea    rdi,[rip+0x48fdd]        # 4f550 <__do_global_dtors_aux_fini_array_entry+0x68>"
+            },
+            {
+              "address": 25971,
+              "bytes": "ff 15 d7 b3 04 00",
+              "text": "call   QWORD PTR [rip+0x4b3d7]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            },
+            {
+              "address": 25977,
+              "bytes": "48 8d 3d e8 8f 04 00",
+              "text": "lea    rdi,[rip+0x48fe8]        # 4f568 <__do_global_dtors_aux_fini_array_entry+0x80>"
+            },
+            {
+              "address": 25984,
+              "bytes": "ff 15 ca b3 04 00",
+              "text": "call   QWORD PTR [rip+0x4b3ca]        # 51950 <_GLOBAL_OFFSET_TABLE_+0xe8>"
+            }
+          ],
+          "symbol": "llmlang_c_value_key"
+        }
+      },
+      "snapshot": "096841fadd513253d9df78c82eb81dbf3db819d1c82346622bf12530c64dc84e",
+      "verification": {
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "e30bcd93db347f9d73bd304203f69c37c9c936ee3b9ca39338d91d0baf22de88",
+                "verification_context_hash": "68f86f9100916438455e75a5331d5bb3318a6d057429d2d1855c63ed23ff5220"
+              },
+              {
+                "callee_impl_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "e97d5c1ac6b2168d8c41a2f67691e4986ac511840ba3ebc9e292718d38b64447",
+                "verification_context_hash": "68f86f9100916438455e75a5331d5bb3318a6d057429d2d1855c63ed23ff5220"
+              },
+              {
+                "callee_impl_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "ea73b3eee61095588bb30af4805c4394bf83d1fb641f3e92219b68e20471ba36",
+                "verification_context_hash": "68f86f9100916438455e75a5331d5bb3318a6d057429d2d1855c63ed23ff5220"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_reset"
+              }
+            },
+            "primitive_contract_hash": "sha256:a97106fb0f7ac6aba3c07823e147f79b064d0f13149231045f76e858001d34b5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "015b1ae8fcaddac327a2b59355bde5bcb4268943007b6ee883d7b379e524d4b3",
+                "verification_context_hash": "ae3e686f6d3c11f4894941e28114f4e7e2095d99d7f73ba396f6b578330f796b"
+              },
+              {
+                "callee_impl_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "da5aeecdd994ba9faedad57619ffba0fdf1013c4639b2e97358dbf320e1f5c37",
+                "verification_context_hash": "ae3e686f6d3c11f4894941e28114f4e7e2095d99d7f73ba396f6b578330f796b"
+              },
+              {
+                "callee_impl_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "efa6b8c5a4ec555709a42a18e381542db40e27b9de843f515a8b4d6cfbd84de8",
+                "verification_context_hash": "ae3e686f6d3c11f4894941e28114f4e7e2095d99d7f73ba396f6b578330f796b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_read"
+              }
+            },
+            "primitive_contract_hash": "sha256:8d9ed1ed1763a402200c4b21efc30d68839e53f7dea8042c1e584c62bb1c69be",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "58c8a23d23782044831192a9da7ba6cbbda9be15c65cef83e4131590a766eaa3",
+                "verification_context_hash": "be5ea770f54157465e3cceaea06c2fe87dbc8cdfa8fe5bbc768bc2e71895ac28"
+              },
+              {
+                "callee_impl_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "7e3c1874f5af591cc35a556631ccbc3fa3b4cf42815b43c592ccd1481661c203",
+                "verification_context_hash": "be5ea770f54157465e3cceaea06c2fe87dbc8cdfa8fe5bbc768bc2e71895ac28"
+              },
+              {
+                "callee_impl_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "9e4dcf9f39c0eadf3caee709221fe9deb38f177890b333a28361936bb6eab0c0",
+                "verification_context_hash": "be5ea770f54157465e3cceaea06c2fe87dbc8cdfa8fe5bbc768bc2e71895ac28"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_finish"
+              }
+            },
+            "primitive_contract_hash": "sha256:0a92fde1ad80f917f1aa6809c25d1da0cd1b467f4aa24fbb2c6fc59284820e52",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+                "caller_impl_hash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "87d5d062e0ae4b193aba2135c1c96ea2edf6c67828e7ced549899be355e20198",
+                "verification_context_hash": "639f8cbf3e776b33bb4068be6701ff4c5215158268953071f5a039e91b9c89eb"
+              },
+              {
+                "callee_impl_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+                "caller_impl_hash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "ae6b08a2fa5e42dc764b4f490fd9006afd1db4d9192a07a8fc7da16e3edede8b",
+                "verification_context_hash": "639f8cbf3e776b33bb4068be6701ff4c5215158268953071f5a039e91b9c89eb"
+              },
+              {
+                "callee_impl_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+                "caller_impl_hash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "dcdd427228390abe9a8197b2f7e30532a4ce267b679cb5c83d03f649905617b5",
+                "verification_context_hash": "639f8cbf3e776b33bb4068be6701ff4c5215158268953071f5a039e91b9c89eb"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "rt13_read_occurrence_observer",
+                "linkage": "static_archive",
+                "symbol": "rt13_occurrence_write"
+              }
+            },
+            "primitive_contract_hash": "sha256:29e83fad072273b934f5ce3e4ff112f63980e7c67e306a31821f6e7732d267e3",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "reimport_status": "unchecked",
+        "report": "ASSUMPTIONS_RECORDED"
+      }
+    }
+  },
+  "providers": {
+    "finish": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+    "read_cell": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+    "reset_cell": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+    "write_cell": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+  },
+  "tools": {
+    "objdump": {
+      "bytes": 396336,
+      "sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+    },
+    "readelf": {
+      "bytes": 777864,
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+    },
+    "rustc": {
+      "bytes": 643384,
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+    },
+    "rustc_version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+    }
+  }
+}

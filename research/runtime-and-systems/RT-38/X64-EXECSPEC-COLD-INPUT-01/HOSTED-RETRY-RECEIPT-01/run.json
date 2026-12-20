@@ -1,0 +1,34 @@
+{
+  "conclusion": "success",
+  "event": "pull_request",
+  "head_branch": "codex/research-continuation-2026-12-18",
+  "head_repository": {
+    "full_name": "aivibeflow/LLMLang"
+  },
+  "head_sha": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "id": 50595292340,
+  "path": ".github/workflows/rt38-execspec-hosted.yml",
+  "pull_requests": [
+    {
+      "base": {
+        "ref": "main",
+        "repo": {
+          "id": 1459849209
+        }
+      },
+      "head": {
+        "ref": "codex/research-continuation-2026-12-18",
+        "repo": {
+          "id": 1459849209
+        }
+      },
+      "number": 1090
+    }
+  ],
+  "repository": {
+    "full_name": "aivibeflow/LLMLang",
+    "id": 1459849209
+  },
+  "run_attempt": 1,
+  "status": "completed"
+}

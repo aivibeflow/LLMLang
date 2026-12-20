@@ -1,0 +1,18 @@
+{
+  "id": "RT13-HOSTED-CANCEL-CLEANUP-PORTABILITY-01",
+  "study": "backend-effect-portability/c2",
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "decisions": ["ADR-052", "ADR-063", "ADR-070", "ADR-076"],
+  "question": "Do native owner-bound cleanup and Wasm explicit cleanup preserve the same cooperative cancellation, primary result, secondary cleanup errors, ordered effects and outstanding byte ownership under an independently derived common contract?",
+  "profiles": ["Linux x86-64 GCC C++ O0 with RAII and C allocation host", "Linux x86-64 GCC C++ O2 with RAII and C allocation host", "Wasm32 Clang C O0 with explicit cleanup and Node Uint8Array host", "Wasm32 Clang C O2 with explicit cleanup and Node Uint8Array host"],
+  "domain": {"request_phase": [0, 1, 2, 3, 4], "cleanup_failure_mask": [0, 1, 2, 3], "write_reports_failure": [0, 1]},
+  "request_phases": ["none", "before entry", "after first acquisition", "after write", "during inner release"],
+  "controls": ["Deliberately skip outer cleanup after inner release refusal in separately written native and Wasm routes.", "Omit the required host release definition from the native link and the Node Wasm import object."],
+  "falsifiers": [
+    "Any case differs from the exactly derived cause, cleanup mask, local event sequence, retained identity and byte payload, or retry sequence.",
+    "The deliberately skipped outer cleanup differs in 12 full cases per route. Six have equal primary and cleanup scalars while losing the correct ownership and effect outcome. The missing required release cannot enter the guest in either route.",
+    "A late cancellation during cleanup changes the body outcome, or a failed write and simultaneous cancellation erases the prior write failure."
+  ],
+  "observations": "One exact ordered event vocabulary, acquired real native malloc or Node Uint8Array objects, visible byte write even when provider reports failure, disjoint status and cleanup errors, actual post-core live byte records, outer cleanup of retained objects. Verify checksums of the two artifacts per optimization family and literal tool identities.",
+  "limits": "Single-threaded local deterministic host callbacks and lab-injected refusal; no OS descriptor, actual cancellation mechanism or trap, messaging, memory model proof, device/host policy, certified lowering, or ordinary LLMLang compiler support inferred."
+}

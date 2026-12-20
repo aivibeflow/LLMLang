@@ -1,0 +1,58 @@
+# RT-33 initial SMT research readiness and checked division semantics
+
+This checkpoint audits the six [research and formalization exit criteria](../../../plan-smt.md#a-research-and-formalization). It applies the decisions in [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) and retains the independent-verification gates in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The new executable study closes one operation-level gap: the meaning of signed division across mathematical integers, SMT bit vectors and checked machine arithmetic.
+
+## Readiness against the written criteria
+
+| Criterion | Demonstrated by the current evidence | Remaining work |
+| --- | --- | --- |
+| SMT-01, inventory, versions, licenses and reuse boundaries | The [pinned inventory](RT-33-SMT-PROOF-INVENTORY.md) checks source licenses and published interfaces for Z3, cvc5, CaDiCaL and several checkers, with distinct evidence for binary dependencies where inspected. It records Lean LRAT reuse, externally compared solver routes and independent fixture oracles. The [veriT archive study](RT-33-VERIT-ARTIFACT-AVAILABILITY.md) pins an executable historical specimen with its source and build layers. | Consolidate the per-artifact reuse and independent-implementation decisions. The historical veriT packaging license and distribution metadata have narrower scope than a full binary/dependency or exact modern source license audit. The written criterion requires a versioned veriT inventory. It specifies neither the latest release nor a modern executable comparison, so lack of access to 2026.05 archives is an acquisition limitation within the inventory. |
+| SMT-02, sorted, total and partial semantics | [Independent scalar replay](RT-33-NATIVE-VCG-INDEPENDENT.md), [rational inequalities](RT-33-LINEAR-CERTIFICATE-BINDING.md), [four-bit semantics](RT-33-TINY-BV-CHECKED-BOUNDARY.md), [array frames](RT-33-SMT-ARRAY-FRAME.md) and the division study below supply typed and checked fragments. The [typed query IR](../RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md) checks sorts and operator arities within its profile. | Publish a unified initial semantics and capability document identifying the precise supported Boolean, numeric, bit-vector and theory fragments. Carry well-sortedness, mathematical and machine profiles, exceptional operations and refused cases across the shared query boundary. The finite division theorem addresses one fragment of this row. |
+| SMT-03, canonical typed query interface | The representation decision is fixed by ADR-083. The existing relational query IR is canonical, while solver text and certificates are transport. RT-07 specifies declarations, typed expressions and structural identity. The [incremental](RT-33-NATIVE-VCG-INCREMENTAL.md) and [parallel projection](RT-33-SMT-PARALLEL-TYPED-PROJECTION.md) studies exercise context, polarity, exact wires and independently checked results. | The specification decision is supported for the initial research profiles. Capture the exact scalar, propositional and later theory mappings and production provider semantics when extending coverage. The research decision is separate from broader implementation and promotion. |
+| SMT-04, format comparison and initial selection | The [inventory](RT-33-SMT-PROOF-INVENTORY.md) compares parsers, proof rules and trust across LRAT, DRAT, CPC, Alethe, LFSC and independent [internal arithmetic certificate rules](RT-33-LINEAR-CERTIFICATE-BINDING.md). [Matched DRAT](RT-33-DRAT-MATCHED-SCOPE.md) checks an exact companion profile. [CPC](RT-33-CPC-SCALAR-CLOSURE.md) checks runtime proofs with an open trust boundary. [Alethe](RT-33-ALETHE-CERTIFICATE-SCOPE.md) distinguishes holes and refusals, and the [scoped Boolean proof](RT-33-SMT-ALETHE-SUBPROOF-SCOPE.md) supplies a closed subproof example. LFSC evidence remains at the source/interface level for the examined release. | The evidence supports choosing ordered ASCII LRAT with RUP and scoped deletes, a required final empty clause, and the exact signed DIMACS starter profile for the initial propositional checker experiments. Its [bounded text decoder](RT-33-LLMLANG-LRAT-DIMACS.md) and [Lean checker baseline](RT-33-LRAT-CHECKER-BASELINE.md) give that recommendation a checkable boundary. Adopt the initial selection explicitly at the project research gate. Other formats remain eligible for their separately scoped comparisons. |
+| SMT-05, TCB and exact artifact dependencies | The [frozen cohort](RT-33-SMT-EXACT-COHORT.md) distinguishes trusted tools and route-specific evidence. The [proof dependency graph](RT-33-VCG-CHECKER-PDG.md) identifies the Logos native computation premise. The [serialized kernel replay](RT-33-SMT-KERNEL-EXPORT-RECHECK.md) pins compiler tools and artifacts, rechecks exact Lean exports through Nanoda and tests a declared but unpermitted trust premise. | A consolidated initial route inventory should link source/canonical query, validated transport, kernel or checker, axioms, exact binaries and compiler/runtime obligations. Mark unresolved dependencies as conditions. A future fully verified bootstrap belongs to later gates; identifying its missing correspondence is enough for a research TCB map. |
+| SMT-06, frozen fixtures and measurement protocol | The [297-query cohort](RT-33-SMT-EXACT-COHORT.md) freezes exact profile identities, instrumented controls and independent labels. The [public SMT-LIB submission study](RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md) adds three CC BY 4.0 affine fixtures and an annotation mutation. The [benchmark protocol](SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort) defines staged instrumentation, resource measures, warmup/configuration pins and independent labels. | Connect the declared protocol to the exact initial dataset manifest, with per-profile limit identities and pinned public and native splits. The public sample establishes submission provenance; released-corpus membership and a representative licensed split remain distinct. The research criterion asks for a measurement protocol. Executing a performance comparison is a later evidence claim. |
+
+The rows separate demonstrated research requirements from scope extensions and actual project decisions. In particular, the existence of independent Lean proofs or a stable benchmark subset carries direct evidence for its profile. Production admission, compiled artifact correspondence and migration remain governed by their accepted criteria.
+
+## Division semantics and checked correspondence
+
+The [checked integer language description](../../../draft/docs/lang.md) and [ADR-042](../../../draft/adr/042-fixed-width-integer-conversions.md) describe signed truncation toward zero, explicit division-by-zero errors and range checks. This fixture uses mathematical signed values from `−8` to `7` to model four-bit operands. It uses a typed outcome with a four-bit value, division-by-zero error or overflow error. It reasons about the operation after both operands are available. Evaluation order and propagated operand errors are treated separately in the [two-error-order study](RT-33-I64-TWO-ERROR-ORDER.md).
+
+```mermaid
+flowchart TD
+  Pair[Two signed four-bit operands] --> Zero{Divisor zero}
+  Zero -->|Yes| Undefined[DivisionByZero outcome]
+  Zero -->|No| Min{Dividend is -8 and divisor is -1}
+  Min -->|Yes| Overflow[ArithmeticOverflow outcome]
+  Min -->|No| Value[Use bvsdiv word as truncated quotient]
+  SMTInt[Mathematical SMT-LIB Int div] --> Euclidean[Separate integer rule and zero under-specification]
+```
+
+The proposed fixed-width transport guards zero and out-of-range cases before interpreting the word as a successful source value. The [Lean model](SMT-SIGNED-DIVISION-SEMANTICS-01/Division.lean) proves by kernel reduction that this guarded mapping agrees with an independently expressed exact quotient and interval test on all 256 input pairs. It reports only `propext` for the exhaustive comparison and exceptional-case theorem. The rounding example uses no axioms.
+
+| Operation | Nonzero behavior in the checked profile | Exceptional behavior |
+| --- | --- | --- |
+| Checked source signed division | Truncates the exact quotient toward zero, then returns a value when it fits. | Zero returns the division error. The pair `(−8, −1)` returns overflow. |
+| SMT-LIB `bvsdiv` on four-bit words | Truncates with fixed bit width. The Lean operation `BitVec.smtSDiv` mirrors this transport. | Zero returns all-ones for a nonnegative dividend and word 1 for a negative dividend. The pair `(−8, −1)` returns word 8, which represents −8 at this width. |
+| SMT-LIB `div` over `Int` | Uses the Euclidean identity with a nonnegative remainder less than the absolute divisor. For example, `div(−7, 3) = −3` and `div(−7, −3) = 3`; source truncation gives −2 and 2. | The pinned definition restricts the Euclidean law to nonzero divisors. Distinct results for the same ground zero-division term are each satisfiable in separate contexts. The operation still has the result sort `Int`. |
+
+Lean's ordinary `BitVec.sdiv` returns word zero for a zero divisor. The same Lean library provides the distinct `smtSDiv` convention used in the guarded transport. This distinction prevents a zero-divisor proof about the library primitive from being attributed to the SMT-LIB wire. The pinned [Int theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/Ints.smt2), [fixed-size bit-vector theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/FixedSizeBitVectors.smt2) and [logic definitions](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/logics-all.shtml) supply the exact observed external semantics.
+
+## Differential results and reproduction
+
+Z3 and cvc5 agree independently with the exact reference values for all 256 four-bit pairs and 240 ground mathematical integer terms with nonzero divisors. The source classification contains 239 values, 16 division errors and one overflow. On 81 of the 239 successful source cases Euclidean division gives a different integer. Both solvers accept each of the two separate assertions for `div(3, 0)`, one requiring 0 and one requiring 1. Both reject a mixed-sort `bvsdiv` with an integer literal and a bit-vector operand. Z3 also prints `sat` after its sort diagnostic and exits 1. The runner retains the failure instead of treating the trailing status as an admitted query result.
+
+Use CPython 3.12.14, Lean 4.36.0, Z3 4.13.3 and cvc5 1.4.2. The [runner](SMT-SIGNED-DIVISION-SEMANTICS-01/check.py) pins binary identities and public specification Git blobs. The [machine receipt](SMT-SIGNED-DIVISION-SEMANTICS-01/evidence.json) includes all exact queries, external responses, source arithmetic labels and the Lean axiom reports. The diagrams were compared with the checked branches. Hosted rendering was outside local validation. This is a fixed-size semantics experiment with no timings or performance claims.
+
+```sh
+study=research/formal-verification/RT-33/SMT-SIGNED-DIVISION-SEMANTICS-01
+out=$(mktemp -d)
+for seed in 37 91; do
+  PYTHONHASHSEED="$seed" python3 -B "$study/check.py" "$LEAN" "$Z3" "$CVC5" \
+    > "$out/evidence-$seed.json" || exit 1
+  cmp "$study/evidence.json" "$out/evidence-$seed.json" || exit 1
+done
+```
+
+The two seeds produced byte-identical receipts. General width correspondence, exact integration into the canonical typed query translator and additional exceptional arithmetic operations remain open.

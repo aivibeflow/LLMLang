@@ -1,0 +1,802 @@
+{
+  "study_id": "SMT-INITIAL-TRUST-BENCHMARK-01",
+  "research_ids": [
+    "RT-33",
+    "SMT-05",
+    "SMT-06"
+  ],
+  "baseline_commit": "811e40aa23eb8edbde2bd33dfa9c0fbe201a02a5",
+  "applicability_review_commit": "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e",
+  "handoff_rules_commit": "312c8a8b1b0215168c98b705489e516668e9e362",
+  "criteria": {
+    "TB-01": {
+      "status": "met_for_six_archived_routes",
+      "falsifier": "pinned_digest_or_required_dependency_changes"
+    },
+    "TB-02": {
+      "status": "met_for_mapped_research_roles",
+      "falsifier": "foreign_native_premise_lost_or_solver_only_verdict_independently_closed"
+    },
+    "TB-03": {
+      "status": "met_for_six_exact_samples",
+      "falsifier": "roster_digest_unchanged_after_case_change_or_wrong_split_membership"
+    },
+    "TB-04": {
+      "status": "specified_not_measured",
+      "falsifier": "changed_input_implied_stage_timing_dropped_controls_or_inflated_process_count"
+    }
+  },
+  "version": 1,
+  "status": "planned_measurement_and_observed_trust_inventory",
+  "artifacts": {
+    "cohort": {
+      "path": "SMT-EXACT-COHORT-01/evidence.json",
+      "sha256": "64fc41b35572e3c7b0cee21d76bc92dde3168b0d192654bb4b9c3031d636b89d"
+    },
+    "capabilities": {
+      "path": "SMT-INITIAL-CAPABILITIES-01/capabilities.json",
+      "sha256": "9bc3057a9f0ac982cf4fcaf3cec104ce85890dc03fe04ec433ef6444e9cad98c"
+    },
+    "submissions": {
+      "path": "SMT-LIB-SUBMISSIONS-SUDOKU-01/evidence.json",
+      "sha256": "4c57837a6d48bd884c4710971a42bb9c486b3debfe05d33781b58a9f53e7b224"
+    },
+    "lrat": {
+      "path": "LRAT-CHECKER-BASELINE-01/evidence.json",
+      "sha256": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577"
+    },
+    "scalar": {
+      "path": "NATIVE-VCG-INDEPENDENT-01/evidence.json",
+      "sha256": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471"
+    },
+    "scalar_wire": {
+      "path": "NATIVE-VCG-DIRECT-SMT-01/evidence.json",
+      "sha256": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482"
+    },
+    "scalar_faults": {
+      "path": "NATIVE-VCG-PROCESS-01/evidence.json",
+      "sha256": "33ab12e4996432a19b98f22df213ff5d1e1876e870dec8f4a0bf714dd5ce8c0d"
+    },
+    "scalar_incremental": {
+      "path": "NATIVE-VCG-INCREMENTAL-01/evidence.json",
+      "sha256": "d1b9046a4a0ebb5dfd6048963c1d79929cd6a5d1bca7bd784bd55869db8eb36d"
+    },
+    "affine": {
+      "path": "LINEAR-CERTIFICATE-BINDING-01/evidence.json",
+      "sha256": "be6d6c62b0c3c248682341c7cec640c1613fb65a41bc14a34e4469f07ab3d972"
+    },
+    "bitvector": {
+      "path": "TINY-BV-CHECKED-BOUNDARY-01/evidence.json",
+      "sha256": "3f699355ba01c6a4f94b3f4e8b1fb5963dce2df443a4f5fd9000cbcc9421de32"
+    },
+    "arrays": {
+      "path": "SMT-ARRAY-FRAME-01/evidence.json",
+      "sha256": "f257cf78d1caf3b9289d871b75fb7eae67ad075901c1aa353d10f758114ce21f"
+    },
+    "cpc": {
+      "path": "CPC-SCALAR-CLOSURE-01/evidence.json",
+      "sha256": "7aaa6e3c032506c872e0eb4f174d3037238c696bd800ee4c34f9daa7b2ebc2bf"
+    },
+    "dependency_graph": {
+      "path": "VCG-CHECKER-PDG-01/evidence.json",
+      "sha256": "a424099a538b6a2cbccc6419d4e6cbf535b9e83be3f2677af869a42eb0918860"
+    },
+    "external_kernel": {
+      "path": "SMT-KERNEL-EXPORT-RECHECK-01/evidence.json",
+      "sha256": "d0405e9681418d58b17c4ac16fe8ad6b01877db1c121a9bd99a358344347d414"
+    },
+    "alethe": {
+      "path": "SMT-ALETHE-SUBPROOF-SCOPE-01/evidence.json",
+      "sha256": "da15f34af2c243049c1f0cd097f2c8e5a9e52569d772219dd27f6397c314c77d"
+    },
+    "lrat_command": {
+      "path": "LRAT-CHECKER-BASELINE-01/check.py",
+      "sha256": "60c63b63a3ec3f69a69882f64110c2822c738f0fec2f5a25ad015e7c0deb8f2b"
+    },
+    "scalar_command": {
+      "path": "NATIVE-VCG-DIRECT-SMT-01/check.py",
+      "sha256": "ac87f9ee08eb9dbdbab4e18973be3247512525e19720f18d2fb40208c7994ebe"
+    },
+    "affine_command": {
+      "path": "LINEAR-CERTIFICATE-BINDING-01/check.py",
+      "sha256": "bdcbb1d5d80aa16c852022ef6ae9970933b817f99c56c1378f28b9c0b6270138"
+    },
+    "bv_command": {
+      "path": "TINY-BV-CHECKED-BOUNDARY-01/check.py",
+      "sha256": "6298f3a69b463394dacc2d60fe0abacb16a80d475f7844b8a1bec4517cc9a62b"
+    },
+    "array_command": {
+      "path": "SMT-ARRAY-FRAME-01/check.py",
+      "sha256": "659fbe5cf1a60d67848ed4167c281f459a7eb8b4a09b90e8658f963ee6fe7c3f"
+    },
+    "public_command": {
+      "path": "SMT-LIB-SUBMISSIONS-SUDOKU-01/check.py",
+      "sha256": "0fcf8da00554f18ad040988f8ce86a36e8d393c6a3629abb6707a62bc9d045f0"
+    }
+  },
+  "trust_routes": [
+    {
+      "id": "solver_observation",
+      "result": "sat_unsat_or_distinct_nonresult_observation",
+      "pins": [
+        {
+          "artifact": "submissions",
+          "pointer": "/tools/z3/sha256",
+          "value": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+        },
+        {
+          "artifact": "submissions",
+          "pointer": "/tools/cvc5/sha256",
+          "value": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+        }
+      ],
+      "observations": [
+        {
+          "artifact": "scalar_wire",
+          "pointer": "/cases"
+        },
+        {
+          "artifact": "scalar_faults",
+          "pointer": "/fault_controls"
+        }
+      ],
+      "independent_root": "none_for_solver_verdict",
+      "declared_tcb": [
+        "exact_command_and_input_capture",
+        "archived_OS_and_host_process_boundary",
+        "binary_and_loaded_dependencies"
+      ],
+      "open_bindings": [
+        "untrusted_search_is_rechecked_for_admission",
+        "full_loader_runtime_and_source_to_binary_inventory"
+      ]
+    },
+    {
+      "id": "ordered_LRAT",
+      "result": "kernel_rule_and_bounded_text_replay",
+      "pins": [
+        {
+          "artifact": "lrat",
+          "pointer": "/provenance/cadical/sha256",
+          "value": "2a0137451efde370d67b88aec26f1e902870f095b1204b07049a103bc6bbd647"
+        },
+        {
+          "artifact": "lrat",
+          "pointer": "/provenance/lean/sha256",
+          "value": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+        },
+        {
+          "artifact": "lrat",
+          "pointer": "/provenance/library_source_sha256",
+          "value": {
+            "Checker.lean": "7aea1fe3901a9b2a2c93abf3f8867d6e9045183ff01a4c8a7c3378b3720ae702",
+            "Internal/Checker.lean": "cf12384e35da70c02cc91d0bcddebd62923dd0ad4db78b76b90bede5b346a0a1",
+            "Internal/Rup.lean": "04b13f3829cb841de2cc2786946ff7fed91785ed6d8187a219dfb95bfa2fbd63",
+            "Parser.lean": "330d493163c713b34e379820e385295f5299eb9c3110ec7f291ce356d6c5619f"
+          }
+        },
+        {
+          "artifact": "lrat",
+          "pointer": "/strict_policy_sha256",
+          "value": "c7d47258b4918e04b2979c805efba81b993552ab09b1b98fd17b10498e041b12"
+        }
+      ],
+      "observations": [
+        {
+          "artifact": "lrat",
+          "pointer": "/runtime_positive_checks"
+        },
+        {
+          "artifact": "lrat",
+          "pointer": "/kernel_axioms"
+        }
+      ],
+      "independent_root": "Lean_4.36_kernel_on_exact_CNF_and_action_array",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "declared_tcb": [
+        "bounded_DIMACS_and_LRAT_decoder_roles",
+        "exact_proof_formula_binding",
+        "Lean_runtime_and_host"
+      ],
+      "open_bindings": [
+        "compiled_checker_to_Kernel_semantics",
+        "production_VIR_to_CNF_correspondence"
+      ]
+    },
+    {
+      "id": "checked_finite_and_scalar_oracles",
+      "result": "exact_statement_or_finite_witness_closure",
+      "pins": [
+        {
+          "artifact": "scalar",
+          "pointer": "/lean_sha256",
+          "value": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+        },
+        {
+          "artifact": "scalar",
+          "pointer": "/generated_lean_sha256",
+          "value": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a"
+        },
+        {
+          "artifact": "bitvector",
+          "pointer": "/lean_module_sha256",
+          "value": "665d15a2e52b3d99f73f86a274c82a105ae3a65cb051f58f2f8e917972277214"
+        },
+        {
+          "artifact": "arrays",
+          "pointer": "/theory_sha256",
+          "value": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d"
+        }
+      ],
+      "observations": [
+        {
+          "artifact": "scalar",
+          "pointer": "/kernel_axioms"
+        },
+        {
+          "artifact": "bitvector",
+          "pointer": "/lean_axioms"
+        },
+        {
+          "artifact": "arrays",
+          "pointer": "/axioms"
+        }
+      ],
+      "independent_root": "Lean_4.36_for_exact_scalar_bit_vector_and_array_statements",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "declared_tcb": [
+        "hand_authored_or_independently_rederived_oracle",
+        "typed_statement_to_fixture_binding",
+        "Lean_runtime_and_host"
+      ],
+      "open_bindings": [
+        "general_typed_lowering_proof",
+        "compiler_and_runtime_correspondence"
+      ]
+    },
+    {
+      "id": "affine_certificate_with_external_kernel",
+      "result": "scoped_checker_rule_and_direct_arithmetic_root",
+      "pins": [
+        {
+          "artifact": "affine",
+          "pointer": "/source_sha256",
+          "value": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a"
+        },
+        {
+          "artifact": "external_kernel",
+          "pointer": "/tool_sha256",
+          "value": {
+            "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+            "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+            "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+            "nanoda_bin": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+          }
+        },
+        {
+          "artifact": "external_kernel",
+          "pointer": "/built_modules/LinearCertificate/olean_sha256",
+          "value": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653"
+        },
+        {
+          "artifact": "external_kernel",
+          "pointer": "/root_exports/Qualification.checked/sha256",
+          "value": "33e0ca60e9b70edb0fdc67b58bac6b0fe4e9067c10f16230c25176e993e82e1f"
+        },
+        {
+          "artifact": "external_kernel",
+          "pointer": "/root_exports/Qualification.direct/sha256",
+          "value": "258080b8b4f73b39a99b521202c2d642515dafbb03ebe717f69eeba87dc1ed8a"
+        }
+      ],
+      "observations": [
+        {
+          "artifact": "external_kernel",
+          "pointer": "/root_exports/Qualification.checked/axioms"
+        },
+        {
+          "artifact": "external_kernel",
+          "pointer": "/root_exports/Qualification.direct/axioms"
+        },
+        {
+          "artifact": "external_kernel",
+          "pointer": "/root_exports/Qualification.reported/strict_nanoda"
+        }
+      ],
+      "independent_root": "Lean_4.36_kernel_and_Rust_Nanoda_0.4.17_on_selected_exports",
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "declared_tcb": [
+        "fixture_source_to_query_match",
+        "Lean_elaboration_export_and_Git_provenance",
+        "Nanoda_Nat_String_extensions",
+        "binary_execution_host"
+      ],
+      "open_bindings": [
+        "independent_Nanoda_compiler_chain",
+        "general_export_handoff_correspondence",
+        "deployed_LLMLang_checker_identity"
+      ]
+    },
+    {
+      "id": "CPC_Logos",
+      "result": "conditional_external_checker_runtime_evidence",
+      "pins": [
+        {
+          "artifact": "cpc",
+          "pointer": "/lean/sha256",
+          "value": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+        },
+        {
+          "artifact": "cpc",
+          "pointer": "/logos_revision",
+          "value": "cf18742973861b3718d04c5f25775448098ff474"
+        },
+        {
+          "artifact": "cpc",
+          "pointer": "/logos_modules_sha256",
+          "value": {
+            ".lake/build/lib/lean/Cpc/Api.olean": "5a4300df710ee45826b73dd5e8ab21beff3f373306ccdf7160b612c3da3937ce",
+            "Cpc/Api.lean": "47d16c8b54d96a1fcf4a38fd2029a769d2a5d3bd3419c6af3fd53b1ca8ee63b3",
+            "Cpc/Parser.lean": "89ab7e6c1430cd457889f7a0c766f77ebb019f8a5979906777ba4147adb040d3",
+            "verification/.lake/build/lib/lean/Cpc/ApiCorrect.olean": "84fa21a4ef5d956cfd9c15c6b7774e6074f75d1917744b75af7a0ca817243ff1"
+          }
+        },
+        {
+          "artifact": "cpc",
+          "pointer": "/upstream_axiom_receipt_sha256",
+          "value": "fbd833a7c23e02c2bd9c6d0d152821206cb7b80560a6364c15c768f5083c5394"
+        },
+        {
+          "artifact": "dependency_graph",
+          "pointer": "/foreign_verdict_boundary",
+          "value": {
+            "native_decide_axioms": 2118,
+            "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+            "total_axioms": 2121
+          }
+        }
+      ],
+      "observations": [
+        {
+          "artifact": "dependency_graph",
+          "pointer": "/externally_observed_verdicts"
+        },
+        {
+          "artifact": "dependency_graph",
+          "pointer": "/independent_kernel_closures"
+        }
+      ],
+      "independent_root": "separate_Lean_4.36_rederivations_close_12_exact_queries",
+      "declared_tcb": [
+        "Lean_4.34_runtime",
+        "exact_ordered_assumption_binding",
+        "CPC_parser_and_Logos_runtime",
+        "2118_native_computation_axioms"
+      ],
+      "open_bindings": [
+        "foreign_native_computation_premise_remains_unresolved",
+        "binary_compiler_runtime_correspondence"
+      ]
+    },
+    {
+      "id": "Alethe_Carcara",
+      "result": "scoped_external_format_check_with_separate_kernel_statement",
+      "pins": [
+        {
+          "artifact": "alethe",
+          "pointer": "/binary_sha256/carcara",
+          "value": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773"
+        },
+        {
+          "artifact": "alethe",
+          "pointer": "/lean/exports/AletheScope.exact_query/sha256",
+          "value": "36c869c951636d6aacd32cdc1d702ec0414c34e31fe35e03f352a1368a5e46ff"
+        }
+      ],
+      "observations": [
+        {
+          "artifact": "alethe",
+          "pointer": "/cases/original/checker"
+        },
+        {
+          "artifact": "alethe",
+          "pointer": "/cases/omitted_annotation/fixed_profile"
+        }
+      ],
+      "independent_root": "Lean_and_Nanoda_prove_exact_typed_statement",
+      "declared_tcb": [
+        "Alethe_parser_rules_and_executable",
+        "exact_subject_assumptions_and_scope",
+        "separate_named_discharge_profile"
+      ],
+      "open_bindings": [
+        "general_Alethe_to_statement_correspondence",
+        "Carcara_source_to_binary_qualification"
+      ]
+    }
+  ],
+  "benchmark_samples": [
+    {
+      "id": "dimacs_cold",
+      "source": {
+        "artifact": "cohort",
+        "pointer": "/cases/DIMACS"
+      },
+      "roster_mode": "canonical_wire",
+      "split": "frozen_reference",
+      "exclude": [
+        "swapped"
+      ],
+      "excluded_role": "swapped_is_evidence_reuse_control",
+      "solver_tools": [
+        "cadical"
+      ],
+      "physical_unit": "one_formula",
+      "deadline_seconds": 15,
+      "recipe": "lrat_command",
+      "roster_sha256": "730cbc5ebeaaad18f1c09ad8f38a7d7633d69a728561e0f833c7d6294763b7ba",
+      "logical_queries": 4,
+      "physical_units_per_engine": 4,
+      "engine_bytes": {
+        "cadical": {
+          "artifact": "lrat",
+          "pointer": "/provenance/cadical/sha256",
+          "value": "2a0137451efde370d67b88aec26f1e902870f095b1204b07049a103bc6bbd647"
+        }
+      }
+    },
+    {
+      "id": "scalar_cold",
+      "source": {
+        "artifact": "cohort",
+        "pointer": "/cases/QF_LIA"
+      },
+      "roster_mode": "canonical_wire",
+      "split": "frozen_reference",
+      "exclude": [],
+      "solver_tools": [
+        "z3",
+        "cvc5"
+      ],
+      "physical_unit": "one_formula",
+      "deadline_seconds": 10,
+      "recipe": "scalar_command",
+      "roster_sha256": "798f7578f9c2a2f2370801ad427fe3043efb2a5faf2ad5966e412d48e45fb4f6",
+      "logical_queries": 23,
+      "physical_units_per_engine": 23,
+      "engine_bytes": {
+        "z3": {
+          "artifact": "scalar_wire",
+          "pointer": "/tools/z3/sha256",
+          "value": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+        },
+        "cvc5": {
+          "artifact": "scalar_wire",
+          "pointer": "/tools/cvc5/sha256",
+          "value": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+        }
+      }
+    },
+    {
+      "id": "affine_cold",
+      "source": {
+        "artifact": "cohort",
+        "pointer": "/cases/QF_LRA"
+      },
+      "roster_mode": "canonical_wire",
+      "split": "frozen_reference",
+      "exclude": [],
+      "solver_tools": [
+        "z3",
+        "cvc5"
+      ],
+      "physical_unit": "one_formula",
+      "deadline_seconds": 10,
+      "recipe": "affine_command",
+      "roster_sha256": "26b90d36a0bf4bade2c646660da709dd89027751b74d521700709037487ed5ba",
+      "logical_queries": 5,
+      "physical_units_per_engine": 5,
+      "engine_bytes": {
+        "z3": {
+          "artifact": "affine",
+          "pointer": "/tool_fingerprints/z3/sha256",
+          "value": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+        },
+        "cvc5": {
+          "artifact": "affine",
+          "pointer": "/tool_fingerprints/cvc5/sha256",
+          "value": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+        }
+      }
+    },
+    {
+      "id": "bv_stream",
+      "source": {
+        "artifact": "cohort",
+        "pointer": "/cases/QF_BV"
+      },
+      "roster_mode": "physical_stream",
+      "split": "frozen_reference",
+      "exclude": [],
+      "solver_tools": [
+        "z3",
+        "cvc5"
+      ],
+      "physical_unit": "one_whole_256_case_stream",
+      "deadline_seconds": 15,
+      "recipe": "bv_command",
+      "roster_sha256": "2b2da5453d90493a61014b3e84074d885f8d9a0e9ad94d5d4a2878d880b9e462",
+      "logical_queries": 256,
+      "physical_units_per_engine": 1,
+      "engine_bytes": {
+        "z3": {
+          "artifact": "bitvector",
+          "pointer": "/tools/z3/sha256",
+          "value": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+        },
+        "cvc5": {
+          "artifact": "bitvector",
+          "pointer": "/tools/cvc5/sha256",
+          "value": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+        }
+      }
+    },
+    {
+      "id": "array_cold",
+      "source": {
+        "artifact": "cohort",
+        "pointer": "/cases/QF_AX"
+      },
+      "roster_mode": "canonical_wire",
+      "split": "frozen_reference",
+      "exclude": [],
+      "solver_tools": [
+        "z3",
+        "cvc5"
+      ],
+      "physical_unit": "one_formula",
+      "deadline_seconds": 15,
+      "recipe": "array_command",
+      "roster_sha256": "5167484b26e6bc53805f7e85143699fc781653306203311f9e7eeae4cb5d8234",
+      "logical_queries": 8,
+      "physical_units_per_engine": 8,
+      "engine_bytes": {
+        "z3": {
+          "artifact": "arrays",
+          "pointer": "/tools/z3/sha256",
+          "value": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+        },
+        "cvc5": {
+          "artifact": "arrays",
+          "pointer": "/tools/cvc5/sha256",
+          "value": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+        }
+      }
+    },
+    {
+      "id": "public_submissions",
+      "source": {
+        "artifact": "submissions",
+        "pointer": "/cases"
+      },
+      "roster_mode": "public_original",
+      "split": "separate_public_submission_sample",
+      "exclude": [
+        "SWAPPED-RC-02"
+      ],
+      "excluded_role": "derived_mutation_is_qualification_only",
+      "solver_tools": [
+        "z3",
+        "cvc5"
+      ],
+      "physical_unit": "one_unchanged_formula",
+      "deadline_seconds": 30,
+      "recipe": "public_command",
+      "license": "CC BY 4.0",
+      "repository_revision": "81a39628827f61fbd74c6f3e67feb5c1b740d2f0",
+      "release_membership": "unverified",
+      "roster_sha256": "71b792a1f686b00194667978af8600eb6f4447d618b631d19238f08a8962bca6",
+      "logical_queries": 3,
+      "physical_units_per_engine": 3,
+      "engine_bytes": {
+        "z3": {
+          "artifact": "submissions",
+          "pointer": "/tools/z3/sha256",
+          "value": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+        },
+        "cvc5": {
+          "artifact": "submissions",
+          "pointer": "/tools/cvc5/sha256",
+          "value": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+        }
+      }
+    }
+  ],
+  "qualification_only": [
+    {
+      "id": "frozen_negative_controls",
+      "source": {
+        "artifact": "cohort",
+        "pointer": "/control_checkpoint"
+      }
+    },
+    {
+      "id": "staged_scalar_process_faults",
+      "source": {
+        "artifact": "scalar_faults",
+        "pointer": "/fault_controls"
+      }
+    },
+    {
+      "id": "incremental_scalar_scope",
+      "source": {
+        "artifact": "scalar_incremental",
+        "pointer": "/outcomes"
+      }
+    },
+    {
+      "id": "public_transposed_comparison",
+      "source": {
+        "artifact": "submissions",
+        "pointer": "/cases/SWAPPED-RC-02"
+      }
+    },
+    {
+      "id": "dimacs_wrong_scope",
+      "source": {
+        "artifact": "lrat",
+        "pointer": "/negative_inputs/swapped_formula"
+      }
+    }
+  ],
+  "protocol": {
+    "state": "specified_not_measured",
+    "worker_count": 1,
+    "warmup_repetitions": 2,
+    "measured_repetitions": 7,
+    "record_default_seed_or_explicit_seed": true,
+    "ordering": "lexicographic_case_order_except_archived_bv_stream_preserved; paired_engine_order_alternates_by_repetition",
+    "host_fields": [
+      "CPU_model_and_pinned_core",
+      "OS_kernel",
+      "architecture",
+      "memory_RAM_bytes",
+      "CPU_governor_or_frequency_policy",
+      "runner_revision",
+      "environment_digest",
+      "cgroup_memory_accounting"
+    ],
+    "process_boundary": "new_process_per_formula_or_whole_stream; no_live_solver_reuse",
+    "budget": {
+      "solver_process_tree_memory_bytes": 1073741824,
+      "captured_stdout_and_stderr_bytes": 1048576,
+      "checker_or_oracle_stage_wall_seconds": 120,
+      "enforcement": "per_unit_cgroup_v2_memory_max_and_bounded_pipe_capture; missing_enforcement_is_configuration_blocked"
+    },
+    "elapsed_clock": "monotonic_nanoseconds",
+    "metric_stages": [
+      "source_generation",
+      "encode",
+      "solver_process_end_to_end",
+      "search",
+      "proof_or_model_production",
+      "evidence_decode",
+      "evidence_check",
+      "full_route_end_to_end"
+    ],
+    "unavailable_metrics": "null_with_reason; solver_process_end_to_end_if_solver_internals_are_not_independently_instrumented",
+    "raw_record_fields": [
+      "sample_id",
+      "roster_sha256",
+      "unit_id",
+      "logical_query_count",
+      "input_sha256",
+      "exact_command",
+      "solver_checker_compiler_artifact_ids",
+      "host_ref",
+      "mode",
+      "seed",
+      "warmup",
+      "repetition",
+      "policy",
+      "stage_wall_ns",
+      "max_rss_bytes_or_cgroup_memory_peak_bytes_with_method",
+      "query_bytes",
+      "result_bytes",
+      "receipt_bytes",
+      "process_exit_or_signal",
+      "raw_engine_status",
+      "oracle_label",
+      "evidence_admission",
+      "failure_reason"
+    ],
+    "reporting": "per_profile_and_engine; retain_replicates_and_median_of_completed_runs_with_denominators; no_deadline_imputation",
+    "dispositions": [
+      "sat",
+      "unsat",
+      "unknown",
+      "unsupported",
+      "timeout",
+      "resource_exhausted",
+      "cancelled",
+      "invalid_evidence",
+      "missing_evidence",
+      "execution_failure",
+      "configuration_blocked"
+    ],
+    "comparison": "report_model_and_certificate_replay_and_false_admissions_refusals_separately; reuse_control_cost_by_scope; no_cross_profile_pooling",
+    "incremental_mode": {
+      "status": "separate_qualification_slice",
+      "source": {
+        "artifact": "scalar_incremental",
+        "pointer": "/persistent_wire"
+      },
+      "procedure": "compare_whole_persistent_sequence_to_cold_formula_replay; report_push_pop_reset_and_replay_cost_separately",
+      "wall_deadline_seconds_per_stream": 30
+    }
+  },
+  "local_archive_paths": {
+    "z3_reference": {
+      "relative": "z3-debian-pinned/usr/bin/z3",
+      "artifact": "scalar_wire",
+      "pointer": "/tools/z3/sha256"
+    },
+    "z3_public_sample": {
+      "relative": "z3-4.13.3/usr/bin/z3",
+      "artifact": "submissions",
+      "pointer": "/tools/z3/sha256"
+    },
+    "cvc5": {
+      "relative": "cvc5-1.4.2/cvc5-Linux-x86_64-static/bin/cvc5",
+      "artifact": "submissions",
+      "pointer": "/tools/cvc5/sha256"
+    },
+    "cadical": {
+      "relative": "lean-4.36.0-linux/bin/cadical",
+      "artifact": "lrat",
+      "pointer": "/provenance/cadical/sha256"
+    },
+    "lean_4_36": {
+      "relative": "lean-4.36.0-linux/bin/lean",
+      "artifact": "scalar",
+      "pointer": "/lean_sha256"
+    },
+    "lean_4_34": {
+      "relative": "lean-4.34.0-linux/bin/lean",
+      "artifact": "cpc",
+      "pointer": "/lean/sha256"
+    },
+    "leanexport": {
+      "relative": "lean-4.36.0-linux/bin/leanexport",
+      "artifact": "external_kernel",
+      "pointer": "/tool_sha256/leanexport"
+    },
+    "leanchecker": {
+      "relative": "lean-4.36.0-linux/bin/leanchecker",
+      "artifact": "external_kernel",
+      "pointer": "/tool_sha256/leanchecker"
+    },
+    "nanoda": {
+      "relative": "lean-4.36.0-linux/bin/nanoda_bin",
+      "artifact": "external_kernel",
+      "pointer": "/tool_sha256/nanoda_bin"
+    },
+    "carcara": {
+      "relative": "carcara-1.2.0",
+      "artifact": "alethe",
+      "pointer": "/binary_sha256/carcara"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="215">
+<title>Cranelift and LLVM ORC timings under AArch64 user emulation</title>
+<rect width="730" height="215" fill="white"/>
+<g font-family="sans-serif" font-size="14" fill="#172b41">
+<text x="12" y="23">Warm loop</text>
+<text x="12" y="52">Cranelift</text>
+<line x1="424.41" x2="429.57" y1="48" y2="48" stroke="#304f76" stroke-width="6"/>
+<text x="436.57" y="52">481.7, 490.6 ms</text>
+<text x="12" y="72">LLVM ORC</text>
+<line x1="419.28" x2="464.94" y1="68" y2="68" stroke="#304f76" stroke-width="6"/>
+<text x="471.94" y="72">472.9, 551.6 ms</text>
+<text x="12" y="114">Materialization</text>
+<text x="12" y="143">Cranelift</text>
+<line x1="205.09" x2="206.38" y1="139" y2="139" stroke="#304f76" stroke-width="6"/>
+<text x="213.38" y="143">103.6, 105.8 ms</text>
+<text x="12" y="163">LLVM ORC</text>
+<line x1="591.26" x2="616.25" y1="159" y2="159" stroke="#304f76" stroke-width="6"/>
+<text x="623.25" y="163">769.4, 812.5 ms</text>
+<text x="12" y="200">Two emulated observations per engine and boundary.</text>
+</g></svg>

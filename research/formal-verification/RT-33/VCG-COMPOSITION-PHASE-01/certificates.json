@@ -1,0 +1,83 @@
+{
+  "carcara_sha256": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+  "cvc5_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+  "protocol_sha256": "994e5ffb606a0a81457927e39ce06e307378d9e1d63a41493c12ff012b9ba043",
+  "results": {
+    "embedded": {
+      "check": {
+        "elapsed_ns": 3599176,
+        "exit": 0,
+        "peak_wait4_kib": 3872,
+        "stderr": "",
+        "stdout": "holey\n"
+      },
+      "classification": "unresolved",
+      "consistent_control": "(set-logic QF_LIA)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (>= field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n",
+      "consistent_control_check": {
+        "elapsed_ns": 2357719,
+        "exit": 1,
+        "peak_wait4_kib": 4128,
+        "stderr": "error: could not match term to any of the original problem premises: (< field_0 0)\n  --> in file exact.alethe\n  note: checking failed on step rule_0 with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "inputs": "(set-logic QF_LIA)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (< field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n",
+      "native_root": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce",
+      "normalized_query_bytes": 231,
+      "normalized_query_sha256": "90d7aa3438a4ba794f750f61d54d7706147d318530ce6c9ab21ed8b398748d01",
+      "proof_bytes": 523,
+      "proof_export_with_solve": {
+        "elapsed_ns": 11307505,
+        "exit": 0,
+        "peak_wait4_kib": 19524,
+        "stderr": "",
+        "stdout": "unsat\n(\n(assume a0 (>= field_0 (- 9223372036854775808)))\n(assume a1 (<= field_0 9223372036854775807))\n(assume rule_0 (! (< field_0 0) :named @p_1))\n(assume rule_1 (! (>= field_0 0) :named @p_2))\n(step t0 (cl (not (! (= @p_1 (! (not @p_2) :named @p_3)) :named @p_4)) (not @p_1) @p_3) :rule equiv_pos2)\n(step t1 (cl @p_4) :rule hole :args (\"untranslated rewrite\"))\n(step t2 (cl @p_3) :rule resolution :premises (t0 t1 rule_0) :args (@p_4 false @p_1 false))\n(step t3 (cl) :rule resolution :premises (rule_1 t2) :args (@p_2 true))\n)\n"
+      },
+      "proof_sha256": "b1edbd2452a0b008f003e747945cec8f8093377bff8c580f85f24e94d73e9692",
+      "solve": {
+        "elapsed_ns": 8330953,
+        "exit": 0,
+        "peak_wait4_kib": 17604,
+        "stderr": "",
+        "stdout": "unsat\n"
+      }
+    },
+    "parent": {
+      "check": {
+        "elapsed_ns": 9277996,
+        "exit": 0,
+        "peak_wait4_kib": 3936,
+        "stderr": "",
+        "stdout": "holey\n"
+      },
+      "classification": "unresolved",
+      "consistent_control": "(set-logic QF_LIA)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (>= field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n",
+      "consistent_control_check": {
+        "elapsed_ns": 4176926,
+        "exit": 1,
+        "peak_wait4_kib": 4128,
+        "stderr": "error: could not match term to any of the original problem premises: (< field_0 0)\n  --> in file exact.alethe\n  note: checking failed on step rule_0 with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "inputs": "(set-logic QF_LIA)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (< field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n",
+      "native_root": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410",
+      "normalized_query_bytes": 231,
+      "normalized_query_sha256": "90d7aa3438a4ba794f750f61d54d7706147d318530ce6c9ab21ed8b398748d01",
+      "proof_bytes": 523,
+      "proof_export_with_solve": {
+        "elapsed_ns": 10239303,
+        "exit": 0,
+        "peak_wait4_kib": 19524,
+        "stderr": "",
+        "stdout": "unsat\n(\n(assume a0 (>= field_0 (- 9223372036854775808)))\n(assume a1 (<= field_0 9223372036854775807))\n(assume rule_0 (! (< field_0 0) :named @p_1))\n(assume rule_1 (! (>= field_0 0) :named @p_2))\n(step t0 (cl (not (! (= @p_1 (! (not @p_2) :named @p_3)) :named @p_4)) (not @p_1) @p_3) :rule equiv_pos2)\n(step t1 (cl @p_4) :rule hole :args (\"untranslated rewrite\"))\n(step t2 (cl @p_3) :rule resolution :premises (t0 t1 rule_0) :args (@p_4 false @p_1 false))\n(step t3 (cl) :rule resolution :premises (rule_1 t2) :args (@p_2 true))\n)\n"
+      },
+      "proof_sha256": "b1edbd2452a0b008f003e747945cec8f8093377bff8c580f85f24e94d73e9692",
+      "solve": {
+        "elapsed_ns": 32118521,
+        "exit": 0,
+        "peak_wait4_kib": 17612,
+        "stderr": "",
+        "stdout": "unsat\n"
+      }
+    }
+  }
+}

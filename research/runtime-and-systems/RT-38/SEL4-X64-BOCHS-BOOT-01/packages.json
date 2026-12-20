@@ -1,0 +1,18 @@
+[
+  {
+    "url": "https://deb.debian.org/debian/pool/main/b/bochs/bochs_3.0+dfsg-1_amd64.deb",
+    "sha256": "6433495e013686deb83866ce49a9aec27a3c801de532358a330cd683b27e3593"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/b/bochs/bochs-term_3.0+dfsg-1_amd64.deb",
+    "sha256": "dc5235b0a37048c043e0c75735407f5f71a91727f4b5ba231f4532ab66d2dcf7"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/b/bochs/bochsbios_3.0+dfsg-1_all.deb",
+    "sha256": "13f8f4bdd9bb5c07378b7e39042cb631ebdd41d00b0f1a3091caab17ca946a5b"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/v/vgabios/vgabios_0.8a+ds-2_all.deb",
+    "sha256": "921cca705c76139df423782979c3e4fe93a246ae3adc143ba17a321decf3544b"
+  }
+]

@@ -1,0 +1,4463 @@
+{
+  "schema": "llmlang-profile-publication-audit/1",
+  "baseline": "c0e63a94ba8b80008e7ac6994ca7ef236c4bc177",
+  "sources": {
+    "run.py": "0dd3d0fb0227047b11e900d0d5562fbe109686968edd265cf202039e47a4b547",
+    "check.py": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751"
+  },
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "git": "git version 2.56.1",
+  "kernel": "6.18.64",
+  "cases": 32,
+  "profiles": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "counts": {
+    "published": 256,
+    "projection": 128,
+    "trace": 128,
+    "provider": 128,
+    "already-selected": 96,
+    "authority": 128,
+    "parent": 128,
+    "schedule-coverage": 32
+  },
+  "results": {
+    "f2e5196b6e16b5ce70eae090c1103d507ae42480ccd50cde87d3a10d9686456a": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "bb80548b46e0b7d9e9a2ec04938e505a41d007eb",
+              1
+            ],
+            [
+              "bb80548b46e0b7d9e9a2ec04938e505a41d007eb",
+              "327946eb4ac4136f5e4245d11eff6d8d1956f921",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "7bc274f2ea8025ccd3e506d01ce6171fabc54957",
+              1
+            ],
+            [
+              "7bc274f2ea8025ccd3e506d01ce6171fabc54957",
+              "0aa48d684f581aff8e9c5f13abf1a64374f7b0be",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fe2af931a51b46a09fc2e29be7886838ca281051",
+              1
+            ],
+            [
+              "fe2af931a51b46a09fc2e29be7886838ca281051",
+              "85da00cd9ab80ee4c2468daabe8c93fa1591a5df",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "0106888b79c22245f5ff179e59cc8a784f57e804",
+              1
+            ],
+            [
+              "0106888b79c22245f5ff179e59cc8a784f57e804",
+              "a4dcb98b502fad0947ccfc2ca43f3afc094ef6d5",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "d3d3a9d47b8dee61496b626e20767511adf9d70cb34c64e7016757a8b0e7bb1f",
+      "actor_observation_sha256": "bd74d71afbff55f109cd1ee5ec08133ac4712f15a77f019d115477e8b223f0e8",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "26e45ff794001b3b3219df01904a2ca118c234301388718810004987db0a4d6e": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "85353fffce64adb402a0ad57702888f4c08a563a",
+              1
+            ],
+            [
+              "85353fffce64adb402a0ad57702888f4c08a563a",
+              "a214caa4a1e4d19113ec9abdff0c4184599b3a0b",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "0e3d001d966863bd3aa28dbd7f5b454604c3e759",
+              1
+            ],
+            [
+              "0e3d001d966863bd3aa28dbd7f5b454604c3e759",
+              "39d7d07c4fec9e4a5b7919242496f8e280538674",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "07c5194b2a37d593533b381436726679ada7955d",
+              1
+            ],
+            [
+              "07c5194b2a37d593533b381436726679ada7955d",
+              "a90fe89272792ac545673f55bdaec554f92a82a2",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "85e5af9a1377323a63806c65b1af2b0c1805322c",
+              1
+            ],
+            [
+              "85e5af9a1377323a63806c65b1af2b0c1805322c",
+              "b4d66023dd3e0d01bfc6ffc9ed94bf0c3d1b198d",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "b267e15888f1730981c57b60ac1f9a03567cb53fd97c799b50e1b4e952306a6d",
+      "actor_observation_sha256": "1b77a76f7349cfe4e029d6ad26023b7b52845267297805f2c592f10f7f44dc5a",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "0ad1e651277a84c25bac2083a6f97bdfe87f52ba9ce13ba51d8508aa27baf88c": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e5ce9364387111856870750e2326ebc85237a83f",
+              1
+            ],
+            [
+              "e5ce9364387111856870750e2326ebc85237a83f",
+              "bd1420359be263f8dbbcf9601ea2516c4d0c80ba",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e5bdc963f04b930398a5e4084832578052e86c51",
+              1
+            ],
+            [
+              "e5bdc963f04b930398a5e4084832578052e86c51",
+              "0134620c8ec0bb332bb28fc56a62502caea39ea7",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "63bca684b51876d45eecea448d209d70dc2e1be1",
+              1
+            ],
+            [
+              "63bca684b51876d45eecea448d209d70dc2e1be1",
+              "4678c9c58d8cd8144b7b50ac638213be37b74229",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "b4bf073322ce861a3d8482e1820111e53738fd04",
+              1
+            ],
+            [
+              "b4bf073322ce861a3d8482e1820111e53738fd04",
+              "8a93bacacfcd9ff12a7fb51e3b8fb18c9915d650",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "249c42f017596d0324df7030d9bc74855fe3a33db09d546fad11cd66f081edab",
+      "actor_observation_sha256": "431f2f04096630184da5c7d8af6f406913478ef16fa07d80d5d1d8d528a2608b",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "770f5e81956d7f60d1a962bba76c8a6f968bd1e7377994c50ceae9d196cba7b1": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "1539d80e7f340d7bc05975eba4e285a2958d873c",
+              1
+            ],
+            [
+              "1539d80e7f340d7bc05975eba4e285a2958d873c",
+              "e3740952d90b04cd0239355151d0304d868a4462",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "47fc763db30d1dc5b327f253fe355759d9005644",
+              1
+            ],
+            [
+              "47fc763db30d1dc5b327f253fe355759d9005644",
+              "ded5eccf224edcb78c2c22a04af7df7615fe9ae5",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "008dad137614a9adcf250c6dd76a253589d6b7f7",
+              1
+            ],
+            [
+              "008dad137614a9adcf250c6dd76a253589d6b7f7",
+              "be96358168c0dfd9e32cc21cb2185227632bee47",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "01276300c5e92691fff9f574aefdc57e32253dd2",
+              1
+            ],
+            [
+              "01276300c5e92691fff9f574aefdc57e32253dd2",
+              "6a3054d3d6499a4f938f8ac3f9bd1fb5dccc8bd0",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "f2afce82a374517b776a9743dc358ffa2e5d141bd01e1e7bba27aa08733c5c38",
+      "actor_observation_sha256": "0d7c1454b5bef3078beaa43a5469c592352032981a2e9a3b67bd902c756ac9ef",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "027151e4fcd03fdeaac228ff2688e83966a8e3162aaf88e0a9b1f97f17e2b4b8": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "67f0a98896268d5c8656bba254fd83b260aa15ec",
+              1
+            ],
+            [
+              "67f0a98896268d5c8656bba254fd83b260aa15ec",
+              "a5528b9699c7ffa739fd97bc1f6bb3e05b751899",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "5c707cd629285175845ab29de3a00ca42f671c41",
+              1
+            ],
+            [
+              "5c707cd629285175845ab29de3a00ca42f671c41",
+              "a7f87842571507ce4cf6146ed08a1a8cb353a919",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "b14ce67a5f658cf2be1fc757e27ca19d36684258",
+              1
+            ],
+            [
+              "b14ce67a5f658cf2be1fc757e27ca19d36684258",
+              "b9a6cde91e551248cc5c80f1b3a305d86f2126cf",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "d240f37556302600413597ba1317d7d1a69fb9c6",
+              1
+            ],
+            [
+              "d240f37556302600413597ba1317d7d1a69fb9c6",
+              "eb069f544904460e6d7ccd8b03487e60bcd4d5ff",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "1298cbfd41a0a768f58aa6508d013b7ab3c7fa3c69e87767a7016110599127b6",
+      "actor_observation_sha256": "b38221eef87aad13cf5a22d04235d01fc2a467fb6e61becca36e3c790d3cd638",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "ed2b5b331029afa1b6b3811513b11bc634327e84df99c4c97bc6c2d8d4bed8a7": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "4b5810ce37c576b3b08472a05b8030ac4fae6d88",
+              1
+            ],
+            [
+              "4b5810ce37c576b3b08472a05b8030ac4fae6d88",
+              "7b235facf18ab86db8ca1b26e4ece64c6d9037fa",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "1edd3d5efb793b24654210dd869663c0d1c9a9c4",
+              1
+            ],
+            [
+              "1edd3d5efb793b24654210dd869663c0d1c9a9c4",
+              "20235390a4cfc703fc2348162a20b293fb1adda1",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "3b2090616d6395ded270f83ece046bfe0085ffac",
+              1
+            ],
+            [
+              "3b2090616d6395ded270f83ece046bfe0085ffac",
+              "e2df1d59c7828806052df4cb2544a1716695e678",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "468f4ac55fb11357b9f032570e42242c9fbd6997",
+              1
+            ],
+            [
+              "468f4ac55fb11357b9f032570e42242c9fbd6997",
+              "a20c25a8901a19bf3165e86f384ba511d55089e3",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "c6b6876fd09617b7e37de26a7da15f533fce3ff332955ef86948e4bd877148a5",
+      "actor_observation_sha256": "36ca52a49d8e53d7adfbae80a1b82968a540b8a9f827f7b2f63ffd5858888aee",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "db5beee4bfa7ea17e128192ca97f24a78f752df32983d304be465e304262722b": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "d0079e3dfece5011a83e6dcabf3b3c303decc07f",
+              1
+            ],
+            [
+              "d0079e3dfece5011a83e6dcabf3b3c303decc07f",
+              "524f4c4fa875e0f734da4734c1aba6a99f7bba35",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "519bd59183181c2e9b9315785bace6bd06fadb4b",
+              1
+            ],
+            [
+              "519bd59183181c2e9b9315785bace6bd06fadb4b",
+              "55a2a9f126c8ef112edd4f83ddaf489650d21a5f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "ab79a2162ddab844ee58f26e55adb5693aa528b1",
+              1
+            ],
+            [
+              "ab79a2162ddab844ee58f26e55adb5693aa528b1",
+              "e75ca5a52aa8c0f035cde9949b9f0701c447ebe5",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "5f35ea2abd1f74fa5d1c63a53efbd784bddcc12d",
+              1
+            ],
+            [
+              "5f35ea2abd1f74fa5d1c63a53efbd784bddcc12d",
+              "39a5dbee85f0d3f2a9e96dacf842698161668a96",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "b8de72e3049f079590c12a4933d404db9a784a6c032277306aa41a77fc50eb66",
+      "actor_observation_sha256": "4d5eadc154f9d9586aaf0f0949189a8566633add1c5a2feeaa6811f0bd3a1ff8",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "08ce7255684e116adbbba01d4adf495dac644e27892c9b4e60b70a8cf3faceb6": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fe7935a38e91ce9db5b8401ee804ee101b05bb22",
+              1
+            ],
+            [
+              "fe7935a38e91ce9db5b8401ee804ee101b05bb22",
+              "b3956dc59589905d71629d820a53d0e589198744",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "0c0d2e51cae92eb9943417224328e2e8c44c73df",
+              1
+            ],
+            [
+              "0c0d2e51cae92eb9943417224328e2e8c44c73df",
+              "e3dd0c8c6987da3d3edcb6e92142d378fc634f6d",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e1a771de63ba0804709360b28cae21ad67678700",
+              1
+            ],
+            [
+              "e1a771de63ba0804709360b28cae21ad67678700",
+              "b95d3c5c6030ae3a2471e911a7e359d798b8cbe7",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "d69749ccaabc517512ee461a6e55a8e3ed2ecba4",
+              1
+            ],
+            [
+              "d69749ccaabc517512ee461a6e55a8e3ed2ecba4",
+              "bc0867e27b7ade711e7ed2b226d4f6b6817e8089",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "e67eee77a717f849d494ae35502d5e2f6d8d49cf85141048c03385497a6eb100",
+      "actor_observation_sha256": "edfd2ec2c60fd900c6c87250b0989e39904efc53a24a83fdbbac1e2a6a9ab3cc",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "7b4159cf91cc3e9b05fd357b6649a35d8111a54456a8299ca70b354990d48764": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "f1143189b89f415da82f8724c04962de68d46b2d",
+              1
+            ],
+            [
+              "f1143189b89f415da82f8724c04962de68d46b2d",
+              "88b7cc62292cde40dd844f43ecb3dbfbf9c777f0",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "c8006dc5a6ac3a7247a94348e937f0373864d90b",
+              1
+            ],
+            [
+              "c8006dc5a6ac3a7247a94348e937f0373864d90b",
+              "e31e5c012597f49d91a7ace6d2bcbc86fab14c7d",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "80d6624bed98d376b1cb0e694f3e7e46caa30f73",
+              1
+            ],
+            [
+              "80d6624bed98d376b1cb0e694f3e7e46caa30f73",
+              "c21fe63fbed610b18d09e375b82eb2c2e04f2edf",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "536922e551f208da998676835efe1066eb17fa69",
+              1
+            ],
+            [
+              "536922e551f208da998676835efe1066eb17fa69",
+              "f14ae58cb2b17fa3eb9730ffcded6a1c073f21de",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "67d0f2b9dc9119015fddcc92dd61482128adfeb58c9a14da7702503d886176ea",
+      "actor_observation_sha256": "09c82707a67e46f96a99957a7aab8bcacaffef35066d314cd8109ece0a124eba",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "50e76557f090aee0b0140ae40ec55b0b0a127805111fcf75c96691b670c022cf": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "2d8209f7baa75e20eeae15fc64b20e9ddccc3800",
+              1
+            ],
+            [
+              "2d8209f7baa75e20eeae15fc64b20e9ddccc3800",
+              "206e17eee58c3cad272511de8819d23d9caf5b2b",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "3955345334ebb27a0b2be54e8abbfab52760f583",
+              1
+            ],
+            [
+              "3955345334ebb27a0b2be54e8abbfab52760f583",
+              "0ce658d4aefef41f72db81684011a64602d04c40",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "a66beb4457444e22476ff6b099afe264bde1d5f7",
+              1
+            ],
+            [
+              "a66beb4457444e22476ff6b099afe264bde1d5f7",
+              "cb117a646a469088b15e644f91aeca07d1769050",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "8f4d1621cb0ac4a38fe7b0a5db1fc62f20703b03",
+              1
+            ],
+            [
+              "8f4d1621cb0ac4a38fe7b0a5db1fc62f20703b03",
+              "0996a6a07da5630153f806011e76038434352d75",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "3a5b9f4f7cfa45b2dc4b3c2034f2c7eddebd30aa5179a46b3b248c7f6f4aec95",
+      "actor_observation_sha256": "57ef188d989863e8006adcdd17e9699b648986249548068c5ed61e228f966f73",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "4c6b72144ce02e0deb4b9cee1efa04ed23bb8413b17ba646a3af7c23545984e6": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "9b5141c56e3f13955e2edb6ab04088aa6df64b88",
+              1
+            ],
+            [
+              "9b5141c56e3f13955e2edb6ab04088aa6df64b88",
+              "d56163634abfd6be258d610877862fefe5426050",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "63f4bc7cb5e56c2e94655589f456e218312fc35b",
+              1
+            ],
+            [
+              "63f4bc7cb5e56c2e94655589f456e218312fc35b",
+              "868bc90540ec3973dae67d751bae26577d8423a6",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "402d5253497fe04d979dbfff278508c092d97b90",
+              1
+            ],
+            [
+              "402d5253497fe04d979dbfff278508c092d97b90",
+              "67b128e98c9db60290d166145dcbed111626289c",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "6959f917c9cd78589e053f112f43db4f6bcec927",
+              1
+            ],
+            [
+              "6959f917c9cd78589e053f112f43db4f6bcec927",
+              "96c8d5a9db0efa7d651e34e7aaf17ba74f8bb06f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "ed3fd21e877efddf82187907bb7d28f7e7d655c3b9748c96877149af24d8b3f7",
+      "actor_observation_sha256": "4169a5b9442f63c98d999f615d164a0817371b06c2435e4d5fab83a1c00d777a",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "7e25e78519a15d6d654f9c481003b1b22a35eecf44f9cef3c68e716e222ec2db": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "ddf38c9f3a1983ee97bee1180cc2771af65dce9f",
+              1
+            ],
+            [
+              "ddf38c9f3a1983ee97bee1180cc2771af65dce9f",
+              "5071620411dc2b49605d2c6d2a24c2b9e5ee1596",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "db0ae8fe2ebd1589dc6a781ecae47b439a952962",
+              1
+            ],
+            [
+              "db0ae8fe2ebd1589dc6a781ecae47b439a952962",
+              "4aabc754c8350afca448adf7439b7d34611edd78",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "1a55a25b0c120d6caec65a48c1b2b5af4f96468e",
+              1
+            ],
+            [
+              "1a55a25b0c120d6caec65a48c1b2b5af4f96468e",
+              "b9d706d9d96e16c3f53190974bf3ffaf51af5812",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "22f4c09b7635aab8b934c70f3574c14f16b845d8",
+              1
+            ],
+            [
+              "22f4c09b7635aab8b934c70f3574c14f16b845d8",
+              "c33de5a4e91b8b0d16ebc31a517609232bd9d1ee",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "0154a010058ede38c18306d7ad1934b728da7ccde71d230b64b70425b7eaaabf",
+      "actor_observation_sha256": "2e55b596f531222dae9ec8b45818d5b15457334da6763df5476f40ddbc830ecc",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "0acc44df25cd4ce397480564e4b780d18be48db50e1d720c761aa8ee80021751": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "7fb14aa430cac8db6871b7613b80b759f4fd9ab3",
+              1
+            ],
+            [
+              "7fb14aa430cac8db6871b7613b80b759f4fd9ab3",
+              "b5aa6eaf80a5f66a61a5e12260301014b54fd698",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "2e1b9ff7a104f106173426510f6e50b25d16a999",
+              1
+            ],
+            [
+              "2e1b9ff7a104f106173426510f6e50b25d16a999",
+              "340e4213d0764c51c7dc4bd64ea5a375a5f83904",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "df91a7b65d5caf9664e9edeeba05024ffa69d3c2",
+              1
+            ],
+            [
+              "df91a7b65d5caf9664e9edeeba05024ffa69d3c2",
+              "251acd792e74847bd0861467ec93bd6f3b3de848",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "7982fc84e330d80aae31bba024eeddb2591b9171",
+              1
+            ],
+            [
+              "7982fc84e330d80aae31bba024eeddb2591b9171",
+              "9ecba75d43fe9c3ea3b40973622027fe74f1fd25",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "1415a03b2736dd03e1ba0dc1529a0ff611f99af9ee98216617268f7cf3b323fb",
+      "actor_observation_sha256": "1e89f7d83e1a1d049f5d56f16a06007353628ba75973e878f144ace7dd0dd8d8",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "de68dc15136bba3dde27cb96ebad9c687dc8e191f5ca4642d64ddfee9bd3b65a": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "4bd4821bf14fc48569e381ab91d71ad745eca4ee",
+              1
+            ],
+            [
+              "4bd4821bf14fc48569e381ab91d71ad745eca4ee",
+              "44573edf239c1c92219f5276ee3e018c4c78522e",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "8fb2f2302147eec8b07174cb2519a432caab1cec",
+              1
+            ],
+            [
+              "8fb2f2302147eec8b07174cb2519a432caab1cec",
+              "108500f0aaec75749fab1aeb356a3fbd57cf2879",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e340b33d2a2599982246e98c1fabaa9ac2f4441a",
+              1
+            ],
+            [
+              "e340b33d2a2599982246e98c1fabaa9ac2f4441a",
+              "aa96c98153d7af6dc69150bfe33918c522f0dfe1",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "b6fa6eb5794f984f105e85ed7c95c621dfd18a83",
+              1
+            ],
+            [
+              "b6fa6eb5794f984f105e85ed7c95c621dfd18a83",
+              "3faee00b646fb8e0820bb0b9e492cd147dbfa1d0",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "5465e604210995b92ed41a330d508b7dbf996cdb17d368d3cc60755d981aec11",
+      "actor_observation_sha256": "6cd187a438f97d8b40a30d99d5ee6689e0fda6f76594c73092f58b29504f030b",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "65e7a5d8c5d38a0ebd7a11b2f0a9f39dc9691a064a5647365dd636223643adb0": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "7b96998a8ddbfffde20fcffca5818eff0b221d0b",
+              1
+            ],
+            [
+              "7b96998a8ddbfffde20fcffca5818eff0b221d0b",
+              "dc44df985fa9046b0ee520d2fa2821ed0795c67a",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "207e477c9d24b9dcaeb30fc12510f4c7c2b94a31",
+              1
+            ],
+            [
+              "207e477c9d24b9dcaeb30fc12510f4c7c2b94a31",
+              "aff53856c3ca955b6e248327c0f1a652bca6ede9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "562915e76a5cef8197a32e6df937e50f2089a526",
+              1
+            ],
+            [
+              "562915e76a5cef8197a32e6df937e50f2089a526",
+              "3d24a1e77f727eaff1a0e81103ba1e7af9850d92",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "66877b9b6e3ec92c310b54b55e4b5f180308537a",
+              1
+            ],
+            [
+              "66877b9b6e3ec92c310b54b55e4b5f180308537a",
+              "39869ceb40e1e76731af890f23abfb6f43c67af8",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "cffeb5a181851456a2ef3cd1566c330d31dcd47692496681873db4764f389730",
+      "actor_observation_sha256": "6e53d7fa98b6aa9336792b0994f4eab0c9ea70e39eb1c1488ea7eda361de738b",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "0446693e7b708863265a986f40b3296b8738965c14e766bd19513d9deebca7b7": {
+      "input": {
+        "initial": 0,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "b5248022d9d44e9427470f495ef9c9511d05a290",
+              1
+            ],
+            [
+              "b5248022d9d44e9427470f495ef9c9511d05a290",
+              "e0712a1b58ffaa970ae36178fc1011cc5626e723",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "dd693368fef63252efd47740a4e007bc267a438c",
+              1
+            ],
+            [
+              "dd693368fef63252efd47740a4e007bc267a438c",
+              "3a7a08e31675c0ca3314d6eb138b144273cc25e7",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "555b5472f8b84826bbad6f2e88f28bcb18916247",
+              1
+            ],
+            [
+              "555b5472f8b84826bbad6f2e88f28bcb18916247",
+              "cace4cfff0f82536516b7035f9197c3a4ded6fbd",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "bd8672624c461d02d59f71df60e15340f4ffc42a",
+              1
+            ],
+            [
+              "bd8672624c461d02d59f71df60e15340f4ffc42a",
+              "04a8e60d0d5748fe108b34d334e2748e3390a0c9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "d27d2e3b0a135ca2ca2e31053411e50cf460b975e1b9fcaf492998160f9d78c1",
+      "actor_observation_sha256": "f20de1815955b6a653ce69283e9670444d9cc0bfd480a799d598f72acb953bb8",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "41dd69804f9d693f743ab6c9a4e30521dd176da7a795d2082d6b02dc246b48bc": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "b49092dc1fc9a65fc3eba0df0b0b1463130d4d4b",
+              1
+            ],
+            [
+              "b49092dc1fc9a65fc3eba0df0b0b1463130d4d4b",
+              "36b6c5237b951d0526d151de69076539ac241fd7",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "d811a5da58a7fa7478028e1c0d819c51525c37d7",
+              1
+            ],
+            [
+              "d811a5da58a7fa7478028e1c0d819c51525c37d7",
+              "1695dc682f4be9962fd4904d828e78b6ba074ab9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "138d396378497e9bc4b0f4ebc851b6184cce4545",
+              1
+            ],
+            [
+              "138d396378497e9bc4b0f4ebc851b6184cce4545",
+              "6fbd53ae40c25957b04adbe107e66dd39dae39f3",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fc55a97c50d9e5edba133b1e35044ca5938979a3",
+              1
+            ],
+            [
+              "fc55a97c50d9e5edba133b1e35044ca5938979a3",
+              "2086a0a77f4699ab7b98b77f53360f4885723e31",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "c27c818c196330e80a3e5cb50a096ad9cb2b32e1d62d83a3afd65bc4ea5fa5b5",
+      "actor_observation_sha256": "b5b12147c48d233d547ff19bf2974ce1f308548715568cbe5058d626daf2f913",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "a6fe003cdc7388c1a75c1ed5ff879f96fbd38844fd222731b78372fac4604bf2": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "ceaec82f7985ba3ff591548bcbb8df3a5c4889fe",
+              1
+            ],
+            [
+              "ceaec82f7985ba3ff591548bcbb8df3a5c4889fe",
+              "ff0fb852af8a990e847b6c75bf8293a0301ffe05",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "448a9f338b6eed13449736132d944213434c6c4b",
+              1
+            ],
+            [
+              "448a9f338b6eed13449736132d944213434c6c4b",
+              "17d84fc4c0a6fb4e53a756d9b993236667df0f77",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "152bede53ab11b5c9d4ea87314ba3b665acded54",
+              1
+            ],
+            [
+              "152bede53ab11b5c9d4ea87314ba3b665acded54",
+              "63c6d07edaff1e6eb2f8f47eaa8e62b1559c4557",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fc164cc2bf527c57ea80ecac39ec0006fb4869dc",
+              1
+            ],
+            [
+              "fc164cc2bf527c57ea80ecac39ec0006fb4869dc",
+              "f17b3dfc556a4d91f6276d7b3cc1ccb124cadef6",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "1319653f480dedf7ba8dfbe346c8730e4e117509f8985e1d618443ce0bbbf618",
+      "actor_observation_sha256": "6f79115c087bbada25e234372f25c8ca549f123c6d9ebddc4a3fe8b24a0058b0",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "c9990169f3549bee1bd3f4fde3c53199628fa01d7ae296e6635a5708ee0049dc": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e1947a809916fc2143e7702e78bf151c5076cd7d",
+              1
+            ],
+            [
+              "e1947a809916fc2143e7702e78bf151c5076cd7d",
+              "1b41be98037cccd04ea31c66ccf8dd95ff75ad21",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "d267f0dd4558ad4d6a274e4fe1a7e30a25b47d91",
+              1
+            ],
+            [
+              "d267f0dd4558ad4d6a274e4fe1a7e30a25b47d91",
+              "0326fb3f6d0ce277b455e9435608d6b834d4b59e",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fc80c9719b4fde3a6e4c3eaa9452aabdf1f206d1",
+              1
+            ],
+            [
+              "fc80c9719b4fde3a6e4c3eaa9452aabdf1f206d1",
+              "be3a3729801ded43cc1eed4b5c1a1df7bb346e47",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fa8fa7a81d5fc8717bd864c08649bc60e4bdd191",
+              1
+            ],
+            [
+              "fa8fa7a81d5fc8717bd864c08649bc60e4bdd191",
+              "dcc3ee3951d219a8b8b3f52f3ac2be46a9c28e8f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "af753acc17f9b9313cfe50ee6ce1b0eea016419a4857be0aabf25acc8b8eeb8e",
+      "actor_observation_sha256": "e06b9c871ec1afcb0b8fc348e94bbf82ae54a9de6bb621068dea35d3fb2ecc59",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "6ce81f6a3d4720adfd4eaf62d53564f1edd06345d60eebadcc7c93b69b938c24": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "5ecd04145ab67a82fd4d1bcdd27746be6549c2c3",
+              1
+            ],
+            [
+              "5ecd04145ab67a82fd4d1bcdd27746be6549c2c3",
+              "fb56f5c55d20e39e6f24bff15fcd7b32d70777cc",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "63cc4659847351325c7fc5212e82b10524976634",
+              1
+            ],
+            [
+              "63cc4659847351325c7fc5212e82b10524976634",
+              "0968a4d17f250d8c8ab0f64aef061d16435cc1de",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "aafcba7f8414519d0c3eb2188a5511913d73bc84",
+              1
+            ],
+            [
+              "aafcba7f8414519d0c3eb2188a5511913d73bc84",
+              "2bcf942bc59da1b1920e449b2abc3b4111538109",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "51caeca63f1ebdb5e7acd7dc2548e043508ba7f2",
+              1
+            ],
+            [
+              "51caeca63f1ebdb5e7acd7dc2548e043508ba7f2",
+              "05bdb67bbe81ac5aeb3be079a51360c3c56ad771",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "1efbe5b9148d451c579bb47e7e05de425a59fbc765ee41087c4e427a3e6c544e",
+      "actor_observation_sha256": "3cfabcdc2844e1f9e3d2e24a08abaf211f223313214e2613f130fb10c6b1898e",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "beffd3fb4c1bac51a60ce873ca61d8b861697a3efb74afcb62068c7b68b69d4e": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "9750236de78c5cf46e57bdef46b234d3c4f3a726",
+              1
+            ],
+            [
+              "9750236de78c5cf46e57bdef46b234d3c4f3a726",
+              "5c513b17125599938f962eac4b96fd315b54ecf5",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "3440e61bb6e2df5d9270abb9904134a53d73e06f",
+              1
+            ],
+            [
+              "3440e61bb6e2df5d9270abb9904134a53d73e06f",
+              "052196694744b3bdfa7bbd092c051e3b86cd7f4f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "0a1ed7dd71424666529880556526eeed9baaf80a",
+              1
+            ],
+            [
+              "0a1ed7dd71424666529880556526eeed9baaf80a",
+              "aaaea62dd9a0600b1baae92ed8c3bd24cb8629b2",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e6ec16622154da4794b4b05431e031ef0af50955",
+              1
+            ],
+            [
+              "e6ec16622154da4794b4b05431e031ef0af50955",
+              "0992bd58d424fa2948b1c9f46a07a55e908e7cbe",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "e82bcc58a320ea4cd0c54a704c5665fbac5fd2901e8deb21ce1efeb576970e3a",
+      "actor_observation_sha256": "1943d6d2eaaaa7bf26d936103c56be67455f93a92b6f99b422ff7c56f075afe4",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "cad476118b532d98bc757f77524f48a24255591a04528acab17afb1498363a87": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "78055731252d9d3ebcf8199be360781677771dc9",
+              1
+            ],
+            [
+              "78055731252d9d3ebcf8199be360781677771dc9",
+              "00fa783c1e587714d37229ff248a972c045d34d3",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e7525141139776a922c6dfc1cb6a3ce238ed531e",
+              1
+            ],
+            [
+              "e7525141139776a922c6dfc1cb6a3ce238ed531e",
+              "525f1ae858fe0be716d68ae4d7a7b842b22e077e",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "dd693d896e3ef40345f48131a6b42b8f32827031",
+              1
+            ],
+            [
+              "dd693d896e3ef40345f48131a6b42b8f32827031",
+              "7198608c3757a5497c289075efd06bbb50b23e23",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "4b01603960af1b821c3508366ec98f796d894fa0",
+              1
+            ],
+            [
+              "4b01603960af1b821c3508366ec98f796d894fa0",
+              "d3d3ab12383060d039a83b32080140430455db1f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "82a5a861296285eefbc891a70de9a8c2d5f659f9629ae2bd84c671c130799e4c",
+      "actor_observation_sha256": "65004c8e1213e51e5c89dab7e3c8ac78c2fe248280aac3ed38bb449266a60a70",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "d52970ee7d4e5bd53e4186424d88865deb766aad4bd2879e1dcf3cbfb245b3aa": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "438944200ac319e2b9bfef40cfd1f402d651ef43",
+              1
+            ],
+            [
+              "438944200ac319e2b9bfef40cfd1f402d651ef43",
+              "e71d22df7d632b9cc7161580fdff70114528ff6e",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "ff4052e9585ce89bf1ab65048d75e98fc97be57b",
+              1
+            ],
+            [
+              "ff4052e9585ce89bf1ab65048d75e98fc97be57b",
+              "8048eb6e756ab2c07646f033323038069c2bf22a",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "0ef3819077a09c789edb5bdb99065f093b031f93",
+              1
+            ],
+            [
+              "0ef3819077a09c789edb5bdb99065f093b031f93",
+              "a8db4abd792b88f5be163d0f1bbbd3f18edbd9b1",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e751fc3840db24210a929c72fbd3df0a46ee5e35",
+              1
+            ],
+            [
+              "e751fc3840db24210a929c72fbd3df0a46ee5e35",
+              "30e043962e75441225ac2f87dc15fa0f416b8870",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "15f1174ee4a374d6f05c1b8b22e2ebc4124612ec2e56a72b971da61bda151011",
+      "actor_observation_sha256": "9e47114a668d4db7dc1ae4c5197232f1070b772d5ae285e53dc340c1c05eb6f2",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "0de74f6807ba2debfdde87757e009ac70f49f1f2fd3c886d340c147308f5c104": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": -2,
+            "retain": false
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "79c17f582d3ec1e6d24529cebb99f326bcea9c26",
+              1
+            ],
+            [
+              "79c17f582d3ec1e6d24529cebb99f326bcea9c26",
+              "5f1ee83dbb770a0b31575a19a034397e9b76d25e",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e09ffb4909baea5d138a9a3cde06bf6cd4489980",
+              1
+            ],
+            [
+              "e09ffb4909baea5d138a9a3cde06bf6cd4489980",
+              "554b5f9bf83ad4dba5b6294bb95d73faccf067e9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fccb8873527c636f1517580adb3a375ae7fb12c9",
+              1
+            ],
+            [
+              "fccb8873527c636f1517580adb3a375ae7fb12c9",
+              "98c49c79a12e68ee1738ef086d29e94799f0dfd5",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "1eb88e6b19b271dc4051dd212ba506c90f3c3ae6",
+              1
+            ],
+            [
+              "1eb88e6b19b271dc4051dd212ba506c90f3c3ae6",
+              "8c9a92e41d6bf30574e3458cd27305de0a03f2e5",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "133c81bb64bc7e3799776a934a7d244443f14ae743b762a473b0cbbeed3ab70c",
+      "actor_observation_sha256": "f3423547ea9232da73a979515dda4ebd6abe185a322509cdddacca5b5724da90",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "13f603ff6cb34a1f16a7d07cc2e5facbdecb1b1a6a6ee60e07ea612dc2621a31": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "1d15d1eddc38732b1cea24823ad938baf8072f8e",
+              1
+            ],
+            [
+              "1d15d1eddc38732b1cea24823ad938baf8072f8e",
+              "9e2fa001ebb481d9f7aaede61e14e411d9ee363a",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "331a748eb4653c1fd0c377983a9cb95592214389",
+              1
+            ],
+            [
+              "331a748eb4653c1fd0c377983a9cb95592214389",
+              "b7668e39e132250e3c5af5a9a3d5951aea0ad53f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "29c4ffce9c531867986b6f445d06151c6a43a772",
+              1
+            ],
+            [
+              "29c4ffce9c531867986b6f445d06151c6a43a772",
+              "fe93a8da4090d59bc207d2b718392489710e9840",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "6716634e9aad25c7409dccbcb20efe4e151323c6",
+              1
+            ],
+            [
+              "6716634e9aad25c7409dccbcb20efe4e151323c6",
+              "679631a5b09cd430eedd749a17b734f10747630b",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "6d3e1ab59278a09c9d0008da05fd97e2eafadd49d7aa55b6445c9014fa8a6523",
+      "actor_observation_sha256": "655add3b66c83f305fa93831e5b458ae5b192784131c7166dc9871995ad57c60",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "a56d5eea842a5288eb6a3ddb86329de29577736ddccdf484b641e311ae7697b8": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e0bb5581c427673aced1a1b82dcd5b582da62dda",
+              1
+            ],
+            [
+              "e0bb5581c427673aced1a1b82dcd5b582da62dda",
+              "68fd9411167b62e4ee4f73e73663f1b5192246ee",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "540b9a81c8457c59a16c3b3b312395deed2aadf3",
+              1
+            ],
+            [
+              "540b9a81c8457c59a16c3b3b312395deed2aadf3",
+              "b867b477dbc4fdc39eea7f50c8f984603558f4b7",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "acfff0aecd172f233510dbe9ab758a4c16e50bb0",
+              1
+            ],
+            [
+              "acfff0aecd172f233510dbe9ab758a4c16e50bb0",
+              "022f181a9f4a05c6423a5fd62190f45afc66ff3c",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "272e3e02dcbc90be76a91672355f029950120782",
+              1
+            ],
+            [
+              "272e3e02dcbc90be76a91672355f029950120782",
+              "b6cbe77a612ca13d634ab11af1976a16062796d4",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "d228347ae57b64daa2febad6d57ce5074b58379eeb626659732a45188c79daac",
+      "actor_observation_sha256": "119db9285518da2521261a2cb37892f8c91a6bdd6fc66694e0a8715967aa22db",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "ee33382d0d644601fa614afab254e065ba65174ffbe9e502486cb99e13ce281b": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "9b1ab3ea8a357379f9cee8ebe3fc5ec443f503d2",
+              1
+            ],
+            [
+              "9b1ab3ea8a357379f9cee8ebe3fc5ec443f503d2",
+              "00cc4df8dfc4502bc43b24234a6abfd6025d1987",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "c9de8c14c0f2bfe846b864e2c06c273f1bb955b0",
+              1
+            ],
+            [
+              "c9de8c14c0f2bfe846b864e2c06c273f1bb955b0",
+              "c10e6bc8b573b693b031dff6083c7172f4baf5d6",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "fc20dc2044b7755c23fb521120e6fbaed10d1529",
+              1
+            ],
+            [
+              "fc20dc2044b7755c23fb521120e6fbaed10d1529",
+              "2882c1b2a7d4279d4f6e46f078d4c4850eb5739f",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "6e69be05c45767ab9c58a39e0ab52639ce5211dd",
+              1
+            ],
+            [
+              "6e69be05c45767ab9c58a39e0ab52639ce5211dd",
+              "4dd25ab433ba1940f081805abcf7f9211ee419f8",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "6e846388ed82e6fcd42a7b5f3418753caf58c41e25e46806cf5181c852011cf2",
+      "actor_observation_sha256": "f34a5fe106e6cbee9d8f68b5802ea61fe1e250c93b0e56c4476b76cb9c0f2643",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "590c3bd11e2c18ef2ace461aa586c4b30fe60f84acb7a478c4ee43cce7830ff5": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": 2,
+            "retain": false
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "f1f103d23d0fbb377459cf641ee3b7a8cea58490",
+              1
+            ],
+            [
+              "f1f103d23d0fbb377459cf641ee3b7a8cea58490",
+              "4cfdd91513f29261fdafb2b64a8f5ecf79553bfd",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "1699831c1e4727ca4fd03830787886422a9b8eb0",
+              1
+            ],
+            [
+              "1699831c1e4727ca4fd03830787886422a9b8eb0",
+              "8134a2d281077ce42ac82bcdbee7c2dc33c9fa7a",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "8fa4fbf75b661dd02c26e1e20c17fa851d7a1385",
+              1
+            ],
+            [
+              "8fa4fbf75b661dd02c26e1e20c17fa851d7a1385",
+              "135375238ca986356013e6043887b8eae87035d9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "5806b40dd32758df3845a7e36c1179fdb01da5de",
+              1
+            ],
+            [
+              "5806b40dd32758df3845a7e36c1179fdb01da5de",
+              "01ce8fc4ab1501c0b14179cd86827abc677130a2",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "4a189d96671308288f1473367ba8551cc04bb5cdbf850057e761978bf51a0f7f",
+      "actor_observation_sha256": "c1de272596f8ef9e262d5f48e056b808d0a841f68bb4c2dbaedd808eb1e7e2ef",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "3d88832458fd88bfb597469788a5f4c8d59441baf3ae0e086af261fd6b8e23ca": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "905d51aa0c93bc4628c3a8e9d00245447f9f965f",
+              1
+            ],
+            [
+              "905d51aa0c93bc4628c3a8e9d00245447f9f965f",
+              "2d7523325a1a733ef354df08001736570bc90ca9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "28eb0b05a42ee161a18a2060cc2dd94df8eb2972",
+              1
+            ],
+            [
+              "28eb0b05a42ee161a18a2060cc2dd94df8eb2972",
+              "69683752b9d653aa7e81ad63d0836507a94efb90",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "774987356dab98817365b184ca1bee961de5c816",
+              1
+            ],
+            [
+              "774987356dab98817365b184ca1bee961de5c816",
+              "5c19304eebc588b7fe9aef9aa6d4b9ed2a8c7541",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "c1dcc963407dd3f45c980bae0cc368bbf6f0d2c1",
+              1
+            ],
+            [
+              "c1dcc963407dd3f45c980bae0cc368bbf6f0d2c1",
+              "e39813eb7b612ab755ea6c124f2476e082f3cb73",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "9e97ae0afd3e6c81517f43689852765e4730b6a5ae151fe5e7fd0d56ef3f06c8",
+      "actor_observation_sha256": "231206ea99486c6450918fc6149b910f7fb6faa20098ee57fbab96fa4eae0981",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "bd96581c4b6f93d40d6ac9428a12fb220171d8b2c40224408c45e8e97ddc77ea": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "a",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e47c3e2bcae532591e3dc275da86a9519e206c3e",
+              1
+            ],
+            [
+              "e47c3e2bcae532591e3dc275da86a9519e206c3e",
+              "f5d862cd50520736b033afc43dfd0412c63c5600",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "d19646513771da42a4fbefe0de021957a85f9e4e",
+              1
+            ],
+            [
+              "d19646513771da42a4fbefe0de021957a85f9e4e",
+              "235d8997bf619d72c298d401f676f9bec18b27c9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "9228270d4850b510e33101036f8c775ae17051c1",
+              1
+            ],
+            [
+              "9228270d4850b510e33101036f8c775ae17051c1",
+              "b86f621fb22590942e0980a67d46bd12a7a5b1d9",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "ff112963aa880dc7184550263ab00e5e236be557",
+              1
+            ],
+            [
+              "ff112963aa880dc7184550263ab00e5e236be557",
+              "400ef67d38a13a1ccb33ce4bb7378c7fa99dd2de",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "33dbd62cf1529a0d65e1bd51bf7a8a0e235951c31dfe92d5eb1ac7929251d009",
+      "actor_observation_sha256": "99495cfcb5b5b09021e923b57bb311f3e5527b8b502c287153c818289f54b7af",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 1
+    },
+    "db651e055c9103b725bdc7801a9b667b4fec7ff93e94a3a8f2f819da9a4c2877": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "a",
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "e435539439800474718a3c2ea7512ff0fb695532",
+              1
+            ],
+            [
+              "e435539439800474718a3c2ea7512ff0fb695532",
+              "85f45ad7a209505083d8edd1d40d58e4cda3aa2c",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "44e89af291d87bf4a1ad57293fa34f3d84e22cd7",
+              1
+            ],
+            [
+              "44e89af291d87bf4a1ad57293fa34f3d84e22cd7",
+              "6a1e9554eee9a43c24fce1c38cad6d777a11a0e3",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "4f8af660ef0a2a08f725fbcd03d3da6460596812",
+              1
+            ],
+            [
+              "4f8af660ef0a2a08f725fbcd03d3da6460596812",
+              "ec96231f49e9974cc0057a5837cee9e8545b1ae4",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "037fbedd8d475588861c1d7cfe11619f6ce13766",
+              1
+            ],
+            [
+              "037fbedd8d475588861c1d7cfe11619f6ce13766",
+              "47d777ba31f404329bce184ec58f28ab2daf7b34",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "0265b4f056ab1ee73df7a165a2eaa187b917ff6d00bb933cddeeb5297e9112e6",
+      "actor_observation_sha256": "fde3d13f50d9cb68ae4bd976eac9668f318482359471cbd2f152899b74a75750",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    },
+    "2df72dffa78faa37afa1c584fe826d37e39438a7ec07f1b1b63317754a4c14d1": {
+      "input": {
+        "initial": 2,
+        "jobs": [
+          {
+            "delta": 1,
+            "retain": true
+          },
+          {
+            "delta": -1,
+            "retain": true
+          }
+        ],
+        "target": "b",
+        "permitted": [
+          "b"
+        ]
+      },
+      "models": {
+        "C1": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "235dfbf5b7059b3d3c1ce960f2389161b5b8947f",
+              1
+            ],
+            [
+              "235dfbf5b7059b3d3c1ce960f2389161b5b8947f",
+              "9a534cb2ebbe77b0beb17daed4bd3c1e33a1c58a",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C2": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "52ee54ccd209302fed4622b139a8cead5a37278a",
+              1
+            ],
+            [
+              "52ee54ccd209302fed4622b139a8cead5a37278a",
+              "f8b3d1da08bfa9800f02abaf5436004f80584402",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        },
+        "C3": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "schedule-coverage",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "b39f23cf15f0e47ac126cd1154e5a56385bd03db",
+              1
+            ],
+            [
+              "b39f23cf15f0e47ac126cd1154e5a56385bd03db",
+              "25d08d0363c48e0250e09ffe6fa4269b8b5bce7a",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "abx",
+            "axb",
+            "bax",
+            "bxa",
+            "xab",
+            "xba"
+          ]
+        },
+        "C4": {
+          "outcomes": {
+            "fresh": "published",
+            "scalar_only": "projection",
+            "reordered_effects": "trace",
+            "stale_provider": "provider",
+            "omitted_schedule": "already-selected",
+            "revoked_generation": "authority",
+            "stale_parent": "parent",
+            "retry": "published"
+          },
+          "publication_history": [
+            [
+              null,
+              "53f2d8bf4404eafebfdb0e0fa214c3b1bd086689",
+              1
+            ],
+            [
+              "53f2d8bf4404eafebfdb0e0fa214c3b1bd086689",
+              "68ffb01d308151b4d5798cc8cf283217d5070a5b",
+              2
+            ]
+          ],
+          "declared_schedules": [
+            "axb"
+          ]
+        }
+      },
+      "ordered_observation_sha256": "cd49393a6e5a7f190f2b20344e366c9e7cc6f567ade4895b7d82d9993ef9e9ee",
+      "actor_observation_sha256": "ffc87f03519621a8f306e553c36f0b9ca92c08e29ba14a169353262b0418362a",
+      "actor_distinct_trace_count": 6,
+      "actor_distinct_balance_count": 2
+    }
+  }
+}

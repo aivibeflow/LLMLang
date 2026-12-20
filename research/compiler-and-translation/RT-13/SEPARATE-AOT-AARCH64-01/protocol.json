@@ -1,0 +1,14 @@
+{
+  "experiment": "RT13-SEPARATE-AOT-AARCH64-01",
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "baseline": "dcfbc6680f71f4a2845737456602857d93d42d26",
+  "question": "Do the existing separate GNU C++ Debug and generated Rust Release paths preserve the archived checked-add behavior and linked debug observations in the same AArch64 guest used for LLVM and Cranelift?",
+  "scope": "Exact existing checked-add source and 4,596 named oracle cases, shared C driver, GNU C++ Debug and generated Rust Release from the matched-mode prototype. Use the same pinned AArch64 guest and QEMU profile. Required Rust standard library is locked by the earlier Cranelift comparison. Acquire native cross GCC from the same signed Debian release snapshot without installing on the host.",
+  "checks": [
+    {"observable": "Both candidate builds are genuine AArch64 ELF. Compare full exact native-in-guest output before timing, and reject the archived reversed-effect control. Keep emulator and physical observations separate.",
+     "falsifier": "Absent mode, fallback to another compiler/target, oracle disagreement, wrong effect control or unbound source provenance."},
+    {"observable": "Retain real loaded libraries, exact source and compiled artifact identities, split-debug packaging and independently decoded locations for the two actual linked callback sites.",
+     "falsifier": "An absent or crossed companion resolves exact origins, source map points at a different call, or ELF debug provenance is not linked to the running artifact."}
+  ]
+}

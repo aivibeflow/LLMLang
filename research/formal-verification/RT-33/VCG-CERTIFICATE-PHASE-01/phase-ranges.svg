@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 425" role="img" aria-labelledby="title desc">
+<title id="title">Elapsed time for exact scalar certificate phases</title>
+<desc id="desc">Medians and observed ranges for six executions of each mode and each point. The decision point uses squares and the identity point uses circles.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#17212b">
+<text x="20" y="31" font-size="22" font-weight="bold">Exact scalar certificate phases</text>
+<text x="20" y="55" font-size="14">Milliseconds · median and observed range · six samples per point and mode</text>
+<line x1="171.0" x2="171.0" y1="93" y2="392" stroke="#d8dde3"/>
+<text x="171.0" y="412" text-anchor="middle" font-size="13">0</text>
+<line x1="292.0" x2="292.0" y1="93" y2="392" stroke="#d8dde3"/>
+<text x="292.0" y="412" text-anchor="middle" font-size="13">100</text>
+<line x1="413.0" x2="413.0" y1="93" y2="392" stroke="#d8dde3"/>
+<text x="413.0" y="412" text-anchor="middle" font-size="13">200</text>
+<line x1="534.0" x2="534.0" y1="93" y2="392" stroke="#d8dde3"/>
+<text x="534.0" y="412" text-anchor="middle" font-size="13">300</text>
+<line x1="655.0" x2="655.0" y1="93" y2="392" stroke="#d8dde3"/>
+<text x="655.0" y="412" text-anchor="middle" font-size="13">400</text>
+<line x1="776.0" x2="776.0" y1="93" y2="392" stroke="#d8dde3"/>
+<text x="776.0" y="412" text-anchor="middle" font-size="13">500</text>
+<text x="20" y="117" font-size="14">Generation</text>
+<line x1="231.5" x2="256.0" y1="107" y2="107" stroke="#0b5983" stroke-width="2"/>
+<rect x="233.2" y="103.5" width="7" height="7" fill="#0b5983"/>
+<line x1="232.3" x2="251.4" y1="118" y2="118" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="234.6" cy="118" r="4" fill="#ad4b1a"/>
+<text x="20" y="153" font-size="14">Encoding</text>
+<line x1="234.9" x2="264.7" y1="143" y2="143" stroke="#0b5983" stroke-width="2"/>
+<rect x="233.0" y="139.5" width="7" height="7" fill="#0b5983"/>
+<line x1="230.0" x2="240.6" y1="154" y2="154" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="236.8" cy="154" r="4" fill="#ad4b1a"/>
+<text x="20" y="189" font-size="14">Solve and export</text>
+<line x1="178.5" x2="183.3" y1="179" y2="179" stroke="#0b5983" stroke-width="2"/>
+<rect x="175.5" y="175.5" width="7" height="7" fill="#0b5983"/>
+<line x1="178.5" x2="180.1" y1="190" y2="190" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="178.8" cy="190" r="4" fill="#ad4b1a"/>
+<text x="20" y="225" font-size="14">Proof extraction</text>
+<line x1="234.5" x2="328.3" y1="215" y2="215" stroke="#0b5983" stroke-width="2"/>
+<rect x="243.4" y="211.5" width="7" height="7" fill="#0b5983"/>
+<line x1="229.1" x2="237.7" y1="226" y2="226" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="235.4" cy="226" r="4" fill="#ad4b1a"/>
+<text x="20" y="261" font-size="14">Certificate check</text>
+<line x1="173.6" x2="179.2" y1="251" y2="251" stroke="#0b5983" stroke-width="2"/>
+<rect x="170.9" y="247.5" width="7" height="7" fill="#0b5983"/>
+<line x1="173.4" x2="175.2" y1="262" y2="262" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="173.8" cy="262" r="4" fill="#ad4b1a"/>
+<text x="20" y="297" font-size="14">Exact lookup</text>
+<line x1="234.0" x2="311.8" y1="287" y2="287" stroke="#0b5983" stroke-width="2"/>
+<rect x="233.0" y="283.5" width="7" height="7" fill="#0b5983"/>
+<line x1="233.4" x2="243.6" y1="298" y2="298" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="236.1" cy="298" r="4" fill="#ad4b1a"/>
+<text x="20" y="333" font-size="14">Total, cold</text>
+<line x1="453.1" x2="663.1" y1="323" y2="323" stroke="#0b5983" stroke-width="2"/>
+<rect x="470.9" y="319.5" width="7" height="7" fill="#0b5983"/>
+<line x1="450.0" x2="662.6" y1="334" y2="334" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="454.9" cy="334" r="4" fill="#ad4b1a"/>
+<text x="20" y="369" font-size="14">Total, warm</text>
+<line x1="299.5" x2="420.5" y1="359" y2="359" stroke="#0b5983" stroke-width="2"/>
+<rect x="300.4" y="355.5" width="7" height="7" fill="#0b5983"/>
+<line x1="297.5" x2="310.2" y1="370" y2="370" stroke="#ad4b1a" stroke-width="2"/>
+<circle cx="305.1" cy="370" r="4" fill="#ad4b1a"/>
+<rect x="20" y="75" width="8" height="8" fill="#0b5983"/>
+<text x="35" y="83" font-size="13">Decision point</text>
+<circle cx="172" cy="79" r="4" fill="#ad4b1a"/>
+<text x="186" y="83" font-size="13">Identity point</text>
+</g></svg>

@@ -1,0 +1,5315 @@
+{
+  "cases": {
+    "constructor": {
+      "distinct_operation_batch_hashes": [
+        "0596baeda66ff74ededf613b1471dd1a0b506dbefe2b7c7520547c2547586157",
+        "0dc86d6435707a5a0cb411cc0cb115d541b0500907308b77fe84104ceae09b62",
+        "17e72dda3b02d2e4af775fe6bc24dec8f78e20f662842eba2af02d72d1d65ed0",
+        "2301eb493101337507b55b4b4687883d6c58ced1112dd72cb2d401d63e48ead4",
+        "28e0455f85064b90ed60239ef4fd25f1122eeda30084a173a9c381930478a71b",
+        "339db894232585a9fb498c087b0ecde2477dcc3d2feff390bb7b91a20dba6392",
+        "465874b98688266b2105c47a2efae2c67898128afd692ee0ef505ff0c33a93ef",
+        "4fd378df057a92e1f1f9b16a4e9454abc7e08ed45e96f5371c6db980c5ab603e",
+        "553f15f06b54b57006ab342e73e39e9c429fcb3d0f8818b7c7b664ee2b564602",
+        "5ce104bae8f00e6cc22cfd34dc5a30c2ca8019dc3f84a490277247dad18f124e",
+        "5d55575f5861e191f90f686cbd93f4c2eba24f1d31aae7bf61a864a87c92e491",
+        "5f33cc15ee024a3679bbbe85d63173b59016789287b461ca067ef94c9d978d7a",
+        "609256b82e44eafcc7600fbc6f57c5fa0b4f4fc1e0b2ff49c6c5cf22bbb2857e",
+        "65e77c1c3e88f65d01d06c94c360dbe3e95dea18a1dc9ac5dacfe62be3bcb0a7",
+        "6bbc1ca1fde38848778cb06545fe00a9370a20f2e451186e5fb95f6d8ca9dc68",
+        "6d0e1dea830a3cda00ddf02ed689bbec1b2a141c46823e920daeb31c8833cb14",
+        "79859a08e823e6b5c578c90ae2a534756c80bb4e2d4f384f7cbe6dccdc513382",
+        "7df021e04cfecd33f414cef456eb56fddecc22f587657c2b1ce4b5fe9f6649a2",
+        "7ee2ac541c7b3812759402e55bcff4b977f2073b9af9208fd098a7eb122bcd9f",
+        "854f1add4e5734519c5db4613cc446d9e640a61af493d15a20add4ed35051c8a",
+        "87c2ca6dd667206e901204cde93cad31bdbbd2b33ee8181bad02c0647d1d7b58",
+        "89c0683826c90c85e971df4bd927791adfe6519bda3b2097b9262c1cc707998d",
+        "8b578e891676eaa97d948e52f74df5193baac409a955896ac02bd00874779e6d",
+        "8ce35a28640a3bebb0d57667c73dad9feab31fe8182650bb48c14cdf471042b5",
+        "92f62ec7c2a41d8bafda259d6e71220f4cb0aae5cb74beb42dd5ffebae7e7895",
+        "92f882b023d9a3971c194435d84dbf639ca1ab5a2402862b7afd4b7629077026",
+        "a28647408ddbc3e7cf2ae8456e45671c2e56c6ba1b259aa1c5bc7b7721ab7993",
+        "a4530ff0aa17348560d26e19d0de509e706c26fceabc9d55cbfaf38a1db2cb26",
+        "a8dbf04979cf0d25fe0eb3307a9b6cda835148f4f4feab31dfb46b246bcc4369",
+        "a98979306fd4476952f711174450c427b923fb6285696c7f813c7e2f55517751",
+        "ab365e54f1ae5e2de6a4688a3da1ed6c487bd0ace57d729eb960f8ad13d6f7a6",
+        "b5e6093ee18b6a001de66b3b9e99dbe3efeb62dc5f983494c8d4c54d7c11d4d2",
+        "c08e14d38466fde0750bea047ad5a8f625fede33b70ed25957ec25d228745e7e",
+        "c330f1b3706ed5226f4ec82f3d5437104554e52d97a0619b011ea37dba8262e6",
+        "c33c2e6d69134bc447203d05011c412bd34d7a8b6e49beb647efdc5e7548521c",
+        "cd5ff3487b90e389e410ec04956a333f48e2d46ed1963a9ecf5180593159f92d",
+        "d79aaee4061d760a1193cabbc3ac67166f34aa41f5b78e23318df80ae0f57eed",
+        "e0d8037743bd06c6d7a52da529f4c160d489153e7624758c5767880802b33064",
+        "e6a52d6190c051ef3e569c02b80f9dea3f24ea26d3807825045bcd5ca6e14b2f",
+        "f405f7f9c34bca1fb271a562ff0de7b7709698e25e7a99e545681674a8fd70ca",
+        "f57d98e91f56b718a12d6e21e37fab470af3f178d331075ae37619e2f98131b6",
+        "fed3a5b4512a4b07419d7aced3ffb727acc21bf0d6e7787dbde0cdd65a7b7a0f"
+      ],
+      "maintained_oracle": "check_composed_constructor",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-invariant-on-construction": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/REJECTED": 1,
+              "structure_construction/operation_exit/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-invariant-on-construction": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/REJECTED": 1,
+              "structure_construction/operation_exit/VERIFIED": 2
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-invariant-on-construction": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/REJECTED": 1,
+              "structure_construction/operation_exit/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-invariant-on-construction": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/REJECTED": 1,
+              "structure_construction/operation_exit/VERIFIED": 2
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 2
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": -1,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [
+                "left"
+              ],
+              "implementation_hash": "9788a1d29be98fb9fdafb5e532352ec19c8042b8dadce3122c91dd2b67eb215c",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": -1,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [
+                "left"
+              ],
+              "implementation_hash": "9788a1d29be98fb9fdafb5e532352ec19c8042b8dadce3122c91dd2b67eb215c",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 0,
+                "right.amount": 1
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "7078faaedb98460b89b4f746d601509b825c65ac2b274873fdd1215771f98257",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 0,
+                "right.amount": 1
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "7078faaedb98460b89b4f746d601509b825c65ac2b274873fdd1215771f98257",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 1,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "206750b9bf9688332691c8c34de0ebd6f691d305b44a556baf418dbdc0faa92f",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 1,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "206750b9bf9688332691c8c34de0ebd6f691d305b44a556baf418dbdc0faa92f",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 3,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 3,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": -1,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [
+                "left"
+              ],
+              "implementation_hash": "336deca22b0720c8a62ba40c451daebc0027de4067c4ccdbef6ebac40c333c5a",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": -1,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [
+                "left"
+              ],
+              "implementation_hash": "336deca22b0720c8a62ba40c451daebc0027de4067c4ccdbef6ebac40c333c5a",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 0,
+                "right.amount": 1
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "ec11ffd3a7192f359bd49576822d1ab51e928276364130422504434fd9af87f3",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 0,
+                "right.amount": 1
+              },
+              "before": {
+                "left.amount": 0,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "ec11ffd3a7192f359bd49576822d1ab51e928276364130422504434fd9af87f3",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.amount": -1,
+                "right.base.amount": 0
+              },
+              "before": {
+                "left.base.amount": 0,
+                "right.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "base"
+              ],
+              "implementation_hash": "9bb5ed4e77a5adcc041d917e3ea353779b2a6851fe8dab6156a0f65527a8a6f1",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.amount": -1,
+                "right.base.amount": 0
+              },
+              "before": {
+                "left.base.amount": 0,
+                "right.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "base"
+              ],
+              "implementation_hash": "9bb5ed4e77a5adcc041d917e3ea353779b2a6851fe8dab6156a0f65527a8a6f1",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.amount": 0,
+                "right.base.amount": 1
+              },
+              "before": {
+                "left.base.amount": 0,
+                "right.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "58dd0578cca1c1172ab65149a5fdb0fa3c81b9df6fe2c14c0d88f0ad50336ddf",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.amount": 0,
+                "right.base.amount": 1
+              },
+              "before": {
+                "left.base.amount": 0,
+                "right.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "58dd0578cca1c1172ab65149a5fdb0fa3c81b9df6fe2c14c0d88f0ad50336ddf",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": -1,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "branch",
+                "base"
+              ],
+              "implementation_hash": "9c10a56667115460e668656e2d9b225ba8ddf64f231bdad9649367595a60ce53",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": -1,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "branch",
+                "base"
+              ],
+              "implementation_hash": "9c10a56667115460e668656e2d9b225ba8ddf64f231bdad9649367595a60ce53",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 1,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "c35b0f3ba321d164aea4c2175fcbdc1407833fe90d322e59919087dcb3955992",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 1,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "c35b0f3ba321d164aea4c2175fcbdc1407833fe90d322e59919087dcb3955992",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 1,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "6f14f6db3ea07102fa75fa6f1991125cc01e9fd2377bfc6ce058973548c6f5c3",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 1,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "6f14f6db3ea07102fa75fa6f1991125cc01e9fd2377bfc6ce058973548c6f5c3",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": -1,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "branch",
+                "base"
+              ],
+              "implementation_hash": "e7b9f499d58ef240371836118924d323ad8017e41bda0f07926ebb49271774bb",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": -1,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "branch",
+                "base"
+              ],
+              "implementation_hash": "e7b9f499d58ef240371836118924d323ad8017e41bda0f07926ebb49271774bb",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.amount": -1,
+                "right.base.amount": 0
+              },
+              "before": {
+                "left.base.amount": 0,
+                "right.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "base"
+              ],
+              "implementation_hash": "36b4b56675ecb09132f7f75ea3b335e264e484ffa74e4f9e9543cc5cb7b73601",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.amount": -1,
+                "right.base.amount": 0
+              },
+              "before": {
+                "left.base.amount": 0,
+                "right.base.amount": 0
+              },
+              "component_path": [
+                "left",
+                "base"
+              ],
+              "implementation_hash": "36b4b56675ecb09132f7f75ea3b335e264e484ffa74e4f9e9543cc5cb7b73601",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 4
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 4
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 2,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "dd3a84d854557478eed8bfcd0ca2b5f88b52aa0b21430327c14c5c0086469320",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 2,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "dd3a84d854557478eed8bfcd0ca2b5f88b52aa0b21430327c14c5c0086469320",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 4
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 2,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "35b80aea5a361ca6c7aad1bc126d69a65a399d9c3163e6fe3e4d6469a3db15a2",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 2,
+              "structure_mutation/write/VERIFIED": 4
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 2,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "35b80aea5a361ca6c7aad1bc126d69a65a399d9c3163e6fe3e4d6469a3db15a2",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 4
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 4
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 2,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "e2d4ec358a516301d5fa23400a02d01824d13a8f4a9f11498f3cb240cb4e1038",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.branch.base.amount": 2,
+                "right.branch.base.amount": 0
+              },
+              "before": {
+                "left.branch.base.amount": 0,
+                "right.branch.base.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "e2d4ec358a516301d5fa23400a02d01824d13a8f4a9f11498f3cb240cb4e1038",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 2,
+                "left.reserve": 1,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 0,
+                "left.reserve": 1,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "5b74b5d6f7b70e17b42692afca617eb9ebb8119489a07b07819329504f73b1e4",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.amount": 2,
+                "left.reserve": 1,
+                "right.amount": 0
+              },
+              "before": {
+                "left.amount": 0,
+                "left.reserve": 1,
+                "right.amount": 0
+              },
+              "component_path": [],
+              "implementation_hash": "5b74b5d6f7b70e17b42692afca617eb9ebb8119489a07b07819329504f73b1e4",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/state_composition_target.py",
+      "test_source_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+    },
+    "exclusive-call": {
+      "distinct_operation_batch_hashes": [
+        "0ca726ed3ab4656fbe0981ca34778b22bf2bf12ecd3ddf17fb1fd756632d9bb3",
+        "1f0c96f9b31f009bb79e24e3455e121a3dbc27e67754a2ee78893099b82a52cd",
+        "334784fd25fa550c02b2475b433b8d13dd4849fe06b3e9d2f7608fa5a59e5357",
+        "7c1978571f74389533f901a9756a917fdf3b1234b3375f421eef33f94f1c0e7e",
+        "ccdaba15d432a6874f2073e027d024a78cf1dd5583bcf6a90e47a892692966d8"
+      ],
+      "maintained_oracle": "check_projected_exclusive_call",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 1,
+              "structure_construction/write/VERIFIED": 2
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 3,
+              "structure_mutation/operation_exit/VERIFIED": 5,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 5
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 2
+              },
+              "before": {
+                "left.base.lower": 0,
+                "left.base.upper": 2
+              },
+              "callee_impl_hash": "7873517adab118161aaf25eed8f633c64fd7b8fedf0097a2cd2ef3ef0730a421",
+              "component_path": [],
+              "implementation_hash": "6722edb819cfe92bc72c495924b5d40f5ea6f794fb29bfd52605242ef828ac67",
+              "kind": "state-contract-on-mutation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 1,
+              "structure_construction/write/VERIFIED": 2
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 3,
+              "structure_mutation/operation_exit/VERIFIED": 5,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 5
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 2
+              },
+              "before": {
+                "left.base.lower": 0,
+                "left.base.upper": 2
+              },
+              "callee_impl_hash": "7873517adab118161aaf25eed8f633c64fd7b8fedf0097a2cd2ef3ef0730a421",
+              "component_path": [],
+              "implementation_hash": "6722edb819cfe92bc72c495924b5d40f5ea6f794fb29bfd52605242ef828ac67",
+              "kind": "state-contract-on-mutation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 1,
+              "structure_construction/write/VERIFIED": 2
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 9,
+              "structure_mutation/operation_exit/VERIFIED": 13,
+              "structure_mutation/write/VERIFIED": 18
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 1,
+              "structure_construction/write/VERIFIED": 2
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 9,
+              "structure_mutation/operation_exit/VERIFIED": 13,
+              "structure_mutation/write/VERIFIED": 18
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1,
+            "state-invariant-on-observation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 1,
+              "structure_construction/write/VERIFIED": 2
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 14,
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 22,
+              "structure_mutation/write/VERIFIED": 34
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "7873517adab118161aaf25eed8f633c64fd7b8fedf0097a2cd2ef3ef0730a421",
+              "component_path": [
+                "left",
+                "base"
+              ],
+              "implementation_hash": "94d299b8b78561ed0dbdbce975ca0bcacfb0ab3817b18e34194ef45d1742585c",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 1
+              },
+              "before": {
+                "left.base.lower": 0,
+                "left.base.upper": 2
+              },
+              "component_path": [
+                "left",
+                "base"
+              ],
+              "implementation_hash": "d1ba9619c84920b20525ad05cb8b18d2c6035de660473cf8f63b7ee67cf44229",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 32
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 1,
+              "structure_construction/write/VERIFIED": 2
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 9,
+              "structure_mutation/operation_exit/VERIFIED": 13,
+              "structure_mutation/write/VERIFIED": 18
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 20,
+              "state_contract/write": 12
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/state_exclusive_call_target.py",
+      "test_source_sha256": "884f9c1c4293213a0c794ff42c11510a6a8498200b6ae8270d73d72999aa41ff"
+    },
+    "managed-publication": {
+      "distinct_operation_batch_hashes": [
+        "1b5488bb1fd533e554cd54c9933f2972747d49da445f2edb173b9a23fcadd3d9",
+        "5ab531b8c255bd4d274456911201ea6fcb25405792bdf81b7f51febb21067d03",
+        "b7c0ced4d84a5daa05c0f96492cc3522b2edfd85a026dea1dcd232981e35861e"
+      ],
+      "maintained_oracle": "check_exact_account_invariant",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "checks": {
+              "verified/verified": 1
+            },
+            "managed_region_checks": {
+              "managed_region_update/transaction_commit/VERIFIED": 17
+            },
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "checks": {
+              "verified/verified": 1
+            },
+            "managed_region_checks": {
+              "managed_region_update/transaction_commit/VERIFIED": 17
+            },
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "managed-publication-rejected": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "checks": {
+              "conditional/verified": 1,
+              "verified/verified": 1
+            },
+            "managed_region_checks": {
+              "managed_region_update/transaction_commit/REJECTED": 1,
+              "managed_region_update/transaction_commit/VERIFIED": 33
+            },
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "destination.balance": 151,
+                "journal.credit": 100,
+                "journal.debit": 100,
+                "journal.entries": 1,
+                "source.balance": 0
+              },
+              "arguments": {
+                "amount": 100
+              },
+              "before": {
+                "destination.balance": 51,
+                "journal.credit": 0,
+                "journal.debit": 0,
+                "journal.entries": 0,
+                "source.balance": 100
+              },
+              "component_path": [
+                "destination"
+              ],
+              "implementation_hash": "f299c232509a5d347ce040c6d1982218aecb8de556b540fb3887994b65bc633d",
+              "kind": "managed-publication-rejected",
+              "phase": "publication"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "managed-publication-rejected": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "checks": {
+              "conditional/verified": 1,
+              "verified/verified": 1
+            },
+            "managed_region_checks": {
+              "managed_region_update/transaction_commit/REJECTED": 1,
+              "managed_region_update/transaction_commit/VERIFIED": 33
+            },
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "destination.balance": 151,
+                "journal.credit": 100,
+                "journal.debit": 100,
+                "journal.entries": 1,
+                "source.balance": 0
+              },
+              "arguments": {
+                "amount": 100
+              },
+              "before": {
+                "destination.balance": 51,
+                "journal.credit": 0,
+                "journal.debit": 0,
+                "journal.entries": 0,
+                "source.balance": 100
+              },
+              "component_path": [
+                "destination"
+              ],
+              "implementation_hash": "f299c232509a5d347ce040c6d1982218aecb8de556b540fb3887994b65bc633d",
+              "kind": "managed-publication-rejected",
+              "phase": "publication"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/exact_managed_transfer_target.py",
+      "test_source_sha256": "d8469ffd3bad70a48270f4c7123ff3830c89a964b0f2cb7d05f2ecac525712c5"
+    },
+    "mutation": {
+      "distinct_operation_batch_hashes": [
+        "0f254a586e7db145f232fcb2b5d12e18141772bdb329900c5454193007d5f8a1",
+        "2c33a11560fe900c11eb120cdf6ad3a9c0b2a6f489c4430a619a2ba1495cc133",
+        "3b9ab243b180d4149f0a3e11ee281d22c8167399886a2f8876955abf62a42770",
+        "4a9041cb1e34b433fee4e1ef37f3570558cbf64e15dc28acaaa262ddaa6e121b",
+        "899f50aef3daeff1d61e8b0ddd69f9c693fd939d7d3ce9fffc2c19817f693684",
+        "94c02dd99910338f0bc34cdb2621ff993816f753b7ed838457edab62cb1ec491",
+        "a7fc3b315a6d82fc2e3369dfc806eb4c108bb5cb5886ca36eb6d54af75bd38d4",
+        "a9933e76449afd37e2011ac4018e086ffd3b6d6dc8928276bc8a61646ff449af",
+        "bad604b53ce918c25ee3aa5a988eabcef6c5d4e25672de6bfc6eff9170eb0fa4",
+        "ee7d1bb1545f489fe0f2c7415d2651172b3c42c834bfe0d0ccbedbee5f844e8d",
+        "eeaef7c2c0bc83f87c8ecd3e21bf1533fe209a5edb5654529e6e9649f64fae5c",
+        "f21ca1c257bfc3d39bf630036a5ad6e3a8249b536d4b2928cb77a811f2d1fea0"
+      ],
+      "maintained_oracle": "check_state_mutations",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 6
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 4,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 6
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "balance": -1,
+                "marked": false
+              },
+              "arguments": {},
+              "before": {
+                "balance": 0,
+                "marked": false
+              },
+              "implementation_hash": "7855cac80bc2d5bd82fe9493a927ee04255a33acc441e7556195f7d6e0f53952",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 7
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "balance": 1,
+                "marked": false
+              },
+              "arguments": {},
+              "before": {
+                "balance": 0,
+                "marked": false
+              },
+              "implementation_hash": "a12a77edab7304ad479fc816d028661a11d394103836fb0f753abb4a091d085e",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/REJECTED": 1,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 6
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "balance": -1,
+                "marked": false
+              },
+              "arguments": {
+                "next": -1
+              },
+              "before": {
+                "balance": 0,
+                "marked": false
+              },
+              "implementation_hash": "d91a7167cabcb57fd4cff0c2ae46280fc74975df021e0e55899a5f47e810622f",
+              "kind": "state-contract-on-mutation"
+            },
+            {
+              "after": {
+                "balance": 1,
+                "marked": false
+              },
+              "arguments": {
+                "next": 1
+              },
+              "before": {
+                "balance": 0,
+                "marked": false
+              },
+              "implementation_hash": "d91a7167cabcb57fd4cff0c2ae46280fc74975df021e0e55899a5f47e810622f",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 4,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 6
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "balance": -1,
+                "marked": false
+              },
+              "arguments": {},
+              "before": {
+                "balance": 0,
+                "marked": false
+              },
+              "implementation_hash": "9718a970d8ae5d72e4ec548f61ee9dd85ab824f5ba851400dc5046f75479fb19",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 5
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "lower": 1,
+                "upper": 0
+              },
+              "arguments": {},
+              "before": {
+                "lower": 0,
+                "upper": 0
+              },
+              "implementation_hash": "630b2ec19dece264390253c98a00e31ac9b97bae556a3b066b09e34c56b7288c",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 5
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "lower": 1,
+                "upper": 0
+              },
+              "arguments": {},
+              "before": {
+                "lower": 0,
+                "upper": 0
+              },
+              "implementation_hash": "630b2ec19dece264390253c98a00e31ac9b97bae556a3b066b09e34c56b7288c",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 5,
+              "structure_mutation/write/VERIFIED": 8
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 5,
+              "structure_mutation/write/VERIFIED": 8
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-contract-on-mutation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 4,
+              "structure_mutation/write/REJECTED": 1,
+              "structure_mutation/write/VERIFIED": 6
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "balance": -1,
+                "marked": false
+              },
+              "arguments": {},
+              "before": {
+                "balance": 0,
+                "marked": false
+              },
+              "implementation_hash": "546c05b3c7b5a57ca75f87a2aad81d4a01478af183a1ff775dc8f98baaca0ed1",
+              "kind": "state-contract-on-mutation"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 1,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/state_mutation_target.py",
+      "test_source_sha256": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188"
+    },
+    "observation": {
+      "distinct_operation_batch_hashes": [
+        "054b58157647aa737890b08d51204bf3126450ae4a60724cefb97f75e86eb6ab",
+        "0832484b42bf9e918be020b5a94bbce4a7e8ff2780f3ca622bd3b249e570c3cc",
+        "208f087c74b0c5f10a43532ab5776cdb6071bcf12ceef80e43274c2a4359967a",
+        "215fa700ab91f01541aa745566a20dc0390da357bb0737e4ebf33d0b70a5e230",
+        "2baf148b63e4e8927f5ec032c842db1d7bd64d75e16bf10e18c7d5af3afcc7a8",
+        "46ffe4f0665711e2f85683758b5737300be1d85776e9ea52a68623c712985b66",
+        "4ab32ade92b66ccab785e787ff722cdc4a613635d009b22289841a06f68069a1",
+        "6c1aa0344d3afdd2e884a03190f1e3534acd270ad2487a005d1a3d163273f8ae",
+        "6ec552ab31a742d146a74ddcc192ec281c716d97d506492e9bd104f6e8461424",
+        "778f1cf1ed3503294f36aa24d282e9b77e4c90645b36a656c90c0ad682f25408",
+        "871511843a09e506673c67a1ec7546400879f11271747f3612f2bfcbb0fe6e8e",
+        "986c909c9f0161d72be8047ec3e057c61f9a321022ab0136baf810a00c5a3ea4",
+        "a91db0d2f25f1076a7a74613905bc67397310ebcdfdb10c58775bf0242dea299",
+        "ad3587dde76dc714e525a93ccbc3b52ffb519cf3c96fc1ee6e5939c40a762cbc"
+      ],
+      "maintained_oracle": "check_staged_projected_observation",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 9,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 15,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-invariant-on-observation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 14,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "f47050ea533cd1b9945ac34ecadfda1fc7f129b50b3481e90a7b2c1419278d9c",
+              "component_path": [],
+              "implementation_hash": "59b0fb5402863611823ee54fc4b8404f8b4b4b12239f32d553c36635a78a8882",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-invariant-on-observation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 14,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 3
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "f47050ea533cd1b9945ac34ecadfda1fc7f129b50b3481e90a7b2c1419278d9c",
+              "component_path": [],
+              "implementation_hash": "59b0fb5402863611823ee54fc4b8404f8b4b4b12239f32d553c36635a78a8882",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 10
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 7,
+              "state_contract/write": 3
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 10
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 7,
+              "state_contract/write": 3
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 9,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 7
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 5,
+              "state_contract/write": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 7
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 5,
+              "state_contract/write": 2
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-invariant-on-observation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 8,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "20029f43c6e068c07f39920330d2c2bd0a57a10c081b23c28c4bf5d314ed206c",
+              "component_path": [],
+              "implementation_hash": "b77c0b147676d24885dc12b0b71a397060d66f24286e46e286f94e4714259157",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-invariant-on-observation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 8,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "20029f43c6e068c07f39920330d2c2bd0a57a10c081b23c28c4bf5d314ed206c",
+              "component_path": [],
+              "implementation_hash": "b77c0b147676d24885dc12b0b71a397060d66f24286e46e286f94e4714259157",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 9,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "unsupported-state-contract": 4
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 3,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "unsupported-state-contract": 4
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/VERIFIED": 6
+            },
+            "unsupported": {
+              "state_contract/operation_exit": 3,
+              "state_contract/write": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {
+            "state-invariant-on-observation": 1
+          },
+          "method": "verify_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 8,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": true,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "056e0e1b68026d429b16a432331a61628b4c7e5bfe75ce689d3729e1a1e5d0e7",
+              "component_path": [],
+              "implementation_hash": "6ee205e499c4fb50a28835556af73929c73057e189de57e92b3179a52d920835",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "state-invariant-on-observation": 1
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "state_compatibility_checks": {
+              "state_compatibility/VERIFIED": 2
+            },
+            "state_composition_checks": {
+              "VERIFIED": 1
+            },
+            "state_construction_checks": {
+              "structure_construction/operation_exit/VERIFIED": 2,
+              "structure_construction/write/VERIFIED": 1
+            },
+            "state_mutation_checks": {
+              "structure_mutation/observation/REJECTED": 1,
+              "structure_mutation/observation/VERIFIED": 8,
+              "structure_mutation/operation_exit/VERIFIED": 3,
+              "structure_mutation/write/VERIFIED": 2
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": [
+            {
+              "after": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "before": {
+                "left.base.lower": 1,
+                "left.base.upper": 0
+              },
+              "callee_impl_hash": "056e0e1b68026d429b16a432331a61628b4c7e5bfe75ce689d3729e1a1e5d0e7",
+              "component_path": [],
+              "implementation_hash": "6ee205e499c4fb50a28835556af73929c73057e189de57e92b3179a52d920835",
+              "kind": "state-invariant-on-observation",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            }
+          ]
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/state_observation_target.py",
+      "test_source_sha256": "95056e4b2c139a9f0b772e87f3a4cbb8cd6a32f375e65e43bb487b0dfcf5b11d"
+    },
+    "pointer-provenance": {
+      "distinct_operation_batch_hashes": [
+        "1693fa3662cd0745b4a6c7028b7a2e902528707fd232198c3e968aae38e1b613",
+        "a339a450d9722cdb94a798847f754553406f192fe7f7c9d4d58242b64be04adb",
+        "ad567e732babe8aa3eb9ee637380f916a7035180c154112fc6fcd13ca56910fb",
+        "c939888c394a714e75f706cb3a40b9237f7558e39f6034e671194dad89fec2c7"
+      ],
+      "maintained_oracle": "check_errno_provenance",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "pointer_origin_checks": {
+              "body_conformance/VERIFIED": 1,
+              "public_refinement/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": true,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {
+            "pointer-origin": 2
+          },
+          "method": "commit_workspace",
+          "proof_sections": {
+            "pointer_origin_checks": {
+              "body_conformance/REJECTED": 1,
+              "public_refinement/REJECTED": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "REJECTED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "primitive_boundaries": {
+              "primitive_conformance/ASSUMED": 1
+            },
+            "unsupported": {
+              "body_conformance": 1,
+              "public_refinement": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "UNSUPPORTED",
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/errno_provenance_target.py",
+      "test_source_sha256": "ca4ae60ea7e74e6a5d7f4ae1f6b8c428eed6520e35113a74e25e3c69cebab595"
+    },
+    "sequence": {
+      "distinct_operation_batch_hashes": [
+        "09910688827797549be99096f13d1c8a13bc963a7a51013b40a99afecdc29661",
+        "0f8aa33c8a8eda735a0520908140410220d5b3ace1b85fb1fe9cc814d67d7f67",
+        "34677e045a27faae31dfb2f4ae3bd62b7c21b559dc87e5196e43ecb156a71734",
+        "3fe1a1d4465f130305e61bf9a4d847a9dea6f763eb4963fe3366ce2787eae9fc",
+        "446b4f63c9ee3396043705a999d299578f31a2a4b0d486c7a0c75248ca5774d0",
+        "49477b77872088c9cf13165a54104f477fc1f07f59b589d16f0861cc7b05c621",
+        "5fd5f7273114b6c93cc03aa4c2f7fc5aeead92a52927fdc8066cd5e40a5d4249",
+        "60101055b289d3e941335d8b34880b09ba82db3385970a717f701c01b436f5fd",
+        "643bdb61e797d77846ec60f70e733c38ed314e37e613520b127dff1c18ce0997",
+        "6588088d0d436132528e94e63157caa3fa95a6844c46073a0e7a5135d07660fc",
+        "86e6c4d44df392b066043df78534a529e712c6dcca4fcdff729eb423578f9ae6",
+        "ae47c61bc0690bb97a135ca2b3611055721618315cfba455aa1d239e3c9b6279",
+        "e1ba51bbd031cb302b8e7fcedfb59158ebfdd3b2dbe7f33c973d24ca52969222",
+        "f030eb69f0b4d4b7feed8160f331605f483867ec8140da9773c3bec559ae1c44",
+        "f9df75eb90c76b193f258c6de949daaf52fc51216a8563237967b663a9c64642",
+        "fb652737e60c5fe93f74e0b022b88352e58cbbf9dfaf02c3005e996027cc2fc8"
+      ],
+      "maintained_oracle": "check_byte_prefix",
+      "rpc_observations": [
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/VERIFIED": 1,
+              "public_refinement/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/VERIFIED": 1,
+              "public_refinement/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/UNKNOWN": 1,
+              "public_refinement/UNKNOWN": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNKNOWN",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/UNKNOWN": 1,
+              "public_refinement/UNKNOWN": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNKNOWN",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/UNKNOWN": 1,
+              "public_refinement/UNKNOWN": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNKNOWN",
+          "witnesses": []
+        },
+        {
+          "error_code": "VerificationFailed",
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/UNKNOWN": 1,
+              "public_refinement/UNKNOWN": 1
+            }
+          },
+          "rpc_success": false,
+          "status": "UNKNOWN",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "verify_workspace",
+          "proof_sections": {
+            "sequence_checks": {
+              "body_conformance/VERIFIED": 1,
+              "call_refinement/VERIFIED": 1
+            }
+          },
+          "rpc_success": true,
+          "status": "VERIFIED",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "BuildFailed",
+          "failure_kinds": {},
+          "method": "build_package",
+          "proof_sections": {},
+          "rpc_success": false,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "BuildFailed",
+          "failure_kinds": {},
+          "method": "build_package",
+          "proof_sections": {},
+          "rpc_success": false,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "BuildFailed",
+          "failure_kinds": {},
+          "method": "build_package",
+          "proof_sections": {},
+          "rpc_success": false,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "BuildFailed",
+          "failure_kinds": {},
+          "method": "build_package",
+          "proof_sections": {},
+          "rpc_success": false,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "build_package",
+          "optimize": false,
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "target": "linux-x86_64",
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "BuildFailed",
+          "failure_kinds": {},
+          "method": "build_package",
+          "proof_sections": {},
+          "rpc_success": false,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": null,
+          "failure_kinds": {},
+          "method": "commit_workspace",
+          "proof_sections": {},
+          "rpc_success": true,
+          "status": null,
+          "witnesses": []
+        },
+        {
+          "error_code": "BuildFailed",
+          "failure_kinds": {},
+          "method": "build_package",
+          "proof_sections": {},
+          "rpc_success": false,
+          "status": null,
+          "witnesses": []
+        }
+      ],
+      "source": "draft/build/server/tests/byte_prefix_target.py",
+      "test_source_sha256": "4a6523be37aec3a75a431ade8bd291cbd578f654c317b38b753d6e8d853ea558"
+    }
+  },
+  "prior_inputs": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "research/formal-verification/RT-33/NATIVE-VCG-BASELINE-01/evidence.json": "053d1ab889c9328efd6700764c9924c6cc170f5b6dfbd6120e5935d496880384",
+    "research/formal-verification/RT-36/TOOLCHAIN-VERDICTS-01/evidence.json": "c70ab526a2e4fac9e3e830216b2a65f0f618c7c246e37638987d3554ab6ba0fe"
+  },
+  "python": "3.12.14",
+  "revision": "313ef05789dc3d98fbfc567f73fe8e853586118f",
+  "route_inventory": {
+    "draft/src/server/lib.rs": {
+      "line_index": {
+        "fn check_plan(": [
+          2182
+        ],
+        "fn prepare_backend(": [
+          1511
+        ],
+        "primitive_boundaries": [
+          267,
+          2176,
+          2210,
+          2217,
+          2222,
+          2298,
+          2301
+        ],
+        "primitive_contracts::Boundaries": [
+          1572
+        ],
+        "prove_imported_cleanup_call": [
+          1474
+        ],
+        "prove_own_cleanup_provider": [
+          1469
+        ],
+        "sequence_checks": [
+          270,
+          1223,
+          1568,
+          1984,
+          2177,
+          2197,
+          2201,
+          2202,
+          2204,
+          2225,
+          2303
+        ],
+        "syscall_contracts::Boundaries": [
+          1573
+        ]
+      },
+      "sha256": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead"
+    },
+    "draft/src/server/scalar_backend.rs": {
+      "line_index": {
+        "boogie_verify::verify": [
+          523
+        ],
+        "concurrency_checks::run": [
+          691
+        ],
+        "floating_checks": [
+          584,
+          594
+        ],
+        "managed_region_checks": [
+          619,
+          649
+        ],
+        "record_result_checks": [
+          611
+        ],
+        "state_compatibility_checks": [
+          627
+        ],
+        "state_composition_checks": [
+          623
+        ],
+        "state_construction_checks": [
+          607
+        ],
+        "state_mutation_checks": [
+          615
+        ]
+      },
+      "sha256": "63d6a0e6f3c36fdab69cd7cc147e91878ea6c49fda133f017ca5d0d8b873e289"
+    },
+    "draft/src/server/verification_report.rs": {
+      "line_index": {
+        "body_conformance": [
+          93
+        ],
+        "call_refinement": [
+          146,
+          217,
+          230,
+          247,
+          264
+        ],
+        "callee_precondition": [
+          141
+        ],
+        "floating_checks": [
+          271,
+          320
+        ],
+        "pointer_origin_checks": [
+          243
+        ],
+        "public_refinement": [
+          119,
+          157,
+          216,
+          229,
+          246,
+          263,
+          297
+        ]
+      },
+      "sha256": "9ca74b83f3c94524f2cddf5ec6ed1a164bec0f3b8230e64d5878c6e4df6e63af"
+    }
+  },
+  "rpc_counts": {
+    "build_package": 57,
+    "commit_workspace": 90,
+    "verify_workspace": 83
+  },
+  "tools": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

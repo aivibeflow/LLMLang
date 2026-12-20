@@ -1,0 +1,31 @@
+{
+  "experiment": "PROVIDER-AUTHORED-REBINDS-01",
+  "study": "provider-selection-races",
+  "criterion": "c2",
+  "baseline": "1f80e0fbeb075862c82a6f887099b363ade56b95",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "When an active contract edit makes an old provider choice ambiguous, which ordinary retained and explicitly authored rebind operations publish or refuse?",
+  "target": "linux-x86_64",
+  "seeds": [37, 91],
+  "providers": {
+    "fallback": {"value": 41, "canonicalBody": "{ return 41i32; }"},
+    "arch": {"value": 42, "canonicalBody": "{ return 42i32; }"},
+    "os": {"value": 43, "canonicalBody": "{ return 43i32; }"},
+    "exact": {"value": 44, "canonicalBody": "{ return 44i32; }"},
+    "new_fallback": {"value": 46, "canonicalBody": "{ return 46i32; }"}
+  },
+  "schedule": [
+    "Discover 42 under v1 at bound 40. Open that snapshot for a current contract edit. Raise bound to 42, replace the fallback with 46 and add the Linux provider returning 43. Publish v2 and compare it to the retained v1 snapshot.",
+    "Open a distinct workspace from v1 after publication of v2. Replace the architecture row with 44 under an expected old provider of 42. Attempt to publish as v1. Publish the same retained edit under new version retained-3.",
+    "Replay the old 42 as advisory evidence. Verify current v2 has a 42/43 tie. The fixture author explicitly chooses provider arch for the exact target row. First stage a new active version with no exact row. Try the stale workspace revision and then the wrong exact-row expectation. Finally submit the current revision and expected absence of that exact row and publish active-3."
+  ],
+  "authored_choice": {"implementation_label": "arch", "arch": "x86_64", "os": "linux", "expected_implementation": null},
+  "falsifiers": {
+    "retained": "Accepting reuse of the published version label for different contents, mutating retained v1 or current v2, or failing to publish the compatible independent retained version falsifies the expected separation.",
+    "advisory": "Showing a unique public selected provider in the tied active v2, accepting either stale compare-and-set control, silently choosing a provider, or publishing an exact row with the wrong identity or contract falsifies the authored-policy prediction.",
+    "automatic": "A supported authoring path that directly and automatically binds from a candidate-only refresh would falsify the source scope assessment and require its own replay. The fixture author decision is separate from any automatic policy."
+  },
+  "oracle": "Independently rank inspected SPG rows by both target axes, compare constant bodies against public lower bounds, match published implementation and contract hashes, and reread v1 and v2 around each authoring path.",
+  "bounds": "One local daemon, two ordinary MCP clients, one target and scalar operation, two seeds. No new native build, no weakened gates, no automatic selection route enabled and no human-participant experiment."
+}

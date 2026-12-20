@@ -1,0 +1,16 @@
+module Transfer
+  use int.Int
+  let permission (a amount fail: int) : int
+    requires { 0 <= a /\ a <= 4 /\ 0 <= amount /\ amount <= 4 /\ 0 <= fail /\ fail <= 1 }
+    ensures { ((a < amount \/ fail <> 0) /\ result = 0) \/ ((a >= amount /\ fail = 0) /\ result = 1) }
+  = if a < amount then 0 else if fail <> 0 then 0 else 1
+
+  let transfer (a b amount fail reserve: int) : int
+    requires { 0 <= a /\ a <= 3 /\ 0 <= b /\ b <= 3 /\
+                0 <= amount /\ amount <= 4 /\ 0 <= fail /\ fail <= 1 /\ 0 <= reserve /\ reserve <= 1 }
+    ensures { ((a < amount \/ fail <> 0) /\ a*16 + b*2 <= result /\ result <= a*16 + b*2 + 1) \/
+               ((a >= amount /\ fail = 0) /\ 64 + (a - amount)*16 + (b + amount)*2 <= result /\ result <= 64 + (a - amount)*16 + (b + amount)*2 + 1) }
+  = let permit = permission a amount fail in
+    if permit = 0 then (a*16 + b*2 + reserve)
+    else 64 + (a - amount)*16 + (b + amount)*2 + 1 - reserve
+end

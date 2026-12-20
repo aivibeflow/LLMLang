@@ -1,0 +1,21 @@
+{
+  "id": "UNOPTIMIZED-SHARED-ELF-01",
+  "study": "build-action-authority",
+  "criterion": "c2",
+  "baseline": "ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+  "candidate_inputs": "The normal delivery boundary r4 exact C shared fixture and prepared compiler/Toolchain binaries, using two fresh ordinary catalogs per seed. Run ordinary optimized and unoptimized builds once per catalog.",
+  "question": "Can the ordinary same-snapshot unoptimized ELF difference be separated into independently replayable compiler path inputs, and do differing bytes lie in a loader mapped range or only in file metadata?",
+  "checks": [
+    "Capture the ordinary native compiler source before invocation, complete argv, working directory, exact returned artifact and C header, tool identities, and an independent native call to the named ABI entry. Observe two ordinary catalogs without rewriting their compiler command.",
+    "Replay the generated compiler input at the same paths twice and compare an independent change of absolute input pathname, compiler working directory or output pathname with all other explicit inputs held fixed. Use a remapped two-root comparison as a detached control. Repeat all controls for unoptimized and optimized profiles.",
+    "Parse ELF64 little-endian section and program ranges with a direct byte reader. Cross-check file extents against the established GNU reader and count exact byte differences, changed sections and bytes within PT_LOAD ranges. Keep note and build-ID bytes visible. Distinguish exact equality, structural containment and one native observation.",
+    "Run two seeds with exact tool/version pins. Preserve raw ordinary and direct artifact identities and locations, exact stable source, section or segment identities and comparisons. Paths may make raw receipts vary. Disclose that names and association alone cannot identify compiler internals or establish equivalent executable behavior."
+  ],
+  "falsifiers": [
+    "Different captured sources, effective arguments or native scalar observations invalidate a path-only comparison for the corresponding pair.",
+    "If repeat at the same paths differs, report uncontrolled local variation and do not isolate a single path as sufficient unless replicated under that noise.",
+    "If changing a path does not reproduce a byte difference, report unchanged for its scope. If remapping fails, retain the remaining difference.",
+    "If exact difference positions fall outside PT_LOAD ranges, do not report changed loaded bytes. If ranges shift, derive containment separately for both artifacts and report layout differences."
+  ],
+  "limits": "One Linux x86-64 C shared fixture and pinned Toolchain/compiler/linker. No altered native build entry point or remote admission; no criterion closure for maintained remote action-result authorization or dependency discovery."
+}

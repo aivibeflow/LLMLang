@@ -1,0 +1,6 @@
+{
+ "old_worker":{"canonicalBody":"{ if demand { let entry = record::rt20_bound_provider::Entry { value: 7i64 }; let bound = bind_method(&entry, \"read\"); call_bound(bound) } else { 11i64 } }"},
+ "new_worker":{"canonicalBody":"{ if demand { match builtin::task_offload_i64(move || rt20_bound_consumer::bound_host()).await { Some(receipt) => receipt.value, None => -3i64 } } else { 11i64 } }"},
+ "new_host":{"canonicalBody":"{ let entry = record::rt20_bound_provider::Entry { value: 7i64 }; let bound = bind_method(&entry, \"read\"); let result = call_bound(bound); rt20_bound_consumer::event_c(3i32); result }"},
+ "entrypoint":{"canonicalBody":"{ rt20_bound_consumer::event_c(1i32); match builtin::task_run_pair_i64(rt20_bound_consumer::worker(false), rt20_bound_consumer::sibling()) { Some(pair) if pair.first == 11i64 && pair.second == 17i64 => (), _ => return 99 }; rt20_bound_consumer::event_c(2i32); match builtin::task_run_pair_i64(rt20_bound_consumer::worker(true), rt20_bound_consumer::sibling()) { Some(pair) if pair.second == 17i64 && pair.first == 7i64 => 7, Some(pair) if pair.second == 17i64 && pair.first == 23i64 => 23, _ => 99 } }"}
+}

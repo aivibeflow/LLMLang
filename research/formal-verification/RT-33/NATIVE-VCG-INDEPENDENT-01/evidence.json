@@ -1,0 +1,127 @@
+{
+  "bound_queries": 23,
+  "direct_query_receipt_sha256": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482",
+  "generated_lean": "import Std\nset_option maxHeartbeats 4000000\ndef q_changed_guard_cut (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((n \u2264 (0 : Int)) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac (n = (if (n < (0 : Int)) then n else (n + (1 : Int))))))) \u2228 (((\u00ac (n \u2264 (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac ((n + (1 : Int)) = (if (n < (0 : Int)) then n else (n + (1 : Int))))))) \u2228 (((\u00ac (n \u2264 (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))) \u2227 (\u00ac (n = (9223372036854775807 : Int)))))\ntheorem checked_changed_guard_cut_cvc5 : q_changed_guard_cut (0 : Int) := by\n  unfold q_changed_guard_cut\n  decide\ntheorem checked_changed_guard_cut_z3 : q_changed_guard_cut (0 : Int) := by\n  unfold q_changed_guard_cut\n  decide\ndef q_duplicate_normal (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))\ntheorem checked_duplicate_normal_cvc5 : q_duplicate_normal (0 : Int) := by\n  unfold q_duplicate_normal\n  decide\ntheorem checked_duplicate_normal_z3 : q_duplicate_normal (-9223372036854775808 : Int) := by\n  unfold q_duplicate_normal\n  decide\ndef q_guarded_admitted_overflow (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 ((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))\ntheorem checked_guarded_admitted_overflow_unsat (n : Int) : \u00ac q_guarded_admitted_overflow n := by\n  unfold q_guarded_admitted_overflow\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_guarded_agrees (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((n < (0 : Int)) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac (n = (if (n < (0 : Int)) then n else (n + (1 : Int))))))) \u2228 (((\u00ac (n < (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac ((n + (1 : Int)) = (if (n < (0 : Int)) then n else (n + (1 : Int))))))) \u2228 (((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))) \u2227 (\u00ac (n = (9223372036854775807 : Int)))))\ntheorem checked_guarded_agrees_unsat (n : Int) : \u00ac q_guarded_agrees n := by\n  unfold q_guarded_agrees\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_guarded_coverage (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac ((n < (0 : Int)) \u2228 ((\u00ac (n < (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2228 ((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))))\ntheorem checked_guarded_coverage_unsat (n : Int) : \u00ac q_guarded_coverage n := by\n  unfold q_guarded_coverage\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_guarded_disjoint (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((n < (0 : Int)) \u2227 ((\u00ac (n < (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))) \u2228 ((n < (0 : Int)) \u2227 ((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))) \u2228 (((\u00ac (n < (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 ((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))))\ntheorem checked_guarded_disjoint_unsat (n : Int) : \u00ac q_guarded_disjoint n := by\n  unfold q_guarded_disjoint\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_guarded_path_0 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (n < (0 : Int))\ntheorem checked_guarded_path_0_cvc5 : q_guarded_path_0 (-1 : Int) := by\n  unfold q_guarded_path_0\n  decide\ntheorem checked_guarded_path_0_z3 : q_guarded_path_0 (-9223372036854775808 : Int) := by\n  unfold q_guarded_path_0\n  decide\ndef q_guarded_path_1 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 ((\u00ac (n < (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem checked_guarded_path_1_cvc5 : q_guarded_path_1 (0 : Int) := by\n  unfold q_guarded_path_1\n  decide\ntheorem checked_guarded_path_1_z3 : q_guarded_path_1 (0 : Int) := by\n  unfold q_guarded_path_1\n  decide\ndef q_guarded_path_2 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 ((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))\ntheorem checked_guarded_path_2_cvc5 : q_guarded_path_2 (9223372036854775807 : Int) := by\n  unfold q_guarded_path_2\n  decide\ntheorem checked_guarded_path_2_z3 : q_guarded_path_2 (9223372036854775807 : Int) := by\n  unfold q_guarded_path_2\n  decide\ndef q_increment_admitted_overflow (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775806 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem checked_increment_admitted_overflow_unsat (n : Int) : \u00ac q_increment_admitted_overflow n := by\n  unfold q_increment_admitted_overflow\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_increment_agrees (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac ((n + (1 : Int)) = (n + (1 : Int)))))) \u2228 ((\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 (\u00ac (n = (9223372036854775807 : Int)))))\ntheorem checked_increment_agrees_unsat (n : Int) : \u00ac q_increment_agrees n := by\n  unfold q_increment_agrees\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_increment_coverage (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac ((((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))) \u2228 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))))\ntheorem checked_increment_coverage_unsat (n : Int) : \u00ac q_increment_coverage n := by\n  unfold q_increment_coverage\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_increment_disjoint (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 ((((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))\ntheorem checked_increment_disjoint_unsat (n : Int) : \u00ac q_increment_disjoint n := by\n  unfold q_increment_disjoint\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_increment_path_0 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))\ntheorem checked_increment_path_0_cvc5 : q_increment_path_0 (0 : Int) := by\n  unfold q_increment_path_0\n  decide\ntheorem checked_increment_path_0_z3 : q_increment_path_0 (-9223372036854775808 : Int) := by\n  unfold q_increment_path_0\n  decide\ndef q_increment_path_1 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem checked_increment_path_1_cvc5 : q_increment_path_1 (9223372036854775807 : Int) := by\n  unfold q_increment_path_1\n  decide\ntheorem checked_increment_path_1_z3 : q_increment_path_1 (9223372036854775807 : Int) := by\n  unfold q_increment_path_1\n  decide\ndef q_missing_overflow (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem checked_missing_overflow_cvc5 : q_missing_overflow (9223372036854775807 : Int) := by\n  unfold q_missing_overflow\n  decide\ntheorem checked_missing_overflow_z3 : q_missing_overflow (9223372036854775807 : Int) := by\n  unfold q_missing_overflow\n  decide\ndef q_pretend_success (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac ((n + (1 : Int)) = (n + (1 : Int)))))) \u2228 ((\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 ((n = (9223372036854775807 : Int)) \u2228 (\u00ac ((n + (1 : Int)) = (n + (1 : Int)))))))\ntheorem checked_pretend_success_cvc5 : q_pretend_success (9223372036854775807 : Int) := by\n  unfold q_pretend_success\n  decide\ntheorem checked_pretend_success_z3 : q_pretend_success (9223372036854775807 : Int) := by\n  unfold q_pretend_success\n  decide\ndef q_saturating_agrees (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((n = (9223372036854775807 : Int)) \u2227 (False \u2228 (\u00ac (n = (if (n = (9223372036854775807 : Int)) then n else (n + (1 : Int))))))) \u2228 (((\u00ac (n = (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 (False \u2228 (\u00ac ((n + (1 : Int)) = (if (n = (9223372036854775807 : Int)) then n else (n + (1 : Int))))))) \u2228 (((\u00ac (n = (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))) \u2227 (\u00ac False)))\ntheorem checked_saturating_agrees_unsat (n : Int) : \u00ac q_saturating_agrees n := by\n  unfold q_saturating_agrees\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_saturating_coverage (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (\u00ac ((n = (9223372036854775807 : Int)) \u2228 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2228 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))))\ntheorem checked_saturating_coverage_unsat (n : Int) : \u00ac q_saturating_coverage n := by\n  unfold q_saturating_coverage\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_saturating_disjoint (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (((n = (9223372036854775807 : Int)) \u2227 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))) \u2228 ((n = (9223372036854775807 : Int)) \u2227 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))) \u2228 (((\u00ac (n = (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))) \u2227 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))))\ntheorem checked_saturating_disjoint_unsat (n : Int) : \u00ac q_saturating_disjoint n := by\n  unfold q_saturating_disjoint\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\ndef q_saturating_path_0 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 (n = (9223372036854775807 : Int))\ntheorem checked_saturating_path_0_cvc5 : q_saturating_path_0 (9223372036854775807 : Int) := by\n  unfold q_saturating_path_0\n  decide\ntheorem checked_saturating_path_0_z3 : q_saturating_path_0 (9223372036854775807 : Int) := by\n  unfold q_saturating_path_0\n  decide\ndef q_saturating_path_1 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))\ntheorem checked_saturating_path_1_cvc5 : q_saturating_path_1 (0 : Int) := by\n  unfold q_saturating_path_1\n  decide\ntheorem checked_saturating_path_1_z3 : q_saturating_path_1 (-8646911284551352320 : Int) := by\n  unfold q_saturating_path_1\n  decide\ndef q_saturating_path_2 (n : Int) : Prop := (((-9223372036854775808 : Int) \u2264 n) \u2227 (n \u2264 (9223372036854775807 : Int))) \u2227 ((\u00ac (n = (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))\ntheorem checked_saturating_path_2_unsat (n : Int) : \u00ac q_saturating_path_2 n := by\n  unfold q_saturating_path_2\n  intro h\n  repeat' first | split at h | (simp_all <;> omega)\n#print axioms checked_changed_guard_cut_cvc5\n#print axioms checked_changed_guard_cut_z3\n#print axioms checked_duplicate_normal_cvc5\n#print axioms checked_duplicate_normal_z3\n#print axioms checked_guarded_admitted_overflow_unsat\n#print axioms checked_guarded_agrees_unsat\n#print axioms checked_guarded_coverage_unsat\n#print axioms checked_guarded_disjoint_unsat\n#print axioms checked_guarded_path_0_cvc5\n#print axioms checked_guarded_path_0_z3\n#print axioms checked_guarded_path_1_cvc5\n#print axioms checked_guarded_path_1_z3\n#print axioms checked_guarded_path_2_cvc5\n#print axioms checked_guarded_path_2_z3\n#print axioms checked_increment_admitted_overflow_unsat\n#print axioms checked_increment_agrees_unsat\n#print axioms checked_increment_coverage_unsat\n#print axioms checked_increment_disjoint_unsat\n#print axioms checked_increment_path_0_cvc5\n#print axioms checked_increment_path_0_z3\n#print axioms checked_increment_path_1_cvc5\n#print axioms checked_increment_path_1_z3\n#print axioms checked_missing_overflow_cvc5\n#print axioms checked_missing_overflow_z3\n#print axioms checked_pretend_success_cvc5\n#print axioms checked_pretend_success_z3\n#print axioms checked_saturating_agrees_unsat\n#print axioms checked_saturating_coverage_unsat\n#print axioms checked_saturating_disjoint_unsat\n#print axioms checked_saturating_path_0_cvc5\n#print axioms checked_saturating_path_0_z3\n#print axioms checked_saturating_path_1_cvc5\n#print axioms checked_saturating_path_1_z3\n#print axioms checked_saturating_path_2_unsat\n",
+  "generated_lean_sha256": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+  "kernel_axioms": {
+    "checked_changed_guard_cut_cvc5": [],
+    "checked_changed_guard_cut_z3": [],
+    "checked_duplicate_normal_cvc5": [],
+    "checked_duplicate_normal_z3": [],
+    "checked_guarded_admitted_overflow_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_guarded_agrees_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_guarded_coverage_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_guarded_disjoint_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_guarded_path_0_cvc5": [],
+    "checked_guarded_path_0_z3": [],
+    "checked_guarded_path_1_cvc5": [],
+    "checked_guarded_path_1_z3": [],
+    "checked_guarded_path_2_cvc5": [],
+    "checked_guarded_path_2_z3": [],
+    "checked_increment_admitted_overflow_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_increment_agrees_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_increment_coverage_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_increment_disjoint_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_increment_path_0_cvc5": [],
+    "checked_increment_path_0_z3": [],
+    "checked_increment_path_1_cvc5": [],
+    "checked_increment_path_1_z3": [],
+    "checked_missing_overflow_cvc5": [],
+    "checked_missing_overflow_z3": [],
+    "checked_pretend_success_cvc5": [],
+    "checked_pretend_success_z3": [],
+    "checked_saturating_agrees_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_saturating_coverage_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_saturating_disjoint_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "checked_saturating_path_0_cvc5": [],
+    "checked_saturating_path_0_z3": [],
+    "checked_saturating_path_1_cvc5": [],
+    "checked_saturating_path_1_z3": [],
+    "checked_saturating_path_2_unsat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "python": "3.12.14",
+  "refusal_controls": {
+    "ill_sorted": {
+      "refused": "wrong operand sort or arity",
+      "sha256": "24198defaba1fe577383299d6994214a08e525df558e9e127e71e24538ad1e29",
+      "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert true)\n(assert (= n true))\n(check-sat)\n"
+    },
+    "inserted_assumption": {
+      "refused": "unexpected scope or declarations",
+      "sha256": "9505a78c9f043b49b5e5d0ac1b591fb6418064e03d6313fd9741702501292297",
+      "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(assert true)\n(check-sat)\n"
+    },
+    "narrowed_domain": {
+      "refused": "wire changes the bound domain or formula",
+      "sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+      "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n"
+    },
+    "reject_stale_sat_as_unsat": {
+      "counterexample_proof_text": "theorem invalid (n : Int) : \u00ac q_missing_overflow n := by\n  unfold q_missing_overflow\n  intro h\n  omega\n",
+      "proof_source_sha256": "a1fc7f6bafd2b51bd4b7b2317a5e6b8720fd260643c3e7b11bb5d031db1a3d72",
+      "refused": true
+    },
+    "reject_wrong_boundary_witness": {
+      "counterexample_proof_text": "theorem invalid : q_missing_overflow (0 : Int) := by\n  unfold q_missing_overflow\n  decide\n",
+      "proof_source_sha256": "b1a005d5cde3c9fb9ee6b0cca543de3053ef0b128bc03d7f69cdc35af657ddb5",
+      "refused": true
+    },
+    "replaced_polarity": {
+      "refused": "wire changes the bound domain or formula",
+      "sha256": "3c6df7262e0acd335334659861a9190308791f998e63710afddb9cc8af99b774",
+      "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (not (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n"
+    }
+  },
+  "scope": "checked exact statements, no imported solver certificate",
+  "source_revision": "d9d760fdedca3eae745b0fc0c950a2a18bcf9698"
+}

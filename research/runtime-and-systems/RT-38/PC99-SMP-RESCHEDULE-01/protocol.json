@@ -1,0 +1,46 @@
+{
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "bounded_scratch": "Reuse downloaded source and tools. Use at most one scratch compiler/build subdirectory at a time and sparse ISO media. No new downloads.",
+  "checks": {
+    "controls": "Reject offline wrong send mask, wrong receiving CPU and wrong child marker. Whole available startup and boot artifact scope retained. No fault, concurrent contention proof, remote-call acknowledgement proof, or physical-hardware claim.",
+    "local": "Use matched root-task variant with affinity 0 and child still below root priority. It reaches root Resume return on CPU0 and shows no dispatch, IPI or child checkpoint before that return. A zero-mask scheduler checkpoint may occur.",
+    "remote": "At the actual Resume phase, observe the CPU0 dispatch mask 2 and non-blocking PC99 reschedule IRQ, detect linked vector 159 on CPU1, and observe a child ring-3 marker on CPU1. Root normal API return may interleave with delivery. The debugger must not supply the interrupt.",
+    "setup": "Use one boot-granted ordinary RAM descriptor to create and configure an inert legacy non-MCS child TCB, set it below root priority, temporarily stop before Resume after a successful SetAffinity, and collect ordinary API status and descriptor counts."
+  },
+  "criterion": "c2",
+  "id": "RT38-PC99-SMP-RESCHEDULE-01",
+  "inputs": {
+    "PC99-SMP-STARTUP-01/check.py": "528e617253088473260a7faca9383427b3112391d9d80bee521173f9a6871963",
+    "PC99-SMP-STARTUP-01/evidence.json": "b0f7459df41ea6fc245a735dfc91f7b2db3d259e5085be9b7f0703d9452213e0",
+    "PC99-SMP-STARTUP-01/protocol.json": "d14223a9b1d1288a0b79a2fb6b35d2be1e55b9462f22963bbaa27380c770385b",
+    "PC99-TWO-READY-QUEUE-01/REPORT.md": "b381d2c258af34c190ef0e84fb2661e9eb8b649e250aa7b95343bacaf3cfd1ac",
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "original_smp_elf_sha256": "60cee20b52506dea17826329f74380a636d3eb8498b68966a0d831e449e3e914",
+  "profiles": {
+    "capacity128": "Same generated two-node kernel configuration with stock KernelMaxNumBootinfoUntypedCaps=128 only, pinned distinct ELF and generated user ABI.",
+    "original": "Earlier exact stock two-node image, default BootInfo capacity 50; try the ordinary RAM prerequisite independently."
+  },
+  "question": "Does a normal low-priority child assigned to the idle application processor, then resumed by the boot task on CPU0, cause linked non-blocking reschedule IPI dispatch on CPU0, ordinary vector delivery on CPU1 and actual ring-3 execution on CPU1?",
+  "source_blobs": {
+    "config.cmake": "8338d84c3261e6da9cb31d564ea4ff8801e4fae0",
+    "configs/X64_verified.cmake": "33435fa89ffa69ddb1dce53ff9201f01bb60f3ac",
+    "include/plat/pc99/plat/machine.h": "aebcb55106763afedbe80b0cd22ccfd71952f24d",
+    "libsel4/include/interfaces/object-api.xml": "cb4c00001a3d374e73178c0d2bb6214c9885d15d",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4",
+    "src/arch/x86/smp/ipi.c": "b67248941cc300f20cce16713c67ac63d43ff395",
+    "src/kernel/boot.c": "412e1b1dbfcb53716f571935cb6753bcc69c9642",
+    "src/kernel/thread.c": "581327f645df5530f67c176c045bfe45453d3172",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170",
+    "src/smp/ipi.c": "b79610e797c4f1aaff67f3f9e1f476ae9939f533"
+  },
+  "source_tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "study": "x64-m5-smp-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

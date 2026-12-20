@@ -1,0 +1,2641 @@
+{
+  "baseline": "fd6679dbd01e24888af6f6d884cb9a669ceace8d",
+  "input_blobs": {
+    "FEATURE-REGISTRY.md": "a82cc6cc08c1851dbae7fc9a5eb385cc7e86eed8",
+    "PLAN.md": "472e9b901dc58639c527a86616fc363f792ff1d0",
+    "RESEARCH.md": "f16a5c4a12d2bbcde07b716009ad9928d079939e",
+    "research/research-management/RESEARCH-DEPENDENCY-MAP.md": "c92414e00fb4c1514e5bcb666fec8f7604ed85ec",
+    "research/research-management/RESEARCH-TAXONOMY.md": "8ca619587e726067c14838b439e9a546d80a28ef",
+    "research/research-management/RESEARCH-OPTION-MATRIX-01.md": "b65647a874b38e5b8fc807f5eb61fd341dd4cf41"
+  },
+  "coverage": {
+    "features": 144,
+    "feature_classes": {
+      "Conditional": 116,
+      "Compatible": 16,
+      "Unresolved": 11,
+      "Not Selected": 1
+    },
+    "dependency_edges_indexed": 264,
+    "open_questions_indexed": 29,
+    "explicit_group_assessments": 26,
+    "explicit_pair_assessments": 18,
+    "pairs_default_unresolved": 10278,
+    "pair_default_rule": "Unresolved unless explicitly evaluated as a pair. Group findings have their own scope."
+  },
+  "assessments": [
+    {
+      "feature": "F-PROD-001",
+      "class": "Conditional",
+      "evidence": "AGENT",
+      "condition": "Workspace gates and synthetic rehearsals are usable. Matched live task success and adoption cost remain unmeasured.",
+      "title": "AI-native development workflow",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-PROD-002",
+      "class": "Compatible",
+      "evidence": "WORKLOAD",
+      "condition": "The pinned workload catalogue can drive acceptance checks while product priorities remain explicit inputs.",
+      "title": "Explicit product constraints and workloads",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-PROD-003",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Common admitted spans preserve the chosen observations. General bidirectional whole-program translation remains uncovered.",
+      "title": "Bidirectional semantic translation across C, C++, Go, Rust, and LLMLang",
+      "registry_status": "Proposed (Goal)"
+    },
+    {
+      "feature": "F-REQ-001",
+      "class": "Conditional",
+      "evidence": "CNL",
+      "condition": "Keep intent, inferred requirements and authorized requirements distinct until review resolves ambiguity.",
+      "title": "Requirements and intent model",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-REQ-002",
+      "class": "Conditional",
+      "evidence": "CNL",
+      "condition": "The closed typed IR corpus round-trips its admitted forms. Human coverage and unrestricted temporal clauses need separate evidence.",
+      "title": "Typed requirement representation",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-REQ-003",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "The verifier checks the implemented scalar subset. Effects, temporal assumptions and ownership require applicable backends and subjects.",
+      "title": "Behavioral contracts",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-REQ-004",
+      "class": "Conditional",
+      "evidence": "INVARIANTS",
+      "condition": "A consistency scope and governing contracts must identify affected structures. Full invariant syntax and heap alias coverage remain open.",
+      "title": "Structure invariants",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-REQ-005",
+      "class": "Conditional",
+      "evidence": "INVARIANTS",
+      "condition": "Refuse known contradictions and propagate unresolved obligations. Exact consistency requires a defined decidable fragment or sound incompleteness.",
+      "title": "Invariant composition and compatibility",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-REQ-006",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Temporary invalid states require scoped isolation and exact commit validation. A conserved scalar is insufficient for stale-state decisions.",
+      "title": "Deferred invariant checks and commit boundary",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-REQ-007",
+      "class": "Conditional",
+      "evidence": "CNL",
+      "condition": "Requirement provenance and authorization survive tested review-packet changes. Check that every applicable obligation has an exact evidence link.",
+      "title": "Requirement-to-evidence traceability",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-REQ-008",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Require both provided-contract conformance and public refinement against applicable inputs. Refuse stale or missing evidence when the policy requires proof.",
+      "title": "Public interface contracts and provider refinement",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-LANG-001",
+      "class": "Conditional",
+      "evidence": "PROFILES",
+      "condition": "Four source profiles agree on the finite ordered workload. The production syntax and source semantics require a common independent correspondence.",
+      "title": "Core computation and evaluation semantics",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-002",
+      "class": "Conditional",
+      "evidence": "PROFILES",
+      "condition": "Keep error and cleanup order observable under the closed resource model. General failure composition and foreign premises remain open.",
+      "title": "Error and failure semantics",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-003",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Bleed-through between source arithmetic and backend undefined behavior requires explicit checks. Strings and Unicode need independent profile coverage.",
+      "title": "Numeric and string semantics",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-004",
+      "class": "Conditional",
+      "evidence": "SYNTAX",
+      "condition": "Parsed forms and diagnostics have bounded coverage. A selected syntax and source/graph round-trip need broader validation.",
+      "title": "Names, scopes, and source syntax",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-005",
+      "class": "Conditional",
+      "evidence": "PROFILES",
+      "condition": "Admitted annotated programs check types and ordered effects. General inference, subtyping and boundary representability remain open.",
+      "title": "Static type system",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-006",
+      "class": "Unresolved",
+      "evidence": "TYPES",
+      "condition": "Explicit distinct parent identities and invariant order are design candidates. No robust common layout and inheritance suite establishes feasibility.",
+      "title": "Structure inheritance",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-007",
+      "class": "Conditional",
+      "evidence": "TYPES",
+      "condition": "Composition can own child lifetimes with explicit initialization. Broader representation and failure interaction remain open.",
+      "title": "Structure composition",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-008",
+      "class": "Conditional",
+      "evidence": "TYPES",
+      "condition": "Represent partially initialized fields and run reverse successful cleanup. Exact foreign destructor obligations remain conditional.",
+      "title": "Explicit initialization and destruction",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-009",
+      "class": "Conditional",
+      "evidence": "RESOURCE",
+      "condition": "Track exact owning ranges, transfer and release through native boundaries. General alias and concurrency coverage remains open.",
+      "title": "Ownership, borrowing, copy, and move",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-010",
+      "class": "Unresolved",
+      "evidence": "TYPES",
+      "condition": "Explicit template arguments are representable in proposals. Common compile-time and specialization validation is missing.",
+      "title": "Templates with explicit arguments",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-011",
+      "class": "Unresolved",
+      "evidence": "TYPES",
+      "condition": "Template constraints depend on substitution and an applicable entailment backend.",
+      "title": "Template parameter constraints",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-012",
+      "class": "Unresolved",
+      "evidence": "TYPES",
+      "condition": "Specialization needs a unique selected body or explicit ambiguity, plus compatibility under edits.",
+      "title": "Full and partial specialization",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-LANG-013",
+      "class": "Conditional",
+      "evidence": "RESOURCE",
+      "condition": "Typed effects require completeness. Revocation before the mediated effect requires an applicable issuer check and serializing boundary.",
+      "title": "Effects and capabilities",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-014",
+      "class": "Conditional",
+      "evidence": "SCHEDULER",
+      "condition": "Ordered traces depend on permitted schedules and fairness. Production runtime and weak-memory generality remain open.",
+      "title": "Concurrency and memory model",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-015",
+      "class": "Conditional",
+      "evidence": "SCHEDULER",
+      "condition": "Publish after cleanup at the modeled boundary. Cancellation issued during cleanup has a distinct shipped acknowledgment.",
+      "title": "Async cancellation and cleanup",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-016",
+      "class": "Unresolved",
+      "evidence": "TYPES",
+      "condition": "Module scope and initialization ordering need an exact implementation and failure model.",
+      "title": "Modules and initialization",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-LANG-017",
+      "class": "Conditional",
+      "evidence": "TYPES",
+      "condition": "Finite admitted matches can be checked; variance, exhaustiveness under evolution and invalid wire tags need separate validation.",
+      "title": "Pattern matching and exhaustiveness",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-001",
+      "class": "Conditional",
+      "evidence": "IDENTITY",
+      "condition": "Use typed references and validate exact rows in the admitted Toolchain profile. General source correspondence remains open.",
+      "title": "Typed Semantic Program Graph",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-SPG-002",
+      "class": "Conditional",
+      "evidence": "CNL",
+      "condition": "Separate requirement and design views can coexist when mappings and authority are explicit.",
+      "title": "Specification, Design, and Implementation views",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-SPG-003",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Exact relation kinds preserve provider and contract edges. Missing opaque target edges cannot imply absence.",
+      "title": "Typed relationship model",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-004",
+      "class": "Compatible",
+      "evidence": "IDENTITY",
+      "condition": "Pinned implementation identities preserve source version across workspace edits in the accepted model and real replay.",
+      "title": "Immutable semantic versions",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-SPG-005",
+      "class": "Conditional",
+      "evidence": "IDENTITY",
+      "condition": "Continuity requires explicit lineage where rename, duplicate, split or merge is ambiguous.",
+      "title": "Stable logical identity and lineage",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-006",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Bind a versioned canonical encoding apart from physical storage. Cross-version evolution and arbitrary recursive input remain open.",
+      "title": "Content-addressed identity and canonical encoding",
+      "registry_status": "Decision pending"
+    },
+    {
+      "feature": "F-SPG-007",
+      "class": "Conditional",
+      "evidence": "IDENTITY",
+      "condition": "Keep operation requirements, exact implementation and proof subject distinct, with the final OpHash envelope open.",
+      "title": "Operation and implementation identity",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-008",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Use occurrence coordinates and input-state relevance for exact guarded calls; generated and private dynamic occurrences need separate scope.",
+      "title": "Occurrence and containment identity",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-009",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Bind evidence and provenance to exact subjects and roles. Applicability and authorization need independent policy.",
+      "title": "Provenance and evidence relations",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-010",
+      "class": "Compatible",
+      "evidence": "PUBLICATION",
+      "condition": "Immutable snapshots and revision-scoped edits coexist for the tested workspace protocol and separate publication gate.",
+      "title": "Semantic snapshots and change sets",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-SPG-011",
+      "class": "Conditional",
+      "evidence": "GIT",
+      "condition": "Semantic merge needs reconstruction, conflict handling and repository-wide validation beyond file merge.",
+      "title": "Semantic diff and three-way merge",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-012",
+      "class": "Conditional",
+      "evidence": "GIT",
+      "condition": "Ambiguity and incomplete context require a conflict or unknown response. Universal automatic resolution remains unsupported.",
+      "title": "Semantic conflict detection and resolution",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SPG-013",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Public names can expose exact versioned binding and require proved refinement; dynamic target completeness remains scoped.",
+      "title": "Public name resolution and exact provider binding",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-DEP-001",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Typed local, selected and import relations carry different roles with exact contract identities.",
+      "title": "Typed semantic dependency graph",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-DEP-002",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Use conservative fallback for incomplete callback, path or native link targets. Local exact closures can support reuse.",
+      "title": "Dependency completeness and conservative unknowns",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-DEP-003",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Reverse lookup uses verified scope and provenance. Missing dynamic targets limit absence claims.",
+      "title": "Reverse references and caller discovery",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-DEP-004",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Impact plans must bind current source and complete edge scope or retain conservative affected sets.",
+      "title": "Change impact analysis and planning",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-DEP-005",
+      "class": "Conditional",
+      "evidence": "IDENTITY",
+      "condition": "Per-call migration can retain an exact older provider when authorization, interface applicability and retained availability agree.",
+      "title": "Per-call-site compatibility and version splitting",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-DEP-006",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "Propagate changed semantic dependencies to the affected actions. Reuse requires an exact verified closure all the way to the entry.",
+      "title": "Hash propagation to entry points",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-VER-001",
+      "class": "Conditional",
+      "evidence": "PROFILES",
+      "condition": "The restricted executable semantics support bounded reference checks. General authoritative semantics remain open.",
+      "title": "Canonical formal semantics",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-002",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Separate precondition, conformance, refinement and unsupported query families in the implemented verifier.",
+      "title": "Proof obligations and verification conditions",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-003",
+      "class": "Conditional",
+      "evidence": "CERTIFICATES",
+      "condition": "Independent certificates and Lean proofs are scoped to checked inputs and assumptions. Source translation is a distinct premise.",
+      "title": "Independent proof checking",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-004",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Distinguish solver refusals, unknowns and checked counterexamples; check applicability before replay of a verdict.",
+      "title": "Solver integration",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-005",
+      "class": "Conditional",
+      "evidence": "CERTIFICATES",
+      "condition": "Restricted Lean and Logos replay supplies explicit trust evidence. Complete upstream replay and facility policy remain separate.",
+      "title": "Lean and Logos integration",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-006",
+      "class": "Conditional",
+      "evidence": "SCHEDULER",
+      "condition": "Model checking supports finite reachability and explicit fairness, with native correspondence required for scheduler claims.",
+      "title": "Formal model checking",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-007",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Require preservation of ordered effects, failure and resource observations, with separate target-specific guarantees.",
+      "title": "Translation and optimization correctness",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-008",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Statuses and source witness classification must survive transport and proof caching; assumptions remain visible.",
+      "title": "Explicit evidence status and provenance",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-VER-009",
+      "class": "Conditional",
+      "evidence": "CERTIFICATES",
+      "condition": "Use scoped source-to-model receipts with an explicit parser and correspondence boundary; general composition remains open.",
+      "title": "Verified SPG-to-Lean pipeline and compositional proof graph",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-010",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Obligation routing must record version, supported form and result status. Portfolio agreement alone remains bounded corroboration.",
+      "title": "Backend-independent proof planning and orchestration",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-011",
+      "class": "Conditional",
+      "evidence": "ACCOUNT",
+      "condition": "Restrict inference to an explicit resource and input model; measured counters and asymptotic proof are different guarantees.",
+      "title": "Automatic resource complexity inference and verification",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-VER-012",
+      "class": "Conditional",
+      "evidence": "PROOF",
+      "condition": "Foreign and model premises must be typed and visible, with discharge recorded separately from verdict.",
+      "title": "Explicit assumptions and conditional proof management",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TEST-001",
+      "class": "Compatible",
+      "evidence": "WORKLOAD",
+      "condition": "Finite contract properties and native behavior checks compose on the pinned pricing corpus.",
+      "title": "Contract- and property-based testing",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TEST-002",
+      "class": "Compatible",
+      "evidence": "SCHEDULER",
+      "condition": "Independent state observation and scenario replay can distinguish stale publication, lost wake and early cleanup settlement.",
+      "title": "Stateful and scenario testing",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TEST-003",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Differential evidence binds the independent oracle, admitted input, traces and target profile; coverage limits persist.",
+      "title": "Fuzzing and differential testing",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TEST-004",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "Split applicability and result reconstruction across evidence, verifier identity and exact dependency closure.",
+      "title": "Verification impact and evidence reuse",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-COMP-001",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Use explicit source inputs and typed lowering. External frontend parity and unsupported constructs require exact coverage.",
+      "title": "Source frontends and semantic analysis",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-COMP-002",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Ordered IR retains call traces and source diagnostics in the bounded native experiment.",
+      "title": "Semantic IR and ordered lowering",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-COMP-003",
+      "class": "Conditional",
+      "evidence": "PROFILES",
+      "condition": "Admit only constructs checked for the applicable ownership and effect profile. General cross-checking with the production verifier remains separate.",
+      "title": "Type, effect, ownership, and contract checking",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-COMP-004",
+      "class": "Conditional",
+      "evidence": "SYNTAX",
+      "condition": "Canonical diagnostics and renderer version boundaries must preserve claim subjects and responsible repair locations.",
+      "title": "Structured diagnostics",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-RUN-001",
+      "class": "Conditional",
+      "evidence": "PROFILES",
+      "condition": "Closed profile interpretation is feasible within the admitted constructs. Separate reference runtime and production completeness remain open.",
+      "title": "Interpreter or graph execution",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-RUN-002",
+      "class": "Unresolved",
+      "evidence": "TRANSLATION",
+      "condition": "A full VM profile and comparison with the common native corpus remain unavailable.",
+      "title": "Bytecode VM",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-RUN-003",
+      "class": "Compatible",
+      "evidence": "TRANSLATION",
+      "condition": "Native execution passes exact Linux comparison for the declared integer and ordered lowering cases.",
+      "title": "Native execution",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-RUN-004",
+      "class": "Conditional",
+      "evidence": "PLATFORM",
+      "condition": "POSIX facade and direct native syscall providers serve different target contracts; only tested calls and platforms carry evidence.",
+      "title": "POSIX system interface",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-RUN-005",
+      "class": "Conditional",
+      "evidence": "RESOURCE",
+      "condition": "Cleanup and returned ownership need scoped handling before terminal publication; non-hosted effects need applicable target evidence.",
+      "title": "Resource lifecycle and cleanup",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-BACK-001",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Backends may share an explicit semantic boundary with individually checked translation and capability refusals.",
+      "title": "Replaceable backend interface",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-BACK-002",
+      "class": "Conditional",
+      "evidence": "PLATFORM",
+      "condition": "Per-target language, ABI and toolchain versions determine observed compatibility. Whole-language mirroring remains prospective.",
+      "title": "Rust, Go, C/C++ and other target interop",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-BACK-003",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "LLVM AOT and JIT agree within scored profiles, with concrete bounds on overflow and memory assumptions.",
+      "title": "LLVM backend",
+      "registry_status": "Decision pending"
+    },
+    {
+      "feature": "F-BACK-004",
+      "class": "Unresolved",
+      "evidence": "WEB",
+      "condition": "Wasm imports, resource bounds and independently replayed caller/runtime correspondence remain open.",
+      "title": "WebAssembly target",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-BACK-005",
+      "class": "Unresolved",
+      "evidence": "WEB",
+      "condition": "One JavaScript representation control reproduces; deployment, runtime and atomic update remain proposed.",
+      "title": "LLMLang web deployment and browser JavaScript target",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-INTEROP-001",
+      "class": "Conditional",
+      "evidence": "PLATFORM",
+      "condition": "Exact ABI, symbol ownership, transferred lifetimes and applicable target SDK need separate receipts.",
+      "title": "FFI and ABI boundaries",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-BUILD-001",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "Retain the action's ordered typed roles and its output schema. Dynamic closure remains an open premise.",
+      "title": "Semantic action graph",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-BUILD-002",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "Separate semantic identity, action input identity and artifact bytes. Publication gates require authority behind applicability.",
+      "title": "Action Key and artifact identity",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-BUILD-003",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "Use exact current dependencies or recompute; measured production proof reuse and package-level native experiments are scoped.",
+      "title": "Incremental invalidation",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-BUILD-004",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "Local reusable results and simulated shared trust are tested within specific contexts. Remote writer policy and complete environment closure are open.",
+      "title": "Local, shared, and remote caches",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-STORE-001",
+      "class": "Compatible",
+      "evidence": "STORAGE",
+      "condition": "Reconstruct the bounded packaged snapshots and range reads from the authoritative archive.",
+      "title": "Git-reconstructible semantic state",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-002",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Aggregated framing and scalable lookup coexist in exercised v15\u2013v17 profiles. General update cost remains bounded by measurements.",
+      "title": "Aggregated multi-object SPG container layout",
+      "registry_status": "Accepted (scoped)"
+    },
+    {
+      "feature": "F-STORE-003",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Cache-first metadata requires complete reconstructible source and refusal on stale or malformed indexes.",
+      "title": "Cache-first record metadata",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-004",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Deterministic encoding requires explicit profile, canonical order, strict decoding and scoped reproducible test vectors.",
+      "title": "Deterministic serialization",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-005",
+      "class": "Compatible",
+      "evidence": "STORAGE",
+      "condition": "Indexed records, slices and large stored data have independently checked exact reads in the supported profiles.",
+      "title": "Independently addressable records and blocks",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-STORE-006",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Retain compression boundaries and range checks. Archive codec scalability and network cost need applicable measurements.",
+      "title": "Seekable/independent compression",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-STORE-007",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Observed Git storage and file histories support tested append/delete scopes; platform and workload breadth remain open.",
+      "title": "Git-efficient append/delete history",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-STORE-008",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Updates and deletion must preserve authoritative reconstructible history and exact index coverage.",
+      "title": "Explicit object update and deletion",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-009",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Indexes can be rebuilt from defined inputs; crash durability and incomplete source refusal depend on the profile.",
+      "title": "Recoverable indexes",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-010",
+      "class": "Compatible",
+      "evidence": "STORAGE",
+      "condition": "Equivalent admitted logical records can be reconstructed from multiple exact physical layouts while repository identities remain distinct.",
+      "title": "Semantic identity independent of physical layout",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-011",
+      "class": "Conditional",
+      "evidence": "STORAGE",
+      "condition": "Scale counts and timings support measured bounds only; compaction and broader asymptotic cost need separate validation.",
+      "title": "Bounded storage and compaction complexity",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-STORE-012",
+      "class": "Conditional",
+      "evidence": "GIT",
+      "condition": "Require semantic validation of a whole graph after per-file handling and preserve explicit conflicts.",
+      "title": "Semantic-merge-only SPG integration",
+      "registry_status": "Required (research contract)"
+    },
+    {
+      "feature": "F-GIT-001",
+      "class": "Compatible",
+      "evidence": "GIT",
+      "condition": "Canonical export and reconstructible state coexist with ordinary Git trees in tested workflows and accepted ADR scope.",
+      "title": "Git repository integration",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-GIT-002",
+      "class": "Conditional",
+      "evidence": "GIT",
+      "condition": "Drivers can mediate individual files; whole-repository closure and conflict semantics require later validation.",
+      "title": "Semantic Git merge driver",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-GIT-003",
+      "class": "Conditional",
+      "evidence": "GIT",
+      "condition": "Exact ownership, expected ref and isolation are needed; filesystem-specific checkout and interruption limits persist.",
+      "title": "Worktree isolation and integration",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-GIT-004",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Shared immutable inputs can coexist with distinct identities and versioned worktree views. Durable authority spans multiple states.",
+      "title": "Shared immutable semantic store with per-worktree views",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-GIT-005",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Use admitted validation, current publisher authority and exact parent. Cross-system crash recovery remains scope-dependent.",
+      "title": "Atomic, validation-gated publication",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-PKG-001",
+      "class": "Conditional",
+      "evidence": "PACKAGE",
+      "condition": "Immutable package archives and libraries work within release and target scope; package-as-SPG status remains open.",
+      "title": "Package and library artifacts",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-PKG-002",
+      "class": "Unresolved",
+      "evidence": "TYPES",
+      "condition": "Template identity and migration require an explicit instantiation and authorization contract.",
+      "title": "Templates and instantiation",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-PKG-003",
+      "class": "Conditional",
+      "evidence": "PACKAGE",
+      "condition": "Check manifest profiles, provider ABI and identity independently. Dynamic and remote resolution need named assumptions.",
+      "title": "Package manifest, index, and provider model",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-PKG-004",
+      "class": "Conditional",
+      "evidence": "PACKAGE",
+      "condition": "Pin exact content and applicable declared rights. Byte agreement and publisher identity are separate.",
+      "title": "Package provenance and reproducibility",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-001",
+      "class": "Compatible",
+      "evidence": "TOOLCHAIN",
+      "condition": "A transport-neutral operation model can be exercised through the real isolated MCP API with exact revision guards.",
+      "title": "Transport-neutral Toolchain API",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-TOOL-002",
+      "class": "Compatible",
+      "evidence": "TOOLCHAIN",
+      "condition": "Explicit workspaces, immutable snapshots and semantic operations work in the tested Toolchain routes.",
+      "title": "Toolchain Server and workspaces",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-TOOL-003",
+      "class": "Compatible",
+      "evidence": "TOOLCHAIN",
+      "condition": "Structured object exchange and verified edits work through authenticated local MCP test sessions.",
+      "title": "MCP adapter and structured object exchange",
+      "registry_status": "Accepted (scoped)"
+    },
+    {
+      "feature": "F-TOOL-004",
+      "class": "Conditional",
+      "evidence": "TOOLCHAIN",
+      "condition": "Clean local authoring and CI handoff have bounded checks; uniform IDE and hosted rollout remain unvalidated.",
+      "title": "CLI, IDE, CI, and automation adapters",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-TOOL-005",
+      "class": "Conditional",
+      "evidence": "CONTEXT",
+      "condition": "Context facts carry exact applicability and provenance, with coverage limits projected during authoring.",
+      "title": "Knowledge Context",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-006",
+      "class": "Conditional",
+      "evidence": "CONTEXT",
+      "condition": "Bind task context and recovery to the revised task and exact missing facts. Live cost remains unmeasured.",
+      "title": "Task Context",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-007",
+      "class": "Conditional",
+      "evidence": "DEPENDENCY",
+      "condition": "Apply revision-scoped plans with complete dependencies or conservative revalidation and independent semantic gates.",
+      "title": "LLM patch planning and execution enforcement",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-TOOL-008",
+      "class": "Conditional",
+      "evidence": "TOOLCHAIN",
+      "condition": "Multiple clients exercise real lifecycle and throughput. Independent live agents and policy adoption remain open.",
+      "title": "Multi-agent collaboration and concurrency",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-009",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Track approval issuer and exact scope separately from tests and publication. Observed local authority does not imply delegated production rights.",
+      "title": "Audit trail and human approval boundaries",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-010",
+      "class": "Conditional",
+      "evidence": "SYNTAX",
+      "condition": "Preserve diagnostic type, phase, source site and exact edit applicability; live repair gains remain unmeasured.",
+      "title": "Diagnostics and repair suggestions",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-011",
+      "class": "Conditional",
+      "evidence": "SYNTAX",
+      "condition": "A syntax profile and canonical semantic identity can be separate when the translation is validated.",
+      "title": "Semantic/syntax separation and canonical representation boundary",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-012",
+      "class": "Conditional",
+      "evidence": "SYNTAX",
+      "condition": "Permitted syntax transformations require exact profile and preservation of effects and error semantics.",
+      "title": "Pluggable syntax profiles and semantic-preserving transformations",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-013",
+      "class": "Unresolved",
+      "evidence": "AGENT",
+      "condition": "Synthetic metric and protocol comparisons do not rank live syntax profiles.",
+      "title": "Controlled AI syntax evaluation",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-014",
+      "class": "Compatible",
+      "evidence": "CONTEXT",
+      "condition": "Tested records retain bounded attribution and capture-policy differences with declared activation.",
+      "title": "MCP session and interaction recording",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-015",
+      "class": "Conditional",
+      "evidence": "AGENT",
+      "condition": "Independent failure classification and deterministic replay provide a starting point. Live causal evidence remains open.",
+      "title": "AI error analytics and evidence-driven Toolchain optimization",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-TOOL-016",
+      "class": "Conditional",
+      "evidence": "DISCOVERY",
+      "condition": "Separate approximate discovery, confirmed compatibility and proof of uniqueness over complete candidate sets.",
+      "title": "Semantic Function Discovery",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SEC-001",
+      "class": "Conditional",
+      "evidence": "RESOURCE",
+      "condition": "Current scope and an applicable effect-time authority check are required for observed revocation behavior.",
+      "title": "Capability security and authorization",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SEC-002",
+      "class": "Conditional",
+      "evidence": "RESOURCE",
+      "condition": "Scoped native or emulator isolation observations do not discharge physical platform or deployment premises.",
+      "title": "Sandboxing and isolation",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-SEC-003",
+      "class": "Conditional",
+      "evidence": "CERTIFICATES",
+      "condition": "Bind exact subjects, tools and approval/assumption boundaries. Certificate replay and source correspondence remain distinct.",
+      "title": "Trusted computing base and supply-chain provenance",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-RES-001",
+      "class": "Conditional",
+      "evidence": "ACCOUNT",
+      "condition": "Scoped accounting ties CPU or memory samples to task ownership and lifetime. Cross-platform counter calibration remains open.",
+      "title": "Hierarchical resource accounting",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-RES-002",
+      "class": "Conditional",
+      "evidence": "ACCOUNT",
+      "condition": "Limits need enforceable boundaries, accountable ownership and specified cleanup; general real-time requirements remain open.",
+      "title": "Budgets, quotas, throttlers, and limit handlers",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-RES-003",
+      "class": "Conditional",
+      "evidence": "ACCOUNT",
+      "condition": "Allocator behavior is measured under selected contention and lifetimes. Selector policy and target coverage remain open.",
+      "title": "Memory allocator selection",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-PORT-001",
+      "class": "Conditional",
+      "evidence": "CACHE",
+      "condition": "An ordered feature registry, declared edition and exact tool identity participate in separate layers.",
+      "title": "Language and toolchain versioning",
+      "registry_status": "Candidate"
+    },
+    {
+      "feature": "F-PORT-002",
+      "class": "Conditional",
+      "evidence": "PACKAGE",
+      "condition": "Immutable release artifacts work under pinned profiles; an old build can fail under the later tool even when the archive imports.",
+      "title": "Immutable published components and same-toolchain compatibility",
+      "registry_status": "Accepted"
+    },
+    {
+      "feature": "F-PORT-003",
+      "class": "Not Selected",
+      "evidence": "PACKAGE",
+      "condition": "The current decisions scope interoperability to supported tools and profiles. General wire migration needs its own proposal and evidence.",
+      "title": "Cross-version wire compatibility",
+      "registry_status": "Not selected"
+    },
+    {
+      "feature": "F-SELF-001",
+      "class": "Conditional",
+      "evidence": "TOOLCHAIN",
+      "condition": "Native clean authoring and staged bootstrapping qualify narrow paths. Complete independent self-hosting remains open.",
+      "title": "Bootstrap and self-development",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-001",
+      "class": "Conditional",
+      "evidence": "MIGRATION",
+      "condition": "Define an exact baseline and per-unit cutover policy across language and authority boundaries.",
+      "title": "Migration Project",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-002",
+      "class": "Conditional",
+      "evidence": "MIGRATION",
+      "condition": "Scope each unit to checked inputs, provider links, rollback and supported dialect.",
+      "title": "Migration Unit",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-003",
+      "class": "Conditional",
+      "evidence": "IDENTITY",
+      "condition": "Named mirror mappings need immutable source, implementation, and declared relationship identity.",
+      "title": "Versioned Mirror Binding",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-004",
+      "class": "Compatible",
+      "evidence": "MIGRATION",
+      "condition": "Pinned history and process receipts reconstruct the observed language API edit.",
+      "title": "Source baseline and reproducible evidence envelope",
+      "registry_status": "Proposed"
+    },
+    {
+      "feature": "F-MIG-005",
+      "class": "Conditional",
+      "evidence": "TRANSLATION",
+      "condition": "Admitted input fragments admit validated translation. Full C/C++, Go and Rust semantic ingestion remains open.",
+      "title": "Multi-language source frontends and semantic import",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-006",
+      "class": "Conditional",
+      "evidence": "MIGRATION",
+      "condition": "Upstream reconciliation requires old and new source identities and an explicit provider lookup scope.",
+      "title": "Upstream change detection and reconciliation",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-007",
+      "class": "Conditional",
+      "evidence": "MIGRATION",
+      "condition": "Exact body edits and ref scopes are observed; broad incremental migration needs representative projects and translation closure.",
+      "title": "Incremental migration",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-008",
+      "class": "Conditional",
+      "evidence": "IDENTITY",
+      "condition": "Split and merge require explicit mapping evidence; equal content cannot alone establish lineage.",
+      "title": "Mapping cardinality and lineage",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-009",
+      "class": "Conditional",
+      "evidence": "PLATFORM",
+      "condition": "Limit mixed programs to checked ABI, owned results and exact deployment closure.",
+      "title": "Mixed-language execution and ownership",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-010",
+      "class": "Compatible",
+      "evidence": "MIGRATION",
+      "condition": "Behavior comparison and independent contract gates compose on scoped pricing and process fixtures.",
+      "title": "Differential and contract verification",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-011",
+      "class": "Conditional",
+      "evidence": "AGENT",
+      "condition": "Seeded faults and original versus repaired outcome counts support scoped attribution; live causality remains unmeasured.",
+      "title": "Defect provenance and attribution",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-012",
+      "class": "Unresolved",
+      "evidence": "MIGRATION",
+      "condition": "No general upstream contribution and permission workflow was executed.",
+      "title": "Upstream contribution workflow",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-013",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Shadow outputs can be observed in isolated test gates; external side effects require explicit isolation and policy.",
+      "title": "Shadow execution",
+      "registry_status": "Researching"
+    },
+    {
+      "feature": "F-MIG-014",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Authorized local canary and rollback were observed only in controlled fixtures with exact artifacts and parent.",
+      "title": "Canary rollout, cutover, and rollback",
+      "registry_status": "Proposed (external platform)"
+    },
+    {
+      "feature": "F-MIG-015",
+      "class": "Conditional",
+      "evidence": "PUBLICATION",
+      "condition": "Publication and revocation require phase, authority, rollback and durable source custody across supported profiles.",
+      "title": "Migration governance and recovery",
+      "registry_status": "Researching"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "I01",
+      "class": "Conditional",
+      "features": [
+        "F-LANG-001",
+        "F-LANG-014",
+        "F-VER-001",
+        "F-VER-006"
+      ],
+      "evidence": [
+        "PROFILES",
+        "SCHEDULER"
+      ],
+      "requirement_and_boundary": "A deterministic interpreter can replay each declared order. Concurrency remains compatible if the claim quantifies over the admitted schedules or fixes one exact order and its fairness."
+    },
+    {
+      "id": "I02",
+      "class": "Conflict",
+      "features": [
+        "F-LANG-001",
+        "F-LANG-014",
+        "F-VER-007"
+      ],
+      "evidence": [
+        "PROFILES"
+      ],
+      "requirement_and_boundary": "One schedule-independent exact effect sequence cannot represent all six differently ordered full observations of the tested actor request. Either restrict the admitted order, keep the trace set, or weaken the observable to a named projection."
+    },
+    {
+      "id": "I03",
+      "class": "Conflict",
+      "features": [
+        "F-LANG-015",
+        "F-RUN-005",
+        "F-GIT-005"
+      ],
+      "evidence": [
+        "SCHEDULER",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "Publication marked terminal while cleanup is still pending violates the completion contract. Wait for settlement or expose a separate pending outcome. The native early-publication control distinguishes both states."
+    },
+    {
+      "id": "I04",
+      "class": "Conditional",
+      "features": [
+        "F-REQ-008",
+        "F-SPG-013",
+        "F-VER-002",
+        "F-VER-008"
+      ],
+      "evidence": [
+        "PROOF",
+        "DEPENDENCY"
+      ],
+      "requirement_and_boundary": "Body conformance and public refinement can coexist on the fixed interface scope. Stale evidence and unsupported obligation fallbacks keep distinct status."
+    },
+    {
+      "id": "I05",
+      "class": "Impossible",
+      "features": [
+        "F-VER-001",
+        "F-VER-002",
+        "F-VER-004"
+      ],
+      "evidence": [
+        "PROOF"
+      ],
+      "requirement_and_boundary": "If admitted programs can simulate arbitrary computation, a total verifier cannot decide termination of all programs. Apply a decidable fragment, permit incomplete outcomes, or require external proof. The impossibility concerns the stated universal requirement."
+    },
+    {
+      "id": "I06",
+      "class": "Conditional",
+      "features": [
+        "F-DEP-001",
+        "F-DEP-002",
+        "F-DEP-004",
+        "F-BUILD-003"
+      ],
+      "evidence": [
+        "DEPENDENCY",
+        "CACHE"
+      ],
+      "requirement_and_boundary": "Sound narrow invalidation requires exact selected bindings, recursive closure, linked artifact inputs and known path/callback scope. Unknown scope selects conservative widening or recomputation."
+    },
+    {
+      "id": "I07",
+      "class": "Conflict",
+      "features": [
+        "F-DEP-002",
+        "F-DEP-004",
+        "F-BUILD-003"
+      ],
+      "evidence": [
+        "DEPENDENCY"
+      ],
+      "requirement_and_boundary": "Reusing every unaffected action and never reusing an affected one cannot follow an incomplete observed target set alone. Two native resolution states with the same recorded edges can invoke different foreign callbacks. Add target evidence, restrict resolution or weaken precision."
+    },
+    {
+      "id": "I08",
+      "class": "Conditional",
+      "features": [
+        "F-SPG-007",
+        "F-SPG-013",
+        "F-VER-008",
+        "F-BUILD-002"
+      ],
+      "evidence": [
+        "CACHE",
+        "IDENTITY",
+        "PROOF"
+      ],
+      "requirement_and_boundary": "Use a typed tuple of semantic, binding, action and evidence identities. Preserve exact producer and applicability policy across rebinding."
+    },
+    {
+      "id": "I09",
+      "class": "Conflict",
+      "features": [
+        "F-SPG-004",
+        "F-SPG-007",
+        "F-SPG-013"
+      ],
+      "evidence": [
+        "IDENTITY",
+        "DEPENDENCY"
+      ],
+      "requirement_and_boundary": "Replacing the selected body under the same immutable exact implementation identity contradicts the accepted pin meaning. Offer a new body identity and an explicit versioned rebind or keep the exact old body."
+    },
+    {
+      "id": "I10",
+      "class": "Compatible",
+      "features": [
+        "F-SPG-006",
+        "F-STORE-005",
+        "F-STORE-010",
+        "F-GIT-001"
+      ],
+      "evidence": [
+        "STORAGE"
+      ],
+      "requirement_and_boundary": "Different byte layouts can reconstruct the same typed content in the exercised profiles when the read and reconstruction contracts bind each exact view."
+    },
+    {
+      "id": "I11",
+      "class": "Conditional",
+      "features": [
+        "F-SPG-005",
+        "F-SPG-011",
+        "F-SPG-012",
+        "F-GIT-002"
+      ],
+      "evidence": [
+        "GIT",
+        "IDENTITY"
+      ],
+      "requirement_and_boundary": "Known lineage can refine merge. Unknown, conflicting or many-to-one continuity requires explicit input or a conflict. Revalidate the reconstructed graph after file-level merge."
+    },
+    {
+      "id": "I12",
+      "class": "Conflict",
+      "features": [
+        "F-STORE-001",
+        "F-GIT-001",
+        "F-GIT-005"
+      ],
+      "evidence": [
+        "GIT",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "An external authoritative-only object missing from the declared reconstructible checkout conflicts with ADR-014. Keep the store derived or formalize a pinned and reconstructible declared source dependency."
+    },
+    {
+      "id": "I13",
+      "class": "Conditional",
+      "features": [
+        "F-GIT-003",
+        "F-GIT-004",
+        "F-GIT-005",
+        "F-TOOL-009"
+      ],
+      "evidence": [
+        "PUBLICATION",
+        "TOOLCHAIN"
+      ],
+      "requirement_and_boundary": "Keep worktree revision, Git parent, exact source, policy generation and publisher authority together through the staged commit and recovery history."
+    },
+    {
+      "id": "I14",
+      "class": "Conditional",
+      "features": [
+        "F-LANG-009",
+        "F-RUN-005",
+        "F-INTEROP-001",
+        "F-SEC-001"
+      ],
+      "evidence": [
+        "RESOURCE",
+        "PLATFORM"
+      ],
+      "requirement_and_boundary": "Exact foreign lifetime, release ownership, issuer scope and architecture-specific layout must survive handoff. Treat unresolved foreign premises as conditional and preserve disposition through error."
+    },
+    {
+      "id": "I15",
+      "class": "Conflict",
+      "features": [
+        "F-LANG-013",
+        "F-SEC-001",
+        "F-GIT-005"
+      ],
+      "evidence": [
+        "RESOURCE",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "A transferable bearer or admission-only check cannot guarantee revocation effective before the effect when a revocation and use can interleave. Serialize the relevant effect or weaken revocation semantics."
+    },
+    {
+      "id": "I16",
+      "class": "Conditional",
+      "features": [
+        "F-LANG-003",
+        "F-COMP-002",
+        "F-BACK-003",
+        "F-VER-007"
+      ],
+      "evidence": [
+        "TRANSLATION"
+      ],
+      "requirement_and_boundary": "AOT and JIT can share exact IR where narrowing, poison boundaries and observed failures are preserved. Source proof and tool-specific code generation keep separate applicability."
+    },
+    {
+      "id": "I17",
+      "class": "Conditional",
+      "features": [
+        "F-COMP-001",
+        "F-COMP-002",
+        "F-BACK-002",
+        "F-INTEROP-001",
+        "F-MIG-009"
+      ],
+      "evidence": [
+        "TRANSLATION",
+        "PLATFORM"
+      ],
+      "requirement_and_boundary": "Shared admitted fragments can be lowered via checked ABI adapters. Memory order, callbacks, native resource scope and general bidirectional equivalence require additional evidence."
+    },
+    {
+      "id": "I18",
+      "class": "Conditional",
+      "features": [
+        "F-VER-011",
+        "F-RUN-005",
+        "F-RES-001",
+        "F-RES-002"
+      ],
+      "evidence": [
+        "ACCOUNT"
+      ],
+      "requirement_and_boundary": "Inference over a cost model can coexist with runtime measurement and quota enforcement when each uses its stated units and exact task lifetime."
+    },
+    {
+      "id": "I19",
+      "class": "Conditional",
+      "features": [
+        "F-TOOL-005",
+        "F-TOOL-006",
+        "F-TOOL-007",
+        "F-TOOL-009"
+      ],
+      "evidence": [
+        "CONTEXT",
+        "DEPENDENCY"
+      ],
+      "requirement_and_boundary": "Bounded context can feed verified edits with missing-fact recovery and current authority. Capture policy and relevance tests do not establish live causal gains."
+    },
+    {
+      "id": "I20",
+      "class": "Conditional",
+      "features": [
+        "F-TOOL-016",
+        "F-REQ-008",
+        "F-DEP-002",
+        "F-VER-008"
+      ],
+      "evidence": [
+        "DISCOVERY",
+        "PROOF"
+      ],
+      "requirement_and_boundary": "Use lexical or vector ranking to find candidates. Claims of compatibility and uniqueness require checked scope and absence of unresolved alternatives."
+    },
+    {
+      "id": "I21",
+      "class": "Conditional",
+      "features": [
+        "F-PKG-003",
+        "F-PKG-004",
+        "F-PORT-001",
+        "F-PORT-002",
+        "F-BUILD-002"
+      ],
+      "evidence": [
+        "PACKAGE",
+        "CACHE"
+      ],
+      "requirement_and_boundary": "Registry edition, package closure, exact target resolution and trusted publication must hold together. Archive importability alone leaves native build compatibility open."
+    },
+    {
+      "id": "I22",
+      "class": "Not Selected",
+      "features": [
+        "F-PORT-002",
+        "F-PORT-003"
+      ],
+      "evidence": [
+        "PACKAGE"
+      ],
+      "requirement_and_boundary": "Cross-version wire compatibility is a distinct extension with unsupported policy and no requirement under the pinned same-toolchain baseline."
+    },
+    {
+      "id": "I23",
+      "class": "Unresolved",
+      "features": [
+        "F-PROD-001",
+        "F-TOOL-008",
+        "F-TOOL-013",
+        "F-TOOL-015"
+      ],
+      "evidence": [
+        "AGENT"
+      ],
+      "requirement_and_boundary": "No matched isolated live calibration supports a causal ranking of syntax, prompt, context or tools."
+    },
+    {
+      "id": "I24",
+      "class": "Unresolved",
+      "features": [
+        "F-BACK-004",
+        "F-BACK-005",
+        "F-SEC-002",
+        "F-GIT-005"
+      ],
+      "evidence": [
+        "WEB"
+      ],
+      "requirement_and_boundary": "Browser codec behavior, guest budget enforcement and atomic authorized deployment lack a shared implemented outcome trace."
+    },
+    {
+      "id": "I25",
+      "class": "Conditional",
+      "features": [
+        "F-MIG-003",
+        "F-MIG-008",
+        "F-MIG-010",
+        "F-MIG-014",
+        "F-MIG-015"
+      ],
+      "evidence": [
+        "MIGRATION",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "Apply a scoped mirror mapping and independent contract evidence before controlled rollout and rollback; project-level direction and authority remain explicit."
+    },
+    {
+      "id": "I26",
+      "class": "Conditional",
+      "features": [
+        "F-SEC-003",
+        "F-VER-003",
+        "F-VER-005",
+        "F-VER-009",
+        "F-VER-012"
+      ],
+      "evidence": [
+        "CERTIFICATES",
+        "PROOF"
+      ],
+      "requirement_and_boundary": "Certificate checking, assumption ledger and exact source applicability jointly constrain the claimed scope. Unary positive verdicts cannot replace the relational evidence."
+    },
+    {
+      "id": "I27",
+      "class": "Compatible",
+      "features": [
+        "F-REQ-006",
+        "F-VER-006",
+        "F-GIT-005",
+        "F-TEST-002"
+      ],
+      "evidence": [
+        "PUBLICATION",
+        "SCHEDULER"
+      ],
+      "requirement_and_boundary": "T51 compares every modeled edge with the pinned native decider and SQLite publication transaction. The compatible finding concerns local serial receipts and explicit fairness."
+    },
+    {
+      "id": "I28",
+      "class": "Compatible",
+      "features": [
+        "F-SPG-004",
+        "F-SPG-010"
+      ],
+      "evidence": [
+        "IDENTITY",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "Two immutable provider snapshots can coexist across changes in one workspace without changing the old exact provider's observed identity."
+    },
+    {
+      "id": "I29",
+      "class": "Conditional",
+      "features": [
+        "F-REQ-008",
+        "F-VER-008"
+      ],
+      "evidence": [
+        "PROOF"
+      ],
+      "requirement_and_boundary": "Attach different statuses to body conformance, public refinement, and unanswered obligations. Absence of a failed result cannot serve as positive evidence."
+    },
+    {
+      "id": "I30",
+      "class": "Conditional",
+      "features": [
+        "F-DEP-002",
+        "F-BUILD-003"
+      ],
+      "evidence": [
+        "DEPENDENCY",
+        "CACHE"
+      ],
+      "requirement_and_boundary": "Use exact reuse inside a known graph closure; an opaque callback with incomplete possible targets needs a broader rebuild or no exact hit."
+    },
+    {
+      "id": "I31",
+      "class": "Compatible",
+      "features": [
+        "F-STORE-005",
+        "F-STORE-010"
+      ],
+      "evidence": [
+        "STORAGE"
+      ],
+      "requirement_and_boundary": "Independent indexed reads reconstruct admitted logical records without making their stored offsets semantic identifiers."
+    },
+    {
+      "id": "I32",
+      "class": "Conditional",
+      "features": [
+        "F-SPG-005",
+        "F-GIT-002"
+      ],
+      "evidence": [
+        "IDENTITY",
+        "GIT"
+      ],
+      "requirement_and_boundary": "Apply explicit lineage to rename or move and refuse ambiguous duplicate or many-to-one matches."
+    },
+    {
+      "id": "I33",
+      "class": "Conditional",
+      "features": [
+        "F-LANG-014",
+        "F-VER-006"
+      ],
+      "evidence": [
+        "SCHEDULER"
+      ],
+      "requirement_and_boundary": "Use finite scope plus explicitly allowed environment and fairness; solver discovery of finite runs cannot prove unrestricted production conformance."
+    },
+    {
+      "id": "I34",
+      "class": "Conflict",
+      "features": [
+        "F-LANG-015",
+        "F-GIT-005"
+      ],
+      "evidence": [
+        "SCHEDULER",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "A public completed state before the required cleanup contradicts the observed completion contract; expose pending or defer publication."
+    },
+    {
+      "id": "I35",
+      "class": "Conditional",
+      "features": [
+        "F-LANG-009",
+        "F-INTEROP-001"
+      ],
+      "evidence": [
+        "RESOURCE",
+        "PLATFORM"
+      ],
+      "requirement_and_boundary": "Record allocation ownership and lifetime across ABI boundaries. Equal outcome bytes do not prove valid temporary accesses."
+    },
+    {
+      "id": "I36",
+      "class": "Conditional",
+      "features": [
+        "F-SEC-001",
+        "F-LANG-013"
+      ],
+      "evidence": [
+        "RESOURCE"
+      ],
+      "requirement_and_boundary": "An issuer-scoped capability gate can mediate typed effects if revocation and the effect use an applicable ordering boundary."
+    },
+    {
+      "id": "I37",
+      "class": "Conditional",
+      "features": [
+        "F-VER-007",
+        "F-BACK-003"
+      ],
+      "evidence": [
+        "TRANSLATION"
+      ],
+      "requirement_and_boundary": "Verify preservation of the admitted source outcomes and diagnostics through the selected LLVM mode and optimization."
+    },
+    {
+      "id": "I38",
+      "class": "Conditional",
+      "features": [
+        "F-TOOL-005",
+        "F-TOOL-006"
+      ],
+      "evidence": [
+        "CONTEXT"
+      ],
+      "requirement_and_boundary": "Repeated authoritative facts need exact revision applicability; a task context may be smaller and request missing facts."
+    },
+    {
+      "id": "I39",
+      "class": "Conditional",
+      "features": [
+        "F-REQ-008",
+        "F-TOOL-016"
+      ],
+      "evidence": [
+        "DISCOVERY",
+        "PROOF"
+      ],
+      "requirement_and_boundary": "Search can nominate candidates; public contract refinement and unique selection evidence remain independent."
+    },
+    {
+      "id": "I40",
+      "class": "Conditional",
+      "features": [
+        "F-BUILD-002",
+        "F-PKG-004"
+      ],
+      "evidence": [
+        "CACHE",
+        "PACKAGE"
+      ],
+      "requirement_and_boundary": "Verify action structure and artifact integrity separately from producer and publication authority."
+    },
+    {
+      "id": "I41",
+      "class": "Conditional",
+      "features": [
+        "F-RES-001",
+        "F-RES-002"
+      ],
+      "evidence": [
+        "ACCOUNT"
+      ],
+      "requirement_and_boundary": "Enforce only budgets whose sampling scope, ownership and charge boundary are represented and tested."
+    },
+    {
+      "id": "I42",
+      "class": "Unresolved",
+      "features": [
+        "F-TOOL-013",
+        "F-TOOL-015"
+      ],
+      "evidence": [
+        "AGENT"
+      ],
+      "requirement_and_boundary": "A causal gain from syntax A/B testing needs balanced live runs and external scoring."
+    },
+    {
+      "id": "I43",
+      "class": "Conditional",
+      "features": [
+        "F-GIT-004",
+        "F-GIT-005"
+      ],
+      "evidence": [
+        "TOOLCHAIN",
+        "PUBLICATION"
+      ],
+      "requirement_and_boundary": "Shared immutable objects can support isolated views when revision and policy generation guard the composed publication."
+    },
+    {
+      "id": "I44",
+      "class": "Conditional",
+      "features": [
+        "F-MIG-009",
+        "F-MIG-010"
+      ],
+      "evidence": [
+        "PLATFORM",
+        "MIGRATION"
+      ],
+      "requirement_and_boundary": "A mixed native boundary can share a differential oracle across providers if the comparison also includes ownership, error and effect observations."
+    }
+  ],
+  "bibliography": {
+    "AGENT": {
+      "sources": {
+        "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md": "4684b3d2bc8124a3b60bee734080f824c5433aaa",
+        "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": "c4cc7a6da114c93a2d790dafc4a7fd3c2018c69f",
+        "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md": "e7df5b1ab1284b81353ac8e21cc60c3cfe824c26"
+      },
+      "edges": [
+        "DEP-001",
+        "DEP-029",
+        "DEP-049",
+        "DEP-080"
+      ],
+      "questions": [
+        "LL-026",
+        "LL-027"
+      ]
+    },
+    "WORKLOAD": {
+      "sources": {
+        "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md": "3d0f871850fff2b1c603b6756a6fb83977310b36",
+        "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md": "4f12b8ed8de64cfa999e67213e6e3d8583b7a0aa",
+        "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md": "a5aa7fa4ff395c8b7f7f54837bc43f115ff0b564"
+      },
+      "edges": [
+        "DEP-001",
+        "DEP-002",
+        "DEP-013",
+        "DEP-095"
+      ],
+      "questions": [
+        "LL-013",
+        "LL-015",
+        "LL-019"
+      ]
+    },
+    "CNL": {
+      "sources": {
+        "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md": "7c5eda69f53b6ed12389ca68aeabe8526de72787",
+        "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md": "501aabc645ffd0fc7390b3e39d5adbb74b569492"
+      },
+      "edges": [
+        "DEP-001",
+        "DEP-003",
+        "DEP-051",
+        "DEP-080"
+      ],
+      "questions": [
+        "LL-008",
+        "LL-029"
+      ]
+    },
+    "INVARIANTS": {
+      "sources": {
+        "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": "924b502aed4a2ffa975202ecf950e69662dfada1",
+        "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": "ad04ba42ae2e1b9358ee88b9126477568398406a"
+      },
+      "edges": [
+        "DEP-008",
+        "DEP-053",
+        "DEP-054",
+        "DEP-059"
+      ],
+      "questions": [
+        "LL-008",
+        "LL-023",
+        "LL-030"
+      ]
+    },
+    "PROFILES": {
+      "sources": {
+        "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md": "cc48a39651d1c7f5c6396f87604a85066c935ba5",
+        "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md": "a6f1442ae12514e68b62e8605f5f84400b79ef85",
+        "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5"
+      },
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-008",
+        "DEP-016",
+        "DEP-017"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-017",
+        "LL-018",
+        "LL-020"
+      ]
+    },
+    "TYPES": {
+      "sources": {
+        "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md": "c3801657ab03eac6050c47ac31f7bc55acb481d6",
+        "research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md": "928d5f6ee816b0e35c111328d40c6019f5594997",
+        "research/language-design/RT-04/RESEARCH-SCENARIO-69-SUBTYPING-AND-VARIANCE.md": "b003b69d9a32e16569996ff30c73b81c8141da3b"
+      },
+      "edges": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008",
+        "DEP-017"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-012",
+        "LL-017"
+      ]
+    },
+    "PROOF": {
+      "sources": {
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md": "6c9c4e91c812628d8c190de13415d036304ef16c",
+        "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md": "964501953b9f117181a6fd7a5d54596f689475d3"
+      },
+      "edges": [
+        "DEP-007",
+        "DEP-008",
+        "DEP-014",
+        "DEP-234",
+        "DEP-237",
+        "DEP-241"
+      ],
+      "questions": [
+        "LL-008",
+        "LL-028",
+        "LL-029",
+        "LL-030"
+      ]
+    },
+    "CERTIFICATES": {
+      "sources": {
+        "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+        "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md": "4d60fae8fd6718d73bde2d3ca55bf120f302443c"
+      },
+      "edges": [
+        "DEP-007",
+        "DEP-014",
+        "DEP-234",
+        "DEP-236",
+        "DEP-237",
+        "DEP-239"
+      ],
+      "questions": [
+        "LL-008",
+        "LL-020",
+        "LL-028",
+        "LL-030"
+      ]
+    },
+    "DEPENDENCY": {
+      "sources": {
+        "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md": "a7845c4f0a5e10616aaa9258bec4342f3bb83e63",
+        "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md": "890fedc239d47a911fb82bebf5f006fa72900602",
+        "research/semantic-representation/RT-06/RT-06-TYPED-CHANGE-IMPACT-2026-11-25.md": "75530ecc4b2aec11b1ca93c575cfabbbdc6e7990"
+      },
+      "edges": [
+        "DEP-009",
+        "DEP-010",
+        "DEP-011",
+        "DEP-053",
+        "DEP-215"
+      ],
+      "questions": [
+        "LL-001",
+        "LL-005",
+        "LL-008",
+        "LL-021",
+        "LL-023"
+      ]
+    },
+    "IDENTITY": {
+      "sources": {
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md": "a409b329cf263f800f51bae56f8e6a25ae383d34",
+        "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md": "42fd21793382e47983d6f13ba82007910570b416",
+        "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md": "bd500888ae856a4730593a6c4b2a162919f74cdf"
+      },
+      "edges": [
+        "DEP-005",
+        "DEP-006",
+        "DEP-009",
+        "DEP-025",
+        "DEP-078",
+        "DEP-087"
+      ],
+      "questions": [
+        "LL-001",
+        "LL-002",
+        "LL-003",
+        "LL-004",
+        "LL-005",
+        "LL-006",
+        "LL-007",
+        "LL-008"
+      ]
+    },
+    "TRANSLATION": {
+      "sources": {
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md": "84cd9fc7cf348763e0c521e87f284c81a8f20beb",
+        "research/compiler-and-translation/RT-30/RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md": "fd650b5add42608a40e8f28cd6e82eda691ae1d3",
+        "research/compiler-and-translation/RT-13/RT-13-DIRECT-NATIVE-BACKEND-THRESHOLD-2026-11-25.md": "f141e065399ffce0844200e60327a16c9467e7e0"
+      },
+      "edges": [
+        "DEP-015",
+        "DEP-016",
+        "DEP-017",
+        "DEP-023",
+        "DEP-024",
+        "DEP-123",
+        "DEP-125",
+        "DEP-126"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-013",
+        "LL-015",
+        "LL-016",
+        "LL-017",
+        "LL-020"
+      ]
+    },
+    "SCHEDULER": {
+      "sources": {
+        "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md": "046a2decce6f33e89812155cb7456a0172a73030",
+        "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": "ad04ba42ae2e1b9358ee88b9126477568398406a",
+        "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md": "f8ce1037cc00d22429617f45346aada3f083c8f3"
+      },
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-013",
+        "DEP-019",
+        "DEP-100",
+        "DEP-101"
+      ],
+      "questions": [
+        "LL-017",
+        "LL-018",
+        "LL-019",
+        "LL-028",
+        "LL-030"
+      ]
+    },
+    "RESOURCE": {
+      "sources": {
+        "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md": "d524e30a6ed1ba58940fd9fcc152190238207fc5",
+        "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md": "fcfb01249aac37caba5a81f431fe030a843b3556",
+        "research/language-design/RT-01/RT-01-RESOURCE-WORKER-SETTLEMENT-2026-11-25.md": "48124fd138de20616e7b753597af96a3927beadc"
+      },
+      "edges": [
+        "DEP-008",
+        "DEP-019",
+        "DEP-024",
+        "DEP-030",
+        "DEP-253",
+        "DEP-255"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-017",
+        "LL-018",
+        "LL-019",
+        "LL-030"
+      ]
+    },
+    "ACCOUNT": {
+      "sources": {
+        "research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md": "85e554e5e0d7bfde050abbf9c4f45a8fdc0fe249",
+        "research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md": "698f8528822f377264442b3c3d6d6e129dbd35ce",
+        "research/formal-verification/RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md": "d4395440d4f09b643fbf374f1c17590631486755"
+      },
+      "edges": [
+        "DEP-095",
+        "DEP-096",
+        "DEP-100",
+        "DEP-101",
+        "DEP-104",
+        "DEP-108",
+        "DEP-210"
+      ],
+      "questions": [
+        "LL-015",
+        "LL-017",
+        "LL-018",
+        "LL-019",
+        "LL-020",
+        "LL-029"
+      ]
+    },
+    "STORAGE": {
+      "sources": {
+        "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md": "ce0791ba4a35bdb7ad3e48bc5399f2c1aae62ba5",
+        "research/toolchain-and-collaboration/RT-24/RT-24-PINNED-GITLINK-RECONSTRUCTION-2026-11-25.md": "6fa765deb849799faf74c4f9199863b64b538750"
+      },
+      "edges": [
+        "DEP-109",
+        "DEP-110",
+        "DEP-111",
+        "DEP-112",
+        "DEP-113",
+        "DEP-114",
+        "DEP-115"
+      ],
+      "questions": [
+        "LL-004",
+        "LL-006",
+        "LL-010",
+        "LL-021",
+        "LL-024"
+      ]
+    },
+    "GIT": {
+      "sources": {
+        "research/toolchain-and-collaboration/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md": "61d05214a4d419d82dcb3da12712e9647d7107aa",
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md": "a409b329cf263f800f51bae56f8e6a25ae383d34",
+        "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md": "0dbfa0e530b3b85470cd203c0a4829461711284d"
+      },
+      "edges": [
+        "DEP-025",
+        "DEP-026",
+        "DEP-086",
+        "DEP-087",
+        "DEP-088",
+        "DEP-089",
+        "DEP-090",
+        "DEP-091",
+        "DEP-092",
+        "DEP-093"
+      ],
+      "questions": [
+        "LL-002",
+        "LL-004",
+        "LL-005",
+        "LL-006",
+        "LL-021",
+        "LL-023",
+        "LL-024"
+      ]
+    },
+    "PUBLICATION": {
+      "sources": {
+        "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": "ad04ba42ae2e1b9358ee88b9126477568398406a",
+        "research/research-management/planning-and-synthesis/CONCURRENT-RELEASE-2026-11-25.md": "c46475946ebc519d5d3cc3933c6589e2e474f383",
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md": "9829bec94058836136c542f1b4259ca863538f04"
+      },
+      "edges": [
+        "DEP-043",
+        "DEP-047",
+        "DEP-048",
+        "DEP-054",
+        "DEP-056",
+        "DEP-057",
+        "DEP-058",
+        "DEP-059",
+        "DEP-263",
+        "DEP-264"
+      ],
+      "questions": [
+        "LL-008",
+        "LL-009",
+        "LL-021",
+        "LL-023",
+        "LL-024",
+        "LL-030"
+      ]
+    },
+    "CACHE": {
+      "sources": {
+        "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md": "8c11e9443cd628eec09a0a9bd316ceb0842afade",
+        "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md": "ca06e61a4db580cbcba2a993b2b36771deb4e457",
+        "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md": "2f1aec3afc49d405e21d4637cbe7b4784ebe3b82",
+        "research/toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md": "ad0a1663f92bf891b44b3e3ba9b4419e0cf3fc5f"
+      },
+      "edges": [
+        "DEP-011",
+        "DEP-012",
+        "DEP-036",
+        "DEP-042",
+        "DEP-050",
+        "DEP-241"
+      ],
+      "questions": [
+        "LL-004",
+        "LL-005",
+        "LL-007",
+        "LL-008",
+        "LL-009",
+        "LL-021",
+        "LL-030"
+      ]
+    },
+    "PACKAGE": {
+      "sources": {
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md": "6a6e47d951e91d0bfdd180b6b96060d2826daaba",
+        "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md": "423d53e98fd1e053030615371a48cf5a9c7f93f9",
+        "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md": "3f332faa4cd8e6ec1a01c11d5c0474527ae9d8ab"
+      },
+      "edges": [
+        "DEP-020",
+        "DEP-021",
+        "DEP-022",
+        "DEP-031",
+        "DEP-040",
+        "DEP-041",
+        "DEP-042"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-009",
+        "LL-010",
+        "LL-011",
+        "LL-012",
+        "LL-022"
+      ]
+    },
+    "PLATFORM": {
+      "sources": {
+        "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md": "0045b318265c490cf0f563a6ae9831109adc083d",
+        "research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md": "42d2226045a6af20b3abc1f47930ad7f1ec9f275",
+        "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md": "d524e30a6ed1ba58940fd9fcc152190238207fc5"
+      },
+      "edges": [
+        "DEP-018",
+        "DEP-019",
+        "DEP-023",
+        "DEP-024",
+        "DEP-030",
+        "DEP-248",
+        "DEP-249",
+        "DEP-252"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-013",
+        "LL-014",
+        "LL-015",
+        "LL-016",
+        "LL-017",
+        "LL-018",
+        "LL-019",
+        "LL-020"
+      ]
+    },
+    "TOOLCHAIN": {
+      "sources": {
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md": "9829bec94058836136c542f1b4259ca863538f04",
+        "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md": "3a803573910cb6425111f1983e773e21e8f85914"
+      },
+      "edges": [
+        "DEP-045",
+        "DEP-046",
+        "DEP-047",
+        "DEP-048",
+        "DEP-049",
+        "DEP-058",
+        "DEP-059",
+        "DEP-263",
+        "DEP-264"
+      ],
+      "questions": [
+        "LL-021",
+        "LL-023",
+        "LL-024",
+        "LL-026",
+        "LL-027"
+      ]
+    },
+    "CONTEXT": {
+      "sources": {
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md": "618c87b7f94ea19dee6eecea2cb9e9ec41f3adfc",
+        "research/language-design/RT-31/RT-31-MCP-ATTEMPT-ATTRIBUTION-2026-11-25.md": "4b90fa9511803d6a8b387fe32f86eb733c18ed20"
+      },
+      "edges": [
+        "DEP-027",
+        "DEP-028",
+        "DEP-029",
+        "DEP-045",
+        "DEP-055",
+        "DEP-078",
+        "DEP-079",
+        "DEP-080",
+        "DEP-081",
+        "DEP-082",
+        "DEP-083"
+      ],
+      "questions": [
+        "LL-023",
+        "LL-024",
+        "LL-026",
+        "LL-027"
+      ]
+    },
+    "SYNTAX": {
+      "sources": {
+        "research/language-design/RT-31/RESEARCH-SCENARIO-87-ASYNC-AWAIT-PARSER-DIAGNOSTIC-CORPUS.md": "96014e04cf979de48c54d752b52cf329943d5dfd",
+        "research/language-design/RT-31/RT-31-MCP-SESSION-DAG-2026-11-25.md": "05f451fc7f232a5fe3246bdc4119dbbe7bf63cd6",
+        "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md": "a6f1442ae12514e68b62e8605f5f84400b79ef85"
+      },
+      "edges": [
+        "DEP-005",
+        "DEP-013",
+        "DEP-015",
+        "DEP-027",
+        "DEP-028",
+        "DEP-029"
+      ],
+      "questions": [
+        "LL-001",
+        "LL-007",
+        "LL-024",
+        "LL-027",
+        "LL-029"
+      ]
+    },
+    "DISCOVERY": {
+      "sources": {
+        "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md": "100eb4b2191bed97b21be76216b43f72ea8125e1",
+        "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md": "cd13be4389b031fc80d354ecb875331373b501aa"
+      },
+      "edges": [
+        "DEP-212",
+        "DEP-213",
+        "DEP-214",
+        "DEP-215",
+        "DEP-216",
+        "DEP-217",
+        "DEP-218",
+        "DEP-219"
+      ],
+      "questions": [
+        "LL-001",
+        "LL-003",
+        "LL-005",
+        "LL-008",
+        "LL-026",
+        "LL-029"
+      ]
+    },
+    "MIGRATION": {
+      "sources": {
+        "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md": "423d53e98fd1e053030615371a48cf5a9c7f93f9",
+        "research/language-design/RT-01/RT-01-ADOPTION-AND-MIGRATION-READINESS-2026-11-25.md": "13920a143c2348a538baed3457d622537e58c757",
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md": "9829bec94058836136c542f1b4259ca863538f04"
+      },
+      "edges": [
+        "DEP-116",
+        "DEP-117",
+        "DEP-118",
+        "DEP-119",
+        "DEP-120",
+        "DEP-121",
+        "DEP-122",
+        "DEP-123",
+        "DEP-129",
+        "DEP-130",
+        "DEP-131",
+        "DEP-132"
+      ],
+      "questions": [
+        "LL-002",
+        "LL-003",
+        "LL-007",
+        "LL-009",
+        "LL-022",
+        "LL-023",
+        "LL-024",
+        "LL-030"
+      ]
+    },
+    "WEB": {
+      "sources": {
+        "research/compiler-and-translation/RT-13/RT-13-LLMLANG-WEB-DEPLOYMENT-AND-BROWSER-JS.md": "55f50045421c5cb656e2d1d168f7d07dbf5d4681",
+        "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md": "8551e67ab17add4be86f300c155a6d1afdac118d"
+      },
+      "edges": [
+        "DEP-018",
+        "DEP-023",
+        "DEP-024",
+        "DEP-247",
+        "DEP-249"
+      ],
+      "questions": [
+        "LL-007",
+        "LL-015",
+        "LL-016",
+        "LL-017",
+        "LL-019",
+        "LL-020"
+      ]
+    }
+  },
+  "adr_status": {
+    "draft/adr/014-git-semantic-merge.md": {
+      "blob": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+      "status": "Accepted"
+    },
+    "draft/adr/015-toolchain-server-semantic-api.md": {
+      "blob": "36952d4bba2bb6f14b0dcafdcf7ea1b489f00763",
+      "status": "Accepted"
+    },
+    "draft/adr/016-compiler-bootstrap.md": {
+      "blob": "b15f0dd30578714b330be5d1c6d02747f88efb82",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/017-mcp-agent-object-format.md": {
+      "blob": "dc1babe0ff8445907f840fdac741c3713188a46f",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/018-formal-verification-backends.md": {
+      "blob": "27d5f24a729674ccb3f8211b491f64e84defd976",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/019-bidirectional-native-library-abi.md": {
+      "blob": "3aab284336c0962bda3e67310d599d965ff7a24f",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/020-immutable-objects-and-implhash-calls.md": {
+      "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/021-structures-and-data-layout.md": {
+      "blob": "13b3725760e45514e440f56dfcaf6f83d63ff25f",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/022-syntax-dialects-and-shared-semantics.md": {
+      "blob": "84ca1b6f16436df2ff36d707726f0062651b0f5b",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/023-immutable-components-and-toolchain-compatibility.md": {
+      "blob": "8c7857aeee6f64b16162eafece88c80c149aba0d",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/024-package-directory-and-protobuf-dumps.md": {
+      "blob": "6d1f17935cce7435cc7243cacc4361525e6ca7fe",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/025-optional-embedded-library-contract.md": {
+      "blob": "759cc6a22883e39acea75dda27e52ca39259100a",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/026-structure-contracts-and-invariant-verification.md": {
+      "blob": "39e61dd8101a2420e15bf05cb5e28cbb7d61f20b",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/027-scalar-spg-relational-projection.md": {
+      "blob": "04363d2f661e7a49fe5d61cac077aa4ee4121fe4",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/028-structure-relational-projection.md": {
+      "blob": "11ad43737ee85f689636f9202d3753a867246364",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/029-caller-scoped-verification-obligations.md": {
+      "blob": "388b51634ababb099c1b25cd97f7f64f63689db0",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/030-per-table-package-dumps.md": {
+      "blob": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/031-llmlang-server-mcp-package-authoring.md": {
+      "blob": "c043440298eb188a639a401f28ea4531ed508631",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/032-program-package-main.md": {
+      "blob": "bea177090c404744bfea3e26a8f83788b95af997",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/033-function-signature-storage.md": {
+      "blob": "018b55053aff0ad7b9388a7277a54a84adf9426a",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/034-built-in-function-prefix.md": {
+      "blob": "f15037dc2c4de1a9a226f6b8159473496e0c8f43",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/035-platform-specific-bindings.md": {
+      "blob": "06ac89c8f3db433e4dbfd855d365034bc31b815a",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/036-canonical-platform-identifiers.md": {
+      "blob": "cb9d86eea2073dcf0b37922ed9f3bc8e369e8148",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/037-scalar-contract-language.md": {
+      "blob": "a81235abf5642b69102ea16b89477b314d9ae2a7",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/038-composite-language-version.md": {
+      "blob": "574740d8be6e8e3f038ea26b435acfff5ee427e1",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/039-unified-compilation-and-contract-verification.md": {
+      "blob": "5cf90642154a314d2ba4994c0cfce6c6ae5b03d5",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/040-native-primitive-contracts.md": {
+      "blob": "ac5d3b3db54ad84c89c139ffc76b116e58ef3b30",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/041-entry-point-process-cases.md": {
+      "blob": "b2253692a3de72057af49eb77f7136082bea9a94",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/042-fixed-width-integer-conversions.md": {
+      "blob": "bd2dc3d817d1ff42737ee10942fd026ad0a44f43",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/043-versioned-binary-floating-point-formats.md": {
+      "blob": "0e8f9ce9ac261e63cc3e866a38e73947303c3a14",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/044-floating-point-contract-verification.md": {
+      "blob": "75676298333ac070fdc00b0a76515e635d0c022e",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/045-generic-builtin-interfaces.md": {
+      "blob": "96143666440414b5ca1ce083bfd0e20ff9602dda",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/046-generic-user-functions.md": {
+      "blob": "1a4a79ca7515621233f379428ef4a5f362be63ab",
+      "status": "\u2014 Accepted on 2026-12-08"
+    },
+    "draft/adr/047-x87-extended-floating-point.md": {
+      "blob": "07fe27ba0066a50498957ab5e2496f2c2b53d3d6",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/048-unsigned-integer-type-spelling.md": {
+      "blob": "2f9bfd1cf3c37ddffa3729ee7f99dd98e765af05",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/049-simd-through-builtin.md": {
+      "blob": "699b92f586a6ea15fdb8d915782b7920a2833399",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/050-function-target-scopes.md": {
+      "blob": "ab0b633512f479ce92b17786b4d14615ebf93163",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/051-verify-sse-intrinsics.md": {
+      "blob": "0929f19378c3c1a0586e5a5266f03ce0c7d918b6",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/052-ownership-and-memory-model.md": {
+      "blob": "1ba1089707c30350df9449409e085269eeb7717a",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/053-threads-coroutines-and-local-storage.md": {
+      "blob": "035ffeedd006d626d73cb4ea88940e0f79b2ab02",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/054-structure-operations-and-object-behavior.md": {
+      "blob": "c00495fd85a37a41868df968deb1ceb03b7f6769",
+      "status": "\u2014 Accepted for the synchronous profile and parameter-type discovery"
+    },
+    "draft/adr/055-neon-sve-amx-sme-vnni.md": {
+      "blob": "afbd21928d1e1cf39eab9cb4319412c20bb55d87",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/056-resource-accounting-and-attribution.md": {
+      "blob": "e361fccf690dd293e797de09adb68eb65e3147c5",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/057-resource-limits-and-policy.md": {
+      "blob": "30d11ec2948d055e7db05261389d77240e060f22",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/058-x86-crypto-intrinsics.md": {
+      "blob": "3e1b2315a91f2d1ac8b2992da35025f88ae05be3",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/059-linux-syscall-result-domains.md": {
+      "blob": "ae259ba85c0583fcb138feea519405055e228f1e",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/060-stdlib-io-sync-files.md": {
+      "blob": "9d527c6590fcc00f93ed8a24033459c189ecb5e8",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/061-exact-package-dependency-versions.md": {
+      "blob": "eb09a03b54b7b7d2c7121fff3a688e13994c3169",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/062-package-private-static-variables.md": {
+      "blob": "95a68428c8fc0bf7ae8d7cd33cb941f5a0593a08",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/063-structure-cleanup.md": {
+      "blob": "c5b38e63f73c89da86640cf23365db99607ee98a",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/064-callable-safety.md": {
+      "blob": "c5b6f0fdd8d2a0cba3ed6a68422ede90e0c9209f",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/065-affine-resource-contracts.md": {
+      "blob": "1d2594ac081dceaabee236f3d84cccd2e808e351",
+      "status": "\u2014 Accepted on 2026-12-08. The general checker is open."
+    },
+    "draft/adr/066-closed-enums.md": {
+      "blob": "092681a602ed9e47934fbaef9e4a312dca9c281d",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/067-utf8-constant-values.md": {
+      "blob": "d6cacb12133b341b2ea0f89c7e7ee328c5218efd",
+      "status": "\u2014 Accepted on 2026-12-08"
+    },
+    "draft/adr/068-network-byte-order-in-structure-layouts.md": {
+      "blob": "bb26ae5e5df586ada7d9be251ea81b1a9f3371ea",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/069-package-verification-run-history.md": {
+      "blob": "d3bc01401e917ea0a7e0401aaa284813181af8bf",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/070-scheduling-effect-contracts.md": {
+      "blob": "092cc07b380cd98d09cf9273fffa1e7aa4beb1ad",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/071-heavy-fiber-scheduling.md": {
+      "blob": "536fb2707c215dc1880f7fc490025398d3c8d89f",
+      "status": "\u2014 Accepted on 2026-12-08"
+    },
+    "draft/adr/072-stdlib-aio-async-files.md": {
+      "blob": "e45e7780d6520735b4be7e2c57d58cc4a8a06bd1",
+      "status": "\u2014 Proposed"
+    },
+    "draft/adr/073-unified-imports-and-foreign-calling-conventions.md": {
+      "blob": "e894ede7f1c6332e9f3c0ffc6f8b1e6234593b96",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/074-bodyhash-and-duplicate-discovery.md": {
+      "blob": "91ccf0c33a66c2e82857e881d7bd72f8767dc66b",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/075-content-addressed-binding-versions.md": {
+      "blob": "9b708e5c427dea1b3eea12691369c9ec106501ab",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/076-target-profile-capability-bitset.md": {
+      "blob": "a9b73db49dc540c57b120e7fa74fe609c36a5511",
+      "status": "\u2014 Accepted"
+    },
+    "draft/adr/077-checked-callback-contract-syntax.md": {
+      "blob": "366dcb8cf3933c879567e7b336c792b33bccf00b",
+      "status": "\u2014 Accepted on 2026-12-10"
+    },
+    "draft/adr/078-function-descriptions-and-caller-derivations.md": {
+      "blob": "9c76d5274a1f8c744f89950018b01966b9b86de1",
+      "status": "\u2014 Accepted on 2026-12-10"
+    },
+    "draft/adr/081-size-aware-llvm-optimization.md": {
+      "blob": "072c7642f2c91a7d24933913eb411ed6b8188400",
+      "status": "\u2014 Accepted"
+    }
+  }
+}

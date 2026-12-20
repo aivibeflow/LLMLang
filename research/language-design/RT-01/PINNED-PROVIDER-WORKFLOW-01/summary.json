@@ -1,0 +1,548 @@
+{
+  "cases": {
+    "t03": {
+      "semantic/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 1,
+            "initial": 1,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 7,
+            "initial": 7,
+            "recovered": 0,
+            "regressions": 0
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 3385822287,
+        "native_forwards": 171,
+        "repair": true,
+        "repair_changed_fields": false,
+        "seconds_per_accepted": null,
+        "selected_tokens": 18,
+        "source_feedback": false,
+        "toolchain_ns": 2466312943,
+        "witnesses": [
+          1,
+          1
+        ]
+      },
+      "semantic/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 1,
+            "initial": 1,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 16417,
+            "initial": 7,
+            "recovered": 0,
+            "regressions": 16410
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 4011378190,
+        "native_forwards": 201,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 18,
+        "source_feedback": true,
+        "toolchain_ns": 2104463653,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "text/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 1,
+            "initial": 1,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 7,
+            "initial": 7,
+            "recovered": 0,
+            "regressions": 0
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 3343146201,
+        "native_forwards": 171,
+        "repair": true,
+        "repair_changed_fields": false,
+        "seconds_per_accepted": null,
+        "selected_tokens": 18,
+        "source_feedback": false,
+        "toolchain_ns": 1717364825,
+        "witnesses": [
+          1,
+          1
+        ]
+      },
+      "text/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 1,
+            "initial": 1,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 16417,
+            "initial": 7,
+            "recovered": 0,
+            "regressions": 16410
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 3911519786,
+        "native_forwards": 201,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 18,
+        "source_feedback": true,
+        "toolchain_ns": 1867756975,
+        "witnesses": [
+          1,
+          2
+        ]
+      }
+    },
+    "t03_hold": {
+      "semantic/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          }
+        },
+        "evaluator_ns": 173982056,
+        "final": "accepted",
+        "initial": "accepted",
+        "model_ns": 1927827369,
+        "native_forwards": 99,
+        "repair": false,
+        "repair_changed_fields": false,
+        "seconds_per_accepted": 5.451331589,
+        "selected_tokens": 8,
+        "source_feedback": false,
+        "toolchain_ns": 3349522164,
+        "witnesses": [
+          0,
+          0
+        ]
+      },
+      "semantic/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          }
+        },
+        "evaluator_ns": 209860010,
+        "final": "accepted",
+        "initial": "accepted",
+        "model_ns": 2027236862,
+        "native_forwards": 99,
+        "repair": false,
+        "repair_changed_fields": false,
+        "seconds_per_accepted": 3.966649354,
+        "selected_tokens": 8,
+        "source_feedback": false,
+        "toolchain_ns": 1729552482,
+        "witnesses": [
+          0,
+          0
+        ]
+      },
+      "text/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          }
+        },
+        "evaluator_ns": 161982265,
+        "final": "accepted",
+        "initial": "accepted",
+        "model_ns": 1900886768,
+        "native_forwards": 99,
+        "repair": false,
+        "repair_changed_fields": false,
+        "seconds_per_accepted": 3.834080751,
+        "selected_tokens": 8,
+        "source_feedback": false,
+        "toolchain_ns": 1771211718,
+        "witnesses": [
+          0,
+          0
+        ]
+      },
+      "text/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 0,
+            "initial": 0,
+            "recovered": 0,
+            "regressions": 0
+          }
+        },
+        "evaluator_ns": 158660858,
+        "final": "accepted",
+        "initial": "accepted",
+        "model_ns": 1812215883,
+        "native_forwards": 99,
+        "repair": false,
+        "repair_changed_fields": false,
+        "seconds_per_accepted": 3.393080205,
+        "selected_tokens": 8,
+        "source_feedback": false,
+        "toolchain_ns": 1422203464,
+        "witnesses": [
+          0,
+          0
+        ]
+      }
+    },
+    "t04": {
+      "semantic/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78500,
+            "initial": 78500,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 76388,
+            "initial": 74508,
+            "recovered": 19,
+            "regressions": 1899
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 6641908600,
+        "native_forwards": 270,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 30,
+        "source_feedback": false,
+        "toolchain_ns": 2326675877,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "semantic/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78500,
+            "initial": 78500,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 75650,
+            "initial": 74508,
+            "recovered": 258,
+            "regressions": 1400
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 6931857827,
+        "native_forwards": 308,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 30,
+        "source_feedback": true,
+        "toolchain_ns": 2149342153,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "text/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78500,
+            "initial": 78500,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 76388,
+            "initial": 74508,
+            "recovered": 19,
+            "regressions": 1899
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 6139237538,
+        "native_forwards": 270,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 30,
+        "source_feedback": false,
+        "toolchain_ns": 2193046324,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "text/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78500,
+            "initial": 78500,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 75650,
+            "initial": 74508,
+            "recovered": 258,
+            "regressions": 1400
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 8885295947,
+        "native_forwards": 308,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 30,
+        "source_feedback": true,
+        "toolchain_ns": 2685567166,
+        "witnesses": [
+          1,
+          2
+        ]
+      }
+    },
+    "t04_hold": {
+      "semantic/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78885,
+            "initial": 78885,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 76390,
+            "initial": 76007,
+            "recovered": 17,
+            "regressions": 400
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 6600574859,
+        "native_forwards": 270,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 28,
+        "source_feedback": false,
+        "toolchain_ns": 2676391856,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "semantic/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78885,
+            "initial": 78885,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 76039,
+            "initial": 76007,
+            "recovered": 254,
+            "regressions": 286
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 6762345421,
+        "native_forwards": 312,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 28,
+        "source_feedback": true,
+        "toolchain_ns": 2162702200,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "text/generic": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78885,
+            "initial": 78885,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 76390,
+            "initial": 76007,
+            "recovered": 17,
+            "regressions": 400
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 5932006454,
+        "native_forwards": 270,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 28,
+        "source_feedback": false,
+        "toolchain_ns": 2119892141,
+        "witnesses": [
+          1,
+          2
+        ]
+      },
+      "text/witness": {
+        "bounded_behavior": {
+          "helper": {
+            "final": 78885,
+            "initial": 78885,
+            "recovered": 0,
+            "regressions": 0
+          },
+          "quote": {
+            "final": 76039,
+            "initial": 76007,
+            "recovered": 254,
+            "regressions": 286
+          }
+        },
+        "evaluator_ns": 0,
+        "final": "verification-refused",
+        "initial": "verification-refused",
+        "model_ns": 6874966667,
+        "native_forwards": 312,
+        "repair": true,
+        "repair_changed_fields": true,
+        "seconds_per_accepted": null,
+        "selected_tokens": 28,
+        "source_feedback": true,
+        "toolchain_ns": 2280543433,
+        "witnesses": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "independent_controls": {
+    "native_independent_calls": 960252,
+    "native_successes": 8,
+    "proof_refusals": 3,
+    "structure_refusals": 1
+  },
+  "paired_case_differences": {
+    "t03": {
+      "semantic": {
+        "witness_minus_generic": 0
+      },
+      "text": {
+        "witness_minus_generic": 0
+      }
+    },
+    "t03_hold": {
+      "semantic": {
+        "witness_minus_generic": 0
+      },
+      "text": {
+        "witness_minus_generic": 0
+      }
+    },
+    "t04": {
+      "semantic": {
+        "witness_minus_generic": 0
+      },
+      "text": {
+        "witness_minus_generic": 0
+      }
+    },
+    "t04_hold": {
+      "semantic": {
+        "witness_minus_generic": 0
+      },
+      "text": {
+        "witness_minus_generic": 0
+      }
+    }
+  }
+}

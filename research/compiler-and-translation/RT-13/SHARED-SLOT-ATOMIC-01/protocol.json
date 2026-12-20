@@ -1,0 +1,30 @@
+{
+  "id": "RT13-SHARED-SLOT-ATOMIC-01",
+  "study": "backend-effect-portability",
+  "criterion": "c2",
+  "baseline": "b0ae39a1fa128ba60835521341728a0e5a5d2086",
+  "question": "Does a one-slot release/acquire handoff preserve exact serializable effects across pthread native Linux and shared-memory Wasm workers when one producer and one consumer own the slot?",
+  "targets": ["x86_64-linux-sysv-pthread", "wasm32-js-host-node-shared-workers"],
+  "optimizations": ["O0", "O2"],
+  "seeds": [37, 91],
+  "shared_memory": {"wasm_pages": 2, "gate_byte": 0, "slot_byte": 128, "stack_tops": [65536, 81920, 98304], "stack_region_bytes": 16384},
+  "histories": {
+    "empty_before_publish": [["take", 7], ["snap"]],
+    "publish_and_take": [["put", 7, 42, 1], ["snap"], ["take", 7], ["snap"]],
+    "wrong_token_then_correct": [["put", 7, 42, 1], ["take", 6], ["snap"], ["take", 7], ["snap"]],
+    "duplicate_take": [["put", 17, 65535, 1], ["take", 17], ["take", 17], ["snap"]],
+    "missing_publish_control": [["put", 7, 42, 0], ["snap"], ["take", 7], ["snap"]],
+    "invalid_identifiers_and_payload": [["put", 0, 44, 1], ["put", 65536, 44, 1], ["put", 7, 65536, 1], ["take", 0], ["take", 65536], ["snap"]],
+    "occupied_slot": [["put", 7, 42, 1], ["put", 8, 43, 1], ["snap"], ["take", 7], ["snap"]],
+    "release_and_reuse": [["put", 7, 0, 1], ["take", 7], ["put", 8, 43, 1], ["take", 7], ["take", 8], ["snap"]]
+  },
+  "concurrent": {"trials_per_cell": 16, "token_start": 100, "payload_start": 1024, "payload_step": 17, "poll_limit": 16777216},
+  "falsifiers": {
+    "artifact": "Wrong native machine or different source, missing Wasm atomic operations, missing shared memory maximum, implicit WASI or other runtime prerequisites would falsify the declared target pair.",
+    "histories": "Disagreeing status/payload or snapshot, accepting an invalid request, overwriting an occupied slot, or allowing an unannounced or duplicate consume falsifies the implementation observation.",
+    "concurrent": "A concurrent worker delivers the wrong token or bytes, returns a nonempty failure, fails to finish within the fixed poll bound or leaves the flag nonzero. A bounded timeout is recorded as a failure to observe this case.",
+    "type_guard": "The same module instantiates with an unshared imported memory or accepts scope outside the named import. In the control, the expected refusal occurs before executing any slot operation."
+  },
+  "independent_reference": "A queue-capacity-one state model predicts named status and snapshot bytes independently of the C atomic encoding. Concurrent reference allows zero or more early empty reads, then exactly one delivery and slot release. Artifact checking is separate from effects and uses external validators/disassembly.",
+  "bounds": "One producer, one consumer, one slot, two workers per concurrent trial, one Linux x86-64 host. Native and Wasm receive the same case data. Named baseline histories use deterministic interactor scheduling, while simultaneous accepted participation gets a start signal only. This is no arbitrary scheduler, progress, language/optimizer-correctness, physical-target or general memory-order semantics proof. Other matrix rows retain their qualification."
+}

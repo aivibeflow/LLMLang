@@ -1,0 +1,2461 @@
+{
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "inputs": {
+    "bodies.json": "234d88fe6337f5296d4d7546fe21153582e3b9de75caa8ffeb99b247973218ed",
+    "check.py": "fff8c18869fb2d81528de6169cf05f9d321f0fba95b8f69080a35f868d732661",
+    "protocol.json": "336064be4e3a4e99941d7d060a041d583a0b6ce903e74e852178992332090a97"
+  },
+  "native": [
+    {
+      "exports": [
+        "llmlang_source_ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+        "llmlang_source_9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f"
+      ],
+      "observed": [
+        "(0, 0, 0, 7)",
+        "(1, 2, 0, 7)"
+      ],
+      "optimization": 0,
+      "probe_sha256": "5914b84144eee5626cf74a236e3a96535dc6a7cc684aef70da0d63edb2c972d6",
+      "snapshot": "d0728b1d743f715efb8d352ce10f13b7b0879a5294da9296326ee42fc7a1e36d"
+    },
+    {
+      "exports": [
+        "llmlang_source_ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+        "llmlang_source_9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f"
+      ],
+      "observed": [
+        "(0, 0, 0, 7)",
+        "(1, 2, 0, 7)"
+      ],
+      "optimization": 3,
+      "probe_sha256": "5914b84144eee5626cf74a236e3a96535dc6a7cc684aef70da0d63edb2c972d6",
+      "snapshot": "d0728b1d743f715efb8d352ce10f13b7b0879a5294da9296326ee42fc7a1e36d"
+    }
+  ],
+  "ordinary": {
+    "negative_parent": {
+      "failures": [
+        {
+          "contract": {
+            "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "contract_kind": "structure",
+            "review_records": [],
+            "rules": [
+              {
+                "check_boundary": "write",
+                "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69"
+              }
+            ],
+            "state_signature": {
+              "compatibility": "static",
+              "roles": [
+                {
+                  "name": "self",
+                  "shape": {
+                    "fields": [
+                      {
+                        "path": [
+                          "amount"
+                        ],
+                        "type": "I64"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "user_request_texts": []
+          },
+          "evidence": {
+            "after": {
+              "left.amount": -1,
+              "right.amount": 2,
+              "spare.amount": 0,
+              "stamp": 7
+            },
+            "before": {
+              "left.amount": 0,
+              "right.amount": 2,
+              "spare.amount": 0,
+              "stamp": 7
+            },
+            "check_boundary": "write",
+            "component_path": [
+              "left"
+            ],
+            "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+            "rule_kind": "invariant",
+            "status": "REJECTED",
+            "step": 2,
+            "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+            "write": [
+              "left",
+              "amount"
+            ],
+            "writes": [
+              [
+                "left",
+                "amount"
+              ]
+            ]
+          },
+          "function": {
+            "arch": "",
+            "canonical_body": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *first = 2i64; *left = -1i64; }",
+            "function_signature": {
+              "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431\"}}) -> Unit",
+              "function_signature_hash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+              "typed_signature": {
+                "parameters": [
+                  {
+                    "name": "self",
+                    "type": {
+                      "borrow": "exclusive",
+                      "type": {
+                        "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431"
+                      }
+                    }
+                  }
+                ],
+                "result": "Unit"
+              }
+            },
+            "function_signature_hash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+            "impl_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+            "os": "",
+            "provided_contract": {
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [],
+              "user_request_texts": []
+            },
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "kind": "state-contract-on-mutation",
+          "structure": {
+            "canonical_declaration": {
+              "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+              "copy_policy": "copyable",
+              "fields": [
+                {
+                  "name": "amount",
+                  "type": "I64"
+                }
+              ],
+              "name": "vcg_cross_parent.Parent",
+              "parents": []
+            },
+            "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+            "type_hash": "6ccf5d096cca1c570a385535da265cf8edbeecbd70fc2cf0ab979d5810595dfd"
+          }
+        }
+      ],
+      "gate": "VerificationFailed",
+      "ids": {
+        "make": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+        "owner_rules": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+        "parent": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+        "parent_rules": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "update": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "state_mutation_checks": [
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "after": {
+            "left.amount": -1,
+            "right.amount": 2,
+            "spare.amount": 0,
+            "stamp": 7
+          },
+          "before": {
+            "left.amount": 0,
+            "right.amount": 2,
+            "spare.amount": 0,
+            "stamp": 7
+          },
+          "check_boundary": "write",
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "REJECTED",
+          "step": 2,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": null,
+          "writes": [
+            [
+              "right",
+              "amount"
+            ],
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        }
+      ],
+      "subject": {
+        "make": {
+          "arch": "",
+          "canonicalBody": "{ Record_2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431 { left : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , right : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , spare : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , stamp : 7i64 } }",
+          "functionSignatureHash": "c9ac50ddf9f25ee314c74e5d86388f1f09f0c6b461313271640a90e50dd47ef7",
+          "implHash": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "owner": {
+          "canonicalDeclaration": {
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "stamp"
+              }
+            ],
+            "name": "vcg_cross_parent.Owner",
+            "parents": [
+              {
+                "name": "left",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "right",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "spare",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              }
+            ]
+          },
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "structImplHash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "typeHash": "2f7c78fec28005dbe88280403a9a716c7fb8505a395963f9e7f42caef0a195f4"
+        },
+        "owner_rules": {
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "left",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "right",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "stamp"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "parent": {
+          "canonicalDeclaration": {
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "amount"
+              }
+            ],
+            "name": "vcg_cross_parent.Parent"
+          },
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "typeHash": "6ccf5d096cca1c570a385535da265cf8edbeecbd70fc2cf0ab979d5810595dfd"
+        },
+        "parent_rules": {
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "amount"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "rules": {
+          "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40:1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69": {
+            "checkBoundary": "write",
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "integer": "0"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "stamp"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "eq",
+                  "right": {
+                    "integer": "7"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e": {
+            "checkBoundary": "operation_exit",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "integer": "1"
+                  }
+                }
+              }
+            },
+            "ruleHash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "right",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              }
+            },
+            "ruleHash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df"
+          }
+        },
+        "update": {
+          "arch": "",
+          "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *first = 2i64; *left = -1i64; }",
+          "functionSignatureHash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+          "implHash": "55070bde32519e7a5a5ffa08415b678cb246eb54369870a72e05f18ad331da5a",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "wires": [
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (<= before_1 2)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (>= 2 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (<= (- 1) 2)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (>= (- 1) 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (<= (- 1) 1)))\n"
+      ]
+    },
+    "redirected": {
+      "failures": [
+        {
+          "contract": {
+            "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "contract_kind": "structure",
+            "review_records": [],
+            "rules": [
+              {
+                "check_boundary": "write",
+                "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "stamp"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "eq",
+                  "right": {
+                    "op": "int",
+                    "value": 7
+                  }
+                },
+                "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "left",
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                },
+                "rule_hash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e"
+              },
+              {
+                "check_boundary": "write",
+                "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "left",
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "field",
+                    "path": [
+                      "right",
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df"
+              }
+            ],
+            "state_signature": {
+              "compatibility": "static",
+              "roles": [
+                {
+                  "name": "self",
+                  "shape": {
+                    "fields": [
+                      {
+                        "path": [
+                          "left",
+                          "amount"
+                        ],
+                        "type": "I64"
+                      },
+                      {
+                        "path": [
+                          "right",
+                          "amount"
+                        ],
+                        "type": "I64"
+                      },
+                      {
+                        "path": [
+                          "stamp"
+                        ],
+                        "type": "I64"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "user_request_texts": []
+          },
+          "evidence": {
+            "after": {
+              "left.amount": 1,
+              "right.amount": 0,
+              "spare.amount": 2,
+              "stamp": 7
+            },
+            "before": {
+              "left.amount": 0,
+              "right.amount": 0,
+              "spare.amount": 2,
+              "stamp": 7
+            },
+            "check_boundary": "write",
+            "component_path": [],
+            "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+            "rule_kind": "invariant",
+            "status": "REJECTED",
+            "step": 2,
+            "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "write": [
+              "left",
+              "amount"
+            ],
+            "writes": [
+              [
+                "left",
+                "amount"
+              ]
+            ]
+          },
+          "function": {
+            "arch": "",
+            "canonical_body": "{ let left = &mut self.left.amount; let first = &mut self.spare.amount; *first = 2i64; *left = 1i64; }",
+            "function_signature": {
+              "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431\"}}) -> Unit",
+              "function_signature_hash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+              "typed_signature": {
+                "parameters": [
+                  {
+                    "name": "self",
+                    "type": {
+                      "borrow": "exclusive",
+                      "type": {
+                        "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431"
+                      }
+                    }
+                  }
+                ],
+                "result": "Unit"
+              }
+            },
+            "function_signature_hash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+            "impl_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+            "os": "",
+            "provided_contract": {
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [],
+              "user_request_texts": []
+            },
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "kind": "state-contract-on-mutation",
+          "structure": {
+            "canonical_declaration": {
+              "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+              "copy_policy": "copyable",
+              "fields": [
+                {
+                  "name": "stamp",
+                  "type": "I64"
+                }
+              ],
+              "name": "vcg_cross_parent.Owner",
+              "parents": [
+                {
+                  "name": "left",
+                  "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+                },
+                {
+                  "name": "right",
+                  "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+                },
+                {
+                  "name": "spare",
+                  "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+                }
+              ]
+            },
+            "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "type_hash": "2f7c78fec28005dbe88280403a9a716c7fb8505a395963f9e7f42caef0a195f4"
+          }
+        }
+      ],
+      "gate": "VerificationFailed",
+      "ids": {
+        "make": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+        "owner_rules": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+        "parent": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+        "parent_rules": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "update": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "state_mutation_checks": [
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "spare",
+            "amount"
+          ],
+          "writes": [
+            [
+              "spare",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "spare",
+            "amount"
+          ],
+          "writes": [
+            [
+              "spare",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "spare"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "spare",
+            "amount"
+          ],
+          "writes": [
+            [
+              "spare",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "after": {
+            "left.amount": 1,
+            "right.amount": 0,
+            "spare.amount": 2,
+            "stamp": 7
+          },
+          "before": {
+            "left.amount": 0,
+            "right.amount": 0,
+            "spare.amount": 2,
+            "stamp": 7
+          },
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "REJECTED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": null,
+          "writes": [
+            [
+              "spare",
+              "amount"
+            ],
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        }
+      ],
+      "subject": {
+        "make": {
+          "arch": "",
+          "canonicalBody": "{ Record_2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431 { left : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , right : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , spare : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , stamp : 7i64 } }",
+          "functionSignatureHash": "c9ac50ddf9f25ee314c74e5d86388f1f09f0c6b461313271640a90e50dd47ef7",
+          "implHash": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "owner": {
+          "canonicalDeclaration": {
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "stamp"
+              }
+            ],
+            "name": "vcg_cross_parent.Owner",
+            "parents": [
+              {
+                "name": "left",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "right",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "spare",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              }
+            ]
+          },
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "structImplHash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "typeHash": "2f7c78fec28005dbe88280403a9a716c7fb8505a395963f9e7f42caef0a195f4"
+        },
+        "owner_rules": {
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "left",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "right",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "stamp"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "parent": {
+          "canonicalDeclaration": {
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "amount"
+              }
+            ],
+            "name": "vcg_cross_parent.Parent"
+          },
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "typeHash": "6ccf5d096cca1c570a385535da265cf8edbeecbd70fc2cf0ab979d5810595dfd"
+        },
+        "parent_rules": {
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "amount"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "rules": {
+          "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40:1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69": {
+            "checkBoundary": "write",
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "integer": "0"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "stamp"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "eq",
+                  "right": {
+                    "integer": "7"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e": {
+            "checkBoundary": "operation_exit",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "integer": "1"
+                  }
+                }
+              }
+            },
+            "ruleHash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "right",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              }
+            },
+            "ruleHash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df"
+          }
+        },
+        "update": {
+          "arch": "",
+          "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.spare.amount; *first = 2i64; *left = 1i64; }",
+          "functionSignatureHash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+          "implHash": "7677a6e2801062135301b28ee73f7cce18b412d834dc117d04f5a4600343818e",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "wires": [
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (<= before_1 before_3)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (>= 2 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (<= 1 before_3)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (>= 1 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_3))\n(assert (>= before_0 0))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (not (<= 1 1)))\n"
+      ]
+    },
+    "reference": {
+      "failures": [],
+      "gate": "published",
+      "ids": {
+        "make": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+        "owner_rules": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+        "parent": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+        "parent_rules": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "update": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "state_mutation_checks": [
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": null,
+          "writes": [
+            [
+              "right",
+              "amount"
+            ],
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        }
+      ],
+      "subject": {
+        "make": {
+          "arch": "",
+          "canonicalBody": "{ Record_2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431 { left : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , right : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , spare : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , stamp : 7i64 } }",
+          "functionSignatureHash": "c9ac50ddf9f25ee314c74e5d86388f1f09f0c6b461313271640a90e50dd47ef7",
+          "implHash": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "owner": {
+          "canonicalDeclaration": {
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "stamp"
+              }
+            ],
+            "name": "vcg_cross_parent.Owner",
+            "parents": [
+              {
+                "name": "left",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "right",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "spare",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              }
+            ]
+          },
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "structImplHash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "typeHash": "2f7c78fec28005dbe88280403a9a716c7fb8505a395963f9e7f42caef0a195f4"
+        },
+        "owner_rules": {
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "left",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "right",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "stamp"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "parent": {
+          "canonicalDeclaration": {
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "amount"
+              }
+            ],
+            "name": "vcg_cross_parent.Parent"
+          },
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "typeHash": "6ccf5d096cca1c570a385535da265cf8edbeecbd70fc2cf0ab979d5810595dfd"
+        },
+        "parent_rules": {
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "amount"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "rules": {
+          "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40:1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69": {
+            "checkBoundary": "write",
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "integer": "0"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "stamp"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "eq",
+                  "right": {
+                    "integer": "7"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e": {
+            "checkBoundary": "operation_exit",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "integer": "1"
+                  }
+                }
+              }
+            },
+            "ruleHash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "right",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              }
+            },
+            "ruleHash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df"
+          }
+        },
+        "update": {
+          "arch": "",
+          "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *first = 2i64; *left = 1i64; }",
+          "functionSignatureHash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+          "implHash": "9c695620e55a2b63052ccc6ad6d9c0f1e844ee14104888fc33d0bb1d3d92769f",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "wires": [
+        "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (>= field_0 0) :named rule_0))\n",
+        "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (= field_0 7) :named rule_0))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_1 1) :named rule_1))\n(declare-const field_2 Int)\n(assert (>= field_2 (- 9223372036854775808)))\n(assert (<= field_2 9223372036854775807))\n(assert (! (<= field_1 field_2) :named rule_2))\n",
+        "(assert (not (= 7 7)))\n",
+        "(assert (not (<= 0 1)))\n",
+        "(assert (not (<= 0 0)))\n",
+        "(assert (not (>= 0 0)))\n",
+        "(assert (not (>= 0 0)))\n",
+        "(assert (not (>= 0 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (<= before_1 2)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (>= 2 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (<= 1 2)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (>= 1 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_1 1))\n(assert (<= before_1 before_0))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_0 0))\n(assert (>= before_1 0))\n(assert (not (<= 1 1)))\n",
+        "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (= field_0 7) :named rule_0))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_1 1) :named rule_1))\n(declare-const field_2 Int)\n(assert (>= field_2 (- 9223372036854775808)))\n(assert (<= field_2 9223372036854775807))\n(assert (! (<= field_1 field_2) :named rule_2))\n(assert (! (>= field_1 0) :named rule_3))\n(assert (! (>= field_2 0) :named rule_4))\n(declare-const field_3 Int)\n(assert (>= field_3 (- 9223372036854775808)))\n(assert (<= field_3 9223372036854775807))\n(assert (! (>= field_3 0) :named rule_5))\n"
+      ]
+    },
+    "reordered": {
+      "failures": [
+        {
+          "contract": {
+            "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "contract_kind": "structure",
+            "review_records": [],
+            "rules": [
+              {
+                "check_boundary": "write",
+                "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "stamp"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "eq",
+                  "right": {
+                    "op": "int",
+                    "value": 7
+                  }
+                },
+                "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "left",
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                },
+                "rule_hash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e"
+              },
+              {
+                "check_boundary": "write",
+                "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+                "kind": "invariant",
+                "predicate": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "left",
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "field",
+                    "path": [
+                      "right",
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df"
+              }
+            ],
+            "state_signature": {
+              "compatibility": "static",
+              "roles": [
+                {
+                  "name": "self",
+                  "shape": {
+                    "fields": [
+                      {
+                        "path": [
+                          "left",
+                          "amount"
+                        ],
+                        "type": "I64"
+                      },
+                      {
+                        "path": [
+                          "right",
+                          "amount"
+                        ],
+                        "type": "I64"
+                      },
+                      {
+                        "path": [
+                          "stamp"
+                        ],
+                        "type": "I64"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "user_request_texts": []
+          },
+          "evidence": {
+            "after": {
+              "left.amount": 1,
+              "right.amount": 0,
+              "spare.amount": 0,
+              "stamp": 7
+            },
+            "before": {
+              "left.amount": 0,
+              "right.amount": 0,
+              "spare.amount": 0,
+              "stamp": 7
+            },
+            "check_boundary": "write",
+            "component_path": [],
+            "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+            "rule_kind": "invariant",
+            "status": "REJECTED",
+            "step": 1,
+            "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "write": [
+              "left",
+              "amount"
+            ],
+            "writes": [
+              [
+                "left",
+                "amount"
+              ]
+            ]
+          },
+          "function": {
+            "arch": "",
+            "canonical_body": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *left = 1i64; *first = 2i64; }",
+            "function_signature": {
+              "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431\"}}) -> Unit",
+              "function_signature_hash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+              "typed_signature": {
+                "parameters": [
+                  {
+                    "name": "self",
+                    "type": {
+                      "borrow": "exclusive",
+                      "type": {
+                        "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431"
+                      }
+                    }
+                  }
+                ],
+                "result": "Unit"
+              }
+            },
+            "function_signature_hash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+            "impl_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+            "os": "",
+            "provided_contract": {
+              "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [],
+              "user_request_texts": []
+            },
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "kind": "state-contract-on-mutation",
+          "structure": {
+            "canonical_declaration": {
+              "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+              "copy_policy": "copyable",
+              "fields": [
+                {
+                  "name": "stamp",
+                  "type": "I64"
+                }
+              ],
+              "name": "vcg_cross_parent.Owner",
+              "parents": [
+                {
+                  "name": "left",
+                  "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+                },
+                {
+                  "name": "right",
+                  "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+                },
+                {
+                  "name": "spare",
+                  "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+                }
+              ]
+            },
+            "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+            "type_hash": "2f7c78fec28005dbe88280403a9a716c7fb8505a395963f9e7f42caef0a195f4"
+          }
+        }
+      ],
+      "gate": "VerificationFailed",
+      "ids": {
+        "make": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+        "owner_rules": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+        "parent": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+        "parent_rules": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "update": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "state_mutation_checks": [
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "after": {
+            "left.amount": 1,
+            "right.amount": 0,
+            "spare.amount": 0,
+            "stamp": 7
+          },
+          "before": {
+            "left.amount": 0,
+            "right.amount": 0,
+            "spare.amount": 0,
+            "stamp": 7
+          },
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "REJECTED",
+          "step": 1,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 1,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "left",
+            "amount"
+          ],
+          "writes": [
+            [
+              "left",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "write",
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "step": 2,
+          "struct_impl_hash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "write": [
+            "right",
+            "amount"
+          ],
+          "writes": [
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "implementation_hash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "rule_hash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e",
+          "rule_kind": "invariant",
+          "status": "VERIFIED",
+          "struct_impl_hash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "write": null,
+          "writes": [
+            [
+              "left",
+              "amount"
+            ],
+            [
+              "right",
+              "amount"
+            ]
+          ]
+        }
+      ],
+      "subject": {
+        "make": {
+          "arch": "",
+          "canonicalBody": "{ Record_2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431 { left : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , right : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , spare : Record_1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c { amount : 0i64 } , stamp : 7i64 } }",
+          "functionSignatureHash": "c9ac50ddf9f25ee314c74e5d86388f1f09f0c6b461313271640a90e50dd47ef7",
+          "implHash": "ce5045b22cdb8302759b16cee2133525e16a8a771e9244251419acd627c50b5e",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "owner": {
+          "canonicalDeclaration": {
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "stamp"
+              }
+            ],
+            "name": "vcg_cross_parent.Owner",
+            "parents": [
+              {
+                "name": "left",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "right",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              },
+              {
+                "name": "spare",
+                "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c"
+              }
+            ]
+          },
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "structImplHash": "2ae730548e6c14beef8e7eff647ddd162724bbee2804db5af48405120e12e431",
+          "typeHash": "2f7c78fec28005dbe88280403a9a716c7fb8505a395963f9e7f42caef0a195f4"
+        },
+        "owner_rules": {
+          "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "left",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "right",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "stamp"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "parent": {
+          "canonicalDeclaration": {
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "copyPolicy": "copyable",
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "name": "amount"
+              }
+            ],
+            "name": "vcg_cross_parent.Parent"
+          },
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "structImplHash": "1b9a1a1d936ce5d6d04a632c7cea60ce98ce183650da591d5536b1bbc0cb4e5c",
+          "typeHash": "6ccf5d096cca1c570a385535da265cf8edbeecbd70fc2cf0ab979d5810595dfd"
+        },
+        "parent_rules": {
+          "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+          "contractKind": "structure",
+          "stateSignature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "view": {
+                    "fields": [
+                      {
+                        "kind": {
+                          "scalar": "I64"
+                        },
+                        "path": [
+                          "amount"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "rules": {
+          "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40:1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69": {
+            "checkBoundary": "write",
+            "contractHash": "63027a2a6c8dc3c31b06b0fe993ac508736c9cd3faa95da8fe1e40866854ba40",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "integer": "0"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c4f651e932111a15c53055ff7be67912db7f71b4ae088f7c3048845ffc32b69"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "stamp"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "eq",
+                  "right": {
+                    "integer": "7"
+                  }
+                }
+              }
+            },
+            "ruleHash": "1c7664a04254d2e7544b00f7f65fb164084650093f99506eb2667e9590c4f1ee"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e": {
+            "checkBoundary": "operation_exit",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "integer": "1"
+                  }
+                }
+              }
+            },
+            "ruleHash": "4ea6ad892414ebdfe280f6e4c3de3a46682213b1af8257350933888ef2efb50e"
+          },
+          "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9:cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df": {
+            "checkBoundary": "write",
+            "contractHash": "bbd1b1e85ea605400c7cb682832883bb53cfcaa4b98a0e02298b3a3968a272a9",
+            "kind": "invariant",
+            "predicate": {
+              "state": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "left",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "le",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "right",
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              }
+            },
+            "ruleHash": "cc126edf6aa7cb454ea652529de6675791ede8fad8ef6f47c25eb3873ae627df"
+          }
+        },
+        "update": {
+          "arch": "",
+          "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *left = 1i64; *first = 2i64; }",
+          "functionSignatureHash": "bf91ea8123cbd75b84f8441fab395edb575ae55a78ad2b34fd0894440692d7bb",
+          "implHash": "cfd804483146a4054675f81c07aa6250182e2730417b737b6bfad310bfde93f8",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "wires": [
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (<= 1 before_1)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (>= 1 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (= before_2 7)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (<= 1 2)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (>= 2 0)))\n",
+        "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(declare-const before_2 Int)\n(assert (>= before_2 (- 9223372036854775808)))\n(assert (<= before_2 9223372036854775807))\n(assert (= before_2 7))\n(assert (<= before_0 1))\n(assert (<= before_0 before_1))\n(declare-const before_3 Int)\n(assert (>= before_3 (- 9223372036854775808)))\n(assert (<= before_3 9223372036854775807))\n(assert (>= before_3 0))\n(assert (>= before_1 0))\n(assert (>= before_0 0))\n(assert (not (<= 1 1)))\n"
+      ]
+    }
+  },
+  "source_sha256": {
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/build/server/tests/state_composition_target.py": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f",
+    "draft/src/server/state_solver.rs": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "draft/src/server/state_verification.rs": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c",
+    "draft/src/server/z3_solver.rs": "8a6a9249b7e414ccd6873255044fbd551456ce5a373c787826febed5e9c69ddf"
+  },
+  "tools": {
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

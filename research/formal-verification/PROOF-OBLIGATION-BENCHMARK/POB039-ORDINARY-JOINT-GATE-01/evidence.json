@@ -1,0 +1,81 @@
+{
+  "balanced_joint_histograms": [
+    {
+      "joint": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "or_count": 4,
+      "rosters": 6
+    },
+    {
+      "joint": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "or_count": 3,
+      "rosters": 24
+    },
+    {
+      "joint": [
+        2,
+        0,
+        0,
+        2
+      ],
+      "or_count": 2,
+      "rosters": 6
+    }
+  ],
+  "closed_vcg_08_c3": false,
+  "exact_product_rosters": 24,
+  "independent_nonuniform": 60,
+  "named_controls": {
+    "0033": [
+      1026,
+      -1,
+      -1,
+      -1,
+      2
+    ],
+    "0123": [
+      585,
+      3,
+      3,
+      2,
+      3
+    ],
+    "1122": [
+      144,
+      -1,
+      -1,
+      -1,
+      4
+    ]
+  },
+  "native_values": 2560,
+  "ordered_rosters": 256,
+  "proof_attempts_per_seed": {
+    "first_only": {
+      "REJECTED body_conformance": 1,
+      "UNKNOWN call_compatibility": 1,
+      "VERIFIED body_conformance": 5,
+      "VERIFIED public_refinement": 6
+    },
+    "marginals_only": {
+      "REJECTED body_conformance": 1,
+      "UNKNOWN call_compatibility": 3,
+      "VERIFIED body_conformance": 5,
+      "VERIFIED public_refinement": 6
+    },
+    "published": {
+      "VERIFIED body_conformance": 10,
+      "VERIFIED call_compatibility": 7,
+      "VERIFIED public_refinement": 10
+    }
+  }
+}

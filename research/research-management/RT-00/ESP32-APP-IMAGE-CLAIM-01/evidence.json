@@ -1,0 +1,1114 @@
+{
+  "baseline": "8f7706cee61229491b278cf917d22e83fbd6c400",
+  "cross_pairs": {
+    "37 ELF against 91 image": {
+      "buffer_equal": true,
+      "exact_pair": false,
+      "expected_elf_digest": "da7a2d9d58744f3b7f748fdacd70e334ac1c82785fc2a92eaa2d9a3019489baf",
+      "mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031,
+        1061159088,
+        1061159089,
+        1061159090,
+        1061159091,
+        1061159092,
+        1061159093,
+        1061159094,
+        1061159095,
+        1061159096,
+        1061159097,
+        1061159098,
+        1061159099,
+        1061159100,
+        1061159101,
+        1061159102,
+        1061159103,
+        1061159104,
+        1061159105,
+        1061159106,
+        1061159107,
+        1061159108,
+        1061159109,
+        1061159110,
+        1061159111,
+        1061159112,
+        1061159113,
+        1061159114,
+        1061159115,
+        1061159116,
+        1061159117,
+        1061159118,
+        1061159119
+      ],
+      "observed_image_descriptor_digest": "0f97c8ce30a6470656401f3a54c1516b7884a92869ce5f3ff920f45a8ae57a20",
+      "other_mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031
+      ]
+    },
+    "37 ELF against fresh-locked image": {
+      "buffer_equal": true,
+      "exact_pair": false,
+      "expected_elf_digest": "da7a2d9d58744f3b7f748fdacd70e334ac1c82785fc2a92eaa2d9a3019489baf",
+      "mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031,
+        1061159088,
+        1061159089,
+        1061159090,
+        1061159091,
+        1061159092,
+        1061159093,
+        1061159094,
+        1061159095,
+        1061159096,
+        1061159097,
+        1061159098,
+        1061159099,
+        1061159100,
+        1061159101,
+        1061159102,
+        1061159103,
+        1061159104,
+        1061159105,
+        1061159106,
+        1061159107,
+        1061159108,
+        1061159109,
+        1061159110,
+        1061159111,
+        1061159112,
+        1061159114,
+        1061159115,
+        1061159116,
+        1061159117,
+        1061159118,
+        1061159119
+      ],
+      "observed_image_descriptor_digest": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b",
+      "other_mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031
+      ]
+    },
+    "91 ELF against 37 image": {
+      "buffer_equal": true,
+      "exact_pair": false,
+      "expected_elf_digest": "0f97c8ce30a6470656401f3a54c1516b7884a92869ce5f3ff920f45a8ae57a20",
+      "mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031,
+        1061159088,
+        1061159089,
+        1061159090,
+        1061159091,
+        1061159092,
+        1061159093,
+        1061159094,
+        1061159095,
+        1061159096,
+        1061159097,
+        1061159098,
+        1061159099,
+        1061159100,
+        1061159101,
+        1061159102,
+        1061159103,
+        1061159104,
+        1061159105,
+        1061159106,
+        1061159107,
+        1061159108,
+        1061159109,
+        1061159110,
+        1061159111,
+        1061159112,
+        1061159113,
+        1061159114,
+        1061159115,
+        1061159116,
+        1061159117,
+        1061159118,
+        1061159119
+      ],
+      "observed_image_descriptor_digest": "da7a2d9d58744f3b7f748fdacd70e334ac1c82785fc2a92eaa2d9a3019489baf",
+      "other_mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031
+      ]
+    },
+    "91 ELF against fresh-locked image": {
+      "buffer_equal": true,
+      "exact_pair": false,
+      "expected_elf_digest": "0f97c8ce30a6470656401f3a54c1516b7884a92869ce5f3ff920f45a8ae57a20",
+      "mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031,
+        1061159088,
+        1061159089,
+        1061159090,
+        1061159091,
+        1061159092,
+        1061159093,
+        1061159094,
+        1061159095,
+        1061159096,
+        1061159097,
+        1061159098,
+        1061159099,
+        1061159100,
+        1061159101,
+        1061159102,
+        1061159103,
+        1061159104,
+        1061159105,
+        1061159106,
+        1061159107,
+        1061159108,
+        1061159109,
+        1061159110,
+        1061159111,
+        1061159112,
+        1061159114,
+        1061159115,
+        1061159116,
+        1061159117,
+        1061159118,
+        1061159119
+      ],
+      "observed_image_descriptor_digest": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b",
+      "other_mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031
+      ]
+    },
+    "fresh-locked ELF against 37 image": {
+      "buffer_equal": true,
+      "exact_pair": false,
+      "expected_elf_digest": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b",
+      "mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031,
+        1061159088,
+        1061159089,
+        1061159090,
+        1061159091,
+        1061159092,
+        1061159093,
+        1061159094,
+        1061159095,
+        1061159096,
+        1061159097,
+        1061159098,
+        1061159099,
+        1061159100,
+        1061159101,
+        1061159102,
+        1061159103,
+        1061159104,
+        1061159105,
+        1061159106,
+        1061159107,
+        1061159108,
+        1061159109,
+        1061159110,
+        1061159111,
+        1061159112,
+        1061159113,
+        1061159114,
+        1061159115,
+        1061159116,
+        1061159117,
+        1061159118,
+        1061159119
+      ],
+      "observed_image_descriptor_digest": "da7a2d9d58744f3b7f748fdacd70e334ac1c82785fc2a92eaa2d9a3019489baf",
+      "other_mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031
+      ]
+    },
+    "fresh-locked ELF against 91 image": {
+      "buffer_equal": true,
+      "exact_pair": false,
+      "expected_elf_digest": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b",
+      "mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031,
+        1061159088,
+        1061159089,
+        1061159090,
+        1061159091,
+        1061159092,
+        1061159093,
+        1061159094,
+        1061159095,
+        1061159096,
+        1061159097,
+        1061159098,
+        1061159099,
+        1061159100,
+        1061159101,
+        1061159102,
+        1061159103,
+        1061159104,
+        1061159105,
+        1061159106,
+        1061159107,
+        1061159108,
+        1061159109,
+        1061159110,
+        1061159111,
+        1061159112,
+        1061159113,
+        1061159114,
+        1061159115,
+        1061159116,
+        1061159117,
+        1061159118,
+        1061159119
+      ],
+      "observed_image_descriptor_digest": "0f97c8ce30a6470656401f3a54c1516b7884a92869ce5f3ff920f45a8ae57a20",
+      "other_mismatch_addresses": [
+        1061159028,
+        1061159030,
+        1061159031
+      ]
+    }
+  },
+  "experiment": "ESP32-APP-IMAGE-CLAIM-01",
+  "matched_pairs": {
+    "37": {
+      "elf_image": {
+        "app_descriptor_field": {
+          "address": 1061159088,
+          "bytes": 32,
+          "image_file_offset": 176,
+          "value": "da7a2d9d58744f3b7f748fdacd70e334ac1c82785fc2a92eaa2d9a3019489baf"
+        },
+        "buffer": {
+          "address": 1073420140,
+          "bytes": 72,
+          "bytes_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "file_offset": 50796,
+          "image_segment": 1,
+          "matches": true,
+          "name": "buffers",
+          "section": ".dram0.data"
+        },
+        "entry": 1074271008,
+        "extra_image_bytes": [
+          {
+            "address": 1074668738,
+            "file_offset": 140482,
+            "nobits_sections": [],
+            "value": 0
+          },
+          {
+            "address": 1074668739,
+            "file_offset": 140483,
+            "nobits_sections": [],
+            "value": 0
+          },
+          {
+            "address": 1074327463,
+            "file_offset": 192431,
+            "nobits_sections": [
+              ".iram0.text_end"
+            ],
+            "value": 0
+          }
+        ],
+        "mismatch_addresses": [
+          1061159088,
+          1061159089,
+          1061159090,
+          1061159091,
+          1061159092,
+          1061159093,
+          1061159094,
+          1061159095,
+          1061159096,
+          1061159097,
+          1061159098,
+          1061159099,
+          1061159100,
+          1061159101,
+          1061159102,
+          1061159103,
+          1061159104,
+          1061159105,
+          1061159106,
+          1061159107,
+          1061159108,
+          1061159109,
+          1061159110,
+          1061159111,
+          1061159112,
+          1061159113,
+          1061159114,
+          1061159115,
+          1061159116,
+          1061159117,
+          1061159118,
+          1061159119
+        ],
+        "nobits": [
+          {
+            "address": 1342185448,
+            "name": ".rtc_slow_reserved",
+            "size": 24
+          },
+          {
+            "address": 1073425488,
+            "name": ".dram0.bss",
+            "size": 2344
+          },
+          {
+            "address": 1074327463,
+            "name": ".iram0.text_end",
+            "size": 1
+          }
+        ],
+        "other_mismatch_addresses": [],
+        "sections": [
+          {
+            "address": 1342177280,
+            "bytes": 32,
+            "covered": 32,
+            "elf_file_offset": 200704,
+            "image_segments": [
+              5
+            ],
+            "name": ".rtc.force_slow"
+          },
+          {
+            "address": 1074266112,
+            "bytes": 1028,
+            "covered": 1028,
+            "elf_file_offset": 61440,
+            "image_segments": [
+              2
+            ],
+            "name": ".iram0.vectors"
+          },
+          {
+            "address": 1074267140,
+            "bytes": 60323,
+            "covered": 60323,
+            "elf_file_offset": 62468,
+            "image_segments": [
+              2,
+              4
+            ],
+            "name": ".iram0.text"
+          },
+          {
+            "address": 1073414144,
+            "bytes": 11340,
+            "covered": 11340,
+            "elf_file_offset": 49152,
+            "image_segments": [
+              1
+            ],
+            "name": ".dram0.data"
+          },
+          {
+            "address": 1061158944,
+            "bytes": 256,
+            "covered": 256,
+            "elf_file_offset": 4128,
+            "image_segments": [
+              0
+            ],
+            "name": ".flash.appdesc"
+          },
+          {
+            "address": 1061159200,
+            "bytes": 44504,
+            "covered": 44504,
+            "elf_file_offset": 4384,
+            "image_segments": [
+              0
+            ],
+            "name": ".flash.rodata"
+          },
+          {
+            "address": 1074593824,
+            "bytes": 74914,
+            "covered": 74914,
+            "elf_file_offset": 122912,
+            "image_segments": [
+              3
+            ],
+            "name": ".flash.text"
+          }
+        ]
+      },
+      "header": {
+        "bytes_after_segments": 40,
+        "chip_id": 0,
+        "entry": 1074271008,
+        "frequency_size_byte": 32,
+        "mode": 2,
+        "segments_end": 192472
+      },
+      "identities": {
+        "archive": {
+          "git_blob": "e8793d2d08c5c596f15b086f1ca1f7a2e3a187f2",
+          "sha256": "9cc82a45bef198820abc3d830c8e3548f4bd6158dddc5aea8ac2a994a3b2209f"
+        },
+        "member_identities": {
+          "bootloader.bin": {
+            "bytes": 26160,
+            "sha256": "abc1b141f9adf0abea5852c52b640d5ac36d74e2634dc04227a56da3a1115e68"
+          },
+          "flasher_args.json": {
+            "bytes": 923,
+            "sha256": "70e047d76d7d488e93fa658d36b3625338a6d8ac836b9c3634217705168ba00d"
+          },
+          "mcu_dma_replay.bin": {
+            "bytes": 192512,
+            "sha256": "8ebac6bdaea7bf14afc8b05cb6d0df47930b80d0e345a245777ded07099d5f4f"
+          },
+          "mcu_dma_replay.elf": {
+            "bytes": 3201028,
+            "sha256": "da7a2d9d58744f3b7f748fdacd70e334ac1c82785fc2a92eaa2d9a3019489baf"
+          },
+          "mcu_dma_replay.map": {
+            "bytes": 2420505,
+            "sha256": "f842136f0698b330d10e9370cd36ca31e357821f21747da9fa7954c2b8674b3f"
+          },
+          "partition-table.bin": {
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          "sdkconfig": {
+            "bytes": 79775,
+            "sha256": "11e4877159cb8749c17e106f615d2a03e8be807ee93ede0918a02ae13abb4612"
+          }
+        },
+        "receipt": {
+          "git_blob": "fde16a68fe98fdbd6e38976461c335806dd22432",
+          "sha256": "255cc68a830b8371a06333341933e6f280f217335eb9f39d9c7545aedcc17fc8"
+        }
+      },
+      "partition": {
+        "file": "mcu_dma_replay.bin",
+        "flags": 0,
+        "image_bytes": 192512,
+        "kind": 0,
+        "label": "factory",
+        "offset": 65536,
+        "size": 1048576,
+        "subtype": 0,
+        "unused_partition_bytes": 856064
+      },
+      "segments": [
+        {
+          "address": 1061158944,
+          "bytes": 44760,
+          "file_offset": 32,
+          "index": 0
+        },
+        {
+          "address": 1073414144,
+          "bytes": 11340,
+          "file_offset": 44800,
+          "index": 1
+        },
+        {
+          "address": 1074266112,
+          "bytes": 9412,
+          "file_offset": 56148,
+          "index": 2
+        },
+        {
+          "address": 1074593824,
+          "bytes": 74916,
+          "file_offset": 65568,
+          "index": 3
+        },
+        {
+          "address": 1074275524,
+          "bytes": 51940,
+          "file_offset": 140492,
+          "index": 4
+        },
+        {
+          "address": 1342177280,
+          "bytes": 32,
+          "file_offset": 192440,
+          "index": 5
+        }
+      ]
+    },
+    "91": {
+      "elf_image": {
+        "app_descriptor_field": {
+          "address": 1061159088,
+          "bytes": 32,
+          "image_file_offset": 176,
+          "value": "0f97c8ce30a6470656401f3a54c1516b7884a92869ce5f3ff920f45a8ae57a20"
+        },
+        "buffer": {
+          "address": 1073420140,
+          "bytes": 72,
+          "bytes_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "file_offset": 50796,
+          "image_segment": 1,
+          "matches": true,
+          "name": "buffers",
+          "section": ".dram0.data"
+        },
+        "entry": 1074271008,
+        "extra_image_bytes": [
+          {
+            "address": 1074668738,
+            "file_offset": 140482,
+            "nobits_sections": [],
+            "value": 0
+          },
+          {
+            "address": 1074668739,
+            "file_offset": 140483,
+            "nobits_sections": [],
+            "value": 0
+          },
+          {
+            "address": 1074327463,
+            "file_offset": 192431,
+            "nobits_sections": [
+              ".iram0.text_end"
+            ],
+            "value": 0
+          }
+        ],
+        "mismatch_addresses": [
+          1061159088,
+          1061159089,
+          1061159090,
+          1061159091,
+          1061159092,
+          1061159093,
+          1061159094,
+          1061159095,
+          1061159096,
+          1061159097,
+          1061159098,
+          1061159099,
+          1061159100,
+          1061159101,
+          1061159102,
+          1061159103,
+          1061159104,
+          1061159105,
+          1061159106,
+          1061159107,
+          1061159108,
+          1061159109,
+          1061159110,
+          1061159111,
+          1061159112,
+          1061159113,
+          1061159114,
+          1061159115,
+          1061159116,
+          1061159117,
+          1061159118,
+          1061159119
+        ],
+        "nobits": [
+          {
+            "address": 1342185448,
+            "name": ".rtc_slow_reserved",
+            "size": 24
+          },
+          {
+            "address": 1073425488,
+            "name": ".dram0.bss",
+            "size": 2344
+          },
+          {
+            "address": 1074327463,
+            "name": ".iram0.text_end",
+            "size": 1
+          }
+        ],
+        "other_mismatch_addresses": [],
+        "sections": [
+          {
+            "address": 1342177280,
+            "bytes": 32,
+            "covered": 32,
+            "elf_file_offset": 200704,
+            "image_segments": [
+              5
+            ],
+            "name": ".rtc.force_slow"
+          },
+          {
+            "address": 1074266112,
+            "bytes": 1028,
+            "covered": 1028,
+            "elf_file_offset": 61440,
+            "image_segments": [
+              2
+            ],
+            "name": ".iram0.vectors"
+          },
+          {
+            "address": 1074267140,
+            "bytes": 60323,
+            "covered": 60323,
+            "elf_file_offset": 62468,
+            "image_segments": [
+              2,
+              4
+            ],
+            "name": ".iram0.text"
+          },
+          {
+            "address": 1073414144,
+            "bytes": 11340,
+            "covered": 11340,
+            "elf_file_offset": 49152,
+            "image_segments": [
+              1
+            ],
+            "name": ".dram0.data"
+          },
+          {
+            "address": 1061158944,
+            "bytes": 256,
+            "covered": 256,
+            "elf_file_offset": 4128,
+            "image_segments": [
+              0
+            ],
+            "name": ".flash.appdesc"
+          },
+          {
+            "address": 1061159200,
+            "bytes": 44504,
+            "covered": 44504,
+            "elf_file_offset": 4384,
+            "image_segments": [
+              0
+            ],
+            "name": ".flash.rodata"
+          },
+          {
+            "address": 1074593824,
+            "bytes": 74914,
+            "covered": 74914,
+            "elf_file_offset": 122912,
+            "image_segments": [
+              3
+            ],
+            "name": ".flash.text"
+          }
+        ]
+      },
+      "header": {
+        "bytes_after_segments": 40,
+        "chip_id": 0,
+        "entry": 1074271008,
+        "frequency_size_byte": 32,
+        "mode": 2,
+        "segments_end": 192472
+      },
+      "identities": {
+        "archive": {
+          "git_blob": "b446b092d88fd9cc5d316ee82b2704141322bedc",
+          "sha256": "3849e89beee5f13fce1533c84ec8cb25783a26a64670a811a95f4aea6899f1c6"
+        },
+        "member_identities": {
+          "bootloader.bin": {
+            "bytes": 26160,
+            "sha256": "7f1d4bbb92646f511a84cff80c81b670fa6bf45c8b12ce7ca9ac5e9f81d8ec9f"
+          },
+          "flasher_args.json": {
+            "bytes": 923,
+            "sha256": "70e047d76d7d488e93fa658d36b3625338a6d8ac836b9c3634217705168ba00d"
+          },
+          "mcu_dma_replay.bin": {
+            "bytes": 192512,
+            "sha256": "719c5145b4c50f9e98bdd82999dd76782d1805ffaaf5a79e60f5cde7d7abf5c4"
+          },
+          "mcu_dma_replay.elf": {
+            "bytes": 3201028,
+            "sha256": "0f97c8ce30a6470656401f3a54c1516b7884a92869ce5f3ff920f45a8ae57a20"
+          },
+          "mcu_dma_replay.map": {
+            "bytes": 2420505,
+            "sha256": "f842136f0698b330d10e9370cd36ca31e357821f21747da9fa7954c2b8674b3f"
+          },
+          "partition-table.bin": {
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          "sdkconfig": {
+            "bytes": 79775,
+            "sha256": "11e4877159cb8749c17e106f615d2a03e8be807ee93ede0918a02ae13abb4612"
+          }
+        },
+        "receipt": {
+          "git_blob": "0e749936ff444fdf153d48cf7566f5010e6acd5a",
+          "sha256": "952e095ddfd8d505ff2fe93ef7d361603c9569e2dbe99d0f21dd2f91b70a1fc1"
+        }
+      },
+      "partition": {
+        "file": "mcu_dma_replay.bin",
+        "flags": 0,
+        "image_bytes": 192512,
+        "kind": 0,
+        "label": "factory",
+        "offset": 65536,
+        "size": 1048576,
+        "subtype": 0,
+        "unused_partition_bytes": 856064
+      },
+      "segments": [
+        {
+          "address": 1061158944,
+          "bytes": 44760,
+          "file_offset": 32,
+          "index": 0
+        },
+        {
+          "address": 1073414144,
+          "bytes": 11340,
+          "file_offset": 44800,
+          "index": 1
+        },
+        {
+          "address": 1074266112,
+          "bytes": 9412,
+          "file_offset": 56148,
+          "index": 2
+        },
+        {
+          "address": 1074593824,
+          "bytes": 74916,
+          "file_offset": 65568,
+          "index": 3
+        },
+        {
+          "address": 1074275524,
+          "bytes": 51940,
+          "file_offset": 140492,
+          "index": 4
+        },
+        {
+          "address": 1342177280,
+          "bytes": 32,
+          "file_offset": 192440,
+          "index": 5
+        }
+      ]
+    },
+    "fresh-locked": {
+      "elf_image": {
+        "app_descriptor_field": {
+          "address": 1061159088,
+          "bytes": 32,
+          "image_file_offset": 176,
+          "value": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b"
+        },
+        "buffer": {
+          "address": 1073420140,
+          "bytes": 72,
+          "bytes_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "file_offset": 50796,
+          "image_segment": 1,
+          "matches": true,
+          "name": "buffers",
+          "section": ".dram0.data"
+        },
+        "entry": 1074271008,
+        "extra_image_bytes": [
+          {
+            "address": 1074668738,
+            "file_offset": 140482,
+            "nobits_sections": [],
+            "value": 0
+          },
+          {
+            "address": 1074668739,
+            "file_offset": 140483,
+            "nobits_sections": [],
+            "value": 0
+          },
+          {
+            "address": 1074327463,
+            "file_offset": 192431,
+            "nobits_sections": [
+              ".iram0.text_end"
+            ],
+            "value": 0
+          }
+        ],
+        "mismatch_addresses": [
+          1061159088,
+          1061159089,
+          1061159090,
+          1061159091,
+          1061159092,
+          1061159093,
+          1061159094,
+          1061159095,
+          1061159096,
+          1061159097,
+          1061159098,
+          1061159099,
+          1061159100,
+          1061159101,
+          1061159102,
+          1061159103,
+          1061159104,
+          1061159105,
+          1061159106,
+          1061159107,
+          1061159108,
+          1061159109,
+          1061159110,
+          1061159111,
+          1061159112,
+          1061159114,
+          1061159115,
+          1061159116,
+          1061159117,
+          1061159118,
+          1061159119
+        ],
+        "nobits": [
+          {
+            "address": 1342185448,
+            "name": ".rtc_slow_reserved",
+            "size": 24
+          },
+          {
+            "address": 1073425488,
+            "name": ".dram0.bss",
+            "size": 2344
+          },
+          {
+            "address": 1074327463,
+            "name": ".iram0.text_end",
+            "size": 1
+          }
+        ],
+        "other_mismatch_addresses": [],
+        "sections": [
+          {
+            "address": 1342177280,
+            "bytes": 32,
+            "covered": 32,
+            "elf_file_offset": 200704,
+            "image_segments": [
+              5
+            ],
+            "name": ".rtc.force_slow"
+          },
+          {
+            "address": 1074266112,
+            "bytes": 1028,
+            "covered": 1028,
+            "elf_file_offset": 61440,
+            "image_segments": [
+              2
+            ],
+            "name": ".iram0.vectors"
+          },
+          {
+            "address": 1074267140,
+            "bytes": 60323,
+            "covered": 60323,
+            "elf_file_offset": 62468,
+            "image_segments": [
+              2,
+              4
+            ],
+            "name": ".iram0.text"
+          },
+          {
+            "address": 1073414144,
+            "bytes": 11340,
+            "covered": 11340,
+            "elf_file_offset": 49152,
+            "image_segments": [
+              1
+            ],
+            "name": ".dram0.data"
+          },
+          {
+            "address": 1061158944,
+            "bytes": 256,
+            "covered": 256,
+            "elf_file_offset": 4128,
+            "image_segments": [
+              0
+            ],
+            "name": ".flash.appdesc"
+          },
+          {
+            "address": 1061159200,
+            "bytes": 44504,
+            "covered": 44504,
+            "elf_file_offset": 4384,
+            "image_segments": [
+              0
+            ],
+            "name": ".flash.rodata"
+          },
+          {
+            "address": 1074593824,
+            "bytes": 74914,
+            "covered": 74914,
+            "elf_file_offset": 122912,
+            "image_segments": [
+              3
+            ],
+            "name": ".flash.text"
+          }
+        ]
+      },
+      "header": {
+        "bytes_after_segments": 40,
+        "chip_id": 0,
+        "entry": 1074271008,
+        "frequency_size_byte": 32,
+        "mode": 2,
+        "segments_end": 192472
+      },
+      "identities": {
+        "archive": {
+          "git_blob": "52cd9834948a5d8913bbc5e2c4cdc1ebbdba714b",
+          "sha256": "0b274267dafb58dd73fb68964844dacfaa630391de816e5b4cb1e2425e65ecb6"
+        },
+        "member_identities": {
+          "bootloader.bin": {
+            "bytes": 26160,
+            "sha256": "c86343850f14676aa1ace5911bc7adf089a3f2af696a1fd779fd0ab7a5b9b55e"
+          },
+          "flasher_args.json": {
+            "bytes": 923,
+            "sha256": "70e047d76d7d488e93fa658d36b3625338a6d8ac836b9c3634217705168ba00d"
+          },
+          "mcu_dma_replay.bin": {
+            "bytes": 192512,
+            "sha256": "86f0273f4251b0c12f9e2ad23ff5f6b0a256baf25f2944f416ca959b5d0e4b6e"
+          },
+          "mcu_dma_replay.elf": {
+            "bytes": 3201060,
+            "sha256": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b"
+          },
+          "mcu_dma_replay.map": {
+            "bytes": 2420505,
+            "sha256": "37f330800906518ddda650c5bbd28abc3ceb002e55bdb633d165a87f625eced0"
+          },
+          "partition-table.bin": {
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          "sdkconfig": {
+            "bytes": 79775,
+            "sha256": "11e4877159cb8749c17e106f615d2a03e8be807ee93ede0918a02ae13abb4612"
+          }
+        },
+        "receipt": {
+          "git_blob": "c487e0da46a2854c2163f8b9d1a545d7cff529db",
+          "sha256": "54c544e3cc81bfa14cb6fd6d8bbdfc5f4ee299b9cdd84b97dfdcd10501dd6a2f"
+        }
+      },
+      "partition": {
+        "file": "mcu_dma_replay.bin",
+        "flags": 0,
+        "image_bytes": 192512,
+        "kind": 0,
+        "label": "factory",
+        "offset": 65536,
+        "size": 1048576,
+        "subtype": 0,
+        "unused_partition_bytes": 856064
+      },
+      "segments": [
+        {
+          "address": 1061158944,
+          "bytes": 44760,
+          "file_offset": 32,
+          "index": 0
+        },
+        {
+          "address": 1073414144,
+          "bytes": 11340,
+          "file_offset": 44800,
+          "index": 1
+        },
+        {
+          "address": 1074266112,
+          "bytes": 9412,
+          "file_offset": 56148,
+          "index": 2
+        },
+        {
+          "address": 1074593824,
+          "bytes": 74916,
+          "file_offset": 65568,
+          "index": 3
+        },
+        {
+          "address": 1074275524,
+          "bytes": 51940,
+          "file_offset": 140492,
+          "index": 4
+        },
+        {
+          "address": 1342177280,
+          "bytes": 32,
+          "file_offset": 192440,
+          "index": 5
+        }
+      ]
+    }
+  },
+  "sources": {
+    "draft/adr/036-canonical-platform-identifiers.md": {
+      "git_blob": "cb9d86eea2073dcf0b37922ed9f3bc8e369e8148",
+      "sha256": "82761bea9f7116a4c53ed4959a9899be8e0a107179e12885394adf626e15f339"
+    },
+    "draft/adr/076-target-profile-capability-bitset.md": {
+      "git_blob": "a9b73db49dc540c57b120e7fa74fe609c36a5511",
+      "sha256": "7ddf5508ac54ee18035165208956ad4330e95e302c77c1f7a26762d26038b0a7"
+    },
+    "research/research-management/registry/stage-5.json": {
+      "git_blob": "5d05f766142ffb1db8e4aba68684138c8eae6d9e",
+      "sha256": "ad636c74c7950f8ee02015fc19a06d2cc6db904155c35f1a8560b9f293e21f49"
+    },
+    "research/runtime-and-systems/RT-37/ESP32-DMA-SDK-LINK-01/archive-comparison.json": {
+      "git_blob": "4b55c54ced029017076baaa54aeeaed60b0bd91f",
+      "sha256": "6b524717ac8a57c06e2a6e0dace9a3fba4d283ad9b5db210d19f1fa2686abe5e"
+    },
+    "research/runtime-and-systems/RT-37/ESP32-DMA-SDK-LINK-01/compare-archives.py": {
+      "git_blob": "afb682a9d90d087d598027fc12be75b50b865797",
+      "sha256": "660be23c5059dd9a427d368ba5d2dbf52b297eb87096731ced1478b72502e3c0"
+    },
+    "research/runtime-and-systems/RT-37/RT-37-ESP32-DMA-SDK-LINK.md": {
+      "git_blob": "f254ee8b5daeae5b9f4ae774b72d00d576d55002",
+      "sha256": "2c4b5ad307527b535f6e6525604b23621ca0dbc265d6bfdad850eab7a67b6c5b"
+    }
+  }
+}

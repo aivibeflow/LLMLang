@@ -1,0 +1,582 @@
+{
+  "37": {
+    "route_totals": {
+      "unconstrained": {
+        "aggregate_seconds": 37.354326638,
+        "live_decode_calls": 9,
+        "unique_independent_accepts": 0
+      },
+      "xgrammar": {
+        "aggregate_seconds": 44.117350282,
+        "live_decode_calls": 9,
+        "unique_independent_accepts": 0
+      }
+    },
+    "setup_ms": 583.1359,
+    "tasks": {
+      "held-order-07": {
+        "paired_total_ratio": [
+          1.3443256485395985,
+          1.3552451278174487,
+          1.3558148677113486
+        ],
+        "unconstrained": {
+          "budget": 107,
+          "bytes": 173,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              20.738998,
+              23.716639,
+              24.269967
+            ],
+            "generation_ns": [
+              846.871575,
+              909.171415,
+              937.753184
+            ],
+            "mask_build_apply_ns": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "model_forward_ns": [
+              3591.054047,
+              3629.440462,
+              3673.704584
+            ],
+            "prefill_and_setup_ns": [
+              2732.279263,
+              2749.336809,
+              2755.750865
+            ],
+            "total_ns": [
+              3626.892407,
+              3665.167317,
+              3707.828991
+            ]
+          },
+          "offered_reply_tokens": 47,
+          "parsed": false,
+          "prompt_tokens": 150,
+          "stalls_after_task_key": false,
+          "stop": "eos"
+        },
+        "xgrammar": {
+          "budget": 107,
+          "bytes": 108,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              20.271305,
+              20.777627,
+              22.129827
+            ],
+            "generation_ns": [
+              2040.129098,
+              2101.009483,
+              2111.10864
+            ],
+            "mask_build_apply_ns": [
+              35.068612,
+              35.558509,
+              37.697412
+            ],
+            "model_forward_ns": [
+              4836.039815,
+              4877.817792,
+              4901.229407
+            ],
+            "prefill_and_setup_ns": [
+              2844.060839,
+              2853.149668,
+              2856.487924
+            ],
+            "total_ns": [
+              4917.394649,
+              4967.200149,
+              4984.529613
+            ]
+          },
+          "offered_reply_tokens": 107,
+          "parsed": false,
+          "prompt_tokens": 150,
+          "stalls_after_task_key": true,
+          "stop": "budget"
+        }
+      },
+      "held-pin-06": {
+        "paired_total_ratio": [
+          0.9798120294635849,
+          1.1627413501788146,
+          1.1928334006736885
+        ],
+        "unconstrained": {
+          "budget": 124,
+          "bytes": 264,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              16.175665,
+              16.417208,
+              22.068474
+            ],
+            "generation_ns": [
+              1732.69524,
+              1776.045155,
+              1833.327462
+            ],
+            "mask_build_apply_ns": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "model_forward_ns": [
+              4052.755617,
+              4126.810311,
+              4685.878387
+            ],
+            "prefill_and_setup_ns": [
+              2316.81881,
+              2340.770447,
+              2939.766421
+            ],
+            "total_ns": [
+              4089.882895,
+              4172.214746,
+              4731.987241
+            ]
+          },
+          "offered_reply_tokens": 92,
+          "parsed": false,
+          "prompt_tokens": 133,
+          "stalls_after_task_key": false,
+          "stop": "eos"
+        },
+        "xgrammar": {
+          "budget": 124,
+          "bytes": 125,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              15.738708,
+              16.203242,
+              17.954504
+            ],
+            "generation_ns": [
+              2305.083248,
+              2460.711301,
+              2502.20551
+            ],
+            "mask_build_apply_ns": [
+              37.818318,
+              41.07645,
+              42.740798
+            ],
+            "model_forward_ns": [
+              4553.034129,
+              4756.964471,
+              4788.527341
+            ],
+            "prefill_and_setup_ns": [
+              2315.636066,
+              2360.14017,
+              2372.540802
+            ],
+            "total_ns": [
+              4636.458022,
+              4851.206607,
+              4878.548922
+            ]
+          },
+          "offered_reply_tokens": 124,
+          "parsed": false,
+          "prompt_tokens": 133,
+          "stalls_after_task_key": true,
+          "stop": "budget"
+        }
+      },
+      "held-rebind-04": {
+        "paired_total_ratio": [
+          1.0969827214827808,
+          1.1133159073609928,
+          1.1319647135086046
+        ],
+        "unconstrained": {
+          "budget": 132,
+          "bytes": 456,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              12.07558,
+              13.532666,
+              15.061447
+            ],
+            "generation_ns": [
+              1955.253431,
+              1989.101896,
+              2021.470228
+            ],
+            "mask_build_apply_ns": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "model_forward_ns": [
+              4276.457178,
+              4411.06039,
+              4549.495409
+            ],
+            "prefill_and_setup_ns": [
+              2347.097898,
+              2418.516469,
+              2588.243426
+            ],
+            "total_ns": [
+              4314.426909,
+              4453.519363,
+              4592.406769
+            ]
+          },
+          "offered_reply_tokens": 104,
+          "parsed": false,
+          "prompt_tokens": 125,
+          "stalls_after_task_key": false,
+          "stop": "eos"
+        },
+        "xgrammar": {
+          "budget": 132,
+          "bytes": 134,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              12.390668,
+              12.939417,
+              14.571272
+            ],
+            "generation_ns": [
+              2552.415201,
+              2642.446282,
+              2904.933656
+            ],
+            "mask_build_apply_ns": [
+              42.173399,
+              42.672056,
+              47.52885
+            ],
+            "model_forward_ns": [
+              4794.726262,
+              4795.634582,
+              5010.268333
+            ],
+            "prefill_and_setup_ns": [
+              2193.294581,
+              2230.596841,
+              2318.424402
+            ],
+            "total_ns": [
+              4883.77902,
+              4885.433791,
+              5112.799509
+            ]
+          },
+          "offered_reply_tokens": 132,
+          "parsed": false,
+          "prompt_tokens": 125,
+          "stalls_after_task_key": true,
+          "stop": "budget"
+        }
+      }
+    }
+  },
+  "91": {
+    "route_totals": {
+      "unconstrained": {
+        "aggregate_seconds": 37.540913728,
+        "live_decode_calls": 9,
+        "unique_independent_accepts": 0
+      },
+      "xgrammar": {
+        "aggregate_seconds": 45.112459339,
+        "live_decode_calls": 9,
+        "unique_independent_accepts": 0
+      }
+    },
+    "setup_ms": 838.098538,
+    "tasks": {
+      "held-order-07": {
+        "paired_total_ratio": [
+          1.2489445941417443,
+          1.3126852753444376,
+          1.3218991071027286
+        ],
+        "unconstrained": {
+          "budget": 107,
+          "bytes": 173,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              20.133013,
+              20.215745,
+              24.079836
+            ],
+            "generation_ns": [
+              882.595113,
+              947.315895,
+              964.540831
+            ],
+            "mask_build_apply_ns": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "model_forward_ns": [
+              3677.203458,
+              3738.875437,
+              3759.391409
+            ],
+            "prefill_and_setup_ns": [
+              2743.493373,
+              2789.351344,
+              2888.803557
+            ],
+            "total_ns": [
+              3711.025013,
+              3777.972011,
+              3791.531683
+            ]
+          },
+          "offered_reply_tokens": 47,
+          "parsed": false,
+          "prompt_tokens": 150,
+          "stalls_after_task_key": false,
+          "stop": "eos"
+        },
+        "xgrammar": {
+          "budget": 107,
+          "bytes": 108,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              20.533781,
+              21.266709,
+              21.57824
+            ],
+            "generation_ns": [
+              2000.65286,
+              2076.554795,
+              2119.179476
+            ],
+            "mask_build_apply_ns": [
+              34.339549,
+              34.710586,
+              35.365099
+            ],
+            "model_forward_ns": [
+              4652.65049,
+              4783.569165,
+              4908.876736
+            ],
+            "prefill_and_setup_ns": [
+              2713.49343,
+              2773.274856,
+              2854.384571
+            ],
+            "total_ns": [
+              4735.412999,
+              4871.407891,
+              4994.097828
+            ]
+          },
+          "offered_reply_tokens": 107,
+          "parsed": false,
+          "prompt_tokens": 150,
+          "stalls_after_task_key": true,
+          "stop": "budget"
+        }
+      },
+      "held-pin-06": {
+        "paired_total_ratio": [
+          1.102329308174765,
+          1.158526348052283,
+          1.1889266734815136
+        ],
+        "unconstrained": {
+          "budget": 124,
+          "bytes": 264,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              15.291618,
+              17.129161,
+              17.377617
+            ],
+            "generation_ns": [
+              1699.959645,
+              1727.376922,
+              1944.119225
+            ],
+            "mask_build_apply_ns": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "model_forward_ns": [
+              4048.670658,
+              4133.322408,
+              4375.842164
+            ],
+            "prefill_and_setup_ns": [
+              2372.323099,
+              2427.83802,
+              2459.944044
+            ],
+            "total_ns": [
+              4087.574362,
+              4172.344103,
+              4421.440886
+            ]
+          },
+          "offered_reply_tokens": 92,
+          "parsed": false,
+          "prompt_tokens": 133,
+          "stalls_after_task_key": false,
+          "stop": "eos"
+        },
+        "xgrammar": {
+          "budget": 124,
+          "bytes": 125,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              15.976061,
+              16.219842,
+              16.412674
+            ],
+            "generation_ns": [
+              2360.514645,
+              2443.491348,
+              2470.428591
+            ],
+            "mask_build_apply_ns": [
+              39.754579,
+              40.399615,
+              95.180863
+            ],
+            "model_forward_ns": [
+              4648.567008,
+              4783.911179,
+              4815.547864
+            ],
+            "prefill_and_setup_ns": [
+              2359.071892,
+              2414.172683,
+              2473.76993
+            ],
+            "total_ns": [
+              4735.562598,
+              4873.883873,
+              4960.611195
+            ]
+          },
+          "offered_reply_tokens": 124,
+          "parsed": false,
+          "prompt_tokens": 133,
+          "stalls_after_task_key": true,
+          "stop": "budget"
+        }
+      },
+      "held-rebind-04": {
+        "paired_total_ratio": [
+          1.1029569739272802,
+          1.19518939767247,
+          1.2226483912467012
+        ],
+        "unconstrained": {
+          "budget": 132,
+          "bytes": 456,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              11.567344,
+              13.370253,
+              15.097526
+            ],
+            "generation_ns": [
+              2035.177472,
+              2039.201008,
+              2307.632792
+            ],
+            "mask_build_apply_ns": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "model_forward_ns": [
+              4421.416229,
+              4456.969154,
+              4569.036019
+            ],
+            "prefill_and_setup_ns": [
+              2295.503289,
+              2410.490106,
+              2450.98588
+            ],
+            "total_ns": [
+              4463.061367,
+              4497.730696,
+              4618.233607
+            ]
+          },
+          "offered_reply_tokens": 104,
+          "parsed": false,
+          "prompt_tokens": 125,
+          "stalls_after_task_key": false,
+          "stop": "eos"
+        },
+        "xgrammar": {
+          "budget": 132,
+          "bytes": 134,
+          "independent": "strict-shape-refused",
+          "milliseconds": {
+            "encode_ns": [
+              13.669739,
+              22.588616,
+              23.57093
+            ],
+            "generation_ns": [
+              2599.818544,
+              2618.396671,
+              2975.785166
+            ],
+            "mask_build_apply_ns": [
+              43.099717,
+              46.858038,
+              50.603541
+            ],
+            "model_forward_ns": [
+              4863.628337,
+              5229.251933,
+              5520.448003
+            ],
+            "prefill_and_setup_ns": [
+              2347.315155,
+              2648.102108,
+              2692.236026
+            ],
+            "total_ns": [
+              4960.803438,
+              5334.203627,
+              5646.47589
+            ]
+          },
+          "offered_reply_tokens": 132,
+          "parsed": false,
+          "prompt_tokens": 125,
+          "stalls_after_task_key": true,
+          "stop": "budget"
+        }
+      }
+    }
+  }
+}

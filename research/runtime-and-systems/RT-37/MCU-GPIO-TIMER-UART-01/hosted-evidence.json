@@ -1,0 +1,92 @@
+{
+  "schema": "llmlang-rt37-hosted-mcu-replay/1",
+  "baseline": "a11b2835622dd619b0d11ae0bb140dd793632d5d",
+  "host": {
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "kernel": "6.18.64"
+  },
+  "source_sha256": {
+    "fetch_arm.py": "3c46b256b243b1b39be69941361d13f026a0626f8ffc0b7305d74f02707b2177",
+    "audit_hosted.py": "334ac4639abd34d96fa891f6e6420151d503edd97efff40c86caff6673ba4c5b"
+  },
+  "fresh_replays": {
+    "timer": "b8be6689903b79314312fad3a67045160c2b49d42ad4279790d43aa0da48f48a",
+    "stm32": "aae5463f212557f143c663fc01f5cd5a47871fe72fa866412bb66c7ed470a32d",
+    "renode": "6068d23f60929186fb1058a49a5ee04604d5512ab687253272aaf697a4923321"
+  },
+  "vendor_sources": {
+    "f1-layout.ld": "d989c47e0e1db102224a64f608654c508f4888debbfc980863e34a90a6643ebe",
+    "f1-startup.s": "2383dc2f6becf92725d0898b37a08ee00aa3e05d27f9fdfdf778e5cae9edc977",
+    "f1/Drivers/CMSIS/Include/cmsis_compiler.h": "03ab80c426a8360eaaad833ac816462a9f38cb2e4dbdc490914880ad071181fe",
+    "f1/Drivers/CMSIS/Include/cmsis_gcc.h": "341982e6d6c91119214c47d7a04b31f1f8ce0970c45e2c9fe0870c80d0876e28",
+    "f1/Drivers/CMSIS/Include/cmsis_version.h": "c2570d56ee85d4f2ec0fb62f31d080d3cddf3a015500a4ed5a006a571637b43c",
+    "f1/Drivers/CMSIS/Include/core_cm3.h": "655bb08e9474438dec8b1874ea6c63749dc2787b85f06a0987c4870bcb580f21",
+    "f1/Drivers/CMSIS/Include/mpu_armv7.h": "e4968e627df085e4ebf46be5140be657e035d978ae1938c1c2e3ee49fbde5030",
+    "f1/device": "8a76309ed1250d817e9c888c4417171d2ba3ba63",
+    "f1/hal": "77fbb30b7a1d02533980400083e48c559aae5a4f",
+    "f4-layout.ld": "53c288fabad63c3e4b5b7c7402d9b06f6c5af175f7d38b319f631922daf00c5e",
+    "f4-startup.s": "7312b3fa37e0f749e1122b9bbf50de71e1bab533394280647404b96807058903",
+    "f4/Drivers/CMSIS/Include/cachel1_armv7.h": "2e336a64f60a9c0eaf5a08e2c4845d94da86c3fd84d219d0d0c9f530e63bc9c3",
+    "f4/Drivers/CMSIS/Include/cmsis_compiler.h": "b51963d271c1571ca3463654c76aa7ea50c4eac5d0a2710df10414ac64d9e0f8",
+    "f4/Drivers/CMSIS/Include/cmsis_gcc.h": "43bfd1fe69fbbc2ca70aaf7d43cc3e20f16e0c7f66e1bdef9b51af6dc14b2617",
+    "f4/Drivers/CMSIS/Include/cmsis_version.h": "184c19fd3ee73632edf35a0b4d49cd48be75fbf49e6ccb19d9db05fa83bea4b3",
+    "f4/Drivers/CMSIS/Include/core_cm4.h": "f5b63d52dd1557b15ca414cb59c264f595a7b5669db2a5878dffe22f4caedc8c",
+    "f4/Drivers/CMSIS/Include/mpu_armv7.h": "29206b52ee02290ed6f5a5415ebd4187de802cf176d9b3cb844390d8e5571372",
+    "f4/device": "3c77349ce04c8af401454cc51f85ea9a50e34fc1",
+    "f4/hal": "b6f0ed3829f3829eb358a2e7417d80bba1a42db7"
+  },
+  "emulators": {
+    "qemu_sha256": "0dfd6c04c472cf2e6478092caf090a963a6e9ae354ffe39cfc309966430c093e",
+    "renode_sha256": "16d52d69b9d04036fc013abd23ae37ee0ee6f9581e4daeaae1b829b2506fbfd1",
+    "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+    "renode": "Renode v1.16.1.16908"
+  },
+  "generic_cortex_m3": {
+    "duties": [
+      255,
+      255,
+      246,
+      0,
+      13,
+      26,
+      0,
+      0,
+      0,
+      0,
+      13,
+      4,
+      0,
+      0
+    ],
+    "irq_counts": {
+      "llvm-interrupt": 14,
+      "rust-interrupt": 14,
+      "llvm-polling": 0,
+      "rust-polling": 0
+    },
+    "io_steps": 56,
+    "negative_controls": {
+      "wrong_systick_vector": "BVX",
+      "write_unmasked_gpio": "BG02X",
+      "acknowledge_forced_pending": "B ff/03 ff/03 f6/03 00/01 0d/03 1a/03 00/01 00/01 00/01 00/01 0d/03 04/03 00/01 00/01#0e!",
+      "leave_forced_pending": "B ff/03 ff/03 f6/03 00/01 0d/03 1a/03 00/01 00/01 00/01 00/01 0d/03 04/03 00/01 00/01#0f!"
+    }
+  },
+  "stm32": {
+    "link_controls": 4,
+    "gpio_and_uart_steps": 12
+  },
+  "esp32_archive_only": {
+    "digest": "bdbd11423c2b9e3f2f776b1a3c560f80a32da38943c3f792d819fedac23f78a5",
+    "trace": [
+      "P:1:0",
+      "P:2:1",
+      "P:3:1",
+      "P:4:0",
+      "P:5:0",
+      "P:6:1"
+    ],
+    "invalid_gpio_status": "ESP_ERR_INVALID_ARG"
+  }
+}

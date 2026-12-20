@@ -1,0 +1,24 @@
+{
+  "experiment": "REPRODUCIBLE-LINKED-EDIT-01",
+  "study": "compiler-invalidation/c2",
+  "baseline": "6a87c588821c7daa4be01480b8787709132f947e",
+  "producer_baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "question": "Can a supported Rust linked artifact profile preserve exact warm versus clean output after the pinned consumed dependency edit while retaining physically reused compiler products, and how does the normal distinct debug tier behave?",
+  "profiles": {
+    "default": ["-C", "opt-level=3"],
+    "delivery": ["-C", "opt-level=3", "-C", "strip=symbols", "-C", "link-arg=-Wl,--build-id=none"],
+    "split_debug": ["-C", "opt-level=3", "-C", "debuginfo=2", "-C", "split-debuginfo=packed"]
+  },
+  "seeds": [37, 91],
+  "checks": [
+    "Regenerate the exact prior v1 and v2 archives and bridge adapters using the registered r11 source and archived evidence, assert exact archive and canonical consumer identities, and keep stable real inputs and output paths within each profile.",
+    "For each supported profile record first v1, repeated v1, retained-cache first v2, repeated v2 and empty-cache v2. Compare exact linked files at their original output path and any emitted packed debug companion. Hold cache product handles and independently distinguish old reuse, invalidation and new products. Record compiler wall-clock time and use the same unmodified binary and missing API oracle for all three profiles.",
+    "Compare complete linked binary SHA-256, all file-backed sections, .text, and any exact emitted companion. For unequal artifacts localize differences without replacing original identity by a post-processed projection. No post-build executable mutation is permitted.",
+    "Capture actual stock compiler refusal and product availability if packed debuginfo is unsupported. Compare exact command, compiler/linker versions and input identities. Keep upstream archive mismatch, authority and unsupported profiles visible."
+  ],
+  "falsifiers": [
+    "Any supported first edited artifact executes the wrong revision or behavior, accepts the removed API, or recovers a stale output from a prior phase.",
+    "If first edited artifacts reuse no physically identical object, first edited and clean final bytes differ, or the debug output cannot be loaded, the corresponding candidate claim fails.",
+    "Equal output after deleting symbols post hoc does not meet the exact linked-artifact claim. Any emitted debug companion is assessed separately."
+  ]
+}

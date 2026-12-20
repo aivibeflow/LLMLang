@@ -1,0 +1,88 @@
+{
+  "baseline": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "cases": [
+    {
+      "access": "write",
+      "count": 2,
+      "id": "replace-middle",
+      "offset": 3
+    },
+    {
+      "access": "write",
+      "count": 3,
+      "id": "short-extend",
+      "offset": 5
+    },
+    {
+      "access": "write",
+      "count": 2,
+      "id": "hole-extend",
+      "offset": 7
+    },
+    {
+      "access": "write",
+      "count": 0,
+      "id": "zero-length",
+      "offset": 1
+    },
+    {
+      "access": "read",
+      "count": 2,
+      "id": "read-only",
+      "offset": 3
+    },
+    {
+      "access": "write",
+      "count": 2,
+      "id": "reject-negative",
+      "offset": -1
+    },
+    {
+      "access": "write",
+      "count": 4,
+      "id": "reject-length",
+      "offset": 3
+    }
+  ],
+  "checks": {
+    "equivalence": "All targets compile the same exact operation core and use fresh real files. Record ordered normalized operation, file, count, positional payload and cursor effects; read both real handles after update and assert they close in B/A order. Preserve numeric raw errno, including expected Linux EBADF 9 and WASI ENOTCAPABLE 76 for read-only write denial, and Linux 9/WASI 8 for post-close probes.",
+    "execution": "Pin artifact and tool origins. Distinguish host-native ELF execution, QEMU Linux-user syscalls to host Linux, and Node WASI real files. For the ordinary replace-middle case, independently check relevant QEMU guest pread/pwrite/close order and actual WASI forwarded calls.",
+    "negative": "For replace-middle, execute seek plus sequential read in place of positioned read, and seek plus sequential write in place of positioned write in separate runs. Each naive substitution should preserve status and final file while changing actual A cursor or sequential A result. Omission of actual fd_pread import must refuse WASI instantiation before any host effect; record hash and exact classifier.",
+    "scope": "Only locally owned disposable files and ordinary open, read, write, seek and close calls. No production changes, backend promotion, full target coverage, or physical foreign-architecture execution."
+  },
+  "criterion": "c2",
+  "falsifiers": [
+    "Wrong bytes or cursor",
+    "Missing cleanup or incorrect refusal",
+    "Mutation matches complete normal observation",
+    "Computed observation with absent genuine provider or wrong artifact"
+  ],
+  "id": "RT13-POSITIONED-DESCRIPTOR-PORTABILITY-01",
+  "initial_ascii": "abcdef",
+  "inputs": {
+    "REAL-DESCRIPTOR-LIFECYCLE-01/criteria.json": "8232f3751694371b5dd489a46ff639a0c03cbe64105b2ad5b090defd9cffd937",
+    "REAL-DESCRIPTOR-LIFECYCLE-01/evidence.json": "08de00cfd19dbdb52e2c236f0a6c2bb8b43d48b2fb974c50ad5f40f23d04cef8",
+    "REAL-DESCRIPTOR-LIFECYCLE-01/native.c": "6fb0a85fd11f20b699d9104c0fbae99b70c24f6baa72795e21592482a04fc50c",
+    "REAL-DESCRIPTOR-LIFECYCLE-01/wasi.mjs": "f8423d4423d0d0a2f62da78c7e952e4d42c026cb967164a32a3660533e186b92",
+    "REAL-DESCRIPTOR-LINUX-USER-01/criteria.json": "123acae6a6cc75dff5bbd8226060ca126900fe560c728423502328e7ecf65128",
+    "REAL-DESCRIPTOR-LINUX-USER-01/evidence.json": "51663b64d373b9fe227b35d3a81c0f5d399acb8c0afbbcdb6c5e6601911e2b42",
+    "REAL-DESCRIPTOR-LINUX-USER-01/run.py": "4e1b8aa3f83b97466d6c62f9079ec2d0cb1ff04d6dc23902dc830e6aac5cdc28"
+  },
+  "optimization": [
+    0,
+    2
+  ],
+  "question": "Does a shared C operation preserve positional read and write effects, independent descriptor cursor states, ordinary read continuation, and cleanup across GCC Linux, LLVM Linux-user and LLVM WASI?",
+  "replacement_ascii": "XYZ",
+  "seed_positions": [
+    2,
+    4
+  ],
+  "study": "backend-effect-portability",
+  "targets": [
+    "linux-x86_64-gcc",
+    "linux-aarch64-clang-qemu",
+    "linux-rv64gc-clang-qemu",
+    "wasm32-clang-node-wasi"
+  ]
+}

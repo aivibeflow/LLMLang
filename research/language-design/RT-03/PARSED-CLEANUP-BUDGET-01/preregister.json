@@ -1,0 +1,16 @@
+{
+  "study_id": "source-paths-and-cleanup",
+  "criterion": "c3",
+  "experiment_id": "PARSED-CLEANUP-BUDGET-01",
+  "baseline": "ac1434d2406977a774de23f6625cddfa1461dbd8",
+  "scope": "Reauthor the original parsed hosted cleanup fixture with the same builtin and archive inputs. Observe ordinary MCP authoring, workspace verification and optional ordinary commit, and measure actual Boogie resource-cap behavior for one separately declared scalar control in the same workspace. The scalar control cannot supply any termination assurance on the cleanup workload.",
+  "case_sources": "Preserve all original canonical bodies, record and C declarations. Check exact stored implementation and body identities against both published retrospective runs.",
+  "candidate_budget_field": "termination_budget",
+  "budget_limits": [1, 100000],
+  "criteria": {
+    "A": "Find and record the live verify_workspace input schema, normal source-bound verification report and per-obligation runs for the exact archived parsed package. A termination receipt or a real advertised per-request budget would change the conclusion.",
+    "B": "Try explicit low and high request budget values and a decreases contract rule through ordinary MCP. Preserve an ignored/rejected parameter, rule refusal or any recognized semantics with exact diagnostics.",
+    "C": "Exercise a positive and negative genuine solver resource limit on the same exact generated control obligation bytes through the maintained Toolchain verification route when the installed Boogie exposes that facility. A successful proof under the low cap, missing proof bytes, or ambiguous backend behavior requires an exact environment-specific result rather than an assumed timeout.",
+    "D": "Distinguish parser/refusal or no generated checker jobs from actual solver UNKNOWN, a host process deadline and a runtime cleanup loop. Keep c3 open without a termination check tied to the same archived cleanup path and source identity."
+  }
+}

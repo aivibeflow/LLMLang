@@ -1,0 +1,378 @@
+{
+  "criterion_met": false,
+  "exact_receipt_checks": {
+    "POB-006": {
+      "deferred/deferred": {
+        "backend": "ASSUMPTIONS_RECORDED",
+        "inner_O1": 5,
+        "ordinary_process_gate": "published"
+      },
+      "deferred/reference": {
+        "backend": "ASSUMPTIONS_RECORDED",
+        "inner_O1": 5,
+        "ordinary_process_gate": "VerificationFailed"
+      },
+      "reference/reference": {
+        "backend": "ASSUMPTIONS_RECORDED",
+        "inner_O1": 8,
+        "ordinary_process_gate": "published"
+      }
+    },
+    "POB-023": {
+      "linked_reference_events": 15,
+      "loop": {
+        "body": "UNSUPPORTED",
+        "call_compatibility": "UNSUPPORTED",
+        "publication": "VerificationFailed",
+        "unsupported_diagnostics": [
+          [
+            "body_conformance",
+            "the source is outside the floating-point proof fragment"
+          ],
+          [
+            "callee_precondition",
+            "the source is outside the floating-point proof fragment"
+          ]
+        ]
+      },
+      "source_bound_gate": "published",
+      "states": 6
+    },
+    "POB-025": {
+      "direct_assertions": 0,
+      "direct_proof": "UNSUPPORTED",
+      "neighbor_scan": {
+        "scan_reference": {
+          "counts": {
+            "bound_violations": 0,
+            "head_states": 270,
+            "query_violations": 0,
+            "selected": 225,
+            "skipped_expected_read": 0,
+            "wrong_byte_while_in_bounds": 0,
+            "wrong_slot_while_in_bounds": 0
+          },
+          "exact_smt_replay": "unsat"
+        },
+        "scan_shifted": {
+          "counts": {
+            "bound_violations": 0,
+            "head_states": 270,
+            "query_violations": 225,
+            "selected": 162,
+            "skipped_expected_read": 63,
+            "wrong_byte_while_in_bounds": 108,
+            "wrong_slot_while_in_bounds": 162
+          },
+          "exact_smt_replay": "sat"
+        }
+      },
+      "typed_counts": {
+        "direct_alternative": {
+          "corpus": {
+            "admitted": 6,
+            "inputs": 20,
+            "outside": 14,
+            "same_byte_different_address": 0,
+            "selected": 6,
+            "wrong_address": 0,
+            "wrong_byte": 0
+          },
+          "varied": {
+            "admitted": 102,
+            "inputs": 200,
+            "outside": 98,
+            "same_byte_different_address": 0,
+            "selected": 102,
+            "wrong_address": 0,
+            "wrong_byte": 0
+          }
+        },
+        "direct_reference": {
+          "corpus": {
+            "admitted": 6,
+            "inputs": 20,
+            "outside": 14,
+            "same_byte_different_address": 0,
+            "selected": 6,
+            "wrong_address": 0,
+            "wrong_byte": 0
+          },
+          "varied": {
+            "admitted": 102,
+            "inputs": 200,
+            "outside": 98,
+            "same_byte_different_address": 0,
+            "selected": 102,
+            "wrong_address": 0,
+            "wrong_byte": 0
+          }
+        },
+        "direct_shifted": {
+          "corpus": {
+            "admitted": 6,
+            "guarded_miss": 3,
+            "inputs": 20,
+            "outside": 14,
+            "same_byte_different_address": 0,
+            "selected": 3,
+            "wrong_address": 3,
+            "wrong_byte": 3
+          },
+          "varied": {
+            "admitted": 102,
+            "guarded_miss": 39,
+            "inputs": 200,
+            "outside": 98,
+            "same_byte_different_address": 21,
+            "selected": 63,
+            "wrong_address": 63,
+            "wrong_byte": 42
+          }
+        }
+      }
+    },
+    "POB-039": {
+      "admitted": 24,
+      "balanced_correlated": 12,
+      "reference_route": "verified ordinary Boogie body, public refinement and linked calls",
+      "rosters": 256
+    },
+    "POB-040": {
+      "full_correct": 2,
+      "full_mutant_refusals": 2,
+      "native_rows": 384,
+      "while": "ValidationFailed"
+    }
+  },
+  "original_scope_counts": {
+    "bounded_full": 34,
+    "conditional": 14,
+    "projection_only": 8
+  },
+  "previous_audit_sha256": "bc79bacdb2d1f328f2e6597587a9b18e5d308a6c55b184cba3a8b0adfbd0c8dd",
+  "residual_review": [
+    {
+      "after": "projection_only",
+      "before": "projection_only",
+      "case": "POB-006",
+      "claim": "Release multiset equals acquire multiset, no duplicate release, and release occurs after acquisition.",
+      "dependencies": [],
+      "id": "O1"
+    },
+    {
+      "after": "bounded_full",
+      "before": "projection_only",
+      "case": "POB-023",
+      "claim": "Trace begins at n, ends at zero, has n transitions, every transition decreases by one.",
+      "dependencies": [],
+      "id": "O1"
+    },
+    {
+      "after": "projection_only",
+      "before": "projection_only",
+      "case": "POB-025",
+      "claim": "Generated index is within array bounds.",
+      "dependencies": [],
+      "id": "O1"
+    },
+    {
+      "after": "projection_only",
+      "before": "projection_only",
+      "case": "POB-025",
+      "claim": "Returned value equals requested element under the admission condition.",
+      "dependencies": [
+        "O1"
+      ],
+      "id": "O2"
+    },
+    {
+      "after": "conditional",
+      "before": "projection_only",
+      "case": "POB-039",
+      "claim": "Each bit marginal is uniform.",
+      "dependencies": [],
+      "id": "O1"
+    },
+    {
+      "after": "bounded_full",
+      "before": "projection_only",
+      "case": "POB-039",
+      "claim": "Success mass equals 3 of 4 equally weighted outcomes.",
+      "dependencies": [
+        "O1"
+      ],
+      "id": "O2"
+    },
+    {
+      "after": "bounded_full",
+      "before": "projection_only",
+      "case": "POB-040",
+      "claim": "Scan completes exactly n iterations.",
+      "dependencies": [],
+      "id": "O1"
+    },
+    {
+      "after": "bounded_full",
+      "before": "projection_only",
+      "case": "POB-040",
+      "claim": "Total work <=2n.",
+      "dependencies": [
+        "O1"
+      ],
+      "id": "O2"
+    }
+  ],
+  "revalidated_scope_counts": {
+    "bounded_full": 38,
+    "conditional": 15,
+    "projection_only": 3
+  },
+  "reviewed_material": {
+    "006": {
+      "audit": {
+        "blob": "ead6d5eaadf9a0821a95326a25bf16f705191b9a",
+        "path": "POB006-ORDERED-PROCESS-01/audit.json",
+        "sha256": "bf1cebcc3eccca8e54624c5c00e2a72de3cc43052ef982dfa3868c0527701e94"
+      },
+      "bodies": {
+        "blob": "7aa2bb2e6ba4566e464c6ea767ee46d00df29709",
+        "path": "POB006-ORDERED-PROCESS-01/bodies.json",
+        "sha256": "4a28ff7f5c8202b174241c50fb6d92163c1295800066c310ab191a4610b47d2d"
+      },
+      "preregistration": {
+        "blob": "121afc76beac76517bbc611c65357ba4a7742d32",
+        "path": "POB006-ORDERED-PROCESS-01/protocol.json",
+        "sha256": "24e83ffe7cef25180110e3f1ef430adf866e7a56878f998c27ffb1f3a41591ea"
+      },
+      "receipt": {
+        "blob": "275a4cb39742047e06402d3c14f8952744c506bd",
+        "path": "POB006-ORDERED-PROCESS-01/replay-37.json.gz",
+        "sha256": "7ac6569909c3acb5636496d6ad8eb52a0725de6de4067d2a532d895ed3a867df"
+      },
+      "report": {
+        "blob": "c36b80e60b02382b3a092877776c8c23afd7d9e6",
+        "path": "POB006-ORDERED-PROCESS.md",
+        "sha256": "7ef344dee401582b83896e663d3495c9c7ae487d62178dc7da3645fde186a32f"
+      }
+    },
+    "023": {
+      "audit": {
+        "blob": "661d896335b32ba27eea2d4627aa4e6e2ed3d67d",
+        "path": "POB-023-LINKED-COUNTDOWN/audit.json",
+        "sha256": "72795811df41c688049167ea1fd9b7179dcd8bb84c51e3f67ed8acf5d84d9aef"
+      },
+      "bodies": {
+        "blob": "020a89992c7722deeea273ac2cb6e86f901b7bad",
+        "path": "POB-023-LINKED-COUNTDOWN/bodies.json",
+        "sha256": "e788c743d2b5387a9f609aa6aae20218f04d80d82dc06b19daea9269be3de041"
+      },
+      "preregistration": {
+        "blob": "7ae39e2d58a15a89ce84e24db3e5875144ea6f71",
+        "path": "POB-023-LINKED-COUNTDOWN/protocol.json",
+        "sha256": "d5a1c148054e97eda73a654a0541d8d1aaef6a921638d8c4dfe8b0d2cb2ecfea"
+      },
+      "receipt": {
+        "blob": "708800830522a66ba7d07167ee549d046c4de87c",
+        "path": "POB-023-LINKED-COUNTDOWN/replay-37.json.gz",
+        "sha256": "e60ec079021fe2eb94ec31eb81679213a828321a3435bbbf94a5348c2b1c73cc"
+      },
+      "report": {
+        "blob": "3142600ba0ff694e8e6da4d634993a9285ab7807",
+        "path": "POB-023-LINKED-COUNTDOWN.md",
+        "sha256": "b9927a240f3cc56ffdcd4e6a7c076efac4c36ea9ec7c6e545b29d2161882b4a9"
+      }
+    },
+    "025": {
+      "audit": {
+        "blob": "7ea4dacdb4a811341dbf9212e77290935ec5827f",
+        "path": "POB-025-TYPED-INDEX-WITNESSES-01/audit.json.gz",
+        "sha256": "62210d865e21e659f45ffd5af7cb8e8c79acea271b11118aabc6315307685248"
+      },
+      "bodies": {
+        "blob": "0b6dc7f2bd5df3c4e336708d2cbcad77193f4e10",
+        "path": "POB-025-TYPED-INDEX-WITNESSES-01/bodies.json",
+        "sha256": "c72b44c1bd4bb7d7200e8b49af9013e2d969a5fb04beabf7e7d629e60949ba0c"
+      },
+      "preregistration": {
+        "blob": "ffb023f2aa25f6fd6cea411c3cd6807f1dac3921",
+        "path": "POB-025-TYPED-INDEX-WITNESSES-01/protocol.json",
+        "sha256": "7327cfcb29ecf3b4372d3315f7729cf5c509a62a3a57a367e4629ac4788f6989"
+      },
+      "receipt": {
+        "blob": "3f66915523c8b01bda0954201cd2fada026c0df9",
+        "path": "POB-025-TYPED-INDEX-WITNESSES-01/evidence-37.json.gz",
+        "sha256": "01dca043bf6796fe2038b5636b0128c2202b63978a03b0facd015957830a74bb"
+      },
+      "report": {
+        "blob": "c6760ded45d5e6c69a7cc7cd2f478235e2cb26db",
+        "path": "POB-025-TYPED-INDEX-WITNESSES.md",
+        "sha256": "45576dc9756651453ef4b96d45f5fdc1cb5fae72be772d651b0dac61a5ed73a6"
+      }
+    },
+    "039": {
+      "audit": {
+        "blob": "a69db52e18f9b8d25e422012df8b94b69b62249e",
+        "path": "POB039-ORDINARY-JOINT-GATE-01/evidence.json",
+        "sha256": "cf22806cce4a5e374d2a372c745969b9e87d5f281b03a514a4efe4a9e52a2ff1"
+      },
+      "bodies": {
+        "blob": "aa4aca910f90ed8cb36b2a12a1de212442049c12",
+        "path": "POB039-ORDINARY-JOINT-GATE-01/bodies.json",
+        "sha256": "1216222c3837bcf7b1f868e1c15bb9037408ae4cd31bb4bace95a0bb6ff24f42"
+      },
+      "preregistration": {
+        "blob": "920e752285d4340f9d96cc789dbb1f752c85f5de",
+        "path": "POB039-ORDINARY-JOINT-GATE-01/scope.md",
+        "sha256": "5e841ae89e1f56ce8d43a4dad7960a40501b6d7b32ac64f5af30457d8751145d"
+      },
+      "receipt": {
+        "blob": "ebe2333f138cfa04204ed9187954d349a97eea17",
+        "path": "POB039-ORDINARY-JOINT-GATE-01/replay-37.json",
+        "sha256": "6b00951d0447065c638ab9e702711fcb69c99a7da3f56305bed42895feac0293"
+      },
+      "report": {
+        "blob": "00191220333a893bb75fd2e3bfad553858deb721",
+        "path": "POB-039-ORDINARY-JOINT-GATE.md",
+        "sha256": "737ec49e722307fb2c0f6c115d239d40f7c45b5a09933c49593360bc0ef6f297"
+      }
+    },
+    "040": {
+      "O0.rs.gz": {
+        "blob": "f06ba65d715ebbee16e5b15f3fb5e0137ac720b4",
+        "path": "POB-040-SOURCE-SCANNER/wire/O0.rs.gz",
+        "sha256": "074bda76f950359b906eea7407bfb29a9b832671bfafcc5316ce974212fb6076"
+      },
+      "O3.rs.gz": {
+        "blob": "f06ba65d715ebbee16e5b15f3fb5e0137ac720b4",
+        "path": "POB-040-SOURCE-SCANNER/wire/O3.rs.gz",
+        "sha256": "074bda76f950359b906eea7407bfb29a9b832671bfafcc5316ce974212fb6076"
+      },
+      "audit": {
+        "blob": "4515e8def31fd66f0ea2b07f018244baab856992",
+        "path": "POB-040-SOURCE-SCANNER/audit.json",
+        "sha256": "b4f2a6df2f62e85f033ede655cab351bf0590cd9d2ea842cb8b609b6a9267f71"
+      },
+      "bodies": {
+        "blob": "892e12b1c9523d679b825bda30be0f4e5bd032ad",
+        "path": "POB-040-SOURCE-SCANNER/bodies.json",
+        "sha256": "76406f7b10d8e18c3d15bb6ae5a494941b1f057e267b43721b677db8b98b56cf"
+      },
+      "preregistration": {
+        "blob": "ffb7deead42e336dd372f72b5f7f157abc08ec28",
+        "path": "POB-040-SOURCE-SCANNER/protocol.json",
+        "sha256": "ffaf8547a5caccec69f9c044fbf5839d449132f2356d32c1a562f340066cea0f"
+      },
+      "receipt": {
+        "blob": "e6ab15b319b769c2ae6cc1e43d6cca842092b8e1",
+        "path": "POB-040-SOURCE-SCANNER/evidence-37.json.gz",
+        "sha256": "56137fc8354a43d0a645eb266ef69601585761bd3e313ac55d9dfed62b69e69c"
+      },
+      "report": {
+        "blob": "1f4fe60559f21dc4792ad69788a32028b2fd74cc",
+        "path": "POB-040-SOURCE-SCANNER.md",
+        "sha256": "99fb0bf8a04ba75a86e210e4e87bf2934743bbbc8bf11f4d78e2946b7080a7e8"
+      }
+    }
+  }
+}

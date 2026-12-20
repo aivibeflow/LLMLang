@@ -1,0 +1,311 @@
+{
+  "arms": {
+    "A": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "REJECTED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": true,
+        "excluded_required": 0,
+        "first_excluded": null,
+        "first_missing": null,
+        "first_overpermitted": null,
+        "missing": 0,
+        "overpermitted": 0
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 210,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 210
+      },
+      "first_mismatches": 210,
+      "initial_class": "detected",
+      "model_ns": 1885271911,
+      "native_forwards": 90,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0,
+      "reported_feedback": false,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 7,
+      "tool_ns": 895091131
+    },
+    "B": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "REJECTED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": true,
+        "excluded_required": 0,
+        "first_excluded": null,
+        "first_missing": null,
+        "first_overpermitted": null,
+        "missing": 0,
+        "overpermitted": 0
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 210,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 210
+      },
+      "first_mismatches": 210,
+      "initial_class": "detected",
+      "model_ns": 3213551008,
+      "native_forwards": 141,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0,
+      "reported_feedback": false,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 7,
+      "tool_ns": 926100739
+    },
+    "C": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "REJECTED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": true,
+        "excluded_required": 0,
+        "first_excluded": null,
+        "first_missing": null,
+        "first_overpermitted": null,
+        "missing": 0,
+        "overpermitted": 0
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 210,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 210
+      },
+      "first_mismatches": 210,
+      "initial_class": "detected",
+      "model_ns": 4716319026,
+      "native_forwards": 197,
+      "repair_model_ns": 1672432466,
+      "repair_tool_ns": 0,
+      "reported_feedback": true,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 14,
+      "tool_ns": 926100441
+    },
+    "D": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "VERIFIED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": false,
+        "excluded_required": 210,
+        "first_excluded": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "first_missing": null,
+        "first_overpermitted": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "missing": 0,
+        "overpermitted": 210
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 210,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 210
+      },
+      "first_mismatches": 210,
+      "initial_class": "escaped",
+      "model_ns": 5260642122,
+      "native_forwards": 227,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0,
+      "reported_feedback": false,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 14,
+      "tool_ns": 1970439312
+    },
+    "E": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "VERIFIED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": false,
+        "excluded_required": 210,
+        "first_excluded": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "first_missing": null,
+        "first_overpermitted": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "missing": 0,
+        "overpermitted": 210
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 210,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 210
+      },
+      "first_mismatches": 210,
+      "initial_class": "escaped",
+      "model_ns": 4888857565,
+      "native_forwards": 231,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0,
+      "reported_feedback": false,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 14,
+      "tool_ns": 2044692005
+    },
+    "F0": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "REJECTED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": true,
+        "excluded_required": 0,
+        "first_excluded": null,
+        "first_missing": null,
+        "first_overpermitted": null,
+        "missing": 0,
+        "overpermitted": 0
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 171,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 171
+      },
+      "first_mismatches": 171,
+      "initial_class": "detected",
+      "model_ns": 3601512693,
+      "native_forwards": 160,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0,
+      "reported_feedback": false,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 7,
+      "tool_ns": 993865051
+    },
+    "F1": {
+      "accepted": false,
+      "authored_reference_verdicts": [
+        "REJECTED",
+        "REJECTED"
+      ],
+      "contract_observations": {
+        "aligned": true,
+        "excluded_required": 0,
+        "first_excluded": null,
+        "first_missing": null,
+        "first_overpermitted": null,
+        "missing": 0,
+        "overpermitted": 0
+      },
+      "delta": {
+        "input_regressions": 0,
+        "input_repairs": 0
+      },
+      "final_mismatches": 171,
+      "first_mismatch_branches": {
+        "shortage": 0,
+        "success": 171
+      },
+      "first_mismatches": 171,
+      "initial_class": "detected",
+      "model_ns": 5542553245,
+      "native_forwards": 216,
+      "repair_model_ns": 2015249838,
+      "repair_tool_ns": 1005811539,
+      "reported_feedback": true,
+      "seconds_per_independent_acceptance": null,
+      "selected_tokens": 14,
+      "tool_ns": 2045944427
+    }
+  },
+  "mutations": {
+    "by_arm": {
+      "A": "0/inclusive/20/keep/debit",
+      "B": "0/inclusive/20/keep/debit",
+      "C": "0/inclusive/20/keep/debit",
+      "D": "0/strict/20/keep/keep",
+      "E": "0/strict/20/keep/keep",
+      "F0": "2/inclusive/20/keep/debit",
+      "F1": "2/inclusive/20/keep/debit"
+    },
+    "by_contract": {
+      "0/inclusive/20/keep/debit": {
+        "no_debit": "detected",
+        "shortage_zero": "detected",
+        "strict_edge": "detected"
+      },
+      "0/strict/20/keep/keep": {
+        "no_debit": "escaped",
+        "shortage_zero": "detected",
+        "strict_edge": "unknown"
+      },
+      "2/inclusive/20/keep/debit": {
+        "no_debit": "detected",
+        "shortage_zero": "detected",
+        "strict_edge": "detected"
+      }
+    },
+    "counts": {
+      "0/inclusive/20/keep/debit": {
+        "detected": 3
+      },
+      "0/strict/20/keep/keep": {
+        "detected": 1,
+        "escaped": 1,
+        "unknown": 1
+      },
+      "2/inclusive/20/keep/debit": {
+        "detected": 3
+      }
+    },
+    "oracle_killed": 3
+  }
+}

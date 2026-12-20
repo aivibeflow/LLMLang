@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    unsafe {\n        let _ = c_invoke(callback, a);\n        let value = if enabled == 0u32 {\n            b\n        } else {\n            let wide = (a as I32 as I64) + (b as I32 as I64);\n            if wide < -2147483648i64 || wide > 2147483647i64 {\n                return 1u32;\n            }\n            wide as U32\n        };\n        let _ = c_invoke(callback, value);\n        *slot = value;\n        0u32\n    }\n}\n"
+}

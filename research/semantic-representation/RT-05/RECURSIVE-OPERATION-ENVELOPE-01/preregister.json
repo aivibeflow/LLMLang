@@ -1,0 +1,22 @@
+{
+  "checkpoint": "24ba4ca6322aafd5c279ce49121eb0be12edcd33",
+  "criterion": "operation-implementation-identity/c3",
+  "route": "Maintained recursive_identity.publish_definitions and ContentStore; narrow typed member decoder with exact resolution.",
+  "axes": {
+    "address_scheme": ["keyed", "structural"],
+    "public_alias": ["meter.next", "meter.step"],
+    "interpreted_arithmetic": ["wrap-five", "saturate-four"],
+    "current_provider": ["base", "tuned"],
+    "pinned_provider": ["base", "tuned"]
+  },
+  "evaluation": "32 settings, both selected-name and exact-call routes, fuel 0 through 5, input 0 through 4; 1,920 executions.",
+  "falsifiers": [
+    "Public alias move changes an operation, member, binding or direct caller address when the underlying interface contract stays equal.",
+    "Changing the selected provider changes the historical exact call under the same interpretation, or fails to refresh the current binding.",
+    "Changing only the exact caller pin changes the named selection or fails to change exact caller identity.",
+    "Changing interpretation preserves a scoped operation, recursive member or exact caller address.",
+    "Decoded exact targets, bounded traces, or values disagree with the independent parity and public observation oracle.",
+    "A stale exact target can pass as the current named selection, or a member can bind across interpretation profiles."
+  ],
+  "limits": "Candidate recursive envelope only. No production language admission, evaluator service, distributed catalog, or general semantics claim."
+}

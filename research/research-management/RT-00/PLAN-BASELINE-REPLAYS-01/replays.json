@@ -1,0 +1,91 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "git": "git version 2.56.1",
+  "tools": {
+    "lean": {
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "opt": {
+      "version": "Debian LLVM version 19.1.7",
+      "sha256": "6d32545b2590f82c9b2d5021b8c13236225b1241728ffb123f77956940f9f87a"
+    }
+  },
+  "environment": {
+    "LC_ALL": "C",
+    "PYTHONHASHSEED": "1"
+  },
+  "per_fixture_timeout_seconds": 180,
+  "replays": {
+    "rt13": {
+      "source": "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/run.py",
+      "source_sha256": "8b593097391a44cf9de7da8d782750e0caef4c21d24edbcf1c9c671e765b7e49",
+      "archive": "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/evidence.json",
+      "archive_sha256": "d7df42154b25ed2f99ad389f5f3b5c2e202831950263fb7426d46e660bf8244a",
+      "output": "rt13.json",
+      "output_sha256": "d7df42154b25ed2f99ad389f5f3b5c2e202831950263fb7426d46e660bf8244a",
+      "byte_equal": true,
+      "stderr": "",
+      "exit_code": 0,
+      "top_level_delta": []
+    },
+    "rt32": {
+      "source": "research/formal-verification/RT-32/LEAN-ARTIFACT-REPLAY-01/run.py",
+      "source_sha256": "1d50e153492c9cdfabc730fa4ab01bcf3f79514981ea0d4228b5b0172b02d957",
+      "archive": "research/formal-verification/RT-32/LEAN-ARTIFACT-REPLAY-01/evidence.json",
+      "archive_sha256": "bd4a088348e1da44fe2faa54c4609ca77d82b82324da2726a1c0f69324fc2d4c",
+      "output": "rt32.json",
+      "output_sha256": "bd4a088348e1da44fe2faa54c4609ca77d82b82324da2726a1c0f69324fc2d4c",
+      "byte_equal": true,
+      "stderr": "",
+      "exit_code": 0,
+      "top_level_delta": []
+    },
+    "rt19-generations": {
+      "source": "research/toolchain-and-collaboration/RT-19/GENERATION-PUBLICATION-01/run.py",
+      "source_sha256": "df9f367266c56d9bf17de869659c3187bfb521777be6fada4ae38c3e2e098b76",
+      "archive": "research/toolchain-and-collaboration/RT-19/GENERATION-PUBLICATION-01/evidence.json",
+      "archive_sha256": "99040b916f76a17430ddb3b97cd07d1827816eb779572449e229790d3a5bc1f7",
+      "output": "rt19-generations.json",
+      "output_sha256": "99040b916f76a17430ddb3b97cd07d1827816eb779572449e229790d3a5bc1f7",
+      "byte_equal": true,
+      "stderr": "",
+      "exit_code": 0,
+      "top_level_delta": [],
+      "independent_schedule_counts": {
+        "in-place": 70,
+        "resolve-each": 21,
+        "pin-directory": 21,
+        "leased": 21
+      }
+    },
+    "rt19-sqlite": {
+      "source": "research/toolchain-and-collaboration/RT-19/sqlite-git-crash-recovery/run.py",
+      "source_sha256": "62cef330900aada8e7ece18d2fd7f7c38f87987332d703ac438019c0c85940c5",
+      "archive": "research/toolchain-and-collaboration/RT-19/sqlite-git-crash-recovery/results.json",
+      "archive_sha256": "4de6748db7afea4f94e142d27ed5f2427c8407ec902ecf98da22e063ebd8dc88",
+      "output": "rt19-sqlite.json",
+      "output_sha256": "728d4db4a4e85d8b10154ecbe3df4e3a5bf58aea36e7c996b8e82e36b0349e56",
+      "byte_equal": false,
+      "stderr": "",
+      "exit_code": 0,
+      "top_level_delta": [
+        "git",
+        "prototype_input_sha256"
+      ],
+      "outcome_sections_equal": {
+        "cases": true,
+        "controls": true
+      },
+      "changed_prototype_inputs": {
+        "src/impact_planning.py": [
+          "d349799ab9579923fd86ef68fa2a93537ae183843b9b59b742f5ff7a63cdaad1",
+          "0d76d5b7be22b2ebb7f8f4622e717f140871665784b3a644e1847e5ffb513d4b"
+        ]
+      }
+    }
+  }
+}

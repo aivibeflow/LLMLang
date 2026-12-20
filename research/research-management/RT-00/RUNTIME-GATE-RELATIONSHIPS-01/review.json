@@ -1,0 +1,131 @@
+{
+  "cleanup_composition": {
+    "disposition": "compatible progression",
+    "finding": "Scenario 97 adds an outcome/ownership product to earlier cleanup and cancellation studies. Prototype navigation retains its own candidate projections and explicit narrower limits. The replacement cue is negated in context.",
+    "decision_boundary": "The cleanup-error fixture does not select the language-wide cleanup, cancellation or ownership policy.",
+    "source_markers": {
+      "research/PROTOTYPES/RT-04-01/README.md": "Scenario 97 explicitly adds a cross-profile composition experiment rather than replacing the earlier studies.",
+      "research/language-design/RT-04/RESEARCH-SCENARIO-97-CLEANUP-ERROR-COMPOSITION-AND-OWNERSHIP.md": "13,230"
+    },
+    "pair_specific": []
+  },
+  "proof_receipt_roles": {
+    "disposition": "compatible proof and evidence roles",
+    "finding": "The trust replay preserves two source-bound CPC proofs and also replays the independent restricted arithmetic ledger. For the integer-only control, 2x = 1 has a rational valuation and no integer model. Returning UNKNOWN from the restricted arithmetic path is compatible with arithmetic truth and independent CPC behavior on other admitted questions.",
+    "decision_boundary": "Neither byte-identical replay nor a separate restricted checker implies general proof-language admission or source coverage.",
+    "source_markers": {
+      "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md": "Both exact CPC proofs and all seven expected output files reproduce byte for byte",
+      "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md": "Standalone certificate acceptance verifies the assumptions supplied by the proof.",
+      "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md": "Its checked statements use only standard Lean axioms."
+    },
+    "pair_specific": []
+  },
+  "certificate_transport": {
+    "disposition": "compatible checker and transport scopes",
+    "finding": "The earlier Lean LRAT action theorem and the DRAT reference runs address the same three fixed DIMACS inputs via different transport/checker contracts. The local DRAT format rejects a reference-VERIFIED proof without a terminal row, and reference success against an independently problematic query cannot be inferred from an eligible proof encoding.",
+    "decision_boundary": "Retain the exact LRAT and candidate DRAT evidence classes separately. Checker-format selection and proof-parser qualification remain open beyond these fixtures.",
+    "source_markers": {
+      "plan-smt.md": "Implement a small LLMLang SAT certificate checker (candidate LRAT)",
+      "research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md": "This profile requires exactly one empty-clause addition at the end.",
+      "research/formal-verification/RT-33/RT-33-LRAT-CHECKER-BASELINE.md": "checks different transport and reference-checker closure on the same three DIMACS formulas."
+    },
+    "pair_specific": []
+  },
+  "workspace_revision": {
+    "disposition": "formal discriminator and production observation",
+    "finding": "The T51 seed shows local balance conservation is insufficient to preserve chronological publication. The follow-up binds a stale revision refusal in the production server to the distinct precomputed serial balance snapshots.",
+    "decision_boundary": "The rejected workspace operation supplies a production admission observation for the pinned fixture and does not execute a concurrent ledger or discharge linearizability.",
+    "source_markers": {
+      "agent-test-tasks/FORMAL.md": "Can local balance checks miss a broken publication rule?",
+      "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": "This is an actual workspace publication control, with precomputed scalar snapshots from the independent ledger oracle."
+    },
+    "pair_specific": []
+  },
+  "worker_handoff": {
+    "disposition": "scoped continuation",
+    "finding": "The T33 assignment exposes body and cleanup waits separately. The no-transfer fixture and handoff fixture preserve the same projected fields across all 36 histories per optimization. The handoff introduces a physically distinct cleanup worker as an additional administrative boundary.",
+    "decision_boundary": "A physical handoff does not itself consume the modeled cleanup wait. Wider overlap, logical wait projection and arbitrary concurrent claim/cancel schedules remain open.",
+    "source_markers": {
+      "agent-test-tasks/examples/T33-scheduler-cancellation.md": "A task may wait once in its body (generation 1) and once during cleanup (generation 2).",
+      "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md": "All targets and source checkpoints stay on the initial source worker.",
+      "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md": "Treating the transfer itself as the T33 cleanup park would consume the one logical cleanup wait before the explicit cleanup registration."
+    },
+    "pair_specific": []
+  },
+  "list_public_controls": {
+    "disposition": "compatible precondition scopes",
+    "finding": "The primary list reversal profile grants exclusive access. The organizer follow-up explicitly instruments an intermediate link observation and sees an inconsistent reciprocal pair before the same run finishes with correct links.",
+    "decision_boundary": "That intermediate control neither invalidates the exclusive final-state result nor validates concurrent publication. Identity, reciprocal link consistency and final payload checks are independent.",
+    "source_markers": {
+      "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md": "checks the ten public cases, including an observed inconsistent intermediate link pair",
+      "research/language-design/RT-01/RT-01-T45-ORGANIZER-CONTROLS.md": "The same run finishes with correct links."
+    },
+    "pair_specific": []
+  },
+  "human_requirement_approval": {
+    "disposition": "compatible representation and approval scopes",
+    "finding": "Scenario 17 specifies a typed provenance-carrying representation. RT-02's reconstruction translates those typed claims into human-readable checks, exposing candidate representation defects without assuming the model captures the original intent.",
+    "decision_boundary": "Machine consistency/round-trip evidence cannot authorize a user interpretation. Human acceptance and formal source conformance remain separate.",
+    "source_markers": {
+      "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md": "typed, provenance-carrying requirement graph",
+      "research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md": "Human acceptance remains a separate authority decision."
+    },
+    "pair_specific": []
+  },
+  "alias_and_feasibility": {
+    "disposition": "complementary source and path scopes",
+    "finding": "The COR-06 index groups scenarios that share a branching question. Scenario 102 preserves UNKNOWN paths, Scenario 104 changes predicate identity across writes, Scenario 105 broadens unknown effects, Scenario 106 broadens may-alias target sets, Scenario 107 derives aliases from a narrow AST, and Scenario 108 compares path-sensitive precision within its finite input region.",
+    "decision_boundary": "These experiments do not replace one another. An exhaustive finite oracle cannot make unsupported alias extraction, mutable identity, stale snapshots or an unknown call summary safe to use for production pruning.",
+    "source_markers": {
+      "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md": "Literal conditional branch and unknown-condition path fork",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md": "Feasible and unknown routes are retained",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md": "replay against a different version cannot be silently reused.",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-105-CALL-MUTATION-SUMMARIES.md": "cannot be treated as a pure function summary",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-106-CALL-ALIAS-SETS-AND-FIELD-SENSITIVE-PATHS.md": "A may-alias set must union the possible state transitions.",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-107-SOURCE-DERIVED-CALL-ALIASES.md": "Exact match to exhaustive execution over both possible targets.",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-108-PATH-SENSITIVE-ALIAS-PRECISION.md": "enumerates all 16 combinations"
+    },
+    "pair_specific": []
+  },
+  "effect_prototype_history": {
+    "disposition": "compatible prototype and result scopes",
+    "finding": "The alternatives report describes an earlier 27-test declaration checker in present tense even though the linked results already describe the 52-test expanded suite and a separate 69-test combined suite. Its low-confidence section also says no comparative executable corpus has run before presenting the finite comparison.",
+    "decision_boundary": "Keep the 27- and 52-test pinned replays as dated evidence and the 69 combined report as an independently identified historical run. The comparison has no complete source-to-runtime, lifecycle or authorization proof and does not rank whole architecture vectors.",
+    "source_markers": {
+      "research/PROTOTYPES/RT-04-01/README.md": "Its finite state space converges on cycles.",
+      "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md": "no comparative executable corpus has run.",
+      "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md": "the RT-04 step ran all 52 tests and reported `OK`",
+      "research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md": "explicitly asserted call-graph completeness metadata."
+    },
+    "pair_specific": [
+      {
+        "paths": [
+          "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md",
+          "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md"
+        ],
+        "disposition": "chronological update with stale undated summary"
+      }
+    ]
+  },
+  "exact_provider_release": {
+    "disposition": "bounded joint gate test",
+    "finding": "The dependency register links a local integration in which provider closure, trace, signature/authority and parent checks jointly gate catalog selection. The study uses test keys, exact declared closure and a local SQLite transactional transition.",
+    "decision_boundary": "The fixture supports separate acceptance predicates. It does not turn the registered candidate dependencies into an accepted universal release/runtime policy or prove external/dynamic closure.",
+    "source_markers": {
+      "research/research-management/RESEARCH-DEPENDENCY-MAP.md": "An inconsistency in one input preserves the selected release even if other inputs pass.",
+      "research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-2026-11-25.md": "This is a local index transition with test keys."
+    },
+    "pair_specific": []
+  },
+  "operation_lifetime": {
+    "disposition": "complementary continuity and admission scopes",
+    "finding": "The earlier lifecycle comparison studies occurrence continuity across selected states, even when immutable values agree. The operation-life study adds deprecation, terminal retirement, new alias owners and an explicit archive-execution decision. Exact pair identity continues to distinguish retired and replacement lifetimes.",
+    "decision_boundary": "Archival retrieval and current admission are separate. Replacing old bindings by latest alias, latest stable ID or equal bytes alters some recorded behaviors. Neither fixture selects a production identity envelope or distributed archive policy.",
+    "source_markers": {
+      "PLAN.md": "Use the glossary spelling `ImplHash`",
+      "research/semantic-representation/RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md": "A display alias is metadata in this fixture.",
+      "research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md": "Both policies keep archived bytes readable."
+    },
+    "pair_specific": []
+  }
+}

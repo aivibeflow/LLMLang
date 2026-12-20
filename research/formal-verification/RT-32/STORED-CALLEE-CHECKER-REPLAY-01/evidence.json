@@ -1,0 +1,431 @@
+{
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "callee": "{ return 42; }",
+  "caller": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+  "exact": {
+    "calleeImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+    "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+    "callerRequiredContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+    "kind": "call_compatibility",
+    "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+    "verificationContextHash": "92a13a1a5d128bf79c76a56b4bf612ba76d7acf7fdede5058a1429c57203823f"
+  },
+  "exact_source_wire": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36\"} true;\n  call tmp_0, tmp_1 := required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n",
+  "fixed_tables": {
+    "binding_payload_without_version": "0e9c823ec6da409ed18567c01798a30058d516ed834b91ce38a481d65b12a522",
+    "contract_rules": "bc251548515d77827ed02528217f134ab217d18da2d5c9204399c9c46f84f569",
+    "function_signatures": "5794e49b6bb0192993bc9e369b6a75ce8ef23e6fbb1509349bb8cc7db211a9af",
+    "functions": "aececd02ca11a90580ffac8ad4e0b47fe3bda05ecbd77381207b4407f6497a5c",
+    "interfaces": "6e71bdd9cea83fc45fe78b4f25d49d74fc72599553607838d70af4608efe67f9"
+  },
+  "ordinary_phases": {
+    "cold_missing": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 4,
+          "misses": 3
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "call_run_statuses": {
+        "ERROR": 1,
+        "VERIFIED": 2
+      },
+      "called_gate": "ordinary preview",
+      "checks": [
+        {
+          "body": null,
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "refinement": null
+        },
+        {
+          "body": null,
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "refinement": null
+        }
+      ],
+      "current_run_summaries": [
+        [
+          "ERROR",
+          "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        ]
+      ],
+      "diagnostic": "Z3 was not found through the Z3 environment variable or as z3 on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+      "message": "scalar verification returned ERROR",
+      "ok": false,
+      "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "reuse": 0,
+      "status": "ERROR"
+    },
+    "first_B": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "call_run_statuses": {
+        "ERROR": 1,
+        "VERIFIED": 3
+      },
+      "called_gate": "ordinary preview",
+      "checks": [
+        {
+          "body": "verified",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "refinement": "verified"
+        }
+      ],
+      "current_run_summaries": [
+        [
+          "VERIFIED",
+          "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        ]
+      ],
+      "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nVerifying refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nBoogie program verifier finished with 4 verified, 0 errors",
+      "message": null,
+      "ok": true,
+      "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "reuse": 0,
+      "status": "VERIFIED"
+    },
+    "repeat_B": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "call_run_statuses": {
+        "ERROR": 1,
+        "VERIFIED": 4
+      },
+      "called_gate": "ordinary preview",
+      "checks": [
+        {
+          "body": "verified",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "refinement": "verified"
+        }
+      ],
+      "current_run_summaries": [
+        [
+          "VERIFIED",
+          "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        ]
+      ],
+      "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nVerifying refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nBoogie program verifier finished with 4 verified, 0 errors",
+      "message": null,
+      "ok": true,
+      "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "reuse": 0,
+      "status": "VERIFIED"
+    },
+    "restored_B": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "call_run_statuses": {
+        "ERROR": 2,
+        "VERIFIED": 5
+      },
+      "called_gate": "ordinary preview",
+      "checks": [
+        {
+          "body": "verified",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "refinement": "verified"
+        }
+      ],
+      "current_run_summaries": [
+        [
+          "VERIFIED",
+          "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        ]
+      ],
+      "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nVerifying refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nBoogie program verifier finished with 4 verified, 0 errors",
+      "message": null,
+      "ok": true,
+      "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "reuse": 0,
+      "status": "VERIFIED"
+    },
+    "restored_commit": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "called_gate": "published",
+      "status": "VERIFIED"
+    },
+    "version_missing_commit": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 6,
+          "misses": 1
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "call_run_statuses": {
+        "ERROR": 1
+      },
+      "called_gate": "required commit refused",
+      "checks": [
+        {
+          "body": null,
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "refinement": null
+        },
+        {
+          "body": null,
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "refinement": null
+        }
+      ],
+      "current_run_summaries": [
+        [
+          "ERROR",
+          "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        ]
+      ],
+      "diagnostic": "Z3 was not found through the Z3 environment variable or as z3 on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+      "message": "scalar verification returned ERROR",
+      "ok": false,
+      "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "reuse": 0,
+      "status": "ERROR"
+    },
+    "warm_missing": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "call_run_statuses": {
+        "ERROR": 2,
+        "VERIFIED": 4
+      },
+      "called_gate": "ordinary preview",
+      "checks": [
+        {
+          "body": null,
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "refinement": null
+        },
+        {
+          "body": null,
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "refinement": null
+        }
+      ],
+      "current_run_summaries": [
+        [
+          "ERROR",
+          "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        ]
+      ],
+      "diagnostic": "Z3 was not found through the Z3 environment variable or as z3 on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+      "message": "scalar verification returned ERROR",
+      "ok": false,
+      "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "reuse": 0,
+      "status": "ERROR"
+    }
+  },
+  "origin_status": "VERIFIED",
+  "origin_toolchain": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b",
+  "protocol_sha256": "b6006c42d818498d6021fa6dca800afffb0fef3ccfde3eb6349f2a63520d56fd",
+  "runner_sha256": "7618b664e5dc70218e5857c81bc3c9888e42772811e8a06518d638c215919997",
+  "schema_names": [
+    "apply_change_set",
+    "build_package",
+    "commit_workspace",
+    "create_package",
+    "find_functions_by_parameter_types",
+    "import_package",
+    "inspect_spg",
+    "inspect_workspace",
+    "open_workspace",
+    "verify_workspace"
+  ],
+  "schema_sha256": "85467170d8b133c8f7e430f0237d0121da1348d59b5e0d76531349694b8f565e",
+  "sources": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/src/server/boogie_process.rs": "eade6ad71a8506768d890906a61bc2ee6f57b48bf2085245ecac22f386508d9c",
+    "draft/src/server/boogie_verify.rs": "430559887ef049a6f4d266e1802c0a246155d897e3185350d4e9e214e42fcd55",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-32/STORED-CALLEE-ISSUER-01/evidence.json": "44ec8440925aea6c04c2fc44d1f667b8a002a1dd85ce9f09c6477733df858881",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "original": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+    "replacement": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "version_follow_up_sha256": "2d4990fb6ee9c2adf5b04f5ca0e78ed2e305df9a1fc6370451f8aae1d94ead1a",
+  "versions": {
+    "original": "Z3 version 4.13.3 - 64 bit",
+    "replacement": "Z3 version 4.13.3 - 64 bit"
+  }
+}

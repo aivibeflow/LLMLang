@@ -1,0 +1,9 @@
+'shippedFirstHasNoModel' depends on axioms: [propext, Quot.sound]
+'witnessFirstDecision' depends on axioms: [propext, Quot.sound]
+'shippedZipHasNoModel' depends on axioms: [propext, Quot.sound]
+'witnessZipDecision' depends on axioms: [propext, Quot.sound]
+'witnessZipWrongOrderDecision' depends on axioms: [propext, Quot.sound]
+'witnessZipMissingPairDecision' depends on axioms: [propext, Quot.sound]
+'witnessFirstDropDecision' depends on axioms: [propext, Quot.sound]
+'witnessFirstContinueDecision' depends on axioms: [propext, Quot.sound]
+'checkedExcludesModel' does not depend on any axioms

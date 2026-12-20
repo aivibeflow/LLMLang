@@ -1,11 +1,34 @@
 # Compilers, backends and translation
 
+- [Real pipe EOF and close replay](RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md) compares read, EOF and close across four exact execution profiles and records host descriptor closure and missing-import refusal in WASI.
+
+- [Linked read-occurrence slice replay](RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md) checks exact optimized IR and native traces over 81 observations per seed with an independent model.
+
+- [Positioned descriptor effect replay](RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md) compares two-cursor behavior in 56 executions across four target profiles and records changed read position under both seek controls.
+
+- [RT-13 raw Linux descriptor lifecycle](RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md) exercises native x86-64 and emulated AArch64 system call conventions without libc.
+
+- [RT-13 real descriptor lifecycle under Linux user emulation](RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md) matches AArch64 and RV64GC guest effects with native Linux results.
+
+- [RT-13 real descriptor lifecycle](RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md) compares real descriptor effects on native Linux and Wasm32/WASI.
+- [RT-13 JavaScript-hosted Wasm descriptor lifecycle](RT-13/RT-13-JS-HOST-DESCRIPTOR.md) measures the same actual file effects and refusals as native Linux.
+- [RT-13 shared-slot atomics](RT-13/RT-13-SHARED-SLOT-ATOMIC.md) compares actual pthread and Wasm worker handoffs using a common C source.
+- [RT-13 AArch64 atomic handoff](RT-13/RT-13-AARCH64-SHARED-SLOT.md) compares exclusive and LSE machine instructions and checks the unsupported target feature on a pinned CPU model.
+- [RT-13 RV64GC atomic handoff](RT-13/RT-13-RV64GC-SHARED-SLOT.md) compares the linked Linux-user instructions and effects and measures compiler refusal without extension A.
+- [RT-13 origin refresh](RT-13/RT-13-MODE-ORIGIN-REFRESH.md) measures changed source-origin and debug artifacts while checking AOT and JIT behavior.
+- [RT-13 ordinary read occurrences](RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md) checks effect order across actual O0 and O3 artifacts.
+
+- [RT-13 repository workloads and generated LLVM boundaries](RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md) compares actual package and generated AOT runs at matched optimization intents and documents the supported build entry points.
+- [RT-13 matched Debug, Release and JIT modes](RT-13/RT-13-MATCHED-BACKEND-MODES.md) checks linked callback origins and the same checked-add corpus across six profiles.
+- [RT-13 ordinary compiler checked add](RT-13/RT-13-PRODUCTION-CHECKED-ADD.md) checks exact SPG inputs, final code observations and callback visibility at O0 and O3.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
 
 ## Browse by topic
 
+- [RT-13 LLVM memory32 replay on macOS](RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md) compares exact output bytes and view observations.
 - [Compiler architecture and IR](compiler-and-ir/README.md) · RT-09
 - [Target backends and implementation](backends-and-implementation/README.md) · RT-13, RT-29
 - [Cross-language translation and migration](translation-and-migration/README.md) · RT-28, RT-30
@@ -62,12 +85,22 @@ This direction groups related research studies without changing their RT identif
 - [RT-13 Go deferred resource capture](RT-13/RT-13-GO-DEFERRED-RESOURCE-CAPTURE-2026-11-25.md) checks exact handle identity under versioned loop binding.
 - [RT-13 common subset backend receipts](RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md) verifies the implemented scalar backend gate across archived profiles.
 - [RT-13 cross-backend rollback](RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md) compares results, cleanup errors, post-state and ordered effects on one corpus.
+- [Hosted cancellation cleanup replay](RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md) compares ownership and trace outcomes in native C++ and Node Wasm, including six cases where matching scalar results hide different retained owners.
+- [Floating-point environment scope replay](RT-13/RT-13-FENV-SCOPE-PORTABILITY.md) checks strict addition and exception flag restoration on native x86-64 and emulated AArch64 and RV64GC.
+- [matched warm-loop replay](RT-13/RT-13-MODE-WARM-LOOP.md) compares steady-state call costs for LLVM AOT O0, AOT O3 and ORC O3 through the same oracle-checked host driver.
+- [Matched AArch64 guest replay](RT-13/RT-13-MODE-AARCH64-PORTABILITY.md) executes all three LLVM modes on a pinned AArch64 guest and isolates ORC launcher path sensitivity.
+- [ORC registered origin maintenance replay](RT-13/RT-13-MODE-ORC-REGISTERED-ORIGINS.md) checks two explicit registration lifecycles and changed debug origins at identical native callback instructions.
+- [Cranelift native warm comparison](RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md) compares Cranelift and the three LLVM modes through an exact shared driver.
+- [Cranelift AArch64 guest comparison](RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md) executes the same guest driver and checks exact behavior and distinct preparation clocks for the alternative JIT.
+- [separate GNU and Rust AArch64 replay](RT-13/RT-13-SEPARATE-AOT-AARCH64.md) checks the two remaining AOT alternatives on the same guest and verifies linked origins, detached debug binding and GNU path normalization.
+- [Six-mode LLVM and alternative backend comparison](RT-13/RT-13-MODE-COMPARISON-COMPLETION.md) independently checks correctness, matched timing, portability and maintenance on the exact checked-add workload.
 - [RT-13 LLVM correlated choice](RT-13/RT-13-LLVM-CORRELATED-FREEZE-2026-11-25.md) checks correlation and definedness under three LLVM optimization pipelines.
 - [RT-13 WASI reactor output](RT-13/RT-13-WASI-REACTOR-WRITE-2026-11-25.md) compares direct and LLVM builds, lifecycle admission and observed write prefixes.
 - [RT-13 LLVM bitcode toolchain](RT-13/RT-13-LLVM-BITCODE-TOOLCHAIN-2026-11-25.md) checks exact producer, consumer and native compatibility scopes.
 - [RT-13 incremental Cranelift provider](RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md) compares direct and indirect native calls through provider replacement and release.
 - [RT-13 typed header imports](RT-13/RT-13-FFI-TYPED-HEADER-IMPORT-2026-11-25.md) checks C declarations, exact symbol providers and separate behavior contracts.
 - [RT-13 foreign-thread callbacks](RT-13/RT-13-FFI-LOADED-CALLBACK-2026-11-25.md) checks reentry, join, cancellation and contained callback failures.
+- [RT-13 hosted FFI closure recheck](RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md) checks all 16 hosted tuples and adds explicit BSD and Android loader and SDK gaps.
 - [RT-13 Windows COFF profiles](RT-13/RT-13-FFI-WINDOWS-COFF-PROFILES-2026-11-25.md) checks target-specific call lowering and import-library identity on two cross-builds.
 - [RT-13 Mach-O profiles](RT-13/RT-13-FFI-MACHO-PROFILES-2026-11-25.md) checks exact platform, architecture and minimum OS claims in three cross-builds.
 - [RT-13 Linux FFI triple replay](RT-13/RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md) checks the same provider and callback behavior on three CPU and runtime profiles.
@@ -80,8 +113,25 @@ This direction groups related research studies without changing their RT identif
 - [RT-09 checked Wasm division](RT-09/RT-09-WASM-CHECKED-DIVISION-2026-11-25.md) compares trap guards, host effect binding and scoped translation outcomes.
 - [RT-09 incremental translation closure](RT-09/RT-09-INCREMENTAL-TRANSLATION-CLOSURE-2026-11-25.md) checks exact artifacts and partitioned validation in two separate native build roots.
 - [RT-30 shared ownership runtime](RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md) checks mixed-language state transitions, selective relinking and boundary cost.
+- [RT-30 bidirectional ownership lifecycle](RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md) checks exact published source, native cleanup and performance across C, LLMLang and Rust.
 - [RT-30 directional replay](RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md) independently checks four importers and 20 native translation routes.
 - [RT-28 zlib release mirror](RT-28/RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md) compares real upstream source changes, exact execution and local rollback.
 - [RT-09 translation outcome closure](RT-09/RT-09-TRANSLATION-OUTCOME-CLOSURE-2026-11-25.md) composes scoped region decisions and required target evidence.
 - [RT-09 SSA parallel-copy lowering](RT-09/RT-09-SSA-PARALLEL-COPY-LOWERING-2026-11-25.md) checks scheduled sequential assignments against native LLVM phi traces.
 See [shared executable research prototypes](../PROTOTYPES/README.md) for integrated experiments that are used across directions.
+
+## Additional study reports
+
+- [RT-09 Selective translation and validation invalidation](RT-09/RT-09-SELECTIVE-TRANSLATION-2026-11-25.md)
+- [RT-13 Common checked scalar subset for backend experiments](RT-13/RT-13-COMMON-SCALAR-SUBSET-2026-11-25.md)
+- [RT-13 — Native dispatch and ABI adaptation cost](RT-13/RT-13-DISPATCH-TIMING-2026-11-25.md)
+- [Cross-ABI FFI packages and exact build-cache admission](RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md)
+- [RT-13 Embedded CPython callback ownership and runtime lifecycle](RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md)
+- [RT-13 FFI linking, loading and package signature boundaries](RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md)
+- [RT-13 — Compare generated Go and Rust owned-result execution](RT-13/RT-13-GENERATED-GO-OWNED-OUTCOMES-2026-11-24.md)
+- [RT-13 — Evaluate generated Python for the checked integer subset](RT-13/RT-13-GENERATED-PYTHON-INTEGER-LOWERING-2026-11-25.md)
+- [RT-13 Inbounds pointer calculation and checked byte loads](RT-13/RT-13-LLVM-INBOUNDS-LOAD-2026-11-25.md)
+- [RT-13 Native AOT build and runtime costs](RT-13/RT-13-NATIVE-AOT-BUILD-COST-2026-11-25.md)
+- [RT-28 Local contribution replay, shadow and rollback](RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md)
+- [RT-30 Profile-bound translation of C-family plain char](RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md)
+- [RT-30 — Direct graphs, normalized IR and source provenance](RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md)

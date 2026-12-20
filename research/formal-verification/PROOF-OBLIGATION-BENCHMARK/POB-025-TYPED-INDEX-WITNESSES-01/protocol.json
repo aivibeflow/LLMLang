@@ -1,0 +1,13 @@
+{
+  "id": "POB-025-TYPED-INDEX-WITNESSES-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "source_server": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "How far does ordinary verification bind the actual selected byte address to its length guard and observed element on the direct POB-025 slice and a supported neighboring sequence profile?",
+  "direct": "Use ByteSlice and signed I64 index. The direct candidates use i, n-(n-i), and i+1. An explicit admission guard returns -1 before any access. A separate guard returns -2 before any access when the candidate index misses the slice. Pack actual selected slot and loaded byte into I64 (256*slot+byte). Attempt an exact ordinary typed result formula using the slice element operand. Record any authoring or required verification refusal. Run retained direct bodies through the ordinary native library with empty contracts, preserving the weaker verification identity.",
+  "direct_domain": "Preserve the historical 20 carriers with arrays [0,...,n-1] at each n in 0..3 and i in -1..3. Add 40 slices of lengths 0..3 over {0,128,255} with those five requests each, keeping these added carriers in a separate denominator. No invalid subscript is executed. Check return sentinel, exact selected and expected slot, exact loaded and expected byte, and distinguish repeated values from equal addresses.",
+  "sequence": "Use the maintained ordinary first_byte(ByteSlice,U8) profile with exact matching baseline. The new control independently guards index+1 < length before reading bytes[index+1] while returning the original index on a match. Capture both actual QF/quantified request forms and guard proof. The reference must publish, the safe shifted observation must refuse, and detached existential violation replay must distinguish them.",
+  "independent": "Over reachable reference head states from lengths 0..3 over {0,128,255}, decode the actual SMT assertion using the earlier typed reader. Check shared integer address, exact BV8 byte and witness cases where both accesses fit the length but differ in address/value. Keep on-end and no-shifted-access failures separate.",
+  "falsifier": "An out-of-bounds source read, false acceptance of the shifted sequence control, wrong wire index or guard, fabricated source counterexample, disagreement with independent array indexing, or promotion of a narrower sequence profile to proof of the generic direct dependent indexing contract."
+}

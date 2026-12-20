@@ -1,0 +1,1985 @@
+{
+  "catalog": {
+    "case_count": 48,
+    "committed_history_rows": 96,
+    "gate_calls": 528,
+    "git_object_integrity_checked": true,
+    "live_full_scope_observations": 288,
+    "scenario_counts": {
+      "changed_settlement / trace": 48,
+      "extra_for_narrow / schedule-coverage": 48,
+      "full_for_narrow / schedule-coverage": 48,
+      "narrow_for_full / schedule-coverage": 48,
+      "one_for_narrow / schedule-coverage": 48,
+      "reissue_narrow_from_matching_full_bytes / already-selected": 48,
+      "replacement_for_narrow / schedule-coverage": 48,
+      "retired_generation / authority": 48,
+      "select_full / published": 48,
+      "select_narrow / published": 48,
+      "swapped_order_views / trace": 48
+    },
+    "scopes_after_reopen": [
+      {
+        "action": {
+          "full": "583e9b02fd73715be9cc38a886820f2b7e6b0aeeb91af71eb2f4415b7c099366",
+          "narrow": "56500eb71aee6bc5e3d9d327b440418aeb2390a916160b335e774140f1843193"
+        },
+        "case": "1fbdaa8e082fc69650475282e5b136b45efdeca5605694fed372d38a9bd94651",
+        "generation": 1,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "32b89a57b7a89ad25d1117a395642fab1bc8642d",
+          "narrow": "8e19e0ed2cde72163f48360a28cafa6605adc9ee"
+        },
+        "selection_subject": {
+          "full": "cb3b25956dc95fe3ee601d3d4cf4e410e7572c2307ee031fa360a3d411d1fb15",
+          "narrow": "8b3bf7a2a5e96bf596a235cfb62f4ed1c3fe9a72997e1ed871d73135769819ba"
+        },
+        "stratum": [
+          0,
+          "a",
+          "",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "07eac4787b6add52247ce355ea7f35395566837c17c0d0ca6808d22f95da6edb",
+          "narrow": "f99d15b8285b3900c3f5f053370339a48ab9efa266bd3e2669fa604527f36f2e"
+        },
+        "case": "14420dcb59d88104150779c51dd9eb731d4c63ede6b5330bb7f065ce5acda498",
+        "generation": 3,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "c893575325c706d6a469f0c7abb1fdb9512875af",
+          "narrow": "c779eb741b6592ffa79f284f6f67c9b9877d70d3"
+        },
+        "selection_subject": {
+          "full": "d4b643e10ba2ba9e2fb9a9667755ac8c4273a9f3989937dd18f324ba02e69813",
+          "narrow": "ffe90771f63fe5cdce0228feee71cf32c0f1fb6804f1b6504cf0b7bd2cfc34a2"
+        },
+        "stratum": [
+          0,
+          "a",
+          "",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "7ec62b7159675a0527e0f326c978d9ad509015f507bea936c224d8bd319af23a",
+          "narrow": "435ec71e5ed8915359d3028d56a52c42c0bdf953888b2300edf81358f0a83e5e"
+        },
+        "case": "7f59b24e2f8967dbadef84b76344182b51645e345c3828c367ae7d66a7af29f9",
+        "generation": 5,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "0013c5ad7fde1c792fafb652dcc601c29fca5833",
+          "narrow": "0bf54a8ba77397cc9a36fe0706951a4486bbbe5f"
+        },
+        "selection_subject": {
+          "full": "89e07566bf914ccdbe4a2b0a9a53ff4bfe78433499f5c732520a7c56a04b775c",
+          "narrow": "3c088900f794e3ef206df17e0990334b4ad89436bf33b929312c7b6cb362d0ee"
+        },
+        "stratum": [
+          0,
+          "a",
+          "",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "6b7d56314958501b1b86377ffedc43c3d75cb64c5880523a8c8605212249e0d3",
+          "narrow": "65b81aa66f4823286ba657cf36946ab7b28d7113f6b07a75490368bf0d2fe569"
+        },
+        "case": "f03b45e11d5f1b5a4fe24185b70d2a821870e4c92986f99edbde237872d7996d",
+        "generation": 7,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "95ad8b7b1e0162714f2a719fd8e2c325efb4c3d2",
+          "narrow": "0c0a586a7ce2dfebc7036703b9ce77454ab0623d"
+        },
+        "selection_subject": {
+          "full": "7132f082537743c8f4e9a1b26664c29f73a415fc3346a3269019ac57ef09c241",
+          "narrow": "2008d6def85b8b761fcd9b6b40909286c1cb67967f8b936a75a95a98cbc27601"
+        },
+        "stratum": [
+          0,
+          "a",
+          "a",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "010dc02d0f17a454ace3a7ea071bfcb14b82913128385b8fed71aefc5bd8eaac",
+          "narrow": "c1e9004beb5ec6ec1b2b6b8cf9efc198cceeb4e5a2e2c3052b6c97e0b64c17b6"
+        },
+        "case": "28b90327441fcfe999dd3414941e16bfafa87faf133b4ad1521bfb33c74a49d1",
+        "generation": 9,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "7884c0f707179ddfc0a4e0e2251f53851c547d3e",
+          "narrow": "aa58afaf8733e7f12562e630cc1b62b07f534313"
+        },
+        "selection_subject": {
+          "full": "731d0e5bdffc471f990d0bca6b914c97a7f61faff51915fd55fbe66821cecab8",
+          "narrow": "c6a5c6399295f8c7a77bdf1d48b6a88bad5c6aa97718e5fa86a3eda8d0b3bbfc"
+        },
+        "stratum": [
+          0,
+          "a",
+          "a",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "6eb1b97bbfc272770c53427ac0b8b4b4ba19b06ad3b61e2a68c6639c86314d7e",
+          "narrow": "2e12630e4704498d6e33c23cea77c157697ca144c0fafafdb200e7c70e2fa049"
+        },
+        "case": "163973d90a48d8ae32bb4e258baef41cedb0712dd66fb43d71765a8dd4619edc",
+        "generation": 11,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "c4f48a19fd4a482444a4b10db00e6a9e992dd9c4",
+          "narrow": "50ca55830c2c1ea23dca12fedb904f17fbb9db57"
+        },
+        "selection_subject": {
+          "full": "0afc7969f592aa9539d1b678f5f9e043090f7dba6d9bc75adf9c98df3d5401c6",
+          "narrow": "002f3650f2abacc350241f47f49c66db0a928b223a473443f7de05079d4c7024"
+        },
+        "stratum": [
+          0,
+          "a",
+          "a",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "98824908f0cf8d3ad58592b03c31f2a68e63bd975cc1a30d6ecaa2f2c702ab1d",
+          "narrow": "aa8b02026ebffd884273f106f2b12204ce5d2df895d6f865e665027465d21c39"
+        },
+        "case": "16eec6f9e20118627d7cceddee17141d317170f3b90dcca02b348c8506940c06",
+        "generation": 13,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "16e92c7d9047cf4b821fe84b4fdc2851ed7e30f1",
+          "narrow": "fee16b3f1abe76a88cc29f836ee7639e359a1ddb"
+        },
+        "selection_subject": {
+          "full": "dbafdee83c9123666e1feddc9bd0aa878937f0a853c67712873540744cfba972",
+          "narrow": "cbad04f5bb3a2a610a44c72990566655210ae2d28dfaf4bb67cc098b444b822a"
+        },
+        "stratum": [
+          0,
+          "a",
+          "ab",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "adeaa64089303fc51a2bcb0edc8d7b29be3ddfa49adaf3caca4ed3ac97eeaf46",
+          "narrow": "7388b2fbc848e0edfd00076338fd38f3623136194f20ffab7af7501855259762"
+        },
+        "case": "5b0bcceb36d21df051c78c70ddac344b4d8d82530b45d259f1e992770310e829",
+        "generation": 15,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "412e6c50a63debd9d225a104d9f8584e7a3a1bb9",
+          "narrow": "5f4eca47212a698479923aeab932ea2403f402e8"
+        },
+        "selection_subject": {
+          "full": "29eb033518150f652f0ae33216e59d7ef0046500b86b9eea772793ef019458ae",
+          "narrow": "d7eb6cefbfdffd6759b71455d938e8020e24248370b5857fa296f680145e5606"
+        },
+        "stratum": [
+          0,
+          "a",
+          "ab",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "d45add7c36424028254b408cedb55900cabf06804fa0b429eccbe53737fa3f52",
+          "narrow": "cacae03a7bc9586bb8188c5cc2bc86827f885a104c49d04d4f89dc3437ec9aeb"
+        },
+        "case": "5066da527356e1cb27125378603cc70637197aba63ac226270b93892a0a9eac8",
+        "generation": 17,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "ea9045cf288aae10b91d6e4e9a4f9f6cb40669ab",
+          "narrow": "5b4646562f11f5c4e967cc1869ff6e6eba2dbdd7"
+        },
+        "selection_subject": {
+          "full": "88bb9aec5f1c3d8818d15ecfecfdcabb6d1b0a59d24938330338c27ac9b3c62e",
+          "narrow": "70c6fad85761cd4b0fcd6f46458206351b10ac0f9fd74d8048eba1fcf31a572f"
+        },
+        "stratum": [
+          0,
+          "a",
+          "ab",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "cc74f2ebe4820c5c3a02f414469a042ac8816716eff3c15b8d5b34ca35e90800",
+          "narrow": "faa9292d58e831dba88fff134289f61064ac6f945fe3746ec269585e19134783"
+        },
+        "case": "1a624e42714d22e4d0243c5427b4c50c222076006e5c11ffa14012e6dc9a89fa",
+        "generation": 19,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "dea0bfcea65aa8c1454e5ef7eafc041fc872ace0",
+          "narrow": "d671aae2604d03d8f074a735bc0161704d41d544"
+        },
+        "selection_subject": {
+          "full": "1de2f1407642c7d3d15e795560ba807ce993da085482a99481b352eb478dba55",
+          "narrow": "472fea25f8c445c59c2de5bffc43c0ae01716dac11e6f7eaacf723f891b10f73"
+        },
+        "stratum": [
+          0,
+          "a",
+          "b",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "60b106a3951a5c3439899398cb91a2eafda81f4e3a394f3d4fb5f2e3e1488cb3",
+          "narrow": "34ab3352d51510e235282d7c9ccfa56020e2cf41a8b098b3d30de619546394da"
+        },
+        "case": "c6277f05d5ec88a4b72e4b5a53839f11b4473586eaf490f6b7cf04d4215ec0e8",
+        "generation": 21,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "1ff375ba57bd91128f32bd31ae7508a3bf9c2979",
+          "narrow": "8eeff077a77f3134e3426a2981bc75af7097a6ba"
+        },
+        "selection_subject": {
+          "full": "ee9e370a9d3ebbb1f9b30e9bf223c9084e7692c8d5fb66f9cea9ff7eb535cec4",
+          "narrow": "7d296b183b8aa9171e6e38d1f5c825bc41d7579556c501ad25a013e40ebcc8bd"
+        },
+        "stratum": [
+          0,
+          "a",
+          "b",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "22da454a194ca2c51e635fadded457546657fd27e57168c34adfe898a44c2a4e",
+          "narrow": "b2ec7ab0e684876d4a33cab4b036b4e14ef6fe6709f8d019d209f1141fb82d87"
+        },
+        "case": "cdafe7fb85e6d5fdaef2b8597da8ccdcb4e16395f4a3af9953e6bddf7ce4a341",
+        "generation": 23,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "ba7f1490c822fc73ee6e3966ea52f7153d121ff0",
+          "narrow": "9b1c30b0b4d516aa2728e7d98eedb69615b7fc08"
+        },
+        "selection_subject": {
+          "full": "5fc1598b30767b113de806488f7a78bd0513a19bec00b1fa4113225afe0ab3e5",
+          "narrow": "8a238d0c669f1ade7102c326a294ceace214b3b0267c2747dc87a9d44d27bff4"
+        },
+        "stratum": [
+          0,
+          "a",
+          "b",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "a2bc8b10855642777028dec436ef8a7069380bb7f252f5885f685f62e8ca03bd",
+          "narrow": "7c37739ed5836e8207ede7d18e8f0b97ebd780fbc6a49df690b79136e626b3dd"
+        },
+        "case": "02ad0f00864ff06dd2457775cd1beef67a431b04dccee63ab65079c6bacd83b6",
+        "generation": 25,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "7c059bc8c87af6cba84a71419d5616a968c9ea2e",
+          "narrow": "00de2b39e1c89200ce44e8950c20753915337b79"
+        },
+        "selection_subject": {
+          "full": "7675caa7596d684de91bb6c2ea2474873133047837b015b2b60edc11c8b19717",
+          "narrow": "1a1048cdcdfff29eb25a1752b1c17780fffce494be351b0de846e130adcf5739"
+        },
+        "stratum": [
+          0,
+          "b",
+          "",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "f155b54871670c85b73b5bb8769e60228fcd6a6834dff1681e924333a3918377",
+          "narrow": "900cb40b19bba0cb95a9bb2a9492185c08495448bbf48683ffb61a5869efefd1"
+        },
+        "case": "7d9ae284c2d1160f8e361ed5f39727ba07a70f667adc2325fbacf5f3c2a8955d",
+        "generation": 27,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "7ab5c570a11b78d7d9d224040a3dfdeee3287bc6",
+          "narrow": "57a930eb015769c83e1c7235ddc7ffb15ca85f0b"
+        },
+        "selection_subject": {
+          "full": "75f37e6354ce4217e3057923e97b534e6cbb08035d8f78870a1cbe5997843333",
+          "narrow": "7b45f5f1005c9d9023613cfab7e3c07362a4ceb68f30ceadbc4d9b2710d3eb80"
+        },
+        "stratum": [
+          0,
+          "b",
+          "",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "0133d74898fb67051e524131343edb66985fda7161e0483139308f615e863075",
+          "narrow": "8b410e7c63fc6d1fdd440c1be39eb25794540e8c7ccf211b50e4663b521b62aa"
+        },
+        "case": "e791a374647c00536b0e2cb5568f8b3a4c6dcca2008dc5d8ec3221d5d582c964",
+        "generation": 29,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "f19a2e5f0fec5761b6504d7848613f56686df400",
+          "narrow": "b6a15dc3fa3fbd3077118a291fc392606bd25df2"
+        },
+        "selection_subject": {
+          "full": "4f90707abd85ff7305cff475a72b3665d357f75063b3166d73f46967fd2e89d5",
+          "narrow": "c214b3ffab382cc053cfd05ebe6e07815cc1354f96e5b3fab49751969c2fb90a"
+        },
+        "stratum": [
+          0,
+          "b",
+          "",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "672903a507ee9f14ba0a740e67812d93020deb3aa93345a5ccc0a94f7a164ea5",
+          "narrow": "d3f44a3db53d849e9ade7aab959735d86282054c04e38deb75f7dbbd251ae91e"
+        },
+        "case": "e8459d0cbb57ea5ec90ae451cf4db16d4adc51ff9318777b8478646c461bf88c",
+        "generation": 31,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "5b06344d7146b835d9c869efa620242cb57337fc",
+          "narrow": "3b8e39379ec523bca09eb52380f92edf86d42f14"
+        },
+        "selection_subject": {
+          "full": "fa14599de6fedefa29fbd1300fbc0e2ea021ae03a2ac00be051a127812811606",
+          "narrow": "fa94ddf32d6d866e3da556033b4b437c7305408c2d67ed253c497925b3978144"
+        },
+        "stratum": [
+          0,
+          "b",
+          "a",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "3cea3f7fe5ddb0b5771272d3f99e5d82d461a56e43fb2ed4fce32f9bae25ff60",
+          "narrow": "5a822592253e82c8547f9e87c511c520c03ad713faa3f3d07d58074279f1bc94"
+        },
+        "case": "1902dc3b924feb1c649ccd9e9a988e8acd0b3f432ca4ec2f6bdb38000f79fa12",
+        "generation": 33,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "bcde30896ed66ee8e64e0b7355750d7dea71a229",
+          "narrow": "c8535415271a8ef64f1352aec8b650b7a6f05a2d"
+        },
+        "selection_subject": {
+          "full": "47a2364de43059417b5c24934f6af547c82769649556ccb5715799398de974fc",
+          "narrow": "7c51ced52aae03f319c2138afc8364eaf6cc9caa6d307ab85526a6d520b205ed"
+        },
+        "stratum": [
+          0,
+          "b",
+          "a",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "1565a790beb5370c7e9ad3ba53e75ebbf4fdf7f9e095042d2188cf4c1d112d8c",
+          "narrow": "f51e5ce40f1b42d60256c11b65fe83adbd8f86325a4a61aee22be770f628c93e"
+        },
+        "case": "122cb46aa3ecf61ed97cf97f5bbddf2de78e2d34dc4e4766408209002bcc63fd",
+        "generation": 35,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "9e4edf24dc343e64cae41924bc902528d74df4ae",
+          "narrow": "fc3741ebddc63004c1ecd6e064691b7a6f61192f"
+        },
+        "selection_subject": {
+          "full": "7ad2bf4db03fa4104ff56ad51f08fae3896a6e8d06d8c8ec4f6ded22c6d3d80a",
+          "narrow": "32c4c710bebdadbcc79a02c91573a70100a3ab6a704173271a87bc953f57da2a"
+        },
+        "stratum": [
+          0,
+          "b",
+          "a",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "466a903d4c83aff720e05b1512bf9eea2b66e2ec3091b20a7979ea983f9d6804",
+          "narrow": "9374f25da35f3337369e27bcd47bcba5541b9a747329c8aa8e475c884cf2df87"
+        },
+        "case": "9c03387788fb9951a81f601ef3a219c9b2b8e31d4db27a0307041e0e3e8cdc82",
+        "generation": 37,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "4842ce5edf9179119fdbe9989e09a951de33198c",
+          "narrow": "7408acff249b962184af762e474c5b5338f46d8e"
+        },
+        "selection_subject": {
+          "full": "221b717f0c3f0e42aa97d4ab393c0f81aa1a6a5ed2ac12636a6b1c6b7353948d",
+          "narrow": "e88f3c0c5daad4abd3c8015b4657c482f254c1e4f3f9a5d604b495b1bf0da4c6"
+        },
+        "stratum": [
+          0,
+          "b",
+          "ab",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "3d24e447ac5cd333f2b9d9372b824a8695cd38d73ae53d4201f07c4adc917eac",
+          "narrow": "d1698d16515a13afe159735701a0988495bac7fcc68303e757e33cd107ee8f02"
+        },
+        "case": "927070c0ef9f9531d96fe03e529256d1dff6ea17159befec1adedd1577e0da81",
+        "generation": 39,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "b914ed3dd993a93305d902b4cb7f9ca1ee559cbc",
+          "narrow": "1a78c0f388046af5c8a38bd520d186a3f05e458c"
+        },
+        "selection_subject": {
+          "full": "fdf6f0fc3f9ff8399080564b3ad4f9d3dc5a3686d10df69ca09792b37ab9a3b3",
+          "narrow": "1689c1132a7dcd875b90eec59a71896350381a93edfc97f9ac7e2331f46b6471"
+        },
+        "stratum": [
+          0,
+          "b",
+          "ab",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "b6b89725e7d6e7f3ee6c813e2012f0518a0c03e35072f5270352aff3605b8677",
+          "narrow": "c6f8150369ae9b8f49a7dc112b066e1baa0f4deb118eeadc6b4cf6beaaf268d7"
+        },
+        "case": "ee29dd82f7ca7fa5957b25849d50bb4fbb9641045311ad388d4b32648a0d0674",
+        "generation": 41,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "a1561eac64af7b6d8e995f86a1e758643f740258",
+          "narrow": "606e32f519eaf1c43ceb42ff2c055312c33cb396"
+        },
+        "selection_subject": {
+          "full": "082cdc11c523b23ca92f9e67ec7591d60309d1c39fc1faeaa842e93127cdae5d",
+          "narrow": "de33c65353c4740f9e416b1ad6d60d74efd0cd33442d0eb1fc1f979b25f16af2"
+        },
+        "stratum": [
+          0,
+          "b",
+          "ab",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "725bb029d3a43ac86ca8af91efe178ed3e8c24b366d2430221626340d1115268",
+          "narrow": "bdcffc162d536b4217d6743d79186bfbfefa41f715d6050e6e39de35bacc37a8"
+        },
+        "case": "d4ca290ffd143a1371c4482027077698e9db6ff4420f8b3fbbb7da31629dcd30",
+        "generation": 43,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "b9c38541a814b273b8b36b39b03e823148c79be9",
+          "narrow": "a2c71736cabc221e8ad045537792ad437d808930"
+        },
+        "selection_subject": {
+          "full": "20e5c9f56ae72ead5efd943fc2b06e4dfa9b519a90f35d065fd431929cf498d5",
+          "narrow": "4cf880572fc5070c0ea28614b41ce085447313a47d214a3bed67e21d43b9d994"
+        },
+        "stratum": [
+          0,
+          "b",
+          "b",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "18801fe4321c683b870928510a3e956702945f53e964f26792b178792121b7d3",
+          "narrow": "579b98cd42bbf11b3ec8e56eb3a5e3299f9e3620b20505ae66ca4ffa9d5df827"
+        },
+        "case": "48d6a4a311feb94f1b745808cfb7bfd7921e222491060bb3677c6b60fe3bd404",
+        "generation": 45,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "3a184fbe4269dbfdf5e6c6734bbc8dc54b799d7c",
+          "narrow": "a738e3745012de4b40a5b1c060cbdea46a9d8d56"
+        },
+        "selection_subject": {
+          "full": "d981d0270138ac3450f30d746e0725ffe2678a55fa54a6a79766cb1e3f0a4fc5",
+          "narrow": "add57902cf991a1b49720ecb24f4379cb406d1e7c83cd8850e95abeb42b76e14"
+        },
+        "stratum": [
+          0,
+          "b",
+          "b",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "223a217a5d9f6cfa1dd9aade38e6ffa37bcd686c8de0e8e396ac2199cc2aff60",
+          "narrow": "599e2756a468ed6045ca7ad02263659111f658e686720e9575b1acb3075b742a"
+        },
+        "case": "13b696022eaba7e262969f396b7d574965fbd2d753319d29820330fd255d24be",
+        "generation": 47,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "81f10eb45af17805a13de8396ac6d8ce9542ff54",
+          "narrow": "abf8b5da53bb5d99ff645ff890ee7b328ba9e260"
+        },
+        "selection_subject": {
+          "full": "9173243a3aea616c4298ad68f84052884eff674d025bae0f6fc3cf5b8c938830",
+          "narrow": "d0de2cd9fc2161419f56bedc50499e8a189cef4e5dad173edf934d74ebbfe5c5"
+        },
+        "stratum": [
+          0,
+          "b",
+          "b",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "e8a74148136f8977bffda4494c3a89d3075f3f194fea3e52e1a0685d72c4e85e",
+          "narrow": "7aec0955fe671aa4104fef68c820f0d21fa6c8984c608fcbd2328460d016da58"
+        },
+        "case": "7770b4b1e308e214d6518d2e098db084ad4e872e8039e0683bc4b78b6b2163d2",
+        "generation": 49,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "c20e75a9d903f8727515f92cc6a17b8a064f6af0",
+          "narrow": "aa0d25760d834b5e4b5d62b3f31cdbb84b85eb1d"
+        },
+        "selection_subject": {
+          "full": "63c06dc6f77c18815c675969c39abe2f90c766722698a4384d05adaa222fab2b",
+          "narrow": "99f24e1d34a613c3f5863f7f6eda1bc7fd88afda3ca4bc4595342e5474ac99f7"
+        },
+        "stratum": [
+          2,
+          "a",
+          "",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "d9c815e311dcdb3197180f8cb709176809239ff589630894ad735043b4fba4e4",
+          "narrow": "173c167784595dccacf8a2f4b664de3bfa1653d9a833cf1ca39a467a9a0463fd"
+        },
+        "case": "a9655fc7b22bfe7b55adaa22d98def73a054e5085e49c1f9774c4fb8a3cd6b01",
+        "generation": 51,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "0a02b6bb392671377590f9b28d9ad6ec38e13c38",
+          "narrow": "10836beae95dd814a8929db9de27b0cbdef982cb"
+        },
+        "selection_subject": {
+          "full": "41dc99e00ae5b1f127a5f76e08c5adde649fb8ff800fec6d206467c3bc9ab35c",
+          "narrow": "0dde8d12114cb019202ce1faef0e34baa0fbffc56ce34fe5bc03add4e283afcd"
+        },
+        "stratum": [
+          2,
+          "a",
+          "",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "77e131534f8af1e3306971ce3abe57c2f6b543665d1e65c00a70f51bf078b367",
+          "narrow": "9d755df39c684ede827f757ca5438d8b37474e81dd7b4eab69f74f34929c1bf7"
+        },
+        "case": "d670c983392a6bf05dbde1c149e457f1048e0bf4927b26ec269879c850b668db",
+        "generation": 53,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "7b985b43ae6594921fc6dc042287c294bfea3d56",
+          "narrow": "f048fecc551916d2de8819e2f3288dd29635a305"
+        },
+        "selection_subject": {
+          "full": "06138bbc1474677b9054e17ae4e11e908eb7d71fcb65da44a6add917a42b27bc",
+          "narrow": "42dfa35bfc3c3cb20d409ad75dedfc7dbaa9036489d4e0442a2f0252bae8adf0"
+        },
+        "stratum": [
+          2,
+          "a",
+          "",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "444f2a435c568d4b24af0a5b0ade2edf25da012c07775a39b17f00b66602a7f1",
+          "narrow": "25b6bd9b192b9712ec5201c824119ff6720cd1ad56338c6022dc964884034039"
+        },
+        "case": "c61cb29afa742e0b8c61635744b19f3414c70865bf3f3075a4b3a1b92ca0d1fe",
+        "generation": 55,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "f0262b1f367c7339f273cbca230319202c8f36c4",
+          "narrow": "fe0d46394ec080caed6bf9381919be0cf97ad7cd"
+        },
+        "selection_subject": {
+          "full": "4f79bf4da07430e70b630dd4399bf4926e2a4ab600dce6049b5ecb4ef873da0f",
+          "narrow": "31a4ec1284c76c7d912342c763e81d8ef584d91f44a9f5521feeb6ba660ea11b"
+        },
+        "stratum": [
+          2,
+          "a",
+          "a",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "840b90986b4be711002f72a1f959aceeba8897f576481375647299b4982d60b2",
+          "narrow": "9f3cf718159d650296ae04ddb2fe14975728e065ab5d9c2f4e6a09a59a59d3ce"
+        },
+        "case": "6a23cab80e6c6e74eda8552183830ac56096d7bc0dd550fa8c2c4421be1711a8",
+        "generation": 57,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "d58770257554c14eeb1e7e150b5e3d8510333466",
+          "narrow": "99eab321bd8c04629b3d470469eeb6c6bf4dc4ec"
+        },
+        "selection_subject": {
+          "full": "fc25f7a6661d941d0edb05ba872f97fc57e63cefedcaee9ca0bc995f31bf08a9",
+          "narrow": "feb5a320983adfc97d7420857d1d965026b06f2a7895697cf17486ed9413497f"
+        },
+        "stratum": [
+          2,
+          "a",
+          "a",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "def5a33c9259be28ac026510c2dca48e776e762c2f2523ae9344b67f1084a35b",
+          "narrow": "63560a1e760addfbfabf46e818747e9c57328ca931c7a4514e34dbeadfe341b6"
+        },
+        "case": "a4cf5a1a0f80f14ecb5e000911e2cafd43ce1b792bd098016ddc09b140c404e7",
+        "generation": 59,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "2a564cccd67667ab52d37d9938ba9510624dcab1",
+          "narrow": "f4e31fc3d64afe6a846009ad7aa034655c6f842e"
+        },
+        "selection_subject": {
+          "full": "2b91b193e824570c1b31da7ab5ac113a00da9981855979276879bd63122209a6",
+          "narrow": "4738333f5c3edd5884fc54eec81cd3c98e71413eafb6caac7959893431f4dd46"
+        },
+        "stratum": [
+          2,
+          "a",
+          "a",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "13e3faf1df5714a46d695f4b791a2a19e11896db1c98b95fe4a45727ce0c2b38",
+          "narrow": "1edf7bfc8b29de1f78045add4deb51bcfdb21ef7a46c29a16b5540f1ba06988f"
+        },
+        "case": "868657406be1fa416ee9e661d4125981e8b0345f6b682242d7376531a2167528",
+        "generation": 61,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "82d16b9b821cca9a07587f240d55e1b80012f9e0",
+          "narrow": "e234a259e1e2af3a247eeb2cfc81acb8923b03f2"
+        },
+        "selection_subject": {
+          "full": "923fbf13da50ea8fa8cccb5d27cc37723edf0e55220418b0e4b55feff89cfd7a",
+          "narrow": "be547f37ffc86c3f4ece70f328a1c64833ab6c775e80bfc29ad016379e50bc98"
+        },
+        "stratum": [
+          2,
+          "a",
+          "ab",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "9e536106cdf502364701b93ae8cb13d5a5ea59a3e1cd2930090f8d4946452440",
+          "narrow": "85fdfe7d54aa8037e54a065ad56738d43fd1d5042719c9741135864481a887e5"
+        },
+        "case": "82a8c3b2bb8937863b81b3ebf53532ae9718d5af4c1a509dabd897fd5d3a1fe6",
+        "generation": 63,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "6319e997079513b80421dad0625e2c00ca193a3e",
+          "narrow": "4008c5e4b61473e3fb0170f3c5c9d3336277ec59"
+        },
+        "selection_subject": {
+          "full": "1445006575bb5323d0bdfad9fb75091da904795ba5c8acd44be12874aa32a69e",
+          "narrow": "b19ff4e2a1d9c7280a8e5f6f91fd5fa6d508b576a63afba8e9de0936c6f39312"
+        },
+        "stratum": [
+          2,
+          "a",
+          "ab",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "9d8967936571c177d49a94b53c6e4a8de47dcee81e68a5de6148346cbb7fb79f",
+          "narrow": "273e9f1feec3922f2513eded2f3b5e8040a8c90954cfc04ecfb9f52680f9c045"
+        },
+        "case": "1165d1160eec06aca4641a489f9386e5797ab1cc935fdcd3d447fa56d09b44c4",
+        "generation": 65,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "0249d43d65504bb0603b294be39e8c0d71550988",
+          "narrow": "d5c2c2f5bf6cda5d22014ee29995c50b08cc8094"
+        },
+        "selection_subject": {
+          "full": "e01c4f5564e5b840c0335e42448a86a6bca5818cfb5f7779f3d983ec09057774",
+          "narrow": "db3c723b93e2cf320b8f32e5499093866913276df6c722c304229a49ad83da7a"
+        },
+        "stratum": [
+          2,
+          "a",
+          "ab",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "594faabe40a468e99690181aefc96979bb3b43c680fa724599d7e00bf8ff927a",
+          "narrow": "eada2fb4b38871703298295e73c6c8f83505178b0e9e1262e128136a868caed4"
+        },
+        "case": "fd04800bc5e9177be20717c0a3cd29ecda4901556dc3856d7d1d8a160de24c11",
+        "generation": 67,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "417249e63cb5b1adbb7f8d45b59214b2ded19506",
+          "narrow": "85b24c8fa3085ff81ef946e17fb9b569435da9c6"
+        },
+        "selection_subject": {
+          "full": "442a2ea3a6c226b57fdf0ee4d16d8afcac0cf0ea3d825b3518f27f60af3c0a67",
+          "narrow": "9ed7b90bcc59406f9b937645db67de342686d12db4c034ae1efddb7029d9d5a6"
+        },
+        "stratum": [
+          2,
+          "a",
+          "b",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "4fed5d5d0e23dfab842468698269eb0a0e1078b5116c29f72e4b8e2fc38426eb",
+          "narrow": "3151ff8ce4ce00d297120799bb2c019c65979e6f375404021ff7398b82d19e28"
+        },
+        "case": "e12b3d9661769127bff214ec9edff52f2b0e2f7e343281547c1d2a6abe153232",
+        "generation": 69,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "784e5aaf4ee7c7587a5834cead2852e7b99fdf13",
+          "narrow": "28ceff67eb21e9e602ae7935254106177a519257"
+        },
+        "selection_subject": {
+          "full": "47338b1618172a2ebdb6adf96bb1ee06dbd57970cee6a7acb82556e3702f042d",
+          "narrow": "68977e5894081d2d4c48d386b95797b7406d41e64d1b8c423372fc51de092e2a"
+        },
+        "stratum": [
+          2,
+          "a",
+          "b",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "91ed61fef4aba5ee6cc1cd403d020b67d7cd1621af127da45ee8d4c037629042",
+          "narrow": "b8c3a16f7cbc70d75c5c8a5f245b02e81ac35df506385ff5a70db89c703f7272"
+        },
+        "case": "7c54876dca8d141b55bb388553fb8d84c78606636bf7ca72ebbd5bd788baca87",
+        "generation": 71,
+        "jobs": [
+          [
+            -2,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "c038a6410eeb0c92105e8049649b28d514317346",
+          "narrow": "626c95f86bc576ed8d79e0c32ee0fe8fd83860a2"
+        },
+        "selection_subject": {
+          "full": "dd5ada062b316d2e718554fbe9e16ab3e0fb25be7086cc420fc77ba5616ba361",
+          "narrow": "44bc389213843cd815fd2bddc28751dd142f7d276bef72a946358bd53e301345"
+        },
+        "stratum": [
+          2,
+          "a",
+          "b",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "8f1b7e6c39d44f9e9788e784ca461fe4871ae41bd88a65647742e62ed4e6c64e",
+          "narrow": "d202c3c82678af0f867ccd5fc133a82ff2361b714d987c760c980723ddca9422"
+        },
+        "case": "e7a19f0b0790501a6f52a3eb47645e12268fbc6e0fe2f586c6f1b17a48c80ee3",
+        "generation": 73,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "e808d718a4331ad31b6d1b5ee2dbc894e90ad1ea",
+          "narrow": "9796f9155cbd3d81a1ccd37cbb9996858c5b786b"
+        },
+        "selection_subject": {
+          "full": "5dc234f011df0762575ea0f71342f72f21e90d9df4341774293d38d9f15e1900",
+          "narrow": "2838c4d62418bbe45ac1e07774fb17a9c03196bfeceeac42857b9266dc8a12a2"
+        },
+        "stratum": [
+          2,
+          "b",
+          "",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "27389559ba8373fbd98acca231ffed2aa53752369b354b0081aaaf3ee4795202",
+          "narrow": "41aacf6d6160306e517dc9ca70fbc36fb9085c4e19dee99e36f52711896948d2"
+        },
+        "case": "c8dd7a12e7a9cb2f95d927ddde67d0fc2d991c8342c9feb83d82a32a0481a936",
+        "generation": 75,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "8c519f2267b62de0985ec3e97b30def252024265",
+          "narrow": "86d768208b2fed93daaa5be52c974043d57c3f3b"
+        },
+        "selection_subject": {
+          "full": "d33c5addc079fa48e1635186913bbc7378c02e16886ec2aa4ae87526f3cf0cf8",
+          "narrow": "fccf52a6296987f6697b71089e8cab2ae7c0e5caf781104a033497c3fd7fc67c"
+        },
+        "stratum": [
+          2,
+          "b",
+          "",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "2fe3cfcb3f1df0fa84b800865da4c038fa8bfb0d70f3adeacb0ffe263f7bd416",
+          "narrow": "fa50fc98c1d9ed90d22aee073fa0a7338b4f68ee5106ae431148fa18549f16c1"
+        },
+        "case": "ca28a64ccd3c2fbbf1d52046b6d2d2a07ce27da0a272c905cb46dceaeab8dcb3",
+        "generation": 77,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "84bb8e9ecbdce7232cbb9ba408acf29c72ec9b95",
+          "narrow": "9291cee74f714bdc7d36be96d836472ce3dd4807"
+        },
+        "selection_subject": {
+          "full": "7f52fc464954baca27745dccf0aeef2f19a2dbf870c5d96bfd8656629ed935e8",
+          "narrow": "3da8c30e344e0a2d65d6823484b3cee6c7f87ce26140d131ac9d757ab1955158"
+        },
+        "stratum": [
+          2,
+          "b",
+          "",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "aca192ad27be36e3ef41f8af5abd89666a3028c125c7d1e1e1434a5b8b46de06",
+          "narrow": "16a6c08e686b48ba1361c689d02952e6c812e58d5c63b2f85f6c9cc7d11d4a41"
+        },
+        "case": "06c33ee04cad5b8d1dbe0936e754d64c27b455b2c60dfca994d6aacfda81761d",
+        "generation": 79,
+        "jobs": [
+          [
+            -2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "55143557e22d6ec5e09b00a96bc5d97785066aed",
+          "narrow": "b134d5ff0f38f45a4b0a43f436da22d8fcb5a2da"
+        },
+        "selection_subject": {
+          "full": "8cf7a1c64b0b07a11669d8a98f35f786e25166ea6e2348aabde1773c1271a686",
+          "narrow": "b0ef82f6c20eea392188753d09a2e3673abdb876c3e9ef908db0d0fe3a6fe8f0"
+        },
+        "stratum": [
+          2,
+          "b",
+          "a",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "03716a00da3318006ddb0008acd148afc6c212558c87680160e808ff0ce84bbd",
+          "narrow": "f22f4d276ae31a56368743c6815c8b8a887bbfa083959229c84c86a06f09d65d"
+        },
+        "case": "1c7ed30c3e47641a789fcf115459cb05aa55ad299e1de3c54754e522fa8ce648",
+        "generation": 81,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "4f815e07039775ac282386ef00b2d560e8c5fdf8",
+          "narrow": "85d7c565083b0464cace07d67f6d56ab98403879"
+        },
+        "selection_subject": {
+          "full": "deee75ad8cccd00d5ec1e3a02d7d896a83357cb3e98e34ac05bcd720a0aaec07",
+          "narrow": "a815a9986874d13f326731c36b43d7f80bdfa31a448e7812a5b280597a4b4fa6"
+        },
+        "stratum": [
+          2,
+          "b",
+          "a",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "b83472902b2641bf574701c030e0bdca33074fe359dd5ea2b5b3b5250dee209c",
+          "narrow": "ef90121682422f56a9f2192c3b497d7deab4edb4d2a412c5070b89dfb2da84a8"
+        },
+        "case": "28fda1afbf23c56720cfbc8049a1548b7e45c7d12bafd65520c992b82437da30",
+        "generation": 83,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "d52965ad9f44964cd43a6f879125fd08a5861039",
+          "narrow": "bd3d77834a7edae366dcf89744a58ce89890b58d"
+        },
+        "selection_subject": {
+          "full": "b61f063885cf75690f9fb7567cdf1cd94578a573cc0b364172dde0fdf645c743",
+          "narrow": "cee55d4052fcf1de240b10bc2dcf9604d91140f7b18d87f652aa1f2e98ac721a"
+        },
+        "stratum": [
+          2,
+          "b",
+          "a",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "9294ba7ef75b0f94b1e16d4d16691bab6bd8ccbfbcb2eea23eefcb1216e9496e",
+          "narrow": "1e3ae663416e08189ca5379a415b8bda410a9bc9fa98e8308c4b165c106a8905"
+        },
+        "case": "bec05fcb19a84a0a79a12436f76e54917058a4aa9c16d52eb3b466db9d1a31ca",
+        "generation": 85,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "2c4d01302b266c42064faa41e193900d085f75ff",
+          "narrow": "e316cf4e54c62f9fdf4b46e4461e5ac1fdcab233"
+        },
+        "selection_subject": {
+          "full": "52cea0643f1fb6ee1861ccdd7249c9f3b8e3413d173d41ccb5c785495dc586bc",
+          "narrow": "3ff916b344fc4c6c4300559b24a1857882ba674c8c1571feb0705f7d29cb7673"
+        },
+        "stratum": [
+          2,
+          "b",
+          "ab",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "65145137967a3ed8300e27f7b8610d6ae81d1ff8e3b8b9178b0f9f7714590777",
+          "narrow": "af4fa87c14185dd6aaae49ef06d6e1bb1d2d95c2234e5ba7c40d8adc86e23c73"
+        },
+        "case": "c99d93f0f5245d1df8f6132c41c57c357fce13f0b290e8ef7bf3d4bc86fbb6c2",
+        "generation": 87,
+        "jobs": [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "7934c6231d2180323c87f49eab467d75e9f11cae",
+          "narrow": "c3ae3d1d2f1efccaeb0393a61f37e5b19a5a0f76"
+        },
+        "selection_subject": {
+          "full": "07a53e42b2aba69144f6b02e963831d9a3897f826be8198581d89853dbbd82e6",
+          "narrow": "eee79c5bbf3f9ebcb8a2d774c4285479b28ebb5d40f7ba72702e0ef0f2657e40"
+        },
+        "stratum": [
+          2,
+          "b",
+          "ab",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "9bc1859862d65a4376afa8baa204af8135f686fdc0b0612d9d8f8a72f5e2ab6a",
+          "narrow": "13e30317c85701e8be040d127cddb2bfd0c2a3c7947b3d97e564695729643faf"
+        },
+        "case": "04a7b4d9ca3465a1cc78df5d4713abb4b659371aaa811cf684f438622d3d348f",
+        "generation": 89,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            -2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "9499531a9218c22a1a8d982c47458aa4f5774417",
+          "narrow": "ccb5dc7b27e6047389e67de8f8328b28e31c06a7"
+        },
+        "selection_subject": {
+          "full": "92fb6f2da66eff40d82c41057324a34de877c0288b2e2548ec375b59e91c3e2e",
+          "narrow": "ee28a0acd0e4c0b6e5ffeeb713574864319602cfd6ca5f4c3af8e20e1c2bb716"
+        },
+        "stratum": [
+          2,
+          "b",
+          "ab",
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "4b17e928d1964e39fe1b433a759ab08b96d743070c31aa033ba79e8ed56dea4e",
+          "narrow": "3744cfc8463bef11d9da881cfa8b404cacca5e26bc10fdbc10ee95887cb1d852"
+        },
+        "case": "323180808b4368243fd13685cc2ce6a3a1489eb9124c1488f059bc18f8b7a254",
+        "generation": 91,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            -2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "59dbc7477433c2b7c8d2d5ec2d8eda0c88805f2a",
+          "narrow": "ad0177c12b21b97f74b4de5f846cd26f80ab6bca"
+        },
+        "selection_subject": {
+          "full": "907e9c5f16ee133afcf024b9021eca584e3b5d0ceb90dc1929981d404d5905db",
+          "narrow": "227d189e371a6b92de0d06f68a27b8f395053542ac495822fe9abe119512d2b1"
+        },
+        "stratum": [
+          2,
+          "b",
+          "b",
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "34f2cc0def2cb3e95f3bccc78f30d7c8e42f3e198a20d8ee6a62f88714179e4b",
+          "narrow": "d717ca06458c0d306799070c7712007b8556e72ed2c6ae6b99811a4235b2868a"
+        },
+        "case": "78ccb2b39120fc57a5ef7d1491357e702bf3fc7ada7febc017cf584b0c999ec9",
+        "generation": 93,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ],
+        "root": {
+          "full": "543211a1cd28215d6ca2ed1034ec6c46ee62b733",
+          "narrow": "d6d69f7cd83e66db9c8186adea862e8f6f884f04"
+        },
+        "selection_subject": {
+          "full": "7a0d37a276d968fea58a18631b436ae677cc9098efcc5fc184fbb5c78e58720a",
+          "narrow": "49174c13cded42bc23cc5d4c66a24ce21fc6752a1a2073705debd70eed8be995"
+        },
+        "stratum": [
+          2,
+          "b",
+          "b",
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "action": {
+          "full": "248a37128e3dfc6382d5b284db8464b2a4e4116fe3d63d66bb66ed6da9f54abc",
+          "narrow": "140cb66ce67f681fb6dd335ef2160dd8b1263ba40278d3335b7076d4245d46d4"
+        },
+        "case": "55a8cba9aed6805ee3294adaa496b92d55177e4102e3afddf332dd1a5892734b",
+        "generation": 95,
+        "jobs": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        "root": {
+          "full": "8b2171f498fb2581b196e322e2c55dbdfde1b5d8",
+          "narrow": "9611aa308fa651042858dc73a042378548b7fd80"
+        },
+        "selection_subject": {
+          "full": "39595883956db54051821343c7e34a308fcc66cdeb5f56c7861b14009c8e9a12",
+          "narrow": "d4ecf51fea7f8110cd59418bbcc338aa406b765ea84f6b35b0fc18cf5f0949f0"
+        },
+        "stratum": [
+          2,
+          "b",
+          "b",
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "full_roster": [
+    "abx",
+    "axb",
+    "bax",
+    "bxa",
+    "xab",
+    "xba"
+  ],
+  "git": "git version 2.56.1",
+  "narrow_roster": [
+    "axb",
+    "xab"
+  ],
+  "protocol_sha256": "34a4e3c2bacd21647fe4dd7322ff9ac441a4494304d84589cee4400a663d56fd",
+  "python": "3.12.14",
+  "reference_preparation_sha256": "5e8710502e9d43d3d099cba83b4874a7c57883df3c1acd186897ff2216aba52b",
+  "registry_study_id": "synthesis-aspect-coverage",
+  "scope_source_digests": {
+    "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json": "0391c02ae1dc2d0d82f3c90d388a1941012bb1d695ceeb256e247baef93acc99",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/parser.py": "7aa6092a09013d7869ee391ff9248caa740716646b0e4e404c2d0f3b172d94c3",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/run.py": "43a03d66efb1d2f2883c64bb0c5591e4d4c52cb04c7440d264234a75afa16a2d",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py": "691eedcb20cd1e135077c09248a9def07cb2ea66da09deed3d1893bde542c302",
+    "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json": "bdaccef3b3d488508fa11d0e5224be946d7b385c780ea8fddf4d99c79b5efe6f",
+    "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/run.py": "0f04b7afd1f1d5d2cd4ba3d66cfc7da119d157173421d3ac399cc8bba164250e",
+    "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py": "0dd3d0fb0227047b11e900d0d5562fbe109686968edd265cf202039e47a4b547"
+  },
+  "semantics": {
+    "actor_rejected_before_evaluation": 3072,
+    "all_narrow_view_digest": "4eeedbdac8d97886b7b08222cebc07b3db7d203ad521177657b2b4dd2fc75244",
+    "case_count": 768,
+    "distinct_complete_actor_views_in_every_case": true,
+    "equal_scalar_cases": 648,
+    "equal_settlement_cases": 384,
+    "equality_counts": {
+      "same scalar=False, same settlement=False": 120,
+      "same scalar=True, same settlement=False": 264,
+      "same scalar=True, same settlement=True": 384
+    },
+    "first_equal_scalar_witness": {
+      "balance": 0,
+      "complete_view_claims": {
+        "axb": [
+          0,
+          [
+            [
+              "settle",
+              "a",
+              "denied",
+              "released"
+            ],
+            [
+              "cancel",
+              "a",
+              false
+            ],
+            [
+              "settle",
+              "b",
+              "denied",
+              "released"
+            ]
+          ],
+          [],
+          [
+            [
+              "call",
+              "2:7",
+              "is_cancelled"
+            ],
+            [
+              "branch",
+              "2:4",
+              false
+            ],
+            [
+              "call",
+              "4:11",
+              "has_grant"
+            ],
+            [
+              "branch",
+              "4:4",
+              true
+            ],
+            [
+              "call",
+              "5:15",
+              "cleanup"
+            ],
+            [
+              "cleanup",
+              0
+            ],
+            [
+              "branch",
+              "12:4",
+              true
+            ],
+            [
+              "call",
+              "13:15",
+              "settle"
+            ],
+            [
+              "call",
+              "18:11",
+              "request_cancel"
+            ],
+            [
+              "call",
+              "2:7",
+              "is_cancelled"
+            ],
+            [
+              "branch",
+              "2:4",
+              false
+            ],
+            [
+              "call",
+              "4:11",
+              "has_grant"
+            ],
+            [
+              "branch",
+              "4:4",
+              true
+            ],
+            [
+              "call",
+              "5:15",
+              "cleanup"
+            ],
+            [
+              "cleanup",
+              0
+            ],
+            [
+              "branch",
+              "12:4",
+              true
+            ],
+            [
+              "call",
+              "13:15",
+              "settle"
+            ]
+          ],
+          [
+            {
+              "disposition": "released",
+              "outcome": "denied"
+            },
+            {
+              "disposition": "released",
+              "outcome": "denied"
+            }
+          ]
+        ],
+        "xab": [
+          0,
+          [
+            [
+              "cancel",
+              "a",
+              true
+            ],
+            [
+              "settle",
+              "a",
+              "cancelled",
+              "released"
+            ],
+            [
+              "settle",
+              "b",
+              "denied",
+              "released"
+            ]
+          ],
+          [],
+          [
+            [
+              "call",
+              "18:11",
+              "request_cancel"
+            ],
+            [
+              "call",
+              "2:7",
+              "is_cancelled"
+            ],
+            [
+              "branch",
+              "2:4",
+              true
+            ],
+            [
+              "call",
+              "3:15",
+              "cleanup"
+            ],
+            [
+              "cleanup",
+              0
+            ],
+            [
+              "branch",
+              "12:4",
+              true
+            ],
+            [
+              "call",
+              "13:15",
+              "settle"
+            ],
+            [
+              "call",
+              "2:7",
+              "is_cancelled"
+            ],
+            [
+              "branch",
+              "2:4",
+              false
+            ],
+            [
+              "call",
+              "4:11",
+              "has_grant"
+            ],
+            [
+              "branch",
+              "4:4",
+              true
+            ],
+            [
+              "call",
+              "5:15",
+              "cleanup"
+            ],
+            [
+              "cleanup",
+              0
+            ],
+            [
+              "branch",
+              "12:4",
+              true
+            ],
+            [
+              "call",
+              "13:15",
+              "settle"
+            ]
+          ],
+          [
+            {
+              "disposition": "released",
+              "outcome": "cancelled"
+            },
+            {
+              "disposition": "released",
+              "outcome": "denied"
+            }
+          ]
+        ]
+      },
+      "orders": [
+        "axb",
+        "xab"
+      ],
+      "subject": "1fbdaa8e082fc69650475282e5b136b45efdeca5605694fed372d38a9bd94651"
+    },
+    "fixed_profile_views": 2304,
+    "narrow_actor_checked_views": 1536,
+    "rejected_type_control": "AssertionError"
+  },
+  "source_revision": "e279317eaba866ceb51f742d388fceec832a7ef7",
+  "sqlite": "3.53.1"
+}

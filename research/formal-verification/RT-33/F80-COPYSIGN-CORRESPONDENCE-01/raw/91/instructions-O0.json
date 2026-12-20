@@ -1,0 +1,207 @@
+{
+  "symbols": [
+    "_ZN14llmlang_native79llmlang_source_d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a17h3982ef1c47405b89E"
+  ],
+  "instructions": [
+    {
+      "offset": 0,
+      "bytes": "4883ec58",
+      "operation": "sub    $0x58,%rsp"
+    },
+    {
+      "offset": 4,
+      "bytes": "4889542408",
+      "operation": "mov    %rdx,0x8(%rsp)"
+    },
+    {
+      "offset": 9,
+      "bytes": "4889742410",
+      "operation": "mov    %rsi,0x10(%rsp)"
+    },
+    {
+      "offset": 14,
+      "bytes": "48897c2420",
+      "operation": "mov    %rdi,0x20(%rsp)"
+    },
+    {
+      "offset": 19,
+      "bytes": "48897c2430",
+      "operation": "mov    %rdi,0x30(%rsp)"
+    },
+    {
+      "offset": 24,
+      "bytes": "488b06",
+      "operation": "mov    (%rsi),%rax"
+    },
+    {
+      "offset": 27,
+      "bytes": "488944243a",
+      "operation": "mov    %rax,0x3a(%rsp)"
+    },
+    {
+      "offset": 32,
+      "bytes": "668b4608",
+      "operation": "mov    0x8(%rsi),%ax"
+    },
+    {
+      "offset": 36,
+      "bytes": "6689442442",
+      "operation": "mov    %ax,0x42(%rsp)"
+    },
+    {
+      "offset": 41,
+      "bytes": "488d7c243a",
+      "operation": "lea    0x3a(%rsp),%rdi"
+    },
+    {
+      "offset": 46,
+      "bytes": "e8fdfeffff",
+      "operation": "call   afa0 <_ZN14llmlang_native3F8013sign_exponent17hd7dce6b9f1635fc5E>"
+    },
+    {
+      "offset": 51,
+      "bytes": "488b542408",
+      "operation": "mov    0x8(%rsp),%rdx"
+    },
+    {
+      "offset": 56,
+      "bytes": "6625ff7f",
+      "operation": "and    $0x7fff,%ax"
+    },
+    {
+      "offset": 60,
+      "bytes": "668944241e",
+      "operation": "mov    %ax,0x1e(%rsp)"
+    },
+    {
+      "offset": 65,
+      "bytes": "488b02",
+      "operation": "mov    (%rdx),%rax"
+    },
+    {
+      "offset": 68,
+      "bytes": "4889442444",
+      "operation": "mov    %rax,0x44(%rsp)"
+    },
+    {
+      "offset": 73,
+      "bytes": "668b4208",
+      "operation": "mov    0x8(%rdx),%ax"
+    },
+    {
+      "offset": 77,
+      "bytes": "668944244c",
+      "operation": "mov    %ax,0x4c(%rsp)"
+    },
+    {
+      "offset": 82,
+      "bytes": "488d7c2444",
+      "operation": "lea    0x44(%rsp),%rdi"
+    },
+    {
+      "offset": 87,
+      "bytes": "e8d4feffff",
+      "operation": "call   afa0 <_ZN14llmlang_native3F8013sign_exponent17hd7dce6b9f1635fc5E>"
+    },
+    {
+      "offset": 92,
+      "bytes": "488b742410",
+      "operation": "mov    0x10(%rsp),%rsi"
+    },
+    {
+      "offset": 97,
+      "bytes": "6689c1",
+      "operation": "mov    %ax,%cx"
+    },
+    {
+      "offset": 100,
+      "bytes": "668b44241e",
+      "operation": "mov    0x1e(%rsp),%ax"
+    },
+    {
+      "offset": 105,
+      "bytes": "6681e10080",
+      "operation": "and    $0x8000,%cx"
+    },
+    {
+      "offset": 110,
+      "bytes": "6609c8",
+      "operation": "or     %cx,%ax"
+    },
+    {
+      "offset": 113,
+      "bytes": "668944242e",
+      "operation": "mov    %ax,0x2e(%rsp)"
+    },
+    {
+      "offset": 118,
+      "bytes": "488b06",
+      "operation": "mov    (%rsi),%rax"
+    },
+    {
+      "offset": 121,
+      "bytes": "488944244e",
+      "operation": "mov    %rax,0x4e(%rsp)"
+    },
+    {
+      "offset": 126,
+      "bytes": "668b4608",
+      "operation": "mov    0x8(%rsi),%ax"
+    },
+    {
+      "offset": 130,
+      "bytes": "6689442456",
+      "operation": "mov    %ax,0x56(%rsp)"
+    },
+    {
+      "offset": 135,
+      "bytes": "488d7c244e",
+      "operation": "lea    0x4e(%rsp),%rdi"
+    },
+    {
+      "offset": 140,
+      "bytes": "e8cffeffff",
+      "operation": "call   afd0 <_ZN14llmlang_native3F8011significand17hc0146f83f1c6c273E>"
+    },
+    {
+      "offset": 145,
+      "bytes": "488b7c2420",
+      "operation": "mov    0x20(%rsp),%rdi"
+    },
+    {
+      "offset": 150,
+      "bytes": "4889c2",
+      "operation": "mov    %rax,%rdx"
+    },
+    {
+      "offset": 153,
+      "bytes": "668b44242e",
+      "operation": "mov    0x2e(%rsp),%ax"
+    },
+    {
+      "offset": 158,
+      "bytes": "0fb7f0",
+      "operation": "movzwl %ax,%esi"
+    },
+    {
+      "offset": 161,
+      "bytes": "e8eafeffff",
+      "operation": "call   b000 <_ZN14llmlang_native3F8020from_canonical_words17h9f09e8c42486489cE>"
+    },
+    {
+      "offset": 166,
+      "bytes": "488b442430",
+      "operation": "mov    0x30(%rsp),%rax"
+    },
+    {
+      "offset": 171,
+      "bytes": "4883c458",
+      "operation": "add    $0x58,%rsp"
+    },
+    {
+      "offset": 175,
+      "bytes": "c3",
+      "operation": "ret"
+    }
+  ]
+}

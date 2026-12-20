@@ -1,0 +1,145 @@
+feature	class	evidence	condition
+F-PROD-001	Conditional	AGENT	Workspace gates and synthetic rehearsals are usable. Matched live task success and adoption cost remain unmeasured.
+F-PROD-002	Compatible	WORKLOAD	The pinned workload catalogue can drive acceptance checks while product priorities remain explicit inputs.
+F-PROD-003	Conditional	TRANSLATION	Common admitted spans preserve the chosen observations. General bidirectional whole-program translation remains uncovered.
+F-REQ-001	Conditional	CNL	Keep intent, inferred requirements and authorized requirements distinct until review resolves ambiguity.
+F-REQ-002	Conditional	CNL	The closed typed IR corpus round-trips its admitted forms. Human coverage and unrestricted temporal clauses need separate evidence.
+F-REQ-003	Conditional	PROOF	The verifier checks the implemented scalar subset. Effects, temporal assumptions and ownership require applicable backends and subjects.
+F-REQ-004	Conditional	INVARIANTS	A consistency scope and governing contracts must identify affected structures. Full invariant syntax and heap alias coverage remain open.
+F-REQ-005	Conditional	INVARIANTS	Refuse known contradictions and propagate unresolved obligations. Exact consistency requires a defined decidable fragment or sound incompleteness.
+F-REQ-006	Conditional	PUBLICATION	Temporary invalid states require scoped isolation and exact commit validation. A conserved scalar is insufficient for stale-state decisions.
+F-REQ-007	Conditional	CNL	Requirement provenance and authorization survive tested review-packet changes. Check that every applicable obligation has an exact evidence link.
+F-REQ-008	Conditional	PROOF	Require both provided-contract conformance and public refinement against applicable inputs. Refuse stale or missing evidence when the policy requires proof.
+F-LANG-001	Conditional	PROFILES	Four source profiles agree on the finite ordered workload. The production syntax and source semantics require a common independent correspondence.
+F-LANG-002	Conditional	PROFILES	Keep error and cleanup order observable under the closed resource model. General failure composition and foreign premises remain open.
+F-LANG-003	Conditional	TRANSLATION	Bleed-through between source arithmetic and backend undefined behavior requires explicit checks. Strings and Unicode need independent profile coverage.
+F-LANG-004	Conditional	SYNTAX	Parsed forms and diagnostics have bounded coverage. A selected syntax and source/graph round-trip need broader validation.
+F-LANG-005	Conditional	PROFILES	Admitted annotated programs check types and ordered effects. General inference, subtyping and boundary representability remain open.
+F-LANG-006	Unresolved	TYPES	Explicit distinct parent identities and invariant order are design candidates. No robust common layout and inheritance suite establishes feasibility.
+F-LANG-007	Conditional	TYPES	Composition can own child lifetimes with explicit initialization. Broader representation and failure interaction remain open.
+F-LANG-008	Conditional	TYPES	Represent partially initialized fields and run reverse successful cleanup. Exact foreign destructor obligations remain conditional.
+F-LANG-009	Conditional	RESOURCE	Track exact owning ranges, transfer and release through native boundaries. General alias and concurrency coverage remains open.
+F-LANG-010	Unresolved	TYPES	Explicit template arguments are representable in proposals. Common compile-time and specialization validation is missing.
+F-LANG-011	Unresolved	TYPES	Template constraints depend on substitution and an applicable entailment backend.
+F-LANG-012	Unresolved	TYPES	Specialization needs a unique selected body or explicit ambiguity, plus compatibility under edits.
+F-LANG-013	Conditional	RESOURCE	Typed effects require completeness. Revocation before the mediated effect requires an applicable issuer check and serializing boundary.
+F-LANG-014	Conditional	SCHEDULER	Ordered traces depend on permitted schedules and fairness. Production runtime and weak-memory generality remain open.
+F-LANG-015	Conditional	SCHEDULER	Publish after cleanup at the modeled boundary. Cancellation issued during cleanup has a distinct shipped acknowledgment.
+F-LANG-016	Unresolved	TYPES	Module scope and initialization ordering need an exact implementation and failure model.
+F-LANG-017	Conditional	TYPES	Finite admitted matches can be checked; variance, exhaustiveness under evolution and invalid wire tags need separate validation.
+F-SPG-001	Conditional	IDENTITY	Use typed references and validate exact rows in the admitted Toolchain profile. General source correspondence remains open.
+F-SPG-002	Conditional	CNL	Separate requirement and design views can coexist when mappings and authority are explicit.
+F-SPG-003	Conditional	DEPENDENCY	Exact relation kinds preserve provider and contract edges. Missing opaque target edges cannot imply absence.
+F-SPG-004	Compatible	IDENTITY	Pinned implementation identities preserve source version across workspace edits in the accepted model and real replay.
+F-SPG-005	Conditional	IDENTITY	Continuity requires explicit lineage where rename, duplicate, split or merge is ambiguous.
+F-SPG-006	Conditional	STORAGE	Bind a versioned canonical encoding apart from physical storage. Cross-version evolution and arbitrary recursive input remain open.
+F-SPG-007	Conditional	IDENTITY	Keep operation requirements, exact implementation and proof subject distinct, with the final OpHash envelope open.
+F-SPG-008	Conditional	DEPENDENCY	Use occurrence coordinates and input-state relevance for exact guarded calls; generated and private dynamic occurrences need separate scope.
+F-SPG-009	Conditional	PROOF	Bind evidence and provenance to exact subjects and roles. Applicability and authorization need independent policy.
+F-SPG-010	Compatible	PUBLICATION	Immutable snapshots and revision-scoped edits coexist for the tested workspace protocol and separate publication gate.
+F-SPG-011	Conditional	GIT	Semantic merge needs reconstruction, conflict handling and repository-wide validation beyond file merge.
+F-SPG-012	Conditional	GIT	Ambiguity and incomplete context require a conflict or unknown response. Universal automatic resolution remains unsupported.
+F-SPG-013	Conditional	DEPENDENCY	Public names can expose exact versioned binding and require proved refinement; dynamic target completeness remains scoped.
+F-DEP-001	Conditional	DEPENDENCY	Typed local, selected and import relations carry different roles with exact contract identities.
+F-DEP-002	Conditional	DEPENDENCY	Use conservative fallback for incomplete callback, path or native link targets. Local exact closures can support reuse.
+F-DEP-003	Conditional	DEPENDENCY	Reverse lookup uses verified scope and provenance. Missing dynamic targets limit absence claims.
+F-DEP-004	Conditional	DEPENDENCY	Impact plans must bind current source and complete edge scope or retain conservative affected sets.
+F-DEP-005	Conditional	IDENTITY	Per-call migration can retain an exact older provider when authorization, interface applicability and retained availability agree.
+F-DEP-006	Conditional	CACHE	Propagate changed semantic dependencies to the affected actions. Reuse requires an exact verified closure all the way to the entry.
+F-VER-001	Conditional	PROFILES	The restricted executable semantics support bounded reference checks. General authoritative semantics remain open.
+F-VER-002	Conditional	PROOF	Separate precondition, conformance, refinement and unsupported query families in the implemented verifier.
+F-VER-003	Conditional	CERTIFICATES	Independent certificates and Lean proofs are scoped to checked inputs and assumptions. Source translation is a distinct premise.
+F-VER-004	Conditional	PROOF	Distinguish solver refusals, unknowns and checked counterexamples; check applicability before replay of a verdict.
+F-VER-005	Conditional	CERTIFICATES	Restricted Lean and Logos replay supplies explicit trust evidence. Complete upstream replay and facility policy remain separate.
+F-VER-006	Conditional	SCHEDULER	Model checking supports finite reachability and explicit fairness, with native correspondence required for scheduler claims.
+F-VER-007	Conditional	TRANSLATION	Require preservation of ordered effects, failure and resource observations, with separate target-specific guarantees.
+F-VER-008	Conditional	PROOF	Statuses and source witness classification must survive transport and proof caching; assumptions remain visible.
+F-VER-009	Conditional	CERTIFICATES	Use scoped source-to-model receipts with an explicit parser and correspondence boundary; general composition remains open.
+F-VER-010	Conditional	PROOF	Obligation routing must record version, supported form and result status. Portfolio agreement alone remains bounded corroboration.
+F-VER-011	Conditional	ACCOUNT	Restrict inference to an explicit resource and input model; measured counters and asymptotic proof are different guarantees.
+F-VER-012	Conditional	PROOF	Foreign and model premises must be typed and visible, with discharge recorded separately from verdict.
+F-TEST-001	Compatible	WORKLOAD	Finite contract properties and native behavior checks compose on the pinned pricing corpus.
+F-TEST-002	Compatible	SCHEDULER	Independent state observation and scenario replay can distinguish stale publication, lost wake and early cleanup settlement.
+F-TEST-003	Conditional	TRANSLATION	Differential evidence binds the independent oracle, admitted input, traces and target profile; coverage limits persist.
+F-TEST-004	Conditional	CACHE	Split applicability and result reconstruction across evidence, verifier identity and exact dependency closure.
+F-COMP-001	Conditional	TRANSLATION	Use explicit source inputs and typed lowering. External frontend parity and unsupported constructs require exact coverage.
+F-COMP-002	Conditional	TRANSLATION	Ordered IR retains call traces and source diagnostics in the bounded native experiment.
+F-COMP-003	Conditional	PROFILES	Admit only constructs checked for the applicable ownership and effect profile. General cross-checking with the production verifier remains separate.
+F-COMP-004	Conditional	SYNTAX	Canonical diagnostics and renderer version boundaries must preserve claim subjects and responsible repair locations.
+F-RUN-001	Conditional	PROFILES	Closed profile interpretation is feasible within the admitted constructs. Separate reference runtime and production completeness remain open.
+F-RUN-002	Unresolved	TRANSLATION	A full VM profile and comparison with the common native corpus remain unavailable.
+F-RUN-003	Compatible	TRANSLATION	Native execution passes exact Linux comparison for the declared integer and ordered lowering cases.
+F-RUN-004	Conditional	PLATFORM	POSIX facade and direct native syscall providers serve different target contracts; only tested calls and platforms carry evidence.
+F-RUN-005	Conditional	RESOURCE	Cleanup and returned ownership need scoped handling before terminal publication; non-hosted effects need applicable target evidence.
+F-BACK-001	Conditional	TRANSLATION	Backends may share an explicit semantic boundary with individually checked translation and capability refusals.
+F-BACK-002	Conditional	PLATFORM	Per-target language, ABI and toolchain versions determine observed compatibility. Whole-language mirroring remains prospective.
+F-BACK-003	Conditional	TRANSLATION	LLVM AOT and JIT agree within scored profiles, with concrete bounds on overflow and memory assumptions.
+F-BACK-004	Unresolved	WEB	Wasm imports, resource bounds and independently replayed caller/runtime correspondence remain open.
+F-BACK-005	Unresolved	WEB	One JavaScript representation control reproduces; deployment, runtime and atomic update remain proposed.
+F-INTEROP-001	Conditional	PLATFORM	Exact ABI, symbol ownership, transferred lifetimes and applicable target SDK need separate receipts.
+F-BUILD-001	Conditional	CACHE	Retain the action's ordered typed roles and its output schema. Dynamic closure remains an open premise.
+F-BUILD-002	Conditional	CACHE	Separate semantic identity, action input identity and artifact bytes. Publication gates require authority behind applicability.
+F-BUILD-003	Conditional	CACHE	Use exact current dependencies or recompute; measured production proof reuse and package-level native experiments are scoped.
+F-BUILD-004	Conditional	CACHE	Local reusable results and simulated shared trust are tested within specific contexts. Remote writer policy and complete environment closure are open.
+F-STORE-001	Compatible	STORAGE	Reconstruct the bounded packaged snapshots and range reads from the authoritative archive.
+F-STORE-002	Conditional	STORAGE	Aggregated framing and scalable lookup coexist in exercised v15–v17 profiles. General update cost remains bounded by measurements.
+F-STORE-003	Conditional	STORAGE	Cache-first metadata requires complete reconstructible source and refusal on stale or malformed indexes.
+F-STORE-004	Conditional	STORAGE	Deterministic encoding requires explicit profile, canonical order, strict decoding and scoped reproducible test vectors.
+F-STORE-005	Compatible	STORAGE	Indexed records, slices and large stored data have independently checked exact reads in the supported profiles.
+F-STORE-006	Conditional	STORAGE	Retain compression boundaries and range checks. Archive codec scalability and network cost need applicable measurements.
+F-STORE-007	Conditional	STORAGE	Observed Git storage and file histories support tested append/delete scopes; platform and workload breadth remain open.
+F-STORE-008	Conditional	STORAGE	Updates and deletion must preserve authoritative reconstructible history and exact index coverage.
+F-STORE-009	Conditional	STORAGE	Indexes can be rebuilt from defined inputs; crash durability and incomplete source refusal depend on the profile.
+F-STORE-010	Compatible	STORAGE	Equivalent admitted logical records can be reconstructed from multiple exact physical layouts while repository identities remain distinct.
+F-STORE-011	Conditional	STORAGE	Scale counts and timings support measured bounds only; compaction and broader asymptotic cost need separate validation.
+F-STORE-012	Conditional	GIT	Require semantic validation of a whole graph after per-file handling and preserve explicit conflicts.
+F-GIT-001	Compatible	GIT	Canonical export and reconstructible state coexist with ordinary Git trees in tested workflows and accepted ADR scope.
+F-GIT-002	Conditional	GIT	Drivers can mediate individual files; whole-repository closure and conflict semantics require later validation.
+F-GIT-003	Conditional	GIT	Exact ownership, expected ref and isolation are needed; filesystem-specific checkout and interruption limits persist.
+F-GIT-004	Conditional	PUBLICATION	Shared immutable inputs can coexist with distinct identities and versioned worktree views. Durable authority spans multiple states.
+F-GIT-005	Conditional	PUBLICATION	Use admitted validation, current publisher authority and exact parent. Cross-system crash recovery remains scope-dependent.
+F-PKG-001	Conditional	PACKAGE	Immutable package archives and libraries work within release and target scope; package-as-SPG status remains open.
+F-PKG-002	Unresolved	TYPES	Template identity and migration require an explicit instantiation and authorization contract.
+F-PKG-003	Conditional	PACKAGE	Check manifest profiles, provider ABI and identity independently. Dynamic and remote resolution need named assumptions.
+F-PKG-004	Conditional	PACKAGE	Pin exact content and applicable declared rights. Byte agreement and publisher identity are separate.
+F-TOOL-001	Compatible	TOOLCHAIN	A transport-neutral operation model can be exercised through the real isolated MCP API with exact revision guards.
+F-TOOL-002	Compatible	TOOLCHAIN	Explicit workspaces, immutable snapshots and semantic operations work in the tested Toolchain routes.
+F-TOOL-003	Compatible	TOOLCHAIN	Structured object exchange and verified edits work through authenticated local MCP test sessions.
+F-TOOL-004	Conditional	TOOLCHAIN	Clean local authoring and CI handoff have bounded checks; uniform IDE and hosted rollout remain unvalidated.
+F-TOOL-005	Conditional	CONTEXT	Context facts carry exact applicability and provenance, with coverage limits projected during authoring.
+F-TOOL-006	Conditional	CONTEXT	Bind task context and recovery to the revised task and exact missing facts. Live cost remains unmeasured.
+F-TOOL-007	Conditional	DEPENDENCY	Apply revision-scoped plans with complete dependencies or conservative revalidation and independent semantic gates.
+F-TOOL-008	Conditional	TOOLCHAIN	Multiple clients exercise real lifecycle and throughput. Independent live agents and policy adoption remain open.
+F-TOOL-009	Conditional	PUBLICATION	Track approval issuer and exact scope separately from tests and publication. Observed local authority does not imply delegated production rights.
+F-TOOL-010	Conditional	SYNTAX	Preserve diagnostic type, phase, source site and exact edit applicability; live repair gains remain unmeasured.
+F-TOOL-011	Conditional	SYNTAX	A syntax profile and canonical semantic identity can be separate when the translation is validated.
+F-TOOL-012	Conditional	SYNTAX	Permitted syntax transformations require exact profile and preservation of effects and error semantics.
+F-TOOL-013	Unresolved	AGENT	Synthetic metric and protocol comparisons do not rank live syntax profiles.
+F-TOOL-014	Compatible	CONTEXT	Tested records retain bounded attribution and capture-policy differences with declared activation.
+F-TOOL-015	Conditional	AGENT	Independent failure classification and deterministic replay provide a starting point. Live causal evidence remains open.
+F-TOOL-016	Conditional	DISCOVERY	Separate approximate discovery, confirmed compatibility and proof of uniqueness over complete candidate sets.
+F-SEC-001	Conditional	RESOURCE	Current scope and an applicable effect-time authority check are required for observed revocation behavior.
+F-SEC-002	Conditional	RESOURCE	Scoped native or emulator isolation observations do not discharge physical platform or deployment premises.
+F-SEC-003	Conditional	CERTIFICATES	Bind exact subjects, tools and approval/assumption boundaries. Certificate replay and source correspondence remain distinct.
+F-RES-001	Conditional	ACCOUNT	Scoped accounting ties CPU or memory samples to task ownership and lifetime. Cross-platform counter calibration remains open.
+F-RES-002	Conditional	ACCOUNT	Limits need enforceable boundaries, accountable ownership and specified cleanup; general real-time requirements remain open.
+F-RES-003	Conditional	ACCOUNT	Allocator behavior is measured under selected contention and lifetimes. Selector policy and target coverage remain open.
+F-PORT-001	Conditional	CACHE	An ordered feature registry, declared edition and exact tool identity participate in separate layers.
+F-PORT-002	Conditional	PACKAGE	Immutable release artifacts work under pinned profiles; an old build can fail under the later tool even when the archive imports.
+F-PORT-003	Not Selected	PACKAGE	The current decisions scope interoperability to supported tools and profiles. General wire migration needs its own proposal and evidence.
+F-SELF-001	Conditional	TOOLCHAIN	Native clean authoring and staged bootstrapping qualify narrow paths. Complete independent self-hosting remains open.
+F-MIG-001	Conditional	MIGRATION	Define an exact baseline and per-unit cutover policy across language and authority boundaries.
+F-MIG-002	Conditional	MIGRATION	Scope each unit to checked inputs, provider links, rollback and supported dialect.
+F-MIG-003	Conditional	IDENTITY	Named mirror mappings need immutable source, implementation, and declared relationship identity.
+F-MIG-004	Compatible	MIGRATION	Pinned history and process receipts reconstruct the observed language API edit.
+F-MIG-005	Conditional	TRANSLATION	Admitted input fragments admit validated translation. Full C/C++, Go and Rust semantic ingestion remains open.
+F-MIG-006	Conditional	MIGRATION	Upstream reconciliation requires old and new source identities and an explicit provider lookup scope.
+F-MIG-007	Conditional	MIGRATION	Exact body edits and ref scopes are observed; broad incremental migration needs representative projects and translation closure.
+F-MIG-008	Conditional	IDENTITY	Split and merge require explicit mapping evidence; equal content cannot alone establish lineage.
+F-MIG-009	Conditional	PLATFORM	Limit mixed programs to checked ABI, owned results and exact deployment closure.
+F-MIG-010	Compatible	MIGRATION	Behavior comparison and independent contract gates compose on scoped pricing and process fixtures.
+F-MIG-011	Conditional	AGENT	Seeded faults and original versus repaired outcome counts support scoped attribution; live causality remains unmeasured.
+F-MIG-012	Unresolved	MIGRATION	No general upstream contribution and permission workflow was executed.
+F-MIG-013	Conditional	PUBLICATION	Shadow outputs can be observed in isolated test gates; external side effects require explicit isolation and policy.
+F-MIG-014	Conditional	PUBLICATION	Authorized local canary and rollback were observed only in controlled fixtures with exact artifacts and parent.
+F-MIG-015	Conditional	PUBLICATION	Publication and revocation require phase, authority, rollback and durable source custody across supported profiles.

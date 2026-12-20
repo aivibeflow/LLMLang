@@ -1,0 +1,1534 @@
+{
+  "common_url_count": 1249,
+  "distinct_source_blobs_checked": 33,
+  "historical_source_replacements_in_current_tree": {
+    "https://cvc5.github.io/docs/latest/proofs/output_alethe.html": {
+      "bytes": 1453,
+      "current_occurrences": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 28,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+        }
+      ],
+      "git_blob": "60c7c7a4eeaec4fa20927d49c2aef0b72a7571ed",
+      "sha256": "de840fa65e947c327720d989c91d9ba3a2ded46b071dc9f62336450be6fc19ea",
+      "source": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst"
+    },
+    "https://cvc5.github.io/docs/latest/proofs/output_cpc.html": {
+      "bytes": 7346,
+      "current_occurrences": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 28,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+        }
+      ],
+      "git_blob": "e96cb5c39bd1c3532fcfb4b882cf65c5c3e6677f",
+      "sha256": "ab578d85886a15e64efbf6049a7dc2203b7b017bbe1dfea77b8d6bde5b948de6",
+      "source": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst"
+    },
+    "https://cvc5.github.io/docs/latest/proofs/proofs.html": {
+      "bytes": 1361,
+      "current_occurrences": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 28,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+        }
+      ],
+      "git_blob": "27f2aa01901ef764cba33ced8205389f4f160a3b",
+      "sha256": "257f7c9ffc08ce11554fe1d3d78a0b64bf57efd36747eaaa10f25344686fa252",
+      "source": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst"
+    },
+    "https://docs.sel4.systems/Hardware/": {
+      "bytes": 7850,
+      "current_occurrences": [
+        {
+          "blob": "21efe8e3cc7c1ee9d7d8c4d0eef3ee86a6785f4e",
+          "block_start_line": 11,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md"
+        }
+      ],
+      "git_blob": "8c31928184ed3c051c69115865b5f936baec94e3",
+      "sha256": "16055b1825e6b6e9c276585537abdffd1d858dc6de0b06646641c29c35afe317",
+      "source": "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/index.md"
+    },
+    "https://smtcoq.github.io/": {
+      "bytes": 5606,
+      "current_occurrences": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 27,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+        }
+      ],
+      "git_blob": "c52d43dc077eae29fbfe943cb226127b99b04a23",
+      "sha256": "ed245c0bbffc6ac583b02d5d25440a5a0eaaf349e2ba471763ba1c61c3b7f526",
+      "source": "https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md"
+    }
+  },
+  "negative_controls": {
+    "omitted_head_row_refused": true,
+    "wrong_containing_blob_refused": true
+  },
+  "new_occurrence_count": 73,
+  "new_requests": [
+    {
+      "affected": [
+        {
+          "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+          "block_start_line": 44,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+          "source_excerpt": [
+            "GitHub's artifact records associate the shared binary ZIP and cache summaries with the exact run and head. The main-push server ZIP is artifact `16921922915` with service-reported SHA-256 `30bd5163959786545fc5e065efc37a83df25eaa82b8436841915fd9a45e2ba61`. The PR server ZIP is artifact `17331843562` with SHA-256 `b5147f7d11efbecffdad0c5534cf40066983228eb6f1dcd9aafbd61739f26340`. The public archive API returned redirects, but following them from this environment was denied with HTTP 403. These are verified metadata associations. The ZIP bytes and contained executables were outside the archive check. [Main-push artifact list](https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/49629777508/artifacts) · [PR artifact list](https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/50543767009/artifacts)",
+            "",
+            "## Local bounded replay"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/49629777508/artifacts"
+    },
+    {
+      "affected": [
+        {
+          "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+          "block_start_line": 44,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+          "source_excerpt": [
+            "GitHub's artifact records associate the shared binary ZIP and cache summaries with the exact run and head. The main-push server ZIP is artifact `16921922915` with service-reported SHA-256 `30bd5163959786545fc5e065efc37a83df25eaa82b8436841915fd9a45e2ba61`. The PR server ZIP is artifact `17331843562` with SHA-256 `b5147f7d11efbecffdad0c5534cf40066983228eb6f1dcd9aafbd61739f26340`. The public archive API returned redirects, but following them from this environment was denied with HTTP 403. These are verified metadata associations. The ZIP bytes and contained executables were outside the archive check. [Main-push artifact list](https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/49629777508/artifacts) · [PR artifact list](https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/50543767009/artifacts)",
+            "",
+            "## Local bounded replay"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/50543767009/artifacts"
+    },
+    {
+      "affected": [
+        {
+          "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+          "source_excerpt": [
+            "The public rules endpoint for main reported ruleset `27574573`, strict status checks, and these three contexts from integration `15368`. The check runs on the selected PR head distinguish their outcomes. [Main branch rules](https://api.github.com/repos/aivibeflow/LLMLang/rules/branches/main) · [Selected PR head checks](https://api.github.com/repos/aivibeflow/LLMLang/commits/f7848a551848d90c0a0545075fd34c8a88347fbc/check-runs)",
+            "",
+            "| Context | What it covers | Observed on the selected PR head |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://api.github.com/repos/aivibeflow/LLMLang/commits/f7848a551848d90c0a0545075fd34c8a88347fbc/check-runs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+          "source_excerpt": [
+            "The public rules endpoint for main reported ruleset `27574573`, strict status checks, and these three contexts from integration `15368`. The check runs on the selected PR head distinguish their outcomes. [Main branch rules](https://api.github.com/repos/aivibeflow/LLMLang/rules/branches/main) · [Selected PR head checks](https://api.github.com/repos/aivibeflow/LLMLang/commits/f7848a551848d90c0a0545075fd34c8a88347fbc/check-runs)",
+            "",
+            "| Context | What it covers | Observed on the selected PR head |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://api.github.com/repos/aivibeflow/LLMLang/rules/branches/main"
+    },
+    {
+      "affected": [
+        {
+          "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+          "block_start_line": 9,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+          "source_excerpt": [
+            "Nicolas Amat, Bernard Berthomieu, Silvano Dal Zilio and Didier Le Botlan generated the fixtures with SMPT for reachability queries on Sudoku-PT-AN01 from the Model Checking Contest 2021. Each unchanged file retains its source, status and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) metadata. The selected siblings share the same small base constraints and give two SAT witnesses and one UNSAT refutation. The selection was based on formulas short enough for complete human review and a common structure, so agreement on these three cases cannot estimate corpus-wide behavior. The sample totals 3,091 source bytes.",
+            "",
+            "## Independent labels and replay"
+          ]
+        }
+      ],
+      "category": "transport_error",
+      "curl_exit": 56,
+      "http_status": 0,
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "affected": [
+        {
+          "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+          "block_start_line": 31,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
+          "source_excerpt": [
+            "The bundled `leanexport` version 3.1.0 emitted each selected theorem and its transitive closure. The runner reads the emitted theorem name and axiom records and compares the inventoried set with the Lean `#print axioms` reports and the expected named-root inventory. The independent [Nanoda checker](https://docs.rs/nanoda_lib/0.4.17/nanoda_lib/) consumes the exact export bytes with its Nat and String extensions enabled. The normal qualification configuration permits `Classical.choice`, `Quot.sound` and `propext`, with any extra exported axiom treated as an error. A second configuration removes `Quot.sound`.",
+            "",
+            "| Export root or policy variation | Actual exported axioms | Observed Nanoda result |"
+          ]
+        }
+      ],
+      "category": "transport_error",
+      "curl_exit": 56,
+      "http_status": 0,
+      "url": "https://docs.rs/nanoda_lib/0.4.17/nanoda_lib/"
+    },
+    {
+      "affected": [
+        {
+          "blob": "2e9193a79c31a678b1f36714626fbabfb3e8ca43",
+          "block_start_line": 26,
+          "fragment": "L39",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-EXIT-REVIEW.md",
+          "source_excerpt": [
+            "| SMT-01 | **Open.** The pinned versions and proof interfaces are substantially present. The explicit reuse-versus-independent-implementation inventory and version-scoped algorithm boundary are not complete in the synthesis. | The inventory records Z3 and cvc5 source licenses, selected binary copyright/dependency facts, and reference checker reuse. The historical veriT source and build layers replay, and pinned Nixpkgs declares BSD-3-Clause for distribution version 2021.06.2. The historical container's two installer notices have identical BSD-style text. Whole-binary and dependency license scope remains open. The missing action is to record which exact external routes and code are reused as research references, which are implementation dependencies, which components LLMLang implements independently, and the version-specific algorithm/evidence boundaries and limits. Access to the modern 2026.05 archive is useful follow-up evidence and is outside the versioned historical inventory's scope. [Format inventory](RT-33-SMT-PROOF-INVENTORY.md) · [veriT archive](RT-33-VERIT-ARTIFACT-AVAILABILITY.md) · [Pinned Nixpkgs license metadata](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix#L39) |",
+            "| SMT-02 | **Supported for the declared research profile.** | The seven manifests cover typed Boolean and mathematical numeric terms, exact rational bounds, checked four-bit outcomes, extensional arrays and one explicit mixed Int/array frame. Mixed sorts, undeclared widths and unlisted combinations stay outside the profile. The finite shift claims cover left shift. The benchmark's bounded positive labels carry no larger domain. [Capabilities](RT-33-SMT-INITIAL-CAPABILITIES.md) · [Guarded division](RT-33-SMT-INITIAL-RESEARCH-READINESS.md#division-semantics-and-checked-correspondence) |",
+            "| SMT-03 | **Supported for the initial interface specification.** | The accepted interface reuses the RT-07 relational query. Typed declarations and ordered premises bind scope, polarity and source. Identical derived wire with a different typed projection and same syntax under a changed assertion context demonstrate why query and transport identities are separate. No general lowering correspondence is inferred. [Canonical query](../RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md) · [Typed projection](RT-33-SMT-PARALLEL-TYPED-PROJECTION.md) · [Exact cohort](RT-33-SMT-EXACT-COHORT.md) |"
+          ]
+        },
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 11,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Historical distribution source 2021.06.2-rmx | [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix) pins a historical source URL and digest. [Gentoo](https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest) records the same filename at 683,775 bytes plus SHA-512 and BLAKE2B. | The historical source host returned CONNECT 403. The published digests identify the referenced distribution archive. |",
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |",
+            ""
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix"
+    },
+    {
+      "affected": [
+        {
+          "blob": "b0273f2c6f59707d55c2d308edb5f8d121f5ce15",
+          "block_start_line": 40,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md",
+          "source_excerpt": [
+            "Lean's ordinary `BitVec.sdiv` returns word zero for a zero divisor. The same Lean library provides the distinct `smtSDiv` convention used in the guarded transport. This distinction prevents a zero-divisor proof about the library primitive from being attributed to the SMT-LIB wire. The pinned [Int theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/Ints.smt2), [fixed-size bit-vector theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/FixedSizeBitVectors.smt2) and [logic definitions](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/logics-all.shtml) supply the exact observed external semantics.",
+            "",
+            "## Differential results and reproduction"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/FixedSizeBitVectors.smt2"
+    },
+    {
+      "affected": [
+        {
+          "blob": "b0273f2c6f59707d55c2d308edb5f8d121f5ce15",
+          "block_start_line": 40,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md",
+          "source_excerpt": [
+            "Lean's ordinary `BitVec.sdiv` returns word zero for a zero divisor. The same Lean library provides the distinct `smtSDiv` convention used in the guarded transport. This distinction prevents a zero-divisor proof about the library primitive from being attributed to the SMT-LIB wire. The pinned [Int theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/Ints.smt2), [fixed-size bit-vector theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/FixedSizeBitVectors.smt2) and [logic definitions](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/logics-all.shtml) supply the exact observed external semantics.",
+            "",
+            "## Differential results and reproduction"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/Ints.smt2"
+    },
+    {
+      "affected": [
+        {
+          "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+          "source_excerpt": [
+            "The [SMT-LIB benchmark page source](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/benchmarks.shtml) identifies [Zenodo](https://zenodo.org/communities/smt-lib) for official releases from 2023 onward and [StarExec](https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239) for historical releases. The current executor saw CONNECT 403 and curl exit 56 for HEAD probes to each. An origin HTTP response was unavailable. The [SMT-LIB submission repository](https://github.com/SMT-LIB/benchmark-submission-2022/tree/81a39628827f61fbd74c6f3e67feb5c1b740d2f0/non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01) provides accessible Git blobs at an exact revision. Submission provenance and official release membership require different evidence. Only the former was verified for these three files.",
+            "",
+            "Nicolas Amat, Bernard Berthomieu, Silvano Dal Zilio and Didier Le Botlan generated the fixtures with SMPT for reachability queries on Sudoku-PT-AN01 from the Model Checking Contest 2021. Each unchanged file retains its source, status and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) metadata. The selected siblings share the same small base constraints and give two SAT witnesses and one UNSAT refutation. The selection was based on formulas short enough for complete human review and a common structure, so agreement on these three cases cannot estimate corpus-wide behavior. The sample totals 3,091 source bytes."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/benchmarks.shtml"
+    },
+    {
+      "affected": [
+        {
+          "blob": "b0273f2c6f59707d55c2d308edb5f8d121f5ce15",
+          "block_start_line": 40,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md",
+          "source_excerpt": [
+            "Lean's ordinary `BitVec.sdiv` returns word zero for a zero divisor. The same Lean library provides the distinct `smtSDiv` convention used in the guarded transport. This distinction prevents a zero-divisor proof about the library primitive from being attributed to the SMT-LIB wire. The pinned [Int theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/Ints.smt2), [fixed-size bit-vector theory](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/FixedSizeBitVectors.smt2) and [logic definitions](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/logics-all.shtml) supply the exact observed external semantics.",
+            "",
+            "## Differential results and reproduction"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/logics-all.shtml"
+    },
+    {
+      "affected": [
+        {
+          "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+          "source_excerpt": [
+            "The [SMT-LIB benchmark page source](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/benchmarks.shtml) identifies [Zenodo](https://zenodo.org/communities/smt-lib) for official releases from 2023 onward and [StarExec](https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239) for historical releases. The current executor saw CONNECT 403 and curl exit 56 for HEAD probes to each. An origin HTTP response was unavailable. The [SMT-LIB submission repository](https://github.com/SMT-LIB/benchmark-submission-2022/tree/81a39628827f61fbd74c6f3e67feb5c1b740d2f0/non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01) provides accessible Git blobs at an exact revision. Submission provenance and official release membership require different evidence. Only the former was verified for these three files.",
+            "",
+            "Nicolas Amat, Bernard Berthomieu, Silvano Dal Zilio and Didier Le Botlan generated the fixtures with SMPT for reachability queries on Sudoku-PT-AN01 from the Model Checking Contest 2021. Each unchanged file retains its source, status and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) metadata. The selected siblings share the same small base constraints and give two SAT witnesses and one UNSAT refutation. The selection was based on formulas short enough for complete human review and a common structure, so agreement on these three cases cannot estimate corpus-wide behavior. The sample totals 3,091 source bytes."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/SMT-LIB/benchmark-submission-2022/tree/81a39628827f61fbd74c6f3e67feb5c1b740d2f0/non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01"
+    },
+    {
+      "affected": [
+        {
+          "blob": "31b5c08ce6410c6a52c601ddf76f5ed40608feb6",
+          "block_start_line": 84,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md",
+          "source_excerpt": [
+            "The older remaining-work list names the decoder before recording its",
+            "implementation in the next section. The §7 CI citation identifies a",
+            "version-1 wire job. The later successful version-2 workflow confirms the"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/actions/runs/44185102839"
+    },
+    {
+      "affected": [
+        {
+          "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+          "block_start_line": 15,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+          "source_excerpt": [
+            "Main was observed at `6cde2554e638bd9cd9027eb991c2488b218580ee`. All 14 audited workflow blobs also match the earlier completed main push `3030a53f7cd86107e3a18ad0d0c2389dc8677c92` and selected PR head `f7848a551848d90c0a0545075fd34c8a88347fbc`. The PR run identifies its reusable workflow source separately as the synthetic merge `c812e784c70cef0a5109de05ac677529db0a6c01`. An independent raw GitHub read matched all 12 files in the Required CI graph at that merge revision against main. This verifies the workflow recipe bytes. It does not establish the contents of both hosted runner environments. [Completed main push](https://github.com/aivibeflow/LLMLang/actions/runs/49629777508) · [Completed PR run](https://github.com/aivibeflow/LLMLang/actions/runs/50543767009)",
+            "",
+            "```mermaid"
+          ]
+        },
+        {
+          "blob": "cdc3267df487ebc6399ca9844e75614d34004ecb",
+          "block_start_line": 17,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md",
+          "source_excerpt": [
+            "The audit reads workflow and test inputs at main revision `6cde2554e638bd9cd9027eb991c2488b218580ee`. It matches each expanded job to the actual hosted job names from runs [49629777508](https://github.com/aivibeflow/LLMLang/actions/runs/49629777508) and [50543767009](https://github.com/aivibeflow/LLMLang/actions/runs/50543767009). For the five server groups it reads the workflow's matrix argument and mechanically resolves the maintained `SUITE_GROUPS` map. For the Linux package step it evaluates literal `suite` branches for `packages` and retains other branch and loop conditions. The ledger records 158 selected scenario callsites and 21 literal MCP callsites across those six Python dispatches, with module, definition line and exact source digest for each scenario. Loops may visit a callsite more than once, branches may skip a callsite, and helpers contain checks beyond the listed callsites.",
+            "",
+            "```mermaid"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/actions/runs/49629777508"
+    },
+    {
+      "affected": [
+        {
+          "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+          "block_start_line": 15,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md",
+          "source_excerpt": [
+            "Main was observed at `6cde2554e638bd9cd9027eb991c2488b218580ee`. All 14 audited workflow blobs also match the earlier completed main push `3030a53f7cd86107e3a18ad0d0c2389dc8677c92` and selected PR head `f7848a551848d90c0a0545075fd34c8a88347fbc`. The PR run identifies its reusable workflow source separately as the synthetic merge `c812e784c70cef0a5109de05ac677529db0a6c01`. An independent raw GitHub read matched all 12 files in the Required CI graph at that merge revision against main. This verifies the workflow recipe bytes. It does not establish the contents of both hosted runner environments. [Completed main push](https://github.com/aivibeflow/LLMLang/actions/runs/49629777508) · [Completed PR run](https://github.com/aivibeflow/LLMLang/actions/runs/50543767009)",
+            "",
+            "```mermaid"
+          ]
+        },
+        {
+          "blob": "cdc3267df487ebc6399ca9844e75614d34004ecb",
+          "block_start_line": 17,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md",
+          "source_excerpt": [
+            "The audit reads workflow and test inputs at main revision `6cde2554e638bd9cd9027eb991c2488b218580ee`. It matches each expanded job to the actual hosted job names from runs [49629777508](https://github.com/aivibeflow/LLMLang/actions/runs/49629777508) and [50543767009](https://github.com/aivibeflow/LLMLang/actions/runs/50543767009). For the five server groups it reads the workflow's matrix argument and mechanically resolves the maintained `SUITE_GROUPS` map. For the Linux package step it evaluates literal `suite` branches for `packages` and retains other branch and loop conditions. The ledger records 158 selected scenario callsites and 21 literal MCP callsites across those six Python dispatches, with module, definition line and exact source digest for each scenario. Loops may visit a callsite more than once, branches may skip a callsite, and helpers contain checks beyond the listed callsites.",
+            "",
+            "```mermaid"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/actions/runs/50543767009"
+    },
+    {
+      "affected": [
+        {
+          "blob": "3e6adcdb45df672c0e8c6762b72042515edc3673",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+          "source_excerpt": [
+            "The [verification authority review](PLAN-RECONCILIATION.md#verification-authority) updates the interpretation of LL-008, LL-019 and LL-028 to LL-030 and the earlier audit. It uses the [RFC](../../../draft/RFC.md) at `a8e39b3b93aea8b4dde7aded2c316946b741ad01`. The original [recommendations at publication](https://github.com/aivibeflow/LLMLang/blob/1b131a3fe48c22c14acbe30be4007a3c86adeae5/research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) remain available for replay.",
+            "",
+            "| Decision | Effect on the recommendation | Evidence still needed |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/1b131a3fe48c22c14acbe30be4007a3c86adeae5/research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c2b8721fe838647aa90771dcbb6713db6fb66da3",
+          "block_start_line": 9,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md",
+          "source_excerpt": [
+            "Both offset bounds individually imply `h + dᵢ ≠ h`. Applying the [pinned array frame lemma](https://github.com/aivibeflow/LLMLang/blob/4e63e65768fc1eed2af67e199652d58c23005ab2/research/formal-verification/RT-33/SMT-ARRAY-FRAME-01/Frames.lean) gives adjacent equalities `select(A₁, h) = select(A₀, h)` and `select(A₂, h) = select(A₁, h)`. The [Lean oracle](SMT-ARRAY-HEADER-FRAME-01/Header.lean) composes these equalities by transitivity. Its `shared_payload` theorem gives an explicit witness with `d₁ = d₂ = 1`, initial contents zero and final payload value 20. Thus the frame follows without a writer–writer disequality premise. Requiring writer disjointness would reject this legitimate case. Checking the two read equalities independently is sufficient because the transition names identify the same intermediate array and both equalities refer to the same header.",
+            "",
+            "```mermaid"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/4e63e65768fc1eed2af67e199652d58c23005ab2/research/formal-verification/RT-33/SMT-ARRAY-FRAME-01/Frames.lean"
+    },
+    {
+      "affected": [
+        {
+          "blob": "d5244843299ccb463a25fcdd850b53608b9d20d2",
+          "block_start_line": 37,
+          "fragment": "L1344",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
+          "source_excerpt": [
+            "| D · Executor owns quota authority | Maintained task admission accepts and enforces a hard byte budget. Acceptance of the one-argument scope with an added limit would falsify the exact arity observation. A separate supported integrated entry would supersede this route’s applicability conclusion. | The added five-byte scope argument failed authoring with `ValidationFailed: task_run_movable_scope_i64: wrong thread argument count`. Maintained admission at the baseline checks queue openness and abort state. This leaves provider-owned quota enforcement in A–C. | [Recorded named refusal](EXECUTOR-SHARED-READ-BUDGET-01/raw-37.json), [pinned builtin contract](https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/builtin.rs#L1344) and [pinned native admission](https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/native_local_tasks.rs#L5270). | c2 stays partial. Observe reservation, competing refusal and terminal release through a maintained quota-aware executor entry. |",
+            "",
+            "## Method and scope"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/builtin.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "d5244843299ccb463a25fcdd850b53608b9d20d2",
+          "block_start_line": 37,
+          "fragment": "L5270",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
+          "source_excerpt": [
+            "| D · Executor owns quota authority | Maintained task admission accepts and enforces a hard byte budget. Acceptance of the one-argument scope with an added limit would falsify the exact arity observation. A separate supported integrated entry would supersede this route’s applicability conclusion. | The added five-byte scope argument failed authoring with `ValidationFailed: task_run_movable_scope_i64: wrong thread argument count`. Maintained admission at the baseline checks queue openness and abort state. This leaves provider-owned quota enforcement in A–C. | [Recorded named refusal](EXECUTOR-SHARED-READ-BUDGET-01/raw-37.json), [pinned builtin contract](https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/builtin.rs#L1344) and [pinned native admission](https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/native_local_tasks.rs#L5270). | c2 stays partial. Observe reservation, competing refusal and terminal release through a maintained quota-aware executor entry. |",
+            "",
+            "## Method and scope"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/native_local_tasks.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
+          "source_excerpt": [
+            "The fixture reuses the exact ordered `direct` case from the [linear certificate receipt](LINEAR-CERTIFICATE-BINDING-01/evidence.json). It interprets the rows as `x ≤ 1`, `y ≤ 2` and `−x − y ≤ −4`. These imply both `x + y ≤ 3` and `x + y ≥ 4`. The stored subject has context `base`, satisfiability polarity and the ordered coefficients `[[1,0,1],[0,1,2],[-1,-1,-4]]`. Its certificate supplies the nonnegative weights `[1,1,1]`, whose sum cancels both variables and yields the bound `0 ≤ −1`. The [checker implementation](https://github.com/aivibeflow/LLMLang/blob/9681fe4440fd0113485a8b3e98f682af66f91681/research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean) interprets rational inputs by integer numerators and one positive denominator.",
+            "",
+            "The [qualification module](SMT-KERNEL-EXPORT-RECHECK-01/Qualification.lean) states one refutation three ways. `Qualification.checked` uses the prior soundness theorem and a kernel-reduced certificate check. `Qualification.direct` proves the arithmetic contradiction from the ordered premises using integer reasoning. `Qualification.reported` supplies the very same checker verdict as a declared axiom, then invokes the same soundness theorem. This last theorem intentionally represents a boundary failure where a checker result is asserted as trusted input without qualifying its provenance. The mathematical conclusion is identical for all three routes. Only their evidence obligations differ."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/9681fe4440fd0113485a8b3e98f682af66f91681/research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean"
+    },
+    {
+      "affected": [
+        {
+          "blob": "580461fb9b05e2f5bd13cd661186940fea3b7071",
+          "block_start_line": 56,
+          "fragment": "L5348",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
+          "source_excerpt": [
+            "The positive route is `task_run_movable_pair_i64` with an inert peer and one resource-changing task. It creates its blocking pool on the destination worker. The ordinary dynamic scope route refuses the offload after the same handoff, while leaving the private datagram queued and the provider hold intact. Source review identifies the absent blocking pool at the dynamic scope boundary. [Pinned runtime implementation](https://github.com/aivibeflow/LLMLang/blob/a2bdd53425e67d6108182174f5cc1df7461d1a8b/draft/src/server/native_local_tasks.rs#L5348)",
+            "",
+            "## Experiments and method"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/a2bdd53425e67d6108182174f5cc1df7461d1a8b/draft/src/server/native_local_tasks.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "85303a1208884bc8968a143474f8401bbc89516d",
+          "block_start_line": 136,
+          "fragment": "L2904-L2967",
+          "kind": "link",
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+          "source_excerpt": [
+            "The following manual comparison uses [ADR-082 lines 29–40](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/adr/082-native-verification-ir-and-vcg.md#L29-L40) and the [RFC at the same revision](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/RFC.md#L2904-L2967). Each row identifies a passage and the interpretation used in the recommendation. Where the RFC compresses a rule, retain the more specific ADR condition.",
+            "",
+            "| Requirement | RFC lines | Reading and qualification |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/RFC.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "85303a1208884bc8968a143474f8401bbc89516d",
+          "block_start_line": 136,
+          "fragment": "L29-L40",
+          "kind": "link",
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+          "source_excerpt": [
+            "The following manual comparison uses [ADR-082 lines 29–40](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/adr/082-native-verification-ir-and-vcg.md#L29-L40) and the [RFC at the same revision](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/RFC.md#L2904-L2967). Each row identifies a passage and the interpretation used in the recommendation. Where the RFC compresses a rule, retain the more specific ADR condition.",
+            "",
+            "| Requirement | RFC lines | Reading and qualification |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/adr/082-native-verification-ir-and-vcg.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "ea39212fc66a78117c6eec5419d0b7773196db92",
+          "block_start_line": 37,
+          "fragment": "L35",
+          "kind": "link",
+          "path": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md",
+          "source_excerpt": [
+            "**Correction.** The [earlier report](https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md#L35) used the largest increase as a bound on changes in either direction. Recomputing the six differences from the original batch times gives a range of −0.249 to +0.091 requests/s, rounded after subtraction. The measurements, table and chart are unchanged.",
+            "",
+            "At a 64-function size the highest observed daemon high-water RSS was 72.5 MiB. Linux `VmHWM` is lifetime peak process RSS after the batch and includes authoring and any priming. It excludes child solvers and the measurement clients. Those boundaries matter when estimating a full host budget."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c",
+          "block_start_line": 40,
+          "fragment": "L18",
+          "kind": "link",
+          "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
+          "source_excerpt": [
+            "| D · Preserve the separate unknown and timeout cases | Keep the runtime deadline, program-level work counter, and real resource-exhausted solver attempt tied to their own subject. No evidence from the scalar reference may establish cleanup termination. | Original runtime cases remain as archived. The exercised budget cap concerns only an adjacent scalar function. Its verifier report retains an independent 30-second host deadline, which did not elapse. Both native source revisions still lack a bounded checker result for their cleanup paths. | [Earlier native event records](PARSED-OWNERSHIP-CLEANUP-01/raw-91.json), [current exact report](PARSED-CLEANUP-BUDGET-01/raw-91.json), [legacy deadline declaration](https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/boogie_verify.rs#L18). | c3 stays open for a low-budget unknown and a higher-budget judgment on the exact cleanup behavior under a maintained termination analyzer. |",
+            "",
+            "## Route and budget meanings"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/boogie_verify.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c",
+          "block_start_line": 38,
+          "fragment": "L3199",
+          "kind": "link",
+          "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
+          "source_excerpt": [
+            "| B · Live budget and rank interface | The advertised schema and exact ordinary call determine whether the request can select a termination budget. A successfully admitted rank clause would change the authoring boundary. | `verify_workspace` advertised only `workspace_id`, `expected_revision` and `run_process_cases`. Both tested `termination_budget` values returned `InvalidArguments` with the named unknown field. A `decreases` contract rule returned `InvalidArguments` with the named unknown variant and accepted variant list. | [Live schema and failures](PARSED-CLEANUP-BUDGET-01/raw-91.json), [pinned revision DTO](https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/lib.rs#L3199). | The ordinary DTO and rule kinds provide no interface for the tested termination fuel or rank. A different supported analyzer entry would supersede this scoped conclusion. |",
+            "| C · Real resource exhaustion and comparison | The same independent scalar subject and emitted input should go through the normal verifier under a low and a high real resource limit. Different exact input, a wall-clock timeout, a successful low-cap commit or a high-cap failure would falsify the expected comparison. | Boogie passed `/rlimit:1` to its prover configuration. It reported one procedure out of resources and another inconclusive, exited zero, and produced `UNKNOWN` Toolchain attempts and `VerificationFailed` on commit. At `/rlimit:100000`, both attempts verified and the package committed as `PARTIALLY_VERIFIED` because the original foreign boundary remained assumed. The exact BPL bytes and scalar implementation identity matched across caps. | [Independent scalar source](PARSED-CLEANUP-BUDGET-01/scalar-control.body.json), [actual solver forwarding wrapper](PARSED-CLEANUP-BUDGET-01/budget-boogie.sh), [one copy of the identical scalar wire](PARSED-CLEANUP-BUDGET-01/captured/scalar-control.bpl) and [raw process summary and obligation receipts](PARSED-CLEANUP-BUDGET-01/raw-37.json). | This establishes the resource and admission behavior only for the eligible scalar obligations. It supplies no proof or bounded-analysis result for the cleanup bodies. |",
+            "| D · Preserve the separate unknown and timeout cases | Keep the runtime deadline, program-level work counter, and real resource-exhausted solver attempt tied to their own subject. No evidence from the scalar reference may establish cleanup termination. | Original runtime cases remain as archived. The exercised budget cap concerns only an adjacent scalar function. Its verifier report retains an independent 30-second host deadline, which did not elapse. Both native source revisions still lack a bounded checker result for their cleanup paths. | [Earlier native event records](PARSED-OWNERSHIP-CLEANUP-01/raw-91.json), [current exact report](PARSED-CLEANUP-BUDGET-01/raw-91.json), [legacy deadline declaration](https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/boogie_verify.rs#L18). | c3 stays open for a low-budget unknown and a higher-budget judgment on the exact cleanup behavior under a maintained termination analyzer. |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/lib.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c5cd0df0b86d02fc2d71b15e3686dd70106e9cd6",
+          "block_start_line": 18,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md",
+          "source_excerpt": [
+            "The [outer body](LLMLANG-LRAT-NATIVE-TRACE-01/check_trace.body.json) owns identifier sequencing, table shape, deletion position and the final contradiction. It calls [live lookup](LLMLANG-LRAT-NATIVE-TRACE-01/resolve.body.json) and the [ordered hint fold](LLMLANG-LRAT-NATIVE-TRACE-01/rup.body.json). Closure begins with an assignment falsifying the proposed clause; the helper [inverts each finite polarity digit](LLMLANG-LRAT-NATIVE-TRACE-01/invert.body.json). The fold resolves all requested hints before propagating, so an unknown identifier after an otherwise conflicting live prefix still refuses. It uses the pinned [archived propagation body](https://github.com/aivibeflow/LLMLang/blob/ed47c9fde55b0fa52cc119adaf37ef195a5fb6af/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01/propagate.llmlang) through resolved implementation and required contract identities. The fixture runner calls the exported native function once per complete trace; it separately builds the reference verdict.",
+            "",
+            "```mermaid"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/ed47c9fde55b0fa52cc119adaf37ef195a5fb6af/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01/propagate.llmlang"
+    },
+    {
+      "affected": [
+        {
+          "blob": "3e2ad902d2ca09fdd86642b150e08be6cc87cfc0",
+          "block_start_line": 37,
+          "fragment": "L430",
+          "kind": "link",
+          "path": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
+          "source_excerpt": [
+            "| E · Retain analyzer unknown on the composed workload | A maintained bounded source checker reports unresolved for the exact composed source and obligations. Conflating a host deadline with analyzer fuel falsifies the scope claim. | Native deadline and explicit budget exhaustion are separate tagged outcomes. Workspace verification was `ASSUMPTIONS_RECORDED`; package reimport was `unchecked`. | [Exact verification and reimport statuses](PARSED-OWNERSHIP-CLEANUP-01/raw-37.json), [verification entry](https://github.com/aivibeflow/LLMLang/blob/f25984aa44fd6294f31c4b1700fb23e963d99f24/draft/src/server/lib.rs#L430) and [prior separate source route limit comparison](RT-03-SOURCE-ROUTE-RESOURCE-GATE-2026-11-25.md). | c3 remains open for the bounded analyzer receipt tied to this composition. |",
+            "",
+            "## Method and exact scopes"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/blob/f25984aa44fd6294f31c4b1700fb23e963d99f24/draft/src/server/lib.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c47a185db751fb9a13eb8a45918b6fd17cc7f9da",
+          "block_start_line": 66,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md",
+          "source_excerpt": [
+            "The historical receipts retain their original paths and digests. The checker compares the decoded body bytes with the archived digests before trimming, reads the original runner bytes from [the pinned archive](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-07) using Git and checks unchanged inputs in the current checkout. That commit must be available locally. To reproduce the original byte comparisons, run the archived instructions at that commit with the recorded tools.",
+            "",
+            "Current runners hash the complete JSON files and current scripts. For each fresh receipt, `--compare` verifies that its source map matches these files and checks every other field against the historical receipt. This checks replay results under the recorded tool and environment identities. It does not establish general equivalence of the two runner versions. The aggregate receipts below still describe the original runs and retain byte-for-byte comparisons."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-07"
+    },
+    {
+      "affected": [
+        {
+          "blob": "f164dbd5c9f649dc200a845f7484e116723dfd05",
+          "block_start_line": 43,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-MASK.md",
+          "source_excerpt": [
+            "The [original body and runner](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-MASK-01) are preserved at `e6e13777`. The current runner reads `canonicalBody` from the [JSON record](LLMLANG-LRAT-MASK-01/entails.body.json). The hash in `input_sha256.native-source` covers the decoded UTF-8 bytes including the final line feed. The Toolchain receives the trimmed body. Changing JSON whitespace alone leaves the source identity intact.",
+            "",
+            "The archive comparison below requires the original tool binaries. If a local rebuild changes their digests, compare the two fresh outputs with each other and inspect the full difference against the receipt. Report tool identity changes separately from any changes in the source, proofs, ELF observations or certificate results."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-MASK-01"
+    },
+    {
+      "affected": [
+        {
+          "blob": "aa61af97c7a2b302964c7a628920e51aa647a472",
+          "block_start_line": 35,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md",
+          "source_excerpt": [
+            "The [original body and runner](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01) are preserved at `e6e13777`. The [JSON record](LLMLANG-LRAT-ORDERED-01/propagate.body.json) retains the entire original body, including its final line feed. As in the original replay, `native_source_sha256` covers the trimmed UTF-8 body submitted to the Toolchain.",
+            "",
+            "The ordered runner uses the ELF reader from the [mask runner](LLMLANG-LRAT-MASK-01/check.py). It checks that the only changes from the pinned helper are the switch to the JSON record, extraction of `canonicalBody` and hashing of the decoded source. The receipt records the actual helper digest in `inputs[\"mask-check.py\"]`. The comparison below verifies the historical digest, substitutes the current digest in memory and requires all other fields to match. This final comparison assumes the original tool binaries. If a local rebuild changes tool digests, inspect and report those differences separately."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01"
+    },
+    {
+      "affected": [
+        {
+          "blob": "dfa209598c75fa9e18d27e171c53f2981c080291",
+          "block_start_line": 73,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md",
+          "source_excerpt": [
+            "The [archived tree](https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/language-design/RT-01) preserves the original input files and scripts. For comparisons against the published receipts, run the study commands in a separate checkout of `e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c` with the listed tools and study-specific pins. Keep each study’s exclusions for fresh artifact identities. Current runs hash the JSON files and updated scripts, including scripts imported by other studies. Their provenance fields therefore differ. Keep current output separate and compare observations and subject identities independently of file packaging. Do not replace archived digests.",
+            "",
+            "From the repository root, verify the mapping and original UTF-8 bytes without writing standalone source files. This checks storage fidelity only. The native, proof and runtime checks still require the study environments."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/language-design/RT-01"
+    },
+    {
+      "affected": [
+        {
+          "blob": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+          "block_start_line": 42,
+          "fragment": "http11-rest-api",
+          "kind": "link",
+          "path": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md",
+          "source_excerpt": [
+            "Each of the three distinct action keys returns a miss under the populated namespace. With instance-aware Action Cache keys enabled, the same key under a different configured instance also misses. A missing credential receives HTTP 401. After the initial transport pilot, the final run restarts the service with the writer omitted from its password file. The former writer receives HTTP 401 for the same record while the retained reader gets the same correct result and both blobs. This is normal account configuration and persistent cache behavior. It does not establish per-instance authorization or content-store isolation. The server adds a worker field describing the upload connection's loopback socket. The runner checks that added metadata separately from the returned output manifest. No trusted builder attestation is asserted by that field. [Maintained cache API](https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/README.md#http11-rest-api) · [Pinned worker metadata source](https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/server/http.go#L500)",
+            "",
+            "The result compares two request encodings and exercises authenticated HTTP transport with the REAPI candidate key, a byte-identical native output fixture and an account-removal control. The served HTTP path consumes a REAPI-compatible result record and named digest key. A gRPC REAPI `Execute` call, complete executable dependency closure, trusted builder provenance and an ordinary LLMLang cache hit were not exercised. Criterion `c2` remains open. A complete follow-up needs a maintained Toolchain route that independently validates the exact worker action closure and result authority, then compares a fresh native build with normal authorized reuse while exercising changed tool and registry semantics. No gate or production API changes were made."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/README.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+          "block_start_line": 42,
+          "fragment": "L500",
+          "kind": "link",
+          "path": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md",
+          "source_excerpt": [
+            "Each of the three distinct action keys returns a miss under the populated namespace. With instance-aware Action Cache keys enabled, the same key under a different configured instance also misses. A missing credential receives HTTP 401. After the initial transport pilot, the final run restarts the service with the writer omitted from its password file. The former writer receives HTTP 401 for the same record while the retained reader gets the same correct result and both blobs. This is normal account configuration and persistent cache behavior. It does not establish per-instance authorization or content-store isolation. The server adds a worker field describing the upload connection's loopback socket. The runner checks that added metadata separately from the returned output manifest. No trusted builder attestation is asserted by that field. [Maintained cache API](https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/README.md#http11-rest-api) · [Pinned worker metadata source](https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/server/http.go#L500)",
+            "",
+            "The result compares two request encodings and exercises authenticated HTTP transport with the REAPI candidate key, a byte-identical native output fixture and an account-removal control. The served HTTP path consumes a REAPI-compatible result record and named digest key. A gRPC REAPI `Execute` call, complete executable dependency closure, trusted builder provenance and an ordinary LLMLang cache hit were not exercised. Criterion `c2` remains open. A complete follow-up needs a maintained Toolchain route that independently validates the exact worker action closure and result authority, then compares a fresh native build with normal authorized reuse while exercising changed tool and registry semantics. No gate or production API changes were made."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/server/http.go"
+    },
+    {
+      "affected": [
+        {
+          "blob": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+          "block_start_line": 48,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md",
+          "source_excerpt": [
+            "Use Linux x86-64, CPython 3.12.14, Python protobuf 6.33.4, protoc 33.4, Rust 1.85.1, Boogie 3.5.5 and the pinned Z3. Acquire the locked descriptor inputs through the [REAPI import recipe](../../research-management/RT-00/REAPI-IMPORT-CLOSURE-01/acquire.sh). Use the [ordinary C-native replay](RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md#reproduce) for the verifier and compiler environment. The cache executable is fetched at its pinned release, checked byte for byte by its recorded digest and run from a Linux memory file to limit disk use. Supply a local copy of the same image with `--cache-binary` if already available. The runner uses standard `readelf`, `openssl`, and `curl`. Two Python hash seeds reproduce the [ledger](AUTHORIZED-ACTION-TRANSPORT-01/evidence.json) byte for byte. The Mermaid flow was compared with the requests. GitHub rendering was unverified. [Runner](AUTHORIZED-ACTION-TRANSPORT-01/run.py) · [Compiler observer](AUTHORIZED-ACTION-TRANSPORT-01/trace_rustc.py) · [Cache release](https://github.com/buchgr/bazel-remote/releases/tag/v2.6.4)",
+            "",
+            "~~~sh"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/buchgr/bazel-remote/releases/tag/v2.6.4"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 12,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |",
+            "",
+            "These CONNECT failures occurred before the executor could reach the origin servers. The exact probe invocation and results are in the [network receipt](VERIT-ARTIFACT-AVAILABILITY-01/availability.json)."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 12,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |",
+            "",
+            "These CONNECT failures occurred before the executor could reach the origin servers. The exact probe invocation and results are in the [network receipt](VERIT-ARTIFACT-AVAILABILITY-01/availability.json)."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 28,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+          "source_excerpt": [
+            "- Pinned cvc5 documentation covers proof production, CPC, Alethe and incomplete or trusted steps. A strict evidence policy requires a supported rule for each step. [Proof production](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst) · [CPC](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst) · [Alethe](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst)",
+            "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.",
+            "- The AFP entry describes the executable incremental Simplex formalization and its total correctness proof. The original bibliographic references remain listed. [AFP Simplex](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml) · [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) · [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13)"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst"
+    },
+    {
+      "affected": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 28,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+          "source_excerpt": [
+            "- Pinned cvc5 documentation covers proof production, CPC, Alethe and incomplete or trusted steps. A strict evidence policy requires a supported rule for each step. [Proof production](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst) · [CPC](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst) · [Alethe](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst)",
+            "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.",
+            "- The AFP entry describes the executable incremental Simplex formalization and its total correctness proof. The original bibliographic references remain listed. [AFP Simplex](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml) · [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) · [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13)"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst"
+    },
+    {
+      "affected": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 28,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+          "source_excerpt": [
+            "- Pinned cvc5 documentation covers proof production, CPC, Alethe and incomplete or trusted steps. A strict evidence policy requires a supported rule for each step. [Proof production](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst) · [CPC](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst) · [Alethe](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst)",
+            "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.",
+            "- The AFP entry describes the executable incremental Simplex formalization and its total correctness proof. The original bibliographic references remain listed. [AFP Simplex](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml) · [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) · [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13)"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 11,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Historical distribution source 2021.06.2-rmx | [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix) pins a historical source URL and digest. [Gentoo](https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest) records the same filename at 683,775 bytes plus SHA-512 and BLAKE2B. | The historical source host returned CONNECT 403. The published digests identify the referenced distribution archive. |",
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |",
+            ""
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest"
+    },
+    {
+      "affected": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 30,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+          "source_excerpt": [
+            "- The AFP entry describes the executable incremental Simplex formalization and its total correctness proof. The original bibliographic references remain listed. [AFP Simplex](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml) · [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) · [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13)",
+            "- [SMT-LIB](https://smt-lib.org/): standard logics and benchmarks; pin versions, licenses and corpus splits. Standard conformance must be checked per declared profile.",
+            ""
+          ]
+        },
+        {
+          "blob": "20c0b45a12d23791fb154bf8ed77c52714960321",
+          "block_start_line": 31,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/research-management/RT-00/RT-00-VERIFICATION-CITATION-DELTA.md",
+          "source_excerpt": [
+            "The cited CeTA site and the paper's DOI route remain unavailable in this observation. The public AFP mirror independently supplies a pinned entry for the [incremental Simplex formalization](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml), which documents an executable Isabelle/HOL implementation, assertion and rollback support, and a total correctness proof. It provides a direct source for the incremental arithmetic comparison while the existing DOI remains a bibliographic reference. This establishes no new observation of the DOI target or hosted CeTA content.",
+            "",
+            "## Reproduction"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 10,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Isabelle 2026.05 component | Isabelle's [settings](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/etc/settings) identify the component repository. Its [component list](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main) selects `verit-2026.05` and its [archive checksums](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/components.shasum) assign SHA-1 `463b5129cf11793cffb8e4bb91fd495dce898276` to the generated component archive. | The proxy returned CONNECT 403. The archived platform files and component license remain unverified. |",
+            "| Historical distribution source 2021.06.2-rmx | [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix) pins a historical source URL and digest. [Gentoo](https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest) records the same filename at 683,775 bytes plus SHA-512 and BLAKE2B. | The historical source host returned CONNECT 403. The published digests identify the referenced distribution archive. |",
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/components.shasum"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 10,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Isabelle 2026.05 component | Isabelle's [settings](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/etc/settings) identify the component repository. Its [component list](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main) selects `verit-2026.05` and its [archive checksums](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/components.shasum) assign SHA-1 `463b5129cf11793cffb8e4bb91fd495dce898276` to the generated component archive. | The proxy returned CONNECT 403. The archived platform files and component license remain unverified. |",
+            "| Historical distribution source 2021.06.2-rmx | [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix) pins a historical source URL and digest. [Gentoo](https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest) records the same filename at 683,775 bytes plus SHA-512 and BLAKE2B. | The historical source host returned CONNECT 403. The published digests identify the referenced distribution archive. |",
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 10,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Isabelle 2026.05 component | Isabelle's [settings](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/etc/settings) identify the component repository. Its [component list](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main) selects `verit-2026.05` and its [archive checksums](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/components.shasum) assign SHA-1 `463b5129cf11793cffb8e4bb91fd495dce898276` to the generated component archive. | The proxy returned CONNECT 403. The archived platform files and component license remain unverified. |",
+            "| Historical distribution source 2021.06.2-rmx | [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix) pins a historical source URL and digest. [Gentoo](https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest) records the same filename at 683,775 bytes plus SHA-512 and BLAKE2B. | The historical source host returned CONNECT 403. The published digests identify the referenced distribution archive. |",
+            "| Historical Lean-SMT CAV'25 artifact | Its [README](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md) names the published image. Its [Dockerfile](https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile) fetches and builds `veriT9f48a98`. | The original LRI source URL returned CONNECT 403. Two digest-checked layers of the published image supplied the unpacked source tree and a runnable executable. |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/etc/settings"
+    },
+    {
+      "affected": [
+        {
+          "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+          "block_start_line": 9,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+          "source_excerpt": [
+            "| Upstream 2026.05 source | Isabelle's [component recipe](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/src/Pure/Admin/component_verit.scala) pins the `www.verit-solver.org` source URL, unpacks its `src` directory and copies the source license and built executable into the component. | The proxy returned CONNECT 403. The source archive contents and digest remain unverified in this executor. |",
+            "| Isabelle 2026.05 component | Isabelle's [settings](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/etc/settings) identify the component repository. Its [component list](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main) selects `verit-2026.05` and its [archive checksums](https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/components.shasum) assign SHA-1 `463b5129cf11793cffb8e4bb91fd495dce898276` to the generated component archive. | The proxy returned CONNECT 403. The archived platform files and component license remain unverified. |",
+            "| Historical distribution source 2021.06.2-rmx | [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix) pins a historical source URL and digest. [Gentoo](https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest) records the same filename at 683,775 bytes plus SHA-512 and BLAKE2B. | The historical source host returned CONNECT 403. The published digests identify the referenced distribution archive. |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/src/Pure/Admin/component_verit.scala"
+    },
+    {
+      "affected": [
+        {
+          "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+          "block_start_line": 29,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
+          "source_excerpt": [
+            "The runner rebuilt the prior checker and qualification modules with Lean 4.36.0. It records each source digest, exact `.olean` size and hash, and four tool hashes. [LeanChecker](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/LeanChecker.lean) replayed both compiled modules in Lean's own kernel. The second module replay succeeds with all three roots, including the theorem using the declared axiom. This is expected typechecking under that environment's assumptions.",
+            "",
+            "The bundled `leanexport` version 3.1.0 emitted each selected theorem and its transitive closure. The runner reads the emitted theorem name and axiom records and compares the inventoried set with the Lean `#print axioms` reports and the expected named-root inventory. The independent [Nanoda checker](https://docs.rs/nanoda_lib/0.4.17/nanoda_lib/) consumes the exact export bytes with its Nat and String extensions enabled. The normal qualification configuration permits `Classical.choice`, `Quot.sound` and `propext`, with any extra exported axiom treated as an error. A second configuration removes `Quot.sound`."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/LeanChecker.lean"
+    },
+    {
+      "affected": [
+        {
+          "blob": "21efe8e3cc7c1ee9d7d8c4d0eef3ee86a6785f4e",
+          "block_start_line": 11,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+          "source_excerpt": [
+            "The upstream [verified configuration list](https://docs.sel4.systems/projects/sel4/verified-configurations.html#intel-x64-x64), [proof statements](https://sel4.systems/Verification/proofs), [platform list](https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/index.md) and [l4v](https://github.com/seL4/l4v) were consulted on 2026-12-18. Their X64 baseline is PC99, floating-point support, no VT-x, C-level functional correctness excluding the fast path. Binary correctness and the security theorems are not listed for X64. Upstream excludes startup and device address translation from verified configurations; its proof discussion identifies SMP and x64 VT-x as unverified configurations. Hardware support is distinct from verification. Do not infer AMD-V support from the x86-64 name; evaluate it as a separate optional profile. Do not infer an unqualified claim for all releases or all Intel/AMD processors.",
+            "",
+            "| Property / configuration | Upstream X64 baseline | LLMLang target |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/index.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 21,
+          "fragment": "L71-L81",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "In pinned [abstract `choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81), the nonempty branch calls `guarded_switch_to (hd (max_non_empty_queue queues))`. The [abstract guard](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L23-L47) reads the chosen thread's state and asserts `runnable` before entering a switch that checks TCB existence. The [design `chooseThread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads `tcbQueueHead`, asserts its runnable state, and uses that thread. Its [`isRunnable`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L106-L114) accepts Running and Restart.",
+            "",
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library."
+          ]
+        },
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 21,
+          "fragment": "L23-L47",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "In pinned [abstract `choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81), the nonempty branch calls `guarded_switch_to (hd (max_non_empty_queue queues))`. The [abstract guard](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L23-L47) reads the chosen thread's state and asserts `runnable` before entering a switch that checks TCB existence. The [design `chooseThread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads `tcbQueueHead`, asserts its runnable state, and uses that thread. Its [`isRunnable`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L106-L114) accepts Running and Restart.",
+            "",
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library."
+          ]
+        },
+        {
+          "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+          "block_start_line": 19,
+          "fragment": "L71-L81",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+          "source_excerpt": [
+            "- At l4v `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, [`Schedule_A.thy` lines 71–81](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81) chooses idle when every queue in the current domain is empty. Otherwise it passes the head of the queue at the largest ready priority to `guarded_switch_to`. [The design model](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L382-L424) finds the highest set bit of the group summary, reads a reverse-indexed word, finds its highest set bit and combines the indices. The model asserts `ksReadyQueues_asrt` and `ready_qs_runnable` before choosing the head.",
+            "- At seL4 `62e345c240a15671484530b4e6e069ce266c28d7`, [`thread.h` lines 19–75](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L19-L75) defines the word-radix shift and L2 index reversal. [`thread.c` lines 435–457](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L457) shows queue-head fetch and the two switch paths.",
+            ""
+          ]
+        },
+        {
+          "blob": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+          "block_start_line": 21,
+          "fragment": "L71-L81",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
+          "source_excerpt": [
+            "Upstream [`Schedule_A.choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81) takes the head of the maximum nonempty queue in the current domain. The [design route](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads that queue using the returned priority before obtaining a runnable head. The [C route](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) does the same with the indexed `.head`. The upstream pins and exact source lines were already confirmed in the two component studies. This run reuses their exact normal source bodies and Lean modules. It creates neither a new upstream kernel image nor a queue implementation.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 21,
+          "fragment": "L409-L424",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "In pinned [abstract `choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81), the nonempty branch calls `guarded_switch_to (hd (max_non_empty_queue queues))`. The [abstract guard](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L23-L47) reads the chosen thread's state and asserts `runnable` before entering a switch that checks TCB existence. The [design `chooseThread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads `tcbQueueHead`, asserts its runnable state, and uses that thread. Its [`isRunnable`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L106-L114) accepts Running and Restart.",
+            "",
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library."
+          ]
+        },
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 21,
+          "fragment": "L106-L114",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "In pinned [abstract `choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81), the nonempty branch calls `guarded_switch_to (hd (max_non_empty_queue queues))`. The [abstract guard](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L23-L47) reads the chosen thread's state and asserts `runnable` before entering a switch that checks TCB existence. The [design `chooseThread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads `tcbQueueHead`, asserts its runnable state, and uses that thread. Its [`isRunnable`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L106-L114) accepts Running and Restart.",
+            "",
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library."
+          ]
+        },
+        {
+          "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+          "block_start_line": 19,
+          "fragment": "L382-L424",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+          "source_excerpt": [
+            "- At l4v `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, [`Schedule_A.thy` lines 71–81](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81) chooses idle when every queue in the current domain is empty. Otherwise it passes the head of the queue at the largest ready priority to `guarded_switch_to`. [The design model](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L382-L424) finds the highest set bit of the group summary, reads a reverse-indexed word, finds its highest set bit and combines the indices. The model asserts `ksReadyQueues_asrt` and `ready_qs_runnable` before choosing the head.",
+            "- At seL4 `62e345c240a15671484530b4e6e069ce266c28d7`, [`thread.h` lines 19–75](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L19-L75) defines the word-radix shift and L2 index reversal. [`thread.c` lines 435–457](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L457) shows queue-head fetch and the two switch paths.",
+            ""
+          ]
+        },
+        {
+          "blob": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+          "block_start_line": 21,
+          "fragment": "L409-L424",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
+          "source_excerpt": [
+            "Upstream [`Schedule_A.choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81) takes the head of the maximum nonempty queue in the current domain. The [design route](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads that queue using the returned priority before obtaining a runnable head. The [C route](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) does the same with the indexed `.head`. The upstream pins and exact source lines were already confirmed in the two component studies. This run reuses their exact normal source bodies and Lean modules. It creates neither a new upstream kernel image nor a queue implementation.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 23,
+          "fragment": "L151-L161",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        },
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 23,
+          "fragment": "L39-L53",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        },
+        {
+          "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+          "block_start_line": 20,
+          "fragment": "L19-L75",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+          "source_excerpt": [
+            "- At seL4 `62e345c240a15671484530b4e6e069ce266c28d7`, [`thread.h` lines 19–75](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L19-L75) defines the word-radix shift and L2 index reversal. [`thread.c` lines 435–457](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L457) shows queue-head fetch and the two switch paths.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c739de657a9c20107619d93cc37d315a21c0dadd",
+          "block_start_line": 36,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md",
+          "source_excerpt": [
+            "XSAVE denotes the x86 extension for saving selected processor state components. XCR0 selects the components managed by the extension. Mask 3 enables x87 and SSE. CR4.OSXSAVE is the operating-system enable control for the extension. Here the configuration selects the generic XSAVE variant, mask 3 and a 576-byte context bound. The source expectations come from the pinned [FPU initialization source](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/arch/x86/machine/fpu.c) and four source blobs recorded in the receipt.",
+            "",
+            "The diagram shows the checked route at the points sampled by the debugger. The observed refusal point precedes XSETBV. The positive route includes the sampled size comparison and the later inert user marker."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/arch/x86/machine/fpu.c"
+    },
+    {
+      "affected": [
+        {
+          "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+          "block_start_line": 23,
+          "fragment": "L435-L460",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+          "source_excerpt": [
+            "The pinned [C `chooseThread`](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) loads the chosen ready queue's `.head`, asserts a head and schedulability, and dispatches to the thread switch or idle switch. Its [non-MCS macro](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L151-L161) defines `isSchedulable` as `isRunnable`. The [C runnable switch](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L39-L53) includes RunningVM under `CONFIG_VTX`, which is disabled in both [existing exact build configurations](RT-38-SEL4-X64-BUILD-SCOPE.md). The current study uses their source configuration and pinned sources. It rebuilds and executes only an ordinary hosted LLMLang scalar library.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        },
+        {
+          "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+          "block_start_line": 20,
+          "fragment": "L435-L457",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+          "source_excerpt": [
+            "- At seL4 `62e345c240a15671484530b4e6e069ce266c28d7`, [`thread.h` lines 19–75](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h#L19-L75) defines the word-radix shift and L2 index reversal. [`thread.c` lines 435–457](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L457) shows queue-head fetch and the two switch paths.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        },
+        {
+          "blob": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+          "block_start_line": 21,
+          "fragment": "L435-L460",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
+          "source_excerpt": [
+            "Upstream [`Schedule_A.choose_thread`](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy#L71-L81) takes the head of the maximum nonempty queue in the current domain. The [design route](https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs#L409-L424) reads that queue using the returned priority before obtaining a runnable head. The [C route](https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c#L435-L460) does the same with the indexed `.head`. The upstream pins and exact source lines were already confirmed in the two component studies. This run reuses their exact normal source bodies and Lean modules. It creates neither a new upstream kernel image nor a queue implementation.",
+            "",
+            "## Formal model and assumptions"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c"
+    },
+    {
+      "affected": [
+        {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "block_start_line": 27,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+          "source_excerpt": [
+            "- [SMTCoq](https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md) describes certified checking of external proof witnesses in its supported fragments.",
+            "- Pinned cvc5 documentation covers proof production, CPC, Alethe and incomplete or trusted steps. A strict evidence policy requires a supported rule for each step. [Proof production](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst) · [CPC](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst) · [Alethe](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst)",
+            "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees."
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md"
+    },
+    {
+      "affected": [
+        {
+          "blob": "fb63fb41c36c314342de4a572ceb3c3bb22b29e7",
+          "block_start_line": 24,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-ALETHE-SUBPROOF-SCOPE.md",
+          "source_excerpt": [
+            "The [pinned Carcara rule source](https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/rules/subproof.rs) checks the order of the current block's local assumptions against the negated prefix of the exported clause. It checks the suffix against the preceding local conclusion. Its [rule dispatch](https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/mod.rs) supplies the current local assumptions directly. The experiment distinguishes that clause check from the annotation comparison required by this fixture's additional evidence profile.",
+            "",
+            "| Case | Carcara 1.2.0 | Fixed fixture profile |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/mod.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "fb63fb41c36c314342de4a572ceb3c3bb22b29e7",
+          "block_start_line": 24,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-ALETHE-SUBPROOF-SCOPE.md",
+          "source_excerpt": [
+            "The [pinned Carcara rule source](https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/rules/subproof.rs) checks the order of the current block's local assumptions against the negated prefix of the exported clause. It checks the suffix against the preceding local conclusion. Its [rule dispatch](https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/mod.rs) supplies the current local assumptions directly. The experiment distinguishes that clause check from the annotation comparison required by this fixture's additional evidence profile.",
+            "",
+            "| Case | Carcara 1.2.0 | Fixed fixture profile |"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/rules/subproof.rs"
+    },
+    {
+      "affected": [
+        {
+          "blob": "7a353647fe7a56a35677bbe9cf7456722d3bd79a",
+          "block_start_line": 120,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md",
+          "source_excerpt": [
+            "The workspace has the 176,948,400-byte cached Xtensa toolchain archive and the extracted compiler. The archive matches the [pinned ESP-IDF tool manifest](https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/tools/tools.json) checksum. The SDK was absent from the searched workspace and tool caches, `IDF_PATH` was unset, and no `idf.py` was on PATH. The [availability record](MCU-DMA-REPLAY-01/esp-sdk-availability.json) distinguishes this missing checkout and Python environment from the compiler that ran. Prepare the exact SDK revision `2c211b236707889e8400c4dc5644dd5c4ee071e0` with its submodules and activate its environment. For the remaining build qualification, run the following commands and retain `sdkconfig`, the generated map and flash files. Check that `buffers` lies wholly in internal DRAM using the generated map.",
+            "",
+            "```sh"
+          ]
+        }
+      ],
+      "category": "reachable",
+      "http_status": 200,
+      "redirect_host": null,
+      "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/tools/tools.json"
+    },
+    {
+      "affected": [
+        {
+          "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+          "source_excerpt": [
+            "The [SMT-LIB benchmark page source](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/benchmarks.shtml) identifies [Zenodo](https://zenodo.org/communities/smt-lib) for official releases from 2023 onward and [StarExec](https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239) for historical releases. The current executor saw CONNECT 403 and curl exit 56 for HEAD probes to each. An origin HTTP response was unavailable. The [SMT-LIB submission repository](https://github.com/SMT-LIB/benchmark-submission-2022/tree/81a39628827f61fbd74c6f3e67feb5c1b740d2f0/non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01) provides accessible Git blobs at an exact revision. Submission provenance and official release membership require different evidence. Only the former was verified for these three files.",
+            "",
+            "Nicolas Amat, Bernard Berthomieu, Silvano Dal Zilio and Didier Le Botlan generated the fixtures with SMPT for reachability queries on Sudoku-PT-AN01 from the Model Checking Contest 2021. Each unchanged file retains its source, status and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) metadata. The selected siblings share the same small base constraints and give two SAT witnesses and one UNSAT refutation. The selection was based on formulas short enough for complete human review and a common structure, so agreement on these three cases cannot estimate corpus-wide behavior. The sample totals 3,091 source bytes."
+          ]
+        }
+      ],
+      "category": "transport_error",
+      "curl_exit": 56,
+      "http_status": 0,
+      "url": "https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239"
+    },
+    {
+      "affected": [
+        {
+          "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+          "block_start_line": 7,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+          "source_excerpt": [
+            "The [SMT-LIB benchmark page source](https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/benchmarks.shtml) identifies [Zenodo](https://zenodo.org/communities/smt-lib) for official releases from 2023 onward and [StarExec](https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239) for historical releases. The current executor saw CONNECT 403 and curl exit 56 for HEAD probes to each. An origin HTTP response was unavailable. The [SMT-LIB submission repository](https://github.com/SMT-LIB/benchmark-submission-2022/tree/81a39628827f61fbd74c6f3e67feb5c1b740d2f0/non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01) provides accessible Git blobs at an exact revision. Submission provenance and official release membership require different evidence. Only the former was verified for these three files.",
+            "",
+            "Nicolas Amat, Bernard Berthomieu, Silvano Dal Zilio and Didier Le Botlan generated the fixtures with SMPT for reachability queries on Sudoku-PT-AN01 from the Model Checking Contest 2021. Each unchanged file retains its source, status and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) metadata. The selected siblings share the same small base constraints and give two SAT witnesses and one UNSAT refutation. The selection was based on formulas short enough for complete human review and a common structure, so agreement on these three cases cannot estimate corpus-wide behavior. The sample totals 3,091 source bytes."
+          ]
+        }
+      ],
+      "category": "transport_error",
+      "curl_exit": 56,
+      "http_status": 0,
+      "url": "https://zenodo.org/communities/smt-lib"
+    }
+  ],
+  "receipt": {
+    "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+    "catalog_sha256": "01989716e347e999c6befdd55be70b46a7b951745dcdefa2b3fba096b7bf20b7",
+    "curl": "curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10",
+    "results": {
+      "reachable": 55,
+      "transport_error": 4
+    },
+    "utc_end": "2026-12-20T02:28:02+00:00",
+    "utc_start": "2026-12-20T02:27:29+00:00"
+  },
+  "removed_occurrence_count": 5,
+  "removed_requests": {
+    "https://cvc5.github.io/docs/latest/proofs/output_alethe.html": [
+      {
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 28,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "source_excerpt": [
+          "- [cvc5 proof production](https://cvc5.github.io/docs/latest/proofs/proofs.html), [CPC](https://cvc5.github.io/docs/latest/proofs/output_cpc.html), [Alethe](https://cvc5.github.io/docs/latest/proofs/output_alethe.html): proof formats, including documented incomplete/trust steps; never admit an unsupported rule as proof under strict policy.",
+          "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.",
+          "- [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) and [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13): scoped formally verified arithmetic solver research."
+        ]
+      }
+    ],
+    "https://cvc5.github.io/docs/latest/proofs/output_cpc.html": [
+      {
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 28,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "source_excerpt": [
+          "- [cvc5 proof production](https://cvc5.github.io/docs/latest/proofs/proofs.html), [CPC](https://cvc5.github.io/docs/latest/proofs/output_cpc.html), [Alethe](https://cvc5.github.io/docs/latest/proofs/output_alethe.html): proof formats, including documented incomplete/trust steps; never admit an unsupported rule as proof under strict policy.",
+          "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.",
+          "- [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) and [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13): scoped formally verified arithmetic solver research."
+        ]
+      }
+    ],
+    "https://cvc5.github.io/docs/latest/proofs/proofs.html": [
+      {
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 28,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "source_excerpt": [
+          "- [cvc5 proof production](https://cvc5.github.io/docs/latest/proofs/proofs.html), [CPC](https://cvc5.github.io/docs/latest/proofs/output_cpc.html), [Alethe](https://cvc5.github.io/docs/latest/proofs/output_alethe.html): proof formats, including documented incomplete/trust steps; never admit an unsupported rule as proof under strict policy.",
+          "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.",
+          "- [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) and [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13): scoped formally verified arithmetic solver research."
+        ]
+      }
+    ],
+    "https://docs.sel4.systems/Hardware/": [
+      {
+        "blob": "40e5a52cb8dd2954f96ad8755870947432a505b6",
+        "block_start_line": 11,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "source_excerpt": [
+          "The upstream [verified configuration list](https://docs.sel4.systems/projects/sel4/verified-configurations.html#intel-x64-x64), [proof statements](https://sel4.systems/Verification/proofs), [platform list](https://docs.sel4.systems/Hardware/) and [l4v](https://github.com/seL4/l4v) were consulted on 2026-12-18. Their X64 baseline is PC99, floating-point support, no VT-x, C-level functional correctness excluding the fast path. Binary correctness and the security theorems are not listed for X64. Upstream excludes startup and device address translation from verified configurations; its proof discussion identifies SMP and x64 VT-x as unverified configurations. Hardware support is distinct from verification. Do not infer AMD-V support from the x86-64 name; evaluate it as a separate optional profile. Do not infer an unqualified claim for all releases or all Intel/AMD processors.",
+          "",
+          "| Property / configuration | Upstream X64 baseline | LLMLang target |"
+        ]
+      }
+    ],
+    "https://smtcoq.github.io/": [
+      {
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 27,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "source_excerpt": [
+          "- [SMTCoq](https://smtcoq.github.io/): certified checking of external proof witnesses in its supported fragments.",
+          "- [cvc5 proof production](https://cvc5.github.io/docs/latest/proofs/proofs.html), [CPC](https://cvc5.github.io/docs/latest/proofs/output_cpc.html), [Alethe](https://cvc5.github.io/docs/latest/proofs/output_alethe.html): proof formats, including documented incomplete/trust steps; never admit an unsupported rule as proof under strict policy.",
+          "- [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees."
+        ]
+      }
+    ]
+  },
+  "snapshots": {
+    "current": {
+      "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+      "documents": 1748,
+      "occurrences": 2604,
+      "unique_request_urls": 1308
+    },
+    "earlier": {
+      "baseline": "e80332e5c07acb492cf51fe142cb7d6bda26ba95",
+      "documents": 1512,
+      "occurrences": 2535,
+      "unique_request_urls": 1254
+    }
+  }
+}

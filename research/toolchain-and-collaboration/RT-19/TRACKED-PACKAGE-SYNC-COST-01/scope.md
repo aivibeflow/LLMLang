@@ -1,0 +1,7 @@
+# RT19-TRACKED-PACKAGE-SYNC-COST-01 scope
+
+- Baseline `fc6035976d5ed00f8f2381864bd3c953780fc447`. Registry `toolchain-workspace-recovery/c4`.
+- Use the actual ordinary RT-24 tracked-package producer, its exact provider-42 presentation generation as the predecessor and actual provider-43 package generation as the intended update. No new source edits or grants. Independently validate target package and selected provider after reopening one representative Git tree per strategy.
+- Compare two local Git strategies at equal artifact and expected-parent scope. The first uses one exact branch CAS and recognizes only a matching current head after interruption. The second writes a separate exact operation receipt in the same Git ref transaction. Prescribe ordinary success, process interruption before reply, attempt against a changed predecessor, and process interruption followed by another explicit local ref advance.
+- Measure process launch through reply for original and recovery requests, three matched order-balanced pairs per case after one warm-up per strategy. Setup, parent workspace catalog operations, process-cut and independent inspection lie outside both clocks. No network, power-loss, authority credentials, or production adoption.
+- An unexpected head or receipt, inexact import, falsely returned recovered commit, or stalled ref transaction falsifies the bounded result. Preserve unresolved complete authorized-workspace integration, coordinated persistent stores, authentication and durability.

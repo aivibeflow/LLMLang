@@ -1,0 +1,20 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    let mut remaining = Some(value);\n    iterator::from_fn(move || {\n        let Some(rest) = option::take(&mut remaining) else { return None; };\n        let Some((item, tail)) = slice::split_first_mut(rest) else { return None; };\n        remaining = Some(tail);\n        Some(item)\n    })\n}"
+  },
+  "lost_tail": {
+    "canonicalBody": "{\n    let mut remaining = Some(value);\n    iterator::from_fn(move || {\n        let Some(rest) = option::take(&mut remaining) else { return None; };\n        let Some((item, tail)) = slice::split_first_mut(rest) else { return None; };\n        remaining = None;\n        Some(item)\n    })\n}"
+  },
+  "lost_item": {
+    "canonicalBody": "{\n    let mut remaining = Some(value);\n    iterator::from_fn(move || {\n        let Some(rest) = option::take(&mut remaining) else { return None; };\n        let Some((item, tail)) = slice::split_first_mut(rest) else { return None; };\n        remaining = Some(tail);\n        None\n    })\n}"
+  },
+  "grouped_tail": {
+    "canonicalBody": "{\n    let mut remaining = Some(value);\n    iterator::from_fn(move || {\n        let Some(rest) = option::take(&mut remaining) else { return None; };\n        let Some((item, tail)) = slice::split_first_mut(rest) else { return None; };\n        remaining = Some({ tail });\n        Some(item)\n    })\n}"
+  },
+  "next": {
+    "canonicalBody": "{\n    for item in value {\n        return Some(item);\n    }\n    None\n}"
+  },
+  "observer": {
+    "canonicalBody": "{\n    let mut bytes = [0u8, 0u8];\n    {\n        let mut cursor = stdlib::iter_mut(bytes);\n        let Some(first) = stdlib::next(cursor) else { return 91; };\n        let Some(second) = stdlib::next(cursor) else { return 92; };\n        *second = 5;\n        *first = 3;\n        if let Some(_extra) = stdlib::next(cursor) { return 93; }\n        if let Some(_extra) = stdlib::next(cursor) { return 94; }\n    }\n    (bytes[0] as I32) * 10 + (bytes[1] as I32)\n}"
+  }
+}

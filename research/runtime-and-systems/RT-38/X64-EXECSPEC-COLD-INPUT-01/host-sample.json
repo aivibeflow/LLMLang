@@ -1,0 +1,11 @@
+{
+  "run": 50592483586,
+  "artifact_id": 17352118361,
+  "artifact_sha256": "4c84f5b9ead0a7eaad74334aee2a0e9cbf818d7dbcfaa87df7caf7bf6346f301",
+  "image_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+  "docker_root": "/var/lib/docker",
+  "available_before_pull_bytes": 94523523072,
+  "available_after_pull_bytes": 90650238976,
+  "actions_qualification_step_seconds": 50,
+  "cold_execspec_runs": 0
+}

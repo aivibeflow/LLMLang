@@ -1,0 +1,20 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+  },
+  "last": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    let mut found: Option<Usize> = None;\n    while index < length {\n        if bytes[index] == needle { found = Some(index); }\n        index = index + 1;\n    }\n    found\n}"
+  },
+  "skip_first": {
+    "canonicalBody": "{\n    let mut index: Usize = 1;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+  },
+  "reference_abi": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 { return -1; }\n    let data = [((a + 1) as U8), ((b + 1) as U8), ((c + 1) as U8)];\n    let values = &data[..(n as Usize)];\n    let target = (needle + 1) as U8;\n    match pob002_native::reference(values, target) {\n        Some(index) => index as I64,\n        None => -1,\n    }\n}"
+  },
+  "last_abi": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 { return -1; }\n    let data = [((a + 1) as U8), ((b + 1) as U8), ((c + 1) as U8)];\n    let values = &data[..(n as Usize)];\n    let target = (needle + 1) as U8;\n    match pob002_native::last(values, target) {\n        Some(index) => index as I64,\n        None => -1,\n    }\n}"
+  },
+  "skip_first_abi": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 { return -1; }\n    let data = [((a + 1) as U8), ((b + 1) as U8), ((c + 1) as U8)];\n    let values = &data[..(n as Usize)];\n    let target = (needle + 1) as U8;\n    match pob002_native::skip_first(values, target) {\n        Some(index) => index as I64,\n        None => -1,\n    }\n}"
+  }
+}

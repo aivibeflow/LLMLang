@@ -1,0 +1,126 @@
+{
+  "declined_source_shapes": [
+    "wrong_comparison",
+    "wrong_guard",
+    "wrong_high_update",
+    "wrong_hit",
+    "wrong_midpoint",
+    "wrong_miss",
+    "wrong_read"
+  ],
+  "generated_sha256": "c5b3ad2978d70ac0b73f014d487f4a1a286809d6c4adce7ebeef534499faae1f",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "proof": {
+    "Search": [
+      "'LLMLang.DafnyP02.stepBounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.wholePrefixCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.indexArithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.skipFaultWitness' depends on axioms: [propext, Quot.sound]"
+    ],
+    "SignedLoop": [
+      "'LLMLang.DafnyP02.SignedLoop.safeStep' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.SignedLoop.progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.SignedLoop.runStep' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP02.SignedLoop.runSimulation' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.SignedLoop.referenceResult' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.SignedLoop.discardWitness' does not depend on any axioms",
+      "'LLMLang.DafnyP02.SignedLoop.stalledWitness' does not depend on any axioms"
+    ],
+    "Subjects": [
+      "'referenceStep' depends on axioms: [propext, Quot.sound]",
+      "'discardSubject' does not depend on any axioms",
+      "'stalledSubject' does not depend on any axioms"
+    ]
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean": "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/evidence.json": "5aa568ac692995cc8c79a6b46eb30db1fd0d1b5616621c906d6727d2650bc3a6",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/run.py": "822714a9ab8be515cf42b10ceac90d072ee8942082b4ade475093ed7bff71dfe",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/search.llmlang": "90d7c45e7fbe1b6d2b34e719ac40d347e349e9f1ec069811ea1f1ca37e39e34a",
+    "research/formal-verification/RT-07/DAFNY-P02-SIGNED-LOOP-01/SignedLoop.lean": "4baeba62c8f2e00a1c4772112f93b563653382e5de6f29ac07aeb1ac24292dc2",
+    "research/formal-verification/RT-07/DAFNY-P02-SIGNED-LOOP-01/run.py": "6b0bf9ffc58306490efef2e3c4137cfcbe3ae5933f4ee8a0d0c88151655fb94d"
+  },
+  "subjects": {
+    "discard_lower": {
+      "body_sha256": "5aee84960d883e4e207cf2749d53ad530e13b64de9dbbe97360028af0cf11635",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "ed89786ba3b6bb41e05582705830834872470eae4f07924239d9659a72430daa",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:b9d2422ffbc7e33276a1df2de693d7bc5df3a091446df3c7779bafcddf83b02c",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "implementation": "ed89786ba3b6bb41e05582705830834872470eae4f07924239d9659a72430daa",
+      "mode": "discard",
+      "signature_hash": "29626ac5393f4c176c68e2b6a64d0511915025570b41ad643d648f748bfb68a5",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "3881c5e7d76e2a5439b344e88b7b2cdf300e43cf86d34b3c2ac874a250219e6e"
+    },
+    "reference": {
+      "body_sha256": "f621baba474ba3e4fdab3167830f80abb632cf2a1419aefb1f9893da2adc629f",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "2f43a2dadf10e2dbe303a921ce5b22fa4f839a65b84ce3ce21d597f35ff1ee6a",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:60b44bec9913ae7a29df6d16d0e1922166d852da35c5f8ae9dba1d83cfccfe99",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "implementation": "2f43a2dadf10e2dbe303a921ce5b22fa4f839a65b84ce3ce21d597f35ff1ee6a",
+      "mode": "advance",
+      "signature_hash": "29626ac5393f4c176c68e2b6a64d0511915025570b41ad643d648f748bfb68a5",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "b85efba8d4aa29ecc062bee1b5fdf97a1a7b9e53ac5de293336dde19acfa3ac2"
+    },
+    "stalled_lower": {
+      "body_sha256": "ddb9a35640ec9bc40ea0b0658bb315091e920c8553adeeafb79cc94b05efc806",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "6b6b04cd8ae2300653b963ca64bc4352c146d498776f7b4851c5f0e63a497b41",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:b4abf92a6e8996095d85357d0b7495a6fa4a7796074f2c262b2a35687dcecb18",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "implementation": "6b6b04cd8ae2300653b963ca64bc4352c146d498776f7b4851c5f0e63a497b41",
+      "mode": "stall",
+      "signature_hash": "29626ac5393f4c176c68e2b6a64d0511915025570b41ad643d648f748bfb68a5",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "5bab0fbfdbc3f70eddb83810b6a16e14e52f69dceb00370eca2d0174cf14314e"
+    }
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

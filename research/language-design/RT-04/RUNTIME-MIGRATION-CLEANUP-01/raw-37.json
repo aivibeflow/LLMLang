@@ -1,0 +1,130 @@
+{
+  "baseline": "e21fd5b8690515908a767a659b11231f942bf879",
+  "body_identities": {
+    "dispose": {
+      "implementation": "e49ca84a79413f2742a4f69cea7964192e650180bbf4f777497ff1d7fb5c4c83",
+      "stored_body_sha256": "d8d082ca851808362938af42f97ee981065b6cccc3182c90fffc1556d8150390",
+      "template_sha256": "d8d082ca851808362938af42f97ee981065b6cccc3182c90fffc1556d8150390"
+    },
+    "event": {
+      "implementation": "962cca76d11d9fffcff8d89a24ad48af7afe4c5efe8c4823ee3e470cf080b00d",
+      "stored_body_sha256": "359496cca9191d385019a4d21b2af5b734195093d7e2bc36c7739da7086e0115",
+      "template_sha256": "359496cca9191d385019a4d21b2af5b734195093d7e2bc36c7739da7086e0115"
+    },
+    "main": {
+      "implementation": "c552685b78fb5b9887bd50ce4fb78864d684d3516139726da59359afe3ab0a77",
+      "stored_body_sha256": "ad5121f90f0fcdb1860248c9acf9c1a3ac5d0c7cfe2d285b7dab0be1964d1554",
+      "template_sha256": "ad5121f90f0fcdb1860248c9acf9c1a3ac5d0c7cfe2d285b7dab0be1964d1554"
+    },
+    "run_case": {
+      "implementation": "bb4b10a69b03e4ed07142bd7c6cdf7b6966fe3538175bca450ed6a145f261532",
+      "stored_body_sha256": "e91da1a585eb35879f155208f19ebb2b01e4bab87510bb1a5d75ca8c55c16bf0",
+      "template_sha256": "e91da1a585eb35879f155208f19ebb2b01e4bab87510bb1a5d75ca8c55c16bf0"
+    },
+    "worker": {
+      "implementation": "dadcca119f658aad6d39ea71a33595975448e40895fde284c4640d089aba1e86",
+      "stored_body_sha256": "1161fcf6226be957d6942b0c68f25024eed9fefea8fb757ac37fd511dd197d0e",
+      "template_sha256": "7c976a6f2a9e56310779dc87cfeda0911ba0e8962767e7342eb55a45c1063398"
+    }
+  },
+  "build": {
+    "optimize": true,
+    "snapshot_id": "46909d3fac58ae07d322d26c6635a27544124afa91a3de06edf9782852060487",
+    "target": "linux-x86_64"
+  },
+  "direct_c_import_refusal": {
+    "code": "ValidationFailed",
+    "message": "migrating_cleanup::event_c requires a synchronous C import caller"
+  },
+  "host_arch": "x86_64",
+  "maintained_sources_sha256": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/stackless_handoff_target.py": "4a1ad7c9ce19a7c292a1117975fe1d32b451710a379ff6c6ab10927bf26cebd2"
+  },
+  "native_bytes": 478000,
+  "native_sha256": "7aa5a84eab1520b9fa24b2042a562c4f5ed475aa4e63f8fe3d6a067cce681643",
+  "observations": [
+    {
+      "cleanup_attempts": 1,
+      "final_balance": [
+        8,
+        3
+      ],
+      "gate_balance": [
+        8,
+        3
+      ],
+      "gate_owned": 1,
+      "moved": 1,
+      "outstanding": 0,
+      "trace": [
+        "acquire",
+        "debit",
+        "destination",
+        "request_cancel",
+        "fail_cleanup",
+        "drop_empty",
+        "take_cancelled"
+      ]
+    },
+    {
+      "cleanup_attempts": 1,
+      "final_balance": [
+        8,
+        5
+      ],
+      "gate_balance": [
+        8,
+        3
+      ],
+      "gate_owned": 1,
+      "moved": 1,
+      "outstanding": 0,
+      "trace": [
+        "acquire",
+        "debit",
+        "destination",
+        "proceed",
+        "credit",
+        "fail_cleanup",
+        "drop_empty",
+        "take_completed"
+      ]
+    }
+  ],
+  "observer_archive_sha256": "4105280c7f7189a1a3ea19bb573d5ea280fe53f38825844a012a2ed66b22805c",
+  "observer_source_sha256": "12f806e91bb30c6e6ee71526488c35d657c2fe2b0680b32a2fd2827279e33542",
+  "prepared_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "primitive_boundaries": {
+    "builtin__task_cancel_checkpoint": "ASSUMED",
+    "builtin__task_cancel_movable_child_i64": "ASSUMED",
+    "builtin__task_completion_is_ready": "ASSUMED",
+    "builtin__task_current_cancel_requested": "ASSUMED",
+    "builtin__task_movable_child_completion": "ASSUMED",
+    "builtin__task_run_movable_scope_i64": "ASSUMED",
+    "builtin__task_submit_movable_child_i64": "ASSUMED",
+    "builtin__task_switch_worker": "ASSUMED",
+    "builtin__task_take_movable_result_i64": "ASSUMED",
+    "c_import": "ASSUMED"
+  },
+  "publication": "46909d3fac58ae07d322d26c6635a27544124afa91a3de06edf9782852060487",
+  "python": "3.12.14",
+  "reimport": "unchecked",
+  "reimport_snapshot": "46909d3fac58ae07d322d26c6635a27544124afa91a3de06edf9782852060487",
+  "sampled_scratch_bytes": 10465643,
+  "tool_sha256": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "verification_status": "ASSUMPTIONS_RECORDED"
+}

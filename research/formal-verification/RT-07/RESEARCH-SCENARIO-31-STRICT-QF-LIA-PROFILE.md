@@ -1,6 +1,7 @@
 # Research Scenario 31 — A Strict QF_LIA Relational Query Profile
 
-**Status:** Implementation design based on source audit; no code changes yet.  
+**Status:** The initial source audit proposed an implementation design. The [follow-up](#10-prototype-implementation-status-2026-11-17) records the implemented prototype and its typed query IR successor.
+
 **Date:** 2026-11-17  
 **Depends on:** Scenarios 26–30.  
 **Question:** What must be restricted or changed in the current symbolic relational prototype before its queries can safely enter the QF_LIA Logos proof-checking path?

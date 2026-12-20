@@ -1,0 +1,5 @@
+{
+  "left": {"canonicalBody": "{ return (a + b) + c; }"},
+  "right": {"canonicalBody": "{ return a + (b + c); }"},
+  "mutant": {"canonicalBody": "{ return a + (b - c); }"}
+}

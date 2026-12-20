@@ -1,0 +1,5 @@
+{
+  "observation": "The stock Lean kernel refused by rfl for Seed.exact stating exact operational verify equals true, while evaluation printed true. The compiler produced no module for this attempted theorem.",
+  "follow_up": "Separate the directly proved Boolean subject theorem derived from the exact signed unit rows from the executable Lean verifier observation on the original literal DIMACS/proof bytes. Export the named Boolean theorem for independent Nanoda recheck. The alternate root proves the satisfiable signed rows under the same root name and evaluates to refusal. The retained Boolean proof goal must fail compilation after substituting the alternate rows.",
+  "limit": "The independent theorem recheck applies to the exact Boolean formula interpretation, not to evaluation or the full operational route. A bounded source correspondence and exact executable observation remain distinct."
+}

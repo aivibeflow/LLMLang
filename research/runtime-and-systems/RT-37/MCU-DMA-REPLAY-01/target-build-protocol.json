@@ -1,0 +1,13 @@
+{
+  "id": "RT-37-MCU-DMA-REPLAY-01",
+  "follow_up": "target-build-qualification",
+  "baseline": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "scope": "Compile and statically link both STM32 replay cases from pinned vendor startup, layout and CMSIS source; audit the ESP-IDF build prerequisites without downloading a full SDK. No flashing or timing measurement.",
+  "acceptance": [
+    "Each STM32 ELF is a little-endian ARM executable with the specified Cortex-M ABI, vendor vector at 0x08000000 and a Thumb reset address matching its linked Reset_Handler.",
+    "The complete 72-byte DMA buffer, result receipts and timing fields are inside DMA-reachable main SRAM; the linker map agrees with the ELF section and symbol tables.",
+    "The linked ELF has no unresolved or dynamic dependencies. A placement control that sends the F407 DMA buffers to CCM fails the same range guard.",
+    "For ESP32, distinguish a runnable pinned Xtensa compiler from an actual ESP-IDF application build. Keep any missing exact SDK dependency and the target build unqualified."
+  ],
+  "falsifier": "Build errors, mismatched pinned sources, missing or mismatched ELF/map identities, an elided target ABI, accepted CCM placement, or an SDK availability claim without its exact checkout."
+}

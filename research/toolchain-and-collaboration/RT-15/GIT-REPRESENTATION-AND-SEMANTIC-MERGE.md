@@ -332,7 +332,7 @@ Keep the semantic merge engine independent of Git. Design toward repository-leve
 
 This document is the primary research source for repository representation and semantic diff/merge. It must be studied together with the following documents whenever Git merge, branch integration, semantic synchronization, or commit behavior is designed or changed:
 
-- [ADR-014 — Git repository representation and semantic merge](../../../draft/adr/014-git-semantic-merge.md): records the current proposed architectural direction and rejected alternatives. Its status is **Proposed**, not Accepted.
+- [ADR-014 — Git repository representation and semantic merge](../../../draft/adr/014-git-semantic-merge.md): records the accepted architecture direction and rejected alternatives. The detailed representation, conflict vocabulary, consistency check, and recovery protocols retain their own decision and validation scopes.
 - [RT-24 — Canonical Semantic Representation, Diff, and Three-Way Merge](../RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md): specifies candidate import/export laws, semantic diff classes, deterministic base/ours/theirs merge, conflict results, mapping revision separation, RT-20 CIP integration, and prototype gates.
 - [RT-24 Identity and SPG Reconciliation](../RT-24/RT-24-IDENTITY-AND-SPG-RECONCILIATION.md): reconciles the candidate merge contract with identity Studies 05–08, RT-03, the semantic dependency index, package identity, and the current executable subset. It explicitly leaves Stable Entity ID versus content-addressed identity unresolved.
 - [RT-20 — LLM Patch Planning, Caller Migration, Hash Propagation, and Verified Commit](../RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md): owns impact planning, per-call-site migrate/preserve/adapt decisions, caller versioning, hash propagation, validation/audit gates, and verified completion.
@@ -347,7 +347,7 @@ This document is the primary research source for repository representation and s
 - RT-20 owns caller-impact completeness and semantic change validation; merge must not bypass its caller migration and hash-propagation invariants.
 - RT-22 owns externally observable repository/worktree operations and their recovery contract.
 - RT-23 owns runtime coordination and the invariant that a successful LLMLang commit synchronizes the exact validated semantic snapshot and selected regular-file changes into one Git commit.
-- ADR-014 records a proposed decision; it does not supersede the detailed research contracts above.
+- ADR-014 fixes the architecture direction. The linked studies retain responsibility for their candidate protocols and technical evidence within that boundary.
 - Git merge/rebase/cherry-pick is not complete for LLMLang until the merged repository representation has been imported/reconciled, the resulting semantic state validated, and the synchronized commit protocol completed. A clean per-file merge alone is insufficient.
 
 - RT-24 owns the candidate technical contract for canonical import/export, semantic diff, three-way merge, conflict results, determinism, and its prototype/test gates. Its unresolved schema and identity assumptions remain owned by RT-05 and SPG research.

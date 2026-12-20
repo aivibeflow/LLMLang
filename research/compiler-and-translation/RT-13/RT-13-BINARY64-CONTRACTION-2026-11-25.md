@@ -41,6 +41,8 @@ A language profile that promises separate rounding must carry that requirement i
 
 The experiment covers one binary64 expression, one rounding mode and the recorded target environment. It leaves LLVM IR flag equivalence, other architectures, other rounding modes, exception state, conversions, transcendental libraries and full source-to-target correspondence open.
 
+The [typed LLMLang arithmetic follow-up](RT-13-LLMLANG-F64-ROUNDING.md) reuses these operand words and adds production verification and native observations of the original expression and a regrouped control.
+
 ## Reproduce
 
 Use Linux x86-64 with FMA, CPython 3.12.14, GCC 14.2.0, Rust 1.85.1 and OpenJDK 21.0.13 from the repository root. The Java compiler runs through the `jdk.compiler` module.

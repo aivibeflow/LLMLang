@@ -1,0 +1,128 @@
+{
+  "base_revision": "9b7f9f217621b49ed9e23bf9618d6492ed82b948",
+  "checks": {
+    "four": {
+      "drat": "-2 0\n1 0\n0\n",
+      "drat_sha256": "d027e90f95ec33e919db5f35613674e052720492ec373c64724e47eb9c766ea0",
+      "lrat_sha256": "5e40968c18e42f8af6ee4b6bd5057ef5cadd386c51b0572e8f90f55da74e1c1d",
+      "profile": "eligible",
+      "query": "p cnf 2 4\n1 2 0\n-1 2 0\n1 -2 0\n-1 -2 0\n",
+      "reference_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      },
+      "strict_prefix": "-2 0\n1 0\n0\n",
+      "strict_prefix_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      },
+      "strict_prefix_sha256": "d027e90f95ec33e919db5f35613674e052720492ec373c64724e47eb9c766ea0"
+    },
+    "implication": {
+      "drat": "2 0\nd -1 2 0\n3 0\nd -2 3 0\n0\nd -3 0\n",
+      "drat_sha256": "99da5fc48f4c48021f20d0e9a4b5372f0076715370e8d48e4724cf3e14f78364",
+      "lrat_sha256": "0df5471b4b3f5c4d1e48c4490faaab749fdd0ca21259739b96cfa012e6eca650",
+      "profile": "ending-refused",
+      "query": "p cnf 3 4\n1 0\n-1 2 0\n-2 3 0\n-3 0\n",
+      "reference_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      },
+      "strict_prefix": "2 0\nd -1 2 0\n3 0\nd -2 3 0\n0\n",
+      "strict_prefix_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      },
+      "strict_prefix_sha256": "dd39851122d282dfa53fbea3ed0a463cd5d90e4d3ee69eaa9d1ddc1459692a80"
+    },
+    "unit": {
+      "drat": "0\nd -1 0\n",
+      "drat_sha256": "79104b1dcd273e42f6f37a220ded97abe6a55927abafc99ce5c2558958f51be7",
+      "lrat_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc",
+      "profile": "ending-refused",
+      "query": "p cnf 1 2\n1 0\n-1 0\n",
+      "reference_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      },
+      "strict_prefix": "0\n",
+      "strict_prefix_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      },
+      "strict_prefix_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "controls": {
+    "four_after_empty": {
+      "profile": "ending-refused",
+      "proof": "-2 0\n1 0\n0\n0\n",
+      "proof_sha256": "20736bc4f28e9628bd94f5597acfc4448eb598ddb034af552f708c5cbfa76276",
+      "query": "four",
+      "reference_checker": null
+    },
+    "four_without_final": {
+      "profile": "ending-refused",
+      "proof": "-2 0\n1 0\n",
+      "proof_sha256": "80c333e4418461b7ed8bb64b1fccc3a96fb12420cab9954a4e94d5f3740fe5a4",
+      "query": "four",
+      "reference_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      }
+    },
+    "literal_outside_dimension": {
+      "profile": "literal-refused",
+      "proof": "2 0\n0\n",
+      "proof_sha256": "efeda76d1642d33bf3293614b796456512f3952e094d6e5e61908f8caa071e03",
+      "query": "unit",
+      "reference_checker": null
+    },
+    "malformed_line": {
+      "profile": "line-refused",
+      "proof": "unrecognized\n0\n",
+      "proof_sha256": "d3d5dc9de31366eb26d41867cb6e145bc1e00afbf8f6c9cada92e6aad0d7ef9b",
+      "query": "unit",
+      "reference_checker": null
+    },
+    "sat_wrong_query": {
+      "profile": "eligible",
+      "proof": "-2 0\n1 0\n0\n",
+      "proof_sha256": "d027e90f95ec33e919db5f35613674e052720492ec373c64724e47eb9c766ea0",
+      "query": "sat",
+      "reference_checker": {
+        "exit": 1,
+        "verdict": "NOT VERIFIED"
+      }
+    },
+    "unit_without_bytes": {
+      "profile": "text-refused",
+      "proof": "",
+      "proof_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "query": "unit",
+      "reference_checker": {
+        "exit": 0,
+        "verdict": "VERIFIED"
+      }
+    }
+  },
+  "lrat_receipt_sha256": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577",
+  "python": "3.12.14",
+  "source_url": "https://raw.githubusercontent.com/marijnheule/drat-trim/2e3b2dc0ecf938addbd779d42877b6ed69d9a985/drat-trim.c",
+  "tools": {
+    "cadical_sha256": "2a0137451efde370d67b88aec26f1e902870f095b1204b07049a103bc6bbd647",
+    "cadical_version": "2.1.2",
+    "compiler_flags": [
+      "-DNDEBUG",
+      "-O2",
+      "-o",
+      "drat-trim",
+      "drat-trim.c"
+    ],
+    "compiler_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "compiler_version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+    "drat_trim_executable_sha256": "6612fa18dac5d009caa9f921a3b2b282952e1b3c50e0bf46f8a68ffcc66f6a21",
+    "drat_trim_git_blob": "cf8a676ffcc7ef5a47124bbafc9b680a2df333e0",
+    "drat_trim_source_sha256": "d834b649f437e091597f5347f259b9f681087f89ca0844d0cee250a1a1a0c2ee"
+  }
+}

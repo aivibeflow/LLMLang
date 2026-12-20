@@ -1,0 +1,18 @@
+{
+  "raw_sha256": [
+    "3a6dff6dbc4f7d91b288611483ce7d46e15c663314e54e39349d876bc396b6d4",
+    "b066b76cfc373d0524810ac09d66d4880daf22736268c3c5d4f2b9a99f04f743"
+  ],
+  "snapshot_ids": [
+    "2445c95fb686cf940ff6fdaeb16258d4f616c13143a3ec79ac5e33a338cad302",
+    "9781f7b904198c0ae3b5f26b42abb250b41c68e0fd2d3d35953818104615a588"
+  ],
+  "changed_package_tables": [
+    "verification_runs.json"
+  ],
+  "construction_rule": "027286311221fc4056fd5ff35e8fc3603e78ef94fd2926ebcb5341b0c8b71073",
+  "wire_sha256": "28c51ec5533cfce9f099a76eabafb246af1ba46b001c1604e6eeab76044413f6",
+  "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+  "stable_direct_checker_cases": 8,
+  "stable_source_mutations": 3
+}

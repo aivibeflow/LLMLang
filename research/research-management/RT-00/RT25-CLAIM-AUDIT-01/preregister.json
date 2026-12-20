@@ -1,0 +1,20 @@
+{
+  "id": "RT25-CLAIM-AUDIT-01",
+  "study": "corpus-claim-evidence",
+  "criteria": ["c3", "c4"],
+  "baseline": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "population": "All direct Markdown documents under research/runtime-and-systems/RT-25 at the baseline, irrespective of structural warnings or inclusion in other reviews.",
+  "question": "Which material RT-25 claims can the pinned sources support, what must remain labelled as proposal or producer observation, and which selected claims survive an independent calculation from retained raw workload data?",
+  "claim_unit": "A report-specific paragraph or table row that asserts an observable result, important evidence limitation or decision-relevant recommendation. Group a table range only when evidence and falsifier are shared. Record exact blob, source line range, full GitHub URL, evidence class, source, result or unverified disposition, limitation, falsifier and decision scope.",
+  "scope_checks": [
+    "Recompute the complete direct-file population from the Git tree. Assign every report at least one source-bound claim unit without screening on structural warnings.",
+    "Independently rederive selected workload counts, disjoint denominators and boundaries from raw Linux and macOS receipts using separate arithmetic. Include timing aggregation for at least one replay, and distinguish sampled pressure or churn from ownership and compatibility.",
+    "Keep current implementation and adoption separate from dated observations. Preserve exact original pins and identify missing producer data or unmatched architecture/ABI."
+  ],
+  "falsifiers": [
+    "An omitted report, nonexistent dependent Git object, inaccurate coordinate or changed claimed statement invalidates that coverage entry.",
+    "A recomputed numerator, denominator, ordering, unit or outcome that differs from the source claim must be reported as a discrepancy.",
+    "An availability observation, explicit safety gate, historical artifact or structural warning result alone cannot supply a production adoption or end-to-end compatibility verdict."
+  ],
+  "bounds": "Read-only Git objects and archived public research evidence. No external network, live package edits, allocator installation or new general support claim."
+}

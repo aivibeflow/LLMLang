@@ -1,0 +1,274 @@
+{
+  "baseline": "15e18a3bab305f8783f38b7887ac3ced5658bc25",
+  "experiment_inputs": {
+    "bodies.json": "96534340524cd89ee4ce9464ecd324963d06ca002b932ff9df16b2b3e9ea72cc",
+    "observer.c": "57e71624fe933c70ba6aac65f8f8f92783830fc280648d4776f719370850dae7",
+    "protocol.json": "7f6a610a43ab5115025569f5465e1eec164fa3086bc3b84a038dd5b461ef5212"
+  },
+  "inputs": {
+    "draft/adr/052-ownership-and-memory-model.md": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd",
+    "draft/adr/063-structure-cleanup.md": "1324fb2fcb200833c20580c8409b2f795251e34cab6bfbf567457b6f890cf224",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "revisions": {
+    "baseline": {
+      "artifact": {
+        "bytes": 355112,
+        "sha256": "c11bd6cc51f686e0ded41fd743627fe4f04be6f96a04fc1c6030fa3d03cb702f"
+      },
+      "build": {
+        "optimize": true,
+        "snapshot_id": "26b4bd1cc64855bdc0c6cf67e35ab25404c603b91a121971b71ad5bb96f64576",
+        "target": "linux-x86_64"
+      },
+      "build_verification": "unchecked",
+      "observations": {
+        "0": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 0
+          },
+          "returncode": 17,
+          "trace": [
+            10,
+            20,
+            31,
+            101,
+            201,
+            40,
+            109,
+            209
+          ]
+        },
+        "1": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 1
+          },
+          "returncode": 101,
+          "trace": [
+            10,
+            20,
+            31,
+            102,
+            120,
+            109,
+            209
+          ]
+        },
+        "2": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 1
+          },
+          "returncode": 101,
+          "trace": [
+            10,
+            20,
+            60,
+            101,
+            201,
+            109,
+            209
+          ]
+        },
+        "3": {
+          "diagnostics": {
+            "aborting": 1,
+            "double_panic": 1,
+            "overflow": 2
+          },
+          "returncode": -6,
+          "trace": [
+            10,
+            20,
+            60,
+            102,
+            120
+          ]
+        }
+      },
+      "reimport_verification": "unchecked",
+      "subjects": {
+        "owner": "077c4bdf60676b4fd66cb32067b51dbb3b875af5d7b552df5111024a53bae73c",
+        "selected_cleanup": {
+          "arch": "",
+          "implHash": "79968d62e211d2fd696516da548765ef6dd063d2482c9a0015d2d32658c4f1e8",
+          "interfaceHash": "a7f81823cad0cf86423d92833422441012c218f64f89bda32b3b33945cf8db03",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "sources": {
+          "dispose": {
+            "canonicalBody": "{\n    drop_panic_paths::event(self.tag + 100i32);\n    if self.tag == 2i32 {\n        drop_panic_paths::event(120i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(self.tag + 200i32);\n}",
+            "implementation": "79968d62e211d2fd696516da548765ef6dd063d2482c9a0015d2d32658c4f1e8"
+          },
+          "event": {
+            "canonicalBody": "{ drop_panic_paths::event_c(operation) }",
+            "implementation": "d2afeb071fb3d010fcc1ac1c08ca5fc2c98ac8aa3f486401b4ea46f9cfe3d18c"
+          },
+          "inner": {
+            "canonicalBody": "{\n    drop_panic_paths::event(20i32);\n    if mode >= 2i32 {\n        drop_panic_paths::event(60i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(31i32);\n    return 17i32;\n}",
+            "implementation": "64bb4a10695d1fefd4d07a27651c74e16afe648679b8be05ac8e2cc955957469"
+          },
+          "main": {
+            "canonicalBody": "{ let mode = drop_panic_paths :: event (1i32) ; let witness = Record_077c4bdf60676b4fd66cb32067b51dbb3b875af5d7b552df5111024a53bae73c { tag : 9i32 } ; let tag = if mode == 1i32 || mode == 3i32 { 2i32 } else { 1i32 } ; let moved = Record_077c4bdf60676b4fd66cb32067b51dbb3b875af5d7b552df5111024a53bae73c { tag : tag } ; drop_panic_paths :: event (10i32) ; let result = drop_panic_paths :: inner (moved , mode) ; drop_panic_paths :: event (40i32) ; if witness . tag == 9i32 { return result ; } 99i32 }",
+            "implementation": "8aab6450e1c71b99031695ad014833f5adf674a34c9f10b1b93d956a33b1ca49"
+          }
+        }
+      },
+      "verification_attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "1753608bb68aa54c4aa0f891f292dcc44cc795033bfac8c579562a5b2a115976",
+            "kind": "body_conformance",
+            "obligation_hash": "9d717f55b525f330535b738398a4877c659cb6842f409cb1943b289394d056fb",
+            "verification_context_hash": "4a0422e815edd9e42007a36aa13fa3560658837af6fddd899c24ea28ec986cec"
+          },
+          "status": "ASSUMED"
+        }
+      ],
+      "verification_report": "ASSUMPTIONS_RECORDED"
+    },
+    "revised": {
+      "artifact": {
+        "bytes": 355112,
+        "sha256": "a154e6688a5f041ee16651b71b67eb5d10385d69e1dd7df7d7d3825b7dd00ff6"
+      },
+      "build": {
+        "optimize": true,
+        "snapshot_id": "d1dda11ce849193397bc58efae759ee7b3fc8f74a4596e68ee6c505d98911f3d",
+        "target": "linux-x86_64"
+      },
+      "build_verification": "unchecked",
+      "observations": {
+        "0": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 0
+          },
+          "returncode": 17,
+          "trace": [
+            10,
+            20,
+            31,
+            101,
+            201,
+            40,
+            109,
+            209
+          ]
+        },
+        "1": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 0
+          },
+          "returncode": 17,
+          "trace": [
+            10,
+            20,
+            31,
+            102,
+            202,
+            40,
+            109,
+            209
+          ]
+        },
+        "2": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 1
+          },
+          "returncode": 101,
+          "trace": [
+            10,
+            20,
+            60,
+            101,
+            201,
+            109,
+            209
+          ]
+        },
+        "3": {
+          "diagnostics": {
+            "aborting": 0,
+            "double_panic": 0,
+            "overflow": 1
+          },
+          "returncode": 101,
+          "trace": [
+            10,
+            20,
+            60,
+            102,
+            202,
+            109,
+            209
+          ]
+        }
+      },
+      "reimport_verification": "unchecked",
+      "subjects": {
+        "owner": "077c4bdf60676b4fd66cb32067b51dbb3b875af5d7b552df5111024a53bae73c",
+        "selected_cleanup": {
+          "arch": "",
+          "implHash": "f88380be11c6c274ff53cfdd12436257a864805f4a2f6ea063e0fc3af71af6e7",
+          "interfaceHash": "a7f81823cad0cf86423d92833422441012c218f64f89bda32b3b33945cf8db03",
+          "os": "",
+          "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+        },
+        "sources": {
+          "dispose_revised": {
+            "canonicalBody": "{\n    drop_panic_paths::event(self.tag + 100i32);\n    if self.tag == 7i32 {\n        drop_panic_paths::event(120i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(self.tag + 200i32);\n}",
+            "implementation": "f88380be11c6c274ff53cfdd12436257a864805f4a2f6ea063e0fc3af71af6e7"
+          },
+          "event": {
+            "canonicalBody": "{ drop_panic_paths::event_c(operation) }",
+            "implementation": "d2afeb071fb3d010fcc1ac1c08ca5fc2c98ac8aa3f486401b4ea46f9cfe3d18c"
+          },
+          "inner": {
+            "canonicalBody": "{\n    drop_panic_paths::event(20i32);\n    if mode >= 2i32 {\n        drop_panic_paths::event(60i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(31i32);\n    return 17i32;\n}",
+            "implementation": "64bb4a10695d1fefd4d07a27651c74e16afe648679b8be05ac8e2cc955957469"
+          },
+          "main": {
+            "canonicalBody": "{ let mode = drop_panic_paths :: event (1i32) ; let witness = Record_077c4bdf60676b4fd66cb32067b51dbb3b875af5d7b552df5111024a53bae73c { tag : 9i32 } ; let tag = if mode == 1i32 || mode == 3i32 { 2i32 } else { 1i32 } ; let moved = Record_077c4bdf60676b4fd66cb32067b51dbb3b875af5d7b552df5111024a53bae73c { tag : tag } ; drop_panic_paths :: event (10i32) ; let result = drop_panic_paths :: inner (moved , mode) ; drop_panic_paths :: event (40i32) ; if witness . tag == 9i32 { return result ; } 99i32 }",
+            "implementation": "8aab6450e1c71b99031695ad014833f5adf674a34c9f10b1b93d956a33b1ca49"
+          }
+        }
+      },
+      "verification_attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "1753608bb68aa54c4aa0f891f292dcc44cc795033bfac8c579562a5b2a115976",
+            "kind": "body_conformance",
+            "obligation_hash": "43e489a24a13905a791498d64fc6977bb62aac2f05243fcfe770cad140697de3",
+            "verification_context_hash": "ac2793e4d2d2241a59645f8e42bcaf92777764c18e8443a515faeb3b86f10b42"
+          },
+          "status": "ASSUMED"
+        }
+      ],
+      "verification_report": "ASSUMPTIONS_RECORDED"
+    }
+  },
+  "runtime": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

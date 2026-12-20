@@ -1,0 +1,45 @@
+{
+  "additional_tex_indirect_reads": [
+    "spec/abstract/document/gitrev.tex"
+  ],
+  "baseline": "61966419d6d19a4ebca4a84beba93a5bbebcffd9",
+  "criterion": "open",
+  "document_payload_bytes_each": [
+    305689,
+    305690
+  ],
+  "exact_matched_ExecSpec_paths": 75,
+  "generated_direct_documents": 2,
+  "negative_controls_refused": [
+    "crossed_root_locator",
+    "missing_declared_file"
+  ],
+  "normalized_ExecSpec_paths": [
+    "spec/machine/X64/Kernel_Config.thy"
+  ],
+  "proof_sessions_executed": 0,
+  "raw_generated_equal": [
+    "spec/abstract/document/VERSION.tex",
+    "spec/abstract/document/gitrev.tex"
+  ],
+  "raw_root_locator_path_sensitive": "spec/abstract/document/git-root.tex",
+  "receipt_sha256": [
+    "44ec8c191d059733e69f9f6219ee98662bb47cb4b7b8154b285fd02f7dc07a1e",
+    "fc182a73f10b270e26d7638d4f228a21ef38af4027d052de1d88706ca03e2a54"
+  ],
+  "root_direct_documents": 14,
+  "root_direct_theories": 3,
+  "run_costs": [
+    {
+      "cpu_seconds": 16.838807,
+      "elapsed_ns": 18475855815,
+      "maximum_child_rss_kib": 21344
+    },
+    {
+      "cpu_seconds": 16.667512000000002,
+      "elapsed_ns": 18524756252,
+      "maximum_child_rss_kib": 21308
+    }
+  ],
+  "tracked_direct_documents": 12
+}

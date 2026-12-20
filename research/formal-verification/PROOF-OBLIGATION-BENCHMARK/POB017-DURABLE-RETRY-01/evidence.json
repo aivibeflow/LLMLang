@@ -1,0 +1,282 @@
+{
+  "case_sha256": "8f934e6108da13cb3de3f3419ec94556ad26784e7c7b5d6d75aade148dafdc05",
+  "history_sha256": "6962f77a3e48b87d68f7f56138efcda673be3ddbd2ecb7553194bfed69e0b8a4",
+  "python": "3.12.14",
+  "routes": {
+    "admitted": {
+      "disposition": "published",
+      "native": [
+        {
+          "artifact_sha256": "07ed6357d97145d0d9208942ddb2121122c02d55441c0605fc117e3f1886bba4",
+          "optimize": false,
+          "results": {
+            "cardinality": {
+              "deliveries": 98,
+              "differing_credit_prefixes": 0,
+              "differing_histories": 0,
+              "histories": 31,
+              "recovered_replies": 32,
+              "withheld": 32
+            },
+            "guarded": {
+              "deliveries": 98,
+              "differing_credit_prefixes": 0,
+              "differing_histories": 0,
+              "histories": 31,
+              "recovered_replies": 32,
+              "withheld": 32
+            }
+          }
+        },
+        {
+          "artifact_sha256": "d39b445a734179627abf8e9f203b904a3d7be8b504dd7612c57f41648fd13bf8",
+          "optimize": true,
+          "results": {
+            "cardinality": {
+              "deliveries": 98,
+              "differing_credit_prefixes": 0,
+              "differing_histories": 0,
+              "histories": 31,
+              "recovered_replies": 32,
+              "withheld": 32
+            },
+            "guarded": {
+              "deliveries": 98,
+              "differing_credit_prefixes": 0,
+              "differing_histories": 0,
+              "histories": 31,
+              "recovered_replies": 32,
+              "withheld": 32
+            }
+          }
+        }
+      ],
+      "proof": {
+        "checks": {
+          "cardinality": {
+            "admitted_points": 10,
+            "body": "verified",
+            "mismatches": [],
+            "procedure": "body_function_e283f784d305c61a726d88f35623ac3f6233d1b0764641fd7438cb3c7a591335",
+            "refinement": "verified"
+          },
+          "guarded": {
+            "admitted_points": 10,
+            "body": "verified",
+            "mismatches": [],
+            "procedure": "body_function_96bf2286f69479a06dca17678195ebcf6ae0fae64fc513ba723ab5679bb6a31d",
+            "refinement": "verified"
+          }
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "wire_sha256": "53ba66ddf039c9caed6d4db040dded8f7850ec8364dd9ba8199298ba5062e6b8"
+      },
+      "subjects": {
+        "cardinality": {
+          "implementation": "f6f7a132a3baec49a96deb459dcb7b551bf48fc157fdd853946f3f9630eed311",
+          "public_contract": "deab0c01a09c39f333b428ddb0faa7918ae6897f2bae214d7f05df12396ef228",
+          "signature": "b98bd5c75a8ba721bcd5d0a19e48144cbfa3fae1f5d949dc4d2ea282dcd93828"
+        },
+        "guarded": {
+          "implementation": "286ecda631008e79aecb0aab4977c5f059a35e04d9e94df42601be67a9ed4d74",
+          "public_contract": "deab0c01a09c39f333b428ddb0faa7918ae6897f2bae214d7f05df12396ef228",
+          "signature": "b98bd5c75a8ba721bcd5d0a19e48144cbfa3fae1f5d949dc4d2ea282dcd93828"
+        }
+      }
+    },
+    "plain_control": {
+      "disposition": "published",
+      "native": [
+        {
+          "artifact_sha256": "b6deecdf7309ef9ff596f6f4d8464bc6f5ad087a87063e8b032771b20c50a57b",
+          "optimize": false,
+          "results": {
+            "increment_every": {
+              "deliveries": 98,
+              "differing_credit_prefixes": 54,
+              "differing_histories": 26,
+              "histories": 31,
+              "recovered_replies": 32,
+              "withheld": 32
+            }
+          }
+        },
+        {
+          "artifact_sha256": "03aca969210e69a36bd71ee84ccd8de30adac43bd5833fcb4357085cfdfc8ff1",
+          "optimize": true,
+          "results": {
+            "increment_every": {
+              "deliveries": 98,
+              "differing_credit_prefixes": 54,
+              "differing_histories": 26,
+              "histories": 31,
+              "recovered_replies": 32,
+              "withheld": 32
+            }
+          }
+        }
+      ],
+      "proof": {
+        "ok": true,
+        "status": "NO_OBLIGATIONS"
+      },
+      "subjects": {
+        "increment_every": {
+          "implementation": "bba3bb5d8e983af8dfd106eb29e149e08b98600210dbb5f9e4802ca6dd53b149",
+          "public_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "b98bd5c75a8ba721bcd5d0a19e48144cbfa3fae1f5d949dc4d2ea282dcd93828"
+        }
+      }
+    },
+    "refused": {
+      "disposition": "VerificationFailed",
+      "proof": {
+        "checks": {
+          "increment_every": {
+            "admitted_points": 10,
+            "body": "error",
+            "mismatches": [
+              [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ]
+              ],
+              [
+                [
+                  1,
+                  1,
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            ],
+            "procedure": "body_function_485281e423879ac24a59a9f020da4433b6eeceace6393aa9ba2ea5790d299035",
+            "refinement": "verified",
+            "witness": {
+              "arguments": {
+                "a": 1,
+                "b": 0,
+                "credit": 1,
+                "key": 0,
+                "prior": 1
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 17
+              },
+              "status": "confirmed-source"
+            }
+          }
+        },
+        "ok": false,
+        "status": "REJECTED",
+        "wire_sha256": "3d3f9c96ab9df6f8ed0bc326785abda3ad65ce4e820a4e82f71c8eb1772c3877"
+      },
+      "subjects": {
+        "increment_every": {
+          "implementation": "180f7539913383307b58f22168c72f7136cc5af60d3267e7b869eec388e5a9f6",
+          "public_contract": "deab0c01a09c39f333b428ddb0faa7918ae6897f2bae214d7f05df12396ef228",
+          "signature": "b98bd5c75a8ba721bcd5d0a19e48144cbfa3fae1f5d949dc4d2ea282dcd93828"
+        }
+      }
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sqlite_source": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "sqlite_version": "3.53.1",
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

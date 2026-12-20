@@ -1,0 +1,5 @@
+{
+  "signature": "(priority: I64, head: I64, second: I64, state: I64) -> I64",
+  "body": "{\n    total_scalar({\n        if priority == -1i64 { return 0i64; }\n        if priority < 0i64 { return -1i64; }\n        if priority > 255i64 { return -1i64; }\n        if head <= 0i64 { return -1i64; }\n        if state == 1i64 { return head; }\n        if state == 2i64 { return head; }\n        return -1i64;\n    })\n}",
+  "postcondition": "(priority == -1 and result == 0) or (priority >= 0 and priority <= 255 and head > 0 and (state == 1 or state == 2) and result == head) or (priority != -1 and (priority < 0 or priority > 255 or head <= 0 or (state != 1 and state != 2)) and result == -1)"
+}

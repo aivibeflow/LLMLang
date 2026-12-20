@@ -1,0 +1,79 @@
+{
+  "study_id": "contract-corpus-routing",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "experiment_id": "TOOLCHAIN-ROUTING-01",
+  "baseline": "ab2087a6f6c99d8c67ec77f472aad56d7433a023",
+  "profile": "Ordinary Toolchain legacy edition 2.5.8.1.1, scalar I64 hosted functions, two exact development benchmark cases, Boogie and Z3 comparison, no new verifier or solver, no changes to production gates.",
+  "cases": {
+    "POB-013": {
+      "domain": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "accept": [
+        0,
+        1,
+        2
+      ],
+      "mutant_accept": [],
+      "witness": 0
+    },
+    "POB-024": {
+      "domain": [
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "accept": [
+        0,
+        1,
+        2
+      ],
+      "mutant_accept": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "witness": 3
+    }
+  },
+  "assertions": {
+    "A": "Both initial projections generate proof rows for the exact claimed body contracts and use the linked Boogie/Z3 route. Claim checks and finite truth tables agree. Wrong query binding, any reject-everything admission or a missing checked positive witness falsifies the scope.",
+    "B": "The reject-all and drop-upper-bound mutants produce independently confirmed disagreements and are refused by required commit. A disjoint reported witness or successful commit falsifies the expectation.",
+    "C": "An equivalent but untranslatable POB-024 rewrite retains a source oracle, causes a named unsupported required obligation with no successful proof for that replacement, and prevents publication. The unchanged POB-013 sibling continues to have a positive verified result; borrowing the sibling proof would falsify partial-route isolation.",
+    "D": "The exact prior successful POB-024 evidence exists in the same catalog, but its identity differs from the blocked replacement. Preview and commit both refuse, with no new admitted snapshot and the workspace left open. Accepting the new identity using prior or sibling evidence falsifies this boundary."
+  },
+  "revision_matrix": [
+    "reference",
+    "empty_accept",
+    "dropped_upper",
+    "loop_unsupported",
+    "foreign_partial",
+    "foreign_unsupported"
+  ],
+  "horizon": "A finite development-fixture correspondence observation. The two cases cannot establish full benchmark coverage.",
+  "unsupported_route_amendment": {
+    "recorded_after": "The equivalent loop was refused during apply_change_set at its mutable binding, ahead of verifier routing.",
+    "before": "Any evaluation of the replacement foreign binding.",
+    "change": "Preserve the exact authoring refusal. Use an exact Linux x86-64 C import with no provided behavior rules at the same strong public interface. Compare its actual seven input results with the finite oracle outside Toolchain publication. Predict public_refinement unsupported on the exact selected target while a sibling and prior portable proof remain verified."
+  },
+  "partial_route_amendment": {
+    "recorded_after": "The first strong foreign-binding route produced the predicted unsupported refinement with positive scalar siblings.",
+    "before": "Any execution of the new partial publication control.",
+    "change": "First admit the same C import only under a plain interface and require a literal PARTIALLY_VERIFIED status plus only ASSUMED foreign conformance. Then re-open it and add an exact target binding at the strong POB-024 interface, with the same implementation identity. The old portable proof, same-provider assumption, verified siblings and compiled provider truth table may not discharge the strong new refinement."
+  }
+}

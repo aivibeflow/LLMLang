@@ -1,0 +1,91 @@
+{
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "calls_per_sample": 4596000,
+  "negative_mismatches_per_mode_per_seed": {
+    "aot_O0": 3661,
+    "aot_O3": 3661,
+    "orc_O3": 3661
+  },
+  "profiles": {
+    "aot_O0": {
+      "aot_preparation_ns": {
+        "max": 122855803,
+        "median": 118911693.0,
+        "min": 114967583,
+        "samples": 2
+      },
+      "warm_ns": {
+        "max": 35470030,
+        "median": 30855649.5,
+        "min": 29547133,
+        "samples": 14
+      },
+      "warm_ns_per_call": {
+        "max": 7.717587032201915,
+        "median": 6.713587793733682,
+        "min": 6.4288801131418625,
+        "samples": 14
+      },
+      "whole_process_ns": {
+        "max": 57565354,
+        "median": 51356585.5,
+        "min": 48994268,
+        "samples": 14
+      }
+    },
+    "aot_O3": {
+      "aot_preparation_ns": {
+        "max": 85355142,
+        "median": 82953638.5,
+        "min": 80552135,
+        "samples": 2
+      },
+      "warm_ns": {
+        "max": 43610378,
+        "median": 28905370.0,
+        "min": 27063721,
+        "samples": 14
+      },
+      "warm_ns_per_call": {
+        "max": 9.488768059181897,
+        "median": 6.2892449956483905,
+        "min": 5.888538076588338,
+        "samples": 14
+      },
+      "whole_process_ns": {
+        "max": 76841102,
+        "median": 48902341.0,
+        "min": 45209967,
+        "samples": 14
+      }
+    },
+    "orc_O3": {
+      "materialization_ns": {
+        "max": 12435161,
+        "median": 7805398.0,
+        "min": 7069861,
+        "samples": 14
+      },
+      "warm_ns": {
+        "max": 56204908,
+        "median": 31994789.5,
+        "min": 29964089,
+        "samples": 14
+      },
+      "warm_ns_per_call": {
+        "max": 12.229092254134029,
+        "median": 6.961442449956484,
+        "min": 6.5196016100957355,
+        "samples": 14
+      },
+      "whole_process_ns": {
+        "max": 107634565,
+        "median": 77760172.0,
+        "min": 74378466,
+        "samples": 14
+      }
+    }
+  },
+  "total_timed_calls": 193032000,
+  "whole_process_samples": 42
+}

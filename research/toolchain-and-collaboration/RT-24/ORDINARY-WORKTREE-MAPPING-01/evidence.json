@@ -1,0 +1,50 @@
+{
+  "alias_tree_stable_across_fresh_authoring": false,
+  "archive_process_cuts_total": 84,
+  "archived_history_scheme_pairs_compared": 9,
+  "criterion": "c2",
+  "equal_tree_after_recreation_within_each_replay": true,
+  "fresh_git_clones": 2,
+  "incompatible_retarget": {
+    "attempted_callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+    "attempted_caller": "901fc003be900f67f8985194629bbd64c69b58c41acab186daacc66030dfd9a8",
+    "code": "VerificationFailed",
+    "failure_kinds": [
+      "provider-guarantee"
+    ],
+    "required_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+  },
+  "native_combined_interruption_recovery_observations": 0,
+  "ordinary_cohort_history_count": 3,
+  "ordinary_package_versions": [
+    {
+      "caller_edge_stable_across_fresh_authoring": true,
+      "changed_export_files": [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "exact_import_recovered_within_each_replay": true,
+      "run_row_count_per_replay": 10,
+      "run_rows_equal_except_checked_at_and_run_id": true,
+      "snapshot_stable_across_fresh_authoring": false,
+      "version": "1.0.0"
+    },
+    {
+      "caller_edge_stable_across_fresh_authoring": true,
+      "changed_export_files": [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "exact_import_recovered_within_each_replay": true,
+      "run_row_count_per_replay": 12,
+      "run_rows_equal_except_checked_at_and_run_id": true,
+      "snapshot_stable_across_fresh_authoring": false,
+      "version": "2.0.0"
+    }
+  ],
+  "registry_study_id": "snapshot-mapping-recovery",
+  "server_source_commit": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "source_commit": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8"
+}

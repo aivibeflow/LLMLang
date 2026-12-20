@@ -1,0 +1,61 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "boot": {
+    "cpu": "corei7_haswell_4770",
+    "memory_mib": 256,
+    "parallel_processes": 3,
+    "passive_after_kernel_sipi_seconds": 8,
+    "user_marker": "0x4c4c4d4c50433939",
+    "user_rip": "0x40000a",
+    "vcpu": 2,
+    "wall_limit_seconds": 85
+  },
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "id": "RT38-PC99-APIC-OBSERVER-01",
+  "inputs": {
+    "PC99-COMBINED-MANIFEST-01/audit.py": "493edd42d5e0cd44f0bf408a034ecd113f2aa832c4f33dcae4066999d12afa89",
+    "PC99-COMBINED-MANIFEST-01/check.py": "61ce85f0657e341be5a67c76c9bd0985e17a8b4cb6cb08bbcef54048b39c87a0",
+    "PC99-COMBINED-MANIFEST-01/coarse-observation.json": "b80c3d76bf3d1a9cec2d7e0e36e296e3168f1924aa4084ceab3376839e19a4d3",
+    "PC99-COMBINED-MANIFEST-01/observer-protocol.json": "4dc013c292bc5faf6b40d968636792950491dfe97b62cf6c999248dc37118a13",
+    "PC99-COMBINED-MANIFEST-01/protocol.json": "fc7f1cfeb7562dc307312142987cac4d0706c5c523044fe70868b4d26c89fcb5",
+    "PC99-COMBINED-MANIFEST-01/raw-observation.json": "d65681ef5bc8becc46829f8708147b397601a4876b3b4b1f85d9b6de55f08e46",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a",
+    "X64-PROFILE-COMPOSITION-AUDIT-01/evidence.json": "b120d3bd01e424d62f365f0882788984a6496b7a849646d224f0dcad71faa963"
+  },
+  "limits": "One Bochs build/topology and fixed ordinary inert media. No live guest launches, device operations, debugger writes or attacks. The existing QEMU TCG fixture lacks the required PCID and no KVM device is available; use a second emulator only if the exact prior route already supplies all required features.",
+  "modes": {
+    "combined": [
+      "passive",
+      "user-only",
+      "ap-one-stop",
+      "vtd-one-stop"
+    ],
+    "verification-control": [
+      "passive",
+      "user-only"
+    ]
+  },
+  "question": "Does the exact combined boot deliver kernel INIT/reset/SIPI in the same order under passive Bochs logging and under a user-endpoint-only, one-pre-AP-stop or one-early-VT-d-stop debugger? Which narrower protocol is sufficient to reproduce the endpoint and which observation boundaries remain open?",
+  "repeats": 2,
+  "study": "x64-m7-combined-profile",
+  "subject": {
+    "combined": "fbf0770559f38bb4afd628c86bbaa023b7c19a6ef658539b7a048158f31e8df4",
+    "verification-control": "b9bfdc2c46d1ea1d9aa705853a72d4c3eb763e780b9a46ee0b42e4a7fd3e2cb3"
+  },
+  "tests": {
+    "attribution": "Decode the last kernel candidate INIT/SIPI and recorded CPU1 reset, wait and startup vector from raw Bochs lines, distinguishing the earlier BIOS trampoline. Compare ordering and terminal identities across repeated modes. If one stop suffices to change both the ordering and user endpoint, report sufficiency for this fixture, with no general causal or timing claim.",
+    "falsifiers": "Reject firmware-trampoline credit, conflating a same-tick or rejected SIPI and acceptance, or asserting passive user state without evidence. Report changed or inconclusive outcomes if timestamps/order or repeated endpoint results disagree.",
+    "identity": "Rebuild both exact previous ELFs with pinned sources and tools. Lock identical ISO bytes, same padded inert module and topology for every observer repeat of a profile.",
+    "minimal": "The first debugger mode sets only the inert user endpoint. The other modes set that endpoint plus exactly one ordinary breakpoint at linked start_boot_aps or the zero-unit VT-d branch respectively. After a preliminary stop verify the linked opcode and continue with no stepping, memory writes, hardware modification or altered guest payload.",
+    "passive": "Do not request a debugger or set any execution stops. Preserve Bochs log chronology and serial GRUB handoff. Sample through the fixed post-SIPI or wall window. Count successful reset-vector acceptance only from the logged CPU1 start at 0100, never infer linked AP C entry, CPL or user state from passive logs."
+  },
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

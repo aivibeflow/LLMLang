@@ -1,0 +1,19 @@
+{
+  "git_lfs_object": {
+    "size": 60816028,
+    "sha256": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "pointer_git_blob": "04adc9e042e7f6dbfab3a4587eebd9dba1bfe00a",
+    "routes": [
+      ["JLucGauvrit/Inference-HW", "86717a2ce87aacdaff365418dff45bad4f968c17", "model/stories15M.bin"],
+      ["Xavier-86/llama2.cpp", "80b5592990184f7f34c1bc4c6ae802bffafc75b2", "models/stories15M.bin"]
+    ],
+    "exact_object_retrieval": "standard Git LFS endpoint of the first public source",
+    "comparison": "Both public Git blob pointers matched byte for byte. The first source tree resolves the pinned pointer and its LFS content matches exact length and digest."
+  },
+  "runner": {
+    "repository": "karpathy/llama2.c",
+    "source_revision": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+    "run.c_git_blob": "2fcd687a7cb637c1a3e503d3e32de336f5b7edb9",
+    "tokenizer.bin_git_blob": "e6c1b23ec0c18ebfd7162ef838a77d559b7e3316"
+  }
+}

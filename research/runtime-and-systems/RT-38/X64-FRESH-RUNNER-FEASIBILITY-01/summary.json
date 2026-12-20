@@ -1,0 +1,75 @@
+{
+  "archived_layers": [
+    {
+      "compressed_bytes": 29726011,
+      "last_member_isize_residue_bytes": 80636416
+    },
+    {
+      "compressed_bytes": 74226919,
+      "last_member_isize_residue_bytes": 171142144
+    },
+    {
+      "compressed_bytes": 3661,
+      "last_member_isize_residue_bytes": 25088
+    },
+    {
+      "compressed_bytes": 32,
+      "last_member_isize_residue_bytes": 1024
+    },
+    {
+      "compressed_bytes": 1226084247,
+      "last_member_isize_residue_bytes": 1228483584
+    },
+    {
+      "compressed_bytes": 1234983766,
+      "last_member_isize_residue_bytes": 2322031616
+    }
+  ],
+  "coexisting_representation_sum_bytes": 6367344508,
+  "compressed_bytes": 2565024636,
+  "independent_x64_session_runs": 0,
+  "last_member_tar_stream_residue_total_bytes": 3802319872,
+  "local_snapshot": {
+    "base": "a24fdf26c692a16b28a4fa6db61fbf90ddb3a4e7",
+    "commands": [
+      "df -B1 /workspace /dev/shm",
+      "cat /sys/fs/cgroup/memory.max",
+      "uname -m",
+      "docker version --format '{{.Server.Os}}/{{.Server.Arch}} {{.Server.Version}}'",
+      "docker image ls --format '{{.Repository}}:{{.Tag}}'",
+      "docker info --format '{{.DockerRootDir}}'",
+      "command -v isabelle"
+    ],
+    "docker_images": [],
+    "docker_root": "/home/dockerd/.local/share/docker",
+    "docker_server": "linux/amd64 29.9.2",
+    "host": "x86_64",
+    "isabelle_on_path": false,
+    "memory_cgroup_limit_bytes": 17179869184,
+    "shm_available_bytes": 9466089472,
+    "workspace_available_bytes": 363200512
+  },
+  "public_runner_contract": {
+    "ram_label": "16 GB",
+    "ssd_label": "14 GB",
+    "vcpu": 4,
+    "wall_hours": 6
+  },
+  "rejected_controls": 3,
+  "release_projects": {
+    "HOL": "ab03cec5200c8b23f9ba60c5cea958cfcd0cd158",
+    "graph-refine": "33d94bbdd6448ada368d4d925935e8cfdf7d93b4",
+    "isabelle": "refs/tags/Isabelle2025-2",
+    "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+    "polyml": "bf2020d077bfbb1c5911dcef20bd275c95da7162",
+    "seL4": "62e345c240a15671484530b4e6e069ce266c28d7"
+  },
+  "upstream_cpu_abort_budgets_seconds": {
+    "AInvs": 14400,
+    "CBaseRefine": 28800,
+    "CKernel": 28800,
+    "CRefine": 36000,
+    "CSpec": 14400,
+    "Refine": 28800
+  }
+}

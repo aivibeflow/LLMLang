@@ -1,0 +1,166 @@
+{
+  "architecture": "x86_64",
+  "proof": [
+    "'LLMLang.DafnyP05.countEntries' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.DafnyP05.childPositions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LLMLang.DafnyP05.safeAdditions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LLMLang.DafnyP05.asU64' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.DafnyP05.wrongChildWitness' does not depend on any axioms"
+  ],
+  "python": "3.12.14",
+  "runs": {
+    "reference": {
+      "native": {
+        "0": {
+          "cases": 4122,
+          "counts_sha256": "432ee214c051ed8cd962cfdb251e010b047e31a76dd930426542d28068b7b808",
+          "deep_inputs": 10,
+          "first_wrong_count": null,
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 0
+        },
+        "3": {
+          "cases": 4122,
+          "counts_sha256": "432ee214c051ed8cd962cfdb251e010b047e31a76dd930426542d28068b7b808",
+          "deep_inputs": 10,
+          "first_wrong_count": null,
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 0
+        }
+      },
+      "subject": {
+        "behavioral_checks": 0,
+        "boundary": {
+          "calls": [
+            {
+              "callee_impl_hash": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+              "caller_impl_hash": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "29c51a3b19359d1d6217695fa8561f19a0d55d8b06a00cadde5f0a3ab4604e93",
+              "verification_context_hash": "cda55a52f3e92e925c834d40dc1aac0850c02204847c499bead17e296f8f7038"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:d3934b3965232f8786ad59116076517b0c1d6c906a177c885b7887027487869a",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "callee_edge": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+        "identities": {
+          "count": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+          "count_api": "a1382b827d2281364ca81843fb64eed8211b503d86776aa593aa6f609afe774f",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject_sha256": "2d0a8c61840469e6cf5719ecc300022f880f65496da9800edda58d2f973cc925"
+      }
+    },
+    "wrong_child": {
+      "native": {
+        "0": {
+          "cases": 4122,
+          "counts_sha256": "cc8c7e8e0ce54e2496fc6b524f2ccc835723b64603acd27a5339e66157b9da61",
+          "deep_inputs": 10,
+          "first_wrong_count": {
+            "cells": [
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "expected": 2,
+            "observed": 1,
+            "root": 1
+          },
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 3934
+        },
+        "3": {
+          "cases": 4122,
+          "counts_sha256": "cc8c7e8e0ce54e2496fc6b524f2ccc835723b64603acd27a5339e66157b9da61",
+          "deep_inputs": 10,
+          "first_wrong_count": {
+            "cells": [
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "expected": 2,
+            "observed": 1,
+            "root": 1
+          },
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 3934
+        }
+      },
+      "subject": {
+        "behavioral_checks": 0,
+        "boundary": {
+          "calls": [
+            {
+              "callee_impl_hash": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+              "caller_impl_hash": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "dd39b42050b390f49973c5d886c4c93c2a8afc9ad4a996b1a527e7e7e8f9a3b4",
+              "verification_context_hash": "631f0042f6f505f399525940a9fd1d760eb81ba95c9bc2987c24d08bcff42679"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:fa1e8b31c8c02d74338d8fb6627fa30653e598a7bdb94e5b8937fe69590ed599",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "callee_edge": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+        "identities": {
+          "count": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+          "count_api": "a1382b827d2281364ca81843fb64eed8211b503d86776aa593aa6f609afe774f",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject_sha256": "6975de6a196db2dc2e20d0c2f7061672e9c44a956075dc57f29c5de6664518b2"
+      }
+    }
+  },
+  "source_sha256": {
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/c_pointer_target.py": "f8474b864c91605d0d0f759daebab8b497a94502929830430c46c1e0232886c1",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/Tree.lean": "a5816328dc0e0a2b8e3788c94c23525d8a62850bf9e63829bb357271b0413e67",
+    "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/count.llmlang": "49e042a9c75a955f8abcfe7f0448cbd594369df9e0d5859c480e0377f2c2d30c",
+    "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/run.py": "a648ac6e03d3609891f3ee7912ec719eee7c7aa8aec8dd5ba0cbdc80fcfea1b2"
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

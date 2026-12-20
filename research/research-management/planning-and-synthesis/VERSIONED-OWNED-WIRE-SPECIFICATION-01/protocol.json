@@ -1,0 +1,45 @@
+{
+  "registry_study": "synthesis-specification-space",
+  "criterion": "c2",
+  "experiment": "VERSIONED-OWNED-WIRE-SPECIFICATION-01",
+  "baseline": "7e6b6ab99bede36c710ffb13c01a624be11db7b1",
+  "question": "Which combinations of an extensible variant ABI, older match handling, representation validation and a typed settlement consumer preserve an added versioned ownership obligation?",
+  "previous_source_evidence": "research/semantic-representation/RT-05/SUM-EXTENSION-01/evidence.json",
+  "bounded_scope": [
+    "Actual provider libraries built independently for v1 and v2, one fixed Rust client binary linked once against v1 and loaded with each exact provider using a stable C byte-buffer ABI.",
+    "One actual private open read-only descriptor is retained by the v2 Deferred case and remains live until the exact typed settlement or later harness recovery. Numeric fixture tokens are logical identifiers.",
+    "Provider ABI and policy labels are fixture inputs, no arbitrary native enum layout, LLMLang approval, real organization authority, concurrency or foreign allocator evidence."
+  ],
+  "wire": {
+    "layout": ["tag", "flags", "issue", "token_low", "token_high"],
+    "released": [1, 0, 0, 0, 0],
+    "denied": [2, 0, 7, 0, 0],
+    "deferred": [3, 1, 9, "low-byte", "high-byte"],
+    "local_flags": [0, 1],
+    "tokens": [291, 17831]
+  },
+  "providers": [1, 2],
+  "requests": ["released", "denied", "defer"],
+  "transports": ["identity", "truncated", "replace_denied", "flip_token", "next_tag", "reserved_flag"],
+  "policies": ["closed", "relay", "handoff", "collapse", "current"],
+  "rules": [
+    "v1 responds to the defer request with Denied after closing its acquired file; v2 returns Deferred with one held descriptor. Other requests have identical bytes and unowned terminal outcomes.",
+    "The closed and collapse paths decode only v1 known shapes. A reserved flag or invalid known shape refuses globally. An unknown tag refuses in closed, collapses to Denied in collapse and remains an opaque five-byte value in relay and handoff.",
+    "Handoff forwards opaque bytes to the current typed consumer; current decodes Deferred only from its exact field shape. Both invoke settlement only on a typed nonzero token. Wrong token refuses with the exact owner left live.",
+    "A relay can retain the original deferred packet and leave the provider owner live. A complete discharge requires the true original outcome, exact token and a physical owner close. Applicability also requires the original bytes; an altered packet cannot supply exact evidence by matching a value. If the replacement yields all original bytes, its identity check agrees with the unmodified path.",
+    "The fixture independently observes owner state after emit, after consumer processing and after a separate explicit exact-token recovery. Harness recovery is outside the consumer boundary.",
+    "The loader control omits the provider and records process refusal before consumer output. Known released and denied results, deferred owner state, exact relay/handoff, wrong-token, source-breaking prior compilation and all observations remain separate."
+  ],
+  "falsifiers": [
+    "A cataloged provider image or observed C ABI revision differs from the selected build, or the old linked client does not actually run with both recorded providers.",
+    "A positive typed settlement does not close the owner's actual descriptor or wrong ownership is consumed.",
+    "A safe relay changes original bytes, a hidden owner is reported discharged, or diagnostic-only collapse and exact settlement are treated as equivalent.",
+    "A malformed width, flag or known-variant shape is admitted by a decoder, or exact claim counts disagree with independent set construction."
+  ],
+  "projection_demands": [
+    "exact_outcome_and_discharge",
+    "exact_opaque_forward_with_retained_owner"
+  ],
+  "independent_check": "Construct canonical frames and transport changes separately in Python, model decoder states and ownership transitions, then independently group selected exact-claim cells by the declared provider, version, scenario and compatibility constraints. Enumerate 360 live cells and 720 observation demand checks.",
+  "hash_seeds": [37, 91]
+}

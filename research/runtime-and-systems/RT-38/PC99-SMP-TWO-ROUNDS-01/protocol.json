@@ -1,0 +1,51 @@
+{
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "checks": {
+    "model": "Separately enumerate both participant orders per round using an atomic two-arrival step and round-local saved sense. Show whether any second return occurs before the second remote arrival under these assumptions. Exhaust bounded schedules and refuse stale-phase evidence; a model-only stale-snapshot control must have a witness that lets second return advance before its own remote arrival.",
+    "one-round-control": "Use matching loaded data word to suppress only the second Suspend. Execute first Suspend and normal remote Resume, observe child running on CPU1 and keep the completed sense/count unchanged across the skipped second call.",
+    "ordinary": "Run one root-owned child at priority 254 and affinity 1. Observe real CPU1 user code before the first Suspend and after normal Resume via fresh shared heartbeat and CPU1 PC. Require API stages 6 -> 7 -> 8 -> 9 in the two-round fixture.",
+    "two-rounds": "For each selected Suspend, capture actual CPU0 blocking vector158/mask2, CPU1 receiver plus Stall callback, both CPU arrival PCs at the linked lock xadd, pre-arrival counts 0 then 1, and final physical count zero with sense incremented exactly once. Require first completion sense s+1 to equal the next round initial sense and fresh recorded child progress between boundaries. No overlapping remote requests."
+  },
+  "criterion": "c2",
+  "falsifiers": [
+    "Missing renewed child progress",
+    "Reused or skipped second epoch",
+    "A missing or mislabeled second arrival",
+    "A second vector or barrier transition in the no-call control"
+  ],
+  "id": "RT38-PC99-SMP-TWO-ROUNDS-01",
+  "inputs": {
+    "PC99-SMP-RESCHEDULE-01/raw-observation.json": "ca2fe8a217a021622158c1f6179f7d8b3d980eb1705d4a2d8bbe6883369992ba",
+    "PC99-SMP-STALL-01/audit.py": "c69265f540a1fdff407405a688855f2a733b0678ddfabc2bf2121a8e69485462",
+    "PC99-SMP-STALL-01/check.py": "8d1ae8a16054044a59e46bbeefc4c0e28cc813b050c565331146c9dcadb54fcb",
+    "PC99-SMP-STALL-01/evidence.json": "ad5aeab2fc61862240329506b566bb55ed7f4e7217882d429e646ba60c3962ef",
+    "PC99-SMP-STALL-01/protocol.json": "45a48d57c965e001447e1f79a08fb77d869656cb411dd08285d3f8bdd51682d7",
+    "PC99-SMP-STARTUP-01/check.py": "528e617253088473260a7faca9383427b3112391d9d80bee521173f9a6871963",
+    "PC99-SMP-STARTUP-01/evidence.json": "b0f7459df41ea6fc245a735dfc91f7b2db3d259e5085be9b7f0703d9452213e0",
+    "PC99-SMP-STARTUP-01/protocol.json": "d14223a9b1d1288a0b79a2fb6b35d2be1e55b9462f22963bbaa27380c770385b",
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "kernel_sha256": "2cae6ab55a9951860c28317e9c76de60ded3d6095d4595aaa68875d4b4cfbbba",
+  "limits": "Exact reused normal SMP cap128 ELF, one hosted deterministic two-vCPU Bochs profile, two sequential ordinary rounds for one owned child, finite conditional model. No guest state changes by debugger, new downloads, exploratory faults, physical conformance, overlap, arbitrary epochs or general correctness.",
+  "question": "Can the same ordinary running child be suspended, resumed to observable progress, and then suspended again with two independently bounded, sequential blocking IPI barrier rounds on the same exact PC99 SMP ELF?",
+  "source_blobs": {
+    "include/arch/x86/arch/smp/ipi.h": "eee60ee8b37e0e8c326e2c1d0fde1228d345b265",
+    "include/plat/pc99/plat/machine.h": "aebcb55106763afedbe80b0cd22ccfd71952f24d",
+    "include/smp/ipi.h": "d0828034ea317740741f308fe0c81835c89dd662",
+    "include/smp/lock.h": "5347f2f9a43fb224d40654debd1adf2f452b048d",
+    "libsel4/include/interfaces/object-api.xml": "cb4c00001a3d374e73178c0d2bb6214c9885d15d",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4",
+    "src/arch/x86/smp/ipi.c": "b67248941cc300f20cce16713c67ac63d43ff395",
+    "src/kernel/thread.c": "581327f645df5530f67c176c045bfe45453d3172",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170",
+    "src/smp/ipi.c": "b79610e797c4f1aaff67f3f9e1f476ae9939f533"
+  },
+  "study": "x64-m5-smp-refinement",
+  "tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

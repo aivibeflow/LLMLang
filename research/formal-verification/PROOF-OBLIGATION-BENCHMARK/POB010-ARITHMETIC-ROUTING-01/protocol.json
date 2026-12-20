@@ -1,0 +1,15 @@
+{
+  "experiment": "POB010-ARITHMETIC-ROUTING-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "5bafb4212cc153cc0f60515436aa6ee1af673a87",
+  "question": "Do exact left- and right-associated LLMLang I64 additions realize the same scoped POB-010 claim, and does the ordinary route reject the published inner-subtraction mutant?",
+  "input_range_each_operand": [-2, 2],
+  "expected": "The actual verification route checks both body and public refinement of the admitted references. Each native result equals the independent exact mathematical sum on all 125 inputs at both optimization levels. The changed inner subtraction has 100 finite result disagreements, returns a source-confirmed witness from ordinary verification, and is refused at first publication.",
+  "falsifiers": [
+    "Missing or different providing body, scope or public refinement in the captured Boogie/SPG inputs",
+    "Any native result that differs from the independently enumerated mathematical oracle under the signed admissible range",
+    "Absent or mismatched source-confirmed counterexample, or ordinary publication of the altered body"
+  ],
+  "scope": "One scalar QF arithmetic case, four native projections on Linux x86-64 and exact legacy solver routing. No claim about broader obligation families, unrestricted I64 reassociation, optimizer correctness or accepted verification architecture changes."
+}

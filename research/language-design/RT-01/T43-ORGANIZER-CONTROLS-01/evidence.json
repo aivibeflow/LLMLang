@@ -1,0 +1,349 @@
+{
+  "axioms": [
+    [
+      "'LLMLang.DafnyP02.stepBounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.wholePrefixCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.indexArithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.skipFaultWitness' depends on axioms: [propext, Quot.sound]"
+    ],
+    [
+      "'UnsignedSearch.result_agrees' depends on axioms: [propext, Quot.sound]",
+      "'UnsignedSearch.legal_probes' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSearch.correct' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSearch.machine_step' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSearch.unchanged_singleton' does not depend on any axioms",
+      "'UnsignedSearch.examples' depends on axioms: [propext, Quot.sound]",
+      "'UnsignedSearch.read_only' depends on axioms: [propext, Quot.sound]"
+    ]
+  ],
+  "baseline": "b9efeb0a196d9dab3c5572e4d423c84b338ccd69",
+  "builds": {
+    "O0": {
+      "T43.01": {
+        "probes": [],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.02": {
+        "probes": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "result": 0,
+        "valid_indices": [
+          0
+        ]
+      },
+      "T43.03": {
+        "probes": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.04": {
+        "probes": [
+          [
+            0,
+            5,
+            2
+          ],
+          [
+            3,
+            5,
+            4
+          ]
+        ],
+        "result": 4,
+        "valid_indices": [
+          4
+        ]
+      },
+      "T43.05": {
+        "lower_middle_result": 2,
+        "probes": [
+          [
+            0,
+            6,
+            3
+          ]
+        ],
+        "result": 3,
+        "valid_indices": [
+          2,
+          3
+        ]
+      },
+      "T43.06": {
+        "backing_index_for_comparison": 4,
+        "probes": [
+          [
+            0,
+            4,
+            2
+          ]
+        ],
+        "result": 2,
+        "valid_indices": [
+          2
+        ]
+      },
+      "T43.07": {
+        "insertion_position_rejected": 2,
+        "probes": [
+          [
+            0,
+            5,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.08": {
+        "native_control": "deadline expired",
+        "probes": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "repeated_interval": [
+          0,
+          1
+        ],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.09": {
+        "faulty_result": null,
+        "faulty_upper_after_first_probe": 0,
+        "probes": [
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "result": 0,
+        "valid_indices": [
+          0
+        ]
+      },
+      "T43.10": {
+        "probes": [
+          [
+            0,
+            3,
+            1
+          ]
+        ],
+        "result": 1,
+        "strict_increase_covers_fixture": false,
+        "valid_indices": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "O3": {
+      "T43.01": {
+        "probes": [],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.02": {
+        "probes": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "result": 0,
+        "valid_indices": [
+          0
+        ]
+      },
+      "T43.03": {
+        "probes": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.04": {
+        "probes": [
+          [
+            0,
+            5,
+            2
+          ],
+          [
+            3,
+            5,
+            4
+          ]
+        ],
+        "result": 4,
+        "valid_indices": [
+          4
+        ]
+      },
+      "T43.05": {
+        "lower_middle_result": 2,
+        "probes": [
+          [
+            0,
+            6,
+            3
+          ]
+        ],
+        "result": 3,
+        "valid_indices": [
+          2,
+          3
+        ]
+      },
+      "T43.06": {
+        "backing_index_for_comparison": 4,
+        "probes": [
+          [
+            0,
+            4,
+            2
+          ]
+        ],
+        "result": 2,
+        "valid_indices": [
+          2
+        ]
+      },
+      "T43.07": {
+        "insertion_position_rejected": 2,
+        "probes": [
+          [
+            0,
+            5,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.08": {
+        "native_control": "deadline expired",
+        "probes": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "repeated_interval": [
+          0,
+          1
+        ],
+        "result": null,
+        "valid_indices": []
+      },
+      "T43.09": {
+        "faulty_result": null,
+        "faulty_upper_after_first_probe": 0,
+        "probes": [
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "result": 0,
+        "valid_indices": [
+          0
+        ]
+      },
+      "T43.10": {
+        "probes": [
+          [
+            0,
+            3,
+            1
+          ]
+        ],
+        "result": 1,
+        "strict_increase_covers_fixture": false,
+        "valid_indices": [
+          0,
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "public_key_rows_sha256": {
+    "T43.01": "98bb7919e5923142a9ab9e6aedd76fd9f20c8f2feb067bd0a0362cb2b0d4d09c",
+    "T43.02": "b96665cc12c4d871ae360b34cfc74f49284372ca50edae04478bd27f65324a7f",
+    "T43.03": "9cc07adbdc09957e1d81a8f4b8a0d3dc624cf8cf31e86f5fdd7077cd4f3fe618",
+    "T43.04": "c19f22bc018cf2ef3cdafa3c5c7afb13b578463839d23d6023d84a349f6f00fc",
+    "T43.05": "8e5a5df26f201aa161488a5fbeb2ffba5ee6bf333b5ea96ab08774485d3e90ce",
+    "T43.06": "aaff61723df0c5c3b80430e00d42dc0b86a6fcad8d75a9adaf2757b328c69e21",
+    "T43.07": "a4f336f73b89121299e797c881fc1ac7f88696e00c803ea27281d3920493b06e",
+    "T43.08": "f5968659fabde8b94cd2498a1dcdeea1c82567d9793800bd1ecc177565cc8b5f",
+    "T43.09": "ea2bf535a04da7879970c95646d661f70d3d0b6d3871ca9363ca78beba3c99e9",
+    "T43.10": "fa8b7db3d745d40608bdbfb5178b57cafc3e9b8b567b6d07b572ad21d67e087b"
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean": "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6",
+    "research/language-design/RT-01/T43-ORGANIZER-CONTROLS-01/check.py": "aa58869556ce4d8c898cf19df5d16fab691cf253fef6152a2a3e6754f257c8c1",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/Unsigned.lean": "d3766d1fded5d1324f68169537354a272daef8a398249f2b661f79d8e2dbbbdc",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/evidence.json": "9796f6382999e4f7601a969f9c08280f606f0a26e0e2d30e163dc6bbd506e49c",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/run.py": "7ac7ff6b1c46331b8edbee523d17d2ad4e26ee8f66d1b67f6c135c825bdfa53b",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/search.llmlang": "f6f41ca41762df37cfa23682e6d201f7754373041464ad4a914642dc1a0b56ed"
+  },
+  "subjects": {
+    "discard_preceding": "5d77b252d598a62c66517f9c89dcdebcab440c147074acb24eb4af6beca41e64",
+    "lower_middle": "27fb0f05039493f2cffec4abe8e1d83a9102bb3cdbff79ac1ffcea5d241fedd1",
+    "search": "e83a2092ca66df0490ca218b9c96d29ee02960f54bd76c57271f9be3e3716a3d",
+    "stalled": "68dd0bcaff1cd628484bf676e2a5dc468c044ad46bc342d0aeff1d234154aaa4",
+    "traced": "a066b7e703353c0184b2f5f0a912fa754a612cc9e807fdd8201de8ca8bc4c322"
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

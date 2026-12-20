@@ -1,0 +1,120 @@
+{
+  "combined": {
+    "command_stores": [
+      {
+        "command": "0xc500",
+        "delivery_mode": 5,
+        "level_asserted": true,
+        "trigger_level": true,
+        "vector": 0
+      },
+      {
+        "command": "0x8500",
+        "delivery_mode": 5,
+        "level_asserted": false,
+        "trigger_level": true,
+        "vector": 0
+      },
+      {
+        "command": "0x601",
+        "delivery_mode": 6,
+        "level_asserted": false,
+        "trigger_level": false,
+        "vector": 1
+      }
+    ],
+    "elf_sha256": "fbf0770559f38bb4afd628c86bbaa023b7c19a6ef658539b7a048158f31e8df4",
+    "instructions": [
+      {
+        "address": 18446744071563152815,
+        "assembly": "mov    %eax,0xffffffffc0000310",
+        "bytes": "890425100300c0"
+      },
+      {
+        "address": 18446744071563152822,
+        "assembly": "movl   $0xc500,0xffffffffc0000300",
+        "bytes": "c70425000300c000c50000"
+      },
+      {
+        "address": 18446744071563152833,
+        "assembly": "mov    %eax,0xffffffffc0000310",
+        "bytes": "890425100300c0"
+      },
+      {
+        "address": 18446744071563152840,
+        "assembly": "movl   $0x8500,0xffffffffc0000300",
+        "bytes": "c70425000300c000850000"
+      },
+      {
+        "address": 18446744071563152851,
+        "assembly": "mov    %eax,0xffffffffc0000310",
+        "bytes": "890425100300c0"
+      },
+      {
+        "address": 18446744071563152858,
+        "assembly": "movl   $0x601,0xffffffffc0000300",
+        "bytes": "c70425000300c001060000"
+      }
+    ],
+    "objdump_sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+  },
+  "verification-control": {
+    "command_stores": [
+      {
+        "command": "0xc500",
+        "delivery_mode": 5,
+        "level_asserted": true,
+        "trigger_level": true,
+        "vector": 0
+      },
+      {
+        "command": "0x8500",
+        "delivery_mode": 5,
+        "level_asserted": false,
+        "trigger_level": true,
+        "vector": 0
+      },
+      {
+        "command": "0x601",
+        "delivery_mode": 6,
+        "level_asserted": false,
+        "trigger_level": false,
+        "vector": 1
+      }
+    ],
+    "elf_sha256": "b9bfdc2c46d1ea1d9aa705853a72d4c3eb763e780b9a46ee0b42e4a7fd3e2cb3",
+    "instructions": [
+      {
+        "address": 18446744071563152927,
+        "assembly": "mov    %eax,0xffffffffc0000310",
+        "bytes": "890425100300c0"
+      },
+      {
+        "address": 18446744071563152934,
+        "assembly": "movl   $0xc500,0xffffffffc0000300",
+        "bytes": "c70425000300c000c50000"
+      },
+      {
+        "address": 18446744071563152945,
+        "assembly": "mov    %eax,0xffffffffc0000310",
+        "bytes": "890425100300c0"
+      },
+      {
+        "address": 18446744071563152952,
+        "assembly": "movl   $0x8500,0xffffffffc0000300",
+        "bytes": "c70425000300c000850000"
+      },
+      {
+        "address": 18446744071563152963,
+        "assembly": "mov    %eax,0xffffffffc0000310",
+        "bytes": "890425100300c0"
+      },
+      {
+        "address": 18446744071563152970,
+        "assembly": "movl   $0x601,0xffffffffc0000300",
+        "bytes": "c70425000300c001060000"
+      }
+    ],
+    "objdump_sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+  }
+}

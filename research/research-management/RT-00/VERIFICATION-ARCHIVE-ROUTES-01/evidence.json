@@ -1,0 +1,683 @@
+{
+  "checkpoint": "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd",
+  "counts_by_group": {
+    "bochs/bochs": {
+      "HTTP 200": 4
+    },
+    "build/build": {
+      "HTTP 200": 7
+    },
+    "media_and_qemu/boot_tools": {
+      "HTTP 200": 4
+    },
+    "media_and_qemu/emulator": {
+      "HTTP 200": 2
+    },
+    "media_and_qemu/emulator_dependencies": {
+      "HTTP 200": 10
+    },
+    "why3_bundle_and_named_goal/named_goal_only": {
+      "HTTP 200": 2
+    },
+    "why3_bundle_and_named_goal/why3_bundle": {
+      "HTTP 200": 3
+    }
+  },
+  "dependency_anchors": {
+    "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md": {
+      "blob": "97089da70e86b64752f764a0241629662975bcfe",
+      "present_phrases": [
+        "RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md#reproduce",
+        "Boogie 3.5.5"
+      ]
+    },
+    "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md": {
+      "blob": "7ee91913558c5c2b5d3297aeac5357af63256064",
+      "present_phrases": [
+        "Boogie 3.5.8.0",
+        "Carcara 1.1.0"
+      ]
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md": {
+      "blob": "d1302888a8394126b09a3319c57c6787a218b527",
+      "present_phrases": [
+        "SEL4-X64-BOCHS-BOOT-01/packages.json",
+        "util-linux"
+      ]
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md": {
+      "blob": "b5665c99fec12c931d4979d6fc17a441da3a327b",
+      "present_phrases": [
+        "SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+        "previous build"
+      ]
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md": {
+      "blob": "530ae03a20a85faf7194a24d934e5b690345bc60",
+      "present_phrases": [
+        "SEL4-X64-BUILD-SCOPE-01/packages.json",
+        "libjsoncpp"
+      ]
+    }
+  },
+  "observed": {
+    "checkpoint": "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd",
+    "connect_timeout_seconds": 5,
+    "curl": "curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10",
+    "follow_redirects": false,
+    "method": "HEAD",
+    "rows": [
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://api.nuget.org/v3-flatcontainer/boogie/3.5.8/boogie.3.5.8.nupkg"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/8.0.34/dotnet-runtime-8.0.34-linux-x64.tar.gz"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/b/bochs/bochs-term_3.0+dfsg-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/b/bochs/bochs_3.0+dfsg-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/b/bochs/bochsbios_3.0+dfsg-1_all.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/c/capstone/libcapstone5_5.0.7-1~deb13u1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/c/cdrkit/genisoimage_1.1.11-4_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/c/cmake/cmake-data_3.31.6-2_all.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/c/cmake/cmake_3.31.6-2_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/d/device-tree-compiler/libfdt1_1.7.2-2+b1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/g/grub2/grub-common_2.12-9+deb13u4_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/g/grub2/grub-pc-bin_2.12-9+deb13u4_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/l/lvm2/libdevmapper1.02.1_1.02.205-2+b2_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/liba/libaio/libaio1t64_0.3.113-8+b1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/libu/liburing/liburing2_2.9-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/libu/libuv1/libuv1t64_1.50.0-2_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2-utils_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/n/ndctl/libdaxctl1_81-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/n/ndctl/libndctl6_81-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/n/ninja-build/ninja-build_1.12.1-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/p/pmdk/libpmem1_1.13.1-1.1+b1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/p/proot/proot_5.4.0-3_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/p/python-typing-extensions/python3-typing-extensions_4.13.2-1_all.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/q/qemu/qemu-system-common_10.0.13+ds-0+deb13u1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/q/qemu/qemu-system-data_10.0.13+ds-0+deb13u1_all.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/q/qemu/qemu-system-x86_10.0.13+ds-0+deb13u1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/r/rhash/librhash1_1.4.5-1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/s/seabios/seabios_1.16.3-2_all.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/t/talloc/libtalloc2_2.4.0-f2_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/v/vdeplug4/libvdeplug2t64_4.0.1-5.1+b1_amd64.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/v/vgabios/vgabios_0.8a+ds-2_all.deb"
+      },
+      {
+        "curl_exit": 0,
+        "downloaded_body_bytes": 0,
+        "error": "",
+        "http_status": 200,
+        "redirect": null,
+        "url": "https://deb.debian.org/debian/pool/main/w/why3/why3_1.8.0-2+b1_amd64.deb"
+      }
+    ],
+    "start_utc": "2026-12-19T21:28:49+00:00",
+    "timeout_seconds": 15
+  },
+  "receipt_provenance": {
+    "input_counts_by_receipt": {
+      "SEL4-X64-BOCHS-BOOT": 7,
+      "SEL4-X64-BOCHS-YIELD": 9,
+      "SEL4-X64-BOOT-QUALIFICATION": 2,
+      "SEL4-X64-PC99-PAGE-WALK": 10
+    },
+    "receipt_blobs": {
+      "research/formal-verification/RT-33/NATIVE-VCG-BASELINE-01/evidence.json": "21a55d27fc6ccfe23b3b38b55d073c2912ffe13d",
+      "research/formal-verification/RT-33/VCG-MIGRATION-GATE-01/evidence.json": "80c2994df67b7e9cae2ae97c93a89e3c5d4195b7",
+      "research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/evidence.json": "da66e23995e8a891827991311736c90e43efcd24",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ea0e83c61d0b576d477c68dc7fd8e70e4bd200ad",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-YIELD-01/evidence.json": "9ba1d321e30e082ea7ac2e59cef0f60f6752edc5",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "985e12bb0c9075aaa7fdde7db73f433f76b0c096",
+      "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/evidence.json": "7390caa28e95b5b27f1a2a6029d62e7f5c666f67"
+    },
+    "shared_recorded_tool_digests": {
+      "bochs_to_yield": {
+        "BIOS-bochs-latest": "a40f2454f2a09374425482b09bf01c8e87aeedc48ee443c67e9f89d882201f27",
+        "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+        "bochs-bin": "07fc8c4bee6efb24d690302db0f07159ad5a153c88bca64bb9345a4263ceb5aa",
+        "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+        "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+        "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+        "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+        "script": "f8a06924c5f5ef0047609e0a1b4f69543a96ce03709932f94f65a5debcfa9760",
+        "vgabios.bin": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "native_vcg_to_why3": {
+        "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+        "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+      },
+      "qualification_to_bochs": {
+        "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+        "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+        "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+        "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+        "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b"
+      },
+      "why3_to_migration": {
+        "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+      }
+    },
+    "verified_unique_input_paths": {
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "83a3748eccf0c960eabfdc6f808c88cdfb162e4f7ea4f108c24f14d4a137dd65",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+      "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+    }
+  },
+  "requests": {
+    "https://api.nuget.org/v3-flatcontainer/boogie/3.5.8/boogie.3.5.8.nupkg": {
+      "algorithm": "sha256",
+      "declared_digest": "75b2632533baa1ae7d6840bf65e123ca55834ec2dba520e3913e1abc209e5fda",
+      "group": "why3_bundle_and_named_goal",
+      "line": 41,
+      "source_blob": "7ee91913558c5c2b5d3297aeac5357af63256064",
+      "source_path": "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md",
+      "subgroup": "named_goal_only"
+    },
+    "https://builds.dotnet.microsoft.com/dotnet/Runtime/8.0.34/dotnet-runtime-8.0.34-linux-x64.tar.gz": {
+      "algorithm": "sha512",
+      "declared_digest": "3949c533b04b0f2b8ed7f6a595409806857891de07eca5ff2795c3ffecc5c373c8977ce296ea1124cef0890f8afeb3365a3bb8514d11a91ba79adb5c47c27ddb",
+      "group": "why3_bundle_and_named_goal",
+      "line": 49,
+      "source_blob": "7ee91913558c5c2b5d3297aeac5357af63256064",
+      "source_path": "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md",
+      "subgroup": "named_goal_only"
+    },
+    "https://deb.debian.org/debian/pool/main/b/bochs/bochs-term_3.0+dfsg-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "dc5235b0a37048c043e0c75735407f5f71a91727f4b5ba231f4532ab66d2dcf7",
+      "group": "bochs",
+      "line": 7,
+      "source_blob": "6c5a70d55c701e3973830134131a5ce5869d8390",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/packages.json",
+      "subgroup": "bochs"
+    },
+    "https://deb.debian.org/debian/pool/main/b/bochs/bochs_3.0+dfsg-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "6433495e013686deb83866ce49a9aec27a3c801de532358a330cd683b27e3593",
+      "group": "bochs",
+      "line": 3,
+      "source_blob": "6c5a70d55c701e3973830134131a5ce5869d8390",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/packages.json",
+      "subgroup": "bochs"
+    },
+    "https://deb.debian.org/debian/pool/main/b/bochs/bochsbios_3.0+dfsg-1_all.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "13f8f4bdd9bb5c07378b7e39042cb631ebdd41d00b0f1a3091caab17ca946a5b",
+      "group": "bochs",
+      "line": 11,
+      "source_blob": "6c5a70d55c701e3973830134131a5ce5869d8390",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/packages.json",
+      "subgroup": "bochs"
+    },
+    "https://deb.debian.org/debian/pool/main/c/capstone/libcapstone5_5.0.7-1~deb13u1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "775187a7be26bb0b076d1979a02163b943dbc13eb4adb0efc503223a03c75422",
+      "group": "media_and_qemu",
+      "line": 44,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/c/cdrkit/genisoimage_1.1.11-4_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "e6dc605d0ef3fc375d6cc96c16af32b48a1053e2f08db769d3483d3c7fdb6884",
+      "group": "media_and_qemu",
+      "line": 16,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "boot_tools"
+    },
+    "https://deb.debian.org/debian/pool/main/c/cmake/cmake-data_3.31.6-2_all.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "d9060145be892f43cd1888024114ceab019c81479d4b0a3383fe14cebe2295cb",
+      "group": "build",
+      "line": 4,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/c/cmake/cmake_3.31.6-2_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "dee2fc94973325240604ffbca677a3f16b462fb6520946bd81be1ecbac770a02",
+      "group": "build",
+      "line": 8,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/d/device-tree-compiler/libfdt1_1.7.2-2+b1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "8e37034d7864807ae2063efcc82fc79aad59069546212e6e0908ed67f9f7e107",
+      "group": "media_and_qemu",
+      "line": 48,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/g/grub2/grub-common_2.12-9+deb13u4_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "bb246af29765f5e96d27291f473995eb251ff8485320df9ef9fff565a563deec",
+      "group": "media_and_qemu",
+      "line": 4,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "boot_tools"
+    },
+    "https://deb.debian.org/debian/pool/main/g/grub2/grub-pc-bin_2.12-9+deb13u4_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "f8f78f08e57bb90cb030d70303286bc71a759bad1ec89eac2e3e20916d5c42cd",
+      "group": "media_and_qemu",
+      "line": 8,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "boot_tools"
+    },
+    "https://deb.debian.org/debian/pool/main/l/lvm2/libdevmapper1.02.1_1.02.205-2+b2_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "2f8e9f62cda5d2b3b081702297174fff4285f91fdf8b65065d90e79a21f34bc6",
+      "group": "media_and_qemu",
+      "line": 12,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "boot_tools"
+    },
+    "https://deb.debian.org/debian/pool/main/liba/libaio/libaio1t64_0.3.113-8+b1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "490c8a2d116001a5f3b0a6d7a7aabf6a7b629366590dc5c3f75b078e931dd129",
+      "group": "media_and_qemu",
+      "line": 40,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/libu/liburing/liburing2_2.9-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "4b589c00c7a51172aace2cb2fb3d3ff32daf86c644023126dcfcaa840cc941ea",
+      "group": "media_and_qemu",
+      "line": 56,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/libu/libuv1/libuv1t64_1.50.0-2_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "5fec8035002e0c745b64d1c5b3e1dc42790d1a77574315b976cf3e4aab9ddc0a",
+      "group": "build",
+      "line": 16,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2-utils_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "cfa40541f9b314491c53b6c63e23ee1a2afa2ac309e6ca379c1081ef2b62e773",
+      "group": "build",
+      "line": 20,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/n/ndctl/libdaxctl1_81-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "6296eb5c976743ba0defb7a061ef081238ca072cf569c6bb96fd3f9095c58a30",
+      "group": "media_and_qemu",
+      "line": 68,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/n/ndctl/libndctl6_81-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "fe60a05d42e61cb9f49a90b872aa5ca569363b13459ee0d405243c37a7de7c93",
+      "group": "media_and_qemu",
+      "line": 64,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/n/ninja-build/ninja-build_1.12.1-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "bc172ce9270bd6fcd6d5335a83ff9d3c7ba0d13ec624cfdfa1b5aa06901dc453",
+      "group": "build",
+      "line": 24,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/p/pmdk/libpmem1_1.13.1-1.1+b1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "7d972d6958e915ce602e4b90debc6b4b91a01dfea1fe003d0b013756e7d9d863",
+      "group": "media_and_qemu",
+      "line": 52,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/p/proot/proot_5.4.0-3_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "bebc55a4461cb6cf3063f8248aa2c93f12e2426d054cc85e42271b349d2f514f",
+      "group": "why3_bundle_and_named_goal",
+      "line": 46,
+      "source_blob": "7ee91913558c5c2b5d3297aeac5357af63256064",
+      "source_path": "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md",
+      "subgroup": "why3_bundle"
+    },
+    "https://deb.debian.org/debian/pool/main/p/python-typing-extensions/python3-typing-extensions_4.13.2-1_all.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "b67662f211c35c17c74a0725bc7c8ffc3b126c650e2a2525593adee06f2bbf69",
+      "group": "build",
+      "line": 28,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/q/qemu/qemu-system-common_10.0.13+ds-0+deb13u1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "3a99dc23c42c66bb7e96dc1f2ba12b1797d154a472fbdb1cfcd822d9fb69e85b",
+      "group": "media_and_qemu",
+      "line": 32,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/q/qemu/qemu-system-data_10.0.13+ds-0+deb13u1_all.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "a0e03c526cc09d4c2ab20aa19a8c12e916cdc49a170acb16a6563c28f70eafd3",
+      "group": "media_and_qemu",
+      "line": 36,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/q/qemu/qemu-system-x86_10.0.13+ds-0+deb13u1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "5e841d0723a657fd8bc2e9e1a085d24f47fcb3e4a0f94762e6c38b429f22fbb1",
+      "group": "media_and_qemu",
+      "line": 22,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator"
+    },
+    "https://deb.debian.org/debian/pool/main/r/rhash/librhash1_1.4.5-1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "9bf56d7d8ce3e7680a0dd8e3cfe8acdf50e0aa3b98b0a907cf744a4d1711af72",
+      "group": "build",
+      "line": 12,
+      "source_blob": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json",
+      "subgroup": "build"
+    },
+    "https://deb.debian.org/debian/pool/main/s/seabios/seabios_1.16.3-2_all.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "2b590534250b940f43222eeab9a8f57f337a9d9a73fc412a43ab8cd07a7e56f6",
+      "group": "media_and_qemu",
+      "line": 26,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator"
+    },
+    "https://deb.debian.org/debian/pool/main/t/talloc/libtalloc2_2.4.0-f2_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "2cbba68ca13003a0da794f5bcc44d95d0a191514fdd2d2764858b37215f0867c",
+      "group": "why3_bundle_and_named_goal",
+      "line": 47,
+      "source_blob": "7ee91913558c5c2b5d3297aeac5357af63256064",
+      "source_path": "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md",
+      "subgroup": "why3_bundle"
+    },
+    "https://deb.debian.org/debian/pool/main/v/vdeplug4/libvdeplug2t64_4.0.1-5.1+b1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "01291e2c8e28e91eac6b59c983a3a44e29ad0ddb8622699fbb84cbd5f26334a4",
+      "group": "media_and_qemu",
+      "line": 60,
+      "source_blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json",
+      "subgroup": "emulator_dependencies"
+    },
+    "https://deb.debian.org/debian/pool/main/v/vgabios/vgabios_0.8a+ds-2_all.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "921cca705c76139df423782979c3e4fe93a246ae3adc143ba17a321decf3544b",
+      "group": "bochs",
+      "line": 15,
+      "source_blob": "6c5a70d55c701e3973830134131a5ce5869d8390",
+      "source_path": "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/packages.json",
+      "subgroup": "bochs"
+    },
+    "https://deb.debian.org/debian/pool/main/w/why3/why3_1.8.0-2+b1_amd64.deb": {
+      "algorithm": "sha256",
+      "declared_digest": "71089b84b3fdc7f6b83b6f5f43498aa921900ba23374be46f0ffefd2617d30da",
+      "group": "why3_bundle_and_named_goal",
+      "line": 45,
+      "source_blob": "7ee91913558c5c2b5d3297aeac5357af63256064",
+      "source_path": "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md",
+      "subgroup": "why3_bundle"
+    }
+  },
+  "schema": "llmlang.rt00.verification-archive-routes.v1",
+  "sources": {
+    "research/formal-verification/RT-33/RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md": "7ee91913558c5c2b5d3297aeac5357af63256064",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/packages.json": "6c5a70d55c701e3973830134131a5ce5869d8390",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/packages.json": "0c0f3e2abb1ab335bef46c61d3b3cd59c14486e2"
+  }
+}

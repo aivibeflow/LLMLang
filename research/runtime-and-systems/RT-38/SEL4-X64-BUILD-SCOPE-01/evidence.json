@@ -1,0 +1,165 @@
+{
+  "base_revision": "0a51a4fca23a9f9e88472c74ce801059eae9ee68",
+  "github_tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "native_executions": 0,
+  "profiles": {
+    "fastpath-disabled": {
+      "binutils_view": "\nElf file type is EXEC (Executable file)\nEntry point 0x10041e\nThere are 3 program headers, starting at offset 64\n\nProgram Headers:\n  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  LOAD           0x000000 0x0000000000100000 0x0000000000100000 0x00046f 0x008000 RWE 0x1000\n  LOAD           0x00046f 0xffffffff8010846f 0x000000000010846f 0x0078fd 0x608ac1 RWE 0x40\n  LOAD           0x007d6c 0xffffffff80801d6c 0x0000000000801d6c 0x014b16 0x21ea94 RWE 0x2000\n\n Section to Segment mapping:\n  Segment Sections...\n   00     .phys .phys.bss \n   01     .boot .boot.bss \n   02     .text .rodata .skim_bss .bss ._idle_thread \n",
+      "configuration": {
+        "ARCH_X86_64": true,
+        "ARCH_X86_NEHALEM": true,
+        "ENABLE_SMP_SUPPORT": false,
+        "EXCEPTION_FASTPATH": false,
+        "FASTPATH": false,
+        "HAVE_FPU": true,
+        "IOMMU": false,
+        "KERNEL_MCS": false,
+        "KERNEL_X86_FPU": "XSAVE",
+        "MAX_NUM_NODES": "1",
+        "NUM_DOMAINS": "16",
+        "PLAT_PC99": true,
+        "VERIFICATION_BUILD": true,
+        "VTX": false
+      },
+      "elf_bytes": 145048,
+      "elf_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+      "entry": 1049630,
+      "generated_configuration_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+      "linker_warning": "kernel.elf has a LOAD segment with RWX permissions",
+      "normalized_preprocessed_bytes": 829650,
+      "normalized_preprocessed_sha256": "03a1292bac6d6f9ec9059762fbe455358f04a925e8eb3a62353d6ccee10413e4",
+      "overrides": [
+        "-DKernelFastpath=OFF"
+      ],
+      "segments": [
+        {
+          "alignment": 4096,
+          "elf_flags": "RWE",
+          "file_bytes": 1135,
+          "memory_bytes": 32768,
+          "offset": 0,
+          "physical": 1048576,
+          "virtual": 1048576
+        },
+        {
+          "alignment": 64,
+          "elf_flags": "RWE",
+          "file_bytes": 30973,
+          "memory_bytes": 6326977,
+          "offset": 1135,
+          "physical": 1082479,
+          "virtual": 18446744071563150447
+        },
+        {
+          "alignment": 8192,
+          "elf_flags": "RWE",
+          "file_bytes": 84758,
+          "memory_bytes": 2222740,
+          "offset": 32108,
+          "physical": 8396140,
+          "virtual": 18446744071570464108
+        }
+      ]
+    },
+    "upstream-default": {
+      "binutils_view": "\nElf file type is EXEC (Executable file)\nEntry point 0x10041e\nThere are 3 program headers, starting at offset 64\n\nProgram Headers:\n  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  LOAD           0x000000 0x0000000000100000 0x0000000000100000 0x00046f 0x008000 RWE 0x1000\n  LOAD           0x00046f 0xffffffff8010846f 0x000000000010846f 0x0078fd 0x608ac1 RWE 0x40\n  LOAD           0x007d6c 0xffffffff80801d6c 0x0000000000801d6c 0x014b36 0x21ea94 RWE 0x2000\n\n Section to Segment mapping:\n  Segment Sections...\n   00     .phys .phys.bss \n   01     .boot .boot.bss \n   02     .text .rodata .skim_bss .bss ._idle_thread \n",
+      "configuration": {
+        "ARCH_X86_64": true,
+        "ARCH_X86_NEHALEM": true,
+        "ENABLE_SMP_SUPPORT": false,
+        "EXCEPTION_FASTPATH": false,
+        "FASTPATH": true,
+        "HAVE_FPU": true,
+        "IOMMU": false,
+        "KERNEL_MCS": false,
+        "KERNEL_X86_FPU": "XSAVE",
+        "MAX_NUM_NODES": "1",
+        "NUM_DOMAINS": "16",
+        "PLAT_PC99": true,
+        "VERIFICATION_BUILD": true,
+        "VTX": false
+      },
+      "elf_bytes": 145080,
+      "elf_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+      "entry": 1049630,
+      "generated_configuration_sha256": "de38b811b933afb97d86d2ae48521a41126e59e99bec9c1b606c44f59645e6ce",
+      "linker_warning": "kernel.elf has a LOAD segment with RWX permissions",
+      "normalized_preprocessed_bytes": 829768,
+      "normalized_preprocessed_sha256": "2c4d978e276400afeeacea06fbd14256b9adbb831f62654c5bceabe1d290b50b",
+      "overrides": [],
+      "segments": [
+        {
+          "alignment": 4096,
+          "elf_flags": "RWE",
+          "file_bytes": 1135,
+          "memory_bytes": 32768,
+          "offset": 0,
+          "physical": 1048576,
+          "virtual": 1048576
+        },
+        {
+          "alignment": 64,
+          "elf_flags": "RWE",
+          "file_bytes": 30973,
+          "memory_bytes": 6326977,
+          "offset": 1135,
+          "physical": 1082479,
+          "virtual": 18446744071563150447
+        },
+        {
+          "alignment": 8192,
+          "elf_flags": "RWE",
+          "file_bytes": 84790,
+          "memory_bytes": 2222740,
+          "offset": 32108,
+          "physical": 8396140,
+          "virtual": 18446744071570464108
+        }
+      ]
+    }
+  },
+  "proof_sessions_replayed": 0,
+  "python": "3.12.14",
+  "source_archive_sha256": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "tools": {
+    "cmake": {
+      "sha256": "9a2692f4d712265eb29c90c3366bfc40df400ea586b0477edabbcf3bae745dc1",
+      "version": "cmake version 3.31.6"
+    },
+    "gcc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "ld": {
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "version": "GNU ld (GNU Binutils for Debian) 2.44"
+    },
+    "librhash.so.1.4.5": {
+      "sha256": "2030a286a6e0647cdb76485617d096370e77b2e3b92f7885a2b613e24d105995"
+    },
+    "libuv.so.1.0.0": {
+      "sha256": "45ab1c65e26ca96c0b44b752fd7ce8eadb35df2c6e05c641fc285c1ebec0878c"
+    },
+    "ninja": {
+      "sha256": "e8e646527e23aa7a66d0f04b86b89f1bb2f25edcc1c5e402a0989e5364c8779b",
+      "version": "1.12.1"
+    },
+    "python3": {
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "version": "Python 3.13.5"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "typing_extensions.py": {
+      "sha256": "a38f2a7004e54faa907112f33af6b34a33d71d4d2709bc392d28709748ebb5a8"
+    },
+    "xmllint": {
+      "sha256": "e17c5db6dd44245d989eca51eab75e631d8789f9918fad262ec3234359e054b3",
+      "version": "/tmp/llmlang-sel4-cmake.XMfRcLHf/tools/usr/bin/xmllint: using libxml version 20914"
+    }
+  },
+  "upstream_kernel_revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "verified_source_files": 1010
+}

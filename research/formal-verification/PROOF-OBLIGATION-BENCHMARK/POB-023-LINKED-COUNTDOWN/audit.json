@@ -1,0 +1,632 @@
+{
+  "decoded": {
+    "reference": {
+      "0": {
+        "meets_claim": true,
+        "precondition_checked_events": [],
+        "trace": {
+          "complete": true,
+          "states": [
+            0
+          ],
+          "steps": 0
+        }
+      },
+      "1": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            1,
+            0
+          ]
+        ],
+        "trace": {
+          "complete": true,
+          "states": [
+            1,
+            0
+          ],
+          "steps": 1
+        }
+      },
+      "2": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "trace": {
+          "complete": true,
+          "states": [
+            2,
+            1,
+            0
+          ],
+          "steps": 2
+        }
+      },
+      "3": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "trace": {
+          "complete": true,
+          "states": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "steps": 3
+        }
+      },
+      "4": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "trace": {
+          "complete": true,
+          "states": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "steps": 4
+        }
+      },
+      "5": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            5,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "trace": {
+          "complete": true,
+          "states": [
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "steps": 5
+        }
+      }
+    },
+    "stutter_strict": {
+      "0": {
+        "meets_claim": true,
+        "precondition_checked_events": [],
+        "trace": {
+          "complete": true,
+          "states": [
+            0
+          ],
+          "steps": 0
+        }
+      },
+      "1": {
+        "meets_claim": false,
+        "precondition_checked_events": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "2": {
+        "meets_claim": false,
+        "precondition_checked_events": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "3": {
+        "meets_claim": false,
+        "precondition_checked_events": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            3,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "4": {
+        "meets_claim": false,
+        "precondition_checked_events": [
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            4,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "5": {
+        "meets_claim": false,
+        "precondition_checked_events": [
+          [
+            5,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            5,
+            4,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      }
+    },
+    "stutter_truthful": {
+      "0": {
+        "meets_claim": true,
+        "precondition_checked_events": [],
+        "trace": {
+          "complete": true,
+          "states": [
+            0
+          ],
+          "steps": 0
+        }
+      },
+      "1": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "2": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "3": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            3,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "4": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            4,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      },
+      "5": {
+        "meets_claim": true,
+        "precondition_checked_events": [
+          [
+            5,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "trace": {
+          "complete": false,
+          "states": [
+            5,
+            4,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "steps": 6
+        }
+      }
+    }
+  },
+  "native_invocations": 24,
+  "ordinary": {
+    "loop_reference": {
+      "body": "UNSUPPORTED",
+      "call_compatibility": "UNSUPPORTED",
+      "publication": "VerificationFailed",
+      "unsupported_diagnostics": [
+        [
+          "body_conformance",
+          "the source is outside the floating-point proof fragment"
+        ],
+        [
+          "callee_precondition",
+          "the source is outside the floating-point proof fragment"
+        ]
+      ]
+    },
+    "reference": {
+      "body": "VERIFIED",
+      "call_compatibility": "VERIFIED",
+      "publication": "published"
+    },
+    "stutter_strict": {
+      "body": "REJECTED",
+      "call_compatibility": "UNKNOWN",
+      "confirmed_source_witness": 3,
+      "publication": "VerificationFailed"
+    },
+    "stutter_truthful": {
+      "body": "VERIFIED",
+      "call_compatibility": "VERIFIED",
+      "publication": "published"
+    }
+  }
+}

@@ -1,18 +1,144 @@
 The [post-relocation inventory audit](research-management/RT-00/RT-00-A-CORPUS-RELOCATION-2026-11-24.md) traces both migrations and identifies 47 unrepresented paths and 227 stale records on main `1a59724`.
 
-The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-RECONCILIATION-2026-11-24.md) refreshes exact path/blob/size metadata and first-pass roles for all newly inventoried paths at main `548182a`; 24 changed existing roles still need content revalidation, and Stage 0.1 remains open.
+The [Toolchain adjacency review](research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md) binds 18 additional corpus relationships to exact evidence.
+
+The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-RECONCILIATION-2026-11-24.md) refreshes exact path/blob/size metadata and first-pass roles for all newly inventoried paths at main `548182a`; the [later changed-role replay](research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md) verifies that all 24 deferred roles were reviewed and records eight stale identities at a subsequent checkpoint. Stage 0.1 remains open. The [verification archive route audit](research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md) adds structured package links and offline X64 receipt checks. The [streamed inventory checkpoint](research-management/RT-00/RT-00-STREAMED-INVENTORY-CHECKPOINT.md) verifies 5,770 artifacts and explicit-link reachability for all 1,536 documents at the pinned revision. The [supersession and contradiction audit](research-management/RT-00/RT-00-CORPUS-SUPERSESSION-CONTRADICTION.md) screens 1,544 documents and records adjudication and unresolved candidate links separately. The [full pinned artifact roster](research-management/RT-00/RT-00-FULL-CORPUS-INVENTORY.md) materializes and verifies the byte identities of all 5,928 tracked research paths at its checkpoint.
 
 # LLMLang Research Index
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
+The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
+
 For autonomous studies, follow the [research completion checklist](../PLAN.md#autonomous-research) and [report template](templates/REPORT-TEMPLATE.md). Record the finding, its limits and any architecture recommendation separately from project decisions.
+
+The [baseline pin audit](research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks exact research and upstream revisions and distinguishes the RT-11 and RT-24 bases from their later executable publications.
+
+The [corpus-wide ADR wording screen](research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md) checks explicit status cues against 66 pinned decisions and repairs stale or historically unpinned references in four reports.
+
+The [ADR status reference review](research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) reconciles 19 research occurrences with the exact ADR-014 and ADR-015 history and replays the corrected RT-19 source baseline.
+
+The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code. The [late verification claim audit](research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently checks exact DIMACS/LRAT, scalar cache reuse and Bochs endpoints against 44 pinned inputs. The [independent external verification replay](research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md) checks package-member identity, named Boogie query results, historical Carcara format refusals and complete model labels for three public SMT-LIB submissions.
+
+The [Dafny result-stream audit](research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md) independently reconstructs complete ordered result digests for 465,048 native observations from the five transfer fixtures.
+
+The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently recomputes selected arithmetic, finite coverage and proof outcomes from eight continuation studies.
+
+The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
+
+The [six-mode backend comparison](compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md) completes the bounded Debug, Release and JIT comparison for checked-add across native x86-64 and emulated AArch64.
+
+The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) maps source blocks and observed public acquisition status across 1,249 research documents. Exact retrieval, link presence and verification of the cited claim are separate evidence.
+[External citation backlog](research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md) binds 59 new targets to affected text, records four transport failures and checks references to five historical source replacements.
+[Historical citation reconciliation](research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md) maps all 1,308 current rendered request URLs to four dated observations and preserves affected sources after moves or edits.
+[Actions artifact provenance review](research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md) checks the exact run association and current metadata for all 31 cited artifact redirects in the defined cohort.
+[Actions archive byte replay](research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md) verifies exact digests for the 31 cited archives through the connector file handoff after the CLI route fails.
 
 The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) records the current decision baseline for this research snapshot and separates adopted rules from outstanding validation.
 
 [Feasibility summary by research direction](research-management/LLMLANG-FEASIBILITY-SUMMARY.md) ([русская версия](research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md)) — achievable scope, excluded guarantees, and evidence links for RT-01–RT-38.
 
 [ADR-076](../draft/adr/076-target-profile-capability-bitset.md) fixes the target feature and `only_features` model used by the translation, embedded and kernel research. Implementation and target-conformance evidence remain separate.
+
+The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
+
+The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) measures both released dependent-generation routes with actual local logits and independently checks each held-out edit.
+
+The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.
+
+The [hosted Isabelle provisioning smoke](runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) preserves the exact Actions archive for a successful workbench qualification with strict positive and negative proof controls.
+
+The [RT-28 migration claim audit](research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md) joins twenty claims to exact source evidence and independently checks native ABI observations.
+
+The [T08 sealed order preflight](language-design/RT-01/RT-01-T08-SEALED-ORDER.md) checks prepared held development cases and records the custody and review limits.
+
+The [X64 proof-admission census](runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) traces scoped proof commands and initialization assumptions in exact upstream source.
+
+The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten prepared held development cases and records the available preflight and custody evidence.
+
+The [typed descriptor comparison](research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) compares exact ordinary source ownership, native descriptor observations and bounded historical WASI overlap.
+
+The [pinned live SGLang comparison](language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md) checks matched schema and branch arms on independently assessed staged edits.
+
+The [pinned three-profile trial](language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md) checks actual inference, refusal and paired outcomes with fixed semantic alternatives.
+
+The [dirty-view import replay](toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) distinguishes committed, indexed and physically imported package generations across restart.
+
+The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks ordinary migration leaves and records a reproducible resource limit.
+
+The [TCP cancelled offload replay](runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) records transport arrival and worker consumption after a native executor cancellation acknowledgment.
+
+The [RT-13 remaining adjacency audit](research-management/RT-00/RT-00-RT13-ADJACENCY.md) checks twelve exact historical relations, three independent numerical populations and pending scope.
+
+The [PC99 boot control-register study](runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) observes CR0.WP and separate SMAP and SMEP branch choices in two exact stock PC99 images.
+
+The [required FFI VCG replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md) checks exact ABI calls, publication and provider evidence across matched tool discovery settings.
+
+The [pinned paired context trial](toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md) measures actual local inference and independently checked recovery over four views.
+
+The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact caller pins, transitive writes and invariant refusal on two layouts.
+
+The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
+
+The [PC99 PAT initialization study](runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) observes and independently checks the pinned upstream source-to-linked register transformation.
+
+The [T10 sealed basket preflight](language-design/RT-01/RT-01-T10-SEALED-BASKET.md) checks ten held development cases and records the temporary custody and participant-review boundary.
+
+The [F80 copysign study](formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) links ordinary proof roles, bounded native observations and an independently checked O3 word model.
+
+The [pinned Toolchain agent workflow](language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
+
+The [T11 sealed expiry preflight](language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
+
+The [authored structural caller replay](toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md) checks exact caller pins and cold Git imports across split and joined histories.
+
+The [X64 ExecSpec cold-input preflight](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact generated release inputs and records the selected cold-session boundary.
+
+The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+
+The [pinned role trial](language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
+
+The [reproducible linked edit](toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md) checks original Rust deliverables and split debugging identities after a consumed contract edit.
+
+The [T12 sealed recovery preflight](language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
+
+The [ordinary caller omission study](toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md) checks exact graph, selected export and entry identities under controlled omitted operations.
+
+The [ordinary state-certificate revision study](formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md) checks exact evidence and typed query relationships across independent runs and workspace revisions.
+
+The [first hosted ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, strict options and the failed document phase.
+
+The [T13 sealed contention preflight](language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md) checks ten overlapping scenarios against an independent order and state model.
+
+The [RT-07 adjacency audit](research-management/RT-00/RT-00-RT07-ADJACENCY.md) rechecks seventeen exact historical relationships and refines the Logos proof-availability boundary.
+
+The [pinned contract feedback trial](language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md) checks bounded live feedback conditions and independent authored-versus-reference contract mutations.
+
+The [ExecSpec retry qualification](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md) checks exact per-session presentation settings before a second strict proof-only attempt.
+
+The [ordinary state polarity study](formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md) checks exact generated proof/model evidence and retained-certificate applicability across source changes.
+
+The [branch-local bound migration replay](toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md) verifies independently rederived call identities and ordinary native observations on both sides of a targeted provider edit.
+
+The [T14 sealed cutover preflight](language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md) checks ten prepared activation changes and distinguishes preserved historic replies from verified fresh quotes.
+
+The [RT-05 adjacency audit](research-management/RT-00/RT-00-RT05-ADJACENCY.md) checks eleven relationships, independently reconstructing finite and wire-level evidence.
+
+The [repeated staged observation study](formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md) checks distinct ordinary generated roles for two calls and separate staged state requirements.
+
+The [pinned provider workflow trial](language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md) covers original and revised T03/T04 helper and public quote tasks with exact ordinary and independent native checks.
+
+The [qualified cold ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) preserves strict hosted session results, observed resources and a fresh heap identity for exact X64 release inputs.
+
+The [T15 sealed promotion preflight](language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md) checks ten prepared variant cases and retains temporary custody and review limits.
+
+The [ordinary filter budget study](formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md) checks generated query roles, native output and the callback observation bound.
+
+The [ordinary stdout delivery comparison](research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md) measures exact standalone and C-callable forms on one published working package.
+
+The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. Strict ASpec proof execution remains open.
+
+The [cold ASpec one-shot](runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md) prepares a reproducible guarded hosted proof execution after the exact input qualification.
 
 ## Research directory layout
 
@@ -35,7 +161,9 @@ The top level is organized by broad research **directions**, not individual RT i
 Shared infrastructure: [cross-direction prototypes](PROTOTYPES/README.md), [preparation](preparation/README.md), [references](references/README.md), [taxonomy](research-management/RESEARCH-TAXONOMY.md), [dependency map](research-management/RESEARCH-DEPENDENCY-MAP.md), and [quality review protocol](research-management/QUALITY-REVIEW-PROTOCOL.md). Corpus-wide registers, templates and frozen archival evidence retain their established locations.
 
 
-The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); reciprocal links support navigation, but translation completeness is not audited.
+The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); the [bilingual review](research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the audited scope and clause differences.
+
+The [first E scan recovery](research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md) verifies the missing historical archive and replays its error and exclusion records against the exact scan tree.
 
 The [eight-report historical Git publication/source provenance audit](research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md) and [exact-blob manifest](quality-audit/2026-11-23-publication-provenance.json) locate archival source snapshots without equating publication with original execution provenance. A separate opt-in CI workflow rechecks five scoped historical experiments; no language policy is selected.
 
@@ -61,6 +189,8 @@ The [source-pinned Lean proof verification](research-management/RT-00/RT-00-QUAL
 
 **Verified archival Lean proof observation:** [CI #45264153180](https://github.com/aivibeflow/LLMLang/actions/runs/45264153180) rechecked the exact RT-07 `ObservableRewrite.lean` blob and SHA-256 using Lean **4.36.0**, passed the kernel check, and printed `propext`, `Classical.choice`, and `Quot.sound` for the named preservation/counterexample theorems. [Permanent proof result record](quality-audit/2026-11-23-pinned-lean-proof-observations.json). This bounded formal result does **not** prove source-to-SPG/backend preservation or represent human scientific review.
 
+The [presentation and identity review](research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md) compares 16 corpus passages with the accepted canonical identity design and the exact observed scalar edition.
+
 **Stage 0.2 quality pilot (proposed, not adopted):** [Quality Review Protocol](research-management/QUALITY-REVIEW-PROTOCOL.md) · [Report Template](templates/REPORT-TEMPLATE.md) · [Claim Register](templates/CLAIM-REGISTER-TEMPLATE.md) · [Structural pilot evidence](research-management/RT-00/RT-00-QUALITY-RULES-PILOT-2026-11-23.md). These provide report and claim traceability, experiment-specific reproduction metadata, negative-result reporting, a candidate-draft change map, and warning-only structural checks. A passing template check is not proof of research validity or acceptance of a specification rule.
 
 The [follow-up adjudication](research-management/RT-00/RT-00-QUALITY-RULES-ADJUDICATION-2026-11-23.md) and [33-row register](quality-audit/2026-11-23-adjudication.json) classify all remaining structural warnings from the bounded pilot (16 further layout-only, 17 documentation gaps) and include three claim/provenance spot checks. This is still neither a corpus-wide scientific validation nor an adopted quality policy.
@@ -83,6 +213,8 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 
 [ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
 
+The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md) checks exact question and domain binding at the Z3 and cvc5 transport boundary. The [projected exclusive call study](formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md) relates a checked ordered frame model to the ordinary Toolchain verifier and native probes. The [complete emitted artifact proof](formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md) checks exact scalar path artifacts against a full source-model observation. The [Why3 differential follow-up](formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md) adds independently replayed Why3 exports and measured invocation costs for the paired scalar cohort. The [checker dependency graph](formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md) checks the exact query and trust boundaries of the initial Lean and CPC routes. The [versioned regeneration study](formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md) compares generated-artifact and proof reuse against clean Lean replay.
+
 ## Self-hosted SAT/SMT and certified proof checking
 
 [ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
@@ -102,6 +234,9 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 
 - [CF-007 — Compositional bank transfer](formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-007-compositional-bank-transfer.md) — proposed worked example bridging human requirements, FRETish-style observations, five callee contracts, analytical caller proof, and mutation-based composition evaluation; no machine-checked result claimed.
 - [CF-008 — Linux pipe transfer with assumed syscall contracts](formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md) — proposed application-level proof of ordered bounded byte transfer, partial I/O and failure recovery with explicit Linux/FFI/environment assumptions; progress is separate.
+- [CF-008 native prefix replay](formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX.md) checks native retries and failure suffixes against the exact bounded composition inputs.
+- [CF-007 native finance replay](formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION.md) checks exact intermediate balances and ordered risk, reservation and refund calls on the archived inputs.
+- [Contract review mutation replay](formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS.md) checks all admitted finite clause forms across both review presentations.
 
 - [Proof Obligation Benchmark](formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md) — a proposed multi-label taxonomy and evaluation plan for obligation generation, backend selection, translation correspondence, checking, evidence aggregation, and abstention. Includes a reusable [case template](formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK-TEMPLATE.md); complements rather than replaces the CF corpus. See the [executable seed corpus](formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md).
 
@@ -110,10 +245,14 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 ## AI-oriented syntax and Toolchain research
 
 - [RT-32 — Verified SPG-to-Lean Pipeline](formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md) studies generation of Lean representations and proof obligations from versioned SPG functions and contracts, shallow/deep/hybrid embeddings, source-to-Lean correspondence, kernel-checked proofs, compositional verification, a typed Proof Dependency Graph (PDG) for proof artifacts and dependency closure, conditional caller proofs with explicit assumption discharge, proof provenance, and incremental invalidation. The PDG is linked to but distinct from SPG. It is a Toolchain/formal-verification research goal; Lean is not selected as the LLMLang runtime or semantic authority.
+- [RT-32 conditional proof authority](formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) checks exact Lean premises and local publication and revocation with two policies.
+- [RT-32 ordinary SPG countdown](formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md) checks generated Lean obligations from the stored body and keeps ordinary publication separate.
+- [Ordinary proof-benchmark routing](formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) compares exact obligations, source-confirmed failures and unsupported publication.
 
 - [RT-31 — AI-Oriented Syntax, Semantic Separation, and Toolchain Optimization](language-design/RT-31/RT-31-AI-ORIENTED-SYNTAX-AND-TOOLCHAIN-OPTIMIZATION.md) studies the separation of semantics from abstract/concrete syntax, interchangeable syntax profiles, controlled model evaluation, MCP session recording, error attribution, analytics, privacy, and evidence-driven improvement. The brief establishes research scope; it does not select a final grammar, IR/AST decomposition, or unrestricted logging policy.
 
 - [RT-35 — Semantic Function Discovery and Retrieval](semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md) studies intent/requirements-based function discovery through canonical semantic descriptions, derived fingerprints, KNN/ANN and hybrid retrieval, mandatory compatibility checks, ambiguity handling, and exact hash binding. It is a Toolchain research proposal; it does not make similarity part of function identity or invocation semantics.
+- [RT-35 provider target order](semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md) compares two authoring orders with exhaustive four-target discovery and retained snapshots.
 
 ## Core semantic and type research
 
@@ -198,6 +337,8 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 - [RT-28 — Incremental Polyglot Migration and Semantic Mirroring](compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md) defines the research brief for incremental migration of actively developed upstream projects, source-to-LLMLang Mirror Bindings, upstream reconciliation, differential verification, defect attribution, and upstream contribution. It is a proposal, not an accepted architecture.
 - [RT-29 — Rust as a Foundation and Reference for LLMLang Capabilities](compiler-and-translation/RT-29/RT-29-RUST-FOUNDATION-FOR-LLMLANG-CAPABILITIES.md) defines an integrated study of Rust language semantics, compiler/runtime techniques, ecosystem components, and interoperability; it distinguishes reusable foundations from prior-art references and explicitly selects no Rust semantics or components.
 - [RT-30 — Bidirectional Semantic Translation](compiler-and-translation/RT-30/RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md) researches LLMLang-to-C/C++/Go/Rust backends and reverse source frontends, semantic preservation and round-trip limits, a canonical IR, and target runtime support including a dedicated C runtime hypothesis.
+- [RT-30 lifecycle round trip](compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md) compares source provenance, ordered ownership changes and timing in both C and Rust directions through LLMLang.
+- [RT-13 matched backend modes](compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md) checks Debug and Release alternatives and matched process observations across six profiles.
 - [Git storage efficiency for immutable SPG objects](toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md) documents Git packfile/delta behavior, bounded-shard and immutable-segment options, and the measurements still required; previous synthetic measurements are explicitly unverified.
 
 - [Change Set verification and acceptance gate](toolchain-and-collaboration/RT-20/CHANGESET-VERIFICATION-AND-ACCEPTANCE-GATE.md) records the user-confirmed rule: validate SPG after every change, optionally run contract/formal checks in the background, notify agents about failures, and block both automatic and explicit acceptance until current required checks pass; candidate Toolchain behavior, not yet a normative API contract.
@@ -239,10 +380,10 @@ Keep conclusions scoped to the fixtures and assumptions actually checked. A pass
 
 ## Cross-cutting research references
 
-- [Research Taxonomy](research-management/RESEARCH-TAXONOMY.md) — the 26 research areas and their scope.
-- [Research Dependency Map](research-management/RESEARCH-DEPENDENCY-MAP.md) — the 108 directed cross-area dependencies and documented feedback loops.
+- [Research Taxonomy](research-management/RESEARCH-TAXONOMY.md) — the numbered research areas and their scope.
+- [Research Dependency Map](research-management/RESEARCH-DEPENDENCY-MAP.md) — the directed cross-area dependencies and documented feedback loops.
 - [Semantic Dependency Index](semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md) — candidate immutable dependency-index model; not a canonical schema.
-- [Draft Glossary](../draft/GLOSSARY.md) — provisional hash and semantic terminology; PLAN.md records the unresolved `ImpHash`/`ImplHash` spelling discrepancy.
+- [Draft Glossary](../draft/GLOSSARY.md) — provisional hash and semantic terminology, including the `ImplHash` spelling used in the plan.
 - [Cross-cutting alignment review](research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md) — historical first-pass count reconciliation, candidate/non-normative status, and terminology boundaries; its 24/94 counts are superseded by the current taxonomy and dependency map.
 - [RT-00 A inventory manifest freshness reconciliation (2026-11-21)](research-management/RT-00/RT-00-A-INVENTORY-MANIFEST-FRESHNESS-RECONCILIATION-2026-11-21.md) — exact recursive path/blob/size audit and qualified file-role reconciliation.
 - [RT-00 B4 corpus duplicate and supersession audit (2026-11-21)](research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md) — exact-content grouping and scoped semantic duplicate/supersession review.
@@ -259,6 +400,7 @@ Keep conclusions scoped to the fixtures and assumptions actually checked. A pass
 
 ## Corpus inventory and audit
 
+- [Exact plan-baseline inventory and archived rechecks](research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md) covers the current pinned tree, provenance and local navigation.
 - [RT-00 B5 complete traceability graph audit (2026-11-21)](research-management/RT-00/RT-00-B-05-COMPLETE-TRACEABILITY-GRAPH-AUDIT-2026-11-21.md) — graph model, unresolved corpus-wide edges, and current-main bounded RT-06/09/13/24/26 claim/evidence chains.
 - [RT-00 A current-main inventory freshness reconciliation (2026-11-23)](research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-FRESHNESS-RECONCILIATION-2026-11-23.md) — exact comparison against main `5662fab`: 589 baseline artifacts, two missing manifest records, and one stale taxonomy blob; the refreshed PR tree is subject to the inventory-freshness workflow.
 - [Tracked research corpus inventory snapshot (2026-11-20)](research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json) — 589 records in the refreshed PR tree, including the manifest-excluded audit report; RT-27's traceability mapping remains provisional pending taxonomy/dependency-map registration.

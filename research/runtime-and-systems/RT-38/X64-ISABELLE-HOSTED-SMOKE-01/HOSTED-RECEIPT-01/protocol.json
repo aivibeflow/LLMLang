@@ -1,0 +1,68 @@
+{
+  "baseline": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+  "classification": [
+    "Bind public run and attempt metadata to the exact independently known PR head, workflow and repository. Bind job and artifact association. PR embedded head is a mutable pointer and cannot replace immutable run and job head_sha.",
+    "Read exact Git objects locally and independently check the request's regular committed marker change against its sole parent. Classify observed checkout separately from configured and requested commit identity.",
+    "Verify the Actions archive's exact size and SHA-256 from public artifact metadata, reject duplicate, unsafe or unexpected entries, and avoid extraction. Report absent, expired or unavailable archive and observed job stages separately.",
+    "Verify recorded host identity, guard thresholds and stage order. Qualify image only with observed matching config, platform and manifest digest evidence. Keep failed or unavailable provisioning and proof phases explicit.",
+    "Match proof bytes to the host transcript when both exist. Verify reported temporary user and system heap paths, exact false option strings, strict-proof command source, named positive completion and same-block negative diagnosis of residual False and exit one. A zero-success criterion requires completed job, all exact steps and complete checked proof bytes, not merely a green check.",
+    "Use source and API association to control reported selection. Local synthesized controls test the verifier only. API trust and recorded logs do not provide remote attestation or evidence for full target l4v sessions."
+  ],
+  "criterion": "x64-m0-upstream-refinement/c3",
+  "expected_attempt": 1,
+  "expected_config": "sha256:56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77",
+  "expected_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+  "expected_pr": 1090,
+  "expected_repository": "aivibeflow/LLMLang",
+  "expected_run": 50592483586,
+  "expected_runner": "ubuntu-24.04",
+  "expected_workflow": ".github/workflows/rt38-isabelle-hosted-smoke.yml",
+  "falsifiers": [
+    "GitHub run, job, attempt or artifact IDs, commit or repository association disagree, or the archive digest or expected membership disagrees.",
+    "Required host thresholds fail or lack evidence before subsequent claimed phases, or manifest/config or architecture differ.",
+    "Proof settings, heap paths, positive session, intended failed False theorem or tool exit classifications are missing or inconsistent."
+  ],
+  "git_subjects": {
+    ".github/workflows/rt38-isabelle-hosted-smoke.yml": {
+      "blob": "ac51d1a6b19f34915d708ddccecc8eaf7ec56753",
+      "sha256": "bf4a8847072184981e724e0daa05beca1592d92f8f6fbc726275e8e928e11cd1"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/host.sh": {
+      "blob": "a2ba30aa77025ffd2381db14dd39f56a3bbac3f4",
+      "sha256": "c0617e9074bdc6774bed4e0c69aa2468095e94dacb79627ecc96110ee553d7b9"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/invalid/LLMLang_Smoke_Invalid.thy": {
+      "blob": "83cc58c9eddb178a9013fbb81e750c7efa3cfb3f",
+      "sha256": "575871fe91599bcf46b504fe3a5779ad5d0cc2241d0d646fd506b063ff677b15"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/invalid/ROOT": {
+      "blob": "cb414024c3adcd8b1e1d064942a887640c10d2a6",
+      "sha256": "cfc8319efc3aa59a716d7c1ef6fc272662207dc2278d386dfb7abd55567d8b12"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/pr-1090.request": {
+      "blob": "734d93921b14f74746bfd8a36d672b813bba3b50",
+      "sha256": "7f01cfe4a03514bc57b571928df3c0a5037e0dbc5fe1e070030bbdde6aa0a254"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/prove.sh": {
+      "blob": "8bec9777ab52b00710b3507292f9a6f8a9210c36",
+      "sha256": "3f9919b6f53500306a5075667020c74f7cda24781098773d9808d21dc5f940ac"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/require-invalid-proof.sh": {
+      "blob": "f55c5916f1898a315367b59e0e00e57ae967e13e",
+      "sha256": "8ea77d122d1ffded29ca9e93ebf527be98c6707a1eb71339530f213345643e75"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/require-pr-request.sh": {
+      "blob": "96ba25564c4c4330c6fb275cfe0a5041a26c64ba",
+      "sha256": "48742556ebdfea8d70699ba629c95e920a8714474538aeceb28c94224a583bdc"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/valid/LLMLang_Smoke_Valid.thy": {
+      "blob": "4e09fa781b6a2fb7e7ae1354380dea5e8ad0c962",
+      "sha256": "f967fb2d70a01ec86d4c51c12e2f571e46d642edb08cf96712c33e45d182177e"
+    },
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/valid/ROOT": {
+      "blob": "44d19e010e58079a7590b9e30b4744d2d7d471b0",
+      "sha256": "c0135156e59228f8f1b3c858b40011b9097a5ebb3a1559dd69c58ef5a8786a46"
+    }
+  },
+  "id": "X64-ISABELLE-HOSTED-RECEIPT-01"
+}

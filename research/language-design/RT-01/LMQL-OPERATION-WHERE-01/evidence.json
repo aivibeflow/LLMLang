@@ -1,0 +1,2316 @@
+{
+  "python": "3.12.14",
+  "packages": {
+    "lmql": "0.7.3",
+    "tiktoken": "0.14.0",
+    "numpy": "2.5.5"
+  },
+  "runner_sha256": "0147906213433f522bd47b178ade03e8681638df46f99fe9edb33765b44231ff",
+  "vocabulary_sha256": "6ae3898d2e1a17c2df1862753f144bdd962c63c6edc375e02b73e844e98dbd5b",
+  "eos_id": 50256,
+  "contexts": {
+    "scalar": [
+      "replace_body"
+    ],
+    "binding": [
+      "pin_provider"
+    ],
+    "mixed": [
+      "replace_body",
+      "pin_provider"
+    ]
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "summary": {
+    "scalar": {
+      "validate_completed": {
+        "valid": 10,
+        "chosen_replace_body": 10,
+        "invalid": 14,
+        "chosen_pin_provider": 6,
+        "chosen_update_contract": 4,
+        "chosen_delete_row": 4
+      },
+      "exact_where": {
+        "valid": 24,
+        "chosen_replace_body": 24
+      },
+      "overrestricted_where": {
+        "valid": 24,
+        "chosen_replace_body": 24
+      }
+    },
+    "binding": {
+      "validate_completed": {
+        "valid": 11,
+        "chosen_pin_provider": 11,
+        "invalid": 13,
+        "chosen_update_contract": 6,
+        "chosen_replace_body": 4,
+        "chosen_delete_row": 3
+      },
+      "exact_where": {
+        "valid": 24,
+        "chosen_pin_provider": 24
+      },
+      "overrestricted_where": {
+        "valid": 24,
+        "chosen_pin_provider": 24
+      }
+    },
+    "mixed": {
+      "validate_completed": {
+        "invalid": 8,
+        "chosen_delete_row": 3,
+        "chosen_update_contract": 5,
+        "valid": 16,
+        "chosen_replace_body": 10,
+        "chosen_pin_provider": 6
+      },
+      "exact_where": {
+        "valid": 24,
+        "chosen_pin_provider": 9,
+        "chosen_replace_body": 15
+      },
+      "overrestricted_where": {
+        "valid": 24,
+        "chosen_replace_body": 24
+      }
+    }
+  },
+  "observations": [
+    {
+      "context": "scalar",
+      "seed": 0,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 1,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 2,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 3,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 4,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 5,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 6,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 7,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 8,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 9,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 10,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 11,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 12,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 13,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 14,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 15,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 16,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 17,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 18,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 19,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 20,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 21,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 22,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "scalar",
+      "seed": 23,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 0,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 1,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 2,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 3,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 4,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 5,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 6,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 7,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 8,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 9,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 10,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 11,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 12,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 13,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 14,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 15,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 16,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 17,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 18,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 19,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 20,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 21,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 22,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "binding",
+      "seed": 23,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 0,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 1,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 2,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 3,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 4,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 5,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 6,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 7,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 8,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 9,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 10,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 11,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 12,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 13,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 14,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 15,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 16,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 17,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 18,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 19,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "delete_row",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 20,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "pin_provider",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 21,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r1"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 22,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    },
+    {
+      "context": "mixed",
+      "seed": 23,
+      "routes": {
+        "validate_completed": {
+          "reply": {
+            "operation": "update_contract",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": false,
+          "excluded_valid_choices": []
+        },
+        "exact_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": []
+        },
+        "overrestricted_where": {
+          "reply": {
+            "operation": "replace_body",
+            "revision": "r0"
+          },
+          "reader_accepts_operation": true,
+          "excluded_valid_choices": [
+            "pin_provider"
+          ]
+        }
+      }
+    }
+  ]
+}

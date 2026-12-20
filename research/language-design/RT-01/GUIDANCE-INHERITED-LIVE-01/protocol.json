@@ -1,0 +1,11 @@
+{
+  "experiment": "GUIDANCE-INHERITED-LIVE-01",
+  "criterion": "guidance-dependent-fields/c2",
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "question": "Do a whole dependent proposal and operation-first prompts preserve the same requested edit and distinguish incompatible dependent fields in a held-out mini-catalog?",
+  "settings": "Fresh isolated child for whole or operation selection, no inherited conversation and no model override. Staged dependent-field continuation stays in that child. Public synthetic text only. Do not request private reasoning.",
+  "design": "One matched batch of four held-out catalog selections with both operations, distinct field domains, current revisions and decoys. Both routes see identical catalog and requests. Two-call cap per route for the batch, one whole first call and one gated same-child correction only if first misses, versus two scheduled staged calls. First whole and completed staged proposals are primary, retries separate. No repair outside the cap.",
+  "check": "Parse exact closed schema. Check operation/field/value domains, compare expected operation and value plus original current revision independently, report accepted and refusals per case and batch-level calls and UTF-8 response bytes per accepted edit. Include wrong-field and stale controls. Count initial and follow-up costs without extrapolating prompt bytes, tokens, timing or billing.",
+  "falsifiers": "A case differs across the matched catalog or independently admitted fields violate requested operation, one changed-location contract, value or current revision. A route gains a hidden extra call or a refusal is scored as accepted.",
+  "boundary": "A detached experiment on live prompt orchestration using the earlier Guidance-dependent shape. No package-backed constrained decoding for the inherited endpoint unless an actual supported adapter is observed; no implementation or published Toolchain claims."
+}

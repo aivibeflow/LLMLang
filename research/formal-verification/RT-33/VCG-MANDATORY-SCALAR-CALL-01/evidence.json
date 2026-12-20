@@ -1,0 +1,933 @@
+{
+  "cases": {
+    "baseline": {
+      "boogie_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "decoded_values": [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36\"} true;\n  call tmp_0, tmp_1 := required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "identity": {
+            "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "identity": {
+            "implementation_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571"
+        }
+      ],
+      "managed_status": "VERIFIED",
+      "native_role_dispositions": {
+        "caller_body": true,
+        "provider_body": true,
+        "public_refinement": true,
+        "required_refinement": true
+      },
+      "package_published": true,
+      "source_result": {
+        "error": null,
+        "value": 42
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "caller_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "exact_contract_rules": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "rule": {
+              "contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "kind": "ensures",
+              "predicate": "result == 42",
+              "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+            },
+            "value": 42
+          }
+        },
+        "interface": {
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "name": "main",
+          "public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.1.0.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 42; }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "provides": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "public_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "requires": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "selection": {
+          "entry_point": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+        }
+      }
+    },
+    "caller_guarantee": {
+      "boogie_sha256": "427fe70f010b49651421194ab54cc9c32353d546b79e95eb57d52a4996c54723",
+      "decoded_values": [
+        42,
+        42,
+        42,
+        41,
+        41
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_415517a275d75b63844bc166eb0b824de625aa6f4977360cfd02271d128097e6() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36\"} true;\n  call tmp_0, tmp_1 := required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_415517a275d75b63844bc166eb0b824de625aa6f4977360cfd02271d128097e6() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n\nprocedure refinement_function_415517a275d75b63844bc166eb0b824de625aa6f4977360cfd02271d128097e6()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 41))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 41))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "identity": {
+            "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+        },
+        {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {},
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 42
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_415517a275d75b63844bc166eb0b824de625aa6f4977360cfd02271d128097e6",
+          "function": "function_415517a275d75b63844bc166eb0b824de625aa6f4977360cfd02271d128097e6",
+          "identity": {
+            "implementation_hash": "146f6be0a959ab4636f24948008bf11d17b0a240fd058bf3917a25c9d29ae2f4",
+            "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+            "required_or_public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_415517a275d75b63844bc166eb0b824de625aa6f4977360cfd02271d128097e6"
+        }
+      ],
+      "managed_status": "REJECTED",
+      "native_role_dispositions": {
+        "caller_body": false,
+        "provider_body": true,
+        "public_refinement": true,
+        "required_refinement": true
+      },
+      "package_published": false,
+      "source_result": {
+        "error": null,
+        "value": 42
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "146f6be0a959ab4636f24948008bf11d17b0a240fd058bf3917a25c9d29ae2f4",
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "146f6be0a959ab4636f24948008bf11d17b0a240fd058bf3917a25c9d29ae2f4",
+          "os": "",
+          "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "caller_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "exact_contract_rules": {
+          "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0": {
+            "rule": {
+              "contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+              "kind": "ensures",
+              "predicate": "result == 41",
+              "rule_hash": "c16ed25b77954cc8a4074d802cdffb65f24a35901fff97e85ab6b7c641d2fca7"
+            },
+            "value": 41
+          },
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "rule": {
+              "contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "kind": "ensures",
+              "predicate": "result == 42",
+              "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+            },
+            "value": 42
+          }
+        },
+        "interface": {
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "name": "main",
+          "public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.1.0.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 42; }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "provides": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "public_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "requires": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "selection": {
+          "entry_point": "146f6be0a959ab4636f24948008bf11d17b0a240fd058bf3917a25c9d29ae2f4",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+        }
+      }
+    },
+    "changed_body": {
+      "boogie_sha256": "c9639532f116ed44778a72e41b8850fdc29544cbbb80f0f1559f3c3c0fbecfd7",
+      "decoded_values": [
+        41,
+        42,
+        42,
+        42,
+        42
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_c2ab7f123688741e57c41a23341b7618536a8a983463ffa72ca147a343a9da14() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154\"} true;\n  call tmp_0, tmp_1 := required_body_function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_c2ab7f123688741e57c41a23341b7618536a8a983463ffa72ca147a343a9da14() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_c2ab7f123688741e57c41a23341b7618536a8a983463ffa72ca147a343a9da14()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 41;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_c2ab7f123688741e57c41a23341b7618536a8a983463ffa72ca147a343a9da14",
+          "function": "function_c2ab7f123688741e57c41a23341b7618536a8a983463ffa72ca147a343a9da14",
+          "identity": {
+            "implementation_hash": "1ac2943407afe611f5789b765da70e63a60eac8257fbf68a49524ddf8dd18d15",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_c2ab7f123688741e57c41a23341b7618536a8a983463ffa72ca147a343a9da14"
+        },
+        {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {},
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 41
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154",
+          "function": "function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154",
+          "identity": {
+            "implementation_hash": "5e8c38be169f4b9d7130171547f0d7a5116ff5fe0683f35fea36c0f03ee6bd52",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_db3f65be7f63bee1a19b2798c63332244fa06ad4ac605b8442aa1dceb628c154"
+        }
+      ],
+      "managed_status": "REJECTED",
+      "native_role_dispositions": {
+        "caller_body": true,
+        "provider_body": false,
+        "public_refinement": true,
+        "required_refinement": true
+      },
+      "package_published": false,
+      "source_result": {
+        "error": null,
+        "value": 41
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "1ac2943407afe611f5789b765da70e63a60eac8257fbf68a49524ddf8dd18d15",
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"5e8c38be169f4b9d7130171547f0d7a5116ff5fe0683f35fea36c0f03ee6bd52\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "1ac2943407afe611f5789b765da70e63a60eac8257fbf68a49524ddf8dd18d15",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "caller_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "exact_contract_rules": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "rule": {
+              "contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "kind": "ensures",
+              "predicate": "result == 42",
+              "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+            },
+            "value": 42
+          }
+        },
+        "interface": {
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "name": "main",
+          "public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.1.0.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 41; }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "5e8c38be169f4b9d7130171547f0d7a5116ff5fe0683f35fea36c0f03ee6bd52",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "provides": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "public_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "requires": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "selection": {
+          "entry_point": "1ac2943407afe611f5789b765da70e63a60eac8257fbf68a49524ddf8dd18d15",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+        }
+      }
+    },
+    "changed_premise": {
+      "boogie_sha256": "ad7295c013fc744d3b217d615d76654a0ae1f0b52010fd4a97da6fc0b575fd0f",
+      "decoded_values": [
+        42,
+        41,
+        41,
+        41,
+        41
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n\nprocedure refinement_function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 41))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 41))));\n}\n\nprocedure body_function_6e1b11be4a46b5c3a1f00a00fde1da33f8a496dfa7edb7e24d4dc29b0999ecba() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f\"} true;\n  call tmp_0, tmp_1 := required_body_function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_6e1b11be4a46b5c3a1f00a00fde1da33f8a496dfa7edb7e24d4dc29b0999ecba() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n\nprocedure refinement_function_6e1b11be4a46b5c3a1f00a00fde1da33f8a496dfa7edb7e24d4dc29b0999ecba()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 41))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 41))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {},
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 42
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f",
+          "function": "function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f",
+          "identity": {
+            "implementation_hash": "a2093b7e4afe5214bafab3a7033e20a9f6eaaae046bd41570213406dbd06b5c6",
+            "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+            "required_or_public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_6befe7f9ec43e5da263ee24f00766e540d03faa96e77308ade62322f64f12e1f"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_6e1b11be4a46b5c3a1f00a00fde1da33f8a496dfa7edb7e24d4dc29b0999ecba",
+          "function": "function_6e1b11be4a46b5c3a1f00a00fde1da33f8a496dfa7edb7e24d4dc29b0999ecba",
+          "identity": {
+            "implementation_hash": "81de32ab7e8219d06b64f1440bc5562631ec5d4554285fd2b8758b58565dde5f",
+            "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+            "required_or_public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_6e1b11be4a46b5c3a1f00a00fde1da33f8a496dfa7edb7e24d4dc29b0999ecba"
+        }
+      ],
+      "managed_status": "REJECTED",
+      "native_role_dispositions": {
+        "caller_body": true,
+        "provider_body": false,
+        "public_refinement": true,
+        "required_refinement": true
+      },
+      "package_published": false,
+      "source_result": {
+        "error": null,
+        "value": 42
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "81de32ab7e8219d06b64f1440bc5562631ec5d4554285fd2b8758b58565dde5f",
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"a2093b7e4afe5214bafab3a7033e20a9f6eaaae046bd41570213406dbd06b5c6\", \"9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0\"); }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "81de32ab7e8219d06b64f1440bc5562631ec5d4554285fd2b8758b58565dde5f",
+          "os": "",
+          "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "caller_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "exact_contract_rules": {
+          "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0": {
+            "rule": {
+              "contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+              "kind": "ensures",
+              "predicate": "result == 41",
+              "rule_hash": "c16ed25b77954cc8a4074d802cdffb65f24a35901fff97e85ab6b7c641d2fca7"
+            },
+            "value": 41
+          }
+        },
+        "interface": {
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "name": "main",
+          "public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.1.0.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 42; }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "a2093b7e4afe5214bafab3a7033e20a9f6eaaae046bd41570213406dbd06b5c6",
+          "os": "",
+          "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "provides": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "public_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "requires": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "selection": {
+          "entry_point": "81de32ab7e8219d06b64f1440bc5562631ec5d4554285fd2b8758b58565dde5f",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+        }
+      }
+    },
+    "other_edition": {
+      "boogie_sha256": "1fafeaf5513df84484a6b91c0c49dd36ba057d112dd7a109b26b4a8ac85a21c3",
+      "decoded_values": [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_b9de71c4ca8a9ed76dfd7ba7603d1428fd873f702bafb48691539e6b8b0ce30a() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16\"} true;\n  call tmp_0, tmp_1 := required_body_function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_b9de71c4ca8a9ed76dfd7ba7603d1428fd873f702bafb48691539e6b8b0ce30a() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_b9de71c4ca8a9ed76dfd7ba7603d1428fd873f702bafb48691539e6b8b0ce30a()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16",
+          "function": "function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16",
+          "identity": {
+            "implementation_hash": "530cdc4a12ed0c279bdb83df20ec9114f77099fc5aa2b71fd4c8f33a872ff330",
+            "provided_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+            "required_or_public_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_5be86385fbb7cba5337772289e9f12606b18002b65b8d7bf782ab299bad1fd16"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_b9de71c4ca8a9ed76dfd7ba7603d1428fd873f702bafb48691539e6b8b0ce30a",
+          "function": "function_b9de71c4ca8a9ed76dfd7ba7603d1428fd873f702bafb48691539e6b8b0ce30a",
+          "identity": {
+            "implementation_hash": "b611e5f4632408318aaaaf6bf437ad1c3369f35cf844454632a4a8a90d77fa75",
+            "provided_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+            "required_or_public_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_b9de71c4ca8a9ed76dfd7ba7603d1428fd873f702bafb48691539e6b8b0ce30a"
+        }
+      ],
+      "managed_status": "VERIFIED",
+      "native_role_dispositions": {
+        "caller_body": true,
+        "provider_body": true,
+        "public_refinement": true,
+        "required_refinement": true
+      },
+      "package_published": true,
+      "source_result": {
+        "error": null,
+        "value": 42
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "b611e5f4632408318aaaaf6bf437ad1c3369f35cf844454632a4a8a90d77fa75",
+          "interface_hash": "c2da53dfcabf6d5e0f7181a71d2aa7a19a39042757ec56b1b17d3f16a1c17928",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"530cdc4a12ed0c279bdb83df20ec9114f77099fc5aa2b71fd4c8f33a872ff330\", \"730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6\"); }",
+          "function_signature_hash": "29aaecb347661a266bba3ad9b2c8a09d69addb1f8f8308b85d1edd84b17146f8",
+          "impl_hash": "b611e5f4632408318aaaaf6bf437ad1c3369f35cf844454632a4a8a90d77fa75",
+          "os": "",
+          "provided_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6"
+        },
+        "caller_contract": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+        "exact_contract_rules": {
+          "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6": {
+            "rule": {
+              "contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+              "kind": "ensures",
+              "predicate": "result == 42",
+              "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+            },
+            "value": 42
+          }
+        },
+        "interface": {
+          "interface_hash": "c2da53dfcabf6d5e0f7181a71d2aa7a19a39042757ec56b1b17d3f16a1c17928",
+          "name": "main",
+          "public_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.2.1.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 42; }",
+          "function_signature_hash": "29aaecb347661a266bba3ad9b2c8a09d69addb1f8f8308b85d1edd84b17146f8",
+          "impl_hash": "530cdc4a12ed0c279bdb83df20ec9114f77099fc5aa2b71fd4c8f33a872ff330",
+          "os": "",
+          "provided_contract_hash": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6"
+        },
+        "provides": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+        "public_contract": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+        "requires": "730347d40a6c99ee1ac68982fb8b482117884c912fe07816795816a7c933bae6",
+        "selection": {
+          "entry_point": "b611e5f4632408318aaaaf6bf437ad1c3369f35cf844454632a4a8a90d77fa75",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "29aaecb347661a266bba3ad9b2c8a09d69addb1f8f8308b85d1edd84b17146f8"
+        }
+      }
+    },
+    "public_guarantee": {
+      "boogie_sha256": "172dfd932aca08e9ba12249af47e40572561a089239a5fd03c0d0ef459c3624e",
+      "decoded_values": [
+        42,
+        42,
+        42,
+        42,
+        41
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36\"} true;\n  call tmp_0, tmp_1 := required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_ece01fd40ea19719361e3e630395103c72b6fecbf48d7a02dc3e252bc71793a0() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36\"} true;\n  call tmp_0, tmp_1 := required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_ece01fd40ea19719361e3e630395103c72b6fecbf48d7a02dc3e252bc71793a0() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n\nprocedure refinement_function_ece01fd40ea19719361e3e630395103c72b6fecbf48d7a02dc3e252bc71793a0()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 41))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "identity": {
+            "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+          "identity": {
+            "implementation_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_ece01fd40ea19719361e3e630395103c72b6fecbf48d7a02dc3e252bc71793a0",
+          "function": "function_ece01fd40ea19719361e3e630395103c72b6fecbf48d7a02dc3e252bc71793a0",
+          "identity": {
+            "implementation_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+          },
+          "refinement": "error",
+          "refinement_counterexamples": [
+            {
+              "arguments": {},
+              "kind": "provider-guarantee",
+              "model_outcome": {
+                "error": null,
+                "value": 42
+              },
+              "observed_outcome": {
+                "error": null,
+                "value": 42
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "refinement_procedure": "refinement_function_ece01fd40ea19719361e3e630395103c72b6fecbf48d7a02dc3e252bc71793a0"
+        }
+      ],
+      "managed_status": "REJECTED",
+      "native_role_dispositions": {
+        "caller_body": true,
+        "provider_body": true,
+        "public_refinement": false,
+        "required_refinement": true
+      },
+      "package_published": false,
+      "source_result": {
+        "error": null,
+        "value": 42
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "caller_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "exact_contract_rules": {
+          "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0": {
+            "rule": {
+              "contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+              "kind": "ensures",
+              "predicate": "result == 41",
+              "rule_hash": "c16ed25b77954cc8a4074d802cdffb65f24a35901fff97e85ab6b7c641d2fca7"
+            },
+            "value": 41
+          },
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "rule": {
+              "contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "kind": "ensures",
+              "predicate": "result == 42",
+              "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+            },
+            "value": 42
+          }
+        },
+        "interface": {
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "name": "main",
+          "public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.1.0.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 42; }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "provides": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "public_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "requires": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "selection": {
+          "entry_point": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+        }
+      }
+    },
+    "required_promise": {
+      "boogie_sha256": "e5eda757dedde5eaaa66fb91255c4e3d36f7470c32ea4ca754f3450e21e34275",
+      "decoded_values": [
+        42,
+        42,
+        41,
+        41,
+        41
+      ],
+      "exact_boogie": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n\nprocedure refinement_function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 41))));\n}\n\nprocedure body_function_afe3ab21a0492455a150a62dd934349c6c09fcad8cb66463e69afb72e98ef7c3() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3\"} true;\n  call tmp_0, tmp_1 := required_body_function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_afe3ab21a0492455a150a62dd934349c6c09fcad8cb66463e69afb72e98ef7c3() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 41))));\n\nprocedure refinement_function_afe3ab21a0492455a150a62dd934349c6c09fcad8cb66463e69afb72e98ef7c3()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 41))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 41))));\n}\n",
+      "managed_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+          "identity": {
+            "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3",
+          "function": "function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3",
+          "identity": {
+            "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "required_or_public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+          },
+          "refinement": "error",
+          "refinement_counterexamples": [
+            {
+              "arguments": {},
+              "kind": "provider-guarantee",
+              "model_outcome": {
+                "error": null,
+                "value": 42
+              },
+              "observed_outcome": {
+                "error": null,
+                "value": 42
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "refinement_procedure": "refinement_function_389c37c283a5fdaac5d30a132bacb6d7cf96e0c7f06ce76fcd56936bd0eacea3"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_afe3ab21a0492455a150a62dd934349c6c09fcad8cb66463e69afb72e98ef7c3",
+          "function": "function_afe3ab21a0492455a150a62dd934349c6c09fcad8cb66463e69afb72e98ef7c3",
+          "identity": {
+            "implementation_hash": "56fec9bba90cf97dd2bf88c5c64da94e1ba1df535497e52bab9d9053ee6003d6",
+            "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+            "required_or_public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_afe3ab21a0492455a150a62dd934349c6c09fcad8cb66463e69afb72e98ef7c3"
+        }
+      ],
+      "managed_status": "REJECTED",
+      "native_role_dispositions": {
+        "caller_body": true,
+        "provider_body": true,
+        "public_refinement": true,
+        "required_refinement": false
+      },
+      "package_published": false,
+      "source_result": {
+        "error": null,
+        "value": 42
+      },
+      "subject": {
+        "binding": {
+          "arch": "",
+          "impl_hash": "56fec9bba90cf97dd2bf88c5c64da94e1ba1df535497e52bab9d9053ee6003d6",
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "os": "",
+          "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+        },
+        "caller": {
+          "arch": "",
+          "canonical_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0\"); }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "56fec9bba90cf97dd2bf88c5c64da94e1ba1df535497e52bab9d9053ee6003d6",
+          "os": "",
+          "provided_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "caller_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "exact_contract_rules": {
+          "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0": {
+            "rule": {
+              "contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+              "kind": "ensures",
+              "predicate": "result == 41",
+              "rule_hash": "c16ed25b77954cc8a4074d802cdffb65f24a35901fff97e85ab6b7c641d2fca7"
+            },
+            "value": 41
+          },
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "rule": {
+              "contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "kind": "ensures",
+              "predicate": "result == 42",
+              "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+            },
+            "value": 42
+          }
+        },
+        "interface": {
+          "interface_hash": "bcc93fa0cdf37f92b07d11f84d17d2e74ca438c8f9fb36c3baf1a39fb47847d9",
+          "name": "main",
+          "public_contract_hash": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0"
+        },
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "0.1.0.0.0"
+        },
+        "provider": {
+          "arch": "",
+          "canonical_body": "{ return 42; }",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+          "impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "os": "",
+          "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        },
+        "provides": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "public_contract": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "requires": "9c55b497a6bb96c0a8d6dbf40881229f842ffbbb299b184506c6652abf6cd4a0",
+        "selection": {
+          "entry_point": "56fec9bba90cf97dd2bf88c5c64da94e1ba1df535497e52bab9d9053ee6003d6",
+          "version": "1.0.0"
+        },
+        "signature": {
+          "function_signature_content": "() -> I64",
+          "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+        }
+      }
+    }
+  },
+  "detached_decoder_refusals": {
+    "missing_public_binding": "unsupported function or binding inventory",
+    "new_edition": "unsupported edition or external dependency",
+    "out_of_range_constant": "unsupported or out-of-range constant body",
+    "unknown_required_contract": "contract is not one exact equality without a precondition",
+    "unresolved_callee": "unsupported or unresolved direct pinned call",
+    "wrong_signature": "unsupported selected target or signature"
+  },
+  "detached_lean": {
+    "axiom_reports": [
+      "'MandatoryScalarCall.baseline_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.baseline_end_to_end' depends on axioms: [propext]",
+      "'MandatoryScalarCall.baseline_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.baseline_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.baseline_required_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.body_iff' does not depend on any axioms",
+      "'MandatoryScalarCall.caller_guarantee_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.caller_guarantee_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.caller_guarantee_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.caller_guarantee_required_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.caller_iff' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_body_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_body_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_body_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_body_required_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_premise_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_premise_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_premise_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.changed_premise_required_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.compose' does not depend on any axioms",
+      "'MandatoryScalarCall.inhabited' does not depend on any axioms",
+      "'MandatoryScalarCall.other_edition_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.other_edition_end_to_end' depends on axioms: [propext]",
+      "'MandatoryScalarCall.other_edition_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.other_edition_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.other_edition_required_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.public_guarantee_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.public_guarantee_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.public_guarantee_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.public_guarantee_required_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.refinement_iff' does not depend on any axioms",
+      "'MandatoryScalarCall.required_promise_caller_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.required_promise_provider_body' depends on axioms: [propext]",
+      "'MandatoryScalarCall.required_promise_public_refinement' depends on axioms: [propext]",
+      "'MandatoryScalarCall.required_promise_required_refinement' depends on axioms: [propext]"
+    ],
+    "compiled_instance_source": "import Lean\n\nnamespace MandatoryScalarCall\n\nabbrev lo : Int := -9223372036854775808\nabbrev hi : Int := 9223372036854775807\n\n/-- The result lies within signed I64. -/\ndef machine (v : Int) : Prop := lo \u2264 v \u2227 v \u2264 hi\n\n/-- The exact value contract admits one successful result and zero error tag. -/\ndef guarantee (wanted value error : Int) : Prop :=\n  machine value \u2227 error = 0 \u2227 value = wanted\n\n/-- Forward a successful value and retain a nonzero error tag on error. -/\ndef forwardValue (value error : Int) : Int := if error = 0 then value else 0\n\n/-- An equality guarantee is inhabited by the stated value and success tag. -/\ntheorem inhabited (wanted : Int) (safe : machine wanted) : guarantee wanted wanted 0 :=\n  \u27e8safe, rfl, rfl\u27e9\n\n/-- The exact constant body conforms precisely when its value equals the provided promise. -/\ntheorem body_iff (actual promise : Int) (safe : machine actual) :\n    guarantee promise actual 0 \u2194 actual = promise := by\n  constructor\n  \u00b7 exact fun h => h.2.2\n  \u00b7 intro h\n    exact \u27e8safe, rfl, h\u27e9\n\n/-- For exact inhabited guarantees, implication is equality of their result promises. -/\ntheorem refinement_iff (provided required : Int) (safe : machine provided) :\n    (\u2200 v e, guarantee provided v e \u2192 guarantee required v e) \u2194 provided = required := by\n  constructor\n  \u00b7 intro implication\n    exact (implication provided 0 (inhabited provided safe)).2.2\n  \u00b7 intro eq v e holds\n    simpa only [\u2190 eq] using holds\n\n/-- A forwarded modular outcome must satisfy the caller promise for every required outcome. -/\ntheorem caller_iff (required caller : Int) (safe : machine required) :\n    (\u2200 v e, guarantee required v e \u2192 guarantee caller (forwardValue v e) e) \u2194 required = caller := by\n  constructor\n  \u00b7 intro implication\n    have h := (implication required 0 (inhabited required safe)).2.2\n    simpa [forwardValue] using h\n  \u00b7 intro eq v e h\n    simpa [forwardValue, h.2.1, \u2190 eq] using h\n\n/-- Admission composes provider conformance, call refinement, forwarding and public refinement. -/\ntheorem compose (actual provided required caller publicResult : Int)\n    (providerBody : guarantee provided actual 0)\n    (providerRefinement : \u2200 v e, guarantee provided v e \u2192 guarantee required v e)\n    (callerBody : \u2200 v e, guarantee required v e \u2192 guarantee caller (forwardValue v e) e)\n    (publicRefinement : \u2200 v e, guarantee caller v e \u2192 guarantee publicResult v e) :\n    guarantee publicResult (forwardValue actual 0) 0 :=\n  publicRefinement _ _ (callerBody _ _ (providerRefinement _ _ providerBody))\n\n#print axioms inhabited\n#print axioms body_iff\n#print axioms refinement_iff\n#print axioms caller_iff\n#print axioms compose\n\nend MandatoryScalarCall\n\nnamespace MandatoryScalarCall\n\ntheorem baseline_provider_body : guarantee 42 42 0 := by\n  rw [body_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem baseline_required_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem baseline_caller_body : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 (forwardValue v e) e := by\n  rw [caller_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem baseline_public_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem baseline_end_to_end : guarantee 42 (forwardValue 42 0) 0 :=\n  compose 42 42 42 42 42 baseline_provider_body baseline_required_refinement baseline_caller_body baseline_public_refinement\n\ntheorem changed_body_provider_body : \u00ac (guarantee 42 41 0) := by\n  rw [body_iff 41 42 (by unfold machine; decide)] <;> decide\n\ntheorem changed_body_required_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem changed_body_caller_body : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 (forwardValue v e) e := by\n  rw [caller_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem changed_body_public_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem changed_premise_provider_body : \u00ac (guarantee 41 42 0) := by\n  rw [body_iff 42 41 (by unfold machine; decide)] <;> decide\n\ntheorem changed_premise_required_refinement : \u2200 v e, guarantee 41 v e \u2192 guarantee 41 v e := by\n  rw [refinement_iff 41 41 (by unfold machine; decide)] <;> decide\n\ntheorem changed_premise_caller_body : \u2200 v e, guarantee 41 v e \u2192 guarantee 41 (forwardValue v e) e := by\n  rw [caller_iff 41 41 (by unfold machine; decide)] <;> decide\n\ntheorem changed_premise_public_refinement : \u2200 v e, guarantee 41 v e \u2192 guarantee 41 v e := by\n  rw [refinement_iff 41 41 (by unfold machine; decide)] <;> decide\n\ntheorem caller_guarantee_provider_body : guarantee 42 42 0 := by\n  rw [body_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem caller_guarantee_required_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem caller_guarantee_caller_body : \u00ac (\u2200 v e, guarantee 42 v e \u2192 guarantee 41 (forwardValue v e) e) := by\n  rw [caller_iff 42 41 (by unfold machine; decide)] <;> decide\n\ntheorem caller_guarantee_public_refinement : \u2200 v e, guarantee 41 v e \u2192 guarantee 41 v e := by\n  rw [refinement_iff 41 41 (by unfold machine; decide)] <;> decide\n\ntheorem required_promise_provider_body : guarantee 42 42 0 := by\n  rw [body_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem required_promise_required_refinement : \u00ac (\u2200 v e, guarantee 42 v e \u2192 guarantee 41 v e) := by\n  rw [refinement_iff 42 41 (by unfold machine; decide)] <;> decide\n\ntheorem required_promise_caller_body : \u2200 v e, guarantee 41 v e \u2192 guarantee 41 (forwardValue v e) e := by\n  rw [caller_iff 41 41 (by unfold machine; decide)] <;> decide\n\ntheorem required_promise_public_refinement : \u2200 v e, guarantee 41 v e \u2192 guarantee 41 v e := by\n  rw [refinement_iff 41 41 (by unfold machine; decide)] <;> decide\n\ntheorem public_guarantee_provider_body : guarantee 42 42 0 := by\n  rw [body_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem public_guarantee_required_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem public_guarantee_caller_body : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 (forwardValue v e) e := by\n  rw [caller_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem public_guarantee_public_refinement : \u00ac (\u2200 v e, guarantee 42 v e \u2192 guarantee 41 v e) := by\n  rw [refinement_iff 42 41 (by unfold machine; decide)] <;> decide\n\ntheorem other_edition_provider_body : guarantee 42 42 0 := by\n  rw [body_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem other_edition_required_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem other_edition_caller_body : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 (forwardValue v e) e := by\n  rw [caller_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem other_edition_public_refinement : \u2200 v e, guarantee 42 v e \u2192 guarantee 42 v e := by\n  rw [refinement_iff 42 42 (by unfold machine; decide)] <;> decide\n\ntheorem other_edition_end_to_end : guarantee 42 (forwardValue 42 0) 0 :=\n  compose 42 42 42 42 42 other_edition_provider_body other_edition_required_refinement other_edition_caller_body other_edition_public_refinement\n\n#print axioms baseline_provider_body\n#print axioms baseline_required_refinement\n#print axioms baseline_caller_body\n#print axioms baseline_public_refinement\n#print axioms baseline_end_to_end\n#print axioms changed_body_provider_body\n#print axioms changed_body_required_refinement\n#print axioms changed_body_caller_body\n#print axioms changed_body_public_refinement\n#print axioms changed_premise_provider_body\n#print axioms changed_premise_required_refinement\n#print axioms changed_premise_caller_body\n#print axioms changed_premise_public_refinement\n#print axioms caller_guarantee_provider_body\n#print axioms caller_guarantee_required_refinement\n#print axioms caller_guarantee_caller_body\n#print axioms caller_guarantee_public_refinement\n#print axioms required_promise_provider_body\n#print axioms required_promise_required_refinement\n#print axioms required_promise_caller_body\n#print axioms required_promise_public_refinement\n#print axioms public_guarantee_provider_body\n#print axioms public_guarantee_required_refinement\n#print axioms public_guarantee_caller_body\n#print axioms public_guarantee_public_refinement\n#print axioms other_edition_provider_body\n#print axioms other_edition_required_refinement\n#print axioms other_edition_caller_body\n#print axioms other_edition_public_refinement\n#print axioms other_edition_end_to_end\nend MandatoryScalarCall\n",
+    "instance_count": 30,
+    "lean_template_sha256": "34c4483e8906f17e5143282d8cea943dbe9e83f1919b43acb423977173829ad5",
+    "managed_discovery": "empty PATH"
+  },
+  "python": "3.12.14",
+  "server_build_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "source_revision": "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c",
+  "source_sha256": {
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/verification_reuse_target.py": "e75a908e028471dc378a34540b32aead62fd78ef4dfbe1b1e11c49ec06f4c26d",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

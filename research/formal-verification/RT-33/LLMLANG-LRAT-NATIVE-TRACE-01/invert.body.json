@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if digit == 0 { return 0; }\n    if digit == 1 { return 2; }\n    return 1;\n}\n"
+}

@@ -27,6 +27,38 @@ Every target file exists at the exact upstream revision. The 42 occurrences with
 
 The sole unresolved fragment is the MCP transport page's `/specification/2026-07-28/basic/index#meta`. The exact basic-index source has the heading `_meta`. Heading normalization in this check preserves the leading underscore, and the source has no explicit `meta` ID. The archived claim is therefore file-path verification with an unverified renderer-specific fragment. The parser tests the heading form used by the affected documents and does not render the hosted MCP site.
 
+## Rendered MCP fragment follow-up
+
+The unresolved `#meta` reference is a link to the pinned basic index, whose heading text is `_meta`. The [follow-up comparison](SNAPSHOT-ROUTES-01/compare-renderers.py) verifies the exact tracked and upstream blob identities for the transport and target pages, and checks whether the destination is resolved by two independent accessible checks. The public GitHub HTML representation supplies actual heading IDs. The local Lychee control checks both requested fragment spellings against the exact source. The deployed route is probed separately because its pinned upstream configuration specifies Mintlify.
+
+```mermaid
+flowchart LR
+    M["Exact MCP transport and basic-index blobs"] --> G["GitHub rendering of the pinned source"]
+    M --> L["Lychee local fragment lookup"]
+    C["Pinned Mintlify configuration"] --> H["Probe the official deployed route"]
+    G --> R["Observe the underscore fragment"]
+    L --> R
+    H --> U["Hosted anchor remains unverified after CONNECT refusal"]
+```
+
+| Surface | Observation |
+| --- | --- |
+| Pinned source | The transport link requests `#meta`. The target's Markdown heading is `_meta`. |
+| GitHub HTML for the exact revision | The heading link has `href="#_meta"` and `id="user-content-_meta"`. There is no plain `meta` heading anchor in the returned HTML. |
+| Lychee 0.24.2 local control | `#_meta` resolves. `#meta` produces `Cannot find fragment`. |
+| Official Mintlify deployment | The proxy refused CONNECT with 403, leaving the hosted HTML and its heading IDs unobserved. The upstream config contains no exact redirect for this route. |
+
+These results locate the mismatch for the checked GitHub and local renderings. They do not establish which heading ID or alias the official deployment emits. The source and transport claims that use the heading remain attributed to the exact pinned basic-index blob. The copied sources and historical link-error receipt are preserved.
+
+The [follow-up receipt](SNAPSHOT-ROUTES-01/renderer-evidence.json) captures the exact source and configuration identities, the returned GitHub HTML digest, both local outcomes and the hosted connectivity disposition. Use CPython 3.12.14, the GitHub CLI, curl and Lychee 0.24.2. Both observed runs agree under hash seeds 37 and 91. A subsequent hosted connection or different HTML representation can change its observed fields. Mermaid paths were inspected against the tool calls. Hosted diagram rendering was not exercised.
+
+```sh
+study=research/research-management/RT-00/SNAPSHOT-ROUTES-01
+out=$(mktemp)
+PYTHONHASHSEED=91 python3 -B "$study/compare-renderers.py" "$LYCHEE" > "$out"
+cmp "$study/renderer-evidence.json" "$out"
+```
+
 ## Reproduce
 
 Use Git 2.56.1 and CPython 3.12.14 on Linux x86-64. Fetch the three immutable trees into separate bare repositories or supply existing repositories with the pinned objects. The runner verifies the tree hashes before reading files. All 82 source entries, links, destination paths and blob IDs are in the [evidence ledger](SNAPSHOT-ROUTES-01/evidence.json). Two seeds produced identical receipts. No upstream documents or assets were added.

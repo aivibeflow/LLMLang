@@ -48,3 +48,31 @@ python3 "$fixture/chart.py"
 ```
 
 [Native histories and profile gates](PROFILE-BOUND-PATHS-01/run.py) · [Observation ledger](PROFILE-BOUND-PATHS-01/evidence.json) · [Table generator](PROFILE-BOUND-PATHS-01/chart.py)
+
+## Hosted Linux replay and target checkout probe
+
+The [follow-up runner](PROFILE-BOUND-PATHS-01/replay.py) replays all sixteen histories on Linux 6.18.64 x86-64 with Git 2.56.1 and CPython 3.12.14. It runs one batch on OverlayFS and one on tmpfs. Each filesystem restores all fourteen clean trees under both Git flags, preserves both conflicts, and reproduces the single `git add -A` refusal. The two ledgers agree with each other, and the archive comparison differs only in the Git version. The filesystems share a kernel and host.
+
+The follow-up adds a portable checkout probe that initializes an exact index through Git plumbing, checks its recorded tree and blob identities, and invokes `git checkout-index --all`. This separates construction of the exact tree from writing names to disk. It measures potentially partial materialization even when a Git command exits successfully. On the two Linux mounts all 56 probes report zero and reproduce both the filenames and blob contents. A target can use this path directly without creating the original divergent commits on that filesystem.
+
+An independent enumeration compares every exact file and directory prefix under four proposed equivalence relations. The numbers below count candidates with at least one duplicate spelling or kind, among the same fourteen clean Git trees. Each candidate contributes once per model.
+
+| Candidate model | Trees with a collision | What the first added equivalence exposes |
+| --- | ---: | --- |
+| Exact path bytes | 0/14 | Baseline |
+| ASCII case folding | 4/14 | ASCII leaf, directory, and file/directory cases |
+| NFC with case preserved | 2/14 | Canonically equivalent accent spellings in a leaf and a directory |
+| NFC plus default Unicode case folding and final NFC | 8/14 | Both prior groups and Unicode leaf and file/directory aliases |
+
+For example, the disjoint descendants under `Pkg` and `pkg` can both be present in a single projected directory, but that materialization loses one of the two exact directory names. A target with no collisions under its declared rules that still fails to restore any fixture would show that the admission check omits a restriction. A target that restores a modeled collision exactly falls outside that model for the exhibited names. The models supply replay expectations, without specifying APFS, NTFS or case-folded ext4 behavior. Neither native Apple nor Windows path evidence is available in this run. Symlinks, invalid UTF-8, reserved platform names and broader Git checkout options remain outside the fixture.
+
+```sh
+fixture=research/toolchain-and-collaboration/RT-24/PROFILE-BOUND-PATHS-01
+PYTHONHASHSEED=1 python3 -B "$fixture/replay.py" "$PWD" /dev/shm > /tmp/llmlang-path-replay.json
+cmp "$fixture/replay-evidence.json" /tmp/llmlang-path-replay.json
+
+# On a Darwin system, use a writable scratch directory on the volume under test.
+PYTHONHASHSEED=1 python3 -B "$fixture/replay.py" --native-only "$PWD" > /tmp/llmlang-path-target.json
+```
+
+The [replay ledger](PROFILE-BOUND-PATHS-01/replay-evidence.json) pins the source revision, archives, interpreter, Unicode tables, kernel and filesystems. It records the paths and content digests for each checkout, the explicit spelling groups causing each projection collision and which Git behavior came from executable history. The existing flowchart applies to the original clean-merge route. In the native-only probe, the pinned tree enters at the tree inventory step. Use a named target profile for exact reconstruction and keep native filesystem evidence separately scoped.

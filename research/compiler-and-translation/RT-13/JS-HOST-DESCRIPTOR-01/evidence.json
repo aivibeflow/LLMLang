@@ -1,0 +1,1805 @@
+{
+  "baseline": "ac1434d2406977a774de23f6625cddfa1461dbd8",
+  "host": "x86_64",
+  "id": "RT13-JS-HOST-DESCRIPTOR-01",
+  "inputs_sha256": {
+    "research/compiler-and-translation/RT-13/JS-HOST-DESCRIPTOR-01/host.mjs": "7572d0e2bba96c4c2bb5ae001e5d94142dd470ebf48f314f9845d827084b17ad",
+    "research/compiler-and-translation/RT-13/JS-HOST-DESCRIPTOR-01/native.c": "737662db896e9ac0bd100402140086b4a952c0b45f76172be01d7d52081f52b8",
+    "research/compiler-and-translation/RT-13/JS-HOST-DESCRIPTOR-01/operation.c": "612acd3077b0d0acc10e6f7b11ac063c49d64d639bbb9cbda86b128764773d41",
+    "research/compiler-and-translation/RT-13/JS-HOST-DESCRIPTOR-01/protocol.json": "44d241fd955ed396fd3f7fea3c0e3324b6fbcb8d0a9e47def271f1dff56649bd",
+    "research/compiler-and-translation/RT-13/JS-HOST-DESCRIPTOR-01/run.py": "7a551d1a61a5e4f08d9f7d6d4dc060ba6c085510c99a64a5593f682282a03f40",
+    "research/compiler-and-translation/RT-13/REAL-DESCRIPTOR-LINUX-USER-01/matrix-audit.json": "1962f633658e93bfb58ad44cc8e80788a545e0d3474399d9deb5ee3516233e05",
+    "research/compiler-and-translation/RT-13/TARGET-SUPPORT-MATRIX-01/matrix.json": "5831becb2fbaca5283365fc257d746cc0e802b0dc94000cf4509ed425d4aa28e"
+  },
+  "python": "3.12.14",
+  "runs": {
+    "js-O0": {
+      "bytes": 792,
+      "missing_import": {
+        "events": [],
+        "file": "",
+        "link_error": "LinkError",
+        "missing": "llmlang_lease.close"
+      },
+      "missing_import_traced": {
+        "events": [],
+        "file": "",
+        "link_error": "LinkError",
+        "missing": "llmlang_lease.close",
+        "native_syscalls": []
+      },
+      "ordinary": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "probe": null,
+          "status": 8
+        },
+        "excess-length": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "negative-length": {
+          "events": [],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 4
+        },
+        "one-byte": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              1,
+              1,
+              1,
+              "61"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 0
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 8
+        },
+        "zero": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              0,
+              0,
+              0,
+              ""
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "",
+          "probe": -9,
+          "status": 0
+        }
+      },
+      "sha256": "ac420658703bf77fc771a5c320c755f590cf37e152c93dd3254366ad462bfa58",
+      "skipped_close_refuted": true,
+      "traced": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "native_syscalls": [
+            [
+              "open",
+              -2
+            ]
+          ],
+          "probe": null,
+          "status": 8
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 4
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              -9
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              1,
+              1
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "probe",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ],
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 8
+        }
+      },
+      "wasm_abi": {
+        "exports": [
+          "memory",
+          "transfer"
+        ],
+        "import_module": "llmlang_lease",
+        "imports": {
+          "acquire": [
+            [
+              "i32"
+            ],
+            [
+              "i32"
+            ]
+          ],
+          "close": [
+            [
+              "i32"
+            ],
+            [
+              "i32"
+            ]
+          ],
+          "write": [
+            [
+              "i32",
+              "i32",
+              "i32"
+            ],
+            [
+              "i32"
+            ]
+          ]
+        },
+        "start_section": false,
+        "transfer": [
+          [
+            "i64",
+            "i32",
+            "i32"
+          ],
+          [
+            "i32"
+          ]
+        ]
+      }
+    },
+    "js-O2": {
+      "bytes": 624,
+      "missing_import": {
+        "events": [],
+        "file": "",
+        "link_error": "LinkError",
+        "missing": "llmlang_lease.close"
+      },
+      "missing_import_traced": {
+        "events": [],
+        "file": "",
+        "link_error": "LinkError",
+        "missing": "llmlang_lease.close",
+        "native_syscalls": []
+      },
+      "ordinary": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "probe": null,
+          "status": 8
+        },
+        "excess-length": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "negative-length": {
+          "events": [],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 4
+        },
+        "one-byte": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              1,
+              1,
+              1,
+              "61"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 0
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 8
+        },
+        "zero": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              0,
+              0,
+              0,
+              ""
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "",
+          "probe": -9,
+          "status": 0
+        }
+      },
+      "sha256": "1cdaaf8659f4b5125ba3d1ef768c4f9390d65ed791838c408bce643c7e8062a1",
+      "skipped_close_refuted": true,
+      "traced": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "native_syscalls": [
+            [
+              "open",
+              -2
+            ]
+          ],
+          "probe": null,
+          "status": 8
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 4
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              -9
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              1,
+              1
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "probe",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ],
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 8
+        }
+      },
+      "wasm_abi": {
+        "exports": [
+          "memory",
+          "transfer"
+        ],
+        "import_module": "llmlang_lease",
+        "imports": {
+          "acquire": [
+            [
+              "i32"
+            ],
+            [
+              "i32"
+            ]
+          ],
+          "close": [
+            [
+              "i32"
+            ],
+            [
+              "i32"
+            ]
+          ],
+          "write": [
+            [
+              "i32",
+              "i32",
+              "i32"
+            ],
+            [
+              "i32"
+            ]
+          ]
+        },
+        "start_section": false,
+        "transfer": [
+          [
+            "i64",
+            "i32",
+            "i32"
+          ],
+          [
+            "i32"
+          ]
+        ]
+      }
+    },
+    "native-O0": {
+      "bytes": 16816,
+      "ordinary": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "probe": null,
+          "status": 8
+        },
+        "excess-length": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "negative-length": {
+          "events": [],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 4
+        },
+        "one-byte": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              1,
+              1,
+              1,
+              "61"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 0
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 8
+        },
+        "zero": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              0,
+              0,
+              0,
+              ""
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "",
+          "probe": -9,
+          "status": 0
+        }
+      },
+      "sha256": "934801c816b2de82f7ec65301a52cf6309ded99f65b63820643bab74561acd5f",
+      "skipped_close_refuted": true,
+      "traced": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "native_syscalls": [
+            [
+              "open",
+              -2
+            ]
+          ],
+          "probe": null,
+          "status": 8
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 4
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              -9
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              1,
+              1
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "probe",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ],
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 8
+        }
+      }
+    },
+    "native-O2": {
+      "bytes": 16824,
+      "ordinary": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "probe": null,
+          "status": 8
+        },
+        "excess-length": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "probe": null,
+          "status": 4
+        },
+        "negative-length": {
+          "events": [],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 4
+        },
+        "one-byte": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              1,
+              1,
+              1,
+              "61"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 0
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "probe": null,
+          "status": 8
+        },
+        "zero": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              0,
+              0,
+              0,
+              ""
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "",
+          "probe": -9,
+          "status": 0
+        }
+      },
+      "sha256": "3bcbe44f7903b1b558d23251e6d3dca3eecc1fea99b1c8e0a8fff269a1c95c79",
+      "skipped_close_refuted": true,
+      "traced": {
+        "absent-file": {
+          "events": [
+            [
+              "acquire",
+              7,
+              -2
+            ]
+          ],
+          "file": null,
+          "native_syscalls": [
+            [
+              "open",
+              -2
+            ]
+          ],
+          "probe": null,
+          "status": 8
+        },
+        "full": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 0
+        },
+        "i64-high-word": {
+          "events": [],
+          "file": "",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 4
+        },
+        "read-only": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              -9,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              -9
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "short-provider": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              1,
+              1,
+              "616263"
+            ],
+            [
+              "close",
+              31,
+              0
+            ]
+          ],
+          "file": "61",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              1,
+              1
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "probe",
+              -9
+            ]
+          ],
+          "probe": -9,
+          "status": 1
+        },
+        "skip-close": {
+          "events": [
+            [
+              "acquire",
+              7,
+              31
+            ],
+            [
+              "write",
+              3,
+              3,
+              3,
+              "616263"
+            ]
+          ],
+          "file": "616263",
+          "native_syscalls": [
+            [
+              "open",
+              0
+            ],
+            [
+              "write",
+              3,
+              3
+            ],
+            [
+              "probe",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ],
+          "probe": 0,
+          "status": 0
+        },
+        "unknown-grant": {
+          "events": [
+            [
+              "acquire",
+              91,
+              -13
+            ]
+          ],
+          "file": "7365616c6564",
+          "native_syscalls": [],
+          "probe": null,
+          "status": 8
+        }
+      }
+    }
+  },
+  "target_matrix": [
+    {
+      "historical_level": "native",
+      "id": "x86_64-linux-raw",
+      "relationship": "prior exact raw Linux execution, no new raw build",
+      "remaining": "Shared advanced resource semantics and physical AArch64 corroboration are open."
+    },
+    {
+      "historical_level": "user-emulated",
+      "id": "aarch64-linux-raw",
+      "relationship": "prior exact raw Linux execution, no new raw build",
+      "remaining": "Shared advanced resource semantics and physical AArch64 corroboration are open."
+    },
+    {
+      "historical_level": "machine-emulated",
+      "id": "cortex-m3-freestanding",
+      "relationship": "no new execution in this study",
+      "remaining": "Define a real board-owned resource and observe its acquisition, error and release in the board model. Do not substitute a POSIX file or claim board-model observations for hardware."
+    },
+    {
+      "historical_level": "hosted-engine",
+      "id": "wasm32-js-host",
+      "relationship": "new JS-host execution",
+      "remaining": "Independent host engine/browser deployment and broader resource contracts remain open."
+    },
+    {
+      "historical_level": "machine-emulated",
+      "id": "rv64-atomic-a",
+      "relationship": "no new execution in this study",
+      "remaining": "Link and boot a bare-metal RV64 atomic resource handoff with two harts and the required A/no-Zabha profile, checking ordered visibility and release."
+    },
+    {
+      "historical_level": "machine-emulated",
+      "id": "rv64-atomic-zabha",
+      "relationship": "no new execution in this study",
+      "remaining": "Use the same two-hart test with the exact Zabha feature profile and recorded byte atomic lowering."
+    },
+    {
+      "historical_level": "unresolved-runtime",
+      "id": "rv64-atomic-no-a",
+      "relationship": "no new execution in this study",
+      "remaining": "Supply and pin the required atomic runtime helpers, establish a complete link, then run the handoff oracle for the no-A profile."
+    },
+    {
+      "historical_level": "object-only",
+      "id": "aarch64-atomic-baseline",
+      "relationship": "no new execution in this study",
+      "remaining": "Pin and link the exclusive-instruction object in a runtime with demonstrated feature constraints and execute the resource handoff oracle."
+    },
+    {
+      "historical_level": "object-only",
+      "id": "aarch64-atomic-lse",
+      "relationship": "no new execution in this study",
+      "remaining": "Pin and link the LSE object and execute the same oracle on a demonstrably LSE-capable CPU or matching emulator."
+    },
+    {
+      "historical_level": "native",
+      "id": "x86_64-hosted-abi",
+      "relationship": "native System V reference executed again",
+      "remaining": "Expose the same resource lease/result across System V and explicit Microsoft x64 ABI calls in the Linux witness, including error and release paths."
+    },
+    {
+      "historical_level": "unknown",
+      "id": "x86_64-windows-native",
+      "relationship": "no new execution in this study",
+      "remaining": "Pin Windows SDK, linker, image and runtime and run a CreateFile/WriteFile/CloseHandle analogue on Windows, defining how handle status and cleanup map."
+    }
+  ],
+  "tools": {
+    "clang": {
+      "sha256": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+      "version": "clang version 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689)"
+    },
+    "gcc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "node": {
+      "sha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa",
+      "version": "v24.22.3"
+    },
+    "strace": {
+      "sha256": "69f88291a4e47f258b8e32b089c919a247509f063ef3d6afe5389939051102b3",
+      "version": "strace -- version 6.13"
+    },
+    "wasm_ld": {
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e",
+      "version": "Debian LLD 19.1.7"
+    }
+  }
+}

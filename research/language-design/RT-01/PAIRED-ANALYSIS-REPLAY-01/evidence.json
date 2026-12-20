@@ -1,0 +1,1652 @@
+{
+  "controls": {
+    "missing_price_projection": {
+      "acceptance_delta": "0",
+      "accepted": [
+        3,
+        3
+      ],
+      "assigned": [
+        8,
+        8
+      ],
+      "cost_per_accepted": [
+        "830/3",
+        null
+      ],
+      "cost_ratio": null,
+      "total_cost": [
+        830,
+        null
+      ]
+    },
+    "rejected": {
+      "changed_arm": "frozen trial binding changed",
+      "changed_budget": "frozen trial binding changed",
+      "changed_instructions_pin": "frozen trial binding changed",
+      "changed_oracle_pin": "frozen trial binding changed",
+      "changed_task_pin": "frozen trial binding changed",
+      "duplicate": "duplicate trial",
+      "missing_pair_arm": "missing scheduled trial",
+      "missing_terminal": "missing end"
+    },
+    "reordering_invariant": true,
+    "zero_cost_projection": {
+      "acceptance_delta": "0",
+      "accepted": [
+        3,
+        3
+      ],
+      "assigned": [
+        8,
+        8
+      ],
+      "cost_per_accepted": [
+        "0",
+        "270"
+      ],
+      "cost_ratio": null,
+      "total_cost": [
+        0,
+        810
+      ]
+    }
+  },
+  "fixtures_sha256": "52f42aee07080b68c40a4546ccf9bb2209efd2241335830cc232d262eb921e73",
+  "live_trials": 0,
+  "paired_cluster_bootstrap": {
+    "acceptance_delta": {
+      "defined": 10000,
+      "percentile_95_conditional": [
+        "-1/2",
+        "5/8"
+      ],
+      "undefined": 0
+    },
+    "cost_ratio": {
+      "defined": 8821,
+      "percentile_95_conditional": [
+        "79/304",
+        "280/87"
+      ],
+      "undefined": 1179
+    },
+    "draw_histogram": {
+      "0000": 41,
+      "0001": 29,
+      "0002": 40,
+      "0003": 37,
+      "0010": 35,
+      "0011": 46,
+      "0012": 40,
+      "0013": 41,
+      "0020": 43,
+      "0021": 52,
+      "0022": 36,
+      "0023": 45,
+      "0030": 34,
+      "0031": 42,
+      "0032": 38,
+      "0033": 41,
+      "0100": 31,
+      "0101": 51,
+      "0102": 48,
+      "0103": 30,
+      "0110": 51,
+      "0111": 39,
+      "0112": 31,
+      "0113": 31,
+      "0120": 36,
+      "0121": 34,
+      "0122": 38,
+      "0123": 30,
+      "0130": 39,
+      "0131": 41,
+      "0132": 53,
+      "0133": 33,
+      "0200": 43,
+      "0201": 38,
+      "0202": 41,
+      "0203": 35,
+      "0210": 37,
+      "0211": 40,
+      "0212": 39,
+      "0213": 29,
+      "0220": 39,
+      "0221": 40,
+      "0222": 35,
+      "0223": 51,
+      "0230": 40,
+      "0231": 43,
+      "0232": 48,
+      "0233": 43,
+      "0300": 40,
+      "0301": 48,
+      "0302": 41,
+      "0303": 37,
+      "0310": 42,
+      "0311": 52,
+      "0312": 43,
+      "0313": 31,
+      "0320": 48,
+      "0321": 40,
+      "0322": 47,
+      "0323": 44,
+      "0330": 42,
+      "0331": 42,
+      "0332": 36,
+      "0333": 31,
+      "1000": 34,
+      "1001": 41,
+      "1002": 38,
+      "1003": 37,
+      "1010": 43,
+      "1011": 37,
+      "1012": 29,
+      "1013": 44,
+      "1020": 37,
+      "1021": 47,
+      "1022": 35,
+      "1023": 39,
+      "1030": 40,
+      "1031": 33,
+      "1032": 38,
+      "1033": 38,
+      "1100": 33,
+      "1101": 40,
+      "1102": 41,
+      "1103": 47,
+      "1110": 36,
+      "1111": 40,
+      "1112": 36,
+      "1113": 49,
+      "1120": 40,
+      "1121": 32,
+      "1122": 30,
+      "1123": 40,
+      "1130": 41,
+      "1131": 38,
+      "1132": 40,
+      "1133": 30,
+      "1200": 44,
+      "1201": 36,
+      "1202": 37,
+      "1203": 34,
+      "1210": 39,
+      "1211": 44,
+      "1212": 45,
+      "1213": 41,
+      "1220": 39,
+      "1221": 44,
+      "1222": 31,
+      "1223": 53,
+      "1230": 39,
+      "1231": 36,
+      "1232": 34,
+      "1233": 27,
+      "1300": 34,
+      "1301": 44,
+      "1302": 39,
+      "1303": 33,
+      "1310": 39,
+      "1311": 34,
+      "1312": 40,
+      "1313": 31,
+      "1320": 38,
+      "1321": 46,
+      "1322": 28,
+      "1323": 34,
+      "1330": 42,
+      "1331": 30,
+      "1332": 44,
+      "1333": 33,
+      "2000": 26,
+      "2001": 36,
+      "2002": 41,
+      "2003": 40,
+      "2010": 47,
+      "2011": 37,
+      "2012": 48,
+      "2013": 41,
+      "2020": 31,
+      "2021": 38,
+      "2022": 38,
+      "2023": 34,
+      "2030": 34,
+      "2031": 36,
+      "2032": 45,
+      "2033": 31,
+      "2100": 35,
+      "2101": 35,
+      "2102": 45,
+      "2103": 43,
+      "2110": 41,
+      "2111": 42,
+      "2112": 29,
+      "2113": 33,
+      "2120": 39,
+      "2121": 45,
+      "2122": 38,
+      "2123": 41,
+      "2130": 36,
+      "2131": 38,
+      "2132": 42,
+      "2133": 39,
+      "2200": 42,
+      "2201": 37,
+      "2202": 39,
+      "2203": 36,
+      "2210": 48,
+      "2211": 41,
+      "2212": 39,
+      "2213": 37,
+      "2220": 33,
+      "2221": 28,
+      "2222": 33,
+      "2223": 31,
+      "2230": 41,
+      "2231": 44,
+      "2232": 35,
+      "2233": 35,
+      "2300": 39,
+      "2301": 43,
+      "2302": 44,
+      "2303": 38,
+      "2310": 42,
+      "2311": 32,
+      "2312": 37,
+      "2313": 37,
+      "2320": 29,
+      "2321": 42,
+      "2322": 59,
+      "2323": 41,
+      "2330": 44,
+      "2331": 41,
+      "2332": 50,
+      "2333": 38,
+      "3000": 34,
+      "3001": 37,
+      "3002": 45,
+      "3003": 38,
+      "3010": 45,
+      "3011": 29,
+      "3012": 37,
+      "3013": 38,
+      "3020": 29,
+      "3021": 35,
+      "3022": 51,
+      "3023": 44,
+      "3030": 38,
+      "3031": 36,
+      "3032": 38,
+      "3033": 42,
+      "3100": 46,
+      "3101": 36,
+      "3102": 34,
+      "3103": 37,
+      "3110": 33,
+      "3111": 41,
+      "3112": 44,
+      "3113": 50,
+      "3120": 41,
+      "3121": 38,
+      "3122": 39,
+      "3123": 49,
+      "3130": 47,
+      "3131": 38,
+      "3132": 49,
+      "3133": 43,
+      "3200": 43,
+      "3201": 36,
+      "3202": 39,
+      "3203": 40,
+      "3210": 39,
+      "3211": 50,
+      "3212": 42,
+      "3213": 29,
+      "3220": 55,
+      "3221": 36,
+      "3222": 38,
+      "3223": 46,
+      "3230": 33,
+      "3231": 46,
+      "3232": 29,
+      "3233": 37,
+      "3300": 28,
+      "3301": 40,
+      "3302": 46,
+      "3303": 35,
+      "3310": 47,
+      "3311": 26,
+      "3312": 38,
+      "3313": 36,
+      "3320": 50,
+      "3321": 41,
+      "3322": 44,
+      "3323": 27,
+      "3330": 38,
+      "3331": 38,
+      "3332": 40,
+      "3333": 32
+    },
+    "exact_ordered_draws": 256,
+    "exact_undefined_cost_draws": 31
+  },
+  "pin": "c85c8a892d035670601ee456259013083dc5a555",
+  "point": {
+    "acceptance_delta": "0",
+    "accepted": [
+      3,
+      3
+    ],
+    "assigned": [
+      8,
+      8
+    ],
+    "cost_per_accepted": [
+      "830/3",
+      "270"
+    ],
+    "cost_ratio": "81/83",
+    "total_cost": [
+      830,
+      810
+    ]
+  },
+  "python": "3.12.14",
+  "runner_sha256": "9ec1f13db3a6cc163f33046d113a1e6977e21a1ada9a6e82076b79a8eb6a0852",
+  "source_sha256": {
+    "agent-test-tasks/PROTOCOL.md": "e577504a2c2756c8bb4edd3853bff221fe114b275a6ec36b5209129b0d0ef54c",
+    "agent-test-tasks/trace.py": "f2a7be6d6ed9dbe9304a4ca7e3a550a344bbc3c806204626018d46b80a03e8c2",
+    "research/language-design/RT-01/PUBLIC-CALIBRATION-ROSTER-01/evidence.json": "1f42532e0bb6fc0275a747e71623b4679a1e1ae43a2efecd4015b64d50a536e4"
+  },
+  "study_card": {
+    "analysis_seed": 314159,
+    "contrast": "instruction",
+    "draws": 10000,
+    "endpoint": "single schema-1 synthetic verdict for both arms",
+    "fixture": "public-accounting-only",
+    "limits": {
+      "cost_usd_micros": 1000,
+      "elapsed_ms": 1000,
+      "iterations": 2,
+      "tokens": 100
+    },
+    "randomization": "fixed alternating arm order across task indexes and replicates",
+    "replicates": 2,
+    "study": "synthetic-paired-accounting-v1",
+    "tasks": {
+      "T01": {
+        "brief": "agent-test-tasks/examples/T01-line-total.md",
+        "sha256": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724"
+      },
+      "T02": {
+        "brief": "agent-test-tasks/examples/T02-threshold-discount.md",
+        "sha256": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a"
+      },
+      "T03": {
+        "brief": "agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+        "sha256": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634"
+      },
+      "T04": {
+        "brief": "agent-test-tasks/examples/T04-capped-member-discount.md",
+        "sha256": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d"
+      }
+    }
+  },
+  "synthetic": true,
+  "trace_records": [
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 1,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T01-1-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T01"
+      },
+      {
+        "cost_usd_micros": 100,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T01-1-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T01-1-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "88502d3154cc9d67ed64faa025d6cfd64ecabcff281ae4ee5f9b8b4a7a6f692f",
+        "checks": {
+          "behavior": "pass",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "77c34d7312204d440cc36fab5b0f74848d2f78358a6a031c211a7991146054bf",
+        "run_id": "synthetic-paired-accounting-v1-T01-1-baseline",
+        "seq": 3,
+        "status": "accepted"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 1,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T01-1-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T01"
+      },
+      {
+        "cost_usd_micros": 90,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T01-1-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T01-1-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "fc2bf6ce4454e154c7e2ee1b58991b80dd15bb0faa4d0814e29cd8a7b0f43a13",
+        "checks": {
+          "behavior": "pass",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "b44ba6d4b3bd20c5a59103bb6e4da799ca432e8ba491f4f684b4081a3e2eb6b2",
+        "run_id": "synthetic-paired-accounting-v1-T01-1-intervention",
+        "seq": 3,
+        "status": "accepted"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 2,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T01-2-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T01"
+      },
+      {
+        "cost_usd_micros": 150,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T01-2-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T01-2-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "b9309debe9162064b1fa13bd86920d7c503fc1f8aa288db19e09b9aaea5583ca",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "00f93e947da513526fc4a68f3cbcfef1860e376331346fff0ea5498fbccaf6d6",
+        "run_id": "synthetic-paired-accounting-v1-T01-2-intervention",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 2,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T01-2-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T01"
+      },
+      {
+        "cost_usd_micros": 120,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T01-2-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T01-2-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "abf851a771e7f01b38908f5cc44658cd4a7c9a841b1a58858349e5ae9e1a8e02",
+        "checks": {
+          "behavior": "pass",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "463002bb59c7069d0e21e4a9aff8b98daab5f655f364e7f73634ebbb90b0ebf1",
+        "run_id": "synthetic-paired-accounting-v1-T01-2-baseline",
+        "seq": 3,
+        "status": "accepted"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 11,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T02-1-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T02"
+      },
+      {
+        "cost_usd_micros": 100,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T02-1-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T02-1-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "6331059115957018cd78c3b5d0594a81c7d0c48a11a943d22d20157a373cfda0",
+        "checks": {
+          "behavior": "pass",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "7d82c2f56be729d88d32e545689f902efb4c6a4e4a59d32d6becf7c554108fb7",
+        "run_id": "synthetic-paired-accounting-v1-T02-1-intervention",
+        "seq": 3,
+        "status": "accepted"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 11,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T02-1-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T02"
+      },
+      {
+        "cost_usd_micros": 90,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T02-1-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T02-1-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "a648e130e8ad0010b333d0f2c58878e3b364c262f17685f73ed4ab8eaf840d3d",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "8d8579a99acd7642ff6c37860bd2df07640bab4715835789339cb1843738bb21",
+        "run_id": "synthetic-paired-accounting-v1-T02-1-baseline",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 12,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T02-2-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T02"
+      },
+      {
+        "cost_usd_micros": 60,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T02-2-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T02-2-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "4644e1f125074dda59c3c514e97915b50cbf050e3d8d316e4642f3fcf0a28fe0",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "74d13b3b988a2c6c668e1db65e580797704c248a688f121d9cf4dee39c1126a1",
+        "run_id": "synthetic-paired-accounting-v1-T02-2-baseline",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 12,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T02-2-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T02"
+      },
+      {
+        "cost_usd_micros": 120,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T02-2-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T02-2-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "2c07afc83c9dc5d96636854e1405087c69bb06836755838747bda44f6be6cbd1",
+        "checks": {
+          "behavior": "pass",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "846afe30d0af179c7fef97b661f4f24d5b40c5e02bb25bad2616c58bd2d3d01a",
+        "run_id": "synthetic-paired-accounting-v1-T02-2-intervention",
+        "seq": 3,
+        "status": "accepted"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 21,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T03-1-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T03"
+      },
+      {
+        "cost_usd_micros": 130,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T03-1-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T03-1-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "977717753bfe2c4f1ec67f81822376bb9092129698cf30b6525cd2aca72ca451",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "0f54a88a50d1a794c9cbcd7055c6b33482d608f43f36b45e25527bf56b6279e7",
+        "run_id": "synthetic-paired-accounting-v1-T03-1-baseline",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 21,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T03-1-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T03"
+      },
+      {
+        "cost_usd_micros": 90,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T03-1-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T03-1-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "d8e51faa624c184ec1b60f8929b2aca3425f648a2ef2db0b82d1d1fa6a49fb34",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "098b40a294224e38cfc2ddbd5ec811d48ab1762c1e5763188f7424dc2aa658dc",
+        "run_id": "synthetic-paired-accounting-v1-T03-1-intervention",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 22,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T03-2-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T03"
+      },
+      {
+        "cost_usd_micros": 150,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T03-2-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "candidate_sha256": null,
+        "checks": {
+          "behavior": "unknown",
+          "obligations": "unknown",
+          "regression": "unknown",
+          "scope": "unknown"
+        },
+        "elapsed_ms": 20,
+        "event": "end",
+        "report_sha256": null,
+        "run_id": "synthetic-paired-accounting-v1-T03-2-intervention",
+        "seq": 2,
+        "status": "budget"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 22,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T03-2-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T03"
+      },
+      {
+        "cost_usd_micros": 140,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T03-2-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T03-2-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "b536a83816c564c9c5cf76d36025acba6036a3e9fece409f0032f2ddb14a10cf",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "8112a993408bef0ce89e88a7ff05462e4210499e733b97b3ad29e8db8a4a50cc",
+        "run_id": "synthetic-paired-accounting-v1-T03-2-baseline",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 31,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T04-1-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T04"
+      },
+      {
+        "cost_usd_micros": 50,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T04-1-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T04-1-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "1768e0495b48b22a3a950bba636733fdcb18e6012e7c0395e3677f95134318ac",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "b410b364fbe78ae1fc250c3b510d1c69b81f626de6673548c68d246c160d1805",
+        "run_id": "synthetic-paired-accounting-v1-T04-1-intervention",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 31,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 1,
+        "run_id": "synthetic-paired-accounting-v1-T04-1-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T04"
+      },
+      {
+        "cost_usd_micros": 90,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T04-1-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T04-1-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "1f9c54b93e63201edc74dbb744c1eeefbd763ec9b52c4a1263b90e608e483ae0",
+        "checks": {
+          "behavior": "pass",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "1c06407300f581439d0e073da3f0e30c5cc7b475def7b59d776c11521d0b46f5",
+        "run_id": "synthetic-paired-accounting-v1-T04-1-baseline",
+        "seq": 3,
+        "status": "accepted"
+      }
+    ],
+    [
+      {
+        "arm": "baseline",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 32,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "d1874d231311f13b28c68be4eed29fcad868e2f0f48a1ea469e8d5da4381281a",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T04-2-baseline",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T04"
+      },
+      {
+        "cost_usd_micros": 100,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T04-2-baseline",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T04-2-baseline",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "6ffc97b1f17770107408b365609f6b86c36e1ffd9a6eb0b32e06ec2c9531055a",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "547dcf72ba00f073e09b8bffe3a6d9d29e14c5531ed7660c2a63e63301701b51",
+        "run_id": "synthetic-paired-accounting-v1-T04-2-baseline",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ],
+    [
+      {
+        "arm": "intervention",
+        "elapsed_ms": 0,
+        "event": "start",
+        "language": "llmlang",
+        "manifest": {
+          "limits": {
+            "cost_usd_micros": 1000,
+            "elapsed_ms": 1000,
+            "iterations": 2,
+            "tokens": 100
+          },
+          "model": "fixture-only",
+          "reasoning": "fixture-only",
+          "seed": 32,
+          "sha256": {
+            "baseline": "cb9c697da72446e09aac1ae536049f49b6a33be2dd81a5d6a8545101f4beb807",
+            "environment": "371bbdb9926cfb1b112d3971790bccef69fb857cf85eacba4a5e0e45f2da3efa",
+            "instructions": "e55c8c04e7bbca00f9d583dfb5777a4238f080bb5a03d67e346350d53e564d45",
+            "oracle": "ebb35bb7eb0f59befa247f3d72f0c7f478c3d78748d4243579272e643e824b2c",
+            "plan": "8fda63390cfda31b6157d37b80f7eff1ba858f14fd3b6adc0a76582775fc3221",
+            "pricing": "8ffca81e3bc2d897537efea95549967719d6057589f13cc27f665e109ef1ee08",
+            "prompt": "aafc47b70a1aee0e299807d53c23ef68ab2f2618e486ed56db13942dac039ad1",
+            "task": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+            "tools": "ac1947c7d575a4c490af4ead76c4f7a5df63135103aa10a53d2aef5e1da93df4"
+          }
+        },
+        "replicate": 2,
+        "run_id": "synthetic-paired-accounting-v1-T04-2-intervention",
+        "schema": 1,
+        "seq": 0,
+        "study_id": "synthetic-paired-accounting-v1",
+        "task_id": "T04"
+      },
+      {
+        "cost_usd_micros": 60,
+        "elapsed_ms": 10,
+        "event": "model",
+        "iteration": 1,
+        "latency_ms": 1,
+        "phase": "author",
+        "run_id": "synthetic-paired-accounting-v1-T04-2-intervention",
+        "seq": 1,
+        "tokens": {
+          "cached_input": 0,
+          "input": 4,
+          "output": 2,
+          "reasoning": 0
+        }
+      },
+      {
+        "cost_usd_micros": 0,
+        "diagnostic": null,
+        "elapsed_ms": 20,
+        "event": "tool",
+        "latency_ms": 1,
+        "outcome": "ok",
+        "phase": "judge",
+        "run_id": "synthetic-paired-accounting-v1-T04-2-intervention",
+        "seq": 2,
+        "tool": "fixture_oracle"
+      },
+      {
+        "candidate_sha256": "9c3291d524495807e4981bd48513c6c398e2011139c354a8d84c16f474f800e9",
+        "checks": {
+          "behavior": "fail",
+          "obligations": "pass",
+          "regression": "pass",
+          "scope": "pass"
+        },
+        "elapsed_ms": 30,
+        "event": "end",
+        "report_sha256": "3ce438566f490d40a661875cc6b70edca8ef9d5fb5794f880d787973d6faf183",
+        "run_id": "synthetic-paired-accounting-v1-T04-2-intervention",
+        "seq": 3,
+        "status": "rejected"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="285" viewBox="0 0 750 285" role="img" aria-labelledby="title desc">
+<title id="title">Elapsed latency for four static composition inputs</title>
+<desc id="desc">Each horizontal interval shows the minimum and maximum. The circle marks the median. Each row has four samples.</desc>
+<rect width="750" height="285" fill="white"/>
+<text x="25" y="30" font-family="sans-serif" font-weight="bold" font-size="19">Four static composition inputs, milliseconds</text>
+<text x="25" y="55" font-family="sans-serif" font-size="13">Min–max and median per command boundary, Python seed 37</text>
+<path d="M165 70v155" stroke="#d3dbe2"/>
+<text x="165" y="247" text-anchor="middle" font-family="sans-serif" font-size="12">0</text>
+<path d="M260 70v155" stroke="#d3dbe2"/>
+<text x="260" y="247" text-anchor="middle" font-family="sans-serif" font-size="12">220</text>
+<path d="M355 70v155" stroke="#d3dbe2"/>
+<text x="355" y="247" text-anchor="middle" font-family="sans-serif" font-size="12">440</text>
+<path d="M450 70v155" stroke="#d3dbe2"/>
+<text x="450" y="247" text-anchor="middle" font-family="sans-serif" font-size="12">660</text>
+<path d="M545 70v155" stroke="#d3dbe2"/>
+<text x="545" y="247" text-anchor="middle" font-family="sans-serif" font-size="12">880</text>
+<path d="M640 70v155" stroke="#d3dbe2"/>
+<text x="640" y="247" text-anchor="middle" font-family="sans-serif" font-size="12">1100</text>
+<text x="25" y="94" font-family="sans-serif" font-size="13">MCP cold (n=4)</text>
+<path d="M358.94 90H451.64" stroke="#243e55" stroke-width="4"/>
+<circle cx="391.75" cy="90" r="5" fill="#243e55"/>
+<text x="652" y="94" font-family="sans-serif" font-size="12">525.12 ms</text>
+<text x="25" y="133" font-family="sans-serif" font-size="13">MCP repeat (n=4)</text>
+<path d="M169.25 129H175.62" stroke="#243e55" stroke-width="4"/>
+<circle cx="172.88" cy="129" r="5" fill="#243e55"/>
+<text x="652" y="133" font-family="sans-serif" font-size="12">18.26 ms</text>
+<text x="25" y="172" font-family="sans-serif" font-size="13">Boogie CLI first (n=4)</text>
+<path d="M454.25 168H634.83" stroke="#243e55" stroke-width="4"/>
+<circle cx="530.03" cy="168" r="5" fill="#243e55"/>
+<text x="652" y="172" font-family="sans-serif" font-size="12">845.34 ms</text>
+<text x="25" y="211" font-family="sans-serif" font-size="13">Boogie CLI repeat (n=4)</text>
+<path d="M461.83 207H617.19" stroke="#243e55" stroke-width="4"/>
+<circle cx="594.87" cy="207" r="5" fill="#243e55"/>
+<text x="652" y="211" font-family="sans-serif" font-size="12">995.49 ms</text>
+</svg>

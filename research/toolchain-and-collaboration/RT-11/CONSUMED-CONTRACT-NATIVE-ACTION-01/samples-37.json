@@ -1,0 +1,265 @@
+{
+  "boundary": "elapsed build_package request only",
+  "exact_action_instances": {
+    "baseline": {
+      "dependency_snapshot": "389b6be229d7add08a897e5f39188f8dedc6077a6132ec25b402516011e491db",
+      "generated_action": {
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "rlib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "generated_rust_bytes": 26025,
+        "generated_rust_sha256": "c81482414e4c5561b2d0e42321f9917cad5bb563d9f3c2cd80d986b47315989f"
+      },
+      "ordered_registry_coordinates": [
+        "syntax",
+        "core_semantics",
+        "type_system",
+        "effects_execution",
+        "modules_packages"
+      ],
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "runtime_profile": "auto",
+        "snapshot_id": "72fa645c32bde5def9b89194c1c16d7c97ed3b1332b9cbe836224b8124d03491",
+        "target": "linux-x86_64"
+      },
+      "source_edge": {
+        "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+        "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+        "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+      },
+      "tool": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+    },
+    "edited": {
+      "dependency_snapshot": "39957090760b1cd78f7bff86d85112683b767c9fee8486f780d7c49a464a026e",
+      "generated_action": {
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "rlib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "generated_rust_bytes": 26025,
+        "generated_rust_sha256": "533dc3cee8999c182ee7cdbe58cc04076e813d8c373d03b6e78d31df66caedc3"
+      },
+      "ordered_registry_coordinates": [
+        "syntax",
+        "core_semantics",
+        "type_system",
+        "effects_execution",
+        "modules_packages"
+      ],
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "runtime_profile": "auto",
+        "snapshot_id": "60e24a4930d5d3cdc4670afa2f05a84e47d5a2b58483769bd77234476bbe6870",
+        "target": "linux-x86_64"
+      },
+      "source_edge": {
+        "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+        "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+        "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+      },
+      "tool": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+    }
+  },
+  "pairs": [
+    {
+      "order": [
+        "fresh",
+        "primed"
+      ],
+      "samples": {
+        "fresh": {
+          "edited": {
+            "archive_sha256": "086a239c23a3f0f9ff4b89bf87e3afc0e57eae5ed68870d28ea92782e6147ab1",
+            "elapsed_ns": 346284151,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "ed07678f1d1a4bc91e5aea556f7f50b6323e7d66317b4a04855a29a7aede602d"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "a22b7df2238dc4525bcc9f8609f1f58320ede10d68a1939f12d422508f83d1f4",
+            "rust_metadata_source_path_occurrences": 1
+          }
+        },
+        "primed": {
+          "baseline": {
+            "archive_sha256": "336f9b9ef6297a9f61fc24646124faa014cf901daf4759939c45905bb64e6a34",
+            "elapsed_ns": 329840308,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "ff2d9913fcbac580b67bb31205a81366cec4bc065c42594282065ceb280aff00"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "e6cd65f5599b45d1a43a48cd5a7c54855a6f22e9dba4bdebc239b98568977cad",
+            "rust_metadata_source_path_occurrences": 1
+          },
+          "edited": {
+            "archive_sha256": "35fcabc7815c67961657af122d0458921e04f450a26775a98c72625755465d59",
+            "elapsed_ns": 355023294,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "ec4a685134c5ce2c53954f3a554d66cea3c0ae29c1c3410e3b4f0b262cd76ea6"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "5d29193283b2e1dfe478d698a14a2af7827f3f31b492be3f509a8b1d02290ae2",
+            "rust_metadata_source_path_occurrences": 1
+          },
+          "repeat": {
+            "archive_sha256": "6bff0a2bfc54c4f795d8365c7f4faa120f32fd0273278fb3b41f59ca63882d97",
+            "elapsed_ns": 607690944,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "2503316ce0c5b6849d99d159ac136e96cce207ac13cf8f92bc7a5f8257b38e17"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "d18c63f7c8c4f573eacb9c9910aabd44783f2e4dfedcf765f01912c244f3d42a",
+            "rust_metadata_source_path_occurrences": 1
+          }
+        }
+      }
+    },
+    {
+      "order": [
+        "primed",
+        "fresh"
+      ],
+      "samples": {
+        "fresh": {
+          "edited": {
+            "archive_sha256": "568668836d413d87aaaea6d7f28566eec669eaf5f71f4a6787323a9a134d65df",
+            "elapsed_ns": 307858186,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "380b25ccbae993e75e46fd375ae4455e2f8e4ac19a21365d67ebf97ab3355afe"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "091fd828a5ea488a8ff167cd61bc4f50b49d8a25f0c628b3d80c584a835ae79f",
+            "rust_metadata_source_path_occurrences": 1
+          }
+        },
+        "primed": {
+          "baseline": {
+            "archive_sha256": "0ff93782ed59e32c63706d424d3193faa6b2aee84a16d6b27cb1c941a5c20a3b",
+            "elapsed_ns": 366781768,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "63471c51f1f9b5b850fea79fa0bf9e079b7a0b99951ec0adb4068d453721e9fb"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "9fdff663a5a39d0edbe3be3297d0b373a72e40d0f2269488fb3de7762acbe891",
+            "rust_metadata_source_path_occurrences": 1
+          },
+          "edited": {
+            "archive_sha256": "59357b63b39ef92572acf1b56ed43bba83cd8343e8ed876fe22d18b750eaeac9",
+            "elapsed_ns": 378806318,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "04a35235ba965c40d069a2284615ae28e1287951af7925a2bea6b9e304595ee3"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "39d28c2fb410d47299252021effbe390c16c84c17b1dc0901f0036bbd0104329",
+            "rust_metadata_source_path_occurrences": 1
+          },
+          "repeat": {
+            "archive_sha256": "e3dca7d03d0aee1ec5e67d9c9423f3ee24c0f839a24b15407252157e842540f0",
+            "elapsed_ns": 458299408,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "969e8f15f72f29ce927d6c886db6f40703f54f770534b6b699fee2bc7e54a3c7"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "d5d990b04b39cef4a23c9dc5be2b9edf262ea3e198ac84f26c074ef6fc5b02a4",
+            "rust_metadata_source_path_occurrences": 1
+          }
+        }
+      }
+    },
+    {
+      "order": [
+        "fresh",
+        "primed"
+      ],
+      "samples": {
+        "fresh": {
+          "edited": {
+            "archive_sha256": "ba63edb1f313516845dafdcf50bb0e513035f37016b2bf4c167700e21bf50427",
+            "elapsed_ns": 369918926,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "6e4108c8265ff761fd5f83048d387464105a401a622eec1dc18a0f14aaa80405"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "c53972d0ff4c9de153bc6c8dcdc501720b2bed325cb1743c0f99b9aefb80c979",
+            "rust_metadata_source_path_occurrences": 1
+          }
+        },
+        "primed": {
+          "baseline": {
+            "archive_sha256": "ef6145a06e3d72878f57e50f9a2e1001c0bc329d47a847bd7d4f84d5a543315b",
+            "elapsed_ns": 336882350,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "0dc071b6d5e7de96015341f5dcbee86d07d4eac8176cefdcbec5c016982c9923"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "15381637e205e838c2275647e69658b161f99184f2d79acc142c0289c2416c6b",
+            "rust_metadata_source_path_occurrences": 1
+          },
+          "edited": {
+            "archive_sha256": "a0bb95634e10dfae94d1bb7cf3b8e7bb50dbead9872be4ad337a703f38d21515",
+            "elapsed_ns": 388324211,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "fc79b47b3839d5d91e40e73e67e53540ff280b852629b1c1ffe795b2ad80a00f"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "d9d9a92d27fe9a899793ffaca0263aff0f27fd9e56994ee94993bba7a30bee91",
+            "rust_metadata_source_path_occurrences": 1
+          },
+          "repeat": {
+            "archive_sha256": "0486551180292ce58b581cb40d5e825151f1e7b966f4716c89ef5841a77435ed",
+            "elapsed_ns": 341819944,
+            "native_object_sha256": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "bcd08a3a01dcc4e98540bf13814c65abe16e10d26111c35f2dc962b47dacf70f"
+            },
+            "native_object_source_path_occurrences": 2,
+            "rust_metadata_sha256": "b386d6d084ee62218140660cbd7a5ee279b927f1eeb2fda99af8a5ff783421c5",
+            "rust_metadata_source_path_occurrences": 1
+          }
+        }
+      }
+    }
+  ],
+  "platform": {
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "machine": "x86_64",
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "unit": "ns"
+}

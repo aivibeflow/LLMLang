@@ -1,0 +1,96 @@
+{
+  "llvm_objdump_sha256": "c904a20cf0caeb812b542b69488e5c79738951a92ca99098fbb8941505eb789d",
+  "profiles": {
+    "f1": {
+      "elf_sha256": "70b7e50a2a52a7c0b21b48cea904c7dcad5b3891198f26df4db8d17dc7d04665",
+      "linked_guard": {
+        "branch": {
+          "address": 134218716,
+          "halfwords": [
+            "d32f"
+          ],
+          "instruction": "blo\t0x800043e <begin+0x9e>"
+        },
+        "dma_clock_enable_store": {
+          "address": 134218736,
+          "halfwords": [
+            "601a"
+          ],
+          "instruction": "str\tr2, [r3]"
+        },
+        "failure": {
+          "address": 134218814,
+          "halfwords": [
+            "2202"
+          ],
+          "instruction": "movs\tr2, #0x2"
+        }
+      },
+      "raw_readouts": [
+        {
+          "calibration_ticks": 0,
+          "captured_bytes": 0,
+          "cases_reported": 1,
+          "core_hz": 8000000,
+          "done": 1,
+          "readout_kind": "calibration-refusal-before-DMA",
+          "required_ticks": 80000
+        },
+        {
+          "calibration_ticks": 0,
+          "captured_bytes": 0,
+          "cases_reported": 1,
+          "core_hz": 8000000,
+          "done": 1,
+          "readout_kind": "calibration-refusal-before-DMA",
+          "required_ticks": 80000
+        }
+      ]
+    },
+    "f4": {
+      "elf_sha256": "dac3761a6dd9330770bbc3e5a98dadeeff49d099e286d11047977746890affc7",
+      "linked_guard": {
+        "branch": {
+          "address": 134218852,
+          "halfwords": [
+            "d332"
+          ],
+          "instruction": "blo\t0x80004cc <begin+0xa4>"
+        },
+        "dma_clock_enable_store": {
+          "address": 134218872,
+          "halfwords": [
+            "601a"
+          ],
+          "instruction": "str\tr2, [r3]"
+        },
+        "failure": {
+          "address": 134218956,
+          "halfwords": [
+            "2202"
+          ],
+          "instruction": "movs\tr2, #0x2"
+        }
+      },
+      "raw_readouts": [
+        {
+          "calibration_ticks": 0,
+          "cases_reported": 0,
+          "core_hz": 16000000,
+          "done": 0,
+          "readout_kind": "incomplete",
+          "required_ticks": 160000
+        },
+        {
+          "calibration_ticks": 0,
+          "captured_bytes": 0,
+          "cases_reported": 1,
+          "core_hz": 16000000,
+          "done": 1,
+          "readout_kind": "calibration-refusal-before-DMA",
+          "required_ticks": 160000
+        }
+      ]
+    }
+  }
+}

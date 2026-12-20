@@ -1,0 +1,17 @@
+{
+  "cold_native_calls_including_shadow": 1646,
+  "confirmed_bool_provider_cells": 2,
+  "equivalent_local_shadow_controls": 1,
+  "exact_external_client_edges": 20,
+  "missing_dependencies_refused": 20,
+  "native_two_client_graphs_audited": 10,
+  "prior_public_T05_T06_native_calls": 1280180,
+  "prior_public_replayed_here": false,
+  "private_commitments_opened": 10,
+  "public_input_overlap": {
+    "provider_or_receipt": false,
+    "quote": false
+  },
+  "short_circuit_source_refused_without_weakening": true,
+  "stale_binding_refused": 20
+}
