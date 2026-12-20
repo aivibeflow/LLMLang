@@ -1,0 +1,250 @@
+{
+  "37": {
+    "comparisons": {
+      "optimized/base:both": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:cwd": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:output": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:repeat": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:source": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/first:second": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/remap_a:remap_b": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:both": {
+        "differing_bytes": 21,
+        "equal": false,
+        "loaded_differing_bytes": 21,
+        "sections": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "unoptimized/base:cwd": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:output": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:repeat": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:source": {
+        "differing_bytes": 21,
+        "equal": false,
+        "loaded_differing_bytes": 21,
+        "sections": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "unoptimized/first:second": {
+        "differing_bytes": 25,
+        "equal": false,
+        "loaded_differing_bytes": 25,
+        "sections": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "unoptimized/remap_a:remap_b": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      }
+    },
+    "literal_source_counts": {
+      "optimized/base": 0,
+      "optimized/both": 0,
+      "optimized/cwd": 0,
+      "optimized/first": 0,
+      "optimized/output": 0,
+      "optimized/remap_a": 0,
+      "optimized/remap_b": 0,
+      "optimized/repeat": 0,
+      "optimized/second": 0,
+      "optimized/source": 0,
+      "unoptimized/base": 1,
+      "unoptimized/both": 1,
+      "unoptimized/cwd": 1,
+      "unoptimized/first": 1,
+      "unoptimized/output": 1,
+      "unoptimized/remap_a": 1,
+      "unoptimized/remap_b": 1,
+      "unoptimized/repeat": 1,
+      "unoptimized/second": 1,
+      "unoptimized/source": 1
+    },
+    "observed_artifacts": 20,
+    "observed_equal_return": 41,
+    "snapshot": "ac9c859cde006e6059de7372aa0437f62c4c56a30ce3e359e456069b36c58f79",
+    "source_bytes": 26282,
+    "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+  },
+  "91": {
+    "comparisons": {
+      "optimized/base:both": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:cwd": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:output": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:repeat": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/base:source": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/first:second": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "optimized/remap_a:remap_b": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:both": {
+        "differing_bytes": 21,
+        "equal": false,
+        "loaded_differing_bytes": 21,
+        "sections": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "unoptimized/base:cwd": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:output": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:repeat": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      },
+      "unoptimized/base:source": {
+        "differing_bytes": 21,
+        "equal": false,
+        "loaded_differing_bytes": 21,
+        "sections": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "unoptimized/first:second": {
+        "differing_bytes": 26,
+        "equal": false,
+        "loaded_differing_bytes": 26,
+        "sections": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "unoptimized/remap_a:remap_b": {
+        "differing_bytes": 0,
+        "equal": true,
+        "loaded_differing_bytes": 0,
+        "sections": []
+      }
+    },
+    "literal_source_counts": {
+      "optimized/base": 0,
+      "optimized/both": 0,
+      "optimized/cwd": 0,
+      "optimized/first": 0,
+      "optimized/output": 0,
+      "optimized/remap_a": 0,
+      "optimized/remap_b": 0,
+      "optimized/repeat": 0,
+      "optimized/second": 0,
+      "optimized/source": 0,
+      "unoptimized/base": 1,
+      "unoptimized/both": 1,
+      "unoptimized/cwd": 1,
+      "unoptimized/first": 1,
+      "unoptimized/output": 1,
+      "unoptimized/remap_a": 1,
+      "unoptimized/remap_b": 1,
+      "unoptimized/repeat": 1,
+      "unoptimized/second": 1,
+      "unoptimized/source": 1
+    },
+    "observed_artifacts": 20,
+    "observed_equal_return": 41,
+    "snapshot": "ac9c859cde006e6059de7372aa0437f62c4c56a30ce3e359e456069b36c58f79",
+    "source_bytes": 26282,
+    "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+  }
+}

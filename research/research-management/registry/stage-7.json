@@ -689,7 +689,8 @@
         "r12": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md",
         "r13": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md",
         "r14": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md",
-        "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md"
+        "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md",
+        "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md"
       },
       "criteria": [
         {
@@ -728,7 +729,8 @@
             "r8",
             "r10",
             "r12",
-            "r15"
+            "r15",
+            "r16"
           ]
         },
         {
@@ -919,7 +921,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
-        "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md"
+        "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+        "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md"
       },
       "criteria": [
         {
@@ -935,7 +938,9 @@
           "id": "c2",
           "test": "Compare at least three profiles on matched live tasks with the same semantic checks and one changed variable per contrast. Record unsupported cases, held-out regressions, attribution and paired uncertainty before recommending a profile.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

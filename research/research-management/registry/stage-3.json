@@ -112,7 +112,8 @@
         "r6": "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md",
         "r7": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
         "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md",
-        "r9": "research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md"
+        "r9": "research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md",
+        "r10": "research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md"
       },
       "criteria": [
         {
@@ -135,7 +136,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]

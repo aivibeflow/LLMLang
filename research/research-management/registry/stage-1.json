@@ -36,7 +36,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
-        "r2": "research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md"
+        "r2": "research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md",
+        "r3": "research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md"
       },
       "criteria": [
         {
@@ -52,7 +53,9 @@
           "id": "c2",
           "test": "Run the same typed-only inputs through a pinned model and hybrid fallback. Record runner and model revisions, settings, budgets, raw outputs, leakage controls, parse failures and source disagreements for both corpora.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },
@@ -549,7 +552,8 @@
         "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md",
         "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md",
         "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md",
-        "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md"
+        "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
+        "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md"
       },
       "criteria": [
         {
@@ -581,7 +585,8 @@
           "status": "open",
           "evidence": [
             "r29",
-            "r30"
+            "r30",
+            "r32"
           ]
         },
         {
@@ -591,7 +596,8 @@
           "evidence": [
             "r28",
             "r30",
-            "r31"
+            "r31",
+            "r32"
           ]
         }
       ]

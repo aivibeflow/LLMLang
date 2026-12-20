@@ -1,5 +1,11 @@
 # Toolchain, build, storage and collaboration
 
+- [Unoptimized shared ELF path replay](RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md) isolates the absolute source path as sufficient to change mapped read-only data and build ID, then obtains exact equality under two detached remaps.
+
+- [Shallow divergent lineage replay](RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md) recovers exact common ancestry after an explicit unshallow and observes unchanged ordinary import, collision and caller bindings.
+
+- [Authenticated Git receipt recovery](RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md) checks real stock Git pushes by separate fixture principals and fresh Toolchain import after a lost response and ref advance. Coordinated Toolchain and Git publication remains open.
+
 - [Ordinary remote-result delivery boundary](RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md) checks real compiler reruns, positive and negative compiler availability, and refusal of an exact-digest offer. A maintained remote result admission route remains open.
 
 - [Ordinary workspace permission context](RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md) checks actual read-only observation, denied mutations, restart and exact owner receipt recovery across both stores and frontends.

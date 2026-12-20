@@ -1,5 +1,11 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 runtime image replay](RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md) matches exact linked and originally loaded bytes for live text and read-only data under the active kernel root on both upstream profiles.
+
+- [Movable and cancellable quota replay](RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md) checks actual destination settlement and acknowledged cancellation on separate maintained test-host routes, with a refused dynamic movable offload.
+
+- [PC99 descriptor load replay](RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md) observes three previously unsampled sites per image and checks all 256 installed IDT gates against exact linked symbols. Gate delivery and general system correspondence remain open.
+
 - [PC99 M1 transition census](RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md) maps bounded reached and excluded instruction sites on both exact kernels and observes a new initial FPU save and restore.
 
 - [PC99 APIC observer comparison](RT-38/PC99-APIC-OBSERVER-01/REPORT.md) compares passive startup and exact paired stopping controls and identifies changed AP reset ordering on the same loaded image.

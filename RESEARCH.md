@@ -3858,6 +3858,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **source-blind-reconstruction** (partial) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
   - [RT-02 — Compare independent checks and fallback for reconstruction drafts](research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md)
+  - [Source-blind live drafting on order and withdrawal clauses](research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md)
 - **review-view-discrimination** (completed) — Determine which discrepancies the prompt, formal clauses, reconstructed text and text augmented with scenarios and provenance expose on identical cases.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
@@ -3977,6 +3978,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Linked ELF identity of the POB-025 guarded-index library](research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md)
   - [RT-33 — Ordinary byte-sequence proof reuse under a provider rebind](research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md)
   - [RT-33 record-result claim identity and ordinary verification reuse](research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md)
+  - [RT-33 — F16 widening, signed zero and public claim scope](research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4041,6 +4043,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Equal proof bytes at distinct nested construction sites](research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md)
   - [RT-07 — Maintained certificate profiles and ordinary first-event evidence](research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md)
   - [RT-07 mixed Boolean and numeric state premises in Alethe evidence](research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md)
+  - [RT-07 — Mutable cursor claims and the scope of a co-packaged Boolean certificate](research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4209,6 +4212,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
   - [Authorized reuse through an ordinary Bazel cache client](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md)
   - [Ordinary Toolchain admission and retained native delivery](research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md)
+  - [RT-11 — Location-dependent unoptimized C shared ELF](research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4246,6 +4250,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 ordinary structural histories and exact caller preservation](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md)
   - [RT-24 interrupted Git and ordinary Toolchain sequencing](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md)
   - [RT-24 — Ordinary structural recovery after Git prepare](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md)
+  - [Shallow divergent Git history and ordinary package selection](research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
@@ -4270,6 +4275,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 — Timed completion, cancellation and a live pipe across movable cleanup](research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md)
   - [Ordinary movable-child admission under the five-byte workload](research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md)
   - [RT-26 concurrent movable child mapping accounting](research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md)
+  - [Managed read credits across movable delivery and cancellation refusal](research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4350,6 +4356,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
   - [RT-38 FS base preservation through a stock PC99 timer interrupt](research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md)
   - [RT-38 exact PC99 instruction census and boot FPU control](research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md)
+  - [RT-38 stock PC99 descriptor loads and the installed IDT](research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4363,6 +4370,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 PC99 Multiboot2 data at the exact kernel entry](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md)
   - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
   - [PC99 initial task ELF materialization](research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md)
+  - [RT-38 kernel image material at ordinary PC99 Yield dispatch](research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md)
 - **x64-m4-security-properties** (partial) — Check integrity, access-control availability and confidentiality separately for the verified single-core binary.
   - [RT-38 upstream X64 policy-proof scope](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md)
 - **x64-m5-smp-refinement** (partial) — Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.
@@ -4533,6 +4541,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Matched JSON and SQLite timings for tracked package restart](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md)
   - [Joint benchmark of durable workspaces and tracked Git recovery](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md)
   - [Ordinary workspace permissions across restart](research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md)
+  - [Authenticated Git receipt recovery after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
@@ -4557,6 +4566,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **syntax-profile-trials** (partial) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
   - [RT-31 — Production scalar authoring, identity and native equivalence](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md)
+  - [Live authoring across three syntax profiles with a common trace oracle](research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md)
 - **mcp-log-retention** (completed) — Test how logging limits and retention affect attribution of MCP session failures.
   - [RT-31 — Capture limits and retention for MCP failure attribution](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md)
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.
@@ -4584,6 +4594,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Costs of fixed-order routes on one typed resource workload](research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md)
   - [Timing preferences and missing evidence for six matched backend paths](research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md)
+  - [Fixed-order candidate costs through local publication](research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md)
 - **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)

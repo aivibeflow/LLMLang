@@ -1,5 +1,7 @@
 # Planning and synthesis
 
+- [End-to-end fixed-order comparison](END-TO-END-FIXED-ORDER-PUBLICATION.md) joins four parsed routes to actual local publication under preregistered weights. No sole leader persists across both replays.
+
 - [Native evidence recommendation reversals](NATIVE-BOUNDARY-REVERSALS.md) recomputes scope-changing observations for seven native API, artifact, publication and verification questions.
 
 - [Matched backend decision comparison](MATCHED-BACKEND-DECISION-COMPARISON.md) compares short launches and warm observations across six backends with paired weights and separate treatment of missing warm terms.

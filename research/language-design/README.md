@@ -1,5 +1,9 @@
 # Language design, requirements and contracts
 
+- [Inherited live syntax comparison](RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md) checks the same three edits and unsupported operation across three existing frontends, keeping replication and uncertainty open.
+
+- [Inherited live source-blind reconstruction](RT-02/RT-02-INHERITED-SOURCE-BLIND.md) checks six live typed-only drafts across both corpora and independently detects four genuine source disagreements. The exact deployment identity remains unavailable.
+
 - [T06 sealed native preflight](RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md) checks ten provider replacements and two actual same-identity activations, including an indirect caller.
 
 - [Inherited live dependent edits](RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md) compares one whole call with a two-call staged route across four accepted held-out cases. Actual Guidance constrained decoding remains open.

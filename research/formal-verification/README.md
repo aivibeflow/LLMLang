@@ -1,5 +1,9 @@
 # Formal verification and evidence
 
+- [Mutable cursor certificate boundary](RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md) separates a cold independently checked Boolean certificate from an ordinary integer cursor obligation that requires a fresh solver run, and checks exact native O0 and O3 observers.
+
+- [F16 signed-zero claim replay](RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md) compares exact body and public obligations, rejects the broadened claim with unchanged body-query bytes, and checks both accepted native profiles across their admitted inputs.
+
 - [Ordinary lazy split loop replay](RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md) checks four emitted loop arms and independent rank and progress controls. Separate ordinary termination and recursion obligations remain open.
 
 - [Ordinary shared state composition](RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md) checks exact mixed Bool and integer invariants against independent shared assignments and a joint-only resource limit.

@@ -143,7 +143,8 @@
         "r7": "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md",
         "r8": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md",
         "r9": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md",
-        "r10": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md"
+        "r10": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md",
+        "r11": "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md"
       },
       "criteria": [
         {
@@ -164,7 +165,8 @@
             "r6",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         },
         {

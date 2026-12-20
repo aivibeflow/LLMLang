@@ -90,7 +90,8 @@
         "r7": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md",
         "r8": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
         "r9": "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md",
-        "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md"
+        "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md",
+        "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md"
       },
       "criteria": [
         {
@@ -112,7 +113,8 @@
             "r5",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r11"
           ]
         },
         {
@@ -123,7 +125,8 @@
             "r6",
             "r7",
             "r8",
-            "r10"
+            "r10",
+            "r11"
           ]
         }
       ]
