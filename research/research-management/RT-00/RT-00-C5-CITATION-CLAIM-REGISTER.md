@@ -36,3 +36,21 @@ python "$P/audit.py" "$P/../CORPUS-C5-LEDGER-01/citations.json.gz" "$P/claims.js
 The registration computation ran against a read-only Git object database with separately acquired exact bytes for four unavailable old/new source blobs. The independent checker reconstituted the full occurrence incidence directly from the gzip and compared it with the overlay, returning `{"requests":726,"occurrences":1170,"historical_only":7}`. It does not infer that link destinations are semantically correct. Omission, duplicate coordinate, flattened fragment and transport-to-reachable promotion were rejected. No contemporary external URL was re-fetched and no local protected source was opened.
 
 **Scoped candidate:** the documented, frozen discrepancy-register criterion can be marked met after independent sign-off on whether the above retained cohorts exhaust the known c5 reconciliation inventory. The criterion does not close any listed scientific, acquisition, translation or snapshot limitations, and supplies no blanket guarantee for later repository additions. The separately registered `corpus-claim-evidence/c3` and `/c4` still require claim-level support/evidence audits. This branch does not edit the registry.
+
+```research-verdict
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "protocol": {
+    "commit": "7c1cd26140b74c8b16795df3fd2cefbb36e0e559",
+    "path": "research/research-management/RT-00/C5-CITATION-CLAIMS-01/protocol.json"
+  },
+  "observations": [
+    "research/research-management/RT-00/C5-CITATION-CLAIMS-01/claims.json",
+    "research/research-management/RT-00/C5-CITATION-CLAIMS-01/targeted-dispositions.json"
+  ],
+  "independent_check": "research/research-management/RT-00/C5-CITATION-CLAIMS-01/audit.py",
+  "outcome": "At the pinned boundary the known discrepancies are exhaustively recorded. The independent audit reconstructed all 726 frozen citation-gap requests, 1,170 affected local occurrences and seven historical-only gaps; the scoped supporting reports record the other named translation, upstream, custody and access discrepancies.",
+  "limitations": "Recording the named frozen gaps is not recovery, repair, live destination validation, full translation equivalence, or scientific validation. Protected organizer contents were not inspected. This verdict does not close the separate corpus-claim-evidence requirements."
+}
+```
