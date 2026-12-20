@@ -4435,6 +4435,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-35 ordinary retained and explicitly authored provider rebinds](research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md)
   - [RT-35 provider policy replay through ordinary binding](research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md)
   - [RT-35 maintained selection-to-publication boundary](research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md)
+  - [RT-35 ordinary discovery and exact application dependencies](research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
