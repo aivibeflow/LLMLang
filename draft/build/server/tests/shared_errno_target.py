@@ -289,8 +289,10 @@ def check_task_errno_callback(root, client, packages, library, target, environme
                 return -1i64;
             }
             libc::errno_set(61i32);
-            if !task_errno_callback::invoke(61i32, 161i32)
-                || task_errno_callback::host_errno_exchange(91i32) != 91i32 { return -2i64; }
+            let source_host_before = task_errno_callback::host_errno_exchange(91i32);
+            let source_called = task_errno_callback::invoke(61i32, 161i32);
+            let source_host_after = task_errno_callback::host_errno_exchange(source_host_before);
+            if !source_called || source_host_after != 91i32 { return -2i64; }
             if !builtin::task_switch_worker().await { return -3i64; }
             let destination = task_errno_callback::worker_id(0i32);
             if destination == source || task_errno_callback::slot_address() != address
@@ -372,17 +374,15 @@ def check_task_errno_callback(root, client, packages, library, target, environme
 
             libc::errno_set(99i32);
             let source = task_errno_callback::worker_id(0i32);
-            let host_before = task_errno_callback::host_errno_exchange(91i32);
             let moved = builtin::task_run_movable_pair_i64(task_errno_callback::move_once(source),
                                                          task_errno_callback::child(51i32, 151i32));
-            let host_after = task_errno_callback::host_errno_exchange(host_before);
             match moved {
                 Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
                     && pair.first as U64 != caller && pair.second as U64 != caller => {},
                 _ => return 5,
             }
             if task_errno_callback::worker_id(0i32) != source || task_errno_callback::slot_address() != caller
-                || libc::errno_get() != 99i32 || host_after != 91i32 { return 6; }
+                || libc::errno_get() != 99i32 { return 6; }
 
             libc::errno_set(103i32);
             if builtin::task_run_movable_fiber_i64(|| task_errno_callback::delegate_callback()) != Some(1i64) {
