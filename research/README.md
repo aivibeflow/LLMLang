@@ -163,6 +163,8 @@ Shared infrastructure: [cross-direction prototypes](PROTOTYPES/README.md), [prep
 
 The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); the [bilingual review](research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the audited scope and clause differences.
 
+The [first E scan recovery](research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md) verifies the missing historical archive and replays its error and exclusion records against the exact scan tree.
+
 The [eight-report historical Git publication/source provenance audit](research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md) and [exact-blob manifest](quality-audit/2026-11-23-publication-provenance.json) locate archival source snapshots without equating publication with original execution provenance. A separate opt-in CI workflow rechecks five scoped historical experiments; no language policy is selected.
 
 The [nine research-navigation crosswalk repairs](research-management/RT-00/RT-00-QUALITY-RULES-NAVIGATION-REMEDIATION-2026-11-23.md) add explicit hypotheses, prior-art source, fake-runner reproduction and non-normative draft/decision boundaries to five historical reports without overwriting the earlier measured results. The [sample replayer](../.github/scripts/replay_research_quality_sample.py) now reads immutable original Git blobs for a genuine historical sample comparison.

@@ -3807,6 +3807,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 residual RT-13 evidence relationships](research/research-management/RT-00/RT-00-RT13-ADJACENCY.md)
   - [RT-00 residual RT-07 evidence relationships](research/research-management/RT-00/RT-00-RT07-ADJACENCY.md)
   - [RT-00 residual public interface and typed identity relationships](research/research-management/RT-00/RT-00-RT05-ADJACENCY.md)
+  - [Recovery of the first historical E link scan](research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.

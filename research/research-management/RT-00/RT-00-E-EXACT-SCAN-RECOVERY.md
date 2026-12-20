@@ -43,9 +43,26 @@ reruns and independent controls. Public registration applies to the confirmation
 | Bind each error to its historical input | All 82 errors point to 30 absent paths across seven source blobs. | An [independent parser](E-EXACT-SCAN-RECOVERY-01/audit.py) checks the archived groups, source coordinates and target absence. Omission, duplication, target substitution and a changed target presence verdict are refused. |
 | Account for the wider c5 scope | The earliest exact archive and material job lines are recovered. | Remaining bilingual, citation, upstream and adjacency scope is tracked in the [ledger](RT-00-CORPUS-C5-LEDGER.md). |
 
+## Prior art and sources
+
+The [earlier attribution](RT-00-ATTRIBUTION-DISCREPANCY.md#link-scan-attribution)
+enumerated the four candidate runs using retained metadata. The
+[byte acquisition follow-up](RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md) showed
+that the connector could deliver other exact historical ZIPs. This check
+combines those methods with a new local scan of the earliest input.
+
+## Formal model and assumptions
+
+The input is a tree of committed regular files. A blob is the byte content of
+a Git file object. The root tree identity fixes paths, file modes and blob IDs.
+An occurrence is one link check in the scanner total and the unique count is
+the scanner's deduplicated count. The comparison assumes the reported GitHub
+artifact digest identifies the historical ZIP. The checkout identity appears
+in both that ZIP and the original job log.
+
 ## Experiments and method
 
-~~~mermaid
+```mermaid
 flowchart LR
     J["Archived job and ZIP"] --> A["Historical totals and diagnostic records"]
     T["Pinned historical Git tree"] --> L["Local offline lychee replay"]
@@ -54,7 +71,7 @@ flowchart LR
     A --> I["Independent grouped-error recount"]
     T --> I
     I --> D["Exact source positions and absent paths"]
-~~~
+```
 
 The first comparison combines archived and local scanner output. The
 independent recount uses a separate parser against the same archived evidence
@@ -85,11 +102,19 @@ and checks its file locations against historical Git source.
   multiplicity of diagnostic lines and disregard emission order. Summary
   elapsed time is excluded.
 
+**Fixture:** [Exact archive and digest](E-EXACT-SCAN-RECOVERY-01/provenance.json)
+and [recursive Git tree](E-EXACT-SCAN-RECOVERY-01/tree.json.gz).
+
+**Tool versions:** Python 3.12.14, Git 2.56.1 and lychee 0.24.2 on Linux x86_64.
+
+**Expected output:** Scanner exit 2 with byte-equivalent evidence JSON and nine
+rejected negative controls.
+
 Run from a full checkout with the historical Git objects. Set `LYCHEE` to
 the absolute path of the pinned release binary. The commands should exit 0.
 The scanner subprocess should exit 2 because the fixture contains missing paths.
 
-~~~sh
+```sh
 set -eu
 study=research/research-management/RT-00/E-EXACT-SCAN-RECOVERY-01
 out=$(mktemp -d)
@@ -99,7 +124,7 @@ for seed in 37 91; do
 done
 python3 -B "$study/audit.py" > "$out/audit.json"
 cmp "$study/audit.json" "$out/audit.json"
-~~~
+```
 
 ## Results and evidence classification
 
@@ -139,6 +164,13 @@ additional instrumentation.
 The broader c5 review still needs the outstanding adjacency readings,
 unreviewed bilingual sections, and disposition of citation and upstream
 coverage gaps. No draft rule or language decision changes.
+
+## Draft impact and traceability
+
+The [autonomous research plan](../../../PLAN.md#autonomous-research) requires
+this evidence to remain separate from adoption decisions. The
+[Stage 0 registry](../registry/stage-0.json) records the report under
+corpus-reconciliation/c5 as additional evidence for the still-open criterion.
 
 ## Reproduction and quality-gate review
 
