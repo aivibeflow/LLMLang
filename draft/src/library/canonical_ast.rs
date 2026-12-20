@@ -26,6 +26,7 @@ pub mod framing_index;
 pub mod framing_collection;
 pub mod framing_record;
 pub mod framing_stdout;
+pub mod framing_read_file;
 pub mod frame_validator;
 pub mod frame_validator_archive;
 mod capacity_pair;
@@ -170,6 +171,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         framing_record::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_stdout::KIND {
         framing_stdout::canonical_body(ast)?
+    } else if ast["body"]["kind"] == framing_read_file::KIND {
+        framing_read_file::canonical_body(ast)?
     } else if ast["body"]["kind"] == "checked_c_string" {
         c_string::canonical_active_body(ast)?
     } else if ast["body"]["kind"] == "file_acquisition" {

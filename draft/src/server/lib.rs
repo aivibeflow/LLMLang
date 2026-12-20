@@ -99,8 +99,12 @@ mod framing_literal_comparison;
 mod framing_map_comparison;
 #[cfg(test)]
 mod framing_collection_comparison;
+#[cfg(test)]
 mod framing_record_comparison;
+#[cfg(test)]
 mod framing_stdout_comparison;
+#[cfg(test)]
+mod framing_read_file_comparison;
 #[cfg(test)]
 mod framing_enum_comparison;
 #[cfg(test)]
