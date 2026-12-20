@@ -1,0 +1,45 @@
+{
+  "index_sha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+  "packages": {
+    "binutils-aarch64-linux-gnu": {
+      "Architecture": "amd64",
+      "Depends": "binutils-common (= 2.44-3), libc6 (>= 2.38), libjansson4 (>= 2.14), libsframe1 (>= 2.41), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)",
+      "Filename": "pool/main/b/binutils/binutils-aarch64-linux-gnu_2.44-3_amd64.deb",
+      "SHA256": "6e5a9be38121213dda42189a525db01aad4dc52194b577d7d73d659a5843ce6c",
+      "Size": "1686720",
+      "Version": "2.44-3"
+    },
+    "cpp-14-aarch64-linux-gnu": {
+      "Architecture": "amd64",
+      "Depends": "gcc-14-aarch64-linux-gnu-base (= 14.2.0-19cross1), libc6 (>= 2.38), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)",
+      "Filename": "pool/main/g/gcc-14-cross/cpp-14-aarch64-linux-gnu_14.2.0-19cross1_amd64.deb",
+      "SHA256": "6610dda7938376fefcbc3b49c81cd23c82e86411a488e4c9a69c082f2acd714e",
+      "Size": "11203104",
+      "Version": "14.2.0-19cross1"
+    },
+    "g++-14-aarch64-linux-gnu": {
+      "Architecture": "amd64",
+      "Depends": "gcc-14-aarch64-linux-gnu-base (= 14.2.0-19cross1), gcc-14-aarch64-linux-gnu (= 14.2.0-19cross1), libstdc++-14-dev-arm64-cross (>= 14), libc6 (>= 2.38), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.2)",
+      "Filename": "pool/main/g/gcc-14-cross/g++-14-aarch64-linux-gnu_14.2.0-19cross1_amd64.deb",
+      "SHA256": "edbb7ab8e432a4a5b2ca2b7cce97bb643bd6fb1ae75e65bb0e889bae1c6d40eb",
+      "Size": "12177992",
+      "Version": "14.2.0-19cross1"
+    },
+    "gcc-14-aarch64-linux-gnu": {
+      "Architecture": "amd64",
+      "Depends": "cpp-14-aarch64-linux-gnu (= 14.2.0-19cross1), gcc-14-aarch64-linux-gnu-base (= 14.2.0-19cross1), libcc1-0 (>= 14), binutils-aarch64-linux-gnu (>= 2.39), libgcc-14-dev-arm64-cross (>= 14.2.0-19cross1), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libstdc++6 (>= 5), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)",
+      "Filename": "pool/main/g/gcc-14-cross/gcc-14-aarch64-linux-gnu_14.2.0-19cross1_amd64.deb",
+      "SHA256": "489acd3a7479d7e55c01e7f3af10176b70a99ec8c2230ba63cacdbcf2e6e0692",
+      "Size": "21571468",
+      "Version": "14.2.0-19cross1"
+    },
+    "gcc-14-aarch64-linux-gnu-base": {
+      "Architecture": "amd64",
+      "Depends": null,
+      "Filename": "pool/main/g/gcc-14-cross/gcc-14-aarch64-linux-gnu-base_14.2.0-19cross1_amd64.deb",
+      "SHA256": "4a40a7a5429a03f58bdb1f49df9b7aeecb86770f5585d88dcf6a27b5979a6d5d",
+      "Size": "49664",
+      "Version": "14.2.0-19cross1"
+    }
+  }
+}
