@@ -1,0 +1,8 @@
+Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''
+usage: run_tests.py [-h] [-d DIR] [--brief] [-f] [-j JOBS] [-l] [-L]
+                    [--no-dependencies] [-x TEST] [-r TEST] [-v] [--dot]
+                    [--junit-report FILE] [--stuck-timeout N]
+                    [--scale-timeouts N | --no-timeouts] [--grace-period N]
+                    [TESTS ...]
+run_tests.py: error: Cannot run these tests because they depend on removed tests: CRefine
+(The removed tests are: Access, AutoCorresSEL4, CamkesGlueProofs, DBaseRefine, DSpec, SimplExportAndRefine, AsmRefine, CParser)

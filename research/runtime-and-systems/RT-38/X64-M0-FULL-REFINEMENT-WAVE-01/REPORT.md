@@ -1,0 +1,60 @@
+# RT-38 strict release-pinned PC99 replay checkpoint
+
+**Criterion** `x64-m0-upstream-refinement/c3` remains open. The complete
+upstream launcher is still running at this checkpoint. [Protocol at
+1413dd321938d2116d93df7d56411e91563ae61e](https://github.com/aivibeflow/LLMLang/blob/1413dd321938d2116d93df7d56411e91563ae61e/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
+
+The exact seL4 17.0.0 l4v and kernel trees were used on a disposable
+Linux amd64 worker. The Isabelle2025-2 workbench was extracted from
+the digest-verified final OCI layer. Four workbench ROOT digests and
+the shipped Pure and HOL heaps were recorded. The valid HOL fixture
+passed and the false fixture exited with an unsolved goal. The first
+control wrapper failed to recognize the wording of that expected
+diagnostic. A clean control repeat confirmed both outcomes after the
+diagnostic recognition was corrected.
+[Workbench receipt](workbench.log) · [Heap digests](system-heaps.sha256) ·
+[Control results](controls-summary.log) · [First control trace](first-control-guard/)
+
+The launcher's first five regression steps passed. Isabelle completed
+`Word_Lib` in 149 seconds and `Lib` in 242 seconds. The kernel
+configuration, design generation and ASpec metadata preparation also
+passed. `ASpec` had started and was processing theories. `ExecSpec`
+theory names in the transcript were imports of ASpec. No separate
+ExecSpec session had finished. Refine and CRefine had yet to start.
+[Raw progress](replay.log) · [Session and regression receipt](receipt.json)
+
+The independent configuration reader found verified non-MCS PC99,
+16 domains, and VT-x disabled in the generated CMake and Isabelle
+inputs. All 72 selected generated design and machine theories match
+the earlier byte and SHA-256 inventory. The build configuration has
+fastpath enabled. The previously identified top-level X64 refinement
+statements exclude the fast path.
+[Generated input snapshot](generated-inputs-after-ASpec-start.log) ·
+[Independent design and configuration comparison](pc99-design-coverage.json) ·
+[Pinned theorem scope](../RT-38-SEL4-X64-UPSTREAM-BASELINE.md)
+
+```mermaid
+flowchart LR
+    HOL["Pinned Pure and HOL heaps"] --> W["Word_Lib finished"]
+    W --> L["Lib finished"]
+    P["Exact PC99 input generation passed"] --> A["ASpec in progress"]
+    L --> A
+    A --> R["Downstream refinement and theorem inspection pending"]
+```
+
+The graph depicts the checkpoint. The raw progress log and receipt
+distinguish imported theories, finished sessions and regression steps.
+The tool independently rederived the expected 21 local declarations
+and four external references. A separate receipt readback rejects an
+omitted session, duplicated regression row, changed result, wrong
+revision or wrong architecture. The launcher also rejected CRefine
+when CParser was removed in the selector control.
+[Source graph](source-roster.json) · [Receipt controls](receipt-controls.json) ·
+[Resource samples](resource-samples.csv) · [Resource plot](resources.svg) ·
+[Reproduction](REPRODUCE.md)
+
+No result for the complete chain or for theorem-object dependencies
+is available at this checkpoint. The next measurement is the verdict
+of the strict upstream launcher and its selected sessions. If the
+launcher succeeds, inspect the exact top-level theorem objects in
+the replay heaps.

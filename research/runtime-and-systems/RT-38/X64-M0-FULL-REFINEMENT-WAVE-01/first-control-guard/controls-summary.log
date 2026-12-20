@@ -1,0 +1,6 @@
+skip_proofs=false
+quick_and_dirty=false
+control_positive_exit=0
+skip_proofs=false
+quick_and_dirty=false
+control_negative_exit=1

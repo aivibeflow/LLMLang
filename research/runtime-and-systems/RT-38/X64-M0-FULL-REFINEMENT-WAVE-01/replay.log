@@ -1,0 +1,1090 @@
+user_settings=/workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle
+user_heaps=/workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle/heaps
+system_heaps=/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/heaps
+effective_skip_proofs=<false>
+effective_quick_and_dirty=<false>
+effective_document_variants=<>
+effective_threads=<2>
+effective_system_heaps=<false>
+ed0f464669e65c742e9c78e01d4668412b3ece33bed658529744d59856e50062  /workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle/etc/preferences
+Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''
+Running 16 test(s)...
+
+
+    command: isabelle/bin/isabelle build -d . -vb Word_Lib
+Started at Sun Dec 20 08:58:19 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/Word_Lib (lib)
+Building Word_Lib ...
+Word_Lib: theory HOL-Library.Phantom_Type
+Word_Lib: theory HOL-Eisbach.Eisbach
+Word_Lib: theory HOL-Eisbach.Eisbach_Tools
+Word_Lib: theory HOL-Library.Signed_Division
+Word_Lib: theory HOL-Library.Cardinality
+Word_Lib: theory HOL-Eisbach.Eisbach 100% (1.063s cumulated time)
+Word_Lib: theory HOL-Eisbach.Eisbach_Tools 100% (0.033s cumulated time)
+Word_Lib: theory HOL-Library.Numeral_Type
+Word_Lib: theory HOL-Library.Sublist
+Word_Lib: theory HOL-Library.Type_Length
+Word_Lib: theory HOL-Library.Word
+Word_Lib: theory HOL-Library.Prefix_Order
+Word_Lib: theory Word_Lib.More_Sublist
+Word_Lib: theory Word_Lib.Enumeration
+Word_Lib: theory Word_Lib.Even_More_List
+Word_Lib: theory Word_Lib.More_Arithmetic
+Word_Lib: theory Word_Lib.More_Bit_Ring
+Word_Lib: theory Word_Lib.More_Int
+Word_Lib: theory Word_Lib.More_Misc
+Word_Lib: theory HOL-Library.Phantom_Type 100% (1.217s cumulated time)
+Word_Lib: theory HOL-Library.Cardinality 100% (2.277s cumulated time)
+Word_Lib: theory Word_Lib.More_Misc 100% (0.059s cumulated time)
+Word_Lib: theory HOL-Library.Signed_Division 100% (4.986s cumulated time)
+Word_Lib: theory Word_Lib.Bit_Comprehension
+Word_Lib: theory Word_Lib.Hex_Words
+Word_Lib: theory Word_Lib.Least_significant_bit
+Word_Lib: theory Word_Lib.More_Divides
+Word_Lib: theory Word_Lib.Signed_Words
+Word_Lib: theory Word_Lib.Norm_Words
+Word_Lib: theory Word_Lib.Word_Names
+Word_Lib: theory Word_Lib.Syntax_Bundles
+Word_Lib: theory Word_Lib.Type_Syntax
+Word_Lib: theory Word_Lib.Word_Syntax
+Word_Lib: theory Word_Lib.Bit_Comprehension_Int
+Word_Lib: theory Word_Lib.Signed_Division_Word
+Word_Lib: theory Word_Lib.More_Word
+Word_Lib: theory Word_Lib.Hex_Words 100% (0.051s cumulated time)
+Word_Lib: theory Word_Lib.Syntax_Bundles 100% (0.030s cumulated time)
+Word_Lib: theory Word_Lib.Type_Syntax 100% (0.088s cumulated time)
+Word_Lib: theory Word_Lib.Word_Syntax 100% (0.337s cumulated time)
+Word_Lib: theory Word_Lib.Word_Names 100% (0.037s cumulated time)
+Word_Lib: theory Word_Lib.Typedef_Morphisms
+Word_Lib: theory Word_Lib.Bit_Shifts_Infix_Syntax
+Word_Lib: theory Word_Lib.Enumeration_Word
+Word_Lib: theory Word_Lib.Many_More
+Word_Lib: theory Word_Lib.Distinct_Prop
+Word_Lib: theory Word_Lib.Aligned
+Word_Lib: theory Word_Lib.Singleton_Bit_Shifts
+Word_Lib: theory Word_Lib.Most_significant_bit
+Word_Lib: theory Word_Lib.Next_and_Prev
+Word_Lib: theory Word_Lib.Rsplit
+Word_Lib: theory Word_Lib.Generic_set_bit
+Word_Lib: theory Word_Lib.Sgn_Abs
+Word_Lib: theory Word_Lib.Legacy_Aliases
+Word_Lib: theory Word_Lib.Word_16
+Word_Lib: theory Word_Lib.Word_EqI
+Word_Lib: theory Word_Lib.Reversed_Bit_Lists
+Word_Lib: theory Word_Lib.Boolean_Inequalities
+Word_Lib: theory Word_Lib.Bin_sign
+Word_Lib: theory Word_Lib.Bitwise
+Word_Lib: theory Word_Lib.Word_Lemmas
+Word_Lib: theory Word_Lib.Bitwise_Signed
+Word_Lib: theory HOL-Library.Numeral_Type 100% (2.645s cumulated time)
+Word_Lib: theory Word_Lib.Bitwise_Signed 100% (0.274s cumulated time)
+Word_Lib: theory Word_Lib.Word_8
+Word_Lib: theory Word_Lib.More_Word_Operations
+Word_Lib: theory HOL-Library.Type_Length 100% (1.284s cumulated time)
+Word_Lib: theory Word_Lib.Word_32
+Word_Lib: theory Word_Lib.Word_64
+Word_Lib: theory Word_Lib.Word_Lemmas_Internal
+Word_Lib: theory Word_Lib.Machine_Word_64_Basics
+Word_Lib: theory Word_Lib.Machine_Word_64
+Word_Lib: theory Word_Lib.Word_Lemmas_Prefix
+Word_Lib: theory Word_Lib.Word_Lib_Sumo
+Word_Lib: theory HOL-Library.Sublist 100% (9.784s cumulated time)
+Word_Lib: theory HOL-Library.Prefix_Order 100% (0.094s cumulated time)
+Word_Lib: theory Word_Lib.More_Sublist 100% (0.120s cumulated time)
+Word_Lib: theory Word_Lib.Word_Lemmas_Prefix 100% (0.591s cumulated time)
+Word_Lib: theory Word_Lib.Word_Lemmas_64_Internal
+Word_Lib: theory Word_Lib.WordSetup
+Word_Lib: theory Word_Lib.Even_More_List 100% (0.252s cumulated time)
+Word_Lib: theory Word_Lib.Enumeration 100% (1.101s cumulated time)
+Word_Lib: theory Word_Lib.More_Arithmetic 100% (4.162s cumulated time)
+Word_Lib: theory Word_Lib.More_Bit_Ring 100% (2.102s cumulated time)
+Word_Lib: theory Word_Lib.More_Int 100% (2.963s cumulated time)
+Word_Lib: theory HOL-Library.Word 100% (41.419s cumulated time)
+Word_Lib: theory Word_Lib.Least_significant_bit 100% (0.289s cumulated time)
+Word_Lib: theory Word_Lib.More_Divides 100% (2.232s cumulated time)
+Word_Lib: theory Word_Lib.Bit_Comprehension 100% (1.432s cumulated time)
+Word_Lib: theory Word_Lib.Bit_Comprehension_Int 100% (2.265s cumulated time)
+Word_Lib: theory Word_Lib.Signed_Words 100% (0.293s cumulated time)
+Word_Lib: theory Word_Lib.Norm_Words 100% (0.098s cumulated time)
+Word_Lib: theory Word_Lib.Signed_Division_Word 100% (3.027s cumulated time)
+Word_Lib: theory Word_Lib.Typedef_Morphisms 100% (2.340s cumulated time)
+Word_Lib: theory Word_Lib.More_Word 100% (19.581s cumulated time)
+Word_Lib: theory Word_Lib.Enumeration_Word 100% (5.257s cumulated time)
+Word_Lib: theory Word_Lib.Many_More 100% (3.420s cumulated time)
+Word_Lib: theory Word_Lib.Bit_Shifts_Infix_Syntax 100% (1.974s cumulated time)
+Word_Lib: theory Word_Lib.Distinct_Prop 100% (1.501s cumulated time)
+Word_Lib: theory Word_Lib.Aligned 100% (6.331s cumulated time)
+Word_Lib: theory Word_Lib.Most_significant_bit 100% (0.808s cumulated time)
+Word_Lib: theory Word_Lib.Singleton_Bit_Shifts 100% (0.911s cumulated time)
+Word_Lib: theory Word_Lib.Generic_set_bit 100% (0.923s cumulated time)
+Word_Lib: theory Word_Lib.Next_and_Prev 100% (0.235s cumulated time)
+Word_Lib: theory Word_Lib.Sgn_Abs 100% (0.437s cumulated time)
+Word_Lib: theory Word_Lib.Legacy_Aliases 100% (0.227s cumulated time)
+Word_Lib: theory Word_Lib.Word_EqI 100% (2.486s cumulated time)
+Word_Lib: theory Word_Lib.Word_16 100% (0.230s cumulated time)
+Word_Lib: theory Word_Lib.Rsplit 100% (6.350s cumulated time)
+Word_Lib: theory Word_Lib.Reversed_Bit_Lists 100% (25.454s cumulated time)
+Word_Lib: theory Word_Lib.Bin_sign 100% (1.997s cumulated time)
+Word_Lib: theory Word_Lib.Boolean_Inequalities 100% (2.638s cumulated time)
+Word_Lib: theory Word_Lib.Bitwise 100% (3.876s cumulated time)
+Word_Lib: theory Word_Lib.Word_Lemmas 100% (17.443s cumulated time)
+Word_Lib: theory Word_Lib.Word_8 100% (6.228s cumulated time)
+Word_Lib: theory Word_Lib.More_Word_Operations 100% (12.757s cumulated time)
+Word_Lib: theory Word_Lib.Word_32 100% (2.331s cumulated time)
+Word_Lib: theory Word_Lib.Machine_Word_64_Basics 100% (0.106s cumulated time)
+Word_Lib: theory Word_Lib.Word_64 100% (1.819s cumulated time)
+Word_Lib: theory Word_Lib.Machine_Word_64 100% (0.521s cumulated time)
+Word_Lib: theory Word_Lib.Word_Lib_Sumo 100% (1.841s cumulated time)
+Word_Lib: theory Word_Lib.Word_Lemmas_Internal 100% (8.898s cumulated time)
+Word_Lib: theory Word_Lib.Word_Lemmas_64_Internal 100% (1.115s cumulated time)
+Word_Lib: theory Word_Lib.WordSetup 100% (0.299s cumulated time)
+Word_Lib: theory Word_Lib.Strict_part_mono
+Word_Lib: theory Word_Lib.Examples
+Word_Lib: theory Word_Lib.Strict_part_mono 100% (0.354s cumulated time)
+Word_Lib: theory Word_Lib.Machine_Word_32_Basics
+Word_Lib: theory Word_Lib.Machine_Word_32
+Word_Lib: theory Word_Lib.Guide
+Word_Lib: theory Word_Lib.Examples 100% (5.199s cumulated time)
+Word_Lib: theory Word_Lib.Machine_Word_32_Basics 100% (0.183s cumulated time)
+Word_Lib: theory Word_Lib.Machine_Word_32 100% (0.384s cumulated time)
+Word_Lib: theory Word_Lib.Guide 100% (0.536s cumulated time)
+Timing Word_Lib (2 threads, 134.981s elapsed time, 238.142s cpu time, 14.548s GC time, factor 1.76)
+Finished Word_Lib (0:02:29 elapsed time, 0:04:17 cpu time, factor 1.72)
+
+Finished at Sun Dec 20 09:01:00 GMT 2026
+0:02:41 elapsed time, 0:04:17 cpu time, factor 1.60
+  Finished isabelle                  passed    (0:02:44 real, 0:06:02 cpu,  6.63GB)
+
+
+    command: ../isabelle/bin/isabelle build -v -d .. Lib [lib]
+Started at Sun Dec 20 09:01:04 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Running Lib ...
+Lib: theory Lib.Find_Names
+Lib: theory ML_Utils.MkTermAntiquote
+Lib: theory ML_Utils.TermPatternAntiquote
+Lib: theory Eisbach_Tools.Local_Method
+Lib: theory Eisbach_Tools.Rule_By_Method
+Lib: theory Eisbach_Tools.Simp_No_Conditional
+Lib: theory Eisbach_Tools.Subgoal_Methods
+Lib: theory HOL-Library.Monad_Syntax
+Lib: theory Monads.Less_Monad_Syntax
+Lib: theory Lib.Value_Type
+Lib: theory Lib.AddUpdSimps
+Lib: theory Lib.Clear_Named_Theorems
+Lib: theory Eisbach_Tools.Eisbach_Methods
+Lib: theory Lib.DataMap
+Lib: theory Lib.Defs
+Lib: theory Lib.Distinct_Cmd
+Lib: theory Lib.Eval_Bool
+Lib: theory Lib.FP_Eval
+Lib: theory Eisbach_Tools.Subgoal_Methods 100% (0.139s cumulated time)
+Lib: theory Eisbach_Tools.Local_Method 100% (0.261s cumulated time)
+Lib: theory Lib.Find_Names 100% (0.059s cumulated time)
+Lib: theory ML_Utils.TermPatternAntiquote 100% (0.037s cumulated time)
+Lib: theory Lib.Value_Type 100% (0.208s cumulated time)
+Lib: theory Lib.Clear_Named_Theorems 100% (0.078s cumulated time)
+Lib: theory Lib.AddUpdSimps 100% (0.108s cumulated time)
+Lib: theory Eisbach_Tools.Simp_No_Conditional 100% (0.059s cumulated time)
+Lib: theory HOL-Library.Monad_Syntax 100% (0.196s cumulated time)
+Lib: theory Monads.Less_Monad_Syntax 100% (0.113s cumulated time)
+Lib: theory Lib.Defs 100% (0.082s cumulated time)
+Lib: theory Lib.DataMap 100% (0.100s cumulated time)
+Lib: theory ML_Utils.MkTermAntiquote 100% (0.092s cumulated time)
+Lib: theory Lib.Insulin
+Lib: theory Lib.List_Lib
+Lib: theory Lib.Locale_Abbrev
+Lib: theory Lib.ML_Goal
+Lib: theory Lib.Match_Abbreviation
+Lib: theory Lib.Named_Eta
+Lib: theory Lib.Qualify
+Lib: theory Lib.Repeat_Attribute
+Lib: theory Lib.Requalify
+Lib: theory Lib.Extract_Conjunct
+Lib: theory Lib.LexordList
+Lib: theory Lib.Rules_Tac
+Lib: theory Lib.ShowTypes
+Lib: theory Lib.SimpStrategy
+Lib: theory Lib.Simulation
+Lib: theory Lib.Match_Abbreviation 100% (0.220s cumulated time)
+Lib: theory Lib.ML_Goal 100% (0.066s cumulated time)
+Lib: theory Lib.Insulin 100% (0.153s cumulated time)
+Lib: theory Lib.ShowTypes 100% (0.069s cumulated time)
+Lib: theory Lib.Locale_Abbrev 100% (0.054s cumulated time)
+Lib: theory Lib.Named_Eta 100% (0.052s cumulated time)
+Lib: theory Lib.Requalify 100% (0.161s cumulated time)
+Lib: theory Lib.Rules_Tac 100% (0.062s cumulated time)
+Lib: theory Lib.Qualify 100% (0.122s cumulated time)
+Lib: theory Lib.Solves_Tac
+Lib: theory Lib.SplitRule
+Lib: theory Lib.Time_Methods_Cmd
+Lib: theory Lib.Try_Attribute
+Lib: theory Lib.Value_Abbreviation
+Lib: theory ML_Utils.ML_Utils
+Lib: theory Eisbach_Tools.Apply_Trace
+Lib: theory Eisbach_Tools.Apply_Debug
+Lib: theory Eisbach_Tools.Apply_Trace_Cmd
+Lib: theory Lib.Guess_ExI
+Lib: theory Eisbach_Tools.Trace_Schematic_Insts
+Lib: theory Lib.ML_Goal_Test
+Lib: theory Lib.NICTATools
+Lib: theory Lib.Value_Abbreviation 100% (0.482s cumulated time)
+Lib: theory Eisbach_Tools.Apply_Trace 100% (0.138s cumulated time)
+Lib: theory Eisbach_Tools.Apply_Debug 100% (0.527s cumulated time)
+Lib: theory Lib.Time_Methods_Cmd 100% (0.060s cumulated time)
+Lib: theory Lib.Solves_Tac 100% (0.538s cumulated time)
+Lib: theory Lib.SplitRule 100% (0.089s cumulated time)
+Lib: theory Monads.Datatype_Schematic
+Lib: theory Monads.Fun_Pred_Syntax
+Lib: theory Lib.None_Top_Bot
+Lib: theory Monads.Monad_Lib
+Lib: theory Monads.Nondet_Monad
+Lib: theory Monads.Reader_Option_Monad
+Lib: theory Lib.NICTATools 100% (1.802s cumulated time)
+Lib: theory Monads.Nondet_Det
+Lib: theory Monads.Nondet_Lemmas
+Lib: theory Monads.Nondet_In_Monad
+Lib: theory Monads.Strengthen
+Lib: theory Monads.WP_Pre
+Lib: theory Monads.WPC
+Lib: theory Monads.Trace_Monad
+Lib: theory Monads.WPFix
+Lib: theory Monads.WP
+Lib: theory Monads.WPSimp
+Lib: theory Monads.Trace_Lemmas
+Lib: theory Monads.Trace_In_Monad
+Lib: theory Monads.Nondet_Empty_Fail
+Lib: theory Monads.Nondet_Sat
+Lib: theory Monads.WPSimp 100% (1.666s cumulated time)
+Lib: theory Monads.Nondet_VCG
+Lib: theory Monads.Reader_Option_VCG
+Lib: theory Monads.Trace_Empty_Fail
+Lib: theory Monads.Trace_No_Trace
+Lib: theory Monads.Trace_VCG
+Lib: theory Lib.CutMon
+Lib: theory Lib.Injection_Handler
+Lib: theory Lib.Oblivious
+Lib: theory Monads.Nondet_MonadEq
+Lib: theory Monads.Nondet_MonadEq_Lemmas
+Lib: theory Monads.Nondet_More_VCG
+Lib: theory Monads.Nondet_No_Fail
+Lib: theory Monads.WPEx
+Lib: theory Monads.Nondet_Monad_Equations
+Lib: theory Monads.Nondet_Total
+Lib: theory Monads.Nondet_While_Loop_Rules
+Lib: theory Lib.Monad_Lists
+Lib: theory Lib.Monad_Commute
+Lib: theory Monads.Nondet_Reader_Option
+Lib: theory Monads.Nondet_No_Throw
+Lib: theory Monads.Nondet_While_Loop_Rules_Completeness
+Lib: theory Monads.Trace_More_VCG
+Lib: theory Monads.Trace_No_Fail
+Lib: theory Monads.Trace_Monad_Equations
+Lib: theory Basics.CLib
+Lib: theory Lib.More_Numeral_Type
+Lib: theory Monads.Trace_Prefix_Closed
+Lib: theory Lib.Sorted_Addrs
+Lib: theory Lib.Lib
+Lib: theory Monads.Trace_RG
+Lib: theory Lib.Crunch
+Lib: theory Monads.Trace_More_RG
+Lib: theory Lib.Crunch_Instances_NonDet
+Lib: theory Lib.Crunch 100% (2.326s cumulated time)
+Lib: theory Lib.BCorres_UL
+Lib: theory Lib.Crunch_Instances_Trace
+Lib: theory Lib.HaskellLib_H
+Lib: theory Lib.NonDetMonadLemmaBucket
+Lib: theory Lib.Crunch_Instances_NonDet 100% (1.511s cumulated time)
+Lib: theory Lib.Crunch_Instances_Trace 100% (1.553s cumulated time)
+Lib: theory Lib.StateMonad
+Lib: theory Lib.GenericTag
+Lib: theory Eisbach_Tools.Rule_By_Method 100% (1.201s cumulated time)
+Lib: theory Lib.Distinct_Cmd 100% (0.074s cumulated time)
+Lib: theory Lib.HaskellLemmaBucket
+Lib: theory Lib.Corres_UL
+Lib: theory Lib.DetWPLib
+Lib: theory Lib.GenericLib
+Lib: theory Eisbach_Tools.Eisbach_Methods 100% (1.848s cumulated time)
+Lib: theory Lib.Extract_Conjunct 100% (0.297s cumulated time)
+Lib: theory Lib.Eval_Bool 100% (0.388s cumulated time)
+Lib: theory Lib.Repeat_Attribute 100% (0.065s cumulated time)
+Lib: theory Lib.List_Lib 100% (0.433s cumulated time)
+Lib: theory Lib.SimpStrategy 100% (0.133s cumulated time)
+Lib: theory Lib.FP_Eval 100% (0.345s cumulated time)
+Lib: theory Lib.LexordList 100% (1.182s cumulated time)
+Lib: theory Eisbach_Tools.Apply_Trace_Cmd 100% (0.360s cumulated time)
+Lib: theory Lib.Try_Attribute 100% (0.059s cumulated time)
+Lib: theory Eisbach_Tools.Trace_Schematic_Insts 100% (0.343s cumulated time)
+Lib: theory Lib.Simulation 100% (2.574s cumulated time)
+Lib: theory Lib.GenericLib 100% (0.317s cumulated time)
+Lib: theory Lib.Guess_ExI 100% (0.343s cumulated time)
+Lib: theory Monads.Fun_Pred_Syntax 100% (0.204s cumulated time)
+Lib: theory Lib.None_Top_Bot 100% (0.395s cumulated time)
+Lib: theory Monads.Monad_Lib 100% (0.157s cumulated time)
+Lib: theory Monads.Nondet_Monad 100% (2.094s cumulated time)
+Lib: theory Monads.Datatype_Schematic 100% (0.761s cumulated time)
+Lib: theory Lib.ML_Goal_Test 100% (1.232s cumulated time)
+Lib: theory Lib.Bisim_UL
+Lib: theory Lib.Corres_Adjust_Preconds
+Lib: theory Lib.Corres_Cases
+Lib: theory Lib.EquivValid
+Lib: theory Lib.SubMonadLib
+Lib: theory Lib.ExtraCorres
+Lib: theory Lib.RCorres
+Lib: theory Lib.Corres_Method
+Lib: theory Lib.MonadicRewrite
+Lib: theory Lib.SpecValid_R
+Lib: theory Lib.CorresK_Method
+Lib: theory Lib.LemmaBucket
+Lib: theory Lib.FastMap
+Lib: theory Lib.ListLibLemmas
+Lib: theory Lib.RangeMap
+Lib: theory Lib.Heap_List
+Lib: theory Lib.CorresWhile
+Lib: theory Monads.WP_Pre 100% (0.389s cumulated time)
+Lib: theory Monads.Strengthen 100% (0.754s cumulated time)
+Lib: theory Monads.WPFix 100% (0.864s cumulated time)
+Lib: theory Monads.WP 100% (0.832s cumulated time)
+Lib: theory Monads.WPC 100% (0.457s cumulated time)
+Lib: theory Monads.Nondet_Lemmas 100% (1.514s cumulated time)
+Lib: theory Monads.Nondet_In_Monad 100% (0.513s cumulated time)
+Lib: theory Monads.Reader_Option_Monad 100% (2.606s cumulated time)
+Lib: theory Monads.Nondet_Det 100% (0.466s cumulated time)
+Lib: theory Monads.Trace_Monad 100% (4.485s cumulated time)
+Lib: theory Monads.Trace_Lemmas 100% (1.576s cumulated time)
+Lib: theory Monads.Nondet_Empty_Fail 100% (1.247s cumulated time)
+Lib: theory Monads.Nondet_Sat 100% (0.752s cumulated time)
+Lib: theory Monads.Trace_In_Monad 100% (2.432s cumulated time)
+Lib: theory Monads.Reader_Option_VCG 100% (2.219s cumulated time)
+Lib: theory Monads.Trace_Empty_Fail 100% (6.869s cumulated time)
+Lib: theory Monads.Nondet_VCG 100% (11.015s cumulated time)
+Lib: theory Monads.Trace_No_Trace 100% (2.410s cumulated time)
+Lib: theory Lib.CutMon 100% (0.418s cumulated time)
+Lib: theory Lib.Oblivious 100% (1.352s cumulated time)
+Lib: theory Lib.Injection_Handler 100% (0.159s cumulated time)
+Lib: theory Monads.Nondet_MonadEq 100% (0.421s cumulated time)
+Lib: theory Monads.WPEx 100% (0.378s cumulated time)
+Lib: theory Monads.Nondet_No_Fail 100% (0.755s cumulated time)
+Lib: theory Monads.Nondet_More_VCG 100% (2.681s cumulated time)
+Lib: theory Monads.Nondet_MonadEq_Lemmas 100% (0.892s cumulated time)
+Lib: theory Monads.Trace_VCG 100% (14.504s cumulated time)
+Lib: theory Monads.Nondet_Total 100% (11.979s cumulated time)
+Lib: theory Monads.Nondet_Monad_Equations 100% (7.654s cumulated time)
+Lib: theory Lib.Monad_Lists 100% (2.584s cumulated time)
+Lib: theory Monads.Nondet_Reader_Option 100% (1.127s cumulated time)
+Lib: theory Monads.Nondet_While_Loop_Rules 100% (6.658s cumulated time)
+Lib: theory Monads.Nondet_No_Throw 100% (1.050s cumulated time)
+Lib: theory Lib.Monad_Commute 100% (5.416s cumulated time)
+Lib: theory Monads.Nondet_While_Loop_Rules_Completeness 100% (7.901s cumulated time)
+Lib: theory Basics.CLib 100% (0.193s cumulated time)
+Lib: theory Monads.Trace_No_Fail 100% (1.008s cumulated time)
+Lib: theory Monads.Trace_More_VCG 100% (3.035s cumulated time)
+Lib: theory Lib.More_Numeral_Type 100% (2.981s cumulated time)
+Lib: theory Lib.Sorted_Addrs 100% (1.422s cumulated time)
+Lib: theory Monads.Trace_Prefix_Closed 100% (1.812s cumulated time)
+Lib: theory Monads.Trace_Monad_Equations 100% (10.502s cumulated time)
+Lib: theory Lib.Lib 100% (13.148s cumulated time)
+Lib: theory Monads.Trace_RG 100% (20.848s cumulated time)
+Lib: theory Lib.HaskellLib_H 100% (4.600s cumulated time)
+Lib: theory Lib.NonDetMonadLemmaBucket 100% (1.960s cumulated time)
+Lib: theory Lib.HaskellLemmaBucket 100% (1.653s cumulated time)
+Lib: theory Monads.Trace_More_RG 100% (7.565s cumulated time)
+Lib: theory Lib.StateMonad 100% (1.560s cumulated time)
+Lib: theory Lib.BCorres_UL 100% (1.752s cumulated time)
+Lib: theory Lib.GenericTag 100% (0.064s cumulated time)
+Lib: theory Lib.DetWPLib 100% (1.383s cumulated time)
+Lib: theory Lib.Corres_UL 100% (21.162s cumulated time)
+Lib: theory Lib.Corres_Adjust_Preconds 100% (0.566s cumulated time)
+Lib: theory Lib.Bisim_UL 100% (6.872s cumulated time)
+Lib: theory Lib.Corres_Cases 100% (1.354s cumulated time)
+Lib: theory Lib.EquivValid 100% (7.323s cumulated time)
+Lib: theory Lib.SubMonadLib 100% (18.331s cumulated time)
+Lib: theory Lib.ExtraCorres 100% (7.636s cumulated time)
+Lib: theory Lib.RCorres 100% (15.491s cumulated time)
+Lib: theory Lib.SpecValid_R 100% (0.534s cumulated time)
+Lib: theory Lib.MonadicRewrite 100% (12.249s cumulated time)
+Lib: theory Lib.Corres_Method 100% (7.965s cumulated time)
+Lib: theory Lib.LemmaBucket 100% (4.574s cumulated time)
+Lib: theory Lib.FastMap 100% (24.851s cumulated time)
+Lib: theory Lib.CorresK_Method 100% (12.085s cumulated time)
+Lib: theory Lib.ListLibLemmas 100% (11.408s cumulated time)
+Lib: theory Lib.Heap_List 100% (5.429s cumulated time)
+Lib: theory Lib.RangeMap 100% (20.101s cumulated time)
+Lib: theory Lib.CorresWhile 100% (14.402s cumulated time)
+Timing Lib (2 threads, 239.775s elapsed time, 414.443s cpu time, 20.260s GC time, factor 1.73)
+Finished Lib (0:04:02 elapsed time, 0:06:58 cpu time, factor 1.72)
+
+Finished at Sun Dec 20 09:05:25 GMT 2026
+0:04:21 elapsed time, 0:06:58 cpu time, factor 1.60
+  Finished Lib                       passed    (0:04:24 real, 0:09:22 cpu,  7.06GB)
+
+
+    command: make c-config [spec]
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd config-build/X64 && \
+cmake -C /workspace/scratch/x64-m0-full-refinement-wave/seL4/configs/X64_verified.cmake \
+	-DCMAKE_TOOLCHAIN_FILE=/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/no-compiler.cmake \
+	  \
+	 \
+	-G Ninja /workspace/scratch/x64-m0-full-refinement-wave/seL4
+loading initial cache file /workspace/scratch/x64-m0-full-refinement-wave/seL4/configs/X64_verified.cmake
+-- The C compiler identification is GNU 14.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/config-build/X64
+./gen-config-thy.py
+Wrote /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/machine/X64/Kernel_Config.thy
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+  Finished kernel-config             passed    (0:00:01 real, 0:00:00 cpu,  0.05GB)
+
+
+    command: make design-spec [spec]
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Nothing to be done for 'config'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/haskell-translator/make_spec.sh
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/API_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/API_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CNode_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/CNode_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpaceDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/CSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/CSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Config_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Config_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Delete_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Delete_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Domain_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Domain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/EndpointDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/EndpointDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Endpoint_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Endpoint_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Event_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Event_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandlerDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/FaultHandlerDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandler_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/FaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/FaultMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Fault_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Fault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Hypervisor_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Hypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Intermediate_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Intermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InterruptDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/InterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Interrupt_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Interrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InvocationLabels_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/InvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Invocations_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Invocations_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KI_Decls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/KI_Decls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInitMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/KernelInitMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInit_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/KernelInit_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelStateData_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/KernelStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Kernel_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Kernel_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/NotificationDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/NotificationDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Notification_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Notification_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ObjectInstances_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/ObjectInstances_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Object_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Object_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceFuns_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/PSpaceFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStorable_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/PSpaceStorable_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStruct_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/PSpaceStruct_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RetypeDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/RetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Retype_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Retype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structs_B.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structures_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Structures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Syscall_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Syscall_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCBDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/TCBDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCB_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/TCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ThreadDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/ThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Thread_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Thread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Types_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Types_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Untyped_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/Untyped_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/VSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/AARCH64/VSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchDomain_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchDomain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchFaultHandler_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchFaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchFault_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchFault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchHypervisor_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchHypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchIntermediate_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchIntermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchInterruptDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchInterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchInterrupt_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchInterrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchInvocationLabels_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchInvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchLabelFuns_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchLabelFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchObjInsts_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchObjInsts_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchPSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchPSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchRetypeDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchRetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchRetype_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchRetype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchStateData_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchStructures_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchStructures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchTCB_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchTCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchThreadDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchThread_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchThread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchTypes_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchTypes_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchVSpaceDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchVSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/ArchVSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/ArchVSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/Arch_Structs_B.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/Arch_Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/FPU_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/FPU_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/Hardware_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/Hardware_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/RegisterSet_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/RegisterSet_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/State_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/State_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/AARCH64/VCPU_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/AARCH64/VCPU_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/m-skel/AARCH64/MachineTypes.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/../machine/AARCH64/MachineTypes.thy
+
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/API_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/API_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CNode_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/CNode_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpaceDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/CSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/CSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Config_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Config_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Delete_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Delete_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Domain_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Domain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/EndpointDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/EndpointDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Endpoint_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Endpoint_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Event_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Event_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandlerDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/FaultHandlerDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandler_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/FaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/FaultMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Fault_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Fault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Hypervisor_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Hypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Intermediate_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Intermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InterruptDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/InterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Interrupt_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Interrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InvocationLabels_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/InvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Invocations_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Invocations_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KI_Decls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/KI_Decls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInitMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/KernelInitMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInit_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/KernelInit_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelStateData_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/KernelStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Kernel_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Kernel_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/NotificationDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/NotificationDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Notification_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Notification_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ObjectInstances_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/ObjectInstances_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Object_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Object_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceFuns_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/PSpaceFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStorable_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/PSpaceStorable_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStruct_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/PSpaceStruct_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RetypeDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/RetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Retype_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Retype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structs_B.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structures_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Structures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Syscall_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Syscall_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCBDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/TCBDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCB_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/TCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ThreadDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/ThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Thread_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Thread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Types_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Types_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Untyped_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/Untyped_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/VSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM/VSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchDomain_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchDomain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchFaultHandler_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchFaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchFault_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchFault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchHypervisor_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchHypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchIntermediate_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchIntermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchInterruptDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchInterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchInterrupt_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchInterrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchInvocationLabels_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchInvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchLabelFuns_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchLabelFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchObjInsts_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchObjInsts_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchPSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchPSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchRetypeDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchRetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchRetype_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchRetype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchStateData_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchStructures_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchStructures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchTCB_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchTCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchThreadDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchThread_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchThread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchTypes_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchTypes_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchVSpaceDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchVSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/ArchVSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/ArchVSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/Arch_Structs_B.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/Arch_Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/Hardware_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/Hardware_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/RegisterSet_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/RegisterSet_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM/State_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM/State_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/m-skel/ARM/MachineTypes.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/../machine/ARM/MachineTypes.thy
+
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/API_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/API_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CNode_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/CNode_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpaceDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/CSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/CSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Config_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Config_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Delete_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Delete_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Domain_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Domain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/EndpointDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/EndpointDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Endpoint_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Endpoint_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Event_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Event_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandlerDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/FaultHandlerDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandler_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/FaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/FaultMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Fault_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Fault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Hypervisor_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Hypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Intermediate_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Intermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InterruptDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/InterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Interrupt_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Interrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InvocationLabels_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/InvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Invocations_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Invocations_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KI_Decls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/KI_Decls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInitMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/KernelInitMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInit_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/KernelInit_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelStateData_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/KernelStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Kernel_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Kernel_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/NotificationDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/NotificationDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Notification_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Notification_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ObjectInstances_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/ObjectInstances_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Object_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Object_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceFuns_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/PSpaceFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStorable_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/PSpaceStorable_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStruct_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/PSpaceStruct_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RetypeDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/RetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Retype_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Retype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structs_B.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structures_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Structures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Syscall_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Syscall_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCBDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/TCBDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCB_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/TCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ThreadDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/ThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Thread_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Thread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Types_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Types_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Untyped_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/Untyped_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/VSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/RISCV64/VSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchDomain_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchDomain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchFaultHandler_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchFaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchFault_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchFault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchHypervisor_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchHypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchIntermediate_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchIntermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchInterruptDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchInterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchInterrupt_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchInterrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchInvocationLabels_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchInvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchLabelFuns_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchLabelFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchObjInsts_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchObjInsts_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchPSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchPSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchRetypeDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchRetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchRetype_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchRetype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchStateData_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchStructures_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchStructures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchTCB_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchTCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchThreadDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchThread_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchThread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchTypes_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchTypes_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchVSpaceDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchVSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/ArchVSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/ArchVSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/Arch_Structs_B.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/Arch_Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/Hardware_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/Hardware_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/RegisterSet_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/RegisterSet_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RISCV64/State_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/RISCV64/State_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/m-skel/RISCV64/MachineTypes.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/../machine/RISCV64/MachineTypes.thy
+
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/API_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/API_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CNode_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/CNode_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpaceDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/CSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/CSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Config_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Config_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Delete_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Delete_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Domain_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Domain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/EndpointDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/EndpointDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Endpoint_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Endpoint_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Event_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Event_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandlerDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/FaultHandlerDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandler_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/FaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/FaultMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Fault_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Fault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Hypervisor_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Hypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Intermediate_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Intermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InterruptDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/InterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Interrupt_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Interrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InvocationLabels_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/InvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Invocations_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Invocations_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KI_Decls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/KI_Decls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInitMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/KernelInitMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInit_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/KernelInit_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelStateData_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/KernelStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Kernel_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Kernel_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/NotificationDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/NotificationDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Notification_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Notification_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ObjectInstances_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/ObjectInstances_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Object_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Object_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceFuns_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/PSpaceFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStorable_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/PSpaceStorable_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStruct_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/PSpaceStruct_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RetypeDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/RetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Retype_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Retype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structs_B.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structures_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Structures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Syscall_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Syscall_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCBDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/TCBDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCB_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/TCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ThreadDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/ThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Thread_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Thread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Types_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Types_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Untyped_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/Untyped_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/VSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/X64/VSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchDomain_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchDomain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchFaultHandler_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchFaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchFault_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchFault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchHook_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchHook_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchHypervisor_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchHypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchIntermediate_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchIntermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchInterruptDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchInterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchInterrupt_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchInterrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchInvocationLabels_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchInvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchLabelFuns_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchLabelFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchObjInsts_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchObjInsts_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchPSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchPSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchRetypeDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchRetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchRetype_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchRetype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchStateData_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchStructures_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchStructures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchTCB_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchTCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchThreadDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchThread_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchThread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchTypes_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchTypes_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchVSpaceDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchVSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/ArchVSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/ArchVSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/Arch_Structs_B.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/Arch_Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/FPU_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/FPU_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/Hardware_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/Hardware_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/RegisterSet_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/RegisterSet_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/X64/State_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/X64/State_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/m-skel/X64/MachineTypes.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/../machine/X64/MachineTypes.thy
+
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/API_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/API_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CNode_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/CNode_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpaceDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/CSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/CSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/CSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Config_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Config_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Delete_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Delete_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Domain_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Domain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/EndpointDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/EndpointDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Endpoint_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Endpoint_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Event_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Event_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandlerDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/FaultHandlerDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultHandler_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/FaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/FaultMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/FaultMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Fault_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Fault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Hypervisor_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Hypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Intermediate_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Intermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InterruptDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/InterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Interrupt_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Interrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/InvocationLabels_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/InvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Invocations_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Invocations_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KI_Decls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/KI_Decls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInitMonad_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/KernelInitMonad_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelInit_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/KernelInit_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/KernelStateData_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/KernelStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Kernel_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Kernel_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/NotificationDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/NotificationDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Notification_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Notification_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ObjectInstances_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/ObjectInstances_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Object_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Object_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceFuns_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/PSpaceFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStorable_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/PSpaceStorable_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/PSpaceStruct_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/PSpaceStruct_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/RetypeDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/RetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Retype_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Retype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structs_B.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Structures_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Structures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Syscall_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Syscall_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCBDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/TCBDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/TCB_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/TCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ThreadDecls_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/ThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Thread_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Thread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Types_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Types_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/Untyped_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/Untyped_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/VSpace_H.thy --> /tmp/make_spec_temp_nonarch_7273/ARM_HYP/VSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchDomain_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchDomain_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchFaultHandler_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchFaultHandler_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchFault_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchFault_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchHypervisor_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchHypervisor_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchIntermediate_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchIntermediate_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchInterruptDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchInterruptDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchInterrupt_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchInterrupt_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchInvocationLabels_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchInvocationLabels_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchLabelFuns_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchLabelFuns_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchObjInsts_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchObjInsts_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchPSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchPSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchRetypeDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchRetypeDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchRetype_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchRetype_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchStateData_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchStateData_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchStructures_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchStructures_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchTCB_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchTCB_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchThreadDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchThreadDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchThread_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchThread_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchTypes_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchTypes_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchVSpaceDecls_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchVSpaceDecls_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/ArchVSpace_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/ArchVSpace_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/Arch_Structs_B.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/Arch_Structs_B.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/Hardware_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/Hardware_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/RegisterSet_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/RegisterSet_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/State_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/State_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/skel/ARM_HYP/VCPU_H.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/ARM_HYP/VCPU_H.thy
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/m-skel/ARM_HYP/MachineTypes.thy --> /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design/../machine/ARM_HYP/MachineTypes.thy
+
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+  Finished haskell-translator        passed    (0:00:19 real, 0:00:07 cpu,  0.05GB)
+
+
+    command: make ASpec-files [spec]
+cp ../../seL4/VERSION abstract/document/VERSION.tex
+git rev-parse --show-toplevel > abstract/document/git-root.tex
+perl -p -i -e "s/\n//" abstract/document/git-root.tex
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+  Finished ASpec-files               passed    (0:00:01 real, 0:00:00 cpu,  0.05GB)
+
+
+    command: make ASpec [spec]
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Nothing to be done for 'config'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Nothing to be done for 'design'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" ASpec
+Started at Sun Dec 20 09:05:52 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Building ASpec ...
+ASpec: theory ML_Utils.TermPatternAntiquote
+ASpec: theory Lib.Find_Names
+ASpec: theory ASpec.CapRights_A
+ASpec: theory ASpec.Intro_Doc
+ASpec: theory Eisbach_Tools.Local_Method
+ASpec: theory Eisbach_Tools.Rule_By_Method
+ASpec: theory ASpec.VMRights_A
+ASpec: theory Eisbach_Tools.Simp_No_Conditional
+ASpec: theory Eisbach_Tools.Subgoal_Methods
+ASpec: theory HOL-Library.Monad_Syntax
+ASpec: theory Monads.Less_Monad_Syntax
+ASpec: theory Eisbach_Tools.Eisbach_Methods
+ASpec: theory Lib.Value_Type
+ASpec: theory Lib.Clear_Named_Theorems
+ASpec: theory Lib.Defs
+ASpec: theory Lib.Eval_Bool
+ASpec: theory Lib.Insulin
+ASpec: theory Lib.List_Lib
+ASpec: theory Lib.Locale_Abbrev
+ASpec: theory ML_Utils.TermPatternAntiquote 100% (0.053s cumulated time)
+ASpec: theory Eisbach_Tools.Simp_No_Conditional 100% (0.044s cumulated time)
+ASpec: theory HOL-Library.Monad_Syntax 100% (0.091s cumulated time)
+ASpec: theory Monads.Less_Monad_Syntax 100% (0.084s cumulated time)
+ASpec: theory Eisbach_Tools.Subgoal_Methods 100% (0.097s cumulated time)
+ASpec: theory Eisbach_Tools.Local_Method 100% (0.131s cumulated time)
+ASpec: theory Lib.Find_Names 100% (0.048s cumulated time)
+ASpec: theory Lib.Insulin 100% (0.144s cumulated time)
+ASpec: theory Lib.Value_Type 100% (0.116s cumulated time)
+ASpec: theory Lib.Clear_Named_Theorems 100% (0.050s cumulated time)
+ASpec: theory Lib.Defs 100% (0.073s cumulated time)
+ASpec: theory ASpec.CapRights_A 100% (0.936s cumulated time)
+ASpec: theory ASpec.VMRights_A 100% (0.079s cumulated time)
+ASpec: theory ASpec.Intro_Doc 100% (0.111s cumulated time)
+ASpec: theory Lib.ML_Goal
+ASpec: theory Lib.Match_Abbreviation
+ASpec: theory Lib.Named_Eta
+ASpec: theory Lib.Qualify
+ASpec: theory Lib.Repeat_Attribute
+ASpec: theory Lib.Requalify
+ASpec: theory ExecSpec.Setup_Locale
+ASpec: theory Lib.ShowTypes
+ASpec: theory Lib.Time_Methods_Cmd
+ASpec: theory Lib.Try_Attribute
+ASpec: theory Lib.Extract_Conjunct
+ASpec: theory Lib.Value_Abbreviation
+ASpec: theory ML_Utils.ML_Utils
+ASpec: theory Eisbach_Tools.Apply_Trace
+ASpec: theory Eisbach_Tools.Apply_Debug
+ASpec: theory Eisbach_Tools.Apply_Trace_Cmd
+ASpec: theory Eisbach_Tools.Trace_Schematic_Insts
+ASpec: theory Eisbach_Tools.Apply_Trace 100% (0.155s cumulated time)
+ASpec: theory Lib.Value_Abbreviation 100% (0.562s cumulated time)
+ASpec: theory Lib.Match_Abbreviation 100% (0.182s cumulated time)
+ASpec: theory Lib.ML_Goal 100% (0.070s cumulated time)
+ASpec: theory Lib.Time_Methods_Cmd 100% (0.107s cumulated time)
+ASpec: theory Lib.ShowTypes 100% (0.063s cumulated time)
+ASpec: theory Lib.Locale_Abbrev 100% (0.054s cumulated time)
+ASpec: theory Lib.Named_Eta 100% (0.056s cumulated time)
+ASpec: theory Lib.Qualify 100% (0.117s cumulated time)
+ASpec: theory Lib.Requalify 100% (0.106s cumulated time)
+ASpec: theory ExecSpec.Setup_Locale 100% (0.049s cumulated time)
+ASpec: theory Monads.Datatype_Schematic
+ASpec: theory Lib.NICTATools
+ASpec: theory Monads.Fun_Pred_Syntax
+ASpec: theory Lib.None_Top_Bot
+ASpec: theory Monads.Monad_Lib
+ASpec: theory Monads.Nondet_Monad
+ASpec: theory Monads.Reader_Option_Monad
+ASpec: theory Eisbach_Tools.Apply_Debug 100% (0.546s cumulated time)
+ASpec: theory Lib.NICTATools 100% (1.784s cumulated time)
+ASpec: theory Monads.Nondet_Lemmas
+ASpec: theory Monads.Nondet_In_Monad
+ASpec: theory Monads.Strengthen
+ASpec: theory Monads.WP_Pre
+ASpec: theory Monads.WPFix
+ASpec: theory Monads.WPC
+ASpec: theory ExecSpec.ArchInvocationLabels_H
+ASpec: theory Monads.WP
+ASpec: theory Monads.WPSimp
+ASpec: theory Monads.Nondet_Empty_Fail
+ASpec: theory Monads.Nondet_VCG
+ASpec: theory Monads.WPSimp 100% (1.418s cumulated time)
+ASpec: theory Monads.Reader_Option_VCG
+ASpec: theory ExecSpec.InvocationLabels_H
+ASpec: theory Monads.Nondet_No_Fail
+ASpec: theory Monads.Nondet_Reader_Option
+ASpec: theory Basics.CLib
+ASpec: theory ExecSpec.Kernel_Config
+ASpec: theory ExecSpec.Kernel_Config_Lemmas
+ASpec: theory Lib.More_Numeral_Type
+ASpec: theory Lib.Sorted_Addrs
+ASpec: theory ExecSpec.Kernel_Config 100% (0.330s cumulated time)
+ASpec: theory Lib.Lib
+ASpec: theory ExecSpec.ArchLabelFuns_H
+ASpec: theory Eisbach_Tools.Rule_By_Method 100% (0.769s cumulated time)
+ASpec: theory ExecSpec.ArchLabelFuns_H 100% (0.044s cumulated time)
+ASpec: theory ExecSpec.Platform
+ASpec: theory Lib.HaskellLib_H
+ASpec: theory Monads.Fun_Pred_Syntax 100% (0.218s cumulated time)
+ASpec: theory Monads.Monad_Lib 100% (0.163s cumulated time)
+ASpec: theory Monads.Nondet_Monad 100% (1.513s cumulated time)
+ASpec: theory Eisbach_Tools.Trace_Schematic_Insts 100% (0.311s cumulated time)
+ASpec: theory Monads.Datatype_Schematic 100% (0.808s cumulated time)
+ASpec: theory Eisbach_Tools.Eisbach_Methods 100% (1.713s cumulated time)
+ASpec: theory Lib.Extract_Conjunct 100% (0.194s cumulated time)
+ASpec: theory Lib.Eval_Bool 100% (0.337s cumulated time)
+ASpec: theory Lib.None_Top_Bot 100% (0.385s cumulated time)
+ASpec: theory Eisbach_Tools.Apply_Trace_Cmd 100% (0.388s cumulated time)
+ASpec: theory Lib.Try_Attribute 100% (0.062s cumulated time)
+ASpec: theory Lib.Repeat_Attribute 100% (0.044s cumulated time)
+ASpec: theory Lib.List_Lib 100% (0.370s cumulated time)
+ASpec: theory ExecSpec.Arch_Kernel_Config_Lemmas
+ASpec: theory ExecSpec.Platform 100% (1.301s cumulated time)
+ASpec: theory ExecSpec.Arch_Kernel_Config_Lemmas 100% (0.211s cumulated time)
+ASpec: theory ExecSpec.MachineTypes
+ASpec: theory Monads.WP_Pre 100% (0.409s cumulated time)
+ASpec: theory Monads.Strengthen 100% (0.869s cumulated time)
+ASpec: theory Monads.WPFix 100% (0.716s cumulated time)
+ASpec: theory Monads.WP 100% (0.670s cumulated time)
+ASpec: theory Monads.WPC 100% (0.322s cumulated time)
+ASpec: theory Monads.Nondet_Lemmas 100% (1.193s cumulated time)
+ASpec: theory Monads.Nondet_In_Monad 100% (0.867s cumulated time)
+ASpec: theory Monads.Reader_Option_Monad 100% (2.334s cumulated time)
+ASpec: theory Monads.Nondet_Empty_Fail 100% (1.174s cumulated time)
+ASpec: theory ExecSpec.ArchInvocationLabels_H 100% (4.248s cumulated time)
+ASpec: theory Monads.Reader_Option_VCG 100% (2.025s cumulated time)
+ASpec: theory Monads.Nondet_VCG 100% (9.658s cumulated time)
+ASpec: theory Monads.Nondet_No_Fail 100% (0.834s cumulated time)
+ASpec: theory Monads.Nondet_Reader_Option 100% (1.539s cumulated time)
+ASpec: theory Basics.CLib 100% (0.203s cumulated time)
+ASpec: theory ExecSpec.Kernel_Config_Lemmas 100% (0.105s cumulated time)
+ASpec: theory Lib.More_Numeral_Type 100% (2.739s cumulated time)
+ASpec: theory Lib.Sorted_Addrs 100% (1.358s cumulated time)
+ASpec: theory ExecSpec.InvocationLabels_H 100% (7.302s cumulated time)
+ASpec: theory ExecSpec.MachineMonad
+ASpec: theory ExecSpec.MachineOps
+ASpec: theory ASpec.Machine_A
+ASpec: theory ExecSpec.MachineExports
+ASpec: theory ASpec.ArchVMAttributes_A
+ASpec: theory ExecSpec.Event_H
+ASpec: theory ASpec.MiscMachine_A
+ASpec: theory ASpec.ExceptionTypes_A
+ASpec: theory ASpec.Machine_A 100% (1.815s cumulated time)
+ASpec: theory ASpec.ArchVMAttributes_A 100% (1.671s cumulated time)
+ASpec: theory ASpec.InvocationLabels_A
+ASpec: theory ExecSpec.Structs_B
+ASpec: theory ExecSpec.Arch_Structs_B
+ASpec: theory ExecSpec.Event_H 100% (1.830s cumulated time)
+ASpec: theory ExecSpec.Structs_B 100% (0.530s cumulated time)
+ASpec: theory ASpec.InvocationLabels_A 100% (0.315s cumulated time)
+ASpec: theory ASpec.Arch_Structs_A
+ASpec: theory ExecSpec.Arch_Structs_B 100% (1.122s cumulated time)
+ASpec: theory ASpec.ExceptionTypes_A 100% (3.854s cumulated time)
+ASpec: theory Lib.Lib 100% (12.788s cumulated time)
+ASpec: theory Lib.HaskellLib_H 100% (3.330s cumulated time)
+ASpec: theory ExecSpec.MachineTypes 100% (20.159s cumulated time)
+ASpec: theory ExecSpec.MachineMonad 100% (0.517s cumulated time)
+ASpec: theory ExecSpec.MachineOps 100% (3.305s cumulated time)
+ASpec: theory ExecSpec.MachineExports 100% (0.057s cumulated time)
+ASpec: theory ASpec.MiscMachine_A 100% (0.260s cumulated time)
+ASpec: theory ASpec.Structures_A
+ASpec: theory ASpec.Arch_Structs_A 100% (28.088s cumulated time)
+ASpec: theory ASpec.ArchInvocation_A
+ASpec: theory ASpec.Deterministic_A
+ASpec: theory ASpec.Structures_A 100% (19.794s cumulated time)
+ASpec: theory ASpec.Exceptions_A
+ASpec: theory ASpec.Hypervisor_A
+ASpec: theory ASpec.KHeap_A
+ASpec: theory ASpec.ArchVSpaceAcc_A
+ASpec: theory ASpec.Hypervisor_A 100% (1.610s cumulated time)
+ASpec: theory ASpec.CSpaceAcc_A

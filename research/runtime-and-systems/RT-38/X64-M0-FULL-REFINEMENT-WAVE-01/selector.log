@@ -1,0 +1,66 @@
+Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''
+16 tests selected:
+isabelle
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v
+  #> isabelle/bin/isabelle build -d . -vb Word_Lib
+  -- depends: []
+Lib
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/lib
+  #> ../isabelle/bin/isabelle build -v -d .. Lib
+  -- depends: ['isabelle']
+kernel-config
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec
+  #> make c-config
+  -- depends: []
+haskell-translator
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec
+  #> make design-spec
+  -- depends: ['kernel-config']
+ASpec-files
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec
+  #> make ASpec-files
+  -- depends: ['isabelle', 'Lib']
+ASpec
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec
+  #> make ASpec
+  -- depends: ['isabelle', 'ASpec-files', 'haskell-translator', 'kernel-config', 'Lib']
+AInvs
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make AInvs
+  -- depends: ['isabelle', 'ASpec', 'Lib']
+BaseRefine
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make BaseRefine
+  -- depends: ['isabelle', 'AInvs', 'ASpec', 'Lib']
+Refine
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make Refine
+  -- depends: ['isabelle', 'AInvs', 'ASpec', 'BaseRefine', 'Lib']
+ExecSpec
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec
+  #> make ExecSpec
+  -- depends: ['isabelle', 'ASpec-files', 'haskell-translator', 'kernel-config', 'Lib']
+CParser
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser
+  #> make CParser
+  -- depends: ['isabelle']
+c-kernel
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make c-kernel
+  -- depends: ['isabelle', 'CParser', 'haskell-translator', 'Lib']
+CKernel
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make CKernel
+  -- depends: ['isabelle', 'CParser', 'haskell-translator', 'c-kernel', 'Lib']
+CSpec
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make CSpec
+  -- depends: ['isabelle', 'CParser', 'haskell-translator', 'c-kernel', 'CKernel', 'Lib']
+CBaseRefine
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make CBaseRefine
+  -- depends: ['isabelle', 'CParser', 'haskell-translator', 'c-kernel', 'CKernel', 'CSpec', 'Lib']
+CRefine
+  #> cd /workspace/scratch/x64-m0-full-refinement-wave/l4v/proof
+  #> make CRefine
+  -- depends: ['isabelle', 'CParser', 'haskell-translator', 'c-kernel', 'CKernel', 'CBaseRefine', 'CSpec', 'Lib']
