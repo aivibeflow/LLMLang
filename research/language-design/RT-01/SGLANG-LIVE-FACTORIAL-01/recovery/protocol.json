@@ -1,0 +1,44 @@
+{
+  "initial_batch": {
+    "seed": 37,
+    "outer_timeout_seconds": 420,
+    "process_elapsed_seconds_lower_bound": 420,
+    "completed_receipt": false,
+    "stdout_bytes": 0,
+    "stderr": [
+      "llama_context: n_ctx_seq (1024) < n_ctx_train (32768) -- the full capacity of the model will not be utilized"
+    ],
+    "toolchain_submitted": false,
+    "started_attempts": "unlogged",
+    "finished_attempts": "unlogged",
+    "inference_and_arm_cost": "unlogged",
+    "comparison_eligibility": "incomplete technical attempt, excluded from qualified arms, never counted as zero acceptance"
+  },
+  "recovery": {
+    "fresh_different_heldout_case_ids_and_values": [
+      "held-iris",
+      "held-birch",
+      "held-elm"
+    ],
+    "seed37_affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "seed91_affinity": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "threads_per_local_model": 4,
+    "toolchain_only_after_both": "The optional independently audited graph projection will not overlap either measured seed.",
+    "max_generated_positions_each": 72,
+    "watchdog_seconds_each": 620,
+    "common_context": 1024,
+    "gate": "Rerun and publish both genuine constrained development routes at 72 before heldout. Use actual native prompt tokenization and grammar including termination on every actual prompt. Journal after each genuine model response, before frontend handling. If watchdog or other error occurs, retain journals, total elapsed and exact available counts; do not score as zero or fill the missing cells.",
+    "decision": "Compare only complete matched pairs by context and slot. Exactly the same scope check and logical ordered journal. Both pinned sessions may run concurrently on separate CPU affinities, share host memory/resources, and are descriptive. No GPU production-engine throughput claim.",
+    "inputs": "Recovery subdirectory cohort, driver and audit; identical Qwen assets, runtime pin manifest and independent staged oracle; hypotheses and exact interventions unchanged."
+  }
+}

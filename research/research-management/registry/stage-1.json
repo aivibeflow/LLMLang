@@ -706,7 +706,8 @@
         "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
         "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
         "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
-        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md"
+        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md",
+        "r10": "research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md"
       },
       "criteria": [
         {
@@ -740,7 +741,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]

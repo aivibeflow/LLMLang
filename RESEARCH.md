@@ -3726,12 +3726,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
 - **mvp-release** (completed) — Make the archived release profile and replay commands discoverable.
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
-- **sglang-generation-and-branching** (partial) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
+- **sglang-generation-and-branching** (completed) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
   - [RT-01 — SGLang independent requests and shared-prefix DSL branches](research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md)
   - [RT-01 SGLang handoff of a revision-specific response schema](research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md)
   - [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md)
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
   - [RT-01 — SGLang branching and schema on pinned local inference](research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md)
+  - [RT-01: SGLang native-backend qualification and held-out timeout boundary](research/language-design/RT-01/SGLANG-LIVE-FACTORIAL-01/QUALIFICATION.md)
+  - [RT-01: native schema constraints and SGLang branching on fresh staged edits](research/language-design/RT-01/SGLANG-LIVE-FACTORIAL-01/REPORT.md)
 - **lmql-operation-constraints** (completed) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
   - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
@@ -4048,6 +4050,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-03 ordinary cleanup panic during return and unwind](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md)
   - [RT-03 — Ordinary process deadlines on the composed parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md)
   - [RT-03 — Source-loop budgets on the composed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md)
+  - [RT-03 — One composed parsed cleanup path, and the maintained analyzer boundary](research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
