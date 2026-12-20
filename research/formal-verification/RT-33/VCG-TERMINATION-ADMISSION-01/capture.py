@@ -143,7 +143,7 @@ def origin_case(log, name, delete):
         delete["resource"] = {"uri": uri, "contents": record}
         start = len(log.entries)
         log.apply(edited, "delete-obligation", [{"op": "remove_object", "table": "verification_obligations",
-                                                "identity": key, "expected_hash": record.get("hash", key)}])
+                                                "identity": key, "expected_hash": record["content_hash"]}])
         log.inspect(edited)
         delete["transcript"] = log.entries[start:]
         del log.entries[start:]
