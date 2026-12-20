@@ -1,5 +1,6 @@
 //! Native comparison of the typed File.seek caller and its exact Linux resource closure.
 
+mod authoring;
 mod return_proof;
 mod staged;
 
@@ -598,7 +599,7 @@ mod tests {
             .clone();
         let (owner, candidate, signature, source) = typed_candidate(&mut server, &stdlib, &packet)?;
         let plan = derive(&server, &owner, &candidate, &signature, &source)?;
-        staged::check_fixture(&server, &owner, &candidate, &signature, &source)?;
+        authoring::check_fixture(&server, &owner, &candidate, &signature, &source)?;
         assert_eq!(
             plan.evidence["primitive_obligation"],
             packet["wrapper"]["ordinary"]["primitive_obligation"]

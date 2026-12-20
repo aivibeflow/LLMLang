@@ -5653,6 +5653,15 @@ and missing, re-keyed, stale or duplicated obligation each fail the
 same check. The native witness passes on O0 and O3. Normal storage
 still rejects the candidate.
 
+The [authoring preparation](draft/src/server/file_seek_native/authoring.rs)
+accepts the ordinary resolved prototype and source and reconstructs the
+same named candidate and implementation identity. It uses the local
+`syscalls.lseek` interface, exact native import, Linux scope and original
+rule-free contracts. The comparison replays selection against the
+candidate workspace, so a stale import or an omitted declaration fails
+before deriving caller evidence. It also rejects a changed call, owner,
+target or contract. The O0 and O3 witness runs with those checks.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
