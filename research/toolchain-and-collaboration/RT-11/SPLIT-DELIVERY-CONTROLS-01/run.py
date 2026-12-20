@@ -26,6 +26,7 @@ def identity(path):
 tools = {"rustc": rustc, "ld": Path("/usr/bin/ld"), "readelf": Path("/usr/bin/readelf"),
          "nm": Path("/usr/bin/nm"), "addr2line": Path("/usr/bin/addr2line")}
 for k, sha in p["tools"].items():
+    k = k.removesuffix("_sha256")
     if identity(tools[k])["sha256"] != sha:
         raise SystemExit("tool identity mismatch: " + k)
 receipt = {"protocol_commit": a.protocol_commit, "protocol": identity(a.protocol),
