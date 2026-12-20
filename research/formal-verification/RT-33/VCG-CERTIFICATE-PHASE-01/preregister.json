@@ -1,0 +1,22 @@
+{
+  "experiment": "VCG-CERTIFICATE-PHASE-01",
+  "study": "vcg-08-paired-benchmark",
+  "criterion": "c4",
+  "baseline": "bd87b16ad9690f912fdb02d22f63f78a082d2fdb",
+  "audit_inputs": "Recompute the previously published paired timing summary and read the 11-block proof-cache protocol. Treat their scalar Lean replay and solver-produced Alethe checks as separate data, never add unpaired stage values.",
+  "cases": {
+    "identity_point": {"source": "independent", "input": 3, "expected": 3},
+    "decision_point": {"source": "reference", "input": 1, "expected": 1}
+  },
+  "profile": "Two exact concrete point-observation obligations from archived, ordinarily admitted and O3-observed POB-039 scalar source. Generate a typed result equality by evaluating the admitted source shape at the selected input; encode it and the negated independent expected result as a tiny checked QF_LIA problem. This profile covers a concrete observation only.",
+  "prior_wire_control": "The exact prior measured archived increment_reference overflow wire receives a genuine cvc5 Alethe production and independent Carcara check; keep checker holes/refusals as unresolved even if cvc5 exits UNSAT or Carcara exits zero. No result reconstruction or normalization of that wire.",
+  "blocks": 6,
+  "order": "One discarded cold/warm pair per subject, then six fresh pairs per subject. Reverse subject order in odd blocks. Each cold/warm pair uses a private empty local artifact cache. Pin current lowest allowed CPU and keep locale C. No OS page cache flushing.",
+  "solver_options": ["--lang=smt2", "--seed=37", "--tlimit-per=5000", "--proof-granularity=macro", "--produce-proofs", "--proof-format-mode=alethe", "--proof-alethe-res-pivots", "--dump-proofs"],
+  "phases": "Measure full command elapsed time and Linux wait4 peak RSS for exact source-to-typed-point generation, SMT-LIB encoding, actual solver search and Alethe emission together, exact proof transport extraction, independent Carcara check, entire pipeline and warm exact scoped lookup. Publish metadata and between-stage work only in total. No zero-time substituted for stages skipped under warm.",
+  "falsifiers": ["Wrong archived scope, selected point or proof input rejects the row.",
+                  "A solver-UNSAT or exit-zero hole is not enough to publish a checked receipt.",
+                  "Both positive exact proof transports must check valid for the pair timing to count.",
+                  "The certificate from one subject must refuse on the other subject wire, and corrupt bytes or changed authority must refuse on cache retrieval."],
+  "boundary": "Narrow c4 with actual solver-issued certificate checking and fully attributed point-profile phases. Leave wider c4 and c3 open; no new solver/search method, trust rules, aggregate memory claim or production evidence-admission changes."
+}

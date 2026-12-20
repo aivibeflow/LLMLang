@@ -10,7 +10,8 @@
         "r2": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md",
         "r3": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md",
         "r4": "research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md",
-        "r5": "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md"
+        "r5": "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md",
+        "r6": "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md"
       },
       "criteria": [
         {
@@ -28,7 +29,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r5"
+            "r5",
+            "r6"
           ]
         },
         {

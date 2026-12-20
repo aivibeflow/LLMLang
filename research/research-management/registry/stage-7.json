@@ -328,7 +328,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
-        "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md"
+        "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+        "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md"
       },
       "criteria": [
         {
@@ -344,7 +345,9 @@
           "id": "c2",
           "test": "Run isolated author and auditor trials on the unchanged projects. Score coverage of independently reconstructed rules, false alarms, missed defects and correct identification of faulty bodies by role.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },
@@ -416,7 +419,8 @@
         "r61": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md",
         "r62": "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md",
         "r63": "research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md",
-        "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md"
+        "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md",
+        "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md"
       },
       "criteria": [
         {
@@ -494,14 +498,17 @@
           "test": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.",
           "status": "open",
           "evidence": [
-            "r64"
+            "r64",
+            "r65"
           ]
         },
         {
           "id": "c3",
           "test": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r65"
+          ]
         }
       ]
     },

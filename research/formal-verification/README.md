@@ -84,12 +84,15 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Admitted profiles and obligation corpus](RT-32/RT-32-CORE-OBLIGATION-CORPUS-2026-11-25.md) — six exact replays and seven adversarial categories.
 - [Exact caller evidence states](RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md) — composing version-bound evidence with pending and unknown dependencies.
 - [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
+- [F32 verifier-artifact reuse](RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md) compares fresh and reused proof roles across two real binaries with the same reported version.
+- [Two-Boolean DPLL reference](RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md) checks exhaustive tiny formulas and node limits against a truth-table oracle and separate local step lemmas.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
 - [Frozen benchmark case and route index](PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md) distinguishes finite coverage from ordinary backend and publication evidence.
 - [POB-039 joint distribution](PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md) checks pointwise source, premise and exact finite success mass.
 - [RT-07 Alethe construction premises](RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md) checks independently required bounds and ordinary publication evidence for a copied-field construction.
 - [RT-33 exact VCG call sites](RT-33/RT-33-VCG-TWO-CALL-SITES.md) distinguishes two consumed premises and compares exact ordinary obligations with a detached Lean model.
 - [RT-33 paired VCG phase benchmark](RT-33/RT-33-VCG-PHASE-BENCHMARK.md) measures exact cold and warm scalar runs with independently checked Lean outcomes and stage-specific RSS.
+- [RT-33 matched certificate phases](RT-33/RT-33-VCG-CERTIFICATE-PHASE.md) measures solver proof export and independently checked certificate evidence on exact point queries.
 - [Persistent proof cache](RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md) — versioned proof receipts and atomic local closure publication.
 - [RT-07 Lean and Logos proof boundary](RT-07/RT-07-LEAN-LOGOS-PROOF-BOUNDARY-RECHECK-2026-11-25.md) — distinguishes parser verdict conditions, source hypotheses and exact native axiom closure.
 - [RT-07 observation equivalence proof](RT-07/RT-07-STATE-RESULT-OBSERVATIONAL-EQUIVALENCE-2026-11-25.md) — kernel-checked equivalence of full observations and preservation of all postconditions.

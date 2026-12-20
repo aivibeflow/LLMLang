@@ -1,0 +1,168 @@
+{
+  "baseline": "bd87b16ad9690f912fdb02d22f63f78a082d2fdb",
+  "body_templates_sha256": "80093fda2b6c308af652569f3f88fbdb80b019b5250554bac5cdf543529bbc99",
+  "caller": {
+    "artifact_bytes": 3943680,
+    "artifact_sha256": "a5b644d8c23419581e6a43e9ad593505a295761d2aa1af6d94925894118ae810",
+    "build_verification": "unchecked",
+    "callees": {
+      "open_consume": "d723b6d9dbc305f7fea682de6d598e0465e30cd85e592bae75178261c78e3ae3",
+      "open_destination": "7688acf719d57d6ea3146fa922bb0f17073605eca425bf95362d30c2bc5dd27d",
+      "open_source": "2994c4e341974b4f0fbd0c487705953ac7055e11b7aed90240e31442b2f00e93",
+      "settled_consume": "c8ce1732023c1989fc7a5a821b09bc25c2a21a8d18b0bfb908969820ab899761",
+      "settled_destination": "f103e212a9ae9d4392971e11a84edfb6599aab439726871d3d595a73314ea730",
+      "settled_source": "6e0c3b248f2e7193f75f4907288ba17d0b4a904cdec6e6dc9e49aaf7231fdfdc"
+    },
+    "canonicalBody": "{ let Some (owner) = region_admit (\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\" , \"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\" , Record_18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88 { left : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : 9i64 } , right : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : 4i64 } , } , [(\"payer\" , \"left\") , (\"payee\" , \"right\")]) else { return - 1i64 ; } ; let source = nominal_rt04 :: open_source (& owner) ; let destination = nominal_rt04 :: open_destination (& owner) ; let consumed = nominal_rt04 :: open_consume (owner) ; let amount = if mode == 0i64 { 2i64 } else if mode == 1i64 { 3i64 } else { 4i64 } ; let proposed_source = source - amount ; let proposed_destination = destination + amount + drift ; let before = source + 16i64 * destination + 256i64 * consumed ; let Some (replacement) = region_admit (\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\" , \"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\" , Record_759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7 { debit : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : proposed_source } , credit : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : proposed_destination } , pad : 99i64 , } , [(\"debit_role\" , \"debit\") , (\"credit_role\" , \"credit\")]) else { return before + 4096i64 * proposed_source + 65536i64 * proposed_destination ; } ; let debit = nominal_rt04 :: settled_source (& replacement) ; let credit = nominal_rt04 :: settled_destination (& replacement) ; let terminal = nominal_rt04 :: settled_consume (replacement) ; before + 4096i64 * proposed_source + 65536i64 * proposed_destination + 1048576i64 + 16777216i64 * debit + 268435456i64 * credit + 4294967296i64 * terminal }",
+    "observations": [
+      {
+        "drift": 0,
+        "independent_predicates": {
+          "floor_met": true,
+          "sum_preserved": true
+        },
+        "mode": 1,
+        "observed": [
+          9,
+          4,
+          9,
+          6,
+          7,
+          1,
+          6,
+          7,
+          6
+        ],
+        "packed": 27751049545
+      },
+      {
+        "drift": 0,
+        "independent_predicates": {
+          "floor_met": true,
+          "sum_preserved": true
+        },
+        "mode": 2,
+        "observed": [
+          9,
+          4,
+          9,
+          5,
+          8,
+          1,
+          5,
+          8,
+          5
+        ],
+        "packed": 23707801929
+      },
+      {
+        "drift": 0,
+        "independent_predicates": {
+          "floor_met": false,
+          "sum_preserved": true
+        },
+        "mode": 0,
+        "observed": [
+          9,
+          4,
+          9,
+          7,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        "packed": 424265
+      },
+      {
+        "drift": 1,
+        "independent_predicates": {
+          "floor_met": true,
+          "sum_preserved": false
+        },
+        "mode": 1,
+        "observed": [
+          9,
+          4,
+          9,
+          6,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        "packed": 551241
+      }
+    ],
+    "submittedBody": "{\n    let Some(owner) = region_admit(\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\", \"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\", record::nominal_rt04::Open {\n        left: record::nominal_rt04::Account { balance: 9i64 },\n        right: record::nominal_rt04::Account { balance: 4i64 },\n    }, [(\"payer\", \"left\"), (\"payee\", \"right\")]) else { return -1i64; };\n    let source = nominal_rt04::open_source(&owner);\n    let destination = nominal_rt04::open_destination(&owner);\n    let consumed = nominal_rt04::open_consume(owner);\n    let amount = if mode == 0i64 { 2i64 } else if mode == 1i64 { 3i64 } else { 4i64 };\n    let proposed_source = source - amount;\n    let proposed_destination = destination + amount + drift;\n    let before = source + 16i64 * destination + 256i64 * consumed;\n    let Some(replacement) = region_admit(\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\", \"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\", record::nominal_rt04::Settled {\n        debit: record::nominal_rt04::Account { balance: proposed_source },\n        credit: record::nominal_rt04::Account { balance: proposed_destination },\n        pad: 99i64,\n    }, [(\"debit_role\", \"debit\"), (\"credit_role\", \"credit\")]) else {\n        return before + 4096i64 * proposed_source + 65536i64 * proposed_destination;\n    };\n    let debit = nominal_rt04::settled_source(&replacement);\n    let credit = nominal_rt04::settled_destination(&replacement);\n    let terminal = nominal_rt04::settled_consume(replacement);\n    before + 4096i64 * proposed_source + 65536i64 * proposed_destination +\n        1048576i64 + 16777216i64 * debit + 268435456i64 * credit + 4294967296i64 * terminal\n}",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "pinned_inputs": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/region_package_read_target.py": "d4370b949747c06a7256f68b87aa031e81cea94c14069fb77228844bd356e9d2"
+  },
+  "protocol_sha256": "0b79e017b4f7d0d821b7c3beff73818e657e9c4f088b0174ad87deaa977a1fdf",
+  "provider": {
+    "descriptors": {
+      "open_consume": {
+        "canonicalBody": "{ region_read(&receiver, |view| view.left.balance) }",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\"},\"role_mapping\":{\"payee\":\"right\",\"payer\":\"left\"}}}) -> I64",
+        "signature_hash": "2cd50d6c484b2acea2cc0bd4937a291cf50b12739ef788108e0c2e1b26c460e1"
+      },
+      "open_destination": {
+        "canonicalBody": "{ region_read(receiver, |view| view.right.balance) }",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\"},\"role_mapping\":{\"payee\":\"right\",\"payer\":\"left\"}}}) -> I64",
+        "signature_hash": "52b0680a84612b3e952199b6d9b8dc6e379d5e2ffd359f41e734251cb38d8483"
+      },
+      "open_source": {
+        "canonicalBody": "{ region_read(receiver, |view| view.left.balance) }",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\"},\"role_mapping\":{\"payee\":\"right\",\"payer\":\"left\"}}}) -> I64",
+        "signature_hash": "52b0680a84612b3e952199b6d9b8dc6e379d5e2ffd359f41e734251cb38d8483"
+      },
+      "settled_consume": {
+        "canonicalBody": "{ region_read(&receiver, |view| view.debit.balance) }",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\"},\"role_mapping\":{\"credit_role\":\"credit\",\"debit_role\":\"debit\"}}}) -> I64",
+        "signature_hash": "05195623132f3be1f927fcf1a5758d87891092dcfce7144e15bcf36b810a4e82"
+      },
+      "settled_destination": {
+        "canonicalBody": "{ region_read(receiver, |view| view.credit.balance) }",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\"},\"role_mapping\":{\"credit_role\":\"credit\",\"debit_role\":\"debit\"}}}) -> I64",
+        "signature_hash": "5619dce7800618a9620236147730c41c361dd8e41920b6adf3d83d635013d8d6"
+      },
+      "settled_source": {
+        "canonicalBody": "{ region_read(receiver, |view| view.debit.balance) }",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\"},\"role_mapping\":{\"credit_role\":\"credit\",\"debit_role\":\"debit\"}}}) -> I64",
+        "signature_hash": "5619dce7800618a9620236147730c41c361dd8e41920b6adf3d83d635013d8d6"
+      }
+    },
+    "pins": {
+      "account_record": "25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b",
+      "open_domain": "4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9",
+      "open_record": "18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88",
+      "settled_domain": "c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98",
+      "settled_record": "759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7"
+    },
+    "refusals": {
+      "distinct-return": {
+        "canonicalBody": "{ return receiver; }",
+        "code": "InvalidArguments",
+        "diagnostic": "a managed result requires an identical owned region parameter",
+        "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\"},\"role_mapping\":{\"payee\":\"right\",\"payer\":\"left\"}}}) -> {\"managed_region\":{\"domain_contract_hash\":\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\"},\"role_mapping\":{\"credit_role\":\"credit\",\"debit_role\":\"debit\"}}}"
+      },
+      "parameterized-factory": {
+        "canonicalBody": "{ region_admit(\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\", \"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\", record::nominal_rt04::Settled {\n    debit: record::nominal_rt04::Account { balance: 6i64 },\n    credit: record::nominal_rt04::Account { balance: 7i64 },\n    pad: 99i64,\n}, [(\"debit_role\", \"debit\"), (\"credit_role\", \"credit\")]) }",
+        "code": "InvalidArguments",
+        "diagnostic": "a managed region factory takes no parameters",
+        "signature": "(input: I64) -> {\"option\":{\"managed_region\":{\"domain_contract_hash\":\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\"},\"role_mapping\":{\"credit_role\":\"credit\",\"debit_role\":\"debit\"}}}}"
+      }
+    },
+    "report": "NO_OBLIGATIONS"
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

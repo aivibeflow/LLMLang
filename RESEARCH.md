@@ -3783,6 +3783,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 numbered Scenario relations in the adjacency queue](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md)
   - [RT-00 exact endpoint recovery from unbound cue blocks](research/research-management/RT-00/RT-00-UNBOUND-CUE-RECOVERY.md)
   - [RT-00 exact Toolchain relationships in the residual adjacency queue](research/research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md)
+  - [RT-00 semantic review of the final strong-cue cohort](research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3925,6 +3926,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Path sensitivity of an exact native Rust archive](research/formal-verification/RT-33/RT-33-EXACT-RUST-METADATA-PATH.md)
   - [RT-33 — Production source, verification and target evidence matrix](research/formal-verification/RT-33/RT-33-PRODUCTION-CORRESPONDENCE-MATRIX.md)
   - [Formal verification checks LLMLang can support](research/formal-verification/VERIFICATION-COVERAGE.md)
+  - [F32 verification reuse across two real same-version solver artifacts](research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md)
 - **review-scenarios-provenance** (partial) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4044,6 +4046,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Paired composition check for the POB-007 transfer](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md)
   - [Six-transition countdown traces through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md)
   - [Exact joint distribution and success mass for POB-039](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md)
+  - [RT-33 — Phase timing with solver-issued certificates](research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4083,6 +4086,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 a whole bounded typed LRAT trace in LLMLang](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md)
   - [RT-33 exact resource boundaries in the initial DIMACS and LRAT text checker](research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md)
   - [RT-33 necessary guards for admission of an exact DIMACS and LRAT pair](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md)
+- **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
+  - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
@@ -4148,6 +4153,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 owned receiver invariants and provider handoff](research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md)
   - [RT-04 — Synchronized publication, explicit inheritance and callable dispatch](research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md)
   - [RT-04 — A managed invariant through owned receiver handoff](research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md)
+  - [RT-04 nominal managed receiver handoff and caller re-admission](research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4227,6 +4233,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
+  - [RT-38 PC99 Multiboot2 data at the exact kernel entry](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md)
 - **x64-m4-security-properties** (partial) — Check integrity, access-control availability and confidentiality separately for the verified single-core binary.
   - [RT-38 upstream X64 policy-proof scope](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md)
 - **x64-m5-smp-refinement** (partial) — Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.
@@ -4279,6 +4286,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
+  - [RT-01 — Public contract-only role transport and evaluator preflight](research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)
@@ -4344,6 +4352,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 T55 split scheduler refinement](research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md)
   - [RT-01 — Public assignment evidence roster](research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md)
   - [RT-01 — Public development calibration for T02 threshold discounts](research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md)
+  - [RT-01 — Public development calibration for the T03 helper starters](research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

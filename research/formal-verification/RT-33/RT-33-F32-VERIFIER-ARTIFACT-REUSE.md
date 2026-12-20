@@ -11,7 +11,7 @@
 Does ordinary verification reuse a local result when a distinct
 solver artifact reports the same version? The
 [preregistered test](F32-VERIFIER-ARTIFACT-REUSE-01/protocol.json)
-holds one published subject fixed. It uses the maintained
+holds one stored subject fixed. It uses the maintained
 [F32 identity fixture](../../../draft/build/server/tests/solver_recovery_target.py)
 with `bits(result) == bits(value)` as both the provided and
 public guarantee. This equality includes signed zero and NaN

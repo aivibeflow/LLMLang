@@ -419,7 +419,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md",
-        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md"
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md"
       },
       "criteria": [
         {
@@ -444,7 +445,9 @@
           "id": "c3",
           "test": "Compose the upstream, machine and source results with checked translation and linking for the same LLMLang artifact. Cover the loader and boot premises, traps, ABI, context, effects and external assembly.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

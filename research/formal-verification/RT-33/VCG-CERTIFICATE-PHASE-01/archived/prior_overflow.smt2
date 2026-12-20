@@ -1,0 +1,5 @@
+(set-logic QF_LIA)
+(declare-const n Int)
+(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))
+(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))
+(check-sat)

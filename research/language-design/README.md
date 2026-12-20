@@ -3,6 +3,7 @@
 - [RT-04 owned receiver and provider composition](RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md) compares normal invariant and native ownership outcomes, including refusals of their combination.
 - [RT-04 synchronized provider composition](RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md) checks publication, in-edit exclusion, explicit inheritance and foreign callables.
 - [RT-04 managed receiver handoff](RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md) checks invariant-preserving ownership handoff under two layouts and two provider revisions.
+- [RT-04 nominal managed handoff](RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md) compares direct managed return with distinct receiver admission after consuming the original owner.
 - [RT-03 cleanup analysis budget](RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md) separates real scalar resource exhaustion from the unsupported cleanup termination analysis.
 - [T02 public variant calibration](RT-01/RT-01-T02-VARIANT-CALIBRATION.md) compares ten exact native predecessor and amendment variants with an independent interval oracle.
 - [RT-03 native ownership and cleanup](RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md) exercises real unwind, cancellation, ownership movement and bounded observation of divergence.
@@ -114,6 +115,8 @@ This direction groups related research studies without changing their RT identif
 - [T54 distributed payment](RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md) checks 960 states, a pending-reply cycle and 13 SQLite process exits per optimization across precommit and postcommit cuts.
 - [T55 scheduler refinement](RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md) checks 3,208 projected states, paired pending-signal continuations and four refinement or progress controls.
 - [T56–T69 public semantic calibration](RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md) checks all seven frozen public pairs, exact body observations and supplied clause witnesses.
+- [T56 and T57 role transport](RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md) compares normal public submissions with scoped descriptor transport and separately frozen evaluator inputs.
+- [T03 public starter calibration](RT-01/RT-01-T03-DEVELOPMENT-STARTER.md) compares direct helper and public quote coverage across both starter conditions.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)

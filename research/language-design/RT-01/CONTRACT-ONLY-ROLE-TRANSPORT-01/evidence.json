@@ -1,0 +1,198 @@
+{
+  "baseline_revision": "6c97c836349369c51a6630618b54a42a5ad1ba09",
+  "counts": {
+    "archived_passes": 2,
+    "checked_descriptors": 4,
+    "evaluator_admitted": 2,
+    "evaluator_refused": 4,
+    "metadata_denials": 2,
+    "participant_trials": 0,
+    "restricted_passes": 2
+  },
+  "protocol_sha256": "30c1ee225ad8fc2f8ba9c017fbbca83b0be982b4838b6a367ced33621ed90d0c",
+  "rows": {
+    "T56": {
+      "evaluator": {
+        "changed_candidate": {
+          "decision": {
+            "disposition": "identity_refused",
+            "read": []
+          },
+          "input_paths_exist": [
+            false,
+            false
+          ],
+          "offered": {
+            "candidate_sha256": "0c4ddbd4b9f9f8010efc5b59241534125c8ab342213b16f971e3fcfd3c36852e",
+            "task_id": "T56"
+          }
+        },
+        "changed_task": {
+          "decision": {
+            "disposition": "identity_refused",
+            "read": []
+          },
+          "input_paths_exist": [
+            false,
+            false
+          ],
+          "offered": {
+            "candidate_sha256": "fc4ddbd4b9f9f8010efc5b59241534125c8ab342213b16f971e3fcfd3c36852e",
+            "task_id": "T57"
+          }
+        },
+        "exact": {
+          "decision": {
+            "disposition": "placeholder_confirmed",
+            "marker_sha256": "ee2b0404585db4f596118a60fa618b3dc64f232993a277bb6acbd04f7c0483e2",
+            "output_sha256": "03fcc143bf38ca3da62dd7f9b0277053f96b5732abf2316e8e54acd481a45299",
+            "read": [
+              "candidate_output",
+              "inert_evaluator_marker"
+            ]
+          },
+          "input_paths_exist": [
+            true,
+            true
+          ],
+          "offered": {
+            "candidate_sha256": "fc4ddbd4b9f9f8010efc5b59241534125c8ab342213b16f971e3fcfd3c36852e",
+            "task_id": "T56"
+          }
+        }
+      },
+      "ordinary": {
+        "baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954",
+        "candidate_sha256": "fc4ddbd4b9f9f8010efc5b59241534125c8ab342213b16f971e3fcfd3c36852e",
+        "output": "contract.md",
+        "task_id": "T56"
+      },
+      "restricted": {
+        "descriptor_observations": {
+          "brief.md": {
+            "bytes": 2456,
+            "sha256": "ad5949fc324e3981ebd032e78bf465e31657a1912fb09ddcb8a4fabb42367131"
+          },
+          "pricing.py": {
+            "bytes": 532,
+            "sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+          }
+        },
+        "inert_evaluator_metadata": "EACCES_after_filter",
+        "output_bytes": 31,
+        "output_sha256": "03fcc143bf38ca3da62dd7f9b0277053f96b5732abf2316e8e54acd481a45299",
+        "public_metadata": "permitted_before_filter",
+        "receipt": {
+          "baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954",
+          "candidate_sha256": "fc4ddbd4b9f9f8010efc5b59241534125c8ab342213b16f971e3fcfd3c36852e",
+          "output": "contract.md",
+          "task_id": "T56"
+        }
+      }
+    },
+    "T57": {
+      "evaluator": {
+        "changed_candidate": {
+          "decision": {
+            "disposition": "identity_refused",
+            "read": []
+          },
+          "input_paths_exist": [
+            false,
+            false
+          ],
+          "offered": {
+            "candidate_sha256": "049b17e597cc99ad09b3cd1d29d2b723e6a806b285ff85e2570f07c347c302df",
+            "task_id": "T57"
+          }
+        },
+        "changed_task": {
+          "decision": {
+            "disposition": "identity_refused",
+            "read": []
+          },
+          "input_paths_exist": [
+            false,
+            false
+          ],
+          "offered": {
+            "candidate_sha256": "249b17e597cc99ad09b3cd1d29d2b723e6a806b285ff85e2570f07c347c302df",
+            "task_id": "T56"
+          }
+        },
+        "exact": {
+          "decision": {
+            "disposition": "placeholder_confirmed",
+            "marker_sha256": "ee2b0404585db4f596118a60fa618b3dc64f232993a277bb6acbd04f7c0483e2",
+            "output_sha256": "5050f620b0894f3efcf2a04a68cc1234add736c1a71824a63402b0d56b720511",
+            "read": [
+              "candidate_output",
+              "inert_evaluator_marker"
+            ]
+          },
+          "input_paths_exist": [
+            true,
+            true
+          ],
+          "offered": {
+            "candidate_sha256": "249b17e597cc99ad09b3cd1d29d2b723e6a806b285ff85e2570f07c347c302df",
+            "task_id": "T57"
+          }
+        }
+      },
+      "ordinary": {
+        "baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5",
+        "candidate_sha256": "249b17e597cc99ad09b3cd1d29d2b723e6a806b285ff85e2570f07c347c302df",
+        "output": "audit.md",
+        "task_id": "T57"
+      },
+      "restricted": {
+        "descriptor_observations": {
+          "brief.md": {
+            "bytes": 3211,
+            "sha256": "e47f79d6293b0e6d05301fb94a463a9430f4050c19c578351c5b8a818bbc22b1"
+          },
+          "pricing.py": {
+            "bytes": 532,
+            "sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+          }
+        },
+        "inert_evaluator_metadata": "EACCES_after_filter",
+        "output_bytes": 32,
+        "output_sha256": "5050f620b0894f3efcf2a04a68cc1234add736c1a71824a63402b0d56b720511",
+        "public_metadata": "permitted_before_filter",
+        "receipt": {
+          "baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5",
+          "candidate_sha256": "249b17e597cc99ad09b3cd1d29d2b723e6a806b285ff85e2570f07c347c302df",
+          "output": "audit.md",
+          "task_id": "T57"
+        }
+      }
+    }
+  },
+  "runner_sha256": "e7ed54450bed7249d3078e19976101b4b50854a2afaad98ca612c46051012ab9",
+  "sources": {
+    "agent-test-tasks/assignment.py": "1cfc4dee342c8d1069a8a4fb7186d2d108852a13ef5514e956a7b1e4060fd4c1",
+    "agent-test-tasks/examples/T56-author-pricing.md": "b7f194d96406f75e71a1c1edf44d3a4fbb51a40ee6b393a66b9ce70b741cbe65",
+    "agent-test-tasks/examples/T57-audit-pricing.md": "81cc76c9822da61f158fe511cbd7fcb4a26e4157df788c51f0c526232dd89c6e",
+    "agent-test-tasks/examples/projects/pricing.py": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+    "research/language-design/RT-01/CONTRACT-ONLY-PREFLIGHT-01/evidence.json": "019b6f4feadb71d9852306e68b4a4a899d6d6affa4e5f1e3952401e3b42210bd"
+  },
+  "tools": {
+    "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-std=c17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-O2"
+    ],
+    "kernel": "6.18.64",
+    "platform": "x86_64",
+    "python": "3.12.14"
+  },
+  "worker": {
+    "executable_sha256": "213a28c7ce5e8fe59b962d277f53f04a18594531355ef9352d5770141a3c5b72",
+    "source_sha256": "ca2eda4c242f1fcad8b49b8adcc84a83af51210db2d22f3f97cbb966ebe83093"
+  }
+}

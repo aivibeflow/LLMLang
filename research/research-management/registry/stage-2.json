@@ -550,7 +550,8 @@
         "r5": "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md",
         "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
         "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
-        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md"
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md",
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md"
       },
       "criteria": [
         {
@@ -590,7 +591,8 @@
           "test": "Measure generation, encoding, solving, certificate checking, total elapsed time and peak memory separately. Report obligation sizes, cache behavior and diagnostics under matched cold and warm conditions.",
           "status": "open",
           "evidence": [
-            "r5"
+            "r5",
+            "r9"
           ]
         }
       ]
@@ -845,14 +847,18 @@
     {
       "id": "smt-13-19-sat-search",
       "goal": "Implement and verify propositional search, certificate and model production, and incremental solving.",
-      "status": "open",
-      "reports": {},
+      "status": "partial",
+      "reports": {
+        "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md"
+      },
       "criteria": [
         {
           "id": "c1",
           "test": "Implement reference DPLL and conflict-driven search. Check soundness, completeness and termination for the finite reference profile without a cutoff and preserve explicit resource-limit outcomes.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r1"
+          ]
         },
         {
           "id": "c2",

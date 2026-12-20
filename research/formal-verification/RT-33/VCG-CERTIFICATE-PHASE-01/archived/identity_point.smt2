@@ -1,0 +1,6 @@
+(set-logic QF_LIA)
+(declare-const result Int)
+(assert (= result 3))
+(assert (not (= result 3)))
+(check-sat)
+(exit)

@@ -485,7 +485,8 @@
         "r24": "research/formal-verification/RT-33/RT-33-EXACT-LAYOUT-DUAL-ABI.md",
         "r25": "research/formal-verification/RT-33/RT-33-EXACT-RUST-METADATA-PATH.md",
         "r26": "research/formal-verification/RT-33/RT-33-PRODUCTION-CORRESPONDENCE-MATRIX.md",
-        "r27": "research/formal-verification/VERIFICATION-COVERAGE.md"
+        "r27": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md"
       },
       "criteria": [
         {
@@ -521,7 +522,9 @@
           "id": "c4",
           "test": "Test production invalidation after changes to contracts, bindings, consumed premises and applicable renderer or verifier versions. Compare each reuse decision with fresh verification.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r28"
+          ]
         }
       ]
     },

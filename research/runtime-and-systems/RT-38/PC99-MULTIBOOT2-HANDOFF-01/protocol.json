@@ -1,0 +1,34 @@
+{
+  "id": "RT38-PC99-MULTIBOOT2-HANDOFF-01",
+  "study": "x64-m3-binary-refinement",
+  "criterion": "c3",
+  "baseline": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "source_sha256": {
+    "src/arch/x86/kernel/boot_sys.c": "8e4cd30b7bce9093fc0ac308d08a64a0e397c00fffb78eb0176d14772274cde1",
+    "include/arch/x86/arch/kernel/multiboot2.h": "6b5b1715f721d029b3081060953ae58c6f55bcf14a1a8bec6debb48456546ad3"
+  },
+  "research_inputs_sha256": {
+    "SEL4-X64-LOADER-MATERIAL-01/evidence.json": "d96b651426ae2339d2e8e324d321193c134517084dc5adf87c8e548b89dd4d8f",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a"
+  },
+  "profiles": ["fastpath-disabled", "upstream-default"],
+  "seeds": [37, 91],
+  "capture_bound_bytes": 4096,
+  "allocated_scratch_bound_bytes": 2097152,
+  "emulated_ram_bytes": 268435456,
+  "question": "At each exact PC99 ELF entry, does the Multiboot2 RAM block name a bounded, unmarshalled boot module matching the admitted GRUB payload and consistent disjoint physical ranges before kernel execution?",
+  "falsifiers": {
+    "entry": "Show a different EAX magic, EBX pointer, instruction entry or machine phase than the existing exact GRUB handoff.",
+    "tags": "The in-RAM information block exceeds the bound, has invalid tag framing or lacks a final end tag, one boot module or one version-zero 24-byte-stride memory map. Parsed module or information ranges conflict with each other or the previously checked kernel PT_LOAD intervals, or fall outside the observed usable map.",
+    "identity": "The in-RAM module extent or entire byte stream differs from the independently ISO-extracted expected image. If full streaming is unavailable, report any strictly weaker observations explicitly.",
+    "guards": "The same parser/reconciler accepts offline copies with truncation, missing termination, changed module extent or overlapped placement. Never modify guest memory or boot media to test these checks."
+  },
+  "bounds": "Stock GRUB and two exact upstream ELFs under one Bochs PC99 configuration. The E820 memory map records what GRUB reports, not a proof of physical RAM or later seL4 allocator/boot-info semantics. No source-to-LLMLang binary refinement, physical run, or closure of c3."
+}
