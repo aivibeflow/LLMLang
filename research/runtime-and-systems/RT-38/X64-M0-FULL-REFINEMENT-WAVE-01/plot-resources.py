@@ -23,7 +23,7 @@ gib = 1024 ** 3
 matplotlib.rcParams["svg.hashsalt"] = "rt38-x64-m0-full-refinement-wave-01"
 figure, (memory, disk) = pyplot.subplots(2, 1, figsize=(8.4, 5.2), sharex=True, layout="constrained")
 memory.plot(minutes, [row["memory_current_bytes"] / gib for row in rows], color="#124c78", label="Current")
-memory.plot(minutes, [row["memory_peak_bytes"] / gib for row in rows], color="#865820", label="Cgroup peak")
+memory.plot(minutes, [row["memory_peak_bytes"] / gib for row in rows], color="#865820", label="Lifetime cgroup peak")
 memory.axhline(16, color="#752033", linestyle="--", label="Cgroup limit")
 memory.set_ylabel("Shared memory (GiB)")
 memory.legend(loc="lower right", frameon=False, ncols=3)

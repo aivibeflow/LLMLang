@@ -81,3 +81,14 @@ Only the Word_Lib and ASpec heaps built in the first attempt are
 available for reuse. Both match the recorded digests.
 [Retry settings](retry-effective-options.log) ·
 [Heap readback](retry-inherited-heaps.log) · [Retry launcher](run-retry.sh)
+
+
+The retry snapshot at 2026-12-20T09:45:53+00:00 has 38 distinct completed
+`AInvs` namespace theory markers, including `ArchVSpace_AI` and
+`Retype_AI`. Peak sampled current cgroup memory through the snapshot
+was 10,862,604,288 bytes (10.12 GiB). The lifetime peak
+retains the first attempt. No additional cgroup OOM event was recorded.
+The retry still has no AInvs session finish or theorem-object verdict.
+[Retry raw trace](replay.log) · [Retry memory events](retry-memory-events-checkpoint.txt) ·
+[First-attempt resource plot](attempt-01/resources.svg) ·
+[Dependency tool versions](dependency-tool-versions.log)

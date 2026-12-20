@@ -4,6 +4,11 @@
     "Pure": "73dc4a27653c1ead6f4f9b42b073f32129a59131644b637f8a594d16f00f0ea1"
   },
   "isabelle_reported_plan": [
+    "AInvs",
+    "ASpec",
+    "Basics",
+    "Eisbach_Tools",
+    "ExecSpec",
     "FOL",
     "HOL",
     "HOL-Algebra",
@@ -15,13 +20,16 @@
     "HOL-Eisbach",
     "HOL-Library",
     "HOL-Real_Asymp",
+    "Lib",
+    "ML_Utils",
+    "Monads",
     "Pure",
     "Tools",
     "Word_Lib"
   ],
   "launcher_exit": null,
   "raw_sha256": {
-    "replay.log": "0ea95719d6370ac253f55fea090e50320356d3f21fc65b4e6badfcee0c03770c",
+    "replay.log": "e616dcc092f957a876e04645b7ec11e3470dbdc78a13ac4f8196efbcb6306549",
     "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
     "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
     "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
@@ -31,15 +39,18 @@
   "regression": {
     "AInvs": {
       "junit": null,
-      "live": null
+      "live": null,
+      "started": true
     },
     "ASpec": {
       "junit": null,
-      "live": null
+      "live": "passed",
+      "started": true
     },
     "ASpec-files": {
       "junit": null,
-      "live": null
+      "live": "passed",
+      "started": true
     },
     "BaseRefine": {
       "junit": null,
@@ -71,7 +82,7 @@
     },
     "Lib": {
       "junit": null,
-      "live": null,
+      "live": "passed",
       "started": true
     },
     "Refine": {
@@ -84,7 +95,8 @@
     },
     "haskell-translator": {
       "junit": null,
-      "live": null
+      "live": "passed",
+      "started": true
     },
     "isabelle": {
       "junit": null,
@@ -93,7 +105,8 @@
     },
     "kernel-config": {
       "junit": null,
-      "live": null
+      "live": "passed",
+      "started": true
     }
   },
   "regression_commands": {
@@ -250,11 +263,21 @@
     }
   },
   "regression_completion_order": [
-    "isabelle"
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec"
   ],
   "regression_execution_order": [
     "isabelle",
-    "Lib"
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec",
+    "AInvs"
   ],
   "selector_order": [
     "isabelle",
@@ -277,9 +300,50 @@
   "sessions": {
     "AInvs": {
       "build_finishes": [],
-      "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "build_starts": [
+        210
+      ],
+      "completed_theories": [
+        "AInvs.ADT_AI",
+        "AInvs.ArchADT_AI",
+        "AInvs.ArchAcc_AI",
+        "AInvs.ArchBCorres_AI",
+        "AInvs.ArchBits_AI",
+        "AInvs.ArchCSpaceInvPre_AI",
+        "AInvs.ArchCSpaceInv_AI",
+        "AInvs.ArchCSpacePre_AI",
+        "AInvs.ArchCSpace_AI",
+        "AInvs.ArchCrunchSetup_AI",
+        "AInvs.ArchInterruptAcc_AI",
+        "AInvs.ArchInvariants_AI",
+        "AInvs.ArchKHeap_AI",
+        "AInvs.ArchLevityCatch_AI",
+        "AInvs.ArchTcbAcc_AI",
+        "AInvs.ArchVSpaceLookup_AI",
+        "AInvs.ArchVSpace_AI",
+        "AInvs.BCorres_AI",
+        "AInvs.Bits_AI",
+        "AInvs.CSpaceInvPre_AI",
+        "AInvs.CSpaceInv_AI",
+        "AInvs.CSpacePre_AI",
+        "AInvs.CSpace_AI",
+        "AInvs.Include_AI",
+        "AInvs.InterruptAcc_AI",
+        "AInvs.InvariantsPre_AI",
+        "AInvs.Invariants_AI",
+        "AInvs.KHeapPre_AI",
+        "AInvs.KHeap_AI",
+        "AInvs.LevityCatch_AI",
+        "AInvs.Machine_AI",
+        "AInvs.Retype_AI",
+        "AInvs.Rights_AI",
+        "AInvs.SubMonad_AI",
+        "AInvs.TcbAcc_AI",
+        "AInvs.TcbFlags_AI",
+        "AInvs.VSpacePre_AI",
+        "AInvs.VSpace_AI"
+      ],
+      "disposition": "started without observed finish",
       "failure_markers": []
     },
     "ASpec": {
@@ -369,8 +433,11 @@
     "Eisbach_Tools": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "Eisbach_Tools.Conjuncts",
+        "Eisbach_Tools.ProvePart"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "ExecSpec": {
@@ -411,8 +478,30 @@
     "Lib": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "Lib.BCorres_UL",
+        "Lib.Corres_UL",
+        "Lib.Crunch",
+        "Lib.Crunch_Instances_NonDet",
+        "Lib.CutMon",
+        "Lib.DetWPLib",
+        "Lib.ExtraCorres",
+        "Lib.HaskellLemmaBucket",
+        "Lib.Injection_Handler",
+        "Lib.LemmaBucket",
+        "Lib.ListLibLemmas",
+        "Lib.Monad_Commute",
+        "Lib.Monad_Lists",
+        "Lib.MonadicRewrite",
+        "Lib.NonDetMonadLemmaBucket",
+        "Lib.Oblivious",
+        "Lib.Rules_Tac",
+        "Lib.Simulation",
+        "Lib.SpecValid_R",
+        "Lib.SplitRule",
+        "Lib.SubMonadLib"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "ML_Utils": {
@@ -425,8 +514,24 @@
     "Monads": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "Monads.Eisbach_WP",
+        "Monads.Nondet_Det",
+        "Monads.Nondet_MonadEq",
+        "Monads.Nondet_MonadEq_Lemmas",
+        "Monads.Nondet_Monad_Equations",
+        "Monads.Nondet_More_VCG",
+        "Monads.Nondet_No_Throw",
+        "Monads.Nondet_Sat",
+        "Monads.Nondet_Strengthen_Setup",
+        "Monads.Nondet_Total",
+        "Monads.Nondet_While_Loop_Rules",
+        "Monads.Nondet_While_Loop_Rules_Completeness",
+        "Monads.WPBang",
+        "Monads.WPEx",
+        "Monads.WPI"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "Refine": {

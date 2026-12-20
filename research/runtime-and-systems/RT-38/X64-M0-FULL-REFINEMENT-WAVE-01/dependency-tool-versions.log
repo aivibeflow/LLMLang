@@ -1,0 +1,15 @@
+2026-12-20T09:34:45+00:00
+9fee030dddf4a6cb14e4e701d4885e6d12f67381e486ff6ce5d16af171ddedbc  Isabelle/bin/isabelle
+aa2aca14bbb902159b590b988cb08cbd774e5c5e06e6788efa16729e4648e673  Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux/poly
+JAVA_HOME=/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/jdk-21.0.9/x86_64-linux
+ML_HOME=
+ML_PLATFORM=
+ML_SYSTEM=polyml-5.9.2
+cmake 3.31.6
+ninja 1.13.0
+sel4-deps 0.9.0
+psutil 7.2.2
+lxml 6.1.1
+matplotlib 3.10.8
+perl v5.40.1
+x86_64

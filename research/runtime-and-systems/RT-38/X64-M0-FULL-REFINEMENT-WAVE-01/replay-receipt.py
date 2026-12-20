@@ -98,9 +98,19 @@ def regression_observations(order, log, junit_text):
     rows = {name: {"live": live.get(name), "junit": final.get(name)} for name in order}
     return rows, [name for name in live if live[name] != "SKIPPED"]
 
-def recompute(path):
+def recompute(path, subject_dir):
+    common_artifacts = {
+        "subjects.json", "source-roster.json", "selector.log", "selector.exit",
+        "selector-missing-cparser.log", "selector-missing-cparser.exit",
+        "system-heaps.sha256",
+    }
+
+    def locate(name):
+        directory = subject_dir if name in common_artifacts else path
+        return directory / name
+
     def read(name):
-        artifact = path / name
+        artifact = locate(name)
         return artifact.read_text() if artifact.is_file() else ""
     selector = read("selector.log")
     negative = read("selector-missing-cparser.log")
@@ -139,18 +149,19 @@ def recompute(path):
             "regression": regression, "regression_commands": selected,
             "regression_execution_order": execution_order, "regression_completion_order": completion_order,
             "launcher_exit": read("replay.exit").strip() or None,
-            "raw_sha256": {name: digest(path / name) for name in
+            "raw_sha256": {name: digest(locate(name)) for name in
                            ("subjects.json", "source-roster.json", "selector.log",
                             "selector-missing-cparser.log", "replay.log", "replay.exit", "junit.xml",
                             "system-heaps.sha256")
-                           if (path / name).is_file()}}
+                           if locate(name).is_file()}}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("artifacts", type=Path)
     parser.add_argument("--check", type=Path)
+    parser.add_argument("--subject-dir", type=Path)
     args = parser.parse_args()
-    receipt = recompute(args.artifacts)
+    receipt = recompute(args.artifacts, args.subject_dir or args.artifacts)
     if args.check:
         assert receipt == json.loads(args.check.read_text()), "receipt differs from raw evidence"
     print(json.dumps(receipt, indent=2, sort_keys=True))
