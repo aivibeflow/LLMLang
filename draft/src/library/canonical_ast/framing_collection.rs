@@ -19,6 +19,7 @@ const DECLARATION: &str = "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc
 const TRAP: &str = "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133";
 const COMMANDS: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba";
 const OUTCOME: &str = "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7";
+const RECORDED_SYSCALL: &str = "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d";
 
 /// Select the exact table and field order of the archived record renderer.
 #[derive(Clone, Copy)]
@@ -30,6 +31,7 @@ pub enum Schema {
     Commands,
     Outcome,
     RecordedSyscall,
+    SyscallDisplay,
 }
 
 impl Schema {
@@ -75,6 +77,7 @@ impl Schema {
                 ("state", 2, 0, 5),
                 ("syscall", 10, 0, 1),
             ],
+            Self::SyscallDisplay => &[("", 10, 16, 1)],
         }
     }
 
@@ -86,12 +89,14 @@ impl Schema {
             Self::Commands => &[(12, DECLARATION)],
             Self::Outcome => &[(13, TRAP), (14, COMMANDS)],
             Self::RecordedSyscall => &[(12, DECLARATION), (15, OUTCOME)],
+            Self::SyscallDisplay => &[(16, RECORDED_SYSCALL)],
         }
     }
 
     /// Compare the complete renderer grammar, including branches shared by the fixed tables.
     pub fn project(self, source: &Block) -> Result<Value> {
         let fields = self.fields();
+        let elide_object = matches!(self, Self::SyscallDisplay);
         let widths = fields.iter().map(|&(_, key, kind, mode)| -> Expr {
             let [key, kind, mode] = [key, kind, mode]
                 .map(|value| LitInt::new(&format!("{value}_u8"), proc_macro2::Span::call_site()));
@@ -122,7 +127,7 @@ impl Schema {
             let mut item: Usize = 0;
             let mut wrote = false;
             let mut last = &b""[..];
-            if !false { stdlib::push_value(output, b'{'); }
+            if !#elide_object { stdlib::push_value(output, b'{'); }
             while item < slice::len(widths) {
                 let spec = widths[item];
                 let key = spec.0;
@@ -143,7 +148,7 @@ impl Schema {
                     let end = if tag & 7 == 2 { start + (number as Usize) } else { start };
                     if tag == key {
                         accounted += end - cursor;
-                        if count == 0 && !false {
+                        if count == 0 && !#elide_object {
                             if last == name { return stdlib::to_vec(&b""[..]); }
                             if wrote { stdlib::push_value(output, b','); }
                             wrote = true;
@@ -235,7 +240,7 @@ impl Schema {
                 }
                 item += 1;
             }
-            if !false { stdlib::push_value(output, b'}'); }
+            if !#elide_object { stdlib::push_value(output, b'}'); }
             if accounted != slice::len(input) { return stdlib::to_vec(&b""[..]); }
             output
         });
@@ -255,6 +260,7 @@ impl Schema {
             Self::Commands => "commands",
             Self::Outcome => "outcome",
             Self::RecordedSyscall => "recorded_syscall",
+            Self::SyscallDisplay => "syscall_display",
         };
         let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
@@ -306,6 +312,9 @@ impl Schema {
                 })).collect::<Vec<_>>()
             });
         }
+        if matches!(self, Self::SyscallDisplay) {
+            body["body"]["output_framing"] = json!("delegate_without_outer_object_or_field_name");
+        }
         body
     }
 }
@@ -320,6 +329,7 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("commands") => Schema::Commands,
         Some("outcome") => Schema::Outcome,
         Some("recorded_syscall") => Schema::RecordedSyscall,
+        Some("syscall_display") => Schema::SyscallDisplay,
         _ => return Err(invalid("unknown archived framing collection schema")),
     };
     let expected = schema.body();

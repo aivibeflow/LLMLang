@@ -4693,13 +4693,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "e093776a90db5146bd6ee3181e29de415e556e039998b3dc3ef3edee15c6392d",
       "impl_hash": "f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "cb1672a5ecfaefc22e4b0d010e9723ae661773d84722750575675e680b8752a0",

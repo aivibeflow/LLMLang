@@ -34,7 +34,8 @@ const DECLARATION_SECTION: &str =
 const COMMANDS_SECTION: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba";
 const OUTCOME_SECTION: &str = "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7";
 const SYSCALL_SECTION: &str = "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d";
-const ROOTS: [(&str, &str, Schema); 7] = [
+const SYSCALL_DISPLAY: &str = "f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a";
+const ROOTS: [(&str, &str, Schema); 8] = [
     ("trap", TRAP_SECTION, Schema::TrapBoundary),
     ("source", SOURCE_SECTION, Schema::SourceText),
     ("clause", CLAUSE_SECTION, Schema::Clause),
@@ -42,8 +43,9 @@ const ROOTS: [(&str, &str, Schema); 7] = [
     ("commands", COMMANDS_SECTION, Schema::Commands),
     ("outcome", OUTCOME_SECTION, Schema::Outcome),
     ("recorded_syscall", SYSCALL_SECTION, Schema::RecordedSyscall),
+    ("syscall_display", SYSCALL_DISPLAY, Schema::SyscallDisplay),
 ];
-const PREVIOUS_BODIES: [(&str, &str); 5] = [
+const PREVIOUS_BODIES: [(&str, &str); 7] = [
     (
         TRAP_SECTION,
         "1beb645bd97487f204ea24f5da449327295100b5e14a3afdccada8bdab5e3c7d",
@@ -63,6 +65,14 @@ const PREVIOUS_BODIES: [(&str, &str); 5] = [
     (
         COMMANDS_SECTION,
         "c418053ba504f37320a4c2a8d4f1e04937d55de193da763ebc9aba71555ee2d7",
+    ),
+    (
+        OUTCOME_SECTION,
+        "bb38e73ad44f34d83d96df2758c6a8e92769732ca0c339da8505892e73c1f8fe",
+    ),
+    (
+        SYSCALL_SECTION,
+        "0d6b1054d9308ce4fa957fa88677a95d322edcb62074a79c68de0f2522ac0338",
     ),
 ];
 const SIGNATURE: &str = "e9fd936566182020687c30a316cab3b0dc65db8d9c76a51f2f23fafb8084d42e";
@@ -116,6 +126,7 @@ fn nested_calls(implementation: &str) -> &'static [(&'static str, usize)] {
         COMMANDS_SECTION => &[(DECLARATION_SECTION, 2)],
         OUTCOME_SECTION => &[(TRAP_SECTION, 2), (COMMANDS_SECTION, 2)],
         SYSCALL_SECTION => &[(DECLARATION_SECTION, 2), (OUTCOME_SECTION, 2)],
+        SYSCALL_DISPLAY => &[(SYSCALL_SECTION, 2)],
         _ => &[],
     }
 }
@@ -275,10 +286,14 @@ fn project_emitted(item: &ItemFn, implementation: &str, schema: Schema) -> Resul
 /// Refuse malformed comparison shapes and verify the exact shape cannot authorize publication.
 fn check_comparison_only(body: &Value) -> Result<()> {
     let mut wrong_fields = body.clone();
-    wrong_fields["body"]["fields"]
+    let fields = wrong_fields["body"]["fields"]
         .as_array_mut()
-        .expect("framing fields")
-        .swap(0, 1);
+        .expect("framing fields");
+    if fields.len() == 1 {
+        fields[0]["name"] = json!("wrapped");
+    } else {
+        fields.swap(0, 1);
+    }
     let mut wrong_accounting = body.clone();
     wrong_accounting["body"]["scan"]["accounting"] = json!("ignore_unknown");
     let mut wrong_provider = body.clone();
@@ -291,6 +306,14 @@ fn check_comparison_only(body: &Value) -> Result<()> {
         let mut wrong_failure = body.clone();
         wrong_failure["body"]["nested_renderers"]["on_empty"] = json!("continue");
         malformed.extend([wrong_nested, wrong_failure]);
+    }
+    if body["body"]["output_framing"].is_string() {
+        let mut wrong_framing = body.clone();
+        wrong_framing["body"]
+            .as_object_mut()
+            .expect("framing body")
+            .remove("output_framing");
+        malformed.push(wrong_framing);
     }
     if malformed.iter().any(|changed| body_hash(changed).is_ok()) {
         return Err(validation(
@@ -382,6 +405,22 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
                     ));
                 }
             }
+            if implementation == SYSCALL_DISPLAY {
+                let guards: Vec<_> = source.match_indices("!true").collect();
+                if guards.len() != 3 {
+                    return Err(validation("changed number of archived elision guards"));
+                }
+                for (offset, guard) in guards {
+                    let mut changed = source.to_owned();
+                    changed.replace_range(offset..offset + guard.len(), "!false");
+                    let syntax: Block = syn::parse_str(&changed).map_err(validation)?;
+                    if schema.project(&syntax).is_ok() {
+                        return Err(validation(
+                            "framing collection accepted a changed elision guard",
+                        ));
+                    }
+                }
+            }
             let named: Block = syn::parse_str(source).map_err(validation)?;
             let named = schema.project(&named).map_err(validation)?;
             let historical = project_emitted(
@@ -422,6 +461,7 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
     let commands = native::source_symbol(COMMANDS_SECTION);
     let outcome = native::source_symbol(OUTCOME_SECTION);
     let recorded_syscall = native::source_symbol(SYSCALL_SECTION);
+    let syscall_display = native::source_symbol(SYSCALL_DISPLAY);
     let trap_item = emitted(&file, trap.clone())?;
     project_emitted(trap_item, TRAP_SECTION, Schema::TrapBoundary)?;
     project_emitted(
@@ -455,10 +495,22 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
             assert!(project_emitted(&changed, implementation, schema).is_err());
         }
     }
+    let mut changed = emitted(&file, syscall_display.clone())?.clone();
+    let original = changed.block.to_token_stream().to_string();
+    let altered = original.replacen(&quote!(!true).to_string(), &quote!(!false).to_string(), 1);
+    assert_ne!(altered, original);
+    changed.block = Box::new(syn::parse_str(&altered).map_err(validation)?);
+    assert!(project_emitted(&changed, SYSCALL_DISPLAY, Schema::SyscallDisplay).is_err());
 
     let driver = quote! {
         fn field(tag: u8, payload: &[u8]) -> Vec<u8> {
-            let mut result = vec![tag, u8::try_from(payload.len()).unwrap()];
+            let mut result = vec![tag];
+            let mut length = payload.len();
+            while length >= 128 {
+                result.push((length as u8 & 127) | 128);
+                length >>= 7;
+            }
+            result.push(length as u8);
             result.extend_from_slice(payload);
             result
         }
@@ -546,6 +598,17 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
             ].concat();
             assert_eq!(#recorded_syscall(&record(&outcome), b"prefix"), expected);
             assert!(#recorded_syscall(&record(&bad_outcome), b"prefix").is_empty());
+            let wrapped = field(10, &record(&outcome));
+            assert_eq!(#syscall_display(&wrapped, b"prefix"), expected);
+            for invalid in [
+                Vec::new(),
+                wrapped[..wrapped.len() - 1].to_vec(),
+                [wrapped.clone(), wrapped].concat(),
+                field(10, &record(&bad_outcome)),
+                field(18, &record(&outcome)),
+            ] {
+                assert!(#syscall_display(&invalid, b"prefix").is_empty());
+            }
         }
     };
     let directory = super::tests::private_state_directory();
