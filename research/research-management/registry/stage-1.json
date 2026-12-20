@@ -486,7 +486,8 @@
         "r25": "research/formal-verification/RT-33/RT-33-EXACT-RUST-METADATA-PATH.md",
         "r26": "research/formal-verification/RT-33/RT-33-PRODUCTION-CORRESPONDENCE-MATRIX.md",
         "r27": "research/formal-verification/VERIFICATION-COVERAGE.md",
-        "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md"
+        "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md",
+        "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md"
       },
       "criteria": [
         {
@@ -516,7 +517,9 @@
           "id": "c3",
           "test": "Check source, generated obligations, exact queries and publication decisions together on each supported production route.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r29"
+          ]
         },
         {
           "id": "c4",

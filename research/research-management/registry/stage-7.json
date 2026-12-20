@@ -665,7 +665,8 @@
         "r6": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
         "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md",
         "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md",
-        "r9": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md"
+        "r9": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md",
+        "r10": "research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md"
       },
       "criteria": [
         {
@@ -701,7 +702,8 @@
           "test": "Run the same authorized edits and failures through the persistent API and an independent MCP client. Compare source, SPG, dependencies, permissions, Git and filesystem state after restart, including competing workspaces and external edits.",
           "status": "open",
           "evidence": [
-            "r8"
+            "r8",
+            "r10"
           ]
         },
         {

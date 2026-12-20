@@ -67,7 +67,7 @@ and [seed 91 receipt](POB025-GUARDED-INDEX-01/evidence-91.json)
 agree on recorded claims, submitted queries and native values.
 The complete O0 ELF digest differs across the two sessions,
 and both digests are retained. O3 ELF identity matches.
-The reason for the O0 byte difference was not investigated.
+The reason was outside this replay. A [subsequent linked-ELF comparison](../RT-33/RT-33-POB025-CDYLIB-IDENTITY.md) locates the ordinary O0 difference in read-only loaded data and the build ID.
 
 ```sh
 study=research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX-01

@@ -1,7 +1,9 @@
 # Toolchain, build, storage and collaboration
 
 - [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.
+- [RT-19 persistent edit receipt replay](RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md) checks ordinary process cuts around the durable edit and independent client replay.
 - [RT-19 persistent store benchmark](RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md) records paired local recovery times while checking exact recovered package files.
+- [RT-11 selected static archive identity](RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md) checks selected archive bytes, the linked result and the refused missing input.
 - [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
 - [RT-11 verified consumed-action reuse](RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md) measures exact local hits and changed-premise rebuilds after ordinary verification.
 - [RT-11 authenticated action transport](RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md) reuses exact C shared artifacts through a real HTTP cache under two scoped accounts.
@@ -11,6 +13,7 @@
 
 - [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
 - [RT-24 ordinary worktree mapping boundary](RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md) distinguishes exact package reimport from reauthoring and external Git alias edits.
+- [RT-24 Git-tracked package recovery](RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md) checks imports from exact cloned package files after removal of the original catalog.
 
 - [RT-15 recursive identity transfer](RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md) compares archived observations and exact callers across recursive candidate encodings.
 - [RT-19 replica envelope recovery](RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) checks three object layouts under interrupted writes and communication loss.

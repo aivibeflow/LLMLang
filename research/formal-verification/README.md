@@ -85,7 +85,10 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Exact caller evidence states](RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md) — composing version-bound evidence with pending and unknown dependencies.
 - [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
 - [F32 verifier-artifact reuse](RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md) compares fresh and reused proof roles across two real binaries with the same reported version.
+- [Guarded-index linked ELF identity](RT-33/RT-33-POB025-CDYLIB-IDENTITY.md) identifies which loaded data changes across ordinary O0 builds.
 - [Two-Boolean DPLL reference](RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md) checks exhaustive tiny formulas and node limits against a truth-table oracle and separate local step lemmas.
+- [Typed SMT command profile](RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md) matches two scoped command round trips with pinned solvers and an independent finite oracle.
+- [Compiled affine checker](RT-33/RT-33-SMT-AFFINE-NATIVE.md) checks the exact typed fixture against native and kernel execution.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
 - [Frozen benchmark case and route index](PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md) distinguishes finite coverage from ordinary backend and publication evidence.
 - [POB-039 joint distribution](PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md) checks pointwise source, premise and exact finite success mass.

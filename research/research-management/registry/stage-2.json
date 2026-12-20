@@ -933,7 +933,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md",
-        "r2": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md"
+        "r2": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md",
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md"
       },
       "criteria": [
         {
@@ -958,7 +959,9 @@
           "id": "c3",
           "test": "Check capability and evidence negotiation, command round trips, cancellation and resource limits through the typed API and supported SMT-LIB profiles.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         },
         {
           "id": "c4",
@@ -973,7 +976,8 @@
       "goal": "Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.",
       "status": "partial",
       "reports": {
-        "r1": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md"
+        "r1": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
+        "r2": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md"
       },
       "criteria": [
         {
@@ -988,7 +992,9 @@
           "id": "c2",
           "test": "Connect soundness proofs to exact source, build profiles and binaries through independent compiler correspondence or artifact checks.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         },
         {
           "id": "c3",

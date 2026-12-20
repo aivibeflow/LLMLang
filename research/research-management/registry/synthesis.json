@@ -35,7 +35,8 @@
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
         "r2": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
-        "r3": "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md"
+        "r3": "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md",
+        "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md"
       },
       "criteria": [
         {
@@ -52,7 +53,8 @@
           "test": "Link each normalized vector to its supporting scope and dependency edges. Recheck material interactions on integrated profiles and document compatible, conflicting and unresolved combinations with their assumptions.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

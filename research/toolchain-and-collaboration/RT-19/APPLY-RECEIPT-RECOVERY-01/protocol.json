@@ -1,0 +1,31 @@
+{
+  "id": "APPLY-RECEIPT-RECOVERY-01",
+  "study_id": "toolchain-workspace-recovery",
+  "criterion": "c3",
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "prior_tool": "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01",
+  "authority": "A single authorized local caller is represented by the same ephemeral daemon token across process restart. It switches transport clients and opens a fresh MCP session. No separate-principal assertion.",
+  "cells": {
+    "stores": ["json", "sqlite"],
+    "cuts": ["apply_change_set/stage state", "apply_change_set/persist state"],
+    "client_transitions": [["bundled", "independent"], ["independent", "bundled"]]
+  },
+  "questions": [
+    "Does an interrupted ordinary edit leave its body, revision and acknowledgment receipt absent before the state commit and present together after the state commit?",
+    "Can an authorized retry via the other MCP client reach the edit exactly once using the same request, and does the recorded response agree with the restarted catalog and visible SPG?"
+  ],
+  "independent_oracle": [
+    "Read the ordinary JSON file or SQLite row in read-only mode while the daemon is stopped.",
+    "Check the explicit expected revision and stored request-receipt presence; confirm via the freshly initialized MCP adapter after restart.",
+    "Immediately check alternate-payload reuse of the same operation key returns documented Conflict and preserves the admitted body and revision."
+  ],
+  "falsifiers": [
+    "Any response before the forced process exit, partial state or receipt, or disagreement between the persisted catalog and restarted API.",
+    "A retry advances an already stored revision, returns an acknowledgment for an absent edit, or fails to persist the absent request on the first retry.",
+    "The documented same-key different-request edit is accepted, changes the selected source, or changes the durable revision."
+  ],
+  "exclusions": ["Git ref and worktree synchronization", "power loss", "multiple principals", "unauthorized access", "network timing", "implementation changes"],
+  "hash_seeds": [37, 91]
+}

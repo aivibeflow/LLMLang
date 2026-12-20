@@ -142,7 +142,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
-        "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md"
+        "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
+        "r3": "research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md"
       },
       "criteria": [
         {
@@ -166,7 +167,8 @@
           "test": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]
@@ -486,7 +488,8 @@
       "goal": "Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.",
       "status": "partial",
       "reports": {
-        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md"
+        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md"
       },
       "criteria": [
         {
@@ -501,7 +504,9 @@
           "id": "c2",
           "test": "Model the admitted cores, x86-TSO memory ordering, atomics, fences, locks, interrupts and remote translation invalidation with hardware ordering controls.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         },
         {
           "id": "c3",
