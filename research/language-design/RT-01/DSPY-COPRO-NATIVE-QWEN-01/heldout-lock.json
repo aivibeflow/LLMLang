@@ -1,0 +1,22 @@
+{
+  "study": "dspy-instruction-optimization",
+  "criterion": "c2",
+  "experiment": "DSPY-COPRO-NATIVE-QWEN-01",
+  "initial_preregistration": "358506455caee9c3e77a1785e3d1bc50a004b897",
+  "freeze_commit": "edda274139cb263d92d76c7f219847ec8e3de463",
+  "freeze_sha256": "d91252a1d7c23d230e73a560be94baff5e011a284c5e991cf03aac9f076416fd",
+  "roster": "evaluation.json",
+  "source_oracle_check": "check-heldout.py",
+  "case_order": [
+    "hold_peppermint",
+    "hold_tin",
+    "hold_walnut",
+    "hold_ruby",
+    "hold_orchid",
+    "hold_copper",
+    "hold_larch",
+    "hold_indigo"
+  ],
+  "scope": "New numeric-operation families (sum two distinct pools, cap conditional threshold, sequential net arithmetic, branch from separate pool state) differ genuinely from the direct add/subtract, copy and set development tasks. Derivation metadata stays outside producer prompts.",
+  "analysis": "Fixed released-COPRO-selected distinct instruction vs original; same brief, real identical wire grammar, alternating arm order, at most one generic repair per failing arm and all costs. Preserve scores, actual local calls and exact repaired first/final paired receipts."
+}

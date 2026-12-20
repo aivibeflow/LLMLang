@@ -3732,9 +3732,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md)
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
   - [RT-01 — SGLang branching and schema on pinned local inference](research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md)
-- **lmql-operation-constraints** (partial) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
+- **lmql-operation-constraints** (completed) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
   - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
+  - [RT-01: live LMQL operation choices joined to the ordinary Toolchain](research/language-design/RT-01/LMQL-LIVE-WIRE-01/REPORT.md)
 - **baml-client-parsing** (completed) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
@@ -3761,11 +3762,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Pinned local model inference with and without XGrammar](research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md)
   - [RT-01 — XGrammar qualification distinguishes JSON framing from staged semantics](research/language-design/RT-01/XGRAMMAR-QWEN-STAGED-01/REPORT.md)
   - [RT-01 — Prospective held-out XGrammar comparison with a shared bounded normalizer](research/language-design/RT-01/XGRAMMAR-QWEN-NORMALIZED-01/REPORT.md)
-- **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
+- **dspy-instruction-optimization** (completed) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
   - [RT-01 — Development-only instruction selection with a pinned local model](research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md)
   - [RT-01 — Prospective development freeze for DSPy instruction selection](research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md)
+  - [RT-01 — Actual DSPy COPRO instruction optimization on native held-out staged edits](research/language-design/RT-01/DSPY-COPRO-NATIVE-QWEN-01/REPORT.md)
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)

@@ -51,10 +51,11 @@
     {
       "id": "lmql-operation-constraints",
       "goal": "Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md",
-        "r2": "research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md"
+        "r2": "research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md",
+        "r3": "research/language-design/RT-01/LMQL-LIVE-WIRE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -68,9 +69,10 @@
         {
           "id": "c2",
           "test": "Repeat the comparison on held-out staged edits with an independent operation roster per revision. Measure exclusions, Toolchain acceptance and cost with a pinned live model and tokenizer.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]
@@ -220,12 +222,13 @@
     {
       "id": "dspy-instruction-optimization",
       "goal": "Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md",
         "r3": "research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md",
-        "r4": "research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md"
+        "r4": "research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md",
+        "r5": "research/language-design/RT-01/DSPY-COPRO-NATIVE-QWEN-01/REPORT.md"
       },
       "criteria": [
         {
@@ -239,11 +242,12 @@
         {
           "id": "c2",
           "test": "Optimize only on development tasks and compare the frozen selection with the original prompt on held-out live task families. Report first-pass and repaired success, individual regressions, paired uncertainty and costs including optimization.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

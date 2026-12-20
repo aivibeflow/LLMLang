@@ -1,0 +1,82 @@
+[
+  {
+    "ticket": "d_quiver",
+    "family": "daily-increase",
+    "current": "r021",
+    "stale": "r019",
+    "before": {
+      "amber": 5,
+      "linen": 8
+    },
+    "request": "Increase the quota of pool \"amber\" by 2; keep all other quotas. Emit (1) \"validate\" and then (2) \"apply\".",
+    "goal": {
+      "pool": "amber",
+      "op": "add",
+      "value": 2,
+      "effects": [
+        "validate",
+        "apply"
+      ]
+    }
+  },
+  {
+    "ticket": "d_kite",
+    "family": "evening-decrease",
+    "current": "r102",
+    "stale": "r098",
+    "before": {
+      "green": 9,
+      "ivory": 3
+    },
+    "request": "Reduce the quota of pool \"green\" by 3; keep all other quotas. Emit (1) \"read\" and then (2) \"save\".",
+    "goal": {
+      "pool": "green",
+      "op": "sub",
+      "value": 3,
+      "effects": [
+        "read",
+        "save"
+      ]
+    }
+  },
+  {
+    "ticket": "d_slate",
+    "family": "copy-active",
+    "current": "r751",
+    "stale": "r748",
+    "before": {
+      "brass": 2,
+      "zinc": 7
+    },
+    "request": "Give pool \"brass\" the current quota of \"zinc\"; keep that source pool unchanged. Emit (1) \"verify\" and then (2) \"update\".",
+    "goal": {
+      "pool": "brass",
+      "op": "copy",
+      "value": "zinc",
+      "effects": [
+        "verify",
+        "update"
+      ]
+    }
+  },
+  {
+    "ticket": "d_marble",
+    "family": "reset-static",
+    "current": "r217",
+    "stale": "r207",
+    "before": {
+      "ochre": 4,
+      "navy": 6
+    },
+    "request": "Set the quota of pool \"navy\" to 8; keep all other quotas. Emit (1) \"prepare\" and then (2) \"commit\".",
+    "goal": {
+      "pool": "navy",
+      "op": "set",
+      "value": 8,
+      "effects": [
+        "prepare",
+        "commit"
+      ]
+    }
+  }
+]
