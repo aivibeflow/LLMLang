@@ -27,6 +27,11 @@ from unified_stdlib_vector_e2e import (
 
 SCOPED_COMMAND = "command_dispatch_current"
 TEMPLATE = DRAFT / "src/library/named_function_text/scoped_command_projector.rs"
+RUST_LITERALS_AND_COMMENTS = re.compile(
+    rb'''//[^\r\n]*|/\*.*?\*/|[bc]?r(?P<hashes>\#*)".*?"(?P=hashes)'''
+    rb"""|[bc]?"(?:\\.|[^"\\])*"|b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\r\n])'""",
+    re.DOTALL,
+)
 
 
 def binding(tables, name, scope):
@@ -58,10 +63,12 @@ os.execvp({rustc!r}, [{rustc!r}, *arguments])
 
 def emitted_item(compiled, symbol):
     """Extract the exact public item from the ordinary translation unit."""
-    head, = re.finditer(rb"\bpub fn " + symbol.encode() + rb"\s*\(", compiled)
-    token = re.compile(rb'''b?"(?:\\[\s\S]|[^"\\])*"|b?'(?:\\[\s\S]|[^'\\])*'|[{}]''')
+    # The command embeds the projector in a byte literal. Scan code while
+    # preserving offsets into the exact bytes passed to rustc.
+    code = RUST_LITERALS_AND_COMMENTS.sub(lambda match: b" " * len(match[0]), compiled)
+    head, = re.finditer(rb"\bpub fn " + symbol.encode() + rb"\s*\(", code)
     depth = 0
-    for match in token.finditer(compiled, head.end()):
+    for match in re.compile(rb"[{}]").finditer(code, head.end()):
         if match[0] == b"{":
             depth += 1
         if match[0] == b"}":
@@ -235,6 +242,7 @@ def verify_scoped_command(client, work, builtin, stdlib, captured):
     check_symbols(expected, projector, tables, package_tables(client, "stdlib"), baseline["build_inputs"])
     print(f"Captured {len(expected)} Rust source bytes for {projector['implHash']}", flush=True)
     publication = author_dispatch(client, projector, links, expected, tables)
+    print(f"Published scoped command {publication['version_hash']}", flush=True)
     receipts = {}
     for level in (0, 3):
         built = build(client, publication, level)

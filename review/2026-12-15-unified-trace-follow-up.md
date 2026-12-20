@@ -80,3 +80,26 @@ finding P2-17 remains a separate conversion limit. The [converter](../draft/src/
 refuses a cross-package direct pin when the owner's publication cannot
 resolve that implementation. The regression does not authorize name
 substitution or a new migration rule.
+
+## HTTP parser lifetime and archived comparison admission
+
+An independent review through `9978d334` checked the source-location
+reset for both HTTP request paths. The reset runs on the blocking worker
+before dispatch. The closures and results are sendable, while parsed
+syntax and spans live on the worker. The reviewed server, adapter and
+thread-local state retain owned data and no spans between calls. The
+paths keep the existing service lock, status and header handling. The
+single-worker regression confirms source positions restart between
+requests and still report the exact diagnostic line, column and text.
+This establishes the between-request behavior. Parsing volume inside
+one request and process isolation are separate concerns.
+[HTTP request boundary](../draft/src/server/http.rs)
+
+The same review checked the archived table-record, stdout and file-reader
+comparisons. Their server modules and inventory aggregation are test-only.
+The library validates comparison identities and refuses all three forms
+during record storage and graph admission. The respective fixtures use
+otherwise valid identities and exercise refusal in both named and linked
+graphs. These checks cover the selected paths for U141 and U142. The
+final full requirement mapping and integrity audit remain open.
+[SPG admission](../draft/src/library/spg.rs)
