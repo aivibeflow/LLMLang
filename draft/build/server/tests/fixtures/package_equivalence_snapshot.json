@@ -214,13 +214,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 3, column 28: resolved interface calls are outside this projection (slice::len is the only admitted qualified form)"
-      },
+      "body_hash": "375bbf8e9d562f310661326f5385a5868b20c108ca9aff5707899ab54ae50a33",
       "impl_hash": "0f7252112d269092bf1a4dcbe2b567191ff43bab5187be817003af2d48e00fe8",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "88440dd4594b9138a44621009355ad38bc4422fc3000a569ee07b62bdfc1efff",

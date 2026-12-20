@@ -32,6 +32,11 @@ const WRITE: &str = "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e
 const RAW: &str = "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
+/// Check the complete archived Linux File owner, cleanup, and close call.
+pub(super) fn check_archived_linux_file_owner(file: &syn::File) -> Result<()> {
+    acquisition::check_file_owner(file)
+}
+
 /// Compare the selected File operations from their historical dependency closure.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let dir = super::tests::private_state_directory();

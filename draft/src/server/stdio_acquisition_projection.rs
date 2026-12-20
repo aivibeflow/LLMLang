@@ -459,7 +459,7 @@ fn check_acquisition(
 }
 
 /// Check the generated owner, its shared getter and its exact single-release cleanup.
-fn check_file_owner(file: &File) -> Result<()> {
+pub(super) fn check_file_owner(file: &File) -> Result<()> {
     check_resource_owner(file, FILE, DISPOSE)?;
     let record = format_ident!("Record_{FILE}");
     let dispose = native::source_symbol(DISPOSE);

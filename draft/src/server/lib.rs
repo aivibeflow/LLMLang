@@ -100,6 +100,7 @@ mod framing_map_comparison;
 #[cfg(test)]
 mod framing_collection_comparison;
 mod framing_record_comparison;
+mod framing_stdout_comparison;
 #[cfg(test)]
 mod framing_enum_comparison;
 #[cfg(test)]

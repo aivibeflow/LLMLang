@@ -228,6 +228,10 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     if pairs.insert(super::framing_record_comparison::RECORD.into(), record).is_some() {
         return Err(validation("duplicate archived framing record comparison"));
     }
+    let stdout = super::framing_stdout_comparison::compare(package)?;
+    if pairs.insert(super::framing_stdout_comparison::OUTPUT.into(), stdout).is_some() {
+        return Err(validation("duplicate archived framing stdout comparison"));
+    }
     let literal = super::framing_literal_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_literal_comparison::LITERAL.into(), literal);
     let rendered_type = super::framing_type_comparison::compare(package, &bootstrap, &file)?;
@@ -273,7 +277,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 41);
+    assert_eq!(pairs.len(), 42);
     assert_eq!(
         pairs[super::framing_record_comparison::RECORD].0,
         "d7d6efe085eeb9c0023ce54b41d25e677b421396b21195c2a30e81ed0a480831"
