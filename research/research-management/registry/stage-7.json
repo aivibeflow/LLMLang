@@ -425,7 +425,8 @@
         "r67": "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md",
         "r68": "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md",
         "r69": "research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md",
-        "r70": "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md"
+        "r70": "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md",
+        "r71": "research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md"
       },
       "criteria": [
         {
@@ -509,7 +510,8 @@
             "r67",
             "r68",
             "r69",
-            "r70"
+            "r70",
+            "r71"
           ]
         },
         {
@@ -522,7 +524,8 @@
             "r67",
             "r68",
             "r69",
-            "r70"
+            "r70",
+            "r71"
           ]
         }
       ]

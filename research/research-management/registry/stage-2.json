@@ -435,7 +435,8 @@
         "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md",
         "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md",
         "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md",
-        "r9": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md"
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md"
       },
       "criteria": [
         {
@@ -465,7 +466,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         },
         {
@@ -476,7 +478,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]

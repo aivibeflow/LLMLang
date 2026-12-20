@@ -1,5 +1,7 @@
 # Compilers, backends and translation
 
+- [Real pipe EOF and close replay](RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md) compares read, EOF and close across four exact execution profiles and records host descriptor closure and missing-import refusal in WASI.
+
 - [Linked read-occurrence slice replay](RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md) checks exact optimized IR and native traces over 81 observations per seed with an independent model.
 
 - [Positioned descriptor effect replay](RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md) compares two-cursor behavior in 56 executions across four target profiles and records changed read position under both seek controls.

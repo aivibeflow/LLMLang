@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [Ordinary remote-result delivery boundary](RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md) checks real compiler reruns, positive and negative compiler availability, and refusal of an exact-digest offer. A maintained remote result admission route remains open.
+
 - [Ordinary workspace permission context](RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md) checks actual read-only observation, denied mutations, restart and exact owner receipt recovery across both stores and frontends.
 
 - [Decoded Rust crate metadata comparison](RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md) finds identical printed diagnostic views for the exact warm and clean archives while retaining the serialized metadata difference.

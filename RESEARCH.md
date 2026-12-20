@@ -3739,6 +3739,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
 - **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
+  - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
 - **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
 - **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
@@ -4092,6 +4093,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Result conformance, refinement and preservation in a returned record](research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md)
   - [RT-33 — Generic vector-tail frame obligations and an exact consuming call](research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md)
   - [RT-33 — Ordered modular obligations across disjoint parent writes](research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md)
+  - [RT-33 — Ordinary lazy split loop and separate rank checks](research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4206,6 +4208,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Tool identity in ordinary split-debug deliveries](research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md)
   - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
   - [Authorized reuse through an ordinary Bazel cache client](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md)
+  - [Ordinary Toolchain admission and retained native delivery](research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4297,6 +4300,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 cooperative cancellation and fallible cleanup on native and hosted Wasm](research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md)
   - [RT-13 — Floating-point environment scope across hosted Linux targets](research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md)
   - [Positioned I/O across two independent descriptors](research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md)
+  - [RT-13 inherited pipe EOF and descriptor release across Linux and WASI](research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4489,6 +4493,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T03 sealed native preflight for exact private helper calls](research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md)
   - [T04 sealed native preflight for masked discount omissions](research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md)
   - [T05 sealed native preflight for exact provider changes and two clients](research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md)
+  - [T06 sealed provider replacement with frozen callers](research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

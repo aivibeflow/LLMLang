@@ -1,5 +1,9 @@
 # Language design, requirements and contracts
 
+- [T06 sealed native preflight](RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md) checks ten provider replacements and two actual same-identity activations, including an indirect caller.
+
+- [Inherited live dependent edits](RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md) compares one whole call with a two-call staged route across four accepted held-out cases. Actual Guidance constrained decoding remains open.
+
 - [T05 sealed native preflight](RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md) checks ten held cross-package cases with exact client bindings and separate stale or missing dependency controls.
 
 - [T04 sealed native preflight](RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md) checks ten held cases and exposes helper-only and amount-preserving omissions in independently reviewed aggregates.

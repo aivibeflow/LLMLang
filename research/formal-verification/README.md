@@ -1,5 +1,7 @@
 # Formal verification and evidence
 
+- [Ordinary lazy split loop replay](RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md) checks four emitted loop arms and independent rank and progress controls. Separate ordinary termination and recursion obligations remain open.
+
 - [Ordinary shared state composition](RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md) checks exact mixed Bool and integer invariants against independent shared assignments and a joint-only resource limit.
 
 - [POB-025 typed copy address replay](PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md) distinguishes equal-value wrong-address behavior from the still unsupported exact direct typed slice obligations.
