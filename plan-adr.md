@@ -5567,6 +5567,20 @@ calls with a different prototype keep their existing decoding path.
 Both the named round-trip test and the native O0/O3 replay pass with
 the existing storage refusal in force.
 
+The [returning-path check](draft/src/server/file_seek_native/return_proof.rs)
+binds query `0b27238fb07c4ce603fa3cf1f383f23fafba40308864bbce640d11b0183ebfc7`
+to the complete assembled Rust, the selected layout and cleanup, and
+the exact `lseek` wrapper and primitive obligation. It partitions all
+`U64` absolute offsets, all `I64` relative offsets, and the signed
+return word. An oversized absolute offset returns `InvalidInput`
+before a descriptor read or call. Other offsets take the exact call,
+retain the descriptor, and distinguish a checked error from the
+ordered negative mapping and the nonnegative result. The replay
+rejects a changed origin or emitted receiver. It is conditional on
+the approved kernel premise for the shared file position and on the
+returning-path Rust semantics. Native artifact equivalence, termination
+and ordinary caller publication still need their own checks.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \

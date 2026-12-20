@@ -1,5 +1,7 @@
 //! Native comparison of the typed File.seek caller and its exact Linux resource closure.
 
+mod return_proof;
+
 use crate::{
     dependent_syscall, hash, native, native_constant, native_record,
     native_resource::stdio_shape,
@@ -653,6 +655,11 @@ mod tests {
             plan.item.clone(),
         )?;
         let evidence = plan.check_assembled(&file)?;
+        let proof = return_proof::prove(&plan, &file)?;
+        return_proof::check(&plan, &file, &proof)?;
+        let mut wrong_origin = proof.clone();
+        wrong_origin["paths"][0]["origin_word"] = json!(1);
+        assert!(return_proof::check(&plan, &file, &wrong_origin).is_err());
 
         let name = &plan.item.sig.ident;
         let mut changed = file.clone();
@@ -675,6 +682,7 @@ mod tests {
             }
         }
         assert!(plan.check_assembled(&changed).is_err());
+        assert!(return_proof::prove(&plan, &changed).is_err());
 
         let resource_name = format_ident!("llmlang_resource_{}", plan.layout.declaration_hash());
         let owner_module = file.items.iter().find_map(|item| match item {
@@ -736,8 +744,8 @@ mod tests {
             assert_eq!(fs::metadata(path)?.len(), 8);
         }
         println!(
-            "Typed seek caller query {} and assembled File query {}",
-            plan.evidence["query_hash"], evidence["query_hash"]
+            "Typed seek caller query {}, assembled File query {}, returning paths query {}",
+            plan.evidence["query_hash"], evidence["query_hash"], proof["query_hash"]
         );
         Ok(())
     }
