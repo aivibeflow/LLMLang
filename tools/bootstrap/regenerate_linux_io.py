@@ -24,6 +24,7 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 REVIEW = ROOT / "draft/reports/implementation-073-075-linux-transfer-review.json"
+LSEEK_REVIEW = ROOT / "draft/reports/implementation-073-075-linux-lseek-review.json"
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 OPERANDS = {
     "read": (0, "fd, buf, count"),
@@ -77,8 +78,8 @@ def author_builtin(client, reviewed):
     return result
 
 
-def author_syscalls(client, builtin, review):
-    """Publish the six reviewed bodies after replaying their exact conditional premises."""
+def author_syscalls(client, builtin, review, seek_review):
+    """Publish the reviewed returning wrappers and check each conditional premise."""
     staged = apply(client, create(client, "syscalls"), "retain-builtin", [
         PLAIN,
         {"op": "put_import", "library": "builtin", "type": "native_package", "version": builtin["version_hash"]},
@@ -88,25 +89,56 @@ def author_syscalls(client, builtin, review):
     transfers = {name: row["unified_candidate"] for name, row in review["transfers"].items()}
     reviewed = transfers | review["descriptors"]
     require(set(reviewed) == set(OPERANDS), "reviewed Linux operation membership differs")
+    seek = seek_review["wrapper"]
+    require(seek_review["builtin"]["version_hash"] == builtin["version_hash"]
+            and seek_review["builtin"]["imports"] == builtin["imports"], "lseek requires the exact raw publication")
+    for name, signature, source in (
+        ("wrong_offset", seek["signature"].replace("offset: I64", "offset: U64"),
+         "{ builtin::syscall(8, fd, offset, whence) }"),
+        ("wrong_number", seek["signature"], "{ builtin::syscall(9, fd, offset, whence) }"),
+        ("wrong_selector", seek["signature"], "{ builtin::syscall(8, whence, offset, fd) }"),
+    ):
+        refused = apply(client, staged, name, [PLAIN, *linux_function("syscalls", name, signature, source)], succeeds=False)
+        require(refused["code"] in ("InvalidArguments", "ValidationFailed"), f"wrong lseek body reached staging: {refused}")
+    require(client.call("inspect_workspace", {"workspace_id": staged["workspace_id"]})["revision"] == staged["revision"],
+            "a rejected lseek body changed the workspace")
     operations = [PLAIN]
     for name, (number, args) in OPERANDS.items():
         operations.extend(linux_function(
             "syscalls", name, reviewed[name]["signature"], f"{{ builtin::syscall({number}, {args}) }}",
         ))
+    operations.extend(linux_function("syscalls", "lseek", seek["signature"], "{ builtin::syscall(8, fd, offset, whence) }"))
     staged = apply(client, staged, "author-syscalls", operations)
     checked = client.call("verify_workspace", scope(staged))["report"]
     require(checked["ok"] and checked["report"]["status"] == "ASSUMPTIONS_RECORDED",
             "the Linux syscall wrappers require their recorded primitive assumptions")
     evidence = checked["report"]["ordinary_transfers"]
     identities = {}
-    for name in OPERANDS:
+    for name in (*OPERANDS, "lseek"):
         implementation = staged["identities"][name]
         checked_call = evidence[implementation]
         correspondence = checked_call["correspondence"]
-        catalog = review["proposed_catalog" if name in transfers else "descriptor_catalog"]["digest"]
+        if name == "lseek":
+            catalog = seek_review["candidate_catalog"]["digest"]
+            comparison = seek["comparison"]["impl_hash"]
+            primitive_obligation = seek["ordinary"]["primitive_obligation"]
+            require(implementation == seek["ordinary"]["impl_hash"]
+                    and staged["identities"]["lseek_api"] == seek["interface_hash"]
+                    and checked_call["obligation_hash"] == primitive_obligation["obligation_hash"]
+                    and correspondence["verification_context_hash"] == primitive_obligation["verification_context_hash"],
+                    "lseek changed the reviewed implementation, interface or primitive edge")
+            seek_rule, = seek_review["candidate_catalog"]["contract_rules"].values()
+            source = seek_rule["predicate"]["syscall_boundary"]
+            require(correspondence["conditional_seek"] == {
+                "historical_rule_hash": seek_review["historical"]["rule"]["ruleHash"],
+                "assumptions": source["assumptions"], "rule": source["entry"],
+            }, "lseek changed the conditional kernel premise")
+        else:
+            catalog = review["proposed_catalog" if name in transfers else "descriptor_catalog"]["digest"]
+            comparison = reviewed[name]["implementation_hash"]
         require(checked_call["status"] == "CONDITIONAL"
                 and correspondence["catalog_digest"] == catalog
-                and correspondence["reviewed_implementation_hash"] == reviewed[name]["implementation_hash"],
+                and correspondence["reviewed_implementation_hash"] == comparison,
                 f"{name}: missing exact conditional correspondence")
         identities[name] = {
             "status": checked_call["status"],
@@ -241,16 +273,72 @@ def check_stdio_exports(exports):
     require(set(exports) == expected, "regenerated Linux stdio exports differ")
 
 
+def compile_witness(work, built, level, name, program):
+    """Link a native consumer against the exact restored Rust library."""
+    source = work / f"{name}-{level}.rs"
+    executable = source.with_suffix("")
+    library = work / f"librestored_{name}_{level}.rlib"
+    shutil.copyfile(built["artifact"], library)
+    source.write_text(program, encoding="utf-8")
+    compiled = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
+        "-C", f"opt-level={level[1:]}", str(source), "--extern", f"restored={library}",
+        "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    require(compiled.returncode == 0, f"{level}: {name} witness compilation failed: {compiled.stderr!r}")
+    return executable
+
+
+def observe_lseek(work, built, level):
+    """Check bounded kernel outcomes and the shared open-file description."""
+    lseek = built["exports"]["syscalls.lseek"]
+    executable = compile_witness(work, built, level, "lseek", f"""
+use restored::{lseek} as lseek;
+use std::fs::OpenOptions;
+use std::io::{{Seek, SeekFrom, Write}};
+use std::os::fd::AsRawFd;
+use std::os::unix::net::UnixStream;
+
+fn main() {{
+    let path = std::env::args_os().nth(1).unwrap();
+    let mut file = OpenOptions::new().create_new(true).read(true).write(true).open(path).unwrap();
+    file.write_all(b"01234567").unwrap();
+    let mut alias = file.try_clone().unwrap();
+    let fd = file.as_raw_fd() as u32;
+    let set = lseek(fd, 3, 0).unwrap();
+    let shared = alias.stream_position().unwrap();
+    let current = lseek(fd, -2, 1).unwrap();
+    let end = lseek(fd, -1, 2).unwrap();
+    let beyond = lseek(fd, 64, 0).unwrap();
+    assert_eq!(alias.seek(SeekFrom::Current(0)).unwrap(), 64);
+    let size = file.metadata().unwrap().len();
+    let negative = lseek(fd, -1, 0).unwrap();
+    let minimum = lseek(fd, i64::MIN, 1).unwrap();
+    let invalid_whence = lseek(fd, 0, 99).unwrap();
+    assert_eq!(alias.stream_position().unwrap(), 64);
+    let invalid_fd = lseek(u32::MAX, 0, 0).unwrap();
+    let (socket, _peer) = UnixStream::pair().unwrap();
+    let unseekable = lseek(socket.as_raw_fd() as u32, 0, 0).unwrap();
+    println!("{{:?}}", [set, shared as i64, current, end, beyond, size as i64,
+        negative, minimum, invalid_whence, invalid_fd, unseekable]);
+}}
+""")
+    observed = subprocess.run([executable, work / f"seek-file-{level}"], capture_output=True, timeout=15)
+    require((observed.returncode, observed.stderr) == (0, b""), f"{level}: lseek witness failed: {observed}")
+    expected = {"set": 3, "shared_position": 3, "current_negative": 1, "end_negative": 7,
+                "past_end": 64, "size": 8, "negative_result": -22, "minimum_offset": -22,
+                "invalid_whence": -22, "invalid_fd": -9, "socket": -29}
+    returns = json.loads(observed.stdout)
+    require(returns == list(expected.values()), f"{level}: lseek observations differ: {returns}")
+    return dict(zip(expected, returns, strict=True))
+
+
 def observe_stderr(work, built, level):
     """Exercise stderr acquisition and consuming close in the restored library."""
     exports = built["exports"]
     stderr, write_all, close = (exports[f"stdlib.io.{name}"] for name in ("stderr", "write_all", "close"))
     message = "restored Linux stderr\n"
-    source = work / f"stderr-{level}.rs"
-    executable = source.with_suffix("")
-    library = work / f"librestored_{level}.rlib"
-    shutil.copyfile(built["artifact"], library)
-    source.write_text(f"""
+    executable = compile_witness(work, built, level, "stderr", f"""
 use restored::{{{stderr} as stderr, {write_all} as write_all, {close} as close}};
 extern "C" {{ fn fcntl(fd: i32, command: i32, ...) -> i32; }}
 
@@ -279,13 +367,7 @@ fn main() {{
     }}
     assert_eq!(descriptor_flags(STDERR), original_flags);
 }}
-""", encoding="utf-8")
-    compiled = subprocess.run([
-        os.environ.get("RUSTC", "rustc"), "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
-        "-C", f"opt-level={level[1:]}", str(source), "--extern", f"restored={library}",
-        "-o", str(executable),
-    ], capture_output=True, timeout=60)
-    require(compiled.returncode == 0, f"{level}: stderr witness compilation failed: {compiled.stderr!r}")
+""")
     written = subprocess.run([executable], capture_output=True, timeout=15)
     require((written.returncode, written.stdout, written.stderr) == (0, b"", message.encode()),
             f"{level}: restored stderr capture differs: {written}")
@@ -300,11 +382,11 @@ fn main() {{
     }
 
 
-def author(server, state, store, archives, review):
+def author(server, state, store, archives, review, seek_review):
     """Author the three packages and return their selected identities and build inputs."""
     with session(server, state, store) as client:
         builtin = author_builtin(client, review["descriptor_catalog"])
-        syscalls, implementations = author_syscalls(client, builtin, review)
+        syscalls, implementations = author_syscalls(client, builtin, review, seek_review)
         stdlib = author_stdio(client, syscalls, review)
         publications = {}
         history = {}
@@ -329,7 +411,7 @@ def author(server, state, store, archives, review):
 
 def replay(server, state, store, paths, receipt):
     """Import the generated bytes into an empty catalog and replay every native receipt."""
-    observations = {}
+    observations = {level: {} for level in ("O0", "O3")}
     witness = state.parent / f"{store}-stdio-witness"
     witness.mkdir()
     with session(server, state, store) as client:
@@ -346,21 +428,24 @@ def replay(server, state, store, paths, receipt):
                 built = build(client, publication, level == "O3", recorded)
                 require(built["build_inputs"] == recorded, f"{name}: cold {level} receipt changed")
                 require(built["exports"] == publication["exports"], f"{name}: cold {level} exports changed")
+                if name == "syscalls":
+                    observations[level]["lseek"] = observe_lseek(witness, built, level)
                 if name == "stdlib":
-                    observations[level] = observe_stderr(witness, built, level)
+                    observations[level].update(observe_stderr(witness, built, level))
     return observations
 
 
 def regenerate(server, output):
     """Compare publication bytes and replay receipts before exposing the generated archives."""
     review = json.loads(REVIEW.read_text(encoding="utf-8"))
+    seek_review = json.loads(LSEEK_REVIEW.read_text(encoding="utf-8"))
     require(review["target"] == "linux-x86_64", "reviewed Linux target differs")
     require(not output.exists(), f"output already exists: {output}")
     with TemporaryDirectory(dir=output.parent, prefix=".linux-io-") as directory:
         work = Path(directory)
         generated = work / "generated"
-        first, file_history = author(server, work / "file-author", "file", generated / "packages", review)
-        second, sqlite_history = author(server, work / "sqlite-author", "sqlite", work / "second-packages", review)
+        first, file_history = author(server, work / "file-author", "file", generated / "packages", review, seek_review)
+        second, sqlite_history = author(server, work / "sqlite-author", "sqlite", work / "second-packages", review, seek_review)
         require(first == second, "File and SQLite authoring produced different publication content or build inputs")
         restored = {}
         for name in first["publications"]:
@@ -372,10 +457,11 @@ def regenerate(server, output):
         native = {store: replay(server, work / f"{store}-cold", store, restored, first)
                   for store in ("file", "sqlite")}
         require(native["file"]["O0"] == native["file"]["O3"] == native["sqlite"]["O0"] == native["sqlite"]["O3"],
-                "cold stderr observations differ by backend or optimization")
+                "cold Linux I/O observations differ by backend or optimization")
         first["schema"] = "llmlang-linux-io-regeneration/v2"
         first["target"] = TARGET
         first["review_sha256"] = hashlib.sha256(REVIEW.read_bytes()).hexdigest()
+        first["lseek_review_sha256"] = hashlib.sha256(LSEEK_REVIEW.read_bytes()).hexdigest()
         first["stdlib_source_sha256"] = {
             name: hashlib.sha256((STDLIB_ARCHIVE / name).read_bytes()).hexdigest()
             for name in STDLIB_SOURCE_FILES

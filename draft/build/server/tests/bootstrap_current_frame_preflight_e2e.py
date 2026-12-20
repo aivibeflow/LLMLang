@@ -1,0 +1,244 @@
+"""Replay the archived run_frame preflight against authenticated current Linux I/O."""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+
+from mcp_e2e import DRAFT, local
+from unified_duplicates_e2e import create, session
+from unified_size_spelling_e2e import apply
+
+COMPILER = "bootstrap_rust_compiller"
+RUN_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
+VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
+RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
+EMPTY = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+TARGET = {"arch": "x86_64", "os": "linux"}
+IO = ["stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stdout", "stdlib.io.write_all"]
+
+
+def archived_source():
+    """Recover the entire frame body and update only its admitted size-type spelling."""
+    package = DRAFT / "packages" / COMPILER
+    functions = json.loads((package / "functions.json").read_text())
+    signatures = json.loads((package / "function_signatures.json").read_text())
+    frame, = (row for row in functions if row["implHash"] == RUN_FRAME)
+    signature, = (row for row in signatures if row["functionSignatureHash"] == frame["functionSignatureHash"])
+    assert signature["functionSignatureContent"] == "() -> U8"
+    assert {key: frame[key] for key in TARGET} == TARGET and frame["providedContractHash"] == EMPTY
+    source = frame["canonicalBody"]
+    calls = re.findall(r'\bcall\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"', source)
+    assert calls == [(pin, EMPTY) for pin in (VALIDATOR, VALIDATOR, RENDERER, RENDERER, VALIDATOR, RENDERER)]
+    return re.sub(r"\bUsize\b", "USize", source)
+
+
+def import_receipt(client, root, receipt):
+    """Check the receipt's archived file digests and independently authenticate its package identities."""
+    for name in ("builtin", "syscalls", "stdlib"):
+        publication = receipt["publications"][name]
+        path = root / "packages" / name
+        for filename, checksum in publication["archive_files"].items():
+            assert sha256((path / filename).read_bytes()).hexdigest() == checksum, (name, filename)
+        imported = client.call("import_package", {"path": str(path)})
+        assert all(imported[key] == publication[key] for key in ("version_hash", "imports")), (name, imported)
+    return client.call("inspect_spg", {"package_name": "stdlib", "mode": "raw"})["tables"]
+
+
+def retain_types(client, workspace, tables):
+    """Retain the selected stdlib's nominal declarations without reconstructing historical types."""
+    wanted = {"stdlib.FileAccess", "stdlib.IoError", "stdlib.ReadOutcome"}
+    enums = [row for row in tables["constants"].values() if row["name"] in wanted]
+    assert {row["name"] for row in enums} == wanted
+    expected = {}
+    operations = []
+    for row in enums:
+        name = row["name"]
+        local_id = name.rsplit(".", 1)[1]
+        enum = row["canonicalDeclaration"]["enumeration"]
+        operations.append({
+            "op": "put_enum", "id": local_id, "name": name,
+            "copy_policy": "forbidden" if enum.get("copyForbidden") else "copyable",
+            "variants": [{"payload": [], **variant} for variant in enum["variants"]],
+        })
+        expected[local_id] = row["constantHash"]
+    workspace = apply(client, workspace, "retained-enums", operations)
+    assert workspace["identities"] == expected
+
+    records = {}
+    operations = []
+    for row in tables["structures"].values():
+        declaration = row["canonicalDeclaration"]
+        name = declaration["name"].rsplit(".", 1)[1]
+        if name not in ("File", "TransferError"):
+            continue
+        fields = []
+        for field in declaration["fields"]:
+            kind = field["kind"]
+            shape = {"constant_hash": kind["constantHash"]} if "constantHash" in kind else kind["scalar"]
+            fields.append({"name": field["name"], "type": shape})
+        operations.append({
+            "op": "put_structure", "id": name, "name": declaration["name"],
+            "copy_policy": declaration["copyPolicy"], "fields": fields,
+            "parents": declaration.get("parents", []),
+            **{key: declaration[key] for key in ("cleanup", "resource") if key in declaration},
+        })
+        records[name] = row["structImplHash"]
+    assert set(records) == {"File", "TransferError"}
+    workspace = apply(client, workspace, "retained-records", operations)
+    assert workspace["identities"] == records
+    return workspace, records
+
+
+def retain_interfaces(client, workspace, tables):
+    """Stage the exact read contract and save the write prototype for a missing-declaration control."""
+    interfaces = {row["name"]: row for row in tables["interfaces"].values() if row["name"] in IO}
+    assert set(interfaces) == set(IO)
+    declarations = []
+    expected = {}
+    for name in IO:
+        interface = interfaces[name]
+        contract = interface["publicContractHash"]
+        contract_id = f"contract_{contract}"
+        if contract_id not in expected:
+            rules = [
+                {"kind": row["kind"], "predicate": row["predicate"]["expression"]}
+                for row in tables["contract_rules"].values() if row["contractHash"] == contract
+            ]
+            declarations.append({"op": "put_contract", "id": contract_id, "rules": rules})
+            expected[contract_id] = contract
+        local_id = name.rsplit(".", 1)[1]
+        signature = tables["function_signatures"][interface["functionSignatureHash"]]["functionSignatureContent"]
+        declarations.append({"op": "put_interface", "id": local_id, "name": name,
+                             "signature": signature, "public_contract": local(contract_id)})
+        expected[local_id] = interface["interfaceHash"]
+    write = declarations.pop()
+    assert write["id"] == "write_all"
+    write["public_contract"] = expected[write["public_contract"]["local"]]
+    workspace = apply(client, workspace, "retained-io-before-write", declarations)
+    assert workspace["identities"] == {key: pin for key, pin in expected.items() if key != "write_all"}
+    return workspace, interfaces, write
+
+
+def expect_refusal(client, workspace, key, source, message, *, code="ValidationFailed"):
+    """Require an atomic authoring refusal and return the scoped diagnostic."""
+    address = {"workspace_id": workspace["workspace_id"]}
+    before = client.call("inspect_workspace", address)
+    raw_before = client.call("inspect_spg", {**address, "mode": "raw"})["tables"]
+    assert before["revision"] == workspace["revision"] and not before["exports"]
+    assert not raw_before["functions"] and not raw_before["bindings"]
+    error = apply(client, workspace, key, [{
+        "op": "put_function", "id": "run_frame", "signature": "() -> U8",
+        "canonical_body": source, "provided_contract": EMPTY, **TARGET,
+    }], succeeds=False)
+    assert error["code"] == code and message in error["message"], error
+    assert client.call("inspect_workspace", address) == before
+    assert client.call("inspect_spg", {**address, "mode": "raw"})["tables"] == raw_before
+    return error.get("verification", {}).get("compiler_frame_io")
+
+
+def check_report(report, publication, interfaces, records, tables):
+    """Compare the exact conditional requirements and replayed provider bindings to the receipt."""
+    assert report is not None
+    assert report["stdlib_version"] == publication["version_hash"]
+    for name, requirement in zip(IO, report["requirements"], strict=True):
+        interface = interfaces[name]
+        assert requirement == {
+            "package_slot": "stdlib", "qualified_interface": name,
+            "required_interface_hash": interface["interfaceHash"],
+            "required_contract_hash": interface["publicContractHash"],
+            "function_signature_hash": interface["functionSignatureHash"],
+        }, requirement
+    dispatch = report["dispatch"]
+    for name, pin in [("validator", VALIDATOR), ("renderer", RENDERER)]:
+        assert dispatch[name] == {
+            "reference": {"impl_hash": pin, "required_contract_hash": EMPTY},
+            "status": "MISSING_UNIFIED_PROVIDER",
+        }, dispatch
+    evidence = report["provider_evidence"]
+    assert evidence["status"] == "CHECKED_CONDITIONAL", evidence
+    assert evidence["target"] == [TARGET["arch"], TARGET["os"]]
+    assert evidence["stdlib"] == {key: publication[key] for key in ("version_hash", "imports")}
+    assert evidence["file"] == records["File"]
+    cleanup_interface, = (row["interfaceHash"] for row in tables["interfaces"].values()
+                          if row["name"] == "stdlib.File.dispose")
+    for build in publication["build_inputs"].values():
+        cleanup, = (binding["impl_hash"] for binding in build["bindings"]
+                    if binding["interface_hash"] == cleanup_interface)
+        assert evidence["cleanup"] == cleanup, evidence
+    for name, call in zip(IO, evidence["calls"], strict=True):
+        binding = call["binding"]
+        interface = interfaces[name]
+        assert publication["exports"][name] == f"llmlang_source_{call['callee_impl_hash']}"
+        assert call["required_contract_hash"] == interface["publicContractHash"]
+        assert binding["interface"]["interface_hash"] == interface["interfaceHash"]
+        assert binding["interface"]["version_hash"] == publication["version_hash"]
+        assert {binding["target_arch"], binding["binding_arch"]} == {TARGET["arch"]}
+        assert {binding["target_os"], binding["binding_os"]} == {TARGET["os"]}
+    receive = evidence["receive_bounds"]
+    assert receive["status"] == "CHECKED_CONDITIONAL" and receive["capacity"] == 1285
+    assert receive["read_query_hash"] == evidence["read_query_hash"]
+    assert receive["arithmetic"]["termination"] == "unproved"
+    for name in ["query_hash", "stdin_ownership_query_hash", "stdout_ownership_query_hash",
+                 "read_query_hash", "read_native_query_hash", "write_all_query_hash", "write_all_native_query_hash"]:
+        assert re.fullmatch("[0-9a-f]{64}", evidence[name]), (name, evidence)
+    return evidence["query_hash"]
+
+
+def check_backend(server, directory, backend, root, receipt, source):
+    """Stage the dependency before checking the exact archived frame and its negative controls."""
+    with session(server, directory, backend) as client:
+        tables = import_receipt(client, root, receipt)
+        publication = receipt["publications"]["stdlib"]
+        workspace = apply(client, create(client, COMPILER), "pinned-stdlib", [{
+            "op": "put_import", "library": "stdlib", "type": "native_package",
+            "version": publication["version_hash"],
+        }])
+        workspace, records = retain_types(client, workspace, tables)
+        workspace, interfaces, write = retain_interfaces(client, workspace, tables)
+        assert expect_refusal(client, workspace, "missing-write", source,
+                              "requires the exact stdlib.io.write_all prototype", code="InvalidArguments") is None
+
+        workspace = apply(client, workspace, "retained-write", [write])
+        assert workspace["identities"] == {"write_all": interfaces[IO[-1]]["interfaceHash"]}
+        report = expect_refusal(
+            client, workspace, "exact-archived-frame", source,
+            "requires verified resource transfer, cleanup and validator/renderer providers",
+        )
+        query = check_report(report, publication, interfaces, records, tables)
+        for name, old, new, message in [
+            ("changed-loop", "used == limit", "used < limit",
+             "preserve exclusive bounds, progress and outcome order"),
+            ("changed-window", "used - split < 9", "used - split < 8",
+             "preserve the ordered header and both bounded record windows"),
+            ("changed-render", "helper_body , true", "helper_body , false",
+             "must preserve both validation guards"),
+        ]:
+            changed = source.replace(old, new, 1)
+            assert changed != source, name
+            assert expect_refusal(client, workspace, name, changed, message) is None
+        print(f"{backend}: exact run_frame refused, conditional I/O query {query}, four controls unchanged")
+        return query
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    parser.add_argument("receipt_directory", type=Path, help="regenerate_linux_io.py output")
+    args = parser.parse_args()
+    root = args.receipt_directory.resolve()
+    receipt = json.loads((root / "replay.json").read_text())
+    assert receipt["schema"] == "llmlang-linux-io-regeneration/v2" and receipt["target"] == TARGET
+    source = archived_source()
+    with TemporaryDirectory(prefix="bootstrap-current-frame-preflight-") as work:
+        queries = {
+            check_backend(args.server.resolve(), Path(work) / backend, backend, root, receipt, source)
+            for backend in ("file", "sqlite")
+        }
+    assert len(queries) == 1, queries
+
+
+if __name__ == "__main__":
+    main()

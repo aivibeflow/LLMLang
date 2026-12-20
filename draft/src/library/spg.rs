@@ -724,7 +724,7 @@ fn check_semantic_record(
                 {
                     return Err(invalid("functions: File transfer requires exact named Linux x86-64 source"));
                 }
-                canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
+                canonical_ast::dependent_call::check_admission(&function)?;
                 if published && canonical_ast::dependent_call::scoped_abi_reference(&function.canonical_body).is_some()
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux"))

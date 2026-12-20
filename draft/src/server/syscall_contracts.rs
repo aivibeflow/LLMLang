@@ -15,6 +15,10 @@ const UNIFIED_TRANSFER_CATALOG: &str = "0d395dec669cc85e2b8cad35177340c53a4eb211
 const UNIFIED_DESCRIPTOR_CATALOG: &str = "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7";
 const UNIFIED_IO_CATALOG: &str = "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998";
 const UNIFIED_IO_BUILTIN_VERSION: &str = "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc";
+// Exact lseek acceptance for the ordinary Linux wrapper. The reproducible
+// packet remains a candidate and does not extend general catalog loading.
+const UNIFIED_LSEEK_REVIEW: &str = "775062d446d93a654b499b455e844340b573ee70e2702b7d13257414f37952d4";
+const UNIFIED_LSEEK_CATALOG: &str = "887fc5befc0070e56980a957a80843bf77676b2c44995979b13f481feb8736fc";
 const TRUSTED_CATALOGS: &[&str] = &[
     "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
     // Binding version 40 adds the corrected native clone wrapper and its boundary.
@@ -521,6 +525,78 @@ pub(super) fn approved_descriptor(
         return Ok(Some((UNIFIED_DESCRIPTOR_CATALOG, recorded.clone())));
     }
     Ok(None)
+}
+
+/// Authorize the exact ordinary lseek correspondence under its isolated premise.
+pub(super) fn approved_lseek(
+    ordinary: &llmlang_spg::semantic_identity::SemanticFunction,
+    comparison: &llmlang_spg::semantic_identity::SemanticFunction,
+    edge: &obligations::ResolvedCall,
+    obligation: &Value,
+) -> Result<Option<(&'static str, Value)>> {
+    let Some(binding) = &edge.binding else { return Ok(None) };
+    if (ordinary.arch.as_str(), ordinary.os.as_str()) != native::LINUX_X86_64
+        || (comparison.arch.as_str(), comparison.os.as_str()) != native::LINUX_X86_64
+        || (binding.target_arch.as_str(), binding.target_os.as_str()) != native::LINUX_X86_64
+        || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != native::LINUX_X86_64
+    {
+        return Ok(None);
+    }
+    let review: Value = serde_json::from_str(include_str!("../../reports/implementation-073-075-linux-lseek-review.json"))?;
+    if hash(&review)? != UNIFIED_LSEEK_REVIEW || review["schema"] != "llmlang-linux-lseek-review/v1"
+        || review["status"] != "candidate" || review["target"] != "linux-x86_64"
+    {
+        return Err(validation("reviewed lseek packet differs from the exact accepted scope"));
+    }
+    let packet = &review["candidate_catalog"];
+    let rules = serde_json::from_value(packet["contract_rules"].clone())?;
+    let catalog = Registry::catalog(&rules)?.ok_or_else(|| validation("missing reviewed lseek catalog"))?;
+    if packet["status"] != "candidate" || packet["digest"] != UNIFIED_LSEEK_CATALOG
+        || hash(&catalog)? != UNIFIED_LSEEK_CATALOG
+    {
+        return Err(validation("reviewed lseek rule differs from the exact accepted identity"));
+    }
+
+    let wrapper = &review["wrapper"];
+    for (function, expected) in [(ordinary, &wrapper["ordinary"]), (comparison, &wrapper["comparison"])] {
+        if expected["impl_hash"] != function.impl_hash || expected["body_hash"] != function.body_hash
+            || expected["canonical_ast"] != function.canonical_body
+            || wrapper["signature_hash"] != function.function_signature_hash
+            || wrapper["provided_contract_hash"] != function.provided_contract_hash
+        {
+            return Ok(None);
+        }
+    }
+    let builtin = &review["builtin"];
+    let provider_inputs = obligations::dependent_provider_inputs(UNIFIED_IO_BUILTIN_VERSION, &json!({}))?;
+    if builtin["version_hash"] != UNIFIED_IO_BUILTIN_VERSION || builtin["imports"] != json!({})
+        || builtin["provider_inputs_hash"] != provider_inputs
+        || binding.provider_inputs_hash.as_deref() != Some(provider_inputs.as_str())
+        || builtin["binding"] != serde_json::to_value(&binding.interface)?
+        || builtin["impl_hash"] != edge.callee_impl_hash
+        || builtin["binding"]["required_contract_hash"] != edge.required_contract_hash
+        || &wrapper["ordinary"]["primitive_obligation"] != obligation
+    {
+        return Ok(None);
+    }
+
+    let recorded = &catalog["wrappers"][&comparison.impl_hash];
+    let typed = serde_json::from_value::<Entry>(recorded.clone())?;
+    if !matches!(typed, Entry::Recorded {
+        syscall, number: 8, provided_contract_hash, primitive_implementation_hash,
+        outcome: Outcome::ValueRange { min_success: i64::MIN, max_success: i64::MAX,
+            meaning: ValueMeaning::FileOffset, can_fail: true }, effects, ..
+    } if syscall == "lseek" && provided_contract_hash == ordinary.provided_contract_hash
+        && primitive_implementation_hash == edge.callee_impl_hash
+        && matches!(effects.as_slice(), [Effect::ChangeFileOffset]))
+    {
+        return Err(validation("reviewed lseek rule requires all signed words and the shared open-file offset effect"));
+    }
+    Ok(Some((UNIFIED_LSEEK_CATALOG, json!({
+        "historical_rule_hash": review["historical"]["rule"]["ruleHash"],
+        "assumptions": catalog["assumptions"],
+        "rule": recorded,
+    }))))
 }
 
 /// Recognize the conditional Linux close effect required by an affine release.
@@ -1528,6 +1604,67 @@ impl Boundaries<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accepts_only_the_exact_ordinary_lseek_provider_and_edge() -> Result<()> {
+        use llmlang_spg::semantic_identity::SemanticFunction;
+
+        let packet: Value = serde_json::from_str(include_str!("../../reports/implementation-073-075-linux-lseek-review.json"))?;
+        let wrapper = &packet["wrapper"];
+        let make = |key: &str| SemanticFunction::new(
+            wrapper["signature_hash"].as_str().unwrap(), wrapper[key]["canonical_ast"].clone(),
+            wrapper["provided_contract_hash"].as_str().unwrap(), "x86_64", "linux",
+        ).map_err(validation);
+        let ordinary = make("ordinary")?;
+        let comparison = make("comparison")?;
+        let builtin = &packet["builtin"];
+        let field = |name: &str| builtin["binding"][name].as_str().unwrap().to_owned();
+        let edge = obligations::ResolvedCall {
+            callee_impl_hash: builtin["impl_hash"].as_str().unwrap().into(),
+            required_contract_hash: field("required_contract_hash"),
+            binding: Some(obligations::ResolvedBinding {
+                target_arch: "x86_64".into(), target_os: "linux".into(),
+                binding_arch: "x86_64".into(), binding_os: "linux".into(),
+                interface: native::InterfacePin {
+                    name: field("name"), version_hash: field("version_hash"), interface_hash: field("interface_hash"),
+                    required_contract_hash: field("required_contract_hash"),
+                },
+                provider_inputs_hash: Some(builtin["provider_inputs_hash"].as_str().unwrap().into()),
+            }),
+        };
+        let obligation = &wrapper["ordinary"]["primitive_obligation"];
+        let (digest, evidence) = approved_lseek(&ordinary, &comparison, &edge, obligation)?.unwrap();
+        assert_eq!(digest, UNIFIED_LSEEK_CATALOG);
+        assert_eq!(evidence["rule"]["outcome"]["min_success"], i64::MIN);
+        assert_eq!(evidence["rule"]["outcome"]["max_success"], i64::MAX);
+        assert_eq!(evidence["rule"]["effects"], json!(["change_file_offset"]));
+        let rules = serde_json::from_value(packet["candidate_catalog"]["contract_rules"].clone())?;
+        assert!(Registry::from_rules(&rules).is_err());
+
+        let substituted = "a3".repeat(32);
+        for field in ["implementation", "version", "imports", "interface", "binding"] {
+            let mut changed = edge.clone();
+            let binding = changed.binding.as_mut().unwrap();
+            match field {
+                "implementation" => changed.callee_impl_hash = substituted.clone(),
+                "version" => binding.interface.version_hash = substituted.clone(),
+                "imports" => binding.provider_inputs_hash = Some(substituted.clone()),
+                "interface" => binding.interface.interface_hash = substituted.clone(),
+                _ => binding.binding_arch = "aarch64".into(),
+            }
+            assert!(approved_lseek(&ordinary, &comparison, &changed, obligation)?.is_none(), "accepted {field}");
+        }
+        let mut changed = ordinary.clone();
+        changed.provided_contract_hash = substituted.clone();
+        assert!(approved_lseek(&changed, &comparison, &edge, obligation)?.is_none());
+        let mut changed = comparison.clone();
+        changed.body_hash = substituted.clone();
+        assert!(approved_lseek(&ordinary, &changed, &edge, obligation)?.is_none());
+        let mut changed = obligation.clone();
+        changed["verification_context_hash"] = json!(substituted);
+        assert!(approved_lseek(&ordinary, &comparison, &edge, &changed)?.is_none());
+        Ok(())
+    }
 
     fn package() -> Package {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");

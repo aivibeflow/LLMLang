@@ -455,11 +455,17 @@ pub fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
 }
 
 /// Admit only the restricted ABI form, whose provider is checked separately.
-pub(crate) fn check_admission(ast: &Value) -> Result<()> {
+pub(crate) fn check_admission(function: &crate::semantic_identity::SemanticFunction) -> Result<()> {
+    let ast = &function.canonical_body;
     if scoped_abi_reference(ast).is_some()
         && ast["body"]["statements"][0]["value"]["arguments"][0]["value"] == "8"
+        && (function.impl_hash != "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f"
+            || function.body_hash != "59f85c80ec89074f4f1fc83ecef8f890a4285d5714a0f8d659c68f3c45e6a5fc"
+            || function.function_signature_hash != "68bab3ae71ec76c8a61fdb25956a2e124c949cd0756eb23f5f2c41994da85d3f"
+            || function.provided_contract_hash != "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux"))
     {
-        return Err(invalid("scoped Linux lseek ABI is available only for comparison"));
+        return Err(invalid("scoped Linux lseek ABI requires the exact reviewed function"));
     }
     let dependent = ast["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
         .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<") || name == "ScopedCString");
@@ -530,7 +536,31 @@ mod tests {
         for published in [false, true] {
             let refused = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
                 "functions", &function.impl_hash, &row, published).unwrap_err();
-            assert!(refused.to_string().contains("scoped Linux lseek ABI is available only for comparison"));
+            assert!(refused.to_string().contains("scoped Linux lseek ABI requires the exact reviewed function"));
+        }
+
+        let packet: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../reports/implementation-073-075-linux-lseek-review.json"
+        )).unwrap();
+        let wrapper = &packet["wrapper"];
+        let signature = wrapper["signature_hash"].as_str().unwrap();
+        let contract = wrapper["provided_contract_hash"].as_str().unwrap();
+        let ast = &wrapper["ordinary"]["canonical_ast"];
+        let exact = SemanticFunction::new(signature, ast.clone(), contract, "x86_64", "linux").unwrap();
+        let exact_row = serde_json::to_value(&exact).unwrap();
+        let wrong_contract = "cd".repeat(32);
+        for published in [false, true] {
+            crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+                "functions", &exact.impl_hash, &exact_row, published).unwrap();
+            for (contract, os) in [(contract, "windows"), (wrong_contract.as_str(), "linux")] {
+                let admission = SemanticFunction::new(signature, ast.clone(), contract, "x86_64", os)
+                    .and_then(|changed| {
+                        let row = serde_json::to_value(&changed).unwrap();
+                        crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+                            "functions", &changed.impl_hash, &row, published)
+                    });
+                assert!(admission.is_err());
+            }
         }
     }
 

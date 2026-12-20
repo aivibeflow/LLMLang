@@ -161,6 +161,22 @@ pub(super) fn ordinary_review(
     let (obligation_hash, row) = obligations::compatibility_row(&package.manifest,
         &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
     )?;
+    if matches!(call.arguments[0], Operand::Literal { value: 8 }) {
+        let Some((catalog_digest, seek)) = super::syscall_contracts::approved_lseek(
+            ordinary, &comparison, edge, &row,
+        )? else { return Ok(None) };
+        let mut evidence = json!({
+            "status": "CONDITIONAL",
+            "catalog_digest": catalog_digest,
+            "ordinary_implementation_hash": ordinary.impl_hash,
+            "reviewed_implementation_hash": comparison.impl_hash,
+            "primitive_obligation_hash": obligation_hash,
+            "verification_context_hash": row["verification_context_hash"],
+            "conditional_seek": seek,
+        });
+        evidence["query_hash"] = json!(hash(&("llmlang-ordinary-lseek-correspondence/v1", &evidence, edge))?);
+        return Ok(Some(evidence));
+    }
     let comparison_row = serde_json::to_value(&comparison)?;
     if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 72 | 257 }) {
         let Some((catalog_digest, descriptor)) = super::syscall_contracts::approved_descriptor(

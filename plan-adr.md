@@ -3861,6 +3861,19 @@ The inventory records BodyHash
 `764795de75ce70ae0d14472958dc8e045928c4e2d0d6899008bb0167c6b5d20f`
 for `55968948…`.
 
+The [current frame preflight](draft/build/server/tests/bootstrap_current_frame_preflight_e2e.py)
+authenticates the regenerated builtin, syscalls and stdlib package files,
+checks their exact import maps and retains the selected stdlib declarations
+before staging the archived source. File and SQLite produce the same
+conditional I/O query
+`e123075877162584f7e72c02807134f8763115bd074af5a558a6c31b3583080e`
+against the syscalls VersionHash `5740ad6a…`. The report checks all four
+selected stdlib interfaces and the private File cleanup from both native
+receipts. It reports the archived validator and renderer pins as missing
+active providers. Both stores preserve the workspace revision, raw SPG
+tables and exports through the exact refusal and four source or
+declaration controls.
+
 ### Current compiler cold self-projection boundary (128, 149)
 
 Stage 0 was built offline from `git archive 74af9266 draft` into an
@@ -4418,10 +4431,11 @@ fails validation.
 ### Regeneration of the reviewed Linux package closure
 
 The [current-authoring recipe](tools/bootstrap/regenerate_linux_io.py)
-recreates the four registered `builtin` wrappers and the six reviewed
+recreates the four registered `builtin` wrappers and seven reviewed
 `syscalls` interfaces through MCP. It takes the prototype and approval
-identities from the [review packet](draft/reports/implementation-073-075-linux-transfer-review.json)
-and requires a conditional correspondence report for each syscall.
+identities from the [I/O review](draft/reports/implementation-073-075-linux-transfer-review.json)
+and the separate [lseek review](draft/reports/implementation-073-075-linux-lseek-review.json).
+Each syscall requires a conditional correspondence report.
 The same recipe builds the Linux `stdlib` subset used by the compiler's
 standard-stream path. It recreates the File and TransferError
 declarations, restamps the selected archived stdio bodies and binds
@@ -5293,8 +5307,8 @@ A scripted raw provider runs the emitted caller and veneer at O0 and O3
 for 18 cases per build. The cases cover the absolute offset limit,
 negative offsets, no call after rejecting an oversized offset, the exact
 arguments and padding, the caller's error mappings and its fallback.
-The comparison binds the historical edges and keeps the active lseek
-binding outside publication.
+The comparison binds the historical edges. The active kernel veneer
+uses the separate review described below.
 
 The scoped ABI comparison also derives the exact Linux x86-64 operand
 shape for syscall 8 from an ordinary tail call. It checks the descriptor
@@ -5319,8 +5333,23 @@ identities under the regenerated builtin. The independent
 [projection checker](tools/check_syscall_projections.py) reconstructs
 the packet with candidate catalog digest
 `887fc5befc0070e56980a957a80843bf77676b2c44995979b13f481feb8736fc`.
-The packet is evidence for the selected provider. The stored candidate
-retains its separate identity from production registry selection.
+The packet retains its identity as the input to an explicit registry
+decision. The scoped provider check matches both ASTs, the exact builtin
+publication and selected implementation, empty provider imports and the
+complete compatibility obligation. It accepts the recorded conditional
+Linux kernel rule for this wrapper only.
+
+The regenerated `syscalls` VersionHash is
+`5740ad6ac92ab064dd72a45b9bd62bd767c55bd82beedb8b32e9c6b8eb421afe`.
+File and SQLite at O0 and O3 restore and exercise the exact active
+veneer. The Linux witness observes SET, CUR and END results and an
+alias sharing the same offset. It seeks beyond EOF and observes the
+original file size. Negative positions, `I64::MIN` and an invalid
+origin produce `EINVAL` on the test file. An invalid descriptor
+produces `EBADF` and a socket produces `ESPIPE`. The stdlib package
+keeps its VersionHash while its import record and build receipts bind
+the new syscalls publication. Active `stdlib.io.seek` still requires
+its own caller and ownership evidence.
 
 #### Archived Darwin seek comparison (018)
 
