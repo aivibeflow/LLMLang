@@ -36,7 +36,7 @@ def author(log, fixture, name, body, rules):
 
 def loop_case(log, label):
     fixture = FIXTURE["loop"]
-    source = "reference" if label in ("explicit_rank", "unrecognized_ensures") else label
+    source = {"explicit_rank": "reference", "unrecognized_ensures": "straight"}.get(label, label)
     rules = list(fixture["functionalRules"])
     if label == "explicit_rank":
         rules.append(fixture["rankRule"])
@@ -69,7 +69,7 @@ def prepare_destination(name, base, workspace, subject, reference):
     key, row, runs = body_history(state, workspace, subject)
     removed = None
     added = None
-    if name != "reference_cold":
+    if name not in ("reference_cold", "retained_bad_cold"):
         removed = {"id": key, "row": tables["verification_obligations"].pop(key), "runs": runs}
         for run_key in runs:
             tables["verification_runs"].pop(run_key)
@@ -80,6 +80,15 @@ def prepare_destination(name, base, workspace, subject, reference):
         tables["verification_obligations"][id_other] = row_other
         tables["verification_runs"].update(runs_other)
         added = {"id": id_other, "row": row_other, "runs": runs_other}
+    if name == "retained_bad_stale":
+        retired_keys = [id_old for id_old, candidate in tables["verification_obligations"].items()
+                        if candidate["kind"] == "body_conformance" and id_old != key
+                        and candidate["caller_impl_hash"] in tables["functions"]]
+        retired, = retired_keys
+        added = {"retainedId": retired, "row": tables["verification_obligations"][retired],
+                 "runs": {key_run: run for key_run, run in tables["verification_runs"].items()
+                          if run["obligation_hash"] == retired}}
+        assert added["runs"] and all(run["status"] == "VERIFIED" for run in added["runs"].values())
     assert all(tables[table] == rows for table, rows in base["workspaces"][workspace]["program"]["tables"].items()
                if table not in ("verification_obligations", "verification_runs"))
     identity_tables = {table: rows for table, rows in tables.items()
@@ -101,6 +110,22 @@ def call_in_catalog(executable, root, streams, out, func):
         return None
     finally:
         stop_suite_daemon(root)
+
+
+def retained_origin(log):
+    fixture = FIXTURE["admission"]
+    workspace = log.call("create_package", {"name": fixture["package"], "language_version": FIXTURE["languageVersion"]})
+    contract = local("contract")
+    edited = log.apply(workspace, "retained-origin", [
+        version("1"), {"op": "put_contract", "id": "contract", "rules": fixture["rules"]},
+        function("retired", fixture["signature"], fixture["reference"]["canonicalBody"], contract),
+        function("subject", fixture["signature"], fixture["bad"]["canonicalBody"], contract),
+        *publish_as("subject", contract=contract),
+    ])
+    assert "identities" in edited, edited
+    log.call("verify_workspace", scope(edited))
+    log.inspect(edited)
+    return edited
 
 
 def origin_case(log, name, delete):
@@ -139,7 +164,14 @@ def admission(executable, scratch, streams, out):
         origins[subject] = (state, edited)
     reference_state, reference_edit = origins["reference"]
     reference = body_history(reference_state, reference_edit["workspace_id"], reference_edit["identities"]["subject"])
-    for name in ("reference_cold", "reference_omitted", "bad_omitted", "bad_stale"):
+    retained = out["retained_origin"] = {}
+    catalog = scratch / "retained_origin"
+    edited = call_in_catalog(executable, catalog, streams, retained, retained_origin)
+    if edited is None:
+        return
+    origins["retained"] = (json.loads((catalog / "state.json").read_bytes()), edited)
+    for name in ("reference_cold", "reference_omitted", "bad_omitted", "bad_stale",
+                 "retained_bad_cold", "retained_bad_stale"):
         record = out[name] = {}
         catalog = scratch / name
         state, edited = origins[name.split("_")[0]]

@@ -3,29 +3,70 @@
   "loop": {
     "package": "termination_admission_loop",
     "signature": "(n: U8) -> U8",
-    "functionalRules": [{"kind": "ensures", "predicate": "result == 0"}],
-    "rankRule": {"kind": "decreases", "predicate": "remaining"},
-    "opaqueRule": {"kind": "ensures", "predicate": "terminates(n)"},
+    "functionalRules": [
+      {
+        "kind": "ensures",
+        "predicate": "result == 0"
+      }
+    ],
+    "rankRule": {
+      "kind": "decreases",
+      "predicate": "remaining"
+    },
+    "opaqueRule": {
+      "kind": "ensures",
+      "predicate": "terminates(n)"
+    },
     "bodies": {
-      "reference": {"canonicalBody": "{ let mut remaining: U8 = n; while remaining > 0u8 { remaining = remaining - 1u8; } remaining }"},
-      "stutter": {"canonicalBody": "{ let mut remaining: U8 = n; while remaining > 0u8 { remaining = remaining; } remaining }"},
-      "wrong_exit": {"canonicalBody": "{ let mut remaining: U8 = n; while remaining > 0u8 { remaining = remaining - 1u8; } 1u8 }"},
-      "straight": {"canonicalBody": "{ 0u8 }"}
+      "reference": {
+        "canonicalBody": "{ let mut remaining: U8 = n; while remaining > 0u8 { remaining = remaining - 1u8; } remaining }"
+      },
+      "stutter": {
+        "canonicalBody": "{ let mut remaining: U8 = n; while remaining > 0u8 { remaining = remaining; } remaining }"
+      },
+      "wrong_exit": {
+        "canonicalBody": "{ let mut remaining: U8 = n; while remaining > 0u8 { remaining = remaining - 1u8; } 1u8 }"
+      },
+      "straight": {
+        "canonicalBody": "{ return 0u8; }"
+      }
     }
   },
   "admission": {
     "package": "termination_admission_control",
     "signature": "(value: F64) -> F64",
     "rules": [
-      {"kind": "requires", "predicate": "bits(value) == 0x3ff0000000000000"},
-      {"kind": "ensures", "predicate": "exact(result, value)"}
+      {
+        "kind": "requires",
+        "predicate": "bits(value) == 0x3ff0000000000000"
+      },
+      {
+        "kind": "ensures",
+        "predicate": "exact(result, value)"
+      }
     ],
-    "reference": {"canonicalBody": "{ value }"},
-    "bad": {"canonicalBody": "{ 0.0f64 }"}
+    "reference": {
+      "canonicalBody": "{ value }"
+    },
+    "bad": {
+      "canonicalBody": "{ 0.0f64 }"
+    }
   },
   "prototype": {
-    "source": ["reference", "stutter", "wrong_exit"],
-    "ranks": ["remaining", "255 - remaining"],
-    "requiredRoles": ["guard_progress", "rank_nonnegative", "rank_decrease", "functional_exit"]
+    "source": [
+      "reference",
+      "stutter",
+      "wrong_exit"
+    ],
+    "ranks": [
+      "remaining",
+      "255 - remaining"
+    ],
+    "requiredRoles": [
+      "guard_progress",
+      "rank_nonnegative",
+      "rank_decrease",
+      "functional_exit"
+    ]
   }
 }
