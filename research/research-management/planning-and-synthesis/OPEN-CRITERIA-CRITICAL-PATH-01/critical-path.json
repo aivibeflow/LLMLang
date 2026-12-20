@@ -1,0 +1,2217 @@
+{
+  "baseline": "494f15f044b8891d0c5ab8ad81bb7a3151a5b665",
+  "research_tree": "6e171e172f35de82e9d372f715bfca91728c2575",
+  "scope": "All open at exact pinned registry; no statuses changed. Scoped required-evidence dependencies, not unconditional schedule barriers or automatic closures.",
+  "definitions": {
+    "categories": {
+      "environment": "Qualified tools/hardware/model/service is the named next gate; availability may not be established.",
+      "research": "Evidence work runnable on at least one scoped hook, or downstream evidence aggregation; not entire closure ready.",
+      "theorem": "A formal correspondence/proof/checker/CI or trusted-chain claim is named, not necessarily executable here.",
+      "product": "Maintained path or feature is the immediate gate; observed absence is explicitly graded. No permission to build, change or waive it.",
+      "mixed": "More than one gate category or an exact runnable foothold with important held-out gates.",
+      "unknown": "No defensible prerequisite beyond criterion or cited scope; minimal preflight only.",
+      "custody": "Private benchmark boundary; authorization and isolated custody required; no content access.",
+      "metadata-only": "Identifier/status only; no content or action."
+    },
+    "basis": {
+      "observed": "Named exact report verifies the scoped statement, not current universal absence or global exhaustion.",
+      "requirement": "Inferred next criterion requirement; its availability is unverified.",
+      "criterion": "No verified shared prerequisite; explicit unknown and smallest qualifying test.",
+      "excluded": "Identifier/status accounting only."
+    },
+    "dependency": "An edge points to a particular matching prerequisite evidence subject, not global closure of the criterion, resource serialization, or approval for any change. Blank edge list does not imply ready."
+  },
+  "total_open": 67,
+  "counts_by_registry": {
+    "research/research-management/registry/model-assisted-authoring.json": 1,
+    "research/research-management/registry/stage-0.json": 2,
+    "research/research-management/registry/stage-1.json": 4,
+    "research/research-management/registry/stage-2.json": 22,
+    "research/research-management/registry/stage-3.json": 2,
+    "research/research-management/registry/stage-4.json": 1,
+    "research/research-management/registry/stage-5.json": 3,
+    "research/research-management/registry/stage-6.json": 16,
+    "research/research-management/registry/stage-7.json": 11,
+    "research/research-management/registry/synthesis.json": 5
+  },
+  "counts_by_category": {
+    "environment": 5,
+    "research": 7,
+    "mixed": 11,
+    "unknown": 11,
+    "product": 9,
+    "theorem": 18,
+    "metadata-only": 4,
+    "custody": 2
+  },
+  "counts_by_basis": {
+    "observed": 23,
+    "criterion": 11,
+    "requirement": 29,
+    "excluded": 4
+  },
+  "zero_open_registry_paths": [
+    "research/research-management/registry/archived-mvp.json"
+  ],
+  "checked_ancestry": {
+    "RT00-map": {
+      "sha": "a41d1d1c6fbdb1f99e607b7204bc10c90865ab6b",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "POB028": {
+      "sha": "cabea6ea56e9a6d4da1b7c0f8c8dea503229f8bc",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "stock-issuer": {
+      "sha": "02139082f6d07f50e8ac415a1a498292279bb439",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "ordinary-CPU": {
+      "sha": "ade8b6cddd638b32d7d49ef06fec18824cb487b2",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "RT26-wiring": {
+      "sha": "a1e1659bf65d42b77ed7fa0d26da5fe0b8a1314e",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "decoder": {
+      "sha": "05417468b14a6b2e8c987c88f29afb1b324eaaf7",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "agent-readback": {
+      "sha": "fbd4f09e73ca8dc04d18932b29c1ddc4dfc75127",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "receipt-phases": {
+      "sha": "a0761e0ce15a39a91730d39b4c0d8d5af9e69f18",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "residual-vectors": {
+      "sha": "744c78c18aaefb3d34a1b4e206988df9b9abe486",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "checked-read": {
+      "sha": "e322c1861078d9085e95a4f56c30c2432e57b682",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    },
+    "synthesis-appendix": {
+      "sha": "f1d75cb0655d1dbc12253dafab40705516642905",
+      "ancestor_at_pin": true,
+      "status": "ahead"
+    }
+  },
+  "reviewed_shared_subjects": [
+    {
+      "id": "corpus-material-claim-roster",
+      "members": [
+        "corpus-claim-evidence/c3",
+        "corpus-claim-evidence/c4"
+      ],
+      "verified_hook": "corpus-claim-evidence/c3:r39",
+      "reuse": "Same exact material claim coordinates and source blobs; coverage scope reused, not scientific verdict."
+    },
+    {
+      "id": "public-workflow-case-and-receipt-subject",
+      "members": [
+        "agent-workflow-pilot/c2",
+        "agent-workflow-pilot/c3"
+      ],
+      "verified_hook": "agent-workflow-pilot/c2:r9",
+      "reuse": "Same prospectively frozen arms, starter and per-attempt sanitized telemetry; run once then independently score c3 on exact rows with holdout."
+    },
+    {
+      "id": "matched-feedback-attempts",
+      "members": [
+        "contract-feedback-trials/c2",
+        "contract-feedback-trials/c3"
+      ],
+      "verified_hook": "contract-feedback-trials/c2:r4",
+      "reuse": "Same condition roster and raw attempt identities required. Scoped report verifies the common subject model, not that six-condition new campaign is qualified."
+    }
+  ],
+  "next_nonoverlapping_blocks": [
+    {
+      "id": "A-pob-ordinary-route",
+      "criteria": [
+        "contract-corpus-routing/c3"
+      ],
+      "readiness": "Partially ready; underlying product gaps on known distinct cells",
+      "first_action": "Freeze the whole unchanged benchmark ledger and one not-yet-evidenced normal route candidate. Use the stock capability only if its exact contract roles prove reachable. Stop the lane at the first proved unsupported required role and publish that row; do not route-around or alter production.",
+      "verify": "For each eligible subject and role, record expected assertion, actual obligation, route, exact query, positive/seeded negative independent oracle and refusal/unknown disposition. POB-028 establishes executable method, not closure; POB-025 and missing cleanup cannot be charged as already verified. A full matrix can vindicate a ready family and precisely tie blocked rows to missing capabilities. It does not make the current report sufficient to close this broad criterion.",
+      "hooks": [
+        "contract-corpus-routing/c3:r58",
+        "contract-corpus-routing/c3:r59",
+        "POB028"
+      ],
+      "does_not_share": [
+        "Isabelle heaps/host",
+        "Native agent and public starter pipeline"
+      ]
+    },
+    {
+      "id": "B-public-agent-workflow",
+      "criteria": [
+        "agent-workflow-pilot/c2",
+        "agent-workflow-pilot/c3"
+      ],
+      "readiness": "Bounded ordinary pipeline is operative; coordinated public starter and model qualification pending",
+      "first_action": "Prepare a sanitized public starter as an ordinary seeded editable workspace (not an assumed text import), one known independently valid multi-unit source+contract change, two matched source-context arms and a genuinely disjoint public holdout. Qualify both workflow settings and checks before model runs.",
+      "verify": "Bind exact model/tokenizer/tools/seed, first complete edit, native correctness, sanitized failures, paired family-level uncertainty and full attribution/costs; require distinctly administered evaluator and real effect-bearing edits. One narrowed scalar workflow or lack of cue effect is a result, not whole-study proof.",
+      "hooks": [
+        "agent-workflow-pilot/c2:r9",
+        "agent-workflow-pilot/c3:r9",
+        "agent-readback"
+      ],
+      "does_not_share": [
+        "Maintained verifier feature additions for A",
+        "Hosted upstream Isabelle environment"
+      ]
+    },
+    {
+      "id": "C-upstream-session-closure",
+      "criteria": [
+        "x64-m0-upstream-refinement/c3"
+      ],
+      "readiness": "Environment-gated; exact published input method exists",
+      "first_action": "Verify isolated runner, pinned Isabelle/tool and adequate memory/disk; use the existing ASpec-files design-spec input procedure, and qualify the next exact ASpec session case before scheduling the full already registered upstream roster.",
+      "verify": "Per exact selected session archive actual dependency graph, fresh build and terminal receipt, top theorem name/proposition, independent transitive oracle/skip and explicit axiom check; complete criterion still requires entire prescribed PC99 session roster. No new Sail/seL4 feature work or per-ELF checks.",
+      "hooks": [
+        "x64-m0-upstream-refinement/c3:r18",
+        "x64-m0-upstream-refinement/c3:r19"
+      ],
+      "does_not_share": [
+        "Stock Toolchain role or source changes",
+        "Native agent run or protected organizer data"
+      ]
+    }
+  ],
+  "registered_report_git_blobs": {
+    "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md": "32e450db700acfaea048cc2d742059d2c0738f79",
+    "research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md": "8e6d80a550a0f33eea7fdfd9bbfe1b9c7cc3630f",
+    "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md": "a6c42d83220651acb0b615c211da702462c891ad",
+    "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md": "bd20df689ba23dfd4b3d9593ba3156779d22a8ca",
+    "research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md": "fbceecf47e9054156afb607b61a90ffa530ff80e",
+    "research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md": "f7bde1b78332e9a0ee75e7c0c6a129d8089052d5",
+    "research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md": "cd41210f1713c1ef5c3da2758430bc6e929531e1",
+    "research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md": "3f479f6820a50a13471426d4b99854a1d30ce12f",
+    "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md": "82250c38bc0fbdb021821a3659a592b67890dc4a",
+    "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md": "4e6ba5b2d78bc75aaeaf346390ef207565c77798",
+    "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md": "c78222007f8acb4618aaf108b673ada83c62d0c6",
+    "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md": "2a3c3c6e21fe9cc91924442bbead9f43386a6be6",
+    "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md": "24b66c7ba2b9327a92234a4839f87beccf72ed11",
+    "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md": "537be352eef3bb6aa82849518191fc8606c76a59",
+    "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md": "97eb1351db9fcbfd236cc34a4355fcc41e89abe2",
+    "research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md": "fe77a494aa1369fa2a3a74fb45d393e43a751c7d",
+    "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md": "4a2c04803dacc4e13b6eac4618f09eda9a3002f9",
+    "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md": "5cf63ed906eaac681a42e12fcf1f08ee06ec2b99",
+    "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md": "676c35475a4390c8259b512bb202d46748b2fce8",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md": "b974490071f1836cc1d787f86978f4b5dc7a7938",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md": "64080ef00ad71dfc9e691f83929b249fae5fc3f8",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING.md": "2ac0514bb4f7c9d7cd1ac6744f37a66ab907ae2d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md": "14a67784f5baf4cc79d097c4258e22c905b3f231",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION.md": "b14d64fdb53e2cfbfc0a0b3ffc4615498d7e7d37",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB018-NEAREST-EVEN.md": "4378d4e59e62d8f6857b85a130250ec2587d6a34",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB016-CALL-PRECONDITION.md": "b782d3c3a0b8b2b8c7714581b01ac93e0611aaec",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB019-EXACT-MASS.md": "2c993d2870339a4961fad74ec0125c39f58c1ecc",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB021-WIRE-DEFAULT.md": "cf7f9cf4e83311caf05a3310b6c84439000d0223",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md": "f01698a35f15633375d6cb3ab7167e5d8a3ca17a",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB009-BOUNDED-PROGRESS.md": "e2374820aa698b9cad38dbd4b495a23a0df6b6df",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB017-DURABLE-RETRY.md": "2dcd1476e689312a101fb297dc3c6cce027774ca",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB008-SEQUENTIAL-FIFO.md": "d41186b776932ef6e807af769f5c7160da7aa332",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md": "7ff9f1abb1f6e847528ed75780d7199f0ccc04e4",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md": "1291958148198ae7acb6ef7db9ab104a9aaaf075",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERSHIP-CLEANUP.md": "e498e58b61f4b6030d10274ebe25385b773d425b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md": "715d1ef58a75bc241ebd87183ea62708891c6332",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md": "1a7608a003ff15f5c60c489b3d30d4154b77f9d4",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md": "b2a6bdeeb77e16a063b7dea355c1e0e7f76ced3b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md": "cddbc543d36f728ecd8770e88aa340c4d3a5ce4b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md": "03400c0abb9c50c29cc8e10d62677fd19c03104b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md": "6b4426474ab7d86304e19355e1ec042c4dec1304",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md": "d4dd1c9c660a1ccf149cb54aad5b5f06f3e534f9",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md": "9e0c520e29789231ff43111505d460cf6527ab74",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md": "b80c184890b41698219f3ce62c6863555c3df354",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md": "f41781d24bb9c33a425016b8c19e767a3e8e5ad0",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-001-BOUNDED-SUM.md": "c75dfaed95ff63ece68c866bba1a194099bfd8c8",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-002-FIRST-MATCH.md": "009d6660c733b1d4cf0b06d3c11e20e4467b0676",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-003-BOUNDED-SORT.md": "eebdc58e6a00da09b4e86edd2b53c5c2d606301c",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-004-REVERSAL-FRAME.md": "ef520a40c5ab05410a1002411677207c32b95ba0",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-005-TREE-ROTATION.md": "c6f7920db2844d6ee7667cb0d144fba6a041f7e9",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-020-SC-COUNTER.md": "4dea6e4a29aa2fc0129afe4ed80efda9e27e8eaa",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-027-CONDITIONAL-REASSOCIATION.md": "c580f2c10f27f70742b4397b06f2a9d85dfd6fb5",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-031-PERIODIC-PROGRESS.md": "81251b56f4aac910f41604de5cda8627f5230b57",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-032-PUBLICATION-VISIBILITY.md": "f1c609dd51847f77a536f47283e337857debf659",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-035-OVERLAPPING-QUEUE.md": "973e002dee79bb938dbcc22874227d1c677fac68",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-011-PUBLIC-OUTPUT.md": "78e8f0cdf88a3cd14821be6ab20ed3ccf1b82252",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-022-ABSTRACT-TRACE.md": "b25aeca59aa6f1e6b2397ee9a5e70542582bcb41",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-033-ORDINARY-JOURNAL.md": "aa9376a8d548c8b9935f1e25587d7b752b272c92",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-029-OWNED-BUDGET.md": "b9ea47d8c0ab71fa63b68e07af3a12f15f70d82b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-034-PUBLIC-TAG.md": "10ea6c03433f64dd8d1c6784334cd1ec53a2e93a",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-OBLIGATION-AUDIT.md": "7178b819d4ca7acacfd945eeb410833b1fe6e799",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-LINKED-COUNTDOWN.md": "3142600ba0ff694e8e6da4d634993a9285ab7807",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS.md": "c36b80e60b02382b3a092877776c8c23afd7d9e6",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md": "c6760ded45d5e6c69a7cc7cd2f478235e2cb26db",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md": "00191220333a893bb75fd2e3bfad553858deb721",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md": "1f4fe60559f21dc4792ad69788a32028b2fd74cc",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md": "3634ac43342c705b4b6a696c71566ae71d1264d3",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md": "73583a465187a1ac150e26417c23cdd774552c28",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md": "59af7dfd8f1a0cdb68b4a80fbaee38e17ad5fb0a",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md": "070a89b735c9d5c9bbc9c12cbf96b4976a004875",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md": "abdf64350d906da329b8a09c5a3a12573aa37e2f",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md": "97265e070ed6c94a56234b82fbffcfe74a8ae159",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md": "ebce9a0692cffba20dd841f575076c2e15d6db35",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md": "6391f31d7a7955f661ea1c8ba13618ccce7b066e",
+    "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md": "268341a64f7ad81c14067e211ba064e11996b9b5",
+    "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md": "5adbc7ee9038b82989d7f1465e43638104dbb3ec",
+    "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md": "e997543f7f4ffeaa75f2f1d19b922d385d2728c3",
+    "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md": "178365d8ee4e40598eda81aff6e50dfd8e0f085f",
+    "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md": "307e06e4e1c67e9d7118edd10bf2c6b32b332635",
+    "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md": "b8231040e019e1c2d9f96d469ecf07853b8a26eb",
+    "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md": "c1be711866f62c9f4c16752a3ec28dff4fb79d3f",
+    "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md": "3e2ad902d2ca09fdd86642b150e08be6cc87cfc0",
+    "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c",
+    "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md": "0b6ad63c550dc55844a9c61a5c71ec7c4b469b09",
+    "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md": "6f885e79bc0fad9d13b0bb6f93cf2acc9f8c7c2c",
+    "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md": "615412e13d15b4cc270ad17b7f1719de1c6d8c83",
+    "research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md": "947d1fa08543bae44ae229d7a5b493ca634a6833",
+    "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md": "b635e1fdf10d191583c217adbb7848d60c5840e7",
+    "research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md": "1aeb595973f377b5571a5966427435cd93802914",
+    "research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md": "b3763d113049f61942dd5dadd13363368ee2063c",
+    "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md": "9f04097567672dac185dcecaad4484b0502d8879",
+    "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md": "463b0fc434f0852366a55c445c4b708148fc4f86",
+    "research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md": "40cf5c058b6cd9a0b22b5c0b2d4000e75a027e38",
+    "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md": "b731ee41c1ed80cc87d96dff34bd0ade77e25cca",
+    "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md": "3c43272b2f9f9d18fa17dd3167a5a8efd4864afb",
+    "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md": "bb3970ac57108de0fa48175949f68857038d3bdc",
+    "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md": "9caaaf6d77ca90e2220e4323dd748c1f1f8b1b4a",
+    "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md": "2dd7dd0a974118ce9d699372c8d2fc1b74217452",
+    "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md": "c7e7792877f1fd5a5fd4588e9d95a2fde88b64e6",
+    "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md": "c4872a65f228f2781f20798887a65f56e4e94afa",
+    "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md": "724e9662d601e692b4f31da3d1af4fe3a847b392",
+    "research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md": "db117befe2e51e94324e4de7ad54c10f84ab7c21",
+    "research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md": "39c22dead9fc306af36d466ee80a9a4042c4fbfa",
+    "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md": "fa712be3b8114e21673f9dbc7f083952e28eed3c",
+    "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md": "7a687104eaf0c57ac304c02b665a8aec5feae9a8",
+    "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md": "0a634f15e9a0fb54fb181d9a0553b78c2cdf9be7",
+    "research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md": "93392074c285e1dbba6ba5189da191d1cb8df631",
+    "research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md": "79c725d5b6addfad011259c36990ab5fe0e1330f",
+    "research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md": "c4f0f1f8ee89ea0b3d633e02cac3358ae0c77abd",
+    "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md": "f063e2f4a6353b48ee29f4dacd0387fb617d50a5",
+    "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md": "352b337d27904bea9def6e770024023c5df2fd26",
+    "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md": "15d0cb87db35364514287eccffbe2c0469909f21",
+    "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md": "ee7dd2f771acbf201e5a5599dfae6021cc4d7495",
+    "research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md": "2c076ac19cf3bd6a2452d8b4e89bb068670feb4d",
+    "research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md": "9b78576a728033cb15ee522fc59072da8c61adf8",
+    "research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md": "33b53d98ae421c343697957d8bf1f56957e7421e",
+    "research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md": "f9cf623f2fc7dfdc9b81582dc2e06564e36357a5",
+    "research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md": "416f74df71115a8a8e753ff1e6ce9c3e20757f02",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md": "4a79f23e734daeaf5be6b549efd390da7041852d",
+    "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md": "0612a1fc5f7b7c2fa64aa609cad86e798c656dae",
+    "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md": "b170c35d0c170e95768f4258b8d48dd29d5858dd",
+    "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md": "979eac8beea4b4455c96d6e2f444704021ccdfeb",
+    "research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md": "bcd7ede1114dc95b5698bc1521180b0cad264238",
+    "research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md": "fbca5a245aaa4c591d4d1f16b2e1e869d9ae245b",
+    "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md": "c0c905418296c79d68fe8e2d3275ee9c6e1c86d2",
+    "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md": "f2c35ac3d89160aa1c02236f30f2e62be63a70e1",
+    "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md": "c5cd0df0b86d02fc2d71b15e3686dd70106e9cd6",
+    "research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md": "ecb62ad4b96fbd910ca94dfc2a1b5c840dc6950b",
+    "research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md": "3e1c5b844fcc2ce8339762aa37a5df71ac416576",
+    "research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md": "dee5f95120a73ac93c0e1ae1f4576535991db4a8",
+    "research/formal-verification/RT-33/RT-33-SMT-EXTERNAL-CERTIFICATE-CACHE.md": "d39d0d3f0e6f0466c9b78e167323817e76e2914c",
+    "research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md": "91957b464b0701cd9c7fe8f13591026e0721f706",
+    "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md": "cf666f201ebd5c17b7d0684738f0f43c5e748e73",
+    "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md": "5ef6ceb59fccc71777617a155a69d36269c0fab7",
+    "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md": "8aa380f4e8c8a6ac3f380a6ba18cc6cc0c76940b",
+    "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md": "d741ef0a71573fe9f44a6314f466edb926ff46d6",
+    "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md": "dd8a5b8eb2b189030fc2346cf9d7d0b0c9fe55c3",
+    "research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md": "0f441f9b3830f82b30ff9f8eb2a954da117eb9b7",
+    "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md": "f09e670a69c4f6b58523f64109eddbe501f4db9c",
+    "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md": "de26a2855dfc39bca55db481c93aca8292a07fc5",
+    "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md": "50cf03a188d914d0aa9c86c25dcd85c4d3a1c30e",
+    "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md": "0ce17e8530f8ae1e605bd52955d9d62c05aa68d6",
+    "research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md": "b47401a1573c95f556f732cfd0730d9336e05709",
+    "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md": "35cf4e709477328a04c9acb578040b52515e922a",
+    "research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md": "7843fe123eff8622dcd699b307df438c22b0b7d6",
+    "research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md": "0a4a283c81bc3788f13366c1d3752c9843106f47",
+    "research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md": "21b4a73dcf306f88996d840df4d83dd1ebaae789",
+    "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md": "8936f4e6c456e29a797a32c89065f278f99d3325",
+    "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md": "b930c9ba67715ab806969223a5df50b21f53b575",
+    "research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md": "7d53f4124042e9aa6986444cd3139b984a4ae3fe",
+    "research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md": "c1473c87d1d437fbd288ac1286b1368753bc943e",
+    "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md": "d8582236bce906d3cd916d8ef4b58af158e2d0f2",
+    "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md": "7ef0aef17b4601ccfdd91542492671b1d2faed39",
+    "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md": "6f89ae8a74a7eeee3cf48d4f46d609b15570d890",
+    "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md": "e300159fba1becc72431db6213629e82239d364b",
+    "research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md": "03d7d1c2ca89f6f36c7a5e27569e9c674fa875b9",
+    "research/toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md": "bb4eab5f7615497658b6205b27bf1f5b6748f367",
+    "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DELIVERY-CONTROLS.md": "63fe1eb7026ddc6290336149cc8a5ab645f55ca4",
+    "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+    "research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md": "c21f0e4699377570c56fa38e431681dc6ea63841",
+    "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md": "8d0b439d9de6fc07904d1d57408d7b2794fb0223",
+    "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md": "af7781e9392ae02b6a0720f6ccb5472cd1f29f38",
+    "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md": "b77d15b991d4eeb2f6b92f3a540aba9174705d90",
+    "research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md": "7a898480d7b66bf413ffd496c4908dc753e3cda1",
+    "research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md": "5bb73f6798943b35c1b72f2b08476c400af8868c",
+    "research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md": "8bd23ce25c6b88cc841c1358af35620211f7246e",
+    "research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md": "5bfdb6192ddc2faac02fe244b29a3e5d81c58776",
+    "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md": "a01918b6ef16ae74a5f78a2b99a411d0be025aad",
+    "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md": "02681aa4f5ecf4c1a1e932f1d1a6c8f464c788fe",
+    "research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md": "587555d9628d3d71fb5002d87c66f236878e68fe",
+    "research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md": "e289a73331b8db2e8bfe88636ca73c6b9e39f2d7",
+    "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md": "9527855d03ae4702122dc2737d84cc10ce0f722d",
+    "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md": "91540f312a02ec8e634e9276b8b4cffd4c87185f",
+    "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md": "7426662a80c2eb63d4a727ae99a93e7577d5468e",
+    "research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md": "0554681c6f5986eb4360886655eece08fc58ba40",
+    "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md": "e6e6cf856eceed242b724a0b3005118e841867be",
+    "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md": "6dc4e51feab4b203d01575e712b4b001c380efd3",
+    "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md": "5aaf7309b9a9d28d2f149c7254a59fddd06f4c16",
+    "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md": "b185a061daca2a08b467e677dc929d5064bfa9b0",
+    "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md": "4fd4f77735dcfecd915f2aa29e24bd60c005f2cd",
+    "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md": "43ca669f2dc131bb0bb692198553b944482ed162",
+    "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md": "3df4e2260c085a967b67b20b1696f861d079e9e1",
+    "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md": "be7376a09105a64990cbb229e2aa6f75512d14df",
+    "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md": "1c87cc5c3d170e76a6614db4aea726fdcacdbe5c",
+    "research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md": "4189133fbddccc2af319d79e4a78ba150df0970d",
+    "research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md": "f5ab58e72db0aadfa9575d0ca4f90d94a4703ef2",
+    "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md": "d5244843299ccb463a25fcdd850b53608b9d20d2",
+    "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md": "029e875398e445af597690113bc383433f59c71b",
+    "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md": "58d8b15e2d0e5093d8cc071f7325de6a6227ca24",
+    "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md": "0142988b7fef37bde1132e599efee5978b8ba5fa",
+    "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md": "18a46db992380f8211621faebb33156078587594",
+    "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md": "9c9b36682cd79f673fd2bee53e49cf39bb122015",
+    "research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md": "ac62d1bf0b30a4b198f593d6058813c0fbf4678f",
+    "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md": "580461fb9b05e2f5bd13cd661186940fea3b7071",
+    "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md": "46bf7e2bccbc2d262497d513bd34ced651cc18bf",
+    "research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md": "6efc77848cb1a0b7fd94e0c24a4ef374c3797dac",
+    "research/runtime-and-systems/RT-26/RT-26-MAINTAINED-PROVIDER-WIRING.md": "3c2520ab03fc16e39c28ca26a20cf37642eda3cc",
+    "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md": "cccc4acbcdf09145f03c638d27f64aeefda3e6a2",
+    "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md": "8f45f7fd0ea8233eac340ef873eafc1108d15e41",
+    "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md": "ecf09b92b35177cecf6b40e986fa3344d297fc2f",
+    "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md": "d6f85474f44e749efa04a0f0ade0fcbae9e5a53d",
+    "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md": "07252113b729989933abd04eaed0258307fcad35",
+    "research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md": "26dd8108f090bb84653d3e9c92edb077ef67b7f2",
+    "research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md": "0f5efc7f15cf05e3e9feec55b703e35c1065c432",
+    "research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md": "027f3169ab4e3945a71601c1b2a6a0c026d01317",
+    "research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md": "fbdaa387c056593557de56f7923e09b3ff8dbb1a",
+    "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md": "d728d19abbf603e373b2990c8ad5b5fa521935ef",
+    "research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md": "24470fab189cbb6298cb14c5c241535bad889f8a",
+    "research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md": "7d8cf9e181238e0fe47c615596d38f2072100170",
+    "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md": "60e75750662e7a0055a8578ed59c109dea16cd73",
+    "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md": "77020699feddec932bca11ee72bc3f25567c4965",
+    "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md": "cfea0e5a9e12d625b41637bb5c181de92638dcbb",
+    "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md": "cef402a5367943642738234dd6e753cb47b9d957",
+    "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md": "d200d5ba474d8ec976ba1a50c043c29d102a0a1c",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md": "24029212735435037a6e8e3f0c5dbe83f474d7bf",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md": "1ff17d57e51f771341bbd1473e7b189131fc5e03",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md": "90a354c40789a8b247b3b3daece92bea46ab0ef5",
+    "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md": "d06f5f933e05a730be0f55e79d90d3a9468caaf0",
+    "research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md": "561b9f5c0e60ec0610d89ba36d7a3354deb019f5",
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md": "71a62ef056a72b6a1f125985ed717871092b5b93",
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md": "8a9339dc037216ef1558c7b63704edf2f76974b5",
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md": "e2226c3cf927f0d41678b9a30ca3fb48a72d1f1a",
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md": "94a63e6ae4d0016ecda643a47b3ff6749940b5f8",
+    "research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md": "ec323d86bc0c793ad5e38b653dd7d23d6ccee784",
+    "research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md": "a8fc7c72f444f31c231adf6e74071ff75d26c9e1",
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md": "7380a6c5beec776a681fddccad00db44d34f5f24",
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md": "faec7affadbb0f38e0a956b735d39c483750eb80",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md": "c739de657a9c20107619d93cc37d315a21c0dadd",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md": "541f813aaabcef80a67d948bcb85e2ca5fa8311b",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md": "152524d40d82eb537d7cf22e67cb0db6fcca91dd",
+    "research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md": "1117b4c7ff0f14ad66f10094c4ab08fb01b08caa",
+    "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md": "54cfe401ed25426122c94650c690407a0896cf17",
+    "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md": "0364b81146b41fc1251d0551fa8acca85b192bee",
+    "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md": "0d423a89983b6cd19014226f8959b69bf8242083",
+    "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md": "93c0525f16e1946d8e2603ae17b44ce62c4d23b4",
+    "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md": "77b2bf36ada8ca6f02820cf287a126a471ff7e84",
+    "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md": "b83c136fbdf74df8c0e2846018a0388a280c8287",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md": "97a368ba77784ace6a115f767f7a750b08d6c0eb",
+    "research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md": "40baaa6eba3af149a678d0a3562c83ceb61ff0f6",
+    "research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md": "b0e9fee50227487e12b7d2a4635b70e730acf961",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md": "14192934c9efab8aa79d17df84ebbb4b4cef7568",
+    "research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md": "ecc98ee779a3fdf4f69d0a8b6b4609ad99723909",
+    "research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md": "e67331e89cb83f8f7c481c2804b3dd256a4b8184",
+    "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md": "032b834d2c70501373c9ef5ac02cb3155348b8e6",
+    "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md": "773f7d301c8d02853cf6b8045408d011e1a76237",
+    "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md": "b856a03fa013cd9b0bfa306ed177b4d604bdba0b",
+    "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md": "e58e266779ea2b56a35abb78d3ff7bb12a5e8b82",
+    "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md": "0275e432e02dcb6bd87e0f718cfee161318e0d34",
+    "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md": "93f49e28a5a15e4f7c9d744662fb267dc0d98f6a",
+    "research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md": "1d8bb12957d538e0645150ddc89d1519502bad98",
+    "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md": "5a9f83fe8291abd213d52ba277e6363d9bb0a591",
+    "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md": "b2c13c28090ae870cb491921d43f903b574e7ae6",
+    "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md": "be2464ca2c72763f5b9e3d4a68fd716fb276cd5e",
+    "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md": "2a5995bda807494d67e6b47a3a0084d5a72ea8b9",
+    "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md": "ce9918c2544828df15900f938a9542669f5df651",
+    "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md": "df80426f9f90959a93f9998c8ad23c79ed87a014",
+    "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md": "dea7695c3d2939e0aec82bb878cbc46f7160d903",
+    "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md": "870b4ed1b7a5385bec959b3478f7b2fb13581658",
+    "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md": "43f0b4ef996fc501e908172b71022e018acef58b",
+    "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md": "2373fff72c923af47816fe00bee7119bb6531c68",
+    "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md": "c8a31736213199b1124e9c88c788f49889162a8c",
+    "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md": "c8ade18e4dc64564d8dd062a385dbbaaa7e22bcc",
+    "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md": "1e802fa1d6bed3416d0e9602b7f0ea5e440f0c3d",
+    "research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md": "5e8611ca6d76375fad5da041b8ea0bc4081ac744",
+    "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md": "109061cf08a5f390838b52204b78242b953e5963",
+    "research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md": "67a2054b833e77a185f8befef2f23f7d3a360c08",
+    "research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md": "a5556c1b10467675241ad65c405104a6df57ef85",
+    "research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md": "a5a451e41b8dbc88615bbcb9ce43a52145319909",
+    "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md": "462f1dd85181fdc08f6ebdc10881ac69cb9f1b21",
+    "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md": "41f7116a2d1d67e7f74576b309620e57f0157bfc",
+    "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md": "5f215eb6545f8d2a41415de835e7d071813608f4",
+    "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md": "2e8e49a2742bdaf997514b430c75965323978ce3",
+    "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md": "aa6be67bc4b2090d70e6295d8822f808b9b9d8a6",
+    "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md": "bd2773bd23d200219bcf0fb5b2f8d9c2fc9a9c39",
+    "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md": "33c0a1ba55a7120d7ccb77f2f6b8f413d0bdf256",
+    "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md": "2198deba0f08d346ad9fbd067f822f1c90af0808",
+    "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md": "f1520faa2ab771cf59eb9287a76dddcd80141b62",
+    "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md": "0790386a77fe81be708305c824854d1ef6291407",
+    "research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md": "83bcd9848a8534a6058e09b864d2443df80d5fd2",
+    "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md": "d86aaae5183ac8fc9178743e1000b259af777608",
+    "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md": "335329d7e58d6b2887a56672debbb2e462fba721",
+    "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md": "63230824e2c33579cc3746490f91ab75b86b14aa",
+    "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md": "40abfcf846111ff6e6edf7b63f9dc7306f08448b",
+    "research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md": "c3aa0dde852b5ae3e693dd4d01565cdc86b8c079",
+    "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md": "40dc334a9ac776187a5809c69a569dfdb7741dbc",
+    "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md": "678c52314ecaf168df1598929d43fe0275f26649",
+    "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md": "6af066ce00d6109754e77080cf93c2d7c334828c",
+    "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md": "23faac7099f43719d51034fc7c6f3d9c013781c5",
+    "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md": "39efd310658cbd9fc3ba9518d1619acf9304e25f",
+    "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md": "660d290df3e6dbe3ef541b1a9f54f0d1608e10d4",
+    "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md": "593d27a9c4e3fe864fa40ea16cd646425134f235",
+    "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md": "8f05b444945ab8e04427e35ccbf88792c412165b",
+    "research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md": "3854c67944f5b097ad8eb59759e0100956421b41",
+    "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md": "75ad17b110b763f42681832c6564d8ca4a5f4361",
+    "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md": "aa357a4867b86e08ed659d56fe95fbeff689c9a8",
+    "research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md": "b6db1c36d3834e56e6aba2aa58b60d920b21c36c",
+    "research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md": "05d8fc763208da7a49389606c7c63a28ed052953",
+    "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md": "496b4c79bc92771d51b5d2babd48e758fe28c109",
+    "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md": "289f1808fd910ec9cacbeb2ba15b031a8ec9739a",
+    "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md": "a0570d34fb54772c55395a2efd230aebac984c17",
+    "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md": "366e047f38a601f9c6c6005397dc267e6e0de00b",
+    "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md": "ec29efca288fcd3ccce03fd8cae6dfd19f832758",
+    "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md": "3fc4555b230e98dae8b2e3ec6290e927b2000d09",
+    "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md": "da7ec0997fbed334a635cdba551f87e5347b20ae",
+    "research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md": "51c64d04b1f3e9c0ecc42148164a8571c4bf3275",
+    "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md": "1dda6fc0108baaf82d5bdbd2cdf8d3a5720b824d",
+    "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md": "dc592207ca75ec189288caa8a685f9c296958e0e",
+    "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md": "cd9e52ed6c1aa0becfab3c8a7ed3874461f65161",
+    "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md": "71a76d5d1c6d792a1690c63c08f5d393bac9a741",
+    "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md": "a5610d62a1d8472c8e264af0d7d4a98115131c2c",
+    "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md": "bf69b95750c2598e59d0990c3f7267f533cf0cf9",
+    "research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md": "46fe5d1020c71c641f6abcbc8dc4b124712e3c60",
+    "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md": "b86d50e899473c5a66d6f0976c29efcb52d65952",
+    "research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md": "565376d19e70946a3e07445dbb6234fab9365114",
+    "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md": "c111734685100cdba23ba73536618b9dec83d660",
+    "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md": "be22ec92cd057b4b0e4b551ebb10a0655bf96a22"
+  },
+  "criteria": [
+    {
+      "criterion_id": "vllm-sglang-prefix-reuse/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/model-assisted-authoring.json",
+      "registry_blob": "87434725bed513df317ffb8fdfd7df6d431a65dc",
+      "criterion_test": "Replay identical cold and warm traces with the same hardware, model, tokenizer, concurrency and decoding settings. Verify reset and cache telemetry and report time to first token, throughput, reuse and unsupported configurations.",
+      "prerequisite_category": "environment",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r3"
+      ],
+      "registered_report_ids": {
+        "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "The CPU route preflight did not establish common supported serving lanes and telemetry. Native SGLang staged-edit factorial is a different study.",
+      "smallest_distinguishing_test": "Qualify a common actual serving pair with one model/tokenizer and reset/reuse counters, then compare one cold/warm identical prompt pair before scaling.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "corpus-claim-evidence/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-0.json",
+      "registry_blob": "95b64270b8afa2823eee349f84dccc292546f9af",
+      "criterion_test": "Inventory the remaining claims across the pinned corpus, including reports without structural warnings.",
+      "prerequisite_category": "research",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r39"
+      ],
+      "registered_report_ids": {
+        "r22": "research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md",
+        "r23": "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md",
+        "r24": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+        "r25": "research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md",
+        "r26": "research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md",
+        "r27": "research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md",
+        "r28": "research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md",
+        "r29": "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md",
+        "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
+        "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
+        "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md",
+        "r33": "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md",
+        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md",
+        "r35": "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md",
+        "r36": "research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md",
+        "r37": "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md",
+        "r38": "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md",
+        "r39": "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md"
+      },
+      "checked_ancestor_ids": [
+        "RT00-map"
+      ],
+      "prerequisite_or_gap": "The 2,036-path map is complete as a path census, not as material claims: 1,866 lack an exact credited receipt and all 152 scoped files have residual line ranges.",
+      "smallest_distinguishing_test": "Freeze a disjoint named residual by material prose sections, determine claim/nonclaim independently and record every missed unwarned claim.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "corpus-claim-evidence/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-0.json",
+      "registry_blob": "95b64270b8afa2823eee349f84dccc292546f9af",
+      "criterion_test": "For each claim, verify the source and record the evidence class, reproduction outcome, limits, falsifier and affected decisions.",
+      "prerequisite_category": "research",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r39"
+      ],
+      "registered_report_ids": {
+        "r22": "research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md",
+        "r23": "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md",
+        "r24": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+        "r25": "research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md",
+        "r26": "research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md",
+        "r27": "research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md",
+        "r28": "research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md",
+        "r29": "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md",
+        "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
+        "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
+        "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md",
+        "r33": "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md",
+        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md",
+        "r35": "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md",
+        "r36": "research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md",
+        "r37": "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md",
+        "r38": "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md",
+        "r39": "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md"
+      },
+      "checked_ancestor_ids": [
+        "RT00-map"
+      ],
+      "prerequisite_or_gap": "Exact path or one matching scope is not a validity verdict; remaining c4 population is not known until c3 inventories material claims.",
+      "smallest_distinguishing_test": "For one c3 residual batch, bind each claim to exact corpus/artifact, run independent replay where possible, and withhold unsupported transfer.",
+      "required_evidence_subject_from": [
+        "corpus-claim-evidence/c3"
+      ]
+    },
+    {
+      "criterion_id": "contract-corpus-routing/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-1.json",
+      "registry_blob": "bbccdaff899c55a5de85e73ba4f4ff67a7a32992",
+      "criterion_test": "Compare generated obligations and chosen backend routes with independently specified expectations for the benchmark cases.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r58",
+        "r59"
+      ],
+      "registered_report_ids": {
+        "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md",
+        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md",
+        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING.md",
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md",
+        "r9": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION.md",
+        "r10": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB018-NEAREST-EVEN.md",
+        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB016-CALL-PRECONDITION.md",
+        "r12": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB019-EXACT-MASS.md",
+        "r13": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB021-WIRE-DEFAULT.md",
+        "r14": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
+        "r15": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB009-BOUNDED-PROGRESS.md",
+        "r16": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB017-DURABLE-RETRY.md",
+        "r17": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB008-SEQUENTIAL-FIFO.md",
+        "r18": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
+        "r19": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md",
+        "r20": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERSHIP-CLEANUP.md",
+        "r21": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md",
+        "r22": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md",
+        "r23": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md",
+        "r24": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md",
+        "r25": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md",
+        "r26": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md",
+        "r27": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md",
+        "r28": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md",
+        "r29": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md",
+        "r30": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md",
+        "r31": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-001-BOUNDED-SUM.md",
+        "r32": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-002-FIRST-MATCH.md",
+        "r33": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-003-BOUNDED-SORT.md",
+        "r34": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-004-REVERSAL-FRAME.md",
+        "r35": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-005-TREE-ROTATION.md",
+        "r36": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-020-SC-COUNTER.md",
+        "r37": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-027-CONDITIONAL-REASSOCIATION.md",
+        "r38": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-031-PERIODIC-PROGRESS.md",
+        "r39": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-032-PUBLICATION-VISIBILITY.md",
+        "r40": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-035-OVERLAPPING-QUEUE.md",
+        "r41": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-011-PUBLIC-OUTPUT.md",
+        "r42": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-022-ABSTRACT-TRACE.md",
+        "r43": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-033-ORDINARY-JOURNAL.md",
+        "r44": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-029-OWNED-BUDGET.md",
+        "r45": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-034-PUBLIC-TAG.md",
+        "r46": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-OBLIGATION-AUDIT.md",
+        "r47": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-LINKED-COUNTDOWN.md",
+        "r48": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS.md",
+        "r49": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md",
+        "r50": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md",
+        "r51": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md",
+        "r52": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md",
+        "r53": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md",
+        "r54": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md",
+        "r55": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md",
+        "r56": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md",
+        "r57": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md",
+        "r58": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md",
+        "r59": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [
+        "POB028"
+      ],
+      "prerequisite_or_gap": "POB-028 state record works; r58 has POB-025 checked direct-index roles unsupported and distinct cleanup proof gaps. A broad closure needs real generated obligations, not IDs or shape.",
+      "smallest_distinguishing_test": "Freeze a full obligation-by-route matrix and independently read emitted roles for the next demonstrably reachable corpus cell; retain POB-025/cleanup as actual missing-route entries.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "backend-claim-correspondence/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-1.json",
+      "registry_blob": "bbccdaff899c55a5de85e73ba4f4ff67a7a32992",
+      "criterion_test": "Check source, generated obligations, exact queries and publication decisions together on each supported production route.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r32",
+        "r34"
+      ],
+      "registered_report_ids": {
+        "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md",
+        "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md",
+        "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md",
+        "r34": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No verified common product blocker across the scoped F16 and F80 reports.",
+      "smallest_distinguishing_test": "Freeze advertised production-route manifests and match one exact source→obligation→query→publication receipt per unaccounted family; the route roster is not established by the sampled reports.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "backend-claim-correspondence/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-1.json",
+      "registry_blob": "bbccdaff899c55a5de85e73ba4f4ff67a7a32992",
+      "criterion_test": "Test production invalidation after changes to contracts, bindings, consumed premises and applicable renderer or verifier versions. Compare each reuse decision with fresh verification.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r32",
+        "r33"
+      ],
+      "registered_report_ids": {
+        "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md",
+        "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md",
+        "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
+        "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md",
+        "r33": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No verified exhaustive change/route roster; the restart and F16 evidence are scoped.",
+      "smallest_distinguishing_test": "On one exact production family after each premise/binding/contract/verifier revision, compare warm receipt and final outcome with a fresh isolated execution.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "source-paths-and-cleanup/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-1.json",
+      "registry_blob": "bbccdaff899c55a5de85e73ba4f4ff67a7a32992",
+      "criterion_test": "Compose cross-call unwinding, transfer and return of ownership, asynchronous cancellation, divergent cleanup and exhausted termination budgets in one parsed workload. Check revisions and keep timeouts and unknown paths visible.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r10"
+      ],
+      "registered_report_ids": {
+        "r5": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
+        "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
+        "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
+        "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
+        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md",
+        "r10": "research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Stock composed source rejects before CFG; no admitted analysis-budget field at the tested entry point.",
+      "smallest_distinguishing_test": "Read ordinary schema and prove one composed body reaches CFG with a typed analysis work bound; until then do not repeat separately staged cases.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "conditional-proof-authority/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Independently replay premise discharge and revocation against exact bindings under competing policies. Record local proof, transitive closure and publication outcomes separately for stale, missing and conflicting evidence.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r7",
+        "r8"
+      ],
+      "registered_report_ids": {
+        "r3": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md",
+        "r4": "research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md",
+        "r5": "research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md",
+        "r6": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md",
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md",
+        "r8": "research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No confirmed common authority implementation/prerequisite was established for these policies; do not reuse a different issuer/effect route.",
+      "smallest_distinguishing_test": "Qualify a policy route that exposes exact local proof, branch-specific closure, and final publication separately, then compare one stale versus exact premise binding.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "certificate-source-correspondence/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "For each admitted certificate profile trace source terms through the encoder and parser. Replay valid proofs and malformed or mismatched controls with each required premise withheld, and identify unsupported translations.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r10",
+        "r11"
+      ],
+      "registered_report_ids": {
+        "r5": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md",
+        "r6": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md",
+        "r8": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md",
+        "r9": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md",
+        "r10": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md",
+        "r11": "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Independent representation correspondence by profile is required; exact availability of a fully matching proof-producing path is unverified.",
+      "smallest_distinguishing_test": "Freeze the admitted profile list and choose one combined source/query/certificate positive plus one withheld-premise refusal on production-correspondent inputs.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "certificate-source-correspondence/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Resolve SCW-34 verdict trust for the exact Logos rules. Complete SCW-35 through SCW-41 with adversarial fixtures, an axiom audit and a pinned proof CI run, then publish its receipts.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r7"
+      ],
+      "registered_report_ids": {
+        "r7": "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Requires the original named Lean/Logos proof and axiom roster, not decoder conformance or any legacy proof receipt.",
+      "smallest_distinguishing_test": "Reconcile the explicit SCW-34–41 receipt matrix with pinned theorem, axiom and CI outputs; qualify one unresolved rule against the independent checker.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "spg-lean-translation/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Replay stale, rotated and revoked issuer evidence against the same caller. Withhold closure while any exact callee obligation lacks compatible evidence.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r8"
+      ],
+      "registered_report_ids": {
+        "r5": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md",
+        "r7": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md",
+        "r8": "research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [
+        "stock-issuer"
+      ],
+      "prerequisite_or_gap": "No active/stale/rotated/revoked ordinary status or evidence-admission path for this Lean role observed. Alethe envelope/API and verification run readback do not qualify.",
+      "smallest_distinguishing_test": "Find a supported stock issuer status and closure verification endpoint for this exact Lean certificate role, then replay exact versus changed issuer status on one caller.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "optimization-preservation/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Connect the source and graph to the optimized artifact on the same executable reference cases. Reproduce an independent end-to-end proof in CI, list trusted steps and report which effect-changing controls each policy rejects.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r8",
+        "r9"
+      ],
+      "registered_report_ids": {
+        "r3": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md",
+        "r4": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md",
+        "r6": "research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md",
+        "r7": "research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md",
+        "r8": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md",
+        "r9": "research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Existing decoded bytes or F80 correspondence do not provide an integrated source-to-artifact theorem receipt.",
+      "smallest_distinguishing_test": "Bind one optimized artifact and source/graph relation to a clean end-to-end CI proof and a deliberately observable effect-changing control.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "vcg-04-modular-generation/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Exercise the native generator on the admitted call, loop and recursion inputs. Compare its emitted obligations with the checked rules for provider conformance, public refinement, frames, effects and separate termination checks.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r13",
+        "r14"
+      ],
+      "registered_report_ids": {
+        "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md",
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md",
+        "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md",
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md",
+        "r11": "research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md",
+        "r12": "research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md",
+        "r13": "research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md",
+        "r14": "research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Common available generator/report profile across all three source families remains unconfirmed.",
+      "smallest_distinguishing_test": "Preflight maintained generator for exact call, loop and recursion subject, including provider, frame and rank obligations; choose one demonstrably missing role.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "vcg-04-modular-generation/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Verify that a missing obligation or a changed provider, write path or rank invalidates the corresponding result.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r13",
+        "r14"
+      ],
+      "registered_report_ids": {
+        "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md",
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md",
+        "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md",
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md",
+        "r11": "research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md",
+        "r12": "research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md",
+        "r13": "research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md",
+        "r14": "research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "An omission discriminator needs the expected admitted role, not another unsupported sample.",
+      "smallest_distinguishing_test": "Once the same c3 role exists, vary just its required obligation or write/rank/provider and compare independently checked acceptance.",
+      "required_evidence_subject_from": [
+        "vcg-04-modular-generation/c3"
+      ]
+    },
+    {
+      "criterion_id": "vcg-08-paired-benchmark/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Extend the matched comparison to all required families, including composition, termination, missing obligations, evidence admission, incremental reuse and deployment. Count omissions, unsupported cases, disagreements and false decisions.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r10",
+        "r11"
+      ],
+      "registered_report_ids": {
+        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
+        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md",
+        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Benchmark breadth and production admission need to be tracked independently; no claim all named cases run.",
+      "smallest_distinguishing_test": "Make the exact unmatched-family roster, then execute one independently checked ordinary positive and omission control for a ready family.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "vcg-08-paired-benchmark/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Measure generation, encoding, solving, certificate checking, total elapsed time and peak memory separately. Report obligation sizes, cache behavior and diagnostics under matched cold and warm conditions.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r12"
+      ],
+      "registered_report_ids": {
+        "r5": "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md",
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md",
+        "r12": "research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [
+        "receipt-phases"
+      ],
+      "prerequisite_or_gap": "One measured stock state lane has no checked certificate; the optional Carcara lane hit unavailable GNU m4 and the stock clock does not isolate native encoding.",
+      "smallest_distinguishing_test": "Qualify actual proof-checker lane with dependency lock and checked proof for the same benign construction; only then run matched phase and memory measurements.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "vcg-10-migration/c5",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Demonstrate clean required build, installation, verification and publication without .NET, JVM, Boogie or Why3. Keep legacy checks required until migration acceptance.",
+      "prerequisite_category": "product",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r13",
+        "r14"
+      ],
+      "registered_report_ids": {
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md",
+        "r12": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md",
+        "r13": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md",
+        "r14": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Research does not authorize removing legacy required gates; no exact all-leaf clean profile verified by this map.",
+      "smallest_distinguishing_test": "On a declared candidate with no legacy dependencies available, capture cold build/install/verify/publish receipts and any refused required leaf without changing CI.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-07-12-proof-checker/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Bind the actual checker and resource-bounded decoders to machine-checked semantics, including invalid references, malformed input and missing proof endings.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r14",
+        "r17"
+      ],
+      "registered_report_ids": {
+        "r12": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md",
+        "r13": "research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md",
+        "r14": "research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md",
+        "r17": "research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md"
+      },
+      "checked_ancestor_ids": [
+        "decoder"
+      ],
+      "prerequisite_or_gap": "Recent decoder tests exercise unchanged Rust and malformed boundaries; do not establish machine-checked decoder or compiler correspondence.",
+      "smallest_distinguishing_test": "State which exact stock decoder fragment has source-correspondent semantics; join one published theorem and runnable positive/refusal trace under its exact bounds.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-07-12-proof-checker/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Integrate supported proof and model routes with exact source, query, polarity and assumption checks. Reject stale or unsupported evidence under strict policy.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r15",
+        "r16"
+      ],
+      "registered_report_ids": {
+        "r11": "research/formal-verification/RT-33/RT-33-SMT-EXTERNAL-CERTIFICATE-CACHE.md",
+        "r15": "research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md",
+        "r16": "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No conjunction of all required profiles inferred from Alethe writer and state-polarity citations.",
+      "smallest_distinguishing_test": "List supported ordinary proof/model profiles and qualify exact source/query/polarity/premise receipt reuse on a benign expression; withhold unsupported strict results.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-13-19-sat-search/c1",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Implement reference DPLL and conflict-driven search. Check soundness, completeness and termination for the finite reference profile without a cutoff and preserve explicit resource-limit outcomes.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r1",
+        "r2"
+      ],
+      "registered_report_ids": {
+        "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md",
+        "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No unsupported learning or theory route may count as part of the proof.",
+      "smallest_distinguishing_test": "Reconcile the already retained finite Boolean theorem and check whether it exactly covers the admitted cutoff-free reference implementation; do not extend beyond benign language-verifier scope.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-13-19-sat-search/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Verify learning, backtracking and optimizations. Independently check produced models and refutations.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r2"
+      ],
+      "registered_report_ids": {
+        "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Learning/backtracking obligations are not established by the published reference boundary.",
+      "smallest_distinguishing_test": "Identify an existing admitted benign Boolean model/refutation pair with source/tool receipts and independent checker output; otherwise record the proof gate missing.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-13-19-sat-search/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Compare incremental assumptions, scoped learned clauses and interruption recovery with fresh solving.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r2"
+      ],
+      "registered_report_ids": {
+        "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No exact session/interrupt evidence or environment claimed from reference search report.",
+      "smallest_distinguishing_test": "Check whether a supported typed finite-Boolean incremental route actually exposes scope and fresh reruns before scheduling any measurement.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-20-31-theory-combination/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Define coverage and independently check procedures, models, proof rules and refusal cases for the remaining Boolean, numeric, equality, array, datatype, sequence and quantified profiles.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r7"
+      ],
+      "registered_report_ids": {
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Whole theory family roster availability and correspondence not established by first byte combination.",
+      "smallest_distinguishing_test": "Inventory the supported verifier theory profiles and exact checker/model artifact coverage without running new workloads; unsupported rows remain explicit.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-20-31-theory-combination/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Validate shared equalities and consistency of combined models. Prevent unsupported or undecided combinations from satisfying a required obligation.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r7",
+        "r8",
+        "r9"
+      ],
+      "registered_report_ids": {
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md",
+        "r8": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md",
+        "r9": "research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Profiles in scoped combined-state cases do not certify global theory consistency.",
+      "smallest_distinguishing_test": "Use an existing benign language-state receipt to require compatible shared model and explicit independent refusal on unsupported composition.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-32-37-integration/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Check capability and evidence negotiation, command round trips, cancellation and resource limits through the typed API and supported SMT-LIB profiles.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r5",
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md",
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md",
+        "r6": "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Do not infer full typed API and SMT-LIB coverage from scoped resource/cancel notice.",
+      "smallest_distinguishing_test": "Verify a maintained benign typed command route exposes capability, resource diagnostic and actual cancellation disposition for the same request.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-32-37-integration/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Compare cache reuse and parallel execution with fresh isolated runs under stale-context and race controls. Report coverage, disagreements, false admissions, costs and evidence levels against independent expectations.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r4",
+        "r7"
+      ],
+      "registered_report_ids": {
+        "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md",
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No verified shared integration gate beyond criterion wording and scoped receipts.",
+      "smallest_distinguishing_test": "Locate current isolated/parallel API configuration for matched benign requests; require exact fresh receipt and scoped stale context before timing.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-38-40-bootstrap/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Connect soundness proofs to exact source, build profiles and binaries through independent compiler correspondence or artifact checks.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r2",
+        "r4"
+      ],
+      "registered_report_ids": {
+        "r2": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md",
+        "r4": "research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Unaudited source-to-binary boundary remains; not the separate project compiler self-host milestone.",
+      "smallest_distinguishing_test": "Qualify one exact source/build/artifact theorem join for the already bounded Boolean profile; keep mismatch/unsupported inputs visible.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-38-40-bootstrap/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Review each profile for mandatory coverage and evidence parity before promotion. Preserve uncovered routes and required gates.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r4"
+      ],
+      "registered_report_ids": {
+        "r4": "research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Exact order of individual open proof premises is not assumed.",
+      "smallest_distinguishing_test": "Freeze profile-by-profile mandatory-route acceptance matrix and independent evidence hooks without promoting unsupported gate candidates.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "smt-38-40-bootstrap/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-2.json",
+      "registry_blob": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+      "criterion_test": "Reproduce clean builds and rollback from an independently justified seed and audit the complete trusted dependency chain.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r3",
+        "r5"
+      ],
+      "registered_report_ids": {
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md",
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No general dependency trust or deployment assertion is derived from bounded seed receipts.",
+      "smallest_distinguishing_test": "Qualify one independent clean seed and rollback receipt with exact trusted inputs on the benign admitted checker scope.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "compiler-invalidation/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-3.json",
+      "registry_blob": "1f331d38c5514a2cff9195fe72eedf6324e5d399",
+      "criterion_test": "Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r12",
+        "r13"
+      ],
+      "registered_report_ids": {
+        "r3": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md",
+        "r4": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md",
+        "r5": "research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md",
+        "r6": "research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md",
+        "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md",
+        "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md",
+        "r9": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md",
+        "r10": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md",
+        "r11": "research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md",
+        "r12": "research/toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md",
+        "r13": "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DELIVERY-CONTROLS.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Ordinary linked and split delivery offer hooks, not an independently adjudicated consumed-contract action hit/miss roster.",
+      "smallest_distinguishing_test": "Hold the exact checked client, flags and target constant; edit one consumed contract and compare dependency action and final artifact against fresh output.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "build-action-authority/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-3.json",
+      "registry_blob": "1f331d38c5514a2cff9195fe72eedf6324e5d399",
+      "criterion_test": "Classify actions by determinism. Compare action encodings and dependency discovery against a clean rebuild and test remote reuse after changing an input, registry order, tool identity or authority.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r12"
+      ],
+      "registered_report_ids": {
+        "r2": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md",
+        "r3": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md",
+        "r4": "research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md",
+        "r5": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md",
+        "r6": "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md",
+        "r7": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
+        "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md",
+        "r9": "research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md",
+        "r10": "research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md",
+        "r11": "research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md",
+        "r12": "research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "At the observed maintained build entry point there is no documented remote result substitution route; external Bazel route cannot be imported.",
+      "smallest_distinguishing_test": "Locate a maintained remote action result admission route which exposes exact tool, selected archive and authority subject; compare one exact result and one stale result only once qualified.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "snapshot-mapping-recovery/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-4.json",
+      "registry_blob": "c94e301bb53294332e7ad4cdb878364d2a2341c5",
+      "criterion_test": "Against the same histories check snapshot mapping, required caller changes and recovery after each interrupted update across RT-19, RT-20, RT-22 and RT-23. Preserve unresolved conflicts in synthesis and respect the ADR-014 implementation deferral.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r12"
+      ],
+      "registered_report_ids": {
+        "r3": "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md",
+        "r4": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md",
+        "r5": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md",
+        "r6": "research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md",
+        "r7": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md",
+        "r8": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md",
+        "r9": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md",
+        "r10": "research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md",
+        "r11": "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md",
+        "r12": "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No implementation change in deferred ADR-014 scope; independent reconstruction of an adjacent fixture cannot replace all common cuts.",
+      "smallest_distinguishing_test": "Define the same exact RT-19/20/22/23 history and expected update cut coordinates, rejoin available archived pieces, and leave unimplemented common publication path explicit.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "type-provider-composition/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-5.json",
+      "registry_blob": "417228f25054acf49acb10fecc0753a30f28aef2",
+      "criterion_test": "Test an owned record with an explicit receiver and invariant. Compare admission, inferred effects, ownership transfer and typestate across alternative representations and provider changes.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r12"
+      ],
+      "registered_report_ids": {
+        "r3": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md",
+        "r5": "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md",
+        "r6": "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md",
+        "r7": "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md",
+        "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
+        "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md",
+        "r10": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md",
+        "r11": "research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md",
+        "r12": "research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Static checks and runtime handoff separately exist, but do not compose on the named stock profile.",
+      "smallest_distinguishing_test": "Qualify an ordinary profile with both checked invariant and typed owned receiver transition on the exact returned provider value; include invalid state and nominally wrong transfer controls.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "runtime-budget-settlement/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-5.json",
+      "registry_blob": "417228f25054acf49acb10fecc0753a30f28aef2",
+      "criterion_test": "Run the five-byte shared-budget case through the executor. Refuse the competing three-byte request, retain credit on cancellation acknowledgment and settle the matching two-byte result only once.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r14"
+      ],
+      "registered_report_ids": {
+        "r5": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
+        "r7": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md",
+        "r8": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
+        "r9": "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md",
+        "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
+        "r13": "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md",
+        "r14": "research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Stock tested route lacks admitted shared-scope lookup and movable blocking offload context; local models are not ordinary executor evidence.",
+      "smallest_distinguishing_test": "Qualify exact ordinary executor invocation of strict shared five-byte logical scope plus blocking delegate boundary, then run competing reservations and cancellation-during-hold.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "runtime-budget-settlement/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-5.json",
+      "registry_blob": "417228f25054acf49acb10fecc0753a30f28aef2",
+      "criterion_test": "Trace worker intervals and delegated effects to stable task identities. Separate logical, resident, virtual and transport measures and record coverage, live authority checks and overshoot bounds for each provider.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r15"
+      ],
+      "registered_report_ids": {
+        "r6": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
+        "r7": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md",
+        "r8": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
+        "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md",
+        "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
+        "r12": "research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md",
+        "r13": "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md",
+        "r15": "research/runtime-and-systems/RT-26/RT-26-MAINTAINED-PROVIDER-WIRING.md"
+      },
+      "checked_ancestor_ids": [
+        "RT26-wiring",
+        "ordinary-CPU"
+      ],
+      "prerequisite_or_gap": "Heavy ordinary lane can report CPU, but general task/policy observation and delegated provider receipt are not exposed together.",
+      "smallest_distinguishing_test": "Require ordinary task/invocation-owned interval receipt and exact downstream delegated metric; use two labelled tasks sharing one worker and compare unavailable versus zero.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "backend-effect-portability/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Run the same extended effect and resource cases on two backends across the target matrix. Compare trace and rejection outcomes, distinguish artifact inspection from execution and prioritize unresolved disagreements.",
+      "prerequisite_category": "environment",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r14",
+        "r15"
+      ],
+      "registered_report_ids": {
+        "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md",
+        "r6": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md",
+        "r7": "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md",
+        "r8": "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md",
+        "r9": "research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md",
+        "r10": "research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md",
+        "r11": "research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md",
+        "r12": "research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md",
+        "r13": "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md",
+        "r14": "research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md",
+        "r15": "research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Evidence cites specific bounded target cases; no implication that all comparison hosts are available.",
+      "smallest_distinguishing_test": "Freeze a matched target matrix and prove remote/host executable availability using exactly one source-equivalent effect/alias fixture; report inspection-only lanes separately.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "provider-selection-races/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Interleave selection, contract edits and binding under each policy. Compare against exhaustive resolution on the active revision and record stale, ambiguous or incompatible selections and their diagnostics.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r8"
+      ],
+      "registered_report_ids": {
+        "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
+        "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
+        "r5": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+        "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
+        "r7": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md",
+        "r8": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Search/lookup and binding remain separate at the pinned maintained service; local selectors cannot establish stock race disposition.",
+      "smallest_distinguishing_test": "Find a maintained selection→binding handoff that rechecks revision and contract atomically, then offer an exact and one changed winning option.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m0-upstream-refinement/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Run the complete pinned Isabelle refinement sessions independently without skipped or admitted proofs. Publish the actual theorem coverage, dependencies and results for the selected PC99 configuration.",
+      "prerequisite_category": "environment",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r18",
+        "r19"
+      ],
+      "registered_report_ids": {
+        "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md",
+        "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md",
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md",
+        "r10": "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md",
+        "r11": "research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md",
+        "r12": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md",
+        "r13": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md",
+        "r14": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md",
+        "r15": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md",
+        "r16": "research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md",
+        "r17": "research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md",
+        "r18": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md",
+        "r19": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Input/ExecSpec dependency receipts name the method, not all passing top-level sessions. This is the existing upstream milestone, not any deferred Sail work.",
+      "smallest_distinguishing_test": "Verify the existing independently pinned Isabelle runner can run the next full declared ASpec session and retain a theorem dependency receipt; continue the whole session roster only on qualified environment.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m1-machine-model/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Bind a checked system model to the admitted instruction and feature set. Cover or explicitly exclude each reachable instruction, fault, privilege transition, trap, context and MMU or TLB behavior.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r17",
+        "r18"
+      ],
+      "registered_report_ids": {
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md",
+        "r10": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md",
+        "r11": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md",
+        "r12": "research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md",
+        "r13": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
+        "r14": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md",
+        "r15": "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md",
+        "r16": "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md",
+        "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md",
+        "r18": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Boot and PAT observations cannot establish complete reachable system-model coverage by themselves.",
+      "smallest_distinguishing_test": "At the exact admitted PC99 profile, reconcile actual reachable feature and instruction/control coverage against an independently checked model and leave unmodeled rows explicit.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m1-machine-model/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Check boot, ELF and ABI closure against independent negative cases and simulator or hardware observations, including actual invalidation effects.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r10",
+        "r17"
+      ],
+      "registered_report_ids": {
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md",
+        "r10": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md",
+        "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No future Sail or per-ELF validation program is proposed; this is the existing PC99 criterion only.",
+      "smallest_distinguishing_test": "Reconcile existing exact PC99 model/ABI/boot observations, then independently check one observable covered boundary on the already named platform only.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m2-source-refinement/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Independently prove that the LLMLang source refines the upstream specification for lookup, allocation, mappings, revocation, scheduling and IPC, then cover every remaining reachable operation, error and invariant.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r6",
+        "r7"
+      ],
+      "registered_report_ids": {
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+        "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
+        "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Queue/priority slices are bounded; whole-source upstream proof not established.",
+      "smallest_distinguishing_test": "Enumerate the currently admitted operation/invariant claims and bind one maintained LLMLang source plus upstream theorem to independent coverage evidence.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m2-source-refinement/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Check that the obligations are complete and nonvacuous. Discharge foreign premises or record the exact provider contracts and assumptions.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r6",
+        "r7"
+      ],
+      "registered_report_ids": {
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+        "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
+        "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Needs a matching operation subject and observable nonvacuity, not full c2 closure first.",
+      "smallest_distinguishing_test": "Use that same exact operation's obligation roster, count every advertised output, and distinguish discharged premises from stated supplier assumptions.",
+      "required_evidence_subject_from": [
+        "x64-m2-source-refinement/c2"
+      ]
+    },
+    {
+      "criterion_id": "x64-m3-binary-refinement/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Compose the upstream, machine and source results with checked translation and linking for the same LLMLang artifact. Cover the loader and boot premises, traps, ABI, context, effects and external assembly.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r6",
+        "r7"
+      ],
+      "registered_report_ids": {
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
+        "r5": "research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Product-wide translation/linking not established; do not add deferred Sail/per-ELF work.",
+      "smallest_distinguishing_test": "Connect known upstream, source and machine-model boundaries for the existing PC99 profile and record the first absent correspondence premise before any action.",
+      "required_evidence_subject_from": [
+        "x64-m0-upstream-refinement/c3",
+        "x64-m1-machine-model/c3",
+        "x64-m2-source-refinement/c2"
+      ]
+    },
+    {
+      "criterion_id": "x64-m4-security-properties/c1",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "prerequisite_category": "metadata-only",
+      "basis_grade": "excluded",
+      "supporting_prerequisite_report_ids": [],
+      "registered_report_ids": {},
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "ID/status only; no inspection or action.",
+      "smallest_distinguishing_test": "None.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m4-security-properties/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "prerequisite_category": "metadata-only",
+      "basis_grade": "excluded",
+      "supporting_prerequisite_report_ids": [],
+      "registered_report_ids": {},
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "ID/status only; no inspection or action.",
+      "smallest_distinguishing_test": "None.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m5-smp-refinement/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Model the admitted cores, x86-TSO memory ordering, atomics, fences, locks, interrupts and remote translation invalidation with hardware ordering controls.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r5",
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md",
+        "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md",
+        "r5": "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "No implication of a broader hardware test environment from the published slices.",
+      "smallest_distinguishing_test": "Declare which existing topology and affinity trace is actually admitted, and tie it to exact model coverage before suggesting a platform measurement.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m5-smp-refinement/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Prove refinement, race freedom, revocation and security for that topology and state the progress and deadlock assumptions.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r6": "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Prerequisite is matching topology/model evidence; research scope only.",
+      "smallest_distinguishing_test": "Reconcile named theorem inventory and stated progress/locking premises for the exact already-admitted topology; avoid extending absent security claims.",
+      "required_evidence_subject_from": [
+        "x64-m5-smp-refinement/c2"
+      ]
+    },
+    {
+      "criterion_id": "x64-m6-virtualization-and-dma/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "prerequisite_category": "metadata-only",
+      "basis_grade": "excluded",
+      "supporting_prerequisite_report_ids": [],
+      "registered_report_ids": {},
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "ID/status only; no inspection or action.",
+      "smallest_distinguishing_test": "None.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m6-virtualization-and-dma/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "prerequisite_category": "metadata-only",
+      "basis_grade": "excluded",
+      "supporting_prerequisite_report_ids": [],
+      "registered_report_ids": {},
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "ID/status only; no inspection or action.",
+      "smallest_distinguishing_test": "None.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "x64-m7-combined-profile/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Compose the SMP and virtualization or DMA results for the exact combined configuration. Check any claimed startup path, fast path, processor extension or timing behavior.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r3",
+        "r4"
+      ],
+      "registered_report_ids": {
+        "r3": "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Higher-order composition needs matching lower-level coverage; no implementation or excluded scope expansion.",
+      "smallest_distinguishing_test": "Inventory current combined manifest and report mismatched topology or absent premise from existing evidence only.",
+      "required_evidence_subject_from": [
+        "x64-m5-smp-refinement/c2",
+        "x64-m6-virtualization-and-dma/c2",
+        "x64-m6-virtualization-and-dma/c3"
+      ]
+    },
+    {
+      "criterion_id": "x64-m7-combined-profile/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "registry_blob": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+      "criterion_test": "Replay the full manifest from a clean checkout and publish the coverage matrix, exclusions, remaining assumptions and trusted computing base.",
+      "prerequisite_category": "theorem",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r3",
+        "r4"
+      ],
+      "registered_report_ids": {
+        "r2": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md",
+        "r3": "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "A component replay never closes the full combined manifest.",
+      "smallest_distinguishing_test": "Once a qualified existing manifest is selected, verify that the clean replay lists all recorded omissions and TCB for that exact combined profile.",
+      "required_evidence_subject_from": [
+        "x64-m7-combined-profile/c2"
+      ]
+    },
+    {
+      "criterion_id": "agent-workflow-pilot/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Freeze model and reasoning settings, instructions, tools, baselines, budgets, checks and splits. Run matched agent trials with an isolated evaluator.",
+      "prerequisite_category": "research",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r9"
+      ],
+      "registered_report_ids": {
+        "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md",
+        "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md",
+        "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [
+        "agent-readback"
+      ],
+      "prerequisite_or_gap": "Four public scalar contexts pass only narrow fixed adapter work; realistic coordinated tasks with flexible contract writing and independent evaluation remain.",
+      "smallest_distinguishing_test": "Use the demonstrated ordinary READ→EDIT hook on a preregistered public starter with two coordinated source edits plus one authored contract; qualify actual model/tools and judge across pre-specified arms.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "agent-workflow-pilot/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Record sanitized traces, failures, paired uncertainty and cost per accepted edit. Retest one intervention on held-out variants before recommending it.",
+      "prerequisite_category": "research",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r9"
+      ],
+      "registered_report_ids": {
+        "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md",
+        "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md",
+        "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [
+        "agent-readback"
+      ],
+      "prerequisite_or_gap": "No per-participant or broader treatment recommendation from the four same-outcome mini-cases.",
+      "smallest_distinguishing_test": "Carry the same pair receipts and sanitized attempt costs into an independently scored held-out family where actual context attachment changes read choice or accepted edit.",
+      "required_evidence_subject_from": [
+        "agent-workflow-pilot/c2"
+      ]
+    },
+    {
+      "criterion_id": "contract-author-and-auditor-trials/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Run isolated author and auditor trials on the unchanged projects. Score coverage of independently reconstructed rules, false alarms, missed defects and correct identification of faulty bodies by role.",
+      "prerequisite_category": "environment",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md",
+        "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md",
+        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md",
+        "r6": "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Existing pinned local model failed both roles for development; original role pairs were never run. No access to hidden cases.",
+      "smallest_distinguishing_test": "Qualify an unforced native producer on the same independent development truth gate for both roles before any authorized public scored run.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "sealed-assignment-calibration/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.",
+      "prerequisite_category": "custody",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [],
+      "registered_report_ids": {
+        "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md",
+        "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md",
+        "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md",
+        "r67": "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md",
+        "r68": "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md",
+        "r69": "research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md",
+        "r70": "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md",
+        "r71": "research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md",
+        "r72": "research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md",
+        "r73": "research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md",
+        "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md",
+        "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
+        "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
+        "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
+        "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
+        "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
+        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "A prepared row or public tag does not prove independent, sealed development.",
+      "smallest_distinguishing_test": "Verify public cohort manifest and independent custody status before any sealed execution; private variant bodies are out of scope.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "sealed-assignment-calibration/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants.",
+      "prerequisite_category": "custody",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [],
+      "registered_report_ids": {
+        "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md",
+        "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md",
+        "r67": "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md",
+        "r68": "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md",
+        "r69": "research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md",
+        "r70": "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md",
+        "r71": "research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md",
+        "r72": "research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md",
+        "r73": "research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md",
+        "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md",
+        "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
+        "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
+        "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
+        "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
+        "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
+        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Reference outcomes and variant bodies are not read or inferred here.",
+      "smallest_distinguishing_test": "Use a public positive/negative checkout to qualify a separate judging route and verify only authorized custody metadata before any actual sealed task.",
+      "required_evidence_subject_from": [
+        "sealed-assignment-calibration/c2"
+      ]
+    },
+    {
+      "criterion_id": "contract-feedback-trials/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Run matched trials across all six conditions, preserve the first complete implementation before feedback and judge authored contracts against independent business rules.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r3",
+        "r4"
+      ],
+      "registered_report_ids": {
+        "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md",
+        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Same model, exact rule and feedback condition must be evidenced before broad campaign.",
+      "smallest_distinguishing_test": "Qualify one actual matched live edit across the exact six declared conditions with first complete implementation frozen; do not infer absence of a path solely from the scoped reports.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "contract-feedback-trials/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Report detection, escapes, unknowns, repair costs, regressions and mutation scores for each condition.",
+      "prerequisite_category": "research",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r3",
+        "r4"
+      ],
+      "registered_report_ids": {
+        "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md",
+        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "The denominator is the observed condition roster, not preparation data.",
+      "smallest_distinguishing_test": "Compute each outcome/cost denominator from the same qualified c2 attempts, explicitly accounting for unknowns and mutation sample separate from natural faults.",
+      "required_evidence_subject_from": [
+        "contract-feedback-trials/c2"
+      ]
+    },
+    {
+      "criterion_id": "toolchain-workspace-recovery/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Run the same authorized edits and failures through the persistent API and an independent MCP client. Compare source, SPG, dependencies, permissions, Git and filesystem state after restart, including competing workspaces and external edits.",
+      "prerequisite_category": "product",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r18"
+      ],
+      "registered_report_ids": {
+        "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md",
+        "r10": "research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md",
+        "r12": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md",
+        "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md",
+        "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md",
+        "r17": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md",
+        "r18": "research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Single bearer rotation cannot express two principals; ordinary Git/candidate facts do not provide durable coordination.",
+      "smallest_distinguishing_test": "Qualify two simultaneously distinct principals and a persistent authorized workspace↔exact Git parent/generation receipt on the same route before run/restart.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "verified-caller-migration/c3",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Independently recompute contract and hash propagation, including dynamic targets. Require applicable compatibility evidence at each call site and map every output and edge change to executed actions and satisfied prerequisites.",
+      "prerequisite_category": "unknown",
+      "basis_grade": "criterion",
+      "supporting_prerequisite_report_ids": [
+        "r12",
+        "r14"
+      ],
+      "registered_report_ids": {
+        "r8": "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md",
+        "r9": "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md",
+        "r10": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
+        "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
+        "r14": "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Only scoped branch-local evidence; no claim that all dynamic edges have observable proof.",
+      "smallest_distinguishing_test": "Check one ordinary dynamic target change against independently recomputed required Contract and binding prerequisites; record unsupported format or actual execution.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "verified-caller-migration/c4",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r13",
+        "r15"
+      ],
+      "registered_report_ids": {
+        "r7": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md",
+        "r11": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
+        "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
+        "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md",
+        "r15": "research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Archived field receipt comparison is not runtime gate execution; full same-route exposure unverified.",
+      "smallest_distinguishing_test": "Preflight the ordinary API for one incomplete plan and one exact selection substitution on a disposable checkout; require unchanged state if unsupported or refused.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "syntax-profile-trials/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "registry_blob": "c5a20a57d392b605e144c62c8e14020df59a2150",
+      "criterion_test": "Compare at least three profiles on matched live tasks with the same semantic checks and one changed variable per contrast. Record unsupported cases, held-out regressions, attribution and paired uncertainty before recommending a profile.",
+      "prerequisite_category": "environment",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md",
+        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md",
+        "r5": "research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md",
+        "r6": "research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md"
+      },
+      "checked_ancestor_ids": [],
+      "prerequisite_or_gap": "Prior gate zero successful supported edits; no held-out data and observed throughput high.",
+      "smallest_distinguishing_test": "Qualify a faster pinned host/model on compact shared supported emitters at native unmasked budget; require at least one admitted success in each profile before independent held-out trials.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "synthesis-aspect-coverage/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/synthesis.json",
+      "registry_blob": "c452b70ad13bd581f39062f5b0ef9fd3d044696d",
+      "criterion_test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r3"
+      ],
+      "registered_report_ids": {
+        "r2": "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md",
+        "r3": "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md"
+      },
+      "checked_ancestor_ids": [
+        "synthesis-appendix"
+      ],
+      "prerequisite_or_gap": "Shared local parsed case and publication model leave cross-profile physical/provider premises open.",
+      "smallest_distinguishing_test": "Bind one exact shared parsed resource input to a maintained concrete effect provider and prove the required observation fields across selected profiles; no security extrapolation.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "synthesis-vector-compatibility/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/synthesis.json",
+      "registry_blob": "c452b70ad13bd581f39062f5b0ef9fd3d044696d",
+      "criterion_test": "Link each normalized vector to its supporting scope and dependency edges. Recheck material interactions on integrated profiles and document compatible, conflicting and unresolved combinations with their assumptions.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r8"
+      ],
+      "registered_report_ids": {
+        "r3": "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md",
+        "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md",
+        "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md",
+        "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md",
+        "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md",
+        "r8": "research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md"
+      },
+      "checked_ancestor_ids": [
+        "synthesis-appendix",
+        "checked-read"
+      ],
+      "prerequisite_or_gap": "8,640 scoped checked-read cells include 4,788 unresolved; local Linux analog is not a maintained multi-profile bridge.",
+      "smallest_distinguishing_test": "Match a current admitted typed caller with exact providers and ordered effect/ownership observation; demonstrate why one disjoint full facet does or does not join.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "synthesis-specification-space/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/synthesis.json",
+      "registry_blob": "c452b70ad13bd581f39062f5b0ef9fd3d044696d",
+      "criterion_test": "Extend enumeration to the remaining language vectors. Document constraints, sampling or equivalence classes and preserve reasons for excluding each family of combinations.",
+      "prerequisite_category": "research",
+      "basis_grade": "observed",
+      "supporting_prerequisite_report_ids": [
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r2": "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md",
+        "r3": "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md",
+        "r4": "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md",
+        "r5": "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md",
+        "r6": "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md"
+      },
+      "checked_ancestor_ids": [
+        "synthesis-appendix",
+        "residual-vectors"
+      ],
+      "prerequisite_or_gap": "27 prior unresolved have neither new nor r5 scoped mapping; all 59 retain broader obligations.",
+      "smallest_distinguishing_test": "Choose a recorded residual axis family and preregister a common typed workload discriminator; do not take an unjoined option Cartesian product.",
+      "required_evidence_subject_from": []
+    },
+    {
+      "criterion_id": "synthesis-candidate-comparison/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/synthesis.json",
+      "registry_blob": "c452b70ad13bd581f39062f5b0ef9fd3d044696d",
+      "criterion_test": "Pin workloads and weights before scoring. Compare integrated implementations with independent checks and show how missing observations or changed weights affect any ranking.",
+      "prerequisite_category": "mixed",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r5",
+        "r6"
+      ],
+      "registered_report_ids": {
+        "r3": "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md",
+        "r4": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md",
+        "r5": "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md",
+        "r6": "research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md"
+      },
+      "checked_ancestor_ids": [
+        "synthesis-appendix"
+      ],
+      "prerequisite_or_gap": "No full common endpoint or ranking is inferred from stdout delivery and local fixed-order comparison.",
+      "smallest_distinguishing_test": "After common endpoint and theory of observation are genuinely met, freeze matched costs and weights before scoring; include one unresolved case and alternative weights.",
+      "required_evidence_subject_from": [
+        "synthesis-aspect-coverage/c2",
+        "synthesis-vector-compatibility/c2"
+      ]
+    },
+    {
+      "criterion_id": "synthesis-recommendations/c2",
+      "registry_status": "open",
+      "registry_path": "research/research-management/registry/synthesis.json",
+      "registry_blob": "c452b70ad13bd581f39062f5b0ef9fd3d044696d",
+      "criterion_test": "Revisit each affected question after integrated comparison. Publish supported trade-offs, conditions that reverse the recommendation and unresolved ties with the smallest distinguishing test.",
+      "prerequisite_category": "research",
+      "basis_grade": "requirement",
+      "supporting_prerequisite_report_ids": [
+        "r2",
+        "r3"
+      ],
+      "registered_report_ids": {
+        "r2": "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md",
+        "r3": "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md"
+      },
+      "checked_ancestor_ids": [
+        "synthesis-appendix"
+      ],
+      "prerequisite_or_gap": "Need comparable populations and directional trade-offs, not more isolated rankings.",
+      "smallest_distinguishing_test": "For each actual integrated candidate comparison, rerun the smallest recommendation-reversal control and record unresolved ties instead of promoting candidates.",
+      "required_evidence_subject_from": [
+        "synthesis-candidate-comparison/c2"
+      ]
+    }
+  ],
+  "registry_pins": {
+    "research/research-management/registry/archived-mvp.json": "8f4ee6e7e508d3ed8fe2b0ef8515bc833128decd",
+    "research/research-management/registry/model-assisted-authoring.json": "87434725bed513df317ffb8fdfd7df6d431a65dc",
+    "research/research-management/registry/stage-0.json": "95b64270b8afa2823eee349f84dccc292546f9af",
+    "research/research-management/registry/stage-1.json": "bbccdaff899c55a5de85e73ba4f4ff67a7a32992",
+    "research/research-management/registry/stage-2.json": "30bf6d02485e86cda0990bb7fc52a55571adbd8f",
+    "research/research-management/registry/stage-3.json": "1f331d38c5514a2cff9195fe72eedf6324e5d399",
+    "research/research-management/registry/stage-4.json": "c94e301bb53294332e7ad4cdb878364d2a2341c5",
+    "research/research-management/registry/stage-5.json": "417228f25054acf49acb10fecc0753a30f28aef2",
+    "research/research-management/registry/stage-6.json": "0895a8ce208a7cf6a95be46e06a1a845483b75f7",
+    "research/research-management/registry/stage-7.json": "c5a20a57d392b605e144c62c8e14020df59a2150",
+    "research/research-management/registry/synthesis.json": "c452b70ad13bd581f39062f5b0ef9fd3d044696d"
+  }
+}
