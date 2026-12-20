@@ -759,6 +759,9 @@ impl Reachable {
                         let ident = symbol(struct_impl_hash);
                         parse_quote!(#ident)
                     }
+                    MemberType::FixedArray { .. } => {
+                        return Err(validation("fixed array fields are unsupported in native record lowering"));
+                    }
                     MemberType::Constant { constant_hash } => {
                         let ident = native_constant::symbol(constant_hash);
                         parse_quote!(#ident)
@@ -948,7 +951,9 @@ pub(super) fn exact_record_definition<'a>(
                 parse_quote!(#symbol)
             }
             MemberType::Scalar(kind) => native::library_type(EXACT_LAYOUTS_LANGUAGE_VERSION, &Value::String(kind), true)?,
-            MemberType::Constant { .. } => return Err(validation("unsupported exact record member type")),
+            MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
+                return Err(validation("unsupported exact record member type"));
+            }
         };
         let arg = format_ident!("value_{index}");
         arguments.push(quote!(#arg: #ty));

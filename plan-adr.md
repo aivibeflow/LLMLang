@@ -3127,6 +3127,12 @@ The four-export stdio fixture also republishes against this exact
 combined stdlib and replays all four calls at O0 and O3 in both cold
 stores. Its exports and VersionHash `f70491ea…` are unchanged. Its
 selected stdlib input and affected proof contexts are refreshed.
+The fixed-array server build also replays the combined closure and all
+four stdio calls at O0 and O3 in File and SQLite. The previous stdio
+archive fails the call-obligation check in both stores without mutating
+the catalog. Regeneration keeps the four implementation hashes,
+VersionHash, imports and exact build inputs. Its derived obligation and
+verification-run tables are refreshed.
 
 The [projected host test](draft/build/server/tests/bootstrap_projected_host_stdio_e2e.py)
 reconstructs the exact archived `run_frame` and checks all 13 prepared
@@ -3139,6 +3145,18 @@ stdlib input under the same companion VersionHash. Controls change the
 same-type acquisitions and independently omit error propagation at each
 call. The detached validator and renderer are test callbacks. Ordinary
 frame verification and the launcher's outer-error exit status remain open.
+
+The [returning stdio check](draft/build/server/tests/bootstrap_projected_host_returning_io.py)
+matches the selected build's actual Rust source digest
+`b5839f792eb98b0abc75d07e1966813205ead778bc509613f404ab1ccd367914`.
+For normal returns under the selected Linux requirements, all four
+operations return their inner result in outer `Ok`. The read and write
+veneers receive the length of the same supplied slice. On a nonempty
+write suffix, a zero raw count becomes inner `WriteZero`. A positive
+count is bounded by the request and leaves the updated cursor
+representable. Rehashed changes to the source extent, zero handling and
+selected writer fail. This result covers those returning provider calls.
+The complete frame and process result still require separate evidence.
 
 The authoring refusal now reports replayed evidence for the four
 dependencies. It resolves the exact staged stdlib publication, checks
@@ -3529,6 +3547,19 @@ no production Verification IR or whole-body proof. The blocked receipt
 rekeys to `9899384058fc307bc87c1a8e7e6844435526d1b94ae54eb809255b576a486cdb`
 with the composed evidence and reports the same earliest unsupported
 production projection.
+
+The [record prefix composition](draft/src/server/frame_validator/ordinary_prefix_bounds.rs)
+links the same slice and capacity checks to the checked layout, stride
+and reader providers. Query
+`59e4557fdd4ee3f8b1aed47534be62e7dcccc794cbe862b9d53624d1f3174931`
+checks that successful layout establishes `length = 4 + 5 * count`,
+that the ordinal produces the corresponding in-bounds stride, and
+that the reader returns the byte at that position. The record checker
+reuses the checked count and index binding identities. Changing the
+layout extent, using the ordinal as a byte offset, or removing the
+layout guard gives a counterexample. The blocked receipt with this
+composition is `ca88cd2f167f67895a0eefa4606ac99a611a6358b21d0ed51902e52a79b151d7`.
+This evidence does not admit either loop or the complete validator.
 
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
@@ -6821,6 +6852,11 @@ This plan has no stored ordinary caller implementation or proof receipt.
 The [Linux transfer review](draft/reports/implementation-073-075-linux-transfer-review.md#open-read_exact-prefix-frame-on-returning-errors)
 traces the separate per-copy destination bounds and identifies the
 missing outside-loan frame for the range of allowed descriptor kinds.
+The cold replay with refreshed primitive evidence for fixed-array
+declarations verifies the same staged source and loan. Its provider
+query is `84ef03db938affeab83f2be36000f891e750281e7294e1e360fe0d76ffba17e5`
+and its staged plan is
+`834bef5fcb39cec7effa998c8be17bb5e1120ee53902adc8c974f0c2e509aacc`.
 
 #### Archived Darwin read_exact comparison (018)
 
@@ -7562,6 +7598,38 @@ serves the archived caller and lowered address comparison. The archived
 opaque `MutPtr<stat>` has no selected layout record, so executable
 ordinary fstat admission still requires that derivation under the
 current profile.
+
+The [unbound stat declaration replay](draft/build/server/tests/active_linux_stat_layout_e2e.py)
+stages all 18 native Linux x86-64 members with the final `I64[3]`
+represented as a fixed scalar array. Its exact layout
+`68367ac96f43012661292c3326aee71c5bb4b6d3fbec2afdcb09dc17363e2df2`
+has size and stride 144, alignment 8, and the array at offset 120. Cold
+File and SQLite servers restore the same identity, geometry and typed
+Protobuf JSON. Both leave the workspace unchanged when a zero-length
+array, native selection or declaration-only publication is attempted.
+No wrapper, kernel rule or selected native record follows from that
+unbound layout. The [declaration and wire design](draft/adr/068-network-byte-order-in-structure-layouts.md#fixed-scalar-array-members-candidate-increment)
+also appears in the RFC.
+
+The [archived fstat preflight](draft/src/library/canonical_ast/fixed_abi_loan/fstat_preflight.rs)
+ties this unbound layout to the actual archived call and its two
+compatibility rows. It checks the adjacent initialized `[U64; 18]`
+allocation, a mutable reborrow at byte zero, and the same entire array
+in the cast that supplies raw argument 1 in RSI. The remaining four
+raw words are zero and the call has no count operand. Changed rows,
+layout pins, count and shifted addresses fail. The complete live-loan
+environment and current provider effects remain conditional or missing.
+The preflight refuses admission at the missing active provider premise.
+
+Rebuilding the server with fixed-array refusal branches in C ABI
+lowering changes the runtime-source identity consumed by primitive
+reports. The current Linux read replay records primitive assumption
+`sha256:64eea8400c47b280754fb21d7da3ee612dac3e58470b14cf2bf8ed52e675131a`.
+Fresh Linux I/O regeneration retains the same builtin, syscalls and
+stdlib package versions, exact O0/O3 build inputs and File/SQLite
+observations. The derived builtin obligation archive rekeys. The
+separate File.seek-enabled regeneration also passes both backends and
+optimization levels. No new syscall assumption is registered.
 
 The [pathname stat review](draft/reports/implementation-073-075-linux-stat-review.md)
 checks the separate fallback after `ENXIO`. Its exact inputs are a

@@ -373,13 +373,45 @@ fn mutation_controls(
     assert!(replay(header, &stale_capacity).is_err());
 }
 
+pub(super) struct CheckedHeader<'a> {
+    header: Header,
+    body_hash: String,
+    pub(super) query: String,
+    pub(super) length: &'a CheckedLength,
+}
+
+impl CheckedHeader<'_> {
+    pub(super) fn check_subject(
+        &self,
+        body_hash: &str,
+        input: u32,
+        length: u32,
+        layout: usize,
+    ) -> Result<()> {
+        if self.body_hash != body_hash
+            || self.header.input != input
+            || self.header.length != length
+            || self.header.layout != layout
+        {
+            return Err(validation(
+                "ordinary record prefix uses a different header subject",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn surviving_lengths(&self) -> [i32; 2] {
+        [self.header.lower, self.header.upper]
+    }
+}
+
 /// Recompute the eleven paths and their independent checks for the exact ordinary identity.
-pub(super) fn check_controls(
+pub(super) fn check_controls<'a>(
     body: &ScalarBody,
     sites: &[DirectCall; 5],
     package: &Package,
-    length: &CheckedLength,
-) -> Result<String> {
+    length: &'a CheckedLength,
+) -> Result<CheckedHeader<'a>> {
     let header = inspect(body, sites)?;
     let body_hash = body.body_hash().map_err(validation)?;
     if body_hash != BODY_HASH {
@@ -421,9 +453,15 @@ pub(super) fn check_controls(
         evidence,
     ))?;
     println!("Exact ordinary validator header access bounds {query}; 11 reads, 1276 lengths each");
-    compose(
-        body_hash, &header, length, &query, capacity, &sites[0], package,
-    )
+    let query = compose(
+        &body_hash, &header, length, &query, capacity, &sites[0], package,
+    )?;
+    Ok(CheckedHeader {
+        header,
+        body_hash,
+        query,
+        length,
+    })
 }
 
 fn capacity_fallthrough(header: &Header, length: &CheckedLength, extent: u64) -> bool {
@@ -470,7 +508,7 @@ fn composition_conditions(
 }
 
 fn compose(
-    body_hash: String,
+    body_hash: &str,
     header: &Header,
     length: &CheckedLength,
     header_query: &str,

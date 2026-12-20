@@ -19,6 +19,7 @@ from tempfile import TemporaryDirectory
 from mcp_e2e import DRAFT
 from bootstrap_current_frame_preflight_e2e import import_receipt
 from bootstrap_current_stdio_preflight_e2e import build_input
+from bootstrap_projected_host_returning_io import capture_emission, check as check_returning_io
 from unified_duplicates_e2e import session
 
 COMPILER = DRAFT / "packages/bootstrap_rust_compiller"
@@ -227,15 +228,19 @@ def exercise(daemon, catalog, stdio, output):
         destination = Path(temporary)
         for backend in ("file", "sqlite"):
             evidence[backend] = {}
-            with session(daemon, destination / backend, backend, shutdown_timeout=60) as client:
+            with capture_emission(destination, rustc) as captured, session(
+                daemon, destination / backend, backend, shutdown_timeout=60,
+            ) as client:
                 assert not client.call("inspect_spg", {})["packages"]
                 graph = import_exact(client, catalog, stdio, input_receipt, receipt)
                 stale = reject_stale_import(client)
                 types = {row["canonicalDeclaration"]["name"]:pin for pin,row in graph["structures"].items()}
                 for level in (0, 3):
                     expected = published["build_inputs"][str(level)]
+                    captured.unlink(missing_ok=True)
                     artifact = build_input(client, published, level, expected)
                     assert artifact["build_inputs"] == expected
+                    returning_io = check_returning_io(captured.read_bytes(), artifact, published, input_receipt)
                     symbols = typed_symbol_selection(published, artifact)
                     modified = dict(artifact)
                     modified["exports"] = dict(artifact["exports"])
@@ -259,7 +264,9 @@ def exercise(daemon, catalog, stdio, output):
                         assert changes == 1, operation
                         compile_driver(rustc, work, artifact, wrong, level, negative=True)
                     sources[name] = source
-                    evidence[backend][str(level)] = {**trace, "stale_import":stale}
+                    evidence[backend][str(level)] = {
+                        **trace, "stale_import":stale, "returning_provider_evidence":returning_io,
+                    }
                     print(f"{backend} O{level}: nested results, archive inner controls and outer errors matched", flush=True)
     assert evidence["file"] == evidence["sqlite"] and len(set(sources.values())) == 1
     assert archive_file.read_bytes() == archived_bytes

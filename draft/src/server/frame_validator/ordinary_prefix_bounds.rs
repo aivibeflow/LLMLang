@@ -1,9 +1,14 @@
 //! Numeric and shared-input bounds for the ordinary validator record prefix.
 //! The claim starts at the returning layout check and ends at opcode narrowing.
 
+use super::{ordinary_header_access::CheckedHeader, ordinary_layout_totality::CheckedLayout};
 use crate::{
     frame_validator::{checked_provider_facts, resolve_providers},
-    hash, native, validation, Package, Result,
+    hash, native,
+    sequence_proof::solve,
+    validation,
+    z3_solver::Solver,
+    Package, Result,
 };
 use llmlang_spg::canonical_ast::{
     BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, DirectCall,
@@ -18,7 +23,22 @@ const BODY_HASH: &str = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee41
 const TARGET_WIDTHS: [u32; 3] = [64, 32, 8];
 
 #[derive(Serialize)]
+struct RecordBindings {
+    input: u32,
+    length: u32,
+    count: u32,
+    index: u32,
+    ordinal: u32,
+    signed_ordinal: u32,
+    signed_stride: u32,
+    offset: u32,
+    selected: u32,
+    opcode: u32,
+}
+
+#[derive(Serialize)]
 struct Paths {
+    bindings: RecordBindings,
     count: usize,
     layout: usize,
     record: usize,
@@ -228,9 +248,9 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Paths> {
     let (ordinal, ordinal_copy) = local(ordinal, Usize)?;
     let (signed_ordinal, narrowed) = local(signed_ordinal, I32)?;
     let (stride, stride_call) = local(stride, I32)?;
-    let (_, widened) = local(offset, Usize)?;
+    let (offset, widened) = local(offset, Usize)?;
     let (selected, reader) = local(selected, I32)?;
-    let (_, opcode) = local(opcode, U8)?;
+    let (opcode_id, opcode) = local(opcode, U8)?;
     let stride_expected = E::DirectCall {
         reference: sites[3].clone(),
         signature: DirectCallSignature::Scalar(ScalarCallSignature {
@@ -258,6 +278,18 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Paths> {
         return Err(fail());
     }
     Ok(Paths {
+        bindings: RecordBindings {
+            input: 0,
+            length,
+            count: count_id,
+            index,
+            ordinal,
+            signed_ordinal,
+            signed_stride: stride,
+            offset,
+            selected,
+            opcode: opcode_id,
+        },
         count,
         layout,
         record,
@@ -440,6 +472,27 @@ fn mutation_controls(
         }
         assert!(inspect(&changed, sites).is_err());
     }
+    let mut wrong_length = body.clone();
+    let S::If {
+        condition: E::Compare { left, .. },
+        ..
+    } = &mut wrong_length.statements[paths.layout]
+    else {
+        panic!("expected exact layout rejection");
+    };
+    let E::DirectCall { arguments, .. } = left.as_mut() else {
+        panic!("expected exact layout call");
+    };
+    arguments[1] = conversion(Usize, I32, paths.bindings.length);
+    assert!(inspect(&wrong_length, sites).is_err());
+
+    let mut reordered = body.clone();
+    let S::While { body, .. } = &mut reordered.statements[paths.record] else {
+        unreachable!();
+    };
+    body.swap(4, 6);
+    assert!(inspect(&reordered, sites).is_err());
+
     let mut wrong_site = sites.clone();
     wrong_site.swap(3, 4);
     assert!(resolve_providers(package, BOOTSTRAP_LENGTH_CONTRACT, &wrong_site).is_err());
@@ -460,6 +513,21 @@ pub(super) struct CheckedPrefix {
     pub(super) header_bytes: u64,
     pub(super) record_bytes: u64,
     pub(super) max_count: u64,
+    bindings: RecordBindings,
+}
+
+impl CheckedPrefix {
+    pub(super) fn check_record_loop(
+        &self,
+        measure: &llmlang_spg::canonical_ast::LoopMeasure,
+    ) -> Result<()> {
+        if measure.counter != self.bindings.index || measure.bound != binding(self.bindings.count) {
+            return Err(validation(
+                "ordinary record loop does not consume the checked prefix bindings",
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Bind the exact typed prefix, borrowed provider and checked arithmetic evidence.
@@ -467,6 +535,8 @@ pub(super) fn check_controls(
     body: &ScalarBody,
     sites: &[DirectCall; 5],
     package: &Package,
+    header: &CheckedHeader<'_>,
+    layout: &CheckedLayout,
 ) -> Result<CheckedPrefix> {
     let paths = inspect(body, sites)?;
     let body_hash = body.body_hash().map_err(validation)?;
@@ -477,6 +547,13 @@ pub(super) fn check_controls(
     }
     let providers = resolve_providers(package, BOOTSTRAP_LENGTH_CONTRACT, sites)?;
     let facts = checked_provider_facts(package, &providers)?;
+    header.check_subject(
+        &body_hash,
+        paths.bindings.input,
+        paths.bindings.length,
+        paths.layout,
+    )?;
+    layout.check_subject(&providers, &facts)?;
     let bounds = derive(&paths, &facts, TARGET_WIDTHS)?;
     let pairs = check_oracle(&paths, &bounds)?;
     assert_eq!(pairs, 32_896);
@@ -494,14 +571,179 @@ pub(super) fn check_controls(
         ],
         sites,
         facts,
-        bounds,
+        &bounds,
         pairs,
     ))?;
     println!("Exact ordinary validator signed-prefix bounds {evidence}; {pairs} ordinal pairs, 256 reader bytes");
+    let query_hash = compose_record_cut(
+        package, &body_hash, header, layout, &paths, &bounds, sites, &evidence,
+    )?;
     Ok(CheckedPrefix {
-        query_hash: evidence, body_hash, layout: paths.layout, record: paths.record,
+        query_hash,
+        body_hash,
+        layout: paths.layout,
+        record: paths.record,
         header_bytes: u64::try_from(paths.header_bytes).map_err(validation)?,
         record_bytes: u64::try_from(paths.record_bytes).map_err(validation)?,
         max_count,
+        bindings: paths.bindings,
     })
+}
+
+#[derive(Clone, Copy)]
+enum CutControl {
+    Exact,
+    WrongLength,
+    WrongReaderOffset,
+    OmittedLayoutGuard,
+}
+
+fn cut_conditions(
+    header: &CheckedHeader<'_>,
+    paths: &Paths,
+    bounds: &Bounds,
+    control: CutControl,
+) -> String {
+    let terms = header.length.extent_terms();
+    let [header_lower, header_upper] = header.surviving_lengths();
+    let [count_lower, count_upper] = bounds.count;
+    let [offset_lower, offset_upper] = bounds.signed_reader_offset;
+    let [byte_lower, byte_upper] = bounds.reader_byte;
+    let input = paths.bindings.input;
+    let base = paths.header_bytes;
+    let step = paths.record_bytes;
+    let layout_extent = match control {
+        CutControl::WrongLength => "(- len 1)",
+        _ => "len",
+    };
+    let read_offset = match control {
+        CutControl::WrongReaderOffset => "ordinal",
+        _ => "stride_result",
+    };
+    let layout_return = match control {
+        CutControl::OmittedLayoutGuard => "true",
+        _ => "(= layout_result 1)",
+    };
+    // These fixture pins are independent of the generated success predicate.
+    // They force small countermodels without allocating enormous sequences.
+    let control_inputs = match control {
+        CutControl::Exact => "",
+        CutControl::WrongLength | CutControl::OmittedLayoutGuard => "(assert (= len 10))",
+        CutControl::WrongReaderOffset => "(assert (and (= len 9) (= ordinal 0)))",
+    };
+    format!(
+        "{terms}
+         (declare-const ordinal Int)
+         (define-fun count () Int (div (- len {base}) {step}))
+         (define-fun layout_extent () Int {layout_extent})
+         (define-fun layout_result () Int
+            (ite (and (<= {count_lower} count {count_upper}) (= layout_extent (+ {base} (* {step} count)))) 1 0))
+         (define-fun stride_result () Int (ite (<= 0 ordinal {}) (+ {base} (* {step} ordinal)) (- 1)))
+         (define-fun read_offset () Int {read_offset})
+         (define-fun readable () Bool (<= 0 read_offset (- len 1)))
+         (define-fun source_byte () Int (seq.nth input_{input} read_offset))
+         (define-fun selected () Int (ite readable source_byte (- 1)))
+         (assert (<= {header_lower} len {header_upper}))
+         (assert (not returns_false))
+         (assert {layout_return})
+         (assert (and (<= 0 ordinal) (< ordinal count)))
+         (assert (=> readable (<= {byte_lower} source_byte {byte_upper})))
+         {control_inputs}
+         (assert (not (and
+             (<= {count_lower} count {count_upper})
+             (= len (+ {base} (* {step} count)))
+             (<= 0 ordinal {})
+             (<= {offset_lower} stride_result {offset_upper})
+             (= read_offset stride_result)
+             (<= {} (- len read_offset))
+             readable
+             (= selected (seq.nth input_{input} stride_result))
+             (<= {byte_lower} selected {byte_upper}))))",
+        bounds.ordinal[1],
+        bounds.ordinal[1],
+        bounds.remaining_input_minimum,
+    )
+}
+
+fn compose_record_cut(
+    package: &Package,
+    body_hash: &str,
+    header: &CheckedHeader<'_>,
+    layout: &CheckedLayout,
+    paths: &Paths,
+    bounds: &Bounds,
+    sites: &[DirectCall; 5],
+    prefix_query: &str,
+) -> Result<String> {
+    let [length_min, length_max] = bounds.input_length;
+    let [header_min, header_max] = header.surviving_lengths();
+    if length_min != i64::from(header_min) || length_max != i64::from(header_max) {
+        return Err(validation(
+            "ordinary layout and capacity disagree about the same input extent",
+        ));
+    }
+    let conditions = cut_conditions(header, paths, bounds, CutControl::Exact);
+    let evidence = hash(&(
+        "llmlang-ordinary-validator-capacity-layout-record-cut/v1",
+        native::LINUX_X86_64,
+        &package.manifest.language_version,
+        &package.manifest.language_component_registry_digest,
+        body_hash,
+        &header.length.query,
+        &header.query,
+        &layout.query,
+        prefix_query,
+        &paths.bindings,
+        paths.query_locations(),
+        sites,
+        bounds,
+        &conditions,
+    ))?;
+    if header.length.solver_checked {
+        let mut checks = vec![json!({
+            "kind": "validator_record_cut",
+            "body_hash": body_hash,
+            "header_query": header.query,
+            "layout_query": layout.query,
+            "query_hash": evidence,
+            "conditions": conditions,
+        })];
+        for (kind, control) in [
+            ("validator_layout_wrong_extent", CutControl::WrongLength),
+            (
+                "validator_reader_wrong_offset",
+                CutControl::WrongReaderOffset,
+            ),
+            (
+                "validator_record_layout_guard_omission",
+                CutControl::OmittedLayoutGuard,
+            ),
+        ] {
+            checks.push(
+                json!({"kind": kind, "conditions": cut_conditions(header, paths, bounds, control)}),
+            );
+        }
+        let mut solver = Solver::spawn()?;
+        let directory = tempfile::tempdir()?;
+        solve(
+            &mut checks,
+            &mut solver,
+            directory.path(),
+            &serde_json::to_value(&package.manifest)?,
+            None,
+        )?;
+        assert_eq!(checks[0]["status"], "VERIFIED");
+        assert_eq!(checks[0]["solver_check"], true);
+        for control in &checks[1..] {
+            assert_eq!(control["status"], "UNKNOWN");
+            assert_eq!(
+                control["reason"],
+                "a verification condition has a countermodel"
+            );
+        }
+        println!("Checked ordinary layout and signed record cut {evidence}");
+    } else {
+        println!("Exact ordinary layout and signed record cut projection {evidence}");
+    }
+    Ok(evidence)
 }

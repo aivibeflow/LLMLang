@@ -559,7 +559,13 @@ message MemberType {
     string type_hash = 3;
     string constant_hash = 4;
     VariantPayload variant_payload = 5;
+    FixedScalarArray fixed_array = 6;
   }
+}
+
+message FixedScalarArray {
+  optional string element = 1;
+  optional uint64 length = 2;
 }
 
 message VariantPayload {

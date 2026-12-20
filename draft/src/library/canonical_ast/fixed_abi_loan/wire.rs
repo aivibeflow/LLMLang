@@ -27,7 +27,7 @@ pub(super) enum Register {
 }
 
 impl TargetAbi {
-    fn argument_register(self, index: usize) -> Option<Register> {
+    pub(super) fn argument_register(self, index: usize) -> Option<Register> {
         use Register::{Rdi, Rdx, Rsi, R10, R8, R9};
         match self {
             Self::LinuxX86_64Lp64Syscall => [Rdi, Rsi, Rdx, R10, R8, R9].get(index).copied(),

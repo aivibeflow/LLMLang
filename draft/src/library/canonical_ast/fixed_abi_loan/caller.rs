@@ -16,6 +16,9 @@ use crate::{invalid, Result};
 use quote::ToTokens;
 use syn::{parse_quote, Expr, Lit, Pat, Stmt};
 
+#[path = "fstat_preflight.rs"]
+mod fstat_preflight;
+
 const TARGET: (&str, &str) = ("x86_64", "linux");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -341,6 +344,9 @@ mod tests {
             // context. This does not assert a complete ambient list for File.open.
             let ambient = [Some(AllocationOrigin(0)), Some(AllocationOrigin(1))];
             let candidate = derive(*site, statements, &adapter, &requirement, Some(&ambient))?;
+            if *site == Site::Fstat {
+                fstat_preflight::assert_archive_controls(&candidate, &adapter, &stdlib, &syscalls)?;
+            }
             assert_eq!(candidate.raw_requirement, requirement);
             assert_eq!(
                 candidate.address.geometry,

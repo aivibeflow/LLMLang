@@ -192,8 +192,29 @@ fn pinned_receiver_type<'a>(kind: &'a Value, key: &str) -> Option<(&'a str, Rece
 #[serde(untagged, deny_unknown_fields)]
 pub enum MemberType {
     Scalar(String),
+    FixedArray { fixed_array: FixedScalarArray },
     Structure { struct_impl_hash: String },
     Constant { constant_hash: String },
+}
+
+/// An inline array of C-layout scalar elements in exact unified declarations.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FixedScalarArray {
+    pub element: String,
+    pub length: u64,
+}
+
+impl FixedScalarArray {
+    /// Compute the selected C scalar array geometry without allocating elements.
+    pub(crate) fn c_geometry(&self) -> Result<(u64, u64)> {
+        let (_, stride, alignment) = super::c_scalar_type(&self.element)
+            .ok_or_else(|| invalid("fixed structure array element lacks a C layout"))?;
+        let size = stride.checked_mul(self.length)
+            .filter(|size| (1..=i64::MAX as u64).contains(size))
+            .ok_or_else(|| invalid("fixed structure array has zero or unrepresentable extent"))?;
+        Ok((size, alignment))
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -310,7 +331,7 @@ impl Declaration {
             .map(|parent| parent.struct_impl_hash.as_str())
             .chain(self.fields.iter().filter_map(|field| match &field.kind {
                 MemberType::Structure { struct_impl_hash } => Some(struct_impl_hash.as_str()),
-                MemberType::Scalar(_) | MemberType::Constant { .. } => None,
+                MemberType::Scalar(_) | MemberType::Constant { .. } | MemberType::FixedArray { .. } => None,
             }))
     }
 
@@ -333,7 +354,7 @@ impl Declaration {
                     MemberType::Structure { struct_impl_hash } => {
                         Some((field.name.as_str(), struct_impl_hash.as_str()))
                     }
-                    MemberType::Scalar(_) | MemberType::Constant { .. } => None,
+                    MemberType::Scalar(_) | MemberType::Constant { .. } | MemberType::FixedArray { .. } => None,
                 }));
             for (name, hash) in members {
                 if resolve(hash)?.copy_policy != CopyPolicy::Copyable {
@@ -435,10 +456,12 @@ impl Declaration {
             MemberType::Structure { struct_impl_hash: parent.struct_impl_hash.clone() }
         }).chain(self.fields.iter().map(|field| field.kind.clone())).collect();
         for member in &members {
-            if let MemberType::Scalar(kind) = member {
-                if super::c_scalar_type(kind).is_none() {
+            match member {
+                MemberType::Scalar(kind) if super::c_scalar_type(kind).is_none() => {
                     return Err(invalid(format!("unsupported structure field type {kind}")));
                 }
+                MemberType::FixedArray { fixed_array } => { fixed_array.c_geometry()?; }
+                _ => {}
             }
         }
         Ok(members)
@@ -480,6 +503,7 @@ impl Declaration {
         for member in self.record_members()? {
             members.push(match member {
                 MemberType::Scalar(kind) => MemberIdentity { shape: json!(kind), ty: json!(kind) },
+                MemberType::FixedArray { .. } => return Err(invalid("fixed structure arrays require unified exact-layout declarations")),
                 MemberType::Structure { struct_impl_hash } => structural_member(&struct_impl_hash)?,
                 MemberType::Constant { constant_hash } => MemberIdentity {
                     shape: json!({"constant_hash": constant_hash}),

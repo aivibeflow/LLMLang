@@ -91,6 +91,12 @@ jobs:
               python -B draft/build/server/tests/active_linux_net_boundary_e2e.py \
               "$binary" --check-constructor --proof-case "$proof_case"
           done
+      - name: Replay the unbound Linux stat layout
+        if: matrix.group == 'abi'
+        run: |
+          python -B draft/build/server/run_timing.py linux-stat-layout -- \
+            python -B draft/build/server/tests/active_linux_stat_layout_e2e.py \
+            "$PWD/draft/build/server/target/debug/llmlang-server-conformance"
       - name: Exercise unified publication, replay and contract reuse over HTTP MCP
         if: matrix.group == 'authoring'
         run: |

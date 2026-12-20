@@ -333,6 +333,7 @@ pub(crate) fn admitted_foreign_layouts<'a>(
                     SelectedMemberKind::Scalar { class, byte_size, byte_alignment }
                 }
                 MemberType::Constant { .. } => return Err(invalid("unsupported C enum field")),
+                MemberType::FixedArray { .. } => return Err(invalid("fixed array fields are unsupported at C call boundaries")),
             };
             members.push(SelectedMember { name: field.name, kind });
         }

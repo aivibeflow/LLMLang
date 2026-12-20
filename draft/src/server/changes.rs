@@ -2584,7 +2584,12 @@ fn put(
             if let Some(contract) = contract_hash {
                 declaration["contract_hash"] = json!(locals.resolve(contract, Table::Contracts)?);
             }
-            let declaration = serde_json::from_value(declaration)?;
+            let declaration: llmlang_spg::structure::Declaration = serde_json::from_value(declaration)?;
+            if !package.is_unified_profile() && declaration.fields.iter().any(|field|
+                matches!(field.kind, llmlang_spg::structure::MemberType::FixedArray { .. }))
+            {
+                return Err(invalid("fixed structure arrays require unified exact-layout declarations"));
+            }
             // Unified STRUCTURES always carries exact declarations (§4.7).
             if package.is_unified_profile() || exact_layout_edition(package) {
                 let structure = exact_declaration_row(&declaration, |pin| {

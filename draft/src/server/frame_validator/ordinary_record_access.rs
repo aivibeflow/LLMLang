@@ -40,6 +40,7 @@ fn locations(body: &ScalarBody, prefix: &CheckedPrefix) -> Result<Locations> {
     else {
         return Err(fail());
     };
+    prefix.check_record_loop(measure)?;
     let close = records.len().checked_sub(3).ok_or_else(fail)?;
     let [S::If {
         then_branch,

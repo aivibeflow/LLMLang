@@ -3217,6 +3217,52 @@ Explicit `host` and omission produce the same canonical layout and
 type. Each order preserves the logical unsigned type, field
 placement and alignment, record size, padding, and stride.
 
+##### Fixed scalar array members (candidate increment)
+
+Fixed scalar array members are declaration and layout data in the
+adopting unified exact-layout profile. The initial capability stages
+their schemas and derives their layouts. It does not select these
+types for execution.
+
+| Affected schema | Fields and constraints |
+| --- | --- |
+| `StructureDeclaration.fields` | Existing ordered list of `StructureField {name: Identifier, type: MemberType}`. The field name is unique among the record's members, including parent subobjects. The `MemberType` union gains the alternative `{"fixed_array":{"element":"I64","length":3}}`, distinct from a scalar, a nested record, and an enum payload. The `structures` row remains keyed by `struct_impl_hash`, and its `identity_hash` commits to the ordered logical member kinds. |
+| `FixedScalarArray` | A closed value containing required `element: String` and `length: U64`. On `linux-x86_64-sysv` version 1, the supported element names are `Bool`, `I8`, `U8`, `I16`, `U16`, `I32`, `U32`, `I64`, `U64`, `F32`, and `F64`. Length is positive. The member extent is positive and does not exceed `I64::MAX` bytes. Reject unknown or missing fields and unregistered element kinds. |
+| `LayoutDescriptor` | No new columns. The array occupies one entry in `field_offsets`. Use the target C scalar alignment and stride, with total member size given by checked multiplication of length and element stride. The containing layout still derives size, alignment, padding, and array stride by the target's record layout rules. Reject a nested `layout_hash` or any explicit `byte_order` on the array field. |
+| `structure_types` and `structure_bindings` | No new columns or key changes. A staged `type_hash` identifies exactly one `layout_hash`. Reject a structure binding whose selected declaration or transitive inline member or parent declaration contains a fixed scalar array in this increment. |
+
+Persist the new member as Protobuf `MemberType.fixed_array` oneof tag
+6, whose `FixedScalarArray` message has `optional string element = 1`
+and `optional uint64 length = 2`. Both fields must be present.
+ProtoJSON uses `fixedArray` and writes `length` as a decimal string.
+Existing oneof tags 1–5 and their encodings are unchanged. Non-array
+records keep their canonical bytes and hash preimages. The full
+array member kind, including the element and length, appears in
+the appropriate shape and declaration preimages. Use
+`llmlang-structure-shape/v2`, `llmlang-structure-declaration/v2`,
+`llmlang-structure-layout/v2`, and `llmlang-structure-type/v3` for
+the existing exact hash relationships.
+
+For example, a fixed `I64` array of length 3 occupies 24 bytes
+aligned to 8. It is one field in a containing record and has a
+different logical identity from a nested record containing three
+`I64` fields, even if their storage geometry agrees. The eighteenth
+member of Linux x86-64 `struct stat` is one such array.
+
+This increment does not admit array-bearing structure bindings,
+static initializers, canonical record values, state contracts,
+foreign call signatures, or native lowering that needs these members.
+Matching C layout supplies neither an exclusive borrow nor a
+foreign effect or result premise. The capability adds no syscall
+admission rule.
+
+Use the new member only in profiles that explicitly adopt its logical
+and wire encoding. Older profiles that lack that support reject the
+new member. Add no reader or converter for an unreleased revision.
+Any migration between explicitly released profiles follows the
+release-only package migration decision. Existing immutable packages
+retain their original profile and bytes.
+
 Initialization and assignment encode the value and preserve bytes
 outside the field. Reads decode the value. Field contracts observe
 logical values, and byte contracts observe the same storage through
@@ -5160,7 +5206,7 @@ The proposed RT-38 extension investigates full-kernel refinement against the pin
 - [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Accepted on 2026-12-08. The general checker is open.
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Accepted on 2026-12-08.
 - [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Accepted on 2026-12-08.
-- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted on 2026-12-07.
+- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted on 2026-12-07. The fixed scalar array increment is a candidate.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
 - [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Accepted on 2026-12-08.

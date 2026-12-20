@@ -186,6 +186,12 @@ impl ExactLayout {
                         .map(|(_, size, alignment)| (size, alignment))
                         .ok_or_else(|| invalid(format!("unsupported exact layout scalar {kind}")))?
                 }
+                MemberType::FixedArray { fixed_array } => {
+                    if field.layout_hash.is_some() {
+                        return Err(invalid(format!("fixed array field {name} cannot select a nested layout")));
+                    }
+                    fixed_array.c_geometry()?
+                }
                 MemberType::Structure { struct_impl_hash } => {
                     let hash = field.layout_hash.as_deref().ok_or_else(|| {
                         invalid(format!("field {name} requires an exact nested layout"))
@@ -292,6 +298,7 @@ pub fn exact_declaration_row(
         .map(|member| {
             Ok(match member {
                 MemberType::Scalar(kind) => json!(kind),
+                MemberType::FixedArray { fixed_array } => json!({"fixed_array": fixed_array}),
                 MemberType::Structure { struct_impl_hash } => {
                     json!({"identity_hash": identity_of(&struct_impl_hash)?})
                 }
@@ -358,7 +365,9 @@ fn validate_static_initializer(
         consume(&mut input, ": ")?;
         match &field.kind {
             MemberType::Structure { struct_impl_hash } => pending.push((struct_impl_hash, 0)),
-            MemberType::Constant { .. } => return Err(invalid("unsupported static initializer field")),
+            MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
+                return Err(invalid("unsupported static initializer field"));
+            }
             MemberType::Scalar(kind) => {
                 let end = input.find([',', ' ']).unwrap_or(input.len());
                 let (literal, rest) = input.split_at(end);
@@ -404,7 +413,11 @@ pub fn unit_enum_geometry(pin: &str, row: &Value) -> Result<RecordLayout> {
     }
 }
 
-fn admit_structure_rows(tables: &Tables, unit_enums: bool) -> Result<BTreeMap<String, ExactLayout>> {
+fn has_fixed_array(declaration: &Declaration) -> bool {
+    declaration.fields.iter().any(|field| matches!(field.kind, MemberType::FixedArray { .. }))
+}
+
+fn admit_structure_rows(tables: &Tables, unified: bool) -> Result<BTreeMap<String, ExactLayout>> {
     let table = |name| {
         tables
             .get(name)
@@ -420,6 +433,10 @@ fn admit_structure_rows(tables: &Tables, unit_enums: bool) -> Result<BTreeMap<St
         .collect::<Result<BTreeMap<_, _>>>()?;
     let contracts = table("contracts")?;
     let constants = table("constants")?;
+    let arrays_present = declarations.values().any(has_fixed_array);
+    if arrays_present && !unified {
+        return Err(invalid("fixed structure arrays require unified exact-layout declarations"));
+    }
     let declaration_dependencies = declarations
         .iter()
         .map(|(&hash, declaration)| (hash, declaration.dependencies().collect()))
@@ -509,7 +526,7 @@ fn admit_structure_rows(tables: &Tables, unit_enums: bool) -> Result<BTreeMap<St
             serde_json::from_value(row["target_abi_profile"].clone())?,
             options[hash].clone(),
             |pin| layouts.get(pin),
-            |pin| if unit_enums {
+            |pin| if unified {
                 constants.get(pin).map(|row| unit_enum_geometry(pin, row)).transpose()
             } else {
                 Ok(None)
@@ -554,6 +571,20 @@ fn admit_structure_rows(tables: &Tables, unit_enums: bool) -> Result<BTreeMap<St
             .ok_or_else(|| invalid(format!("missing exact bound type {type_hash}")))?;
         let target_abi_profile: TargetAbiProfile =
             serde_json::from_value(row["target_abi_profile"].clone())?;
+        if arrays_present {
+            let mut records = vec![layout.struct_impl_hash.as_str()];
+            let mut visited = BTreeSet::new();
+            while let Some(record) = records.pop() {
+                if !visited.insert(record) {
+                    continue;
+                }
+                let declaration = &declarations[record];
+                if has_fixed_array(declaration) {
+                    return Err(invalid("exact structure selection with a fixed array is unsupported"));
+                }
+                records.extend(declaration.dependencies());
+            }
+        }
         if !versions.contains_key(version_hash)
             || declarations[layout.struct_impl_hash.as_str()].name != name
             || layout.target_abi_profile != target_abi_profile
@@ -840,5 +871,106 @@ mod tests {
         ] {
             assert!(error.contains(expected), "{error}");
         }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod fixed_array_layout_tests {
+    use super::*;
+
+    #[test]
+    fn fixed_array_layout_matches_native_stride_and_refuses_c_signatures() -> Result<()> {
+        let declaration: Declaration = serde_json::from_value(json!({
+            "name":"syscalls.StatCandidate","parents":[],"copy_policy":"copyable",
+            "fields":[
+                {"name":"mode","type":"U32"},
+                {"name":"unused","type":{"fixed_array":{"element":"I64","length":3}}},
+                {"name":"end","type":"U16"}
+            ]
+        }))?;
+        for (element, length, expected) in [("Bool", 3, (3, 1)), ("F64", 2, (16, 8))] {
+            let array = crate::structure::FixedScalarArray { element: element.into(), length };
+            assert_eq!(array.c_geometry()?, expected);
+        }
+        let row = exact_declaration_row(&declaration, |_| unreachable!())?;
+        let pin = row["struct_impl_hash"].as_str().unwrap();
+        let abi = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+        let layout = ExactLayout::derive_record(pin, &declaration, abi.clone(), FieldLayouts::default(), |_| None)?;
+        assert_eq!(layout.geometry().field_offsets, [0, 8, 32]);
+        assert_eq!((layout.geometry().size, layout.geometry().alignment, layout.geometry().array_stride), (40, 8, 40));
+
+        let mut changed = serde_json::to_value(&declaration)?;
+        changed["fields"][1]["type"]["fixed_array"]["length"] = json!(4);
+        let changed: Declaration = serde_json::from_value(changed)?;
+        let new_row = exact_declaration_row(&changed, |_| unreachable!())?;
+        assert_ne!(row["identity_hash"], new_row["identity_hash"]);
+        assert_ne!(row["struct_impl_hash"], new_row["struct_impl_hash"]);
+        let reordered = ExactLayout::derive_record(pin, &declaration, abi, serde_json::from_value(json!({
+            "unused":{"byte_order":"le"}
+        }))?, |_| None);
+        assert!(reordered.is_err());
+
+        let tables = BTreeMap::from([
+            ("structures".into(), BTreeMap::from([(pin.into(), row.clone())])),
+            ("structure_types".into(), BTreeMap::new()),
+            ("structure_bindings".into(), BTreeMap::new()),
+        ]);
+        let layouts = BTreeMap::from([(layout.layout_hash().into(), layout)]);
+        match crate::abi_contract::admitted_foreign_layouts(&tables, &layouts, LINUX_X86_64_C_ABI, [pin].into_iter()) {
+            Err(error) => assert!(error.to_string().contains("fixed array fields are unsupported at C call boundaries")),
+            Ok(_) => panic!("fixed array in a native C signature was accepted"),
+        }
+        Ok(())
+    }
+
+    /// Construct the exact UAPI-shaped unbound rows used by staging controls.
+    pub(crate) fn linux_stat_layout_candidate() -> Result<(Tables, String)> {
+        let mut fields: Vec<Value> = [
+            ("st_dev", "U64"), ("st_ino", "U64"), ("st_nlink", "U64"),
+            ("st_mode", "U32"), ("st_uid", "U32"), ("st_gid", "U32"), ("__pad0", "U32"),
+            ("st_rdev", "U64"), ("st_size", "I64"), ("st_blksize", "I64"), ("st_blocks", "I64"),
+            ("st_atime", "U64"), ("st_atime_nsec", "U64"), ("st_mtime", "U64"),
+            ("st_mtime_nsec", "U64"), ("st_ctime", "U64"), ("st_ctime_nsec", "U64"),
+        ].into_iter().map(|(name, kind)| json!({"name": name, "type": kind})).collect();
+        fields.push(json!({"name":"__unused","type":{"fixed_array":{"element":"I64","length":3}}}));
+        let declaration: Declaration = serde_json::from_value(json!({
+            "name":"syscalls.Stat","parents":[],"copy_policy":"copyable","fields":fields,
+        }))?;
+        let row = exact_declaration_row(&declaration, |_| unreachable!())?;
+        let pin = row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let abi = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+        let layout = ExactLayout::derive_record(&pin, &declaration, abi.clone(), FieldLayouts::default(), |_| None)?;
+        let layout_hash = layout.layout_hash().to_owned();
+        let type_hash = layout.type_hash()?;
+        let geometry = layout.geometry();
+        assert_eq!(geometry.field_offsets, [
+            0, 8, 16, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120,
+        ]);
+        assert_eq!((geometry.size, geometry.alignment, geometry.array_stride), (144, 8, 144));
+        let mut tables: Tables = ["structures", "contracts", "constants", "structure_layouts",
+            "structure_types", "structure_bindings", "versions",
+        ].into_iter().map(|name| (name.into(), BTreeMap::new())).collect();
+        tables.get_mut("structures").unwrap().insert(pin, row);
+        tables.get_mut("structure_layouts").unwrap().insert(layout_hash.clone(), serde_json::to_value(layout)?);
+        tables.get_mut("structure_types").unwrap().insert(type_hash.clone(), json!({
+            "type_hash":type_hash,"layout_hash":layout_hash,
+        }));
+        Ok((tables, type_hash))
+    }
+
+    #[test]
+    fn linux_stat_exact_shape_stages_but_cannot_bind() -> Result<()> {
+        let (mut tables, type_hash) = linux_stat_layout_candidate()?;
+        let abi = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+        assert_eq!(admit_unified_structure_rows(&tables)?.len(), 1);
+        assert!(admit_exact_structure_rows(&tables).is_err());
+        let version = "01".repeat(32);
+        tables.get_mut("versions").unwrap().insert(version.clone(), json!({}));
+        tables.get_mut("structure_bindings").unwrap().insert(abi.binding_key(&version, "syscalls.Stat")?, json!({
+            "version_hash":version,"structure_name":"syscalls.Stat","type_hash":type_hash,"target_abi_profile":abi,
+        }));
+        let error = admit_unified_structure_rows(&tables).unwrap_err();
+        assert!(error.to_string().contains("exact structure selection with a fixed array is unsupported"));
+        Ok(())
     }
 }

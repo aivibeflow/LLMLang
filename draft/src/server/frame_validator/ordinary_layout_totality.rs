@@ -8,10 +8,39 @@ use llmlang_spg::canonical_ast::{
 };
 use serde_json::json;
 
+pub(super) struct CheckedLayout {
+    pub(super) query: String,
+    rows: [serde_json::Value; 3],
+}
+
+impl CheckedLayout {
+    pub(super) fn check_subject(
+        &self,
+        providers: &[crate::obligations::ResolvedCall; 4],
+        facts: &serde_json::Value,
+    ) -> Result<()> {
+        for ((name, provider), row) in ["layout", "stride", "read"]
+            .into_iter()
+            .zip(&providers[1..])
+            .zip(&self.rows)
+        {
+            if row["implementation_hash"] != provider.callee_impl_hash
+                || row["required_contract_hash"] != provider.required_contract_hash
+                || row["body_hash"] != facts[name]["body_hash"]
+            {
+                return Err(validation(
+                    "ordinary layout totality has a different record-cut provider subject",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
 pub(super) fn check(
     package: &Package,
     providers: &[crate::obligations::ResolvedCall; 4],
-) -> Result<String> {
+) -> Result<CheckedLayout> {
     let [_, layout, stride, reader] = providers;
     let expected = [
         ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
@@ -95,9 +124,12 @@ pub(super) fn check(
         "llmlang-ordinary-validator-layout-source-totality/v1",
         &package.manifest.language_version,
         &package.manifest.language_component_registry_digest,
-        rows,
+        &rows,
         totality,
     ))?;
     println!("Exact layout source totality {query} with linked stride and signed reader");
-    Ok(query)
+    Ok(CheckedLayout {
+        query,
+        rows: rows.try_into().expect("three exact layout rows"),
+    })
 }

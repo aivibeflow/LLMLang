@@ -116,6 +116,9 @@ impl<'a> Records<'a> {
                         nested.push(struct_impl_hash);
                         spelling
                     }
+                    MemberType::FixedArray { .. } => {
+                        return Err(validation("fixed array fields are unsupported in C record signatures"));
+                    }
                     MemberType::Constant { .. } => {
                         return Err(validation("C records do not support enum-typed fields"));
                     }
@@ -179,6 +182,7 @@ impl<'a> Records<'a> {
                         format!("struct {}", tag(&member.type_hash().map_err(validation)?))
                     }
                     MemberType::Constant { .. } => return Err(validation("C records do not support enum-typed fields")),
+                    MemberType::FixedArray { .. } => return Err(validation("fixed array fields are unsupported in C record signatures")),
                 };
                 let byte_order = layout.field_byte_order(&name);
                 members.push((name, spelling, byte_order));

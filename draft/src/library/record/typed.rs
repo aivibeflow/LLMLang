@@ -876,6 +876,17 @@ impl Column for wire::StructureVariants {
     }
 }
 
+message!(FixedScalarArray {
+    element => ("element", "element", true),
+    length => ("length", "length", true),
+});
+
+fn fixed_array_column(value: &Value) -> Result<wire::FixedScalarArray> {
+    let array: crate::structure::FixedScalarArray = serde_json::from_value(value.clone())?;
+    array.c_geometry()?;
+    wire::FixedScalarArray::read(Some(value))
+}
+
 impl Column for wire::MemberType {
     fn read(value: Option<&Value>) -> Result<Self> {
         use wire::member_type::Kind;
@@ -887,6 +898,9 @@ impl Column for wire::MemberType {
             }),
             Value::Object(fields) if fields.len() == 1 => {
                 let (key, value) = fields.iter().next().expect("one field");
+                if key == "fixed_array" {
+                    return Ok(Self { kind: Some(Kind::FixedArray(fixed_array_column(value)?)) });
+                }
                 let hash = String::read(Some(value))?;
                 crate::check_hash(&hash)?;
                 match key.as_str() {
@@ -909,6 +923,11 @@ impl Column for wire::MemberType {
             Some(Kind::TypeHash(hash)) => json!({"type_hash": hash}),
             Some(Kind::ConstantHash(hash)) => json!({"constant_hash": hash}),
             Some(Kind::VariantPayload(payload)) => json!(payload.types),
+            Some(Kind::FixedArray(array)) => {
+                let logical = required(array.logical()?.as_ref())?.clone();
+                fixed_array_column(&logical)?;
+                json!({"fixed_array": logical})
+            }
             None => return Err(invalid("missing structured member type")),
         }))
     }
@@ -920,6 +939,7 @@ impl Column for wire::MemberType {
             Kind::StructImplHash(hash) => json!({"structImplHash": hash}),
             Kind::TypeHash(hash) => json!({"typeHash": hash}),
             Kind::ConstantHash(hash) => json!({"constantHash": hash}),
+            Kind::FixedArray(array) => json!({"fixedArray": array.proto_json()}),
             Kind::VariantPayload(payload) => match payload.types.proto_json() {
                 Some(types) => json!({"variantPayload": {"types": types}}),
                 None => json!({"variantPayload": {}}),
@@ -1139,5 +1159,54 @@ mod scheduling_evidence_tests {
         assert!(SchedulingEffectEvidence {
             known_may_mask: 0, unknown_mask: 1 << 5,
         }.normalized().is_err());
+    }
+}
+
+#[cfg(test)]
+mod fixed_array_wire_tests {
+    use super::*;
+    use prost::Message;
+
+    #[test]
+    fn fixed_array_wire_round_trips_without_reencoding_other_members() -> Result<()> {
+        let hash = "ab".repeat(32);
+        let hash_case = |tag| [vec![tag, 64], hash.as_bytes().to_vec()].concat();
+        for (logical, expected) in [
+            (json!("U32"), vec![10, 3, b'U', b'3', b'2']),
+            (json!({"struct_impl_hash": hash}), hash_case(18)),
+            (json!({"type_hash": hash}), hash_case(26)),
+            (json!({"constant_hash": hash}), hash_case(34)),
+            (json!(["U32"]), vec![42, 5, 10, 3, b'U', b'3', b'2']),
+            (json!({"fixed_array":{"element":"I64","length":3}}), vec![50, 7, 10, 3, b'I', b'6', b'4', 16, 3]),
+        ] {
+            let encoded = wire::MemberType::read(Some(&logical))?.encode_to_vec();
+            assert_eq!(encoded, expected, "{logical}");
+            let decoded = wire::MemberType::decode(encoded.as_slice()).unwrap();
+            assert_eq!(decoded.logical()?, Some(logical));
+        }
+        let logical = json!({"fixed_array":{"element":"I64","length":3}});
+        let decoded = wire::MemberType::read(Some(&logical))?;
+        assert_eq!(decoded.proto_json(), Some(json!({"fixedArray":{"element":"I64","length":"3"}})));
+        Ok(())
+    }
+
+    #[test]
+    fn fixed_array_wire_refuses_malformed_extents_and_payloads() {
+        for array in [
+            json!({"element":"I64","length":0}),
+            json!({"element":"I64","length":-1}),
+            json!({"element":"I64","length":u64::MAX}),
+            json!({"element":"I64","length": "3"}),
+            json!({"element":"[I64; 3]","length":1}),
+            json!({"element":"USize","length":3}),
+            json!({"element":"F80","length":3}),
+            json!({"element":"I64","length":3,"stride":8}),
+            json!({"element":"I64"}),
+        ] {
+            let value = json!({"fixed_array": array});
+            assert!(wire::MemberType::read(Some(&value)).is_err(), "{value}");
+        }
+        let missing_length = [50, 5, 10, 3, b'I', b'6', b'4'];
+        assert!(wire::MemberType::decode(missing_length.as_slice()).unwrap().logical().is_err());
     }
 }

@@ -382,22 +382,22 @@ pub(crate) fn check_controls(
     let reauthored = project(&guarded_ordinal)?;
     let length = crate::sequence_proof::validator_length::check_controls(&reauthored, package)?;
     let header = ordinary_header_access::check_controls(&reauthored, &sites, package, &length)?;
-    let prefix = ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
-    let record = ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
-    let numeric = ordinary_numeric::check_controls(&original, &reauthored, &header, &prefix)?;
     let layout_totality = ordinary_layout_totality::check(package, &providers)?;
+    let prefix = ordinary_prefix_bounds::check_controls(&reauthored, &sites, package, &header, &layout_totality)?;
+    let record = ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
+    let numeric = ordinary_numeric::check_controls(&original, &reauthored, &header.query, &prefix)?;
     let control = ordinary_control_coverage::check(
         &reauthored,
         &prefix,
         ordinary_control_coverage::Queries {
             correspondence: &correspondence,
-            header: &header,
+            header: &header.query,
             prefix: &prefix.query_hash,
             record_and_tail: &record.bounds,
             block_state: &record.state,
             dispatch: &record.dispatch,
             numeric: &numeric,
-            layout_source_totality: &layout_totality,
+            layout_source_totality: &layout_totality.query,
         },
         &sites,
         package,

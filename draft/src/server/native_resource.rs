@@ -39,7 +39,7 @@ pub(super) fn movable_stdio_result(package: &Package, signature: &Value) -> Resu
         && record.fields.iter().all(|field| match &field.kind {
             MemberType::Scalar(kind) => kind == "Bool" || llmlang_spg::scalar_integer_kind(kind).is_some(),
             MemberType::Constant { constant_hash } => is_enum(constant_hash),
-            MemberType::Structure { .. } => false,
+            MemberType::Structure { .. } | MemberType::FixedArray { .. } => false,
         })
         && is_enum(error))
 }

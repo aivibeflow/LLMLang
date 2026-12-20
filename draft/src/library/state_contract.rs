@@ -211,6 +211,9 @@ impl Signature {
                             MemberType::Scalar(kind) => {
                                 return Err(invalid(format!("unsupported state field type {kind}")))
                             }
+                            MemberType::FixedArray { .. } => {
+                                return Err(invalid("fixed array fields are unsupported in state contracts"));
+                            }
                             MemberType::Constant { .. } => {
                                 return Err(invalid("state views do not support enum-typed fields"));
                             }

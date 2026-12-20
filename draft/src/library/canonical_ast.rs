@@ -8449,6 +8449,9 @@ fn resolve_exact_record_revision(
                     types, in_progress, admitted_record)?;
                 BodyType::Record(resolved[&struct_impl_hash].type_hash.clone())
             }
+            crate::structure::MemberType::FixedArray { .. } => {
+                return Err(invalid("fixed array fields are unsupported in canonical record values"));
+            }
             crate::structure::MemberType::Constant { .. } => {
                 return Err(invalid("record body types do not admit constant members"));
             }
