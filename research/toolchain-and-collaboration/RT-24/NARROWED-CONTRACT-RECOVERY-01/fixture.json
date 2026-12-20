@@ -1,0 +1,13 @@
+{
+  "edition": "2.5.8.1.1",
+  "provider": "narrowed_provider",
+  "caller": "narrowed_caller",
+  "providerBody": {"canonicalBody": "{ return 43; }"},
+  "callerBody": {"canonicalBody": "{ return call(\"{callee}\", \"{required}\"); }"},
+  "provided": "result == 43",
+  "oldPublic": "42 <= result <= 43",
+  "newPublic": "result >= 43 && result <= 43",
+  "oldVersion": "1",
+  "newVersion": "2",
+  "commitArmForImportCuts": "commit_workspace/persist state"
+}
