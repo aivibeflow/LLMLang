@@ -13,6 +13,7 @@ for r in doc["runs"]:
     phase={p["phase"]:p for p in r["phases"]}
     assert list(phase)==["prime_v1","warm_v1","edit_v2","warm_v2","fresh_v2"]
     checks={}
+    inline_checks={}
     for tag,x in phase.items():
         change=10 if tag.endswith("v1") else 20
         expected="".join(f"{i+change} {i+3} {i+5}\n" for i in (-11,0,29))
@@ -25,6 +26,10 @@ for r in doc["runs"]:
             assert old["exit"]!=0 and "E0425" in old["stderr"]
         hit=re.search(r"(?m)^.*consumer\.rs:(\d+)",x.get("line",{}).get("stdout",""))
         checks[tag]=bool(hit and 5<=int(hit[1])<=7)
+        frames=x.get("inline_line",{}).get("stdout","").splitlines()[1::2]
+        leaf=bool(frames and re.search(r"/bridge\.rs:1(?:\s|$)",frames[0]))
+        outer=[re.search(r"/consumer\.rs:(\d+)",line) for line in frames[1:]]
+        inline_checks[tag]=leaf and any(m and 5<=int(m[1])<=7 for m in outer)
     w,c=phase["edit_v2"],phase["fresh_v2"]
     assert phase["prime_v1"]["archive"] != w["archive"] == c["archive"]
     artifact=w["artifact"]==c["artifact"]
@@ -34,7 +39,7 @@ for r in doc["runs"]:
     changed_sections=sorted(k for k in w["sections"].keys() | c["sections"].keys()
                             if w["sections"].get(k)!=c["sections"].get(k))
     counts[(r["repetition"],r["profile"])]={"exe_exact":artifact,"dwp_exact":companion,
-       "marker_lines":checks,"physical_reuse":len(reused),
+       "marker_lines":checks,"inline_marker_lines":inline_checks,"physical_reuse":len(reused),
        "old_products":len(old),"edited_products":len(edited),
        "old_replaced_or_removed":len(old)-len(reused),"changed_sections":changed_sections,
        "elapsed_edit_ns":next(x["elapsed_ns"] for x in w["commands"] if x["args"][-1]=="consumer"),
