@@ -60,12 +60,15 @@ export function run(protocol) {
     });
     output.push(line);
   }
-  const defective = structuredClone(reverse);
+  const defective = Object.fromEntries(Object.entries(reverse).map(([k, parents]) => [k, parents.slice()]));
   defective.shared = defective.shared.filter(k => k !== "first");
   const initial = [0,0,0,0,0], clean = baseline(initial);
+  const altered = initial.slice();
+  altered[1] = 2;
+  const aliased = altered.map((status, index) => index === 1 ? altered[0] : status);
   const controls = [
     {id:"missing-shared-reverse-edge", candidatePublication:step(initial, clean, 2, 4, defective) & 7},
-    {id:"collapse-exact-scopes", candidatePublication:encode(baseline([...(initial.map((s,i) => i === 1 ? 2 : s))].map((s,i,a) => i === 1 ? a[0] : s)), new Set()) & 7},
+    {id:"collapse-exact-scopes", candidatePublication:encode(baseline(aliased), new Set()) & 7},
   ];
   return {rows:output, controls};
 }
