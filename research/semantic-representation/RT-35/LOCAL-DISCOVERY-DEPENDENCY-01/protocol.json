@@ -9,19 +9,101 @@
   "target": "linux-x86_64",
   "signature": "(input: I32) -> I32",
   "providers": {
-    "first": {"canonicalBody": "{ return 41i32; }", "ensures": "result == 41"},
-    "second": {"canonicalBody": "{ return 43i32; }", "ensures": "result == 43"}
+    "first": {
+      "canonicalBody": "{ return 41i32; }",
+      "ensures": "result == 41"
+    },
+    "second": {
+      "canonicalBody": "{ return 43i32; }",
+      "ensures": "result == 43"
+    }
   },
   "public": {
-    "1": {"score": "result >= 40", "alternate": "result == 43"},
-    "2": {"score": "result >= 41", "alternate": "result == 43"},
-    "3": {"score": "result >= 41", "alternate": "result == 43"}
+    "1": {
+      "score": "result >= 40",
+      "alternate": "result == 43"
+    },
+    "2": {
+      "score": "result >= 41",
+      "alternate": "result == 43"
+    },
+    "3": {
+      "score": "result >= 41",
+      "alternate": "result == 43"
+    }
   },
-  "dependency_call": {"canonicalBody": "{ arithmetic_choices::score(7i32) }"},
+  "dependency_call": {
+    "canonicalBody": "{ match arithmetic_choices::score(7i32) { Ok(value) => value, Err(_) => -1i32 } }"
+  },
   "rows": {
-    "1": {"score": [["x86_64", "", "first"], ["", "", "second"]], "alternate": [["", "", "second"]]},
-    "2": {"score": [["x86_64", "", "first"], ["", "", "second"]], "alternate": [["", "", "second"]]},
-    "3": {"score": [["x86_64", "", "first"], ["", "", "second"], ["", "linux", "second"]], "alternate": [["", "", "second"]]}
+    "1": {
+      "score": [
+        [
+          "x86_64",
+          "",
+          "first"
+        ],
+        [
+          "",
+          "",
+          "second"
+        ]
+      ],
+      "alternate": [
+        [
+          "",
+          "",
+          "second"
+        ]
+      ]
+    },
+    "2": {
+      "score": [
+        [
+          "x86_64",
+          "",
+          "first"
+        ],
+        [
+          "",
+          "",
+          "second"
+        ]
+      ],
+      "alternate": [
+        [
+          "",
+          "",
+          "second"
+        ]
+      ]
+    },
+    "3": {
+      "score": [
+        [
+          "x86_64",
+          "",
+          "first"
+        ],
+        [
+          "",
+          "",
+          "second"
+        ],
+        [
+          "",
+          "linux",
+          "second"
+        ]
+      ],
+      "alternate": [
+        [
+          "",
+          "",
+          "second"
+        ]
+      ]
+    }
   },
   "expected": {
     "tool_surface": "Discovery is read-only; its output is match data and an optional pagination cursor. No advertised tool or bind/pin operation consumes a discovery selection or cursor as a write guard. Discover/apply/commit fields are audited against maintained dispatch.",
@@ -35,6 +117,17 @@
     "atomic": "If no supported selection-to-binding API exists, there are zero atomic binding observations. Explicit version pins and separately authored qualified calls are ordinary controls, not selection policies."
   },
   "oracle": "Read each exact provider snapshot and each application graph. Join active binding rows by interface and selected version, filter target columns and parameter descriptor, exhaustively compare specificity, verify exact contract predicates against the two declared literal results, and compare the resulting ordered candidate set. Use raw requests, graph edges and native output to check the writer and native gates independently of discovery.",
-  "budget": {"provider_versions": 3, "native_wrappers": 2, "mcp_timeout_seconds": 90, "native_target_build": "linux-x86_64", "optimize": false},
-  "boundaries": "Disposable local fixture only. No authorization, multi-daemon/network or offensive testing. No synthetic selection writer, policy model, production feature or registry change."
+  "budget": {
+    "provider_versions": 3,
+    "native_wrappers": 2,
+    "mcp_timeout_seconds": 90,
+    "native_target_build": "linux-x86_64",
+    "optimize": false
+  },
+  "boundaries": "Disposable local fixture only. No authorization, multi-daemon/network or offensive testing. No synthetic selection writer, policy model, production feature or registry change.",
+  "amendment": {
+    "prior_freeze": "c5420e6eb27f90a2dd9ffaf319162532dbb795e4",
+    "observed": "Retained application authored and published with the expected edge. Native compilation rejected the scalar wrapper because the generated provider call returns Result<i32, LlmlangError>.",
+    "change": "Match the checked return explicitly, pass through the successful scalar and use -1 for the unexpected error. No provider, pin, contract, target, schedule or expected outcome changed. Run the entire roster from clean daemons at seeds 37 and 91."
+  }
 }
