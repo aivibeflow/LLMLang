@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sleeve",
+    "target": "sleeve",
+    "other": "label",
+    "note": "Display note: the heading is on a separate card and the spacing between swatches stays the same.",
+    "values": [
+      "linen",
+      "canvas",
+      "velvet"
+    ],
+    "initial": {
+      "sleeve": "paper",
+      "label": "small"
+    },
+    "permutation": [
+      3,
+      1,
+      2,
+      0
+    ]
+  }
+]
