@@ -78,8 +78,16 @@ def census(checkout, commit):
     for line in git(checkout,"grep","-n","-I","-E",pattern,commit,"--",*REF_SCOPES).decode().splitlines():
         _,path,num,excerpt=line.split(":",3)
         refs.append({"path":path,"line":int(num),"text":excerpt.strip()})
-    source_paths=sorted({r["path"] for r in refs if r["path"].startswith(SERVER)})
-    assert source_paths==[provider,ledger], source_paths
+    source_hooks=[r for r in refs if r["path"].startswith(SERVER) and r["path"] not in {provider,ledger}]
+    lease_path=SERVER+"live_lease.rs"
+    lease=source(lease_path)
+    assert [(r["path"],r["text"]) for r in source_hooks]==[
+        (lease_path,"#[cfg(all(test, llmlang_managed_read_fixture))]"),
+        (p,"#[cfg(llmlang_managed_read_fixture)]"),
+    ],source_hooks
+    assert re.search(r'#\[cfg\(all\(test, llmlang_managed_read_fixture\)\)\]\s*#\[path = "managed_live_lease.rs"\]\s*pub\(super\) mod managed;',lease)
+    impl=scheduler[scheduler.index("    #[cfg(test)]\n    impl TaskCompletion {"):]
+    assert re.search(r"#\[cfg\(llmlang_managed_read_fixture\)\]\s*#\[inline\(never\)\]\s*pub\(crate\) fn current_for_read_fixture",impl[:650])
     assert any(r["path"]==harness and "--test" in r["text"] for r in refs)
     assert any(r["path"]==TESTS+"mediated_read.rs" and "mod mediated_read" in r["text"] for r in refs)
     interfaces=json.loads(source(STDLIB+"interfaces.json"))
@@ -101,7 +109,8 @@ def census(checkout, commit):
             "ordinary_admission":submit,"cancel_ack":cancel,"result_receiver":receipt,
             "dynamic_scope":dynamic,"offload_context":offload,"test_harness":fixture_lines,
             "managed_provider":adapter_lines,"reference_inventory":refs,
-            "production_token_hits_excluding_component_definitions":[],
+            "test_gated_component_hooks":source_hooks,
+            "non_test_connector_hits_in_scanned_source":[],
             "public_linux_x86_64_reads":public}
 
 def main():
