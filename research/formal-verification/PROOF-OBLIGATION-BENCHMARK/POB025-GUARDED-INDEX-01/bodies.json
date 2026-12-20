@@ -1,0 +1,20 @@
+{
+  "scalar_reference": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i;\n    index\n}"
+  },
+  "slice_reference": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i;\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}"
+  },
+  "scalar_alternative": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = n - (n - i);\n    index\n}"
+  },
+  "slice_alternative": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = n - (n - i);\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}"
+  },
+  "scalar_shifted": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i + 1;\n    index\n}"
+  },
+  "slice_shifted": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i + 1;\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}"
+  }
+}
