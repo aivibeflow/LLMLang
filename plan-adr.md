@@ -2874,11 +2874,22 @@ queries verify the header and four operand offsets after successful
 capacity/layout checks, and find counterexamples when the exact
 layout or count guard is omitted.
 
-The complete `(ByteSlice, U8) -> Bool` remains outside unified MCP
-admission. The authoring transaction includes the contract, function,
-public interface and binding. Its refusal leaves the workspace
-revision and all raw SPG tables unchanged in the authoring store and
-in cold File and SQLite stores with the four precise provider rows.
+The unified-conformance server's MCP authoring boundary replays the exact portable
+`(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
+publication for missing whole-body evidence. It reports the canonical
+body, language and target identities, the five ordered call sites and
+the four resolved provider identities with their body, signature and
+contract hashes. Each provider's stored named text must replay against
+its semantic body. The layout dependency must in turn resolve the
+same stride and signed reader. The two capacity sites remain separate
+even when provider obligations share an identity. An altered body,
+archived pin, nonempty contract or nonportable target fails before
+this unresolved-evidence response. The authoring transaction includes
+the contract, function, public interface and binding. Refused
+transactions leave the workspace revision and all raw SPG tables
+unchanged in the authoring store and in cold File and SQLite stores.
+The preflight reports correspondence and dependencies. Whole-body
+verification and native admission remain open.
 The comparison projector preserves eager left-to-right
 evaluation of both capacity calls. Each checked outcome is observed in
 its own Boolean binding before the conjunction decides the original

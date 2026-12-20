@@ -19,6 +19,7 @@ pub mod c_string;
 pub mod errno_framing;
 pub mod borrowed_iterators;
 pub mod framing_index;
+pub mod frame_validator;
 mod capacity_pair;
 mod stride_outcome;
 mod signed_opcode;

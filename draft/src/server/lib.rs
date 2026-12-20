@@ -41,6 +41,7 @@ mod launch_arguments;
 mod startup_frame;
 mod linear_certificate;
 mod frame_layout;
+mod frame_validator;
 mod inspection;
 mod live_publication;
 #[cfg(test)]

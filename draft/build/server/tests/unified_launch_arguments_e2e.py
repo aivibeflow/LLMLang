@@ -26,6 +26,7 @@ SIGNATURE = "(args: LaunchArgs) -> ExitStatus"
 LAUNCHER = "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4"
 RUN_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
 VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
+VALIDATOR_BODY_HASH = "5fea4848435da4f3cf5837036cba40b307235c3ebc97f40a099eded75e6d8676"
 RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
 PINNED_RENDERER_CALLER = "71620684a07e5aabc463499b09c4048c1665ab6b8ad08e82ab0d4312a60bf2e0"
 EMPTY_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
@@ -653,24 +654,72 @@ fn check_stock_capacity() {{
 """
 
 
-def assert_stock_validator_refused(client, package_name, signature, source):
-    """Check that normal MCP authoring refuses the complete public validator atomically."""
+def assert_stock_validator_refused(client, package_name, signature, source, *,
+                                   call_sites, providers, archived_stride_pin):
+    """Distinguish unfinished whole-body evidence from rejected validator inputs."""
     workspace = client.call("open_workspace", {"package_name": package_name})
     scope = {"workspace_id": workspace["workspace_id"]}
     query = {**scope, "mode": "raw"}
     before = client.call("inspect_spg", query)["tables"]
-    error = apply(client, workspace, "exact-validator-dependencies", [
-        {"op": "put_contract", "id": "plain", "rules": []},
-        *public_function(package_name, "validator", signature, source),
-    ], succeeds=False)
-    assert error["code"] == "InvalidArguments", error
-    assert "does not admit the ByteSlice type" in error["message"], error
-    after = client.call("inspect_workspace", scope)
-    assert after["revision"] == workspace["revision"], after
-    tables = client.call("inspect_spg", query)["tables"]
-    assert tables == before, sorted(key for key in tables.keys() | before.keys()
-                                   if tables.get(key) != before.get(key))
-    return error["message"]
+    pending = "frame validator whole-body verification is required"
+    final_test = "kinds[count - 1] == b'i'"
+    stride_pin = dict(call_sites)["stride"]
+    assert source.count(stride_pin) == 1 and stride_pin != archived_stride_pin
+    assert source.count(final_test) == 1
+    cases = (
+        ("exact-validator-dependencies", source, [], {}, pending),
+        ("archived-validator-stride", source.replace(stride_pin, archived_stride_pin), [], {}, None),
+        ("changed-validator-final-test", source.replace(final_test, "kinds[count - 1] != b'i'"), [], {},
+         "frame validator requires its exact canonical body"),
+        ("changed-validator-contract", source, [{"kind": "ensures", "predicate": True}], {},
+         "frame validator requires its exact empty provided contract"),
+        ("wrong-validator-target", source, [], {"arch": "aarch64", "os": "macos"},
+         "the frame validator requires portable scope"),
+    )
+    verdict = None
+    for label, candidate, rules, target, diagnostic in cases:
+        operations = public_function(package_name, "validator", signature, candidate)
+        for operation in operations:
+            if operation["op"] in ("put_function", "bind"):
+                operation.update(target)
+        error = apply(client, workspace, label, [
+            {"op": "put_contract", "id": "plain", "rules": rules},
+            *operations,
+        ], succeeds=False)
+        assert error["code"] in {"InvalidArguments", "ValidationFailed", "MissingReference"}, (label, error)
+        if diagnostic is not None:
+            assert diagnostic in error["message"], (label, error)
+        if label == "exact-validator-dependencies":
+            assert (error["code"], error["message"]) == ("InvalidArguments", pending), error
+            verdict = error["verification"]["frame_validator"]
+            assert verdict["status"] == "REQUIRES_WHOLE_BODY_VERIFICATION", verdict
+            assert verdict["body_hash"] == VALIDATOR_BODY_HASH and verdict["signature"] == signature, verdict
+            assert verdict["target"] == {"arch": "", "os": ""}, verdict
+            assert verdict["provided_contract_hash"] == EMPTY_CONTRACT, verdict
+            assert verdict["call_sites"] == [
+                {"role": role, "implementation_hash": implementation, "required_contract_hash": EMPTY_CONTRACT}
+                for role, implementation in call_sites
+            ], verdict
+            observed = verdict["providers"]
+            assert len(observed) == len(providers) == 4, verdict
+            assert {row["implementation_hash"]: row for row in observed} == {
+                implementation: {
+                    "implementation_hash": implementation, "body_hash": row["bodyHash"],
+                    "function_signature_hash": row["functionSignatureHash"],
+                    "provided_contract_hash": row["providedContractHash"],
+                }
+                for implementation, row in providers.items()
+            }, verdict
+        else:
+            assert pending not in error["message"], (label, error)
+            assert "does not admit the ByteSlice type" not in error["message"], (label, error)
+            assert "frame_validator" not in error.get("verification", {}), (label, error)
+        after = client.call("inspect_workspace", scope)
+        assert after["revision"] == workspace["revision"], (label, after)
+        tables = client.call("inspect_spg", query)["tables"]
+        assert tables == before, (label, sorted(key for key in tables.keys() | before.keys()
+                                               if tables.get(key) != before.get(key)))
+    return verdict
 
 
 def check_stock_layout_projection(server, work, launcher):
@@ -802,8 +851,16 @@ def check_stock_layout_projection(server, work, launcher):
         providers = {implementation: graph["functions"][implementation]
                      for implementation in (pin, leaves["stride"], leaves["read"], capacity_pin)}
         assert len(providers) == 4 and all(row["canonicalTextVersion"] == 1 for row in providers.values())
-        refusal = assert_stock_validator_refused(client, name, validator_signature, validator_source)
-        print(f"Stock validator {VALIDATOR} with four active dependencies: {refusal}")
+        call_sites = [
+            ("capacity_minimum", capacity_pin), ("capacity_maximum", capacity_pin),
+            ("layout", pin), ("stride", leaves["stride"]), ("read", leaves["read"]),
+        ]
+        refusal = assert_stock_validator_refused(
+            client, name, validator_signature, validator_source,
+            call_sites=call_sites, providers=providers, archived_stride_pin=pins["stride"],
+        )
+        print(f"Stock validator {VALIDATOR} with four active dependencies: {refusal['status']} "
+              f"for BodyHash {refusal['body_hash']}")
 
     for backend in ("file", "sqlite"):
         restored = clean_git_package(work / backend, package)
@@ -812,7 +869,10 @@ def check_stock_layout_projection(server, work, launcher):
             assert client.call("import_package", {"path": str(restored)})["version_hash"] == package["version_hash"]
             current = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"]
             assert {implementation: current[implementation] for implementation in providers} == providers
-            assert assert_stock_validator_refused(client, name, validator_signature, validator_source) == refusal
+            assert assert_stock_validator_refused(
+                client, name, validator_signature, validator_source,
+                call_sites=call_sites, providers=providers, archived_stride_pin=pins["stride"],
+            ) == refusal
             for level, receipt in receipts.items():
                 artifact = client.call("build_package", {**args, "optimize": bool(level),
                                                          "expected_build_inputs": receipt})

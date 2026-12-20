@@ -195,6 +195,10 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
             ),
         ]
     );
+    assert_eq!(
+        llmlang_spg::canonical_ast::frame_validator::checked_calls(body).unwrap().as_slice(),
+        calls.iter().map(|(reference, _, _)| reference.clone()).collect::<Vec<_>>()
+    );
 
     // Flip only the final validated kind predicate; all types and pinned calls stay valid.
     let mut changed = restored;
@@ -207,6 +211,7 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     assert_eq!(*operator, Comparison::Equal);
     *operator = Comparison::NotEqual;
     changed.validate().unwrap();
+    assert!(llmlang_spg::canonical_ast::frame_validator::checked_calls(&changed.body).is_err());
     assert_ne!(
         body_hash(&serde_json::to_value(changed).unwrap()).unwrap(),
         hash

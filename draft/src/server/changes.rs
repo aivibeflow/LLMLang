@@ -1512,6 +1512,11 @@ fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if llmlang_spg::function_signature_text(&parsed.typed)
+        .is_ok_and(|text| text == llmlang_spg::canonical_ast::frame_validator::SIGNATURE)
+    {
+        return super::frame_validator::require_whole_body_verification(package, parsed, source, provided, (arch, os));
+    }
     if source.contains("stdout") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {
