@@ -329,6 +329,7 @@ pub(crate) struct NativeAcquisition {
     pub ownership_query_hash: String,
     pub descriptor_catalog: String,
     pub cleanup: String,
+    pub cleanup_evidence: Value,
 }
 
 /// Admit native acquisition only with the exact stored fcntl and cleanup obligations.
@@ -351,7 +352,7 @@ pub(crate) fn replay_acquisition(server: &Server, owner: &Program, package: &Pac
     let descriptor_catalog = provider["correspondence"]["catalog_digest"].as_str()
         .ok_or_else(|| validation("missing approved acquisition catalog"))?.to_owned();
     Ok(NativeAcquisition { item, source: request["source"].clone(), call, raw, checked_return_hash,
-        ownership_query_hash, descriptor_catalog, cleanup })
+        ownership_query_hash, descriptor_catalog, cleanup, cleanup_evidence: ownership["cleanup"].clone() })
 }
 
 /// Inputs the native emitter may use after replaying the selected File cleanup.

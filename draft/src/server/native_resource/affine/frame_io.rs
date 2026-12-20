@@ -1,4 +1,4 @@
-//! Scoped ownership comparison for the archived `run_frame` File lifetimes.
+//! Conditional ownership checks for the closed `run_frame` File lifetimes.
 //!
 //! The closed source matcher supplies the control-flow and lexical sink
 //! premise. The affine checker accounts for File owners and their call loans.
@@ -7,17 +7,167 @@
 //! panic/cancellation behavior or admission of the full launcher.
 
 use super::{AcquisitionOutcome, AdmittedAcquisition, Checker};
-use crate::{hash, validation, Result};
+use crate::{
+    hash,
+    native::LINUX_X86_64,
+    native_resource::stdio_shape::NativeAcquisition,
+    obligations::{dependent_provider_inputs, ResolvedCall},
+    validation, Result,
+};
+use llmlang_spg::{canonical_ast::PackageCall, structure::ReceiverMode};
+#[cfg(test)]
 use llmlang_spg::{
     canonical_ast::{bootstrap_run_frame, DirectCall},
     semantic_identity::body_hash,
-    structure::ReceiverMode,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+#[cfg(test)]
 const ARCHIVED_FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
 const KIND: &str = "LinuxFileDescriptor";
+
+/// Internal witness created only after matching all three closed source regions.
+#[derive(Deserialize, Serialize)]
+pub(crate) struct ActiveSource {
+    pub source_hash: String,
+    pub provided_contract: String,
+    pub input_owner: String,
+    pub output_owner: String,
+}
+
+pub(crate) struct ActiveSelection<'a> {
+    pub file: &'a str,
+    pub requirements: &'a [PackageCall; 4],
+    pub calls: &'a [ResolvedCall],
+    pub acquisitions: [&'a NativeAcquisition; 2],
+    pub providers: &'a Value,
+}
+
+/// Link the ordinary File ownership comparison to the freshly replayed providers.
+pub(crate) fn check_active(source: &ActiveSource, selection: ActiveSelection<'_>) -> Result<Value> {
+    let ActiveSelection {
+        file,
+        requirements,
+        calls,
+        acquisitions: [stdin, stdout],
+        providers,
+    } = selection;
+    let bad = || {
+        validation(
+            "frame ownership requires its exact source, I/O selection and common File cleanup",
+        )
+    };
+    if source.input_owner.is_empty()
+        || source.output_owner.is_empty()
+        || source.input_owner.trim_start_matches("r#")
+            == source.output_owner.trim_start_matches("r#")
+        || providers["status"] != "CHECKED_CONDITIONAL"
+        || providers["file"] != file
+        || providers["cleanup"] != stdin.cleanup
+        || stdin.cleanup != stdout.cleanup
+        || stdin.cleanup_evidence != stdout.cleanup_evidence
+        || stdin.cleanup_evidence["selection"]["impl_hash"] != stdin.cleanup
+        || providers["target"] != json!(LINUX_X86_64)
+        || providers["calls"] != serde_json::to_value(calls)?
+        || calls.len() != 4
+    {
+        return Err(bad());
+    }
+    let digest = |value: &Value| -> Result<()> {
+        llmlang_spg::check_hash(value.as_str().ok_or_else(bad)?).map_err(validation)
+    };
+    for pin in [
+        source.source_hash.as_str(),
+        source.provided_contract.as_str(),
+        file,
+        stdin.cleanup.as_str(),
+    ] {
+        llmlang_spg::check_hash(pin).map_err(validation)?;
+    }
+    for field in [
+        "query_hash",
+        "read_query_hash",
+        "read_native_query_hash",
+        "write_all_query_hash",
+        "write_all_native_query_hash",
+    ] {
+        digest(&providers[field])?;
+    }
+    for field in ["obligation_hash", "query_hash"] {
+        digest(&stdin.cleanup_evidence[field])?;
+    }
+    let stdlib = &providers["stdlib"];
+    let provider_inputs = dependent_provider_inputs(
+        stdlib["version_hash"].as_str().ok_or_else(bad)?,
+        &stdlib["imports"],
+    )?;
+    for ((requirement, edge), name) in requirements.iter().zip(calls).zip([
+        "stdlib.io.stdin",
+        "stdlib.io.read",
+        "stdlib.io.stdout",
+        "stdlib.io.write_all",
+    ]) {
+        let binding = edge.binding.as_ref().ok_or_else(bad)?;
+        if requirement.package_slot != "stdlib"
+            || requirement.qualified_interface != name
+            || binding.interface.name != name
+            || binding.interface.interface_hash != requirement.required_interface_hash
+            || binding.interface.required_contract_hash != requirement.required_contract_hash
+            || edge.required_contract_hash != requirement.required_contract_hash
+            || stdlib["version_hash"] != binding.interface.version_hash
+            || binding.provider_inputs_hash.as_deref() != Some(provider_inputs.as_str())
+            || (binding.target_arch.as_str(), binding.target_os.as_str()) != LINUX_X86_64
+        {
+            return Err(bad());
+        }
+    }
+    let acquisition = |plan: &NativeAcquisition, descriptor: u32, key: &str| -> Result<Value> {
+        if plan.source["record_impl_hash"] != file
+            || plan.source["duplicate_operands"] != json!([descriptor, 1030, 3])
+            || plan.source["requested_access"] != descriptor
+            || providers[key] != plan.ownership_query_hash
+        {
+            return Err(bad());
+        }
+        digest(&plan.source["source_hash"])?;
+        for pin in [
+            &plan.ownership_query_hash,
+            &plan.checked_return_hash,
+            &plan.descriptor_catalog,
+        ] {
+            llmlang_spg::check_hash(pin).map_err(validation)?;
+        }
+        Ok(json!({
+            "source": plan.source, "fcntl": plan.call, "primitive": plan.raw,
+            "ownership_query_hash": plan.ownership_query_hash,
+            "fcntl_return_hash": plan.checked_return_hash, "descriptor_catalog": plan.descriptor_catalog,
+        }))
+    };
+    let mut query = json!({
+        "status": "CHECKED_CONDITIONAL",
+        "source": source,
+        "target": LINUX_X86_64,
+        "signature": "() -> U8",
+        "file": file,
+        "requirements": requirements,
+        "calls": calls,
+        "provider_query_hash": providers["query_hash"],
+        "stdin": acquisition(stdin, 0, "stdin_ownership_query_hash")?,
+        "stdout": acquisition(stdout, 1, "stdout_ownership_query_hash")?,
+        "cleanup": stdin.cleanup_evidence,
+        "premises": {
+            "lexical_sinks": "initialized input then initialized output at normal return",
+            "call_loans": "synchronous inner outcomes end each exclusive File receiver loan before branching",
+            "release": "one consuming cleanup attempt for each caller-owned File at its lexical sink",
+            "acquisition_failures": "internal acquisition cleanup is retained only in its acquisition receipt",
+            "outer_error_unwind_termination": "unproved",
+        },
+        "paths": checked_paths(None)?,
+    });
+    query["query_hash"] = json!(hash(&("llmlang-active-frame-ownership/v1", &query))?);
+    Ok(query)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -299,9 +449,8 @@ fn loop_continuations() -> Result<()> {
     Ok(())
 }
 
-/// Bind branch accounting to the exact archived source and stored call closure.
-fn check(source: &str, calls: &[DirectCall]) -> Result<Value> {
-    let matched = bootstrap_run_frame::project(source, calls).map_err(validation)?;
+/// Check ownership on the terminal partition of the already matched frame body.
+fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
     loop_continuations()?;
     use Exit::*;
     use Stream::{Input, Output};
@@ -326,33 +475,26 @@ fn check(source: &str, calls: &[DirectCall]) -> Result<Value> {
         (WriteSuccess, 0, both),
         (WriteError, 2, both),
     ];
-    assert_eq!(
-        matched["body"]["receive"]["acquire"]["error"]["return"],
-        cases[0].1
-    );
-    assert_eq!(matched["body"]["receive"]["full"]["return"], cases[1].1);
-    assert_eq!(
-        matched["body"]["receive"]["otherwise"]["return"],
-        cases[2].1
-    );
-    assert_eq!(
-        matched["body"]["dispatch"]["paired"]["reject"]["return"],
-        cases[3].1
-    );
-    assert_eq!(
-        matched["body"]["dispatch"]["single"]["reject"]["return"],
-        cases[10].1
-    );
-    assert_eq!(
-        matched["body"]["send"]["reject_empty"]["return"],
-        cases[11].1
-    );
-    assert_eq!(
-        matched["body"]["send"]["acquire"]["error"]["return"],
-        cases[12].1
-    );
-    assert_eq!(matched["body"]["send"]["write"]["ok"], cases[13].1);
-    assert_eq!(matched["body"]["send"]["write"]["error"], cases[14].1);
+    if let Some(matched) = archive {
+        let source_status = [
+            ("/body/receive/acquire/error/return", 0),
+            ("/body/receive/full/return", 1),
+            ("/body/receive/otherwise/return", 2),
+            ("/body/dispatch/paired/reject/return", 3),
+            ("/body/dispatch/single/reject/return", 10),
+            ("/body/send/reject_empty/return", 11),
+            ("/body/send/acquire/error/return", 12),
+            ("/body/send/write/ok", 13),
+            ("/body/send/write/error", 14),
+        ];
+        for (path, case) in source_status {
+            if matched.pointer(path) != Some(&json!(cases[case].1)) {
+                return Err(validation(
+                    "archive frame status differs from the ownership model",
+                ));
+            }
+        }
+    }
 
     let mut paths = Vec::new();
     for (exit, status, releases) in cases {
@@ -390,6 +532,14 @@ fn check(source: &str, calls: &[DirectCall]) -> Result<Value> {
             json!({"terminal": exit, "status": status, "steps": steps, "observed": observed}),
         );
     }
+    Ok(paths)
+}
+
+/// Bind branch accounting to the exact archived source and stored call closure.
+#[cfg(test)]
+fn check(source: &str, calls: &[DirectCall]) -> Result<Value> {
+    let matched = bootstrap_run_frame::project(source, calls).map_err(validation)?;
+    let paths = checked_paths(Some(&matched))?;
     let mut query = json!({
         "status": "ARCHIVED_CONDITIONAL_MODEL",
         "source_hash": hash(&source)?,

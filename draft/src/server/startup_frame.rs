@@ -1,6 +1,7 @@
 //! Authoring checks for the compiler's framed input and output path.
 use super::{
-    changes, hash, invalid, launch_arguments, native, native_resource::stdio_shape,
+    changes, hash, invalid, launch_arguments, native,
+    native_resource::{affine::frame_io, stdio_shape},
     obligations::ResolvedCall, publication, read_prefix, unified_resolution::RequiredPins,
     validation, write_all, Package, Program, Result, Server, ServerError,
 };
@@ -202,6 +203,26 @@ fn check_send(statements: &[Stmt]) -> Result<()> {
     Ok(())
 }
 
+/// Capture the initialized File sinks after all three closed source checks.
+fn ownership_source(statements: &[Stmt], source_hash: &Value, provided: &str) -> Result<frame_io::ActiveSource> {
+    let [input, buffer, limit, used, _, view, fallback, output, _, stdout, _] = statements else {
+        return Err(validation("incomplete frame ownership shape"));
+    };
+    let names = [input, buffer, limit, used, view, fallback, output, stdout]
+        .map(local_name).into_iter().collect::<Result<Vec<_>>>()?;
+    let distinct: std::collections::BTreeSet<_> = names.iter()
+        .map(|name| name.to_string().trim_start_matches("r#").to_owned()).collect();
+    if distinct.len() != names.len() {
+        return Err(validation("frame ownership requires distinct lexical input and output owners and locals"));
+    }
+    Ok(frame_io::ActiveSource {
+        source_hash: source_hash.as_str().ok_or_else(|| validation("missing checked frame source hash"))?.into(),
+        provided_contract: provided.into(),
+        input_owner: names[0].to_string(),
+        output_owner: names[7].to_string(),
+    })
+}
+
 fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
     receive_loop_with_limit(statements, RECEIVE_CAPACITY, |limit, capacity| {
         parse_quote!(let #limit: USize = #capacity;)
@@ -348,6 +369,7 @@ pub(super) fn check_requirements(
     let pins = receive_loop(&body.stmts)?;
     let frame_calls = check_frame_windows(package, &body.stmts)?;
     check_send(&body.stmts)?;
+    let ownership_source = ownership_source(&body.stmts, &frame_calls["window_source_hash"], provided)?;
     let acquire = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdin")?;
     let read = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.read")?;
     let stdout = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
@@ -369,6 +391,7 @@ pub(super) fn check_requirements(
             "stdlib_version": import.version,
             "receive_source": receive_source,
             "dispatch": frame_calls,
+            "ownership_source": ownership_source,
         }})))
 }
 
@@ -385,21 +408,37 @@ pub(super) fn with_io_selection(
     else {
         return error;
     };
+    let ownership_source = report.as_object_mut().and_then(|object| object.remove("ownership_source"));
     let evidence = serde_json::from_value(report["requirements"].clone())
         .map_err(validation)
         .and_then(|requirements| {
             let receive_source = report["receive_source"]
                 .as_str()
                 .ok_or_else(|| validation("missing compiler frame receive prefix"))?;
+            let ownership_source: frame_io::ActiveSource = serde_json::from_value(
+                ownership_source.ok_or_else(|| validation("missing internal frame ownership source"))?,
+            )?;
+            if report["dispatch"]["window_source_hash"] != ownership_source.source_hash {
+                return Err(validation("frame ownership source differs from checked dispatch and send"));
+            }
             replay_io(
                 server,
                 owner,
                 &report["stdlib_version"],
                 &requirements,
                 receive_source,
+                &ownership_source,
             )
         });
-    report["provider_evidence"] = match evidence {
+    let (providers, ownership) = match evidence {
+        Ok((providers, ownership)) => (providers, ownership),
+        Err(error) => (
+            json!({"status": "REJECTED", "message": &error.message}),
+            Err(error),
+        ),
+    };
+    report["provider_evidence"] = providers;
+    report["ownership"] = match ownership {
         Ok(evidence) => evidence,
         Err(error) => json!({"status": "REJECTED", "message": error.message}),
     };
@@ -426,7 +465,8 @@ fn replay_io(
     proposed_version: &Value,
     requirements: &[PackageCall; 4],
     receive_source: &str,
-) -> Result<Value> {
+    ownership_source: &frame_io::ActiveSource,
+) -> Result<(Value, Result<Value>)> {
     let imports =
         unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
     let import = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
@@ -549,7 +589,14 @@ fn replay_io(
         requirements,
         &evidence
     ))?);
-    Ok(evidence)
+    let ownership = frame_io::check_active(ownership_source, frame_io::ActiveSelection {
+        file,
+        requirements,
+        calls: &calls,
+        acquisitions: [&stdin_proof, &stdout_proof],
+        providers: &evidence,
+    });
+    Ok((evidence, ownership))
 }
 
 fn check_io_signatures(

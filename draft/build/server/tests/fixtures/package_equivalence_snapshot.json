@@ -4725,10 +4725,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c167a900d347116bfd2c520632cd0341a3ae092b9140be7e10867ab95de5d1e9",
       "impl_hash": "f98e481e195d7acb9acb027e95ea30004566498423ba19c98d22c29918f4f43d",
       "package": "examples/0007-syscall-child",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "2f30b72e01c2d60a0c1aa1437fe94ffdcb1666e94a0983f01718634dc79e648c",

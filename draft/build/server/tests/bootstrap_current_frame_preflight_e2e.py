@@ -190,7 +190,51 @@ def check_report(report, publication, interfaces, records, tables):
     for name in ["query_hash", "stdin_ownership_query_hash", "stdout_ownership_query_hash",
                  "read_query_hash", "read_native_query_hash", "write_all_query_hash", "write_all_native_query_hash"]:
         assert re.fullmatch("[0-9a-f]{64}", evidence[name]), (name, evidence)
-    return evidence["query_hash"], windows["query_hash"]
+    ownership = report["ownership"]
+    assert ownership["status"] == "CHECKED_CONDITIONAL", ownership
+    assert ownership["source"] == {
+        "source_hash": windows["source_hash"], "provided_contract": EMPTY,
+        "input_owner": "input", "output_owner": "stdout",
+    }
+    assert ownership["target"] == evidence["target"] and ownership["file"] == records["File"]
+    assert ownership["signature"] == "() -> U8"
+    assert ownership["requirements"] == report["requirements"]
+    assert ownership["calls"] == evidence["calls"]
+    assert ownership["provider_query_hash"] == evidence["query_hash"]
+    for descriptor, name in enumerate(("stdin", "stdout")):
+        stream = ownership[name]
+        assert stream["ownership_query_hash"] == evidence[f"{name}_ownership_query_hash"], stream
+        assert stream["source"]["duplicate_operands"] == [descriptor, 1030, 3], stream
+        assert stream["source"]["requested_access"] == descriptor, stream
+        assert stream["fcntl"]["binding"]["interface"]["name"] == "syscalls.fcntl", stream
+        assert stream["primitive"]["binding"]["interface"]["name"] == "builtin.syscall", stream
+    cleanup = ownership["cleanup"]
+    assert cleanup["selection"]["impl_hash"] == evidence["cleanup"]
+    assert cleanup["selection"]["interface_hash"] == cleanup_interface
+    assert cleanup["selection"]["version_hash"] == publication["version_hash"]
+    assert cleanup["close"]["binding"]["interface"]["name"] == "syscalls.close", cleanup
+    assert cleanup["close"]["binding"]["provider_inputs_hash"] == (
+        ownership["stdin"]["fcntl"]["binding"]["provider_inputs_hash"]
+    )
+    assert ownership["premises"]["outer_error_unwind_termination"] == "unproved"
+    paths = {path["terminal"]: path for path in ownership["paths"]}
+    assert len(paths) == 15
+    for name, (status, owners) in {
+        "stdin_failure": (2, []), "read_full": (1, ["input"]), "read_error": (2, ["input"]),
+        "paired_window_refusal": (1, ["input"]), "single_validator_refusal": (1, ["input"]),
+        "empty_output": (1, ["input"]), "stdout_failure": (2, ["input"]),
+        "write_success": (0, ["output", "input"]), "write_error": (2, ["output", "input"]),
+    }.items():
+        path = paths[name]
+        assert path["status"] == status and path["observed"]["release_attempts"] == owners, path
+    assert paths["stdout_failure"]["observed"]["writes"] == []
+    assert paths["write_error"]["observed"]["writes"] == ["error"]
+    assert paths["write_success"]["steps"][-4:] == [
+        {"event": "write", "value": "success"}, {"event": "end_loan", "value": "output"},
+        {"event": "release_attempt", "value": "output"}, {"event": "release_attempt", "value": "input"},
+    ]
+    assert re.fullmatch("[0-9a-f]{64}", ownership["query_hash"]), ownership
+    return evidence["query_hash"], windows["query_hash"], ownership["query_hash"]
 
 
 def check_backend(server, directory, backend, root, receipt, source):
@@ -227,7 +271,12 @@ def check_backend(server, directory, backend, root, receipt, source):
             changed = source.replace(old, new, 1)
             assert changed != source, name
             assert expect_refusal(client, workspace, name, changed, message) is None
-        print(f"{backend}: exact run_frame refused, I/O query {query[0]}, window query {query[1]}, five controls unchanged")
+        aliased = source.replace("let mut stdout", "let mut input", 1).replace("& mut stdout", "& mut input", 1)
+        assert aliased != source
+        assert expect_refusal(client, workspace, "shadowed-owner", aliased,
+                              "frame ownership requires distinct lexical input and output owners") is None
+        print(f"{backend}: exact run_frame refused, I/O query {query[0]}, window query {query[1]}, "
+              f"ownership query {query[2]}, six controls unchanged")
         return query
 
 

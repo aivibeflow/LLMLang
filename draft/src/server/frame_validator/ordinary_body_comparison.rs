@@ -3,6 +3,8 @@
 
 #[path = "ordinary_correspondence.rs"]
 mod ordinary_correspondence;
+#[path = "ordinary_header_access.rs"]
+mod ordinary_header_access;
 #[path = "ordinary_prefix_bounds.rs"]
 mod ordinary_prefix_bounds;
 
@@ -362,6 +364,7 @@ pub(crate) fn check_controls(
     let guarded_ordinal = syn::parse_str(&guarded_named).map_err(validation)?;
     ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
     let reauthored = project(&guarded_ordinal)?;
+    ordinary_header_access::check_controls(&reauthored, &sites, package)?;
     ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
     let reauthored_hash = reauthored.body_hash().map_err(validation)?;
     assert_ne!(reauthored_hash, original.body_hash().map_err(validation)?);

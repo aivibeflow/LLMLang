@@ -30,6 +30,7 @@ pub mod raw_echo_archive;
 pub mod raw_copy_archive;
 pub mod calculator_archive;
 pub mod pipe_poll_archive;
+pub mod child_process_archive;
 pub mod argv_echo_archive;
 #[cfg(test)]
 mod fixed_abi_loan;
@@ -197,6 +198,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         calculator_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == pipe_poll_archive::KIND {
         pipe_poll_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == child_process_archive::KIND {
+        child_process_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == argv_echo_archive::KIND {
         argv_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {

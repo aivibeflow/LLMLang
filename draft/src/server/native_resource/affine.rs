@@ -10,8 +10,7 @@ pub(crate) mod owned_close;
 pub(crate) mod release;
 pub(super) mod stdio;
 pub(crate) mod stdio_rust;
-#[cfg(test)]
-mod frame_io;
+pub(crate) mod frame_io;
 #[cfg(test)]
 mod worker_tid;
 

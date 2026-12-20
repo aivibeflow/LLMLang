@@ -704,6 +704,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::pipe_poll_archive::KIND {
                     return Err(invalid("functions: archived pipe and poll is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::child_process_archive::KIND {
+                    return Err(invalid("functions: archived child process is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::argv_echo_archive::KIND {
                     return Err(invalid("functions: archived argv echo is available only for comparison"));
                 }
