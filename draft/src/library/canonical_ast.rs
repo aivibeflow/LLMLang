@@ -16,6 +16,7 @@ pub mod syscall_adapter;
 pub mod file_acquisition;
 pub(crate) mod file_close;
 pub mod darwin_file_close;
+pub mod darwin_file_open;
 pub mod darwin_file_transfer;
 pub mod darwin_stdio_acquisition;
 pub mod c_string;
@@ -136,6 +137,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_close::canonical_body(ast)?
     } else if ast["body"]["kind"] == darwin_file_close::KIND {
         darwin_file_close::canonical_body(ast)?
+    } else if ast["body"]["kind"] == darwin_file_open::KIND {
+        darwin_file_open::canonical_body(ast)?
     } else if ast["body"]["kind"] == darwin_file_transfer::KIND {
         darwin_file_transfer::canonical_body(ast)?
     } else if ast["body"]["kind"] == darwin_stdio_acquisition::KIND {

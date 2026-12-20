@@ -650,6 +650,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::darwin_file_close::KIND {
                     return Err(invalid("functions: archived Darwin File close is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::darwin_file_open::KIND {
+                    return Err(invalid("functions: archived Darwin File open is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::darwin_file_transfer::KIND {
                     return Err(invalid("functions: archived Darwin File transfer is available only for comparison"));
                 }

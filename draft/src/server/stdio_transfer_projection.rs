@@ -20,6 +20,7 @@ mod acquisition;
 #[path = "stdio_transfer_projection/read_exact.rs"]
 mod read_exact;
 mod seek;
+mod darwin_open;
 mod darwin_stdio;
 mod darwin_transfer;
 
@@ -194,6 +195,12 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         if pairs.insert(implementation, comparison).is_some() {
             return Err(validation("duplicate archived Darwin stdio acquisition comparison"));
         }
+    }
+    if pairs.insert(
+        darwin_open::IMPLEMENTATION.into(),
+        darwin_open::compare(package, &server)?,
+    ).is_some() {
+        return Err(validation("duplicate archived Darwin File open comparison"));
     }
     Ok(pairs)
 }
