@@ -14,6 +14,9 @@ import sys
 import tempfile
 import time
 
+sys.dont_write_bytecode = True
+from observe_stage_rss import descendants, process
+
 
 MIB = 1024 ** 2
 REFERENCE = "a5f281104e367bb13d2d644b0a1e0d1b3d683dce"
@@ -21,6 +24,11 @@ PROTOCOL = "d8022779e8649387e1790dddb062dd1e2df56d93"
 ROSTER = ("library", (100, 1000, 5000)), ("migration", (100, 2000, 5000))
 TEST = {"library": "large_spg_scale_surfaces", "migration": "large_spg_migration_scale"}
 BASE_ENV = "LLMLANG_LARGE_SPG_"
+MIN_FREE = 256 * MIB
+LIVE_LIMIT = 128 * MIB
+RETAINED_LIMIT = 32 * MIB
+JOURNAL_RESERVE = MIB
+SUCCESS = {"returncode": 0, "stopped": None}
 
 
 def file_digest(path):
@@ -44,40 +52,129 @@ def free_space(path):
     return shutil.disk_usage(path).free
 
 
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+def live_budget(scratch, deadline):
+    if free_space(scratch) < MIN_FREE + MIB or directory_size(scratch) >= LIVE_LIMIT - MIB:
+        return "disk_budget"
+    if time.monotonic() >= deadline:
+        return "time_budget"
+    return None
+
+
+def stop_processes(child):
+    """Signal captured descendants by identity before stopping the runner."""
+    errors = []
+    captured = []
+    try:
+        root = process(child.pid)
+        chains = list(descendants(root, errors.append))
+        for chain in reversed(chains):
+            identity = chain[0]
+            try:
+                descriptor = os.pidfd_open(identity.pid)
+                try:
+                    if process(identity.pid) != identity:
+                        continue
+                    captured.append((identity.pid, descriptor))
+                    descriptor = None
+                finally:
+                    if descriptor is not None:
+                        os.close(descriptor)
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            except OSError as error:
+                errors.append({"pid": identity.pid, "errno": error.errno})
+    except (FileNotFoundError, ProcessLookupError):
+        pass
+    except (OSError, ValueError) as error:
+        errors.append({"pid": child.pid, "reason": str(error)})
+
+    def send_child(sig):
+        for pid, descriptor in captured:
+            try:
+                signal.pidfd_send_signal(descriptor, sig)
+            except ProcessLookupError:
+                continue
+            except OSError as error:
+                errors.append({"pid": pid, "signal": sig.name, "errno": error.errno})
+
+    try:
+        send_child(signal.SIGTERM)
+        if child.poll() is None:
+            child.terminate()
+        try:
+            child.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            errors.append({"pid": child.pid, "reason": "runner did not stop after TERM"})
+            # The group ID is still bound to this child while it is unreaped.
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait(timeout=5)
+        send_child(signal.SIGKILL)
+    finally:
+        for _, descriptor in captured:
+            os.close(descriptor)
+    # Discovery can miss a process that exits, spawns, or is reparented.
+    return {"captured_descendants": [pid for pid, _ in captured], "errors": errors}
+
+
 def process_result(command, environment, output, scratch, deadline):
     with output.open("xb") as log:
-        with subprocess.Popen(command, env=environment, stdout=log,
-                              stderr=subprocess.STDOUT, start_new_session=True) as child:
+        before = live_budget(scratch, deadline)
+        if before:
+            return {"returncode": None, "stopped": before}
+        try:
+            child = subprocess.Popen(command, env=environment, stdout=log,
+                                     stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError as error:
+            return {"returncode": None, "stopped": "launch_failed", "error": str(error)}
+        with child:
             stopped = None
-            while child.poll() is None:
-                if free_space(scratch) < 257 * MIB or directory_size(scratch) >= 127 * MIB:
-                    stopped = "disk_budget"
-                elif time.monotonic() >= deadline:
-                    stopped = "time_budget"
-                if stopped:
-                    try:
-                        os.killpg(child.pid, signal.SIGTERM)
-                        child.wait(timeout=10)
-                    except subprocess.TimeoutExpired:
-                        try:
-                            os.killpg(child.pid, signal.SIGKILL)
-                        except ProcessLookupError:
-                            pass
-                    except ProcessLookupError:
-                        pass
-                    break
-                time.sleep(0.05)
-            return {"returncode": child.wait(), "stopped": stopped}
+            try:
+                while child.poll() is None:
+                    stopped = live_budget(scratch, deadline)
+                    if stopped:
+                        cleanup = stop_processes(child)
+                        return {"returncode": child.returncode, "stopped": stopped, "cleanup": cleanup}
+                    time.sleep(0.05)
+                stopped = live_budget(scratch, deadline)
+            except (OSError, KeyboardInterrupt) as error:
+                cleanup = stop_processes(child)
+                return {"returncode": child.returncode, "stopped": "supervisor_interrupted",
+                        "error": str(error), "cleanup": cleanup}
+            return {"returncode": child.returncode, "stopped": stopped}
+
+
+class BoundedOutput:
+    def __init__(self, stream, allowance, directory):
+        self.stream = stream
+        self.allowance = allowance
+        self.directory = directory
+
+    def write(self, data):
+        if len(data) > self.allowance or free_space(self.directory) - len(data) < MIN_FREE + JOURNAL_RESERVE:
+            raise BudgetExceeded("retention lacks space within the registered budget")
+        self.allowance -= len(data)
+        self.stream.write(data)
 
 
 def retain(source, destination, stash):
     if not source.exists():
         return None
-    with source.open("rb") as data, destination.open("xb") as storage:
-        with gzip.GzipFile(filename="", fileobj=storage, mode="wb", mtime=0) as compressed:
-            shutil.copyfileobj(data, compressed)
-    if directory_size(stash) > 32 * MIB:
-        raise RuntimeError(f"retained data exceeded 32 MiB in {stash}")
+    allowance = RETAINED_LIMIT - JOURNAL_RESERVE - directory_size(stash)
+    try:
+        with source.open("rb") as data, destination.open("xb", buffering=0) as storage:
+            bounded = BoundedOutput(storage, allowance, stash)
+            with gzip.GzipFile(filename="", fileobj=bounded, mode="wb", mtime=0) as compressed:
+                shutil.copyfileobj(data, compressed)
+    except BudgetExceeded as error:
+        destination.unlink(missing_ok=True)
+        return {"unavailable": str(error)}
     return {"file": destination.relative_to(stash).as_posix(), "sha256": file_digest(destination)}
 
 
@@ -98,34 +195,36 @@ def audit_record(path):
 
 
 def summarize_attempt(args, record, paths, environment, scratch, deadline):
-    if record["fixture"] != {"returncode": 0, "stopped": None}:
+    if record["fixture"] != SUCCESS:
         return
     audit = [str(args.audit), "--ignored", "--exact", "audit_saved_package", "--nocapture",
              "--test-threads=1"]
     record["audit_command"] = audit
     record["audit_result"] = process_result(audit, environment, paths["audit.log"], scratch, deadline)
-    if record["audit_result"] != {"returncode": 0, "stopped": None}:
+    if record["audit_result"] != SUCCESS:
         return
     record["timings"] = result_record(paths["timings.jsonl"])
     record["package"] = audit_record(paths["audit.log"])
     timings = record["timings"]
-    assert (timings["suite"], timings["n"], timings["seed"], timings["revision"]) == (
+    if (timings["suite"], timings["n"], timings["seed"], timings["revision"]) != (
         record["suite"], record["n"], 0, REFERENCE,
-    ), timings
+    ):
+        record["invalid"] = "fixture identity differs from the registered suite, size, seed, or revision"
+        return
     if record["suite"] == "migration" and timings["converted_version_hash"] != record["package"]["version_hash"]:
         record["invalid"] = "migration result differs from saved package"
     if record["arm"] == "instrumented":
-        check = [sys.executable, str(args.checker), "--suite", record["suite"],
+        check = [sys.executable, "-B", str(args.checker), "--suite", record["suite"],
                  "--markers", str(paths["markers.jsonl"]), "--samples", str(paths["samples.jsonl"])]
         record["check_command"] = check
         record["check_result"] = process_result(check, environment, paths["checked.json"], scratch, deadline)
-        if record["check_result"] == {"returncode": 0, "stopped": None}:
+        if record["check_result"] == SUCCESS:
             record["checked"] = json.loads(paths["checked.json"].read_text())
     elif paths["markers.jsonl"].exists() or "marker_overhead_ns" in timings:
         record["invalid"] = "control unexpectedly recorded instrumentation"
 
 
-def workload(args, suite, size, round_number, arm, campaign_deadline):
+def workload(args, suite, size, round_number, arm, campaign_deadline, journal):
     label = f"round-{round_number}-{suite}-{size}-{arm}"
     out = args.out / label
     out.mkdir()
@@ -144,7 +243,7 @@ def workload(args, suite, size, round_number, arm, campaign_deadline):
         command = [str(getattr(args, suite)), "--ignored", "--exact", TEST[suite], "--test-threads=1"]
         if arm == "instrumented":
             helper_options = ["--helper-period-ms", "10"] if suite == "migration" else []
-            command = [sys.executable, str(args.observer), "--parent-period-ms", "2", *helper_options,
+            command = [sys.executable, "-B", str(args.observer), "--parent-period-ms", "2", *helper_options,
                        "--markers", str(paths["markers.jsonl"]), "--samples", str(paths["samples.jsonl"]),
                        "--", *command]
         deadline = min(campaign_deadline, time.monotonic() + 180)
@@ -155,8 +254,20 @@ def workload(args, suite, size, round_number, arm, campaign_deadline):
             summarize_attempt(args, record, paths, environment, scratch, deadline)
         except (OSError, ValueError, KeyError, AssertionError) as error:
             record["invalid"] = str(error)
-        record["files"] = {name: retain(path, out / f"{name}.gz", args.out)
-                           for name, path in paths.items() if name != "package"}
+        record["files"] = {}
+        for name, path in paths.items():
+            if name == "package":
+                continue
+            try:
+                record["files"][name] = retain(path, out / f"{name}.gz", args.out)
+            except OSError as error:
+                record["files"][name] = {"unavailable": f"could not retain artifact: {error}"}
+        if any(item and "unavailable" in item for item in record["files"].values()):
+            record["campaign_stop"] = "retention_interrupted"
+        elif any(record.get(step, {}).get("stopped") for step in ("fixture", "audit_result", "check_result")):
+            record["campaign_stop"] = "attempt_interrupted"
+        if not append(journal, record):
+            record["campaign_stop"] = "journal_budget"
         return record
 
 
@@ -180,8 +291,23 @@ def tools_and_machine(args):
 
 
 def append(path, record):
-    with path.open("a", encoding="utf-8") as log:
-        log.write(json.dumps(record, sort_keys=True) + "\n")
+    def encode(value):
+        return (json.dumps(value, sort_keys=True) + "\n").encode()
+
+    raw = encode(record)
+    available = min(RETAINED_LIMIT - directory_size(path.parent), free_space(path.parent) - MIN_FREE)
+    complete = len(raw) + 4096 <= available
+    if not complete:
+        compact = {name: record[name] for name in
+                   ("round", "suite", "n", "arm", "command", "fixture", "files", "invalid")
+                   if name in record}
+        compact["campaign_stop"] = "journal_budget"
+        raw = encode(compact)
+        if len(raw) > available:
+            raise BudgetExceeded("retained budget exhausted before recording the final status")
+    with path.open("ab") as log:
+        log.write(raw)
+    return complete
 
 
 def main():
@@ -191,16 +317,19 @@ def main():
     parser.add_argument("--harness-revision", required=True)
     args = parser.parse_args()
     subprocess.run(["git", "merge-base", "--is-ancestor", PROTOCOL, args.harness_revision], check=True)
-    controls = subprocess.check_output([sys.executable, str(args.checker), "--controls", str(args.controls)], text=True)
+    controls = subprocess.check_output([sys.executable, "-B", str(args.checker), "--controls", str(args.controls)], text=True)
     if json.loads(controls).get("pass") is not True:
         raise RuntimeError("U135 observer controls failed")
     args.out.mkdir()
-    retain(args.controls, args.out / "controls.json.gz", args.out)
+    if "unavailable" in retain(args.controls, args.out / "controls.json.gz", args.out):
+        raise BudgetExceeded("could not retain registered control evidence")
     (args.out / "checked-controls.json").write_text(controls)
     journal = args.out / "campaign.jsonl"
-    append(journal, {"protocol_revision": PROTOCOL, "implementation_revision": REFERENCE,
-                     "harness_revision": args.harness_revision, "machine": tools_and_machine(args),
-                     "controls_sha256": file_digest(args.controls)})
+    if not append(journal, {"protocol_revision": PROTOCOL, "implementation_revision": REFERENCE,
+                            "harness_revision": args.harness_revision, "machine": tools_and_machine(args),
+                            "campaign_driver_sha256": file_digest(Path(__file__).resolve()),
+                            "controls_sha256": file_digest(args.controls)}):
+        return
     deadline = time.monotonic() + 30 * 60
     for round_number in range(1, 4):
         arms = ("control", "instrumented") if round_number == 2 else ("instrumented", "control")
@@ -208,12 +337,13 @@ def main():
             for size in sizes:
                 pair = []
                 for arm in arms:
-                    if time.monotonic() >= deadline or min(free_space(args.out), free_space(args.scratch)) < 256 * MIB:
+                    if time.monotonic() >= deadline or min(free_space(args.out), free_space(args.scratch)) < MIN_FREE + JOURNAL_RESERVE:
                         append(journal, {"stopped": "campaign_budget", "round": round_number,
                                          "suite": suite, "n": size, "arm": arm})
                         return
-                    record = workload(args, suite, size, round_number, arm, deadline)
-                    append(journal, record)
+                    record = workload(args, suite, size, round_number, arm, deadline, journal)
+                    if "campaign_stop" in record:
+                        return
                     pair.append(record)
                 valid = all("invalid" not in record and "timings" in record and "package" in record for record in pair)
                 match = valid and pair[0]["package"] == pair[1]["package"]
@@ -224,8 +354,9 @@ def main():
                     checked = {stage["stage"] for stage in sampled["checked"]["parent"]["stages"]}
                     original = checked - ({"authoring_commit"} if suite == "migration" else set())
                     matching_stages = checked == sampled["timings"]["stages_ns"].keys() and original == control["timings"]["stages_ns"].keys()
-                append(journal, {"pair_package_match": match, "pair_stage_match": matching_stages,
-                                 "round": round_number, "suite": suite, "n": size})
+                if not append(journal, {"pair_package_match": match, "pair_stage_match": matching_stages,
+                                        "round": round_number, "suite": suite, "n": size}):
+                    return
 
 
 if __name__ == "__main__":
