@@ -1,7 +1,8 @@
 # RT-38 strict release-pinned PC99 replay checkpoint
 
 **Criterion** `x64-m0-upstream-refinement/c3` remains open. The complete
-upstream launcher retry has completed AInvs and started BaseRefine. [Protocol at
+strict replay has completed AInvs and BaseRefine. The second attempt
+stopped during Refine. The bounded Poly/ML recovery is running. [Protocol at
 1413dd321938d2116d93df7d56411e91563ae61e](https://github.com/aivibeflow/LLMLang/blob/1413dd321938d2116d93df7d56411e91563ae61e/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
 
 The exact seL4 17.0.0 l4v and kernel trees were used on a disposable
@@ -21,7 +22,7 @@ configuration, design generation and ASpec metadata preparation also
 passed. `ASpec` finished in 233 seconds, including
 `ASpec.Syscall_A`, with a fresh heap. `AInvs` had started.
 `ExecSpec` theory names in the ASpec transcript identify imports.
-The separate ExecSpec, Refine and CRefine sessions remain pending in the retry.
+The separate ExecSpec, Refine and CRefine sessions had yet to start at the first checkpoint.
 [Checkpoint heap digests](replay-heaps-checkpoint.sha256)
 [Raw progress](replay.log) · [Session and regression receipt](receipt.json)
 
@@ -41,7 +42,7 @@ flowchart LR
     W --> L["Lib finished"]
     P["Exact PC99 input generation passed"] --> A["ASpec finished"]
     L --> A
-    A --> R["AInvs finished, BaseRefine in progress"]
+    A --> R["AInvs and BaseRefine finished"]
 ```
 
 The graph depicts the checkpoint. The raw progress log and receipt
@@ -98,3 +99,28 @@ theorems remain uninspected.
 [Retry raw trace](replay.log) · [Retry memory events](retry-memory-events-checkpoint.txt) ·
 [First-attempt resource plot](attempt-01/resources.svg) ·
 [Dependency tool versions](dependency-tool-versions.log)
+
+
+## Second attempt stopped during Refine
+
+The single-thread attempt passed eight of the 16 regression steps
+and built the `AInvs` and `BaseRefine` heaps. BaseRefine finished in
+468 seconds of Isabelle elapsed time. The same 16 GiB cgroup then
+killed Poly/ML while Refine was checking `Refine.ArchEmptyFail`.
+The Refine regression reported a failure after 710 seconds wall
+time, and the fail-fast launcher exited 1. Cgroup OOM events and
+kills each increased from one to two. The seven later regression
+steps had yet to execute.
+[Second attempt receipt](attempt-02/receipt.json) ·
+[Second attempt JUnit](attempt-02/junit.xml) ·
+[Heap digests](attempt-02/fresh-heaps.sha256) ·
+[Resource plot](attempt-02/resources.svg)
+
+The next attempt retains the one-thread strict settings and places
+an explicit bound on Poly/ML heap growth. The amendment was published
+and checked on the branch before the launcher started. All four
+earlier local heaps passed the digest check. The attempt continues
+within the original six-hour budget.
+[Amendment at bc6bc545](https://github.com/aivibeflow/LLMLang/blob/bc6bc545d27bfea744f3bc68fc18bb64615149ff/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md) ·
+[Heap readback](refine-retry-inherited-heaps.log) ·
+[Bounded launcher](run-refine-retry.sh)
