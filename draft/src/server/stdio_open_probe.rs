@@ -1,5 +1,7 @@
 //! Preserve the historical Linux File-open contract at the migration boundary.
 
+mod loan;
+
 use super::{
     framing_projection::emitted,
     native, obligations,
@@ -79,7 +81,7 @@ _Static_assert(sizeof(((struct stat *)0)->st_mode) == sizeof(uint32_t), "st_mode
 }
 
 /// Match the metadata allocation, call and guarded reads in the closed File-open caller.
-fn check_metadata_sites(body: &Block, stat: Expr, fstat: Expr) -> Result<()> {
+fn check_metadata_sites(body: &Block, stat: Expr, fstat: Expr) -> Result<[&[Stmt]; 2]> {
     let words = Literal::usize_unsuffixed(STAT_WORDS);
     let mode_word = Literal::usize_unsuffixed(STAT_MODE_WORD);
     let error = format_ident!("Constant_{ERROR}");
@@ -157,15 +159,19 @@ fn check_metadata_sites(body: &Block, stat: Expr, fstat: Expr) -> Result<()> {
         },
     };
     let fallback_text = fallback.body.to_token_stream().to_string();
-    let matches = errors.arms.iter().filter(|arm| {
+    let mut matches = errors.arms.iter().filter(|arm| {
         arm.guard.is_none()
             && arm.pat.to_token_stream().to_string() == fallback.pat.to_token_stream().to_string()
             && arm.body.to_token_stream().to_string() == fallback_text
     });
-    if matches.count() != 1 {
+    let (Some(stat), None) = (matches.next(), matches.next()) else {
         return Err(validation("archived stat allocation, loan or ENXIO mode guard differs"));
-    }
-    Ok(())
+    };
+    let Expr::Block(fallback) = stat.body.as_ref() else {
+        return Err(validation("archived stat metadata allocation needs a block"));
+    };
+    let fstat_start = body.stmts.len() - 5;
+    Ok([&fallback.block.stmts[..2], &body.stmts[fstat_start..fstat_start + 2]])
 }
 
 /// Find the emitted File-open body, including its owner module when lowering groups records.
@@ -345,7 +351,11 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
     let named_fstat: Expr = parse_quote!(unsafe {
         syscalls::fstat(resource::get(&file) as U32, &mut metadata)
     } as I64);
-    check_metadata_sites(&body, named_stat.clone(), named_fstat.clone())?;
+    let sites = check_metadata_sites(&body, named_stat.clone(), named_fstat.clone())?;
+    let caller_contract = owner.tables["functions"][OPEN]["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing archived File-open provided contract"))?;
+    let queries = loan::project(archived, caller_contract, &body, sites, edges)?;
+    loan::assert_controls(&queries, sites)?;
     let tokens = body.to_token_stream().to_string();
     for (original, changed) in [
         ("[0u64 ; 18]", "[0u64 ; 17]"),

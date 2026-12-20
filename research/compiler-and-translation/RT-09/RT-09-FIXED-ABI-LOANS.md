@@ -99,6 +99,54 @@ The model takes those facts as typed input. The full checker would need to
 derive them from the resolved caller and selected provider, keeping provider
 effects separate from the caller's memory precondition.
 
+### Archived caller occurrence extraction
+
+The File-open comparison now extracts two caller-side candidates from
+its parsed archived source. It first reuses the exact guard and call-site
+correspondence check, then reads the adjacent local allocation and call
+statement in each selected branch. The allocation must be a fresh mutable
+local initialized by an unsigned 64-bit zero repeat, and operand 1 must
+reborrow that whole local with exclusive access. The first operand cannot
+mention the local, even in a nested expression. Its lifetime and lexical
+non-escape are scoped to the closed allocation-to-call sequence.
+[Archive checker](../../../draft/src/server/stdio_open_probe.rs) ·
+[Occurrence extraction](../../../draft/src/server/stdio_open_probe/loan.rs)
+
+The comparison checks encounter order for the four package calls. With
+zero-based occurrence numbers, the metadata calls occupy 2 and 3 and each
+output pointer occupies argument 1. The candidate includes the original
+caller implementation and contract, its raw source SHA-256, the exact
+resolved archive wrapper and required contract, the archived raw provider
+and resolved platform. The source digest identifies historical bytes.
+Production BodyHash and canonical typed obligation identity remain
+separate. The target witness checks installed UAPI layout and Rust array
+geometry before observing the same operations at O0 and O3.
+
+| Check | Scope |
+| --- | --- |
+| Source sequence | The pinned archived caller supplies two adjacent allocations and calls. The extractor checks both fresh local bindings and the exact positional output borrow. |
+| Output geometry | Each local has 18 unsigned words, 144 bytes, 8-byte alignment, and byte offset zero at the output operand. |
+| Source mutations | At each site the extractor refuses short storage, shared access, a different binding, an interior range and an intervening alias statement. These probes exercise extraction independently of the closed-source guard comparison. |
+| Still required for publication | A current canonical typed operand, completeness of live-loan evidence, exact lowering and target correspondence for the active caller, and the selected provider premises. The lexical candidates do not supply a complete caller query or any kernel conformance fact. |
+
+Run the archived test to replay the extraction and print both JSON
+candidates. The status `ARCHIVED_LEXICAL_CANDIDATE` explicitly scopes the
+record to the archive inspection. The
+[recorded candidates](FIXED-ABI-LOANS-01/archive-candidates.json) came from
+Rust 1.85.1 (`4eb161250`), Debian GCC 14.2.0-19 and Linux 6.18.64 x86-64.
+The command preserves the test's exit status and compares the output
+record byte for byte. The geometry model below exercises the independent
+bounded input set.
+
+```sh
+log=$(mktemp)
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  stdio_open_probe::archived_linux_open_preserves_path_errors_and_closes_rejected_owners \
+  -- --exact --nocapture >"$log" &&
+  sed -n 's/^RT-09 archived metadata loan candidates //p' "$log" |
+  cmp - research/compiler-and-translation/RT-09/FIXED-ABI-LOANS-01/archive-candidates.json
+```
+
 ```mermaid
 flowchart TD
   A[Resolved local array and loan at call entrance] --> Q[Exact operand and typed query]
