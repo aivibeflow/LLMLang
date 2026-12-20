@@ -3302,6 +3302,17 @@ result or assignment order, re-keyed provider evidence and a changed
 guard. The finite partition also includes observations that surrounding
 invariants may exclude.
 
+The [mutable declaration check](draft/src/server/frame_validator/mutable_opcode_proof.rs)
+replays the `m | n` arm with exact selected providers and guarded
+prior-kind and record index premises. Query
+`a75bcdca2417e1d4c7a97c132d82885d9b71d910d525f96e4fb23f7dacee0c04`
+compares 12,288 guard observations with an independent table and finds
+one selecting combination per opcode. For each selected kind, all 256
+indices and two complementary mutable-bit arrays give 1,024 checks of the
+complete resulting state. Only the current record becomes mutable.
+Changed provider identity, guards, source kind, write index and assignment
+order fail replay. The result covers the local arm under its premises.
+
 The [wide-allocation check](draft/src/server/frame_validator/wide_allocation_proof.rs)
 binds query `f824de0e3d02caa05a1641c22bf7ad3bd0beabc7a0a096523f5fb5edd545ecd9`
 to the exact typed `A` arm and the selected validator providers. It
@@ -3721,9 +3732,20 @@ renderer rows, admits eight of 563 wide-profile variants with
 independently confirmed reference bytes, and admits seven of 19
 validator controls. All 15 admitted frames agree on output. The 1,162
 rejected observations remain outside the interpretation comparison.
-The library still refuses unified storage of the remainder operations.
-The comparison establishes the cursor rewrite under the validated
-frame and exact vector-provider assumptions.
+
+The second test candidate removes the twelve remainders using
+`x - (x / 16) * 16` on the already checked pure operands. It preserves
+the three U8 conversions after digit selection, the nine USize index
+expressions and all 99 exact vector-provider sites. The U8 oracle is
+exhaustive, and the unsigned 64-bit check uses the quotient and digit
+decomposition with endpoint controls. The typed candidate BodyHash is
+`977b3a5da5d89a6bdca1a5703bde71caa073bea11b4f47a48b3bb907b2e4fb0d`.
+Both native variants at O0 and O3 agree with the independent output on
+the same fifteen frames admitted by the archived validator. The proof
+scope remains the validated inputs and exact vector-provider behavior.
+The library continues to refuse raw remainder admission, and the
+candidate requires a durable named form and a whole-body safety proof
+before active publication.
 
 The caller check also covers the detached pinned-renderer rewrite.
 All four archived render calls use the same immutable view and

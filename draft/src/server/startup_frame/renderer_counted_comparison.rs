@@ -8,7 +8,7 @@ use llmlang_spg::canonical_ast::{
 use quote::ToTokens;
 use serde_json::Value;
 use std::collections::BTreeMap;
-use syn::{parse_quote, Block, Expr, Stmt};
+use syn::{parse_quote, visit_mut::VisitMut, BinOp, Block, Expr, ExprIndex, Stmt, Type};
 
 const ARCHIVED_BODY: &str = "719388ae866ca3ad6b6f1762fa4d3eb865b6c4d0b87b4a3bbeac0b1bc9d77953";
 const HEADER: usize = 4;
@@ -20,7 +20,11 @@ fn same_tokens(actual: &impl ToTokens, expected: &impl ToTokens) -> bool {
 }
 
 /// Replace the two cursor updates only after matching the exact outer loop shape.
-fn counted(mut source: Block) -> Result<Block> {
+fn counted(source: Block) -> Result<Block> {
+    counted_with_length(source, parse_quote!(let length = slice::len(input);))
+}
+
+fn counted_with_length(mut source: Block, length: Stmt) -> Result<Block> {
     let changed = || validation("changed archived renderer outer cursor or loop");
     let loops: Vec<_> = source
         .stmts
@@ -36,7 +40,7 @@ fn counted(mut source: Block) -> Result<Block> {
     let position = *position;
     let before = position.checked_sub(4).ok_or_else(changed)?;
     let expected: [Stmt; 4] = [
-        parse_quote!(let length = slice::len(input);),
+        length,
         parse_quote!(let mut offset: Usize = 4;),
         parse_quote!(let mut index: Usize = 0;),
         parse_quote!(let mut in_block = false;),
@@ -71,6 +75,153 @@ fn counted(mut source: Block) -> Result<Block> {
     outer.cond = Box::new(parse_quote!(index < count));
     source.stmts[before + 1] = parse_quote!(let count: Usize = (length - 4) / 5;);
     Ok(source)
+}
+
+fn unparenthesized(mut value: &Expr) -> &Expr {
+    while let Expr::Paren(parenthesized) = value {
+        value = &parenthesized.expr;
+    }
+    value
+}
+
+fn unparenthesized_mut(value: &mut Expr) -> &mut Expr {
+    match value {
+        Expr::Paren(parenthesized) => unparenthesized_mut(&mut parenthesized.expr),
+        value => value,
+    }
+}
+
+/// These operands contain only a local read or that read divided by sixteen.
+/// Both evaluations in the replacement are pure and defined at the original width.
+fn lower_remainder(index: &mut ExprIndex) -> Option<(String, bool, bool)> {
+    let hex: Expr = parse_quote!(hex);
+    if !index.attrs.is_empty() || !same_tokens(&index.expr, &hex) {
+        return None;
+    }
+    let target = unparenthesized_mut(&mut index.index);
+    let (target, widens) = match target {
+        Expr::Cast(cast) => {
+            let size: Type = parse_quote!(Usize);
+            if !cast.attrs.is_empty() || !same_tokens(&cast.ty, &size) {
+                return None;
+            }
+            (unparenthesized_mut(&mut cast.expr), true)
+        }
+        target => (target, false),
+    };
+    let Expr::Binary(remainder) = target else {
+        return None;
+    };
+    let sixteen: Expr = parse_quote!(16);
+    if !remainder.attrs.is_empty()
+        || !matches!(remainder.op, BinOp::Rem(_))
+        || !same_tokens(&remainder.right, &sixteen)
+    {
+        return None;
+    }
+    let dividend = &remainder.left;
+    let (local, divide_first) = match unparenthesized(dividend) {
+        Expr::Binary(divide)
+            if divide.attrs.is_empty()
+                && matches!(divide.op, BinOp::Div(_))
+                && same_tokens(&divide.right, &sixteen) =>
+        {
+            (unparenthesized(&divide.left), true)
+        }
+        local => (local, false),
+    };
+    let Expr::Path(path) = local else {
+        return None;
+    };
+    if !path.attrs.is_empty() || path.qself.is_some() {
+        return None;
+    }
+    let name = path.path.get_ident()?.to_string();
+    *target = parse_quote!((#dividend - ((#dividend / 16) * 16)));
+    Some((name, widens, divide_first))
+}
+
+/// Require the exact ordered index uses and refuse every residual remainder.
+fn without_remainders(mut source: Block) -> Result<Block> {
+    const EXPECTED: [(&str, bool, bool); 12] = [
+        ("first", true, false),
+        ("second", true, false),
+        ("value", false, false),
+        ("index", false, false),
+        ("byte", false, false),
+        ("length", false, true),
+        ("length", false, false),
+        ("first", true, false),
+        ("step_index", false, false),
+        ("operand", false, false),
+        ("third", false, false),
+        ("last", false, false),
+    ];
+    #[derive(Default)]
+    struct Rewrite {
+        sites: Vec<(String, bool, bool)>,
+        residual: bool,
+    }
+    impl VisitMut for Rewrite {
+        fn visit_expr_index_mut(&mut self, index: &mut ExprIndex) {
+            if let Some(site) = lower_remainder(index) {
+                self.sites.push(site);
+            }
+            syn::visit_mut::visit_expr_index_mut(self, index);
+        }
+
+        fn visit_expr_binary_mut(&mut self, binary: &mut syn::ExprBinary) {
+            self.residual |= matches!(binary.op, BinOp::Rem(_));
+            syn::visit_mut::visit_expr_binary_mut(self, binary);
+        }
+    }
+    let alphabet: Stmt = parse_quote!(let hex = b"0123456789abcdef";);
+    if !source
+        .stmts
+        .first()
+        .is_some_and(|value| same_tokens(value, &alphabet))
+    {
+        return Err(validation("changed renderer hexadecimal alphabet"));
+    }
+    let mut rewrite = Rewrite::default();
+    rewrite.visit_block_mut(&mut source);
+    if rewrite.residual
+        || rewrite
+            .sites
+            .iter()
+            .map(|(name, widen, divide)| (name.as_str(), *widen, *divide))
+            .ne(EXPECTED)
+    {
+        return Err(validation(
+            "changed renderer remainder order, operands, or widening",
+        ));
+    }
+    Ok(source)
+}
+
+#[test]
+fn renderer_remainder_arithmetic_preserves_unsigned_digit() {
+    for byte in 0..=u8::MAX {
+        let product = (byte / 16).checked_mul(16).unwrap();
+        let digit = byte.checked_sub(product).unwrap();
+        assert_eq!(digit, byte & 15);
+        assert!(digit < 16);
+    }
+    // Every 64-bit unsigned x is uniquely 16*q + r, with 0 <= r <= 15.
+    // Multiplication is monotone in q; the subtraction cancels the same
+    // 16*q for every q and leaves r. Endpoint checks cover the full product
+    // range, and every possible independent low digit is checked.
+    let max_q = (1_u128 << 60) - 1;
+    assert_eq!(16 * max_q + 15, u128::from(u64::MAX));
+    for q in [0, max_q] {
+        for r in 0..16 {
+            let value = u64::try_from(q * 16 + r).unwrap();
+            let product = (value / 16).checked_mul(16).unwrap();
+            let digit = value.checked_sub(product).unwrap();
+            assert_eq!(u128::from(digit), r);
+            assert_eq!(value & 15, digit);
+        }
+    }
 }
 
 fn complete_record_count(length: usize) -> Option<usize> {
@@ -162,7 +313,13 @@ fn counted_renderer_matches_reference_for_frames_accepted_by_archived_validator(
     let original = project(source)?;
     assert_eq!(original.body_hash().map_err(validation)?, ARCHIVED_BODY);
     let reauthored = counted(syn::parse_str(source).map_err(validation)?)?;
-    let candidate = project(&reauthored.to_token_stream().to_string())?;
+    let counted_body = project(&reauthored.to_token_stream().to_string())?;
+    assert_eq!(
+        counted_body.body_hash().map_err(validation)?,
+        "6d4d8767559e548d6ee85ef794df3f785b3b72d87d339bd3bf295bb2e6bceda2"
+    );
+    let candidate_syntax = without_remainders(reauthored.clone())?;
+    let candidate = project(&candidate_syntax.to_token_stream().to_string())?;
     let candidate_id = candidate.body_hash().map_err(validation)?;
     assert_ne!(candidate_id, ARCHIVED_BODY);
     let [outer] = candidate
@@ -189,8 +346,7 @@ fn counted_renderer_matches_reference_for_frames_accepted_by_archived_validator(
         2
     );
     assert!(!serialized.contains("\"direction\":\"comparison_positive_stride\""));
-    // The existing unsigned remainder refusal applies to the retained renderer expressions.
-    assert!(serialized.contains("\"operator\":\"remainder\""));
+    assert!(!serialized.contains("\"operator\":\"remainder\""));
     let mut sites = Vec::new();
     dependency_upgrade::sites(&encoded, "/canonical_body", &mut sites)?;
     let mut counts = BTreeMap::new();
@@ -219,6 +375,17 @@ fn counted_renderer_matches_reference_for_frames_accepted_by_archived_validator(
         if !after.contains("offset += 5; offset") {
             assert!(counted(syntax).is_err());
         }
+    }
+    let counted_source = reauthored.to_token_stream().to_string();
+    for (before, after) in [
+        ("first % 16", "first % 8"),
+        ("first % 16", "(first as Usize) % 16"),
+        ("first % 16", "input [offset] % 16"),
+        ("first % 16", "first"),
+    ] {
+        let mutant = counted_source.replacen(before, after, 1);
+        assert_ne!(mutant, counted_source);
+        assert!(without_remainders(syn::parse_str(&mutant).map_err(validation)?).is_err());
     }
     let providers = Vectors(imports);
 
@@ -267,8 +434,9 @@ print(json.dumps(cases))
     let cases: Vec<Case> = serde_json::from_slice(&reference.stdout)?;
     let probes = cases.iter().map(|case| {
         let frame = syn::LitByteStr::new(&case.frame, proc_macro2::Span::call_site());
+        let helper = case.helper;
         let arity = case.arity;
-        quote!((#frame, #arity))
+        quote!((#frame, #helper, #arity))
     });
 
     let emitted = framing_projection::lower_entry(OWNER, &package)?
@@ -285,13 +453,26 @@ print(json.dumps(cases))
         .collect();
     let [main]: [_; 1] = entries.try_into().ok().expect("unique archived entry");
     main.sig.ident = parse_quote!(archived_main);
+    let renderer = native::source_symbol(RENDERER);
+    let mut rewritten_native = framing_projection::emitted(&rust, renderer.clone())?.clone();
+    rewritten_native.sig.ident = parse_quote!(counted_renderer_without_remainders);
+    *rewritten_native.block = without_remainders(counted_with_length(
+        *rewritten_native.block,
+        parse_quote!(let length = <[_]>::len(&(input)[..]);),
+    )?)?;
+    rust.items.push(syn::Item::Fn(rewritten_native));
     let validator = native::source_symbol(VALIDATOR);
     rust.items.push(parse_quote! {
         fn main() {
             use std::io::Write;
-            let frames: &[(&[u8], u8)] = &[#(#probes),*];
-            for &(frame, arity) in frames {
-                std::io::stdout().write_all(&[u8::from(#validator(frame, arity))]).unwrap();
+            let frames: &[(&[u8], bool, u8)] = &[#(#probes),*];
+            for &(frame, helper, arity) in frames {
+                let admitted = #validator(frame, arity);
+                if admitted {
+                    assert_eq!(#renderer(frame, helper, arity),
+                        counted_renderer_without_remainders(frame, helper, arity));
+                }
+                std::io::stdout().write_all(&[u8::from(admitted)]).unwrap();
             }
         }
     });
@@ -300,27 +481,39 @@ print(json.dumps(cases))
     let binary = work.path().join("validator");
     std::fs::write(&witness, rust.to_token_stream().to_string()).map_err(validation)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let compiled = Command::new(rustc)
-        .args(["--edition=2021", "-C", "overflow-checks=yes", "-Awarnings"])
-        .arg(witness)
-        .arg("-o")
-        .arg(&binary)
-        .output()
-        .map_err(validation)?;
-    assert!(
-        compiled.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compiled.stderr)
-    );
-    let admitted = Command::new(binary).output().map_err(validation)?;
-    assert!(
-        admitted.status.success(),
-        "{}",
-        String::from_utf8_lossy(&admitted.stderr)
-    );
-    assert_eq!(admitted.stdout.len(), cases.len());
+    let native_replay = |optimization: &str| -> Result<Vec<u8>> {
+        let compiled = Command::new(&rustc)
+            .args([
+                "--edition=2021",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                optimization,
+                "-Awarnings",
+            ])
+            .arg(&witness)
+            .arg("-o")
+            .arg(&binary)
+            .output()
+            .map_err(validation)?;
+        assert!(
+            compiled.status.success(),
+            "{}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        let admitted = Command::new(&binary).output().map_err(validation)?;
+        assert!(
+            admitted.status.success(),
+            "{}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        Ok(admitted.stdout)
+    };
+    let admitted = native_replay("opt-level=0")?;
+    assert_eq!(native_replay("opt-level=3")?, admitted);
+    assert_eq!(admitted.len(), cases.len());
     let mut counts = BTreeMap::<String, [usize; 2]>::new();
-    for (case, admitted) in cases.into_iter().zip(admitted.stdout) {
+    for (case, admitted) in cases.into_iter().zip(admitted) {
         assert!(admitted <= 1);
         counts.entry(case.corpus).or_default()[usize::from(admitted)] += 1;
         if let Some(expected) = case.validator_expected {
@@ -340,7 +533,7 @@ print(json.dumps(cases))
             (2, case.arity.into()),
         ]);
         let expected = serde_json::to_value(case.expected.expect("accepted frame reference"))?;
-        for body in [&original, &candidate] {
+        for body in [&original, &counted_body, &candidate] {
             let (output, _) = run_with_calls(&body.statements, arguments.clone(), &providers);
             assert_eq!(output.as_ref(), Some(&expected), "{}", case.name);
         }
