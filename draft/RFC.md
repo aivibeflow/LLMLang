@@ -5206,7 +5206,7 @@ The proposed RT-38 extension investigates full-kernel refinement against the pin
 - [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Accepted on 2026-12-08. The general checker is open.
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Accepted on 2026-12-08.
 - [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Accepted on 2026-12-08.
-- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted on 2026-12-07. The fixed scalar array increment is a candidate.
+- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted on 2026-12-07.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
 - [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Accepted on 2026-12-08.
