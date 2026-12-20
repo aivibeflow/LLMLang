@@ -4,6 +4,7 @@
     "Pure": "73dc4a27653c1ead6f4f9b42b073f32129a59131644b637f8a594d16f00f0ea1"
   },
   "isabelle_reported_plan": [
+    "AInvs",
     "ASpec",
     "Basics",
     "Eisbach_Tools",
@@ -28,7 +29,7 @@
   ],
   "launcher_exit": null,
   "raw_sha256": {
-    "replay.log": "364cff5e760e4b30d2ac64350960fa8eaac859d8254c00fa5067c90740ccb8aa",
+    "replay.log": "912a631a1792631c5753dc7a36ede65db5d13d75c52ce17992f75a3f90aab008",
     "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
     "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
     "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
@@ -38,15 +39,18 @@
   "regression": {
     "AInvs": {
       "junit": null,
-      "live": null
+      "live": null,
+      "started": true
     },
     "ASpec": {
       "junit": null,
-      "live": null
+      "live": "passed",
+      "started": true
     },
     "ASpec-files": {
       "junit": null,
-      "live": "passed"
+      "live": "passed",
+      "started": true
     },
     "BaseRefine": {
       "junit": null,
@@ -78,7 +82,8 @@
     },
     "Lib": {
       "junit": null,
-      "live": "passed"
+      "live": "passed",
+      "started": true
     },
     "Refine": {
       "junit": null,
@@ -90,17 +95,190 @@
     },
     "haskell-translator": {
       "junit": null,
-      "live": "passed"
+      "live": "passed",
+      "started": true
     },
     "isabelle": {
       "junit": null,
-      "live": "passed"
+      "live": "passed",
+      "started": true
     },
     "kernel-config": {
       "junit": null,
-      "live": "passed"
+      "live": "passed",
+      "started": true
     }
   },
+  "regression_commands": {
+    "AInvs": {
+      "command": "make AInvs",
+      "dependencies": [
+        "isabelle",
+        "ASpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "ASpec": {
+      "command": "make ASpec",
+      "dependencies": [
+        "isabelle",
+        "ASpec-files",
+        "haskell-translator",
+        "kernel-config",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "ASpec-files": {
+      "command": "make ASpec-files",
+      "dependencies": [
+        "isabelle",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "BaseRefine": {
+      "command": "make BaseRefine",
+      "dependencies": [
+        "isabelle",
+        "AInvs",
+        "ASpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CBaseRefine": {
+      "command": "make CBaseRefine",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "CKernel",
+        "CSpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CKernel": {
+      "command": "make CKernel",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CParser": {
+      "command": "make CParser",
+      "dependencies": [
+        "isabelle"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser"
+    },
+    "CRefine": {
+      "command": "make CRefine",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "CKernel",
+        "CBaseRefine",
+        "CSpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CSpec": {
+      "command": "make CSpec",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "CKernel",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "ExecSpec": {
+      "command": "make ExecSpec",
+      "dependencies": [
+        "isabelle",
+        "ASpec-files",
+        "haskell-translator",
+        "kernel-config",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "Lib": {
+      "command": "../isabelle/bin/isabelle build -v -d .. Lib",
+      "dependencies": [
+        "isabelle"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/lib"
+    },
+    "Refine": {
+      "command": "make Refine",
+      "dependencies": [
+        "isabelle",
+        "AInvs",
+        "ASpec",
+        "BaseRefine",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "c-kernel": {
+      "command": "make c-kernel",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "haskell-translator": {
+      "command": "make design-spec",
+      "dependencies": [
+        "kernel-config"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "isabelle": {
+      "command": "isabelle/bin/isabelle build -d . -vb Word_Lib",
+      "dependencies": [],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v"
+    },
+    "kernel-config": {
+      "command": "make c-config",
+      "dependencies": [],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    }
+  },
+  "regression_completion_order": [
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec"
+  ],
+  "regression_execution_order": [
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec",
+    "AInvs"
+  ],
   "selector_order": [
     "isabelle",
     "Lib",
@@ -122,30 +300,73 @@
   "sessions": {
     "AInvs": {
       "build_finishes": [],
-      "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "build_starts": [
+        1202
+      ],
+      "completed_theories": [
+        "AInvs.ArchBCorres_AI",
+        "AInvs.ArchCrunchSetup_AI",
+        "AInvs.ArchLevityCatch_AI",
+        "AInvs.BCorres_AI",
+        "AInvs.Include_AI",
+        "AInvs.InvariantsPre_AI",
+        "AInvs.LevityCatch_AI",
+        "AInvs.Rights_AI",
+        "AInvs.TcbFlags_AI"
+      ],
+      "disposition": "started without observed finish",
       "failure_markers": []
     },
     "ASpec": {
-      "build_finishes": [],
+      "build_finishes": [
+        1144
+      ],
       "build_starts": [
         919
       ],
       "completed_theories": [
+        "ASpec.ArchCSpace_A",
+        "ASpec.ArchDecode_A",
+        "ASpec.ArchFault_A",
+        "ASpec.ArchInterrupt_A",
+        "ASpec.ArchInvocation_A",
+        "ASpec.ArchIpcCancel_A",
+        "ASpec.ArchRetype_A",
+        "ASpec.ArchTcb_A",
         "ASpec.ArchVMAttributes_A",
+        "ASpec.ArchVSpaceAcc_A",
+        "ASpec.ArchVSpace_A",
+        "ASpec.Arch_A",
         "ASpec.Arch_Structs_A",
+        "ASpec.CSpaceAcc_A",
+        "ASpec.CSpace_A",
         "ASpec.CapRights_A",
+        "ASpec.Decode_A",
+        "ASpec.Deterministic_A",
         "ASpec.ExceptionTypes_A",
+        "ASpec.Exceptions_A",
+        "ASpec.FPU_A",
+        "ASpec.Glossary_Doc",
         "ASpec.Hypervisor_A",
+        "ASpec.Init_A",
+        "ASpec.Interrupt_A",
         "ASpec.Intro_Doc",
         "ASpec.InvocationLabels_A",
+        "ASpec.Invocations_A",
+        "ASpec.IpcCancel_A",
+        "ASpec.Ipc_A",
+        "ASpec.KHeap_A",
         "ASpec.Machine_A",
         "ASpec.MiscMachine_A",
+        "ASpec.Retype_A",
+        "ASpec.Schedule_A",
         "ASpec.Structures_A",
+        "ASpec.Syscall_A",
+        "ASpec.TcbAcc_A",
+        "ASpec.Tcb_A",
         "ASpec.VMRights_A"
       ],
-      "disposition": "started without observed finish",
+      "disposition": "finished session marker",
       "failure_markers": []
     },
     "AsmRefine": {
@@ -234,8 +455,10 @@
         "Eisbach_Tools.Apply_Debug",
         "Eisbach_Tools.Apply_Trace",
         "Eisbach_Tools.Apply_Trace_Cmd",
+        "Eisbach_Tools.Conjuncts",
         "Eisbach_Tools.Eisbach_Methods",
         "Eisbach_Tools.Local_Method",
+        "Eisbach_Tools.ProvePart",
         "Eisbach_Tools.Rule_By_Method",
         "Eisbach_Tools.Simp_No_Conditional",
         "Eisbach_Tools.Subgoal_Methods",
@@ -405,6 +628,7 @@
       "build_starts": [],
       "completed_theories": [
         "Monads.Datatype_Schematic",
+        "Monads.Eisbach_WP",
         "Monads.Fun_Pred_Syntax",
         "Monads.Less_Monad_Syntax",
         "Monads.Monad_Lib",
@@ -421,6 +645,7 @@
         "Monads.Nondet_No_Throw",
         "Monads.Nondet_Reader_Option",
         "Monads.Nondet_Sat",
+        "Monads.Nondet_Strengthen_Setup",
         "Monads.Nondet_Total",
         "Monads.Nondet_VCG",
         "Monads.Nondet_While_Loop_Rules",
@@ -441,9 +666,11 @@
         "Monads.Trace_RG",
         "Monads.Trace_VCG",
         "Monads.WP",
+        "Monads.WPBang",
         "Monads.WPC",
         "Monads.WPEx",
         "Monads.WPFix",
+        "Monads.WPI",
         "Monads.WPSimp",
         "Monads.WP_Pre"
       ],

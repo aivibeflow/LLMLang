@@ -37,7 +37,8 @@ cache_path = "spec/cspec/c/config-build/X64/CMakeCache.txt"
 cache = (args.l4v / cache_path).read_text()
 settings = dict(re.findall(r"^(Kernel\w+):\w+=(.*)$", cache, re.M))
 expected_settings = {"KernelPlatform": "pc99", "KernelNumDomains": "16",
-                     "KernelSel4Arch": "x86_64", "KernelVTX": "OFF", "KernelFastpath": "ON"}
+                     "KernelSel4Arch": "x86_64", "KernelVTX": "OFF", "KernelFastpath": "ON",
+                     "KernelIsMCS": "OFF", "KernelVerificationBuild": "ON", "KernelFPU": "XSAVE"}
 assert all(settings.get(name) == value for name, value in expected_settings.items())
 print(json.dumps({"design": actual, "theory": {theory_path: expected_values},
                   "cmake": {cache_path: expected_settings}}, indent=2, sort_keys=True))

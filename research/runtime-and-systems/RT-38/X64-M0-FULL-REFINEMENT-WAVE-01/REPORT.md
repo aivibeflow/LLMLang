@@ -15,12 +15,14 @@ diagnostic recognition was corrected.
 [Workbench receipt](workbench.log) · [Heap digests](system-heaps.sha256) ·
 [Control results](controls-summary.log) · [First control trace](first-control-guard/)
 
-The launcher's first five regression steps passed. Isabelle completed
+The launcher's first six regression steps passed. Isabelle completed
 `Word_Lib` in 149 seconds and `Lib` in 242 seconds. The kernel
 configuration, design generation and ASpec metadata preparation also
-passed. `ASpec` had started and was processing theories. `ExecSpec`
-theory names in the transcript were imports of ASpec. No separate
-ExecSpec session had finished. Refine and CRefine had yet to start.
+passed. `ASpec` finished in 233 seconds, including
+`ASpec.Syscall_A`, with a fresh heap. `AInvs` had started.
+`ExecSpec` theory names in the ASpec transcript identify imports.
+The separate ExecSpec, Refine and CRefine sessions had yet to start.
+[Checkpoint heap digests](replay-heaps-checkpoint.sha256)
 [Raw progress](replay.log) · [Session and regression receipt](receipt.json)
 
 The independent configuration reader found verified non-MCS PC99,
@@ -37,9 +39,9 @@ statements exclude the fast path.
 flowchart LR
     HOL["Pinned Pure and HOL heaps"] --> W["Word_Lib finished"]
     W --> L["Lib finished"]
-    P["Exact PC99 input generation passed"] --> A["ASpec in progress"]
+    P["Exact PC99 input generation passed"] --> A["ASpec finished"]
     L --> A
-    A --> R["Downstream refinement and theorem inspection pending"]
+    A --> R["AInvs in progress, later refinement and theorem inspection pending"]
 ```
 
 The graph depicts the checkpoint. The raw progress log and receipt

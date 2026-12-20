@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recompute release replay dispositions from selector, live log, and JUnit."""
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -25,6 +26,24 @@ def selector_order(text):
              if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", line)]
     assert sorted(names) == sorted(REGRESSION), names
     return names
+
+def selected_commands(text, order):
+    records = {}
+    active = None
+    for line in text.splitlines():
+        if line in order:
+            active = line
+            records[active] = {}
+        elif active and line.startswith("  #> cd "):
+            records[active]["directory"] = line.removeprefix("  #> cd ")
+        elif active and line.startswith("  #> "):
+            records[active]["command"] = line.removeprefix("  #> ")
+        elif active and line.startswith("  -- depends: "):
+            records[active]["dependencies"] = ast.literal_eval(line.removeprefix("  -- depends: "))
+    assert list(records) == order
+    assert all(set(row) == {"command", "directory", "dependencies"} for row in records.values())
+    assert len({row["command"] for row in records.values()}) == len(order)
+    return records
 
 def session_observations(names, log):
     indexed = {name: {"build_starts": [], "build_finishes": [], "failure_markers": [],
@@ -76,7 +95,8 @@ def regression_observations(order, log, junit_text):
             if name in live:
                 assert (live[name] == "passed") == (final[name]["status"] == "passed"), name
         assert list(final) == order
-    return {name: {"live": live.get(name), "junit": final.get(name)} for name in order}
+    rows = {name: {"live": live.get(name), "junit": final.get(name)} for name in order}
+    return rows, list(live)
 
 def recompute(path):
     def read(name):
@@ -95,7 +115,19 @@ def recompute(path):
     names = sorted(set(source["local"]) | set(source["external"]))
     log = read("replay.log")
     labels = session_observations(names, log)
-    regression = regression_observations(order, log, read("junit.xml"))
+    regression, completion_order = regression_observations(order, log, read("junit.xml"))
+    selected = selected_commands(selector, order)
+    command_names = {row["command"]: name for name, row in selected.items()}
+    execution_order = []
+    for cmd in re.findall(r"^    command: (.+)$", log, re.M):
+        cmd = re.sub(r" \[[^\]]+\]$", "", cmd)
+        if cmd not in command_names:
+            raise ValueError(f"launcher issued an undeclared command {cmd!r}")
+        execution_order.append(command_names[cmd])
+    assert len(execution_order) == len(set(execution_order))
+    assert completion_order == execution_order[:len(completion_order)]
+    for name in execution_order:
+        regression[name]["started"] = True
     build_plan = sorted(set(re.findall(r"^Session \S+/(\S+)(?:\s|$)", log, re.M)))
     inherited_heaps = {}
     for line in read("system-heaps.sha256").splitlines():
@@ -104,7 +136,9 @@ def recompute(path):
     return {"subject": bound, "selector_order": order, "isabelle_reported_plan": build_plan,
             "inherited_system_heap_sha256": inherited_heaps,
             "source_declarations": source["local"], "sessions": labels,
-            "regression": regression, "launcher_exit": read("replay.exit").strip() or None,
+            "regression": regression, "regression_commands": selected,
+            "regression_execution_order": execution_order, "regression_completion_order": completion_order,
+            "launcher_exit": read("replay.exit").strip() or None,
             "raw_sha256": {name: digest(path / name) for name in
                            ("subjects.json", "source-roster.json", "selector.log",
                             "selector-missing-cparser.log", "replay.log", "replay.exit", "junit.xml",

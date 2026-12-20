@@ -1088,3 +1088,211 @@ ASpec: theory ASpec.KHeap_A
 ASpec: theory ASpec.ArchVSpaceAcc_A
 ASpec: theory ASpec.Hypervisor_A 100% (1.610s cumulated time)
 ASpec: theory ASpec.CSpaceAcc_A
+ASpec: theory ASpec.ArchIpcCancel_A
+ASpec: theory ASpec.CSpaceAcc_A 100% (1.241s cumulated time)
+ASpec: theory ASpec.ArchVSpaceAcc_A 100% (4.771s cumulated time)
+ASpec: theory ASpec.IpcCancel_A
+ASpec: theory ASpec.ArchIpcCancel_A 100% (2.385s cumulated time)
+ASpec: theory ASpec.FPU_A
+ASpec: theory ASpec.ArchTcb_A
+ASpec: theory ASpec.FPU_A 100% (1.580s cumulated time)
+ASpec: theory ASpec.IpcCancel_A 100% (2.324s cumulated time)
+ASpec: theory ASpec.Deterministic_A 100% (4.598s cumulated time)
+ASpec: theory ASpec.Exceptions_A 100% (0.222s cumulated time)
+ASpec: theory ASpec.ArchTcb_A 100% (1.604s cumulated time)
+ASpec: theory ASpec.KHeap_A 100% (1.093s cumulated time)
+ASpec: theory ASpec.ArchRetype_A
+ASpec: theory ASpec.Invocations_A
+ASpec: theory ASpec.ArchInvocation_A 100% (24.489s cumulated time)
+ASpec: theory ASpec.ArchRetype_A 100% (2.653s cumulated time)
+ASpec: theory ASpec.Retype_A
+ASpec: theory ASpec.Invocations_A 100% (24.053s cumulated time)
+ASpec: theory ASpec.Init_A
+ASpec: theory ASpec.ArchVSpace_A
+ASpec: theory ASpec.Retype_A 100% (1.791s cumulated time)
+ASpec: theory ASpec.Init_A 100% (2.517s cumulated time)
+ASpec: theory ASpec.ArchCSpace_A
+ASpec: theory ASpec.ArchVSpace_A 100% (3.985s cumulated time)
+ASpec: theory ASpec.CSpace_A
+ASpec: theory ASpec.ArchCSpace_A 100% (2.656s cumulated time)
+ASpec: theory ASpec.TcbAcc_A
+ASpec: theory ASpec.Arch_A
+ASpec: theory ASpec.CSpace_A 100% (10.929s cumulated time)
+ASpec: theory ASpec.TcbAcc_A 100% (0.166s cumulated time)
+ASpec: theory ASpec.Schedule_A
+ASpec: theory ASpec.Arch_A 100% (2.789s cumulated time)
+ASpec: theory ASpec.Tcb_A
+ASpec: theory ASpec.Schedule_A 100% (0.627s cumulated time)
+ASpec: theory ASpec.ArchFault_A
+ASpec: theory ASpec.Tcb_A 100% (2.550s cumulated time)
+ASpec: theory ASpec.Ipc_A
+ASpec: theory ASpec.ArchFault_A 100% (2.123s cumulated time)
+ASpec: theory ASpec.ArchInterrupt_A
+ASpec: theory ASpec.Ipc_A 100% (2.674s cumulated time)
+ASpec: theory ASpec.Interrupt_A
+ASpec: theory ASpec.ArchDecode_A
+ASpec: theory ASpec.ArchInterrupt_A 100% (5.045s cumulated time)
+ASpec: theory ASpec.Interrupt_A 100% (0.716s cumulated time)
+ASpec: theory ASpec.Decode_A
+ASpec: theory ASpec.ArchDecode_A 100% (6.480s cumulated time)
+ASpec: theory ASpec.Syscall_A
+ASpec: theory ASpec.Decode_A 100% (2.002s cumulated time)
+ASpec: theory ASpec.Glossary_Doc
+ASpec: theory ASpec.Syscall_A 100% (4.382s cumulated time)
+ASpec: theory ASpec.Glossary_Doc 100% (0.037s cumulated time)
+Timing ASpec (2 threads, 202.147s elapsed time, 332.821s cpu time, 34.337s GC time, factor 1.65)
+Finished ASpec (0:03:53 elapsed time, 0:06:15 cpu time, factor 1.61)
+
+Finished at Sun Dec 20 09:10:03 GMT 2026
+0:04:11 elapsed time, 0:06:15 cpu time, factor 1.50
+  Finished ASpec                     passed    (0:04:15 real, 0:07:53 cpu,  8.23GB)
+
+
+    command: make AInvs [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && make ASpec-files
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" AInvs
+Started at Sun Dec 20 09:10:08 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Building AInvs ...
+AInvs: theory AInvs.Rights_AI
+AInvs: theory Eisbach_Tools.Conjuncts
+AInvs: theory Eisbach_Tools.ProvePart
+AInvs: theory Lib.Rules_Tac
+AInvs: theory Lib.Simulation
+AInvs: theory Lib.SplitRule
+AInvs: theory Monads.Nondet_Det
+AInvs: theory Monads.Nondet_Sat
+AInvs: theory Lib.CutMon
+AInvs: theory Eisbach_Tools.Conjuncts 100% (0.482s cumulated time)
+AInvs: theory Lib.SplitRule 100% (0.338s cumulated time)
+AInvs: theory Lib.Rules_Tac 100% (0.071s cumulated time)
+AInvs: theory Lib.Injection_Handler
+AInvs: theory Lib.Oblivious
+AInvs: theory Monads.Nondet_MonadEq
+AInvs: theory Monads.Nondet_More_VCG
+AInvs: theory Monads.Nondet_MonadEq_Lemmas
+AInvs: theory Monads.Nondet_Monad_Equations
+AInvs: theory Monads.Nondet_Total
+AInvs: theory Lib.Monad_Lists
+AInvs: theory Monads.Nondet_While_Loop_Rules
+AInvs: theory Lib.Monad_Commute
+AInvs: theory Monads.Nondet_Strengthen_Setup
+AInvs: theory Monads.WPBang
+AInvs: theory Monads.WPEx
+AInvs: theory Monads.Nondet_No_Throw
+AInvs: theory Monads.Nondet_While_Loop_Rules_Completeness
+AInvs: theory Monads.WPI
+AInvs: theory Lib.Crunch
+AInvs: theory Lib.Crunch_Instances_NonDet
+AInvs: theory Lib.BCorres_UL
+AInvs: theory AInvs.ArchCrunchSetup_AI
+AInvs: theory Lib.Crunch 100% (1.403s cumulated time)
+AInvs: theory Lib.Crunch_Instances_NonDet 100% (1.105s cumulated time)
+AInvs: theory Monads.Eisbach_WP
+AInvs: theory Lib.NonDetMonadLemmaBucket
+AInvs: theory Lib.HaskellLemmaBucket
+AInvs: theory Lib.Corres_UL
+AInvs: theory Lib.DetWPLib
+AInvs: theory AInvs.ArchCrunchSetup_AI 100% (2.497s cumulated time)
+AInvs: theory Monads.Nondet_Det 100% (0.605s cumulated time)
+AInvs: theory AInvs.Rights_AI 100% (0.640s cumulated time)
+AInvs: theory Eisbach_Tools.ProvePart 100% (0.564s cumulated time)
+AInvs: theory Monads.Nondet_Sat 100% (0.830s cumulated time)
+AInvs: theory Lib.CutMon 100% (0.480s cumulated time)
+AInvs: theory Lib.Injection_Handler 100% (0.211s cumulated time)
+AInvs: theory Lib.Simulation 100% (3.065s cumulated time)
+AInvs: theory Lib.SubMonadLib
+AInvs: theory Lib.ExtraCorres
+AInvs: theory Monads.Nondet_MonadEq 100% (0.367s cumulated time)
+AInvs: theory Lib.Oblivious 100% (1.371s cumulated time)
+AInvs: theory Lib.SpecValid_R
+AInvs: theory Lib.MonadicRewrite
+AInvs: theory Lib.LemmaBucket
+AInvs: theory Monads.Nondet_MonadEq_Lemmas 100% (0.898s cumulated time)
+AInvs: theory Lib.ListLibLemmas
+AInvs: theory AInvs.Include_AI
+AInvs: theory AInvs.BCorres_AI
+AInvs: theory AInvs.Include_AI 100% (1.242s cumulated time)
+AInvs: theory AInvs.TcbFlags_AI
+AInvs: theory AInvs.ArchBCorres_AI
+AInvs: theory Monads.Nondet_More_VCG 100% (2.904s cumulated time)
+AInvs: theory AInvs.ArchLevityCatch_AI
+AInvs: theory AInvs.ArchBCorres_AI 100% (3.511s cumulated time)
+AInvs: theory AInvs.LevityCatch_AI
+AInvs: theory AInvs.InvariantsPre_AI
+AInvs: theory Monads.Nondet_Monad_Equations 100% (8.865s cumulated time)
+AInvs: theory Lib.Monad_Lists 100% (3.439s cumulated time)
+AInvs: theory Monads.Nondet_Total 100% (15.118s cumulated time)
+AInvs: theory Monads.Nondet_Strengthen_Setup 100% (0.355s cumulated time)
+AInvs: theory Lib.Monad_Commute 100% (5.298s cumulated time)
+AInvs: theory Monads.WPBang 100% (0.226s cumulated time)
+AInvs: theory Monads.WPEx 100% (0.353s cumulated time)
+AInvs: theory Monads.Nondet_While_Loop_Rules 100% (6.240s cumulated time)
+AInvs: theory Monads.Nondet_No_Throw 100% (0.974s cumulated time)
+AInvs: theory AInvs.ArchInvariants_AI
+AInvs: theory Monads.WPI 100% (4.185s cumulated time)
+AInvs: theory Monads.Nondet_While_Loop_Rules_Completeness 100% (7.967s cumulated time)
+AInvs: theory Lib.BCorres_UL 100% (1.538s cumulated time)
+AInvs: theory Monads.Eisbach_WP 100% (1.360s cumulated time)
+AInvs: theory Lib.NonDetMonadLemmaBucket 100% (1.754s cumulated time)
+AInvs: theory Lib.HaskellLemmaBucket 100% (1.380s cumulated time)
+AInvs: theory Lib.DetWPLib 100% (1.394s cumulated time)
+AInvs: theory Lib.Corres_UL 100% (20.493s cumulated time)
+AInvs: theory Lib.SubMonadLib 100% (21.533s cumulated time)
+AInvs: theory Lib.ExtraCorres 100% (7.038s cumulated time)
+AInvs: theory Lib.SpecValid_R 100% (0.571s cumulated time)
+AInvs: theory AInvs.Invariants_AI
+AInvs: theory Lib.MonadicRewrite 100% (17.530s cumulated time)
+AInvs: theory Lib.LemmaBucket 100% (6.380s cumulated time)
+AInvs: theory Lib.ListLibLemmas 100% (14.357s cumulated time)
+AInvs: theory AInvs.BCorres_AI 100% (7.836s cumulated time)
+AInvs: theory AInvs.TcbFlags_AI 100% (1.064s cumulated time)
+AInvs: theory AInvs.ArchLevityCatch_AI 100% (3.731s cumulated time)
+AInvs: theory AInvs.LevityCatch_AI 100% (0.469s cumulated time)
+AInvs: theory AInvs.InvariantsPre_AI 100% (30.134s cumulated time)

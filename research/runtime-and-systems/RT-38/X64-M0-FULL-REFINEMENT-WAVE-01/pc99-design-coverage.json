@@ -1,11 +1,14 @@
 {
   "cmake": {
     "spec/cspec/c/config-build/X64/CMakeCache.txt": {
+      "KernelFPU": "XSAVE",
       "KernelFastpath": "ON",
+      "KernelIsMCS": "OFF",
       "KernelNumDomains": "16",
       "KernelPlatform": "pc99",
       "KernelSel4Arch": "x86_64",
-      "KernelVTX": "OFF"
+      "KernelVTX": "OFF",
+      "KernelVerificationBuild": "ON"
     }
   },
   "design": {
