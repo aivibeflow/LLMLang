@@ -1,0 +1,28 @@
+name: RT-38 optional Isabelle hosted smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify-isabelle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the selected revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Qualify the pinned Isabelle workbench
+        run: |
+          bash research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/host.sh "$RUNNER_TEMP/rt38-isabelle-smoke"
+      - name: Upload qualification receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rt38-isabelle-smoke-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rt38-isabelle-smoke/
+          if-no-files-found: warn
+          retention-days: 14

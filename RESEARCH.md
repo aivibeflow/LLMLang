@@ -3738,9 +3738,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
   - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
-- **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
+- **guidance-dependent-fields** (completed) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
+  - [Whole and staged Guidance decoding on a pinned local model](research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md)
 - **outlines-typed-schemas** (completed) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
@@ -3991,6 +3992,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordinary byte-sequence proof reuse under a provider rebind](research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md)
   - [RT-33 record-result claim identity and ordinary verification reuse](research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md)
   - [RT-33 — F16 widening, signed zero and public claim scope](research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md)
+  - [Durable F32 verification across daemon and solver changes](research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4363,6 +4365,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 X64 proof runner target and option preflight](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md)
   - [RT-38 — Actual inputs in two official X64 proof jobs](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md)
   - [RT-38 X64 release-pinned Isabelle runner feasibility](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md)
+  - [RT-38 optional hosted Isabelle provisioning smoke](research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)

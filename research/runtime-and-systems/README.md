@@ -2,7 +2,7 @@
 
 - [Owned CNode guard replay](RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md) checks an authorized copy and a documented guard refusal on two exact upstream images.
 
-- [Fresh X64 replay feasibility](RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md) pins the exact runner inputs and architecture and independently bounds the workbench archive. Full fresh prover execution stays open.
+- [Fresh X64 replay feasibility](RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md) pins the exact runner inputs and architecture and independently bounds the workbench archive. The [optional hosted provisioning smoke](RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) supplies a validated manual workflow with strict positive and negative proof controls. Hosted and full fresh prover execution stay open.
 
 - [PC99 passive startup quantum replay](RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md) compares repeated exact passive starts over explicit emulator timing settings and separates AP trampoline acceptance from userspace or physical behavior.
 

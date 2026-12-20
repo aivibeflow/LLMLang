@@ -42,6 +42,12 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
 
+The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) measures both released dependent-generation routes with actual local logits and independently checks each held-out edit.
+
+The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.
+
+The [hosted Isabelle provisioning smoke](runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) prepares an optional runner check and records local readiness evidence for the open X64-M0 prover requirement.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

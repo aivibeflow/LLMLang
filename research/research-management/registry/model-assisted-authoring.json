@@ -104,10 +104,11 @@
     {
       "id": "guidance-dependent-fields",
       "goal": "Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md",
-        "r2": "research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md"
+        "r2": "research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md",
+        "r3": "research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md"
       },
       "criteria": [
         {
@@ -121,9 +122,10 @@
         {
           "id": "c2",
           "test": "Compare whole and staged generation on held-out dependent edits. Measure actual model calls, inconsistent fields, independently verified edits and cost under matched live settings.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]

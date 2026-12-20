@@ -32,7 +32,7 @@
 
 - [T06 sealed native preflight](RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md) checks ten provider replacements and two actual same-identity activations, including an indirect caller.
 
-- [Inherited live dependent edits](RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md) compares one whole call with a two-call staged route across four accepted held-out cases. Actual Guidance constrained decoding remains open.
+- [Inherited live dependent edits](RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md) compares one whole call with a two-call staged route across four accepted held-out cases. The [pinned Guidance inference study](RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) exercises actual constrained inference and separately counts logits calls, native positions and independent acceptance.
 
 - [T05 sealed native preflight](RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md) checks ten held cross-package cases with exact client bindings and separate stale or missing dependency controls.
 
