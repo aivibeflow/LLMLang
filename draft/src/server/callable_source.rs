@@ -5086,10 +5086,11 @@ mod tests {
     }
 
     #[test]
-    fn shipped_validator_projects_its_exact_active_layout_borrow() {
+    fn shipped_validator_projects_through_its_exact_active_layout_borrow() {
         use llmlang_spg::canonical_ast::{
-            ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE,
-            BOOTSTRAP_LENGTH_CONTRACT,
+            ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ,
+            ACTIVE_BOOTSTRAP_STRIDE, ARCHIVED_BOOTSTRAP_CAPACITY, ARCHIVED_BOOTSTRAP_SIGNED_READ,
+            ARCHIVED_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT,
         };
         let historical_layout = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274";
         let rows: Vec<Value> = serde_json::from_str(include_str!(
@@ -5146,6 +5147,19 @@ mod tests {
         assert_eq!(stage(&mut package, declaration, serde_json::to_value(envelope).unwrap(), Some(text)),
                    ACTIVE_BOOTSTRAP_FRAME_LAYOUT);
 
+        let capacity = signature(&json!({
+            "parameters": [{"name": "length", "type": "I32"}, {"name": "capacity", "type": "I32"}],
+            "result": "I32",
+        }));
+        let syntax: Block = syn::parse_str(archived(ARCHIVED_BOOTSTRAP_CAPACITY)["canonicalBody"].as_str().unwrap()).unwrap();
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_frame_scalar(
+            syntax.to_token_stream(), &capacity,
+        ).unwrap().unwrap();
+        let body = project_named_byte_body(&package, capacity.clone(), &syntax).unwrap();
+        let envelope = canonical::AstEnvelope { encoding_version: 1, body };
+        assert_eq!(stage(&mut package, capacity, serde_json::to_value(envelope).unwrap(), Some(text)),
+                   ACTIVE_BOOTSTRAP_CAPACITY);
+
         let shipped = archived("8dc9f7c8")["canonicalBody"].as_str().unwrap();
         let validator = signature(&json!({
             "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "callee_arity", "type": "U8"}],
@@ -5173,6 +5187,22 @@ mod tests {
         }
         assert!(project_validator(&shipped.replace("Usize", "USize")).is_err(),
                 "the exact active capacity provider is required");
+        let active = shipped.replace("Usize", "USize")
+            .replace(ARCHIVED_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_CAPACITY)
+            .replace(historical_layout, ACTIVE_BOOTSTRAP_FRAME_LAYOUT)
+            .replace(ARCHIVED_BOOTSTRAP_STRIDE, ACTIVE_BOOTSTRAP_STRIDE)
+            .replace(ARCHIVED_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_SIGNED_READ);
+        let active_prefix = active.split_once("    let mut kinds").unwrap().0;
+        let projected_prefix = project_validator(&format!("{active_prefix} return true; }}")).unwrap();
+        assert!(matches!(projected_prefix.statements.as_slice(), [..,
+            Statement::If { condition: Expression::Compare { left, .. }, .. },
+            Statement::Return { value: Expression::Bool { value: true } },
+        ] if matches!(left.as_ref(), Expression::DirectCall { reference, .. }
+            if reference.impl_hash == ACTIVE_BOOTSTRAP_FRAME_LAYOUT && reference.required_contract_hash == plain)));
+        let stride_line = active.lines().position(|line| line.contains("let offset = match call("))
+            .unwrap() + 1;
+        let refusal = project_validator(&active).unwrap_err();
+        assert!(refusal.message.starts_with(&format!("callable body line {stride_line},")), "{refusal:?}");
         let call = shipped.lines().find(|line| line.contains(historical_layout)).unwrap();
         let guard = format!("{{ {call} return false; }} return true; }}")
             .replace(historical_layout, ACTIVE_BOOTSTRAP_FRAME_LAYOUT);

@@ -2818,6 +2818,11 @@ a different contract, an exclusive loan and an uncast count.
 Its isolated branch projection has BodyHash
 `73fe79dd31b0f99c165284e5fac864904802cd22af47930ceeaab119938d702a`
 under the independently assembled AST witness.
+With all four active provider pins substituted in the archived source,
+the comparison projector accepts the complete prefix through the
+header and layout rejection checks. The first failure on that path is
+now the checked record offset in the outer loop. The inventory still
+classifies the original archived body with its original pins.
 
 Cold File and SQLite O0/O3 verify the exact capacity and layout
 providers in VersionHash
@@ -2867,9 +2872,15 @@ The test-only package exposes the same stride and signed reader
 bodies so the adapter can link them. The adapter
 maps scalar aliases and slice length to Rust and requires the two
 direct scalar calls to return successfully. Each cold File and SQLite
-build at O0 and O3 runs 521 cases covering all complete record counts
+build at O0 and O3 runs 533 cases covering all complete record counts
 and truncated records, branch and loop cleanup, writes through mutable
-bindings, and the guarded third operand. The arithmetic model and Rust
+bindings, and the guarded third operand. Twelve cases reuse independent
+expectations from the [archived scalar validator](draft/build/server/tests/bootstrap_scalar_own_validator_e2e.py)
+and the [C11 comparison](draft/build/server/tests/bootstrap_c11_validator_scope_e2e.py)
+for arithmetic, mutation, storage, borrowed reads and local calls with
+zero, one or two arguments. The cases also reject
+incorrect header arity, unsupported callee arity and a third operand
+that refers to the current record. The arithmetic model and Rust
 witness are independent of the unified projector and its admission
 path. Whole-body proof, named-text replay and native lowering from
 the unified AST remain open. This witness adds no equivalent body to

@@ -8,8 +8,10 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from active_linux_io_boundary_e2e import LINUX_IO
+from bootstrap_c11_validator_scope_e2e import borrowed_and_call_cases, loop_cases, storage_cases
 from bootstrap_decimal_reference import arithmetic as ast_arithmetic, binding, compare, guard, integer, local as ast_local, logical, return_value, write_local
 from bootstrap_length_reference import fingerprint
+from bootstrap_scalar_own_validator_e2e import cases as archived_validator_cases
 from bootstrap_u149_repin_e2e import run_bound_queries
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
@@ -651,6 +653,7 @@ fn check_stock_capacity() {{
 
 
 def check_stock_layout_projection(server, work, launcher):
+    opcode_cases = validator_opcode_cases()
     rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
                   for row in json.loads((launcher / "function_signatures.json").read_text())}
@@ -802,7 +805,7 @@ def check_stock_layout_projection(server, work, launcher):
                     leaves["stride"]: (artifact["exports"][f"{name}.stride"], True),
                     leaves["read"]: (artifact["exports"][f"{name}.read"], False),
                     pin: (symbol, False),
-                })
+                }, opcode_cases)
                 run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout",
                                    capacity_match + validator_state + f"""
 fn main() {{
@@ -822,10 +825,32 @@ fn main() {{
 """)
     print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
           f"VersionHash {package['version_hash']}, 1029 layout, 1289 capacity, "
-          "112 scripted order and 521 validator state cases per build")
+          f"112 scripted order and {521 + len(opcode_cases)} validator state cases per build")
 
 
-def validator_state_witness(source, links):
+def validator_opcode_cases():
+    """Reuse independent archived frame expectations for selected opcode families."""
+    programs = archived_validator_cases()
+    _, loops = loop_cases(programs)
+    _, storage = storage_cases(programs)
+    _, borrowed, _, calls = borrowed_and_call_cases(programs)
+    loop_and_storage = loops | storage
+    return {
+        **{name: programs[name] for name in ("scalar arithmetic", "mutable countdown")},
+        **{name: (loop_and_storage[name][0], 255, loop_and_storage[name][1]) for name in (
+            "Bool mutation", "small array conversion and read/write",
+            "maximum array with length and checked cursor advance",
+        )},
+        **{name: borrowed[name] for name in (
+            "authentic borrowed byte read", "borrowed profile arity one", "forward fallback",
+        )},
+        **{name: calls[name] for name in (
+            "zero arguments", "one integer argument", "two integer arguments", "unsupported callee arity",
+        )},
+    }
+
+
+def validator_state_witness(source, links, opcode_cases):
     """Run exact archived control flow with the restored native helpers in a Rust adapter."""
     def link(call):
         implementation, arguments = call.groups()
@@ -839,6 +864,11 @@ def validator_state_witness(source, links):
     assert len(seen) == 5 and set(seen) == links.keys()
     assert body.count("validator_value(") == 2
     assert "call(" not in body
+    opcode_checks = "".join(
+        f"    assert_eq!(stock_validator(&{list(frame)}, {arity}), "
+        f"{str(valid).lower()}, {json.dumps(name)});\n"
+        for name, (frame, arity, valid) in opcode_cases.items()
+    )
     return f"""
 type I32 = i32;
 type U8 = u8;
@@ -851,6 +881,7 @@ fn validator_value<T, E>(value: Result<T, E>) -> T {{
 fn stock_validator(input: &[u8], callee_arity: u8) -> bool {body.replace("slice::len(input)", "input.len()")}
 """ + """
 fn check_stock_validator_state() {
+    OPCODE_CHECKS
     let frame = |profile, records: &[[u8; 5]]| {
         let mut bytes = vec![b'L', b'S', profile, 0];
         bytes.extend(records.iter().flatten().copied());
@@ -890,7 +921,7 @@ fn check_stock_validator_state() {
     wide[2][3] = 2;
     assert!(!stock_validator(&frame(b'W', &wide), 0), "third operand must precede this record");
 }
-"""
+""".replace("    OPCODE_CHECKS\n", opcode_checks)
 
 
 def verify_frame_windows(source):
