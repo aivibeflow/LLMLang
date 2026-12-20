@@ -8,14 +8,15 @@ use llmlang_spg::{
             checked_calls,
             layout_facts::checked_layout,
             memory::{Access, AccessKind, Extent, Index},
+            numeric::checked_numeric_sites,
             path_facts::{checked_memory_paths, MemoryPathFacts},
             reader_facts::checked_reader,
             scalar_facts::{checked_capacity, checked_stride},
             state::checked_state,
             SIGNATURE,
         },
-        CheckedArithmetic, Comparison, DirectCall, Expression as E, ScalarBody, ScalarType,
-        Statement as S, BOOTSTRAP_LENGTH_CONTRACT,
+        CheckedArithmetic, Comparison, DirectCall, Expression as E, LoopDirection, Place,
+        ScalarBody, ScalarType, Statement as S, BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::NamedFunctionText,
     FunctionSignature,
@@ -27,6 +28,7 @@ use syn::Block;
 const SCHEMA: &str = "llmlang-frame-validator-header-prefix/v1";
 const RECORD_SCHEMA: &str = "llmlang-frame-validator-record-access/v1";
 const TAIL_SCHEMA: &str = "llmlang-frame-validator-clearing-and-final-access/v1";
+const PROGRESS_SCHEMA: &str = "llmlang-frame-validator-continuing-edge-progress/v1";
 
 #[derive(Serialize)]
 struct Provider {
@@ -86,6 +88,8 @@ pub(crate) struct HeaderEvidence {
     record_certificate: RecordCertificate,
     tail_query: TailQuery,
     tail_certificate: TailCertificate,
+    progress_query: ProgressQuery,
+    progress_certificate: ProgressCertificate,
 }
 
 #[derive(Clone, Serialize)]
@@ -151,6 +155,38 @@ struct TailCertificate {
     query_hash: String,
     clearing: SiteBounds,
     final_read: SiteBounds,
+}
+
+#[derive(Clone, Serialize)]
+struct LoopProgress {
+    path: String,
+    step_path: String,
+    counter: u32,
+    bound: u32,
+    guard: E,
+    step: S,
+}
+
+#[derive(Clone, Serialize)]
+struct ProgressQuery {
+    prefix_query_hash: String,
+    record_query_hash: String,
+    tail_query_hash: String,
+    state_fact_hash: String,
+    numeric_fact_hash: String,
+    maximum_count: u64,
+    representation: ScalarType,
+    record: LoopProgress,
+    clearing: LoopProgress,
+    exits: Vec<String>,
+    condition: &'static str,
+}
+
+#[derive(Clone, Serialize)]
+struct ProgressCertificate {
+    query_hash: String,
+    record_steps: usize,
+    clearing_steps: usize,
 }
 
 fn integer(value: &E, ty: ScalarType) -> Option<u64> {
@@ -677,6 +713,198 @@ fn replay_tail(
     Ok(())
 }
 
+/// Recover the typed strict guard and the last unit update that reaches the loop backedge.
+fn loop_progress(wire: &serde_json::Value, path: &str) -> Result<LoopProgress> {
+    let reject = || validation("changed validator continuing-edge loop shape");
+    let S::While {
+        condition,
+        body,
+        measure,
+    } = serde_json::from_value::<S>(wire.pointer(path).ok_or_else(reject)?.clone())?
+    else {
+        return Err(reject());
+    };
+    let E::Binding { id: bound } = measure.bound else {
+        return Err(reject());
+    };
+    let counter = measure.counter;
+    let step = body.last().ok_or_else(reject)?;
+    let result = LoopProgress {
+        path: path.into(),
+        step_path: format!("{path}/body/{}", body.len() - 1),
+        counter,
+        bound,
+        guard: condition,
+        step: step.clone(),
+    };
+    if measure.direction != LoopDirection::IncrementToBound || !progress_shape(&result) {
+        return Err(reject());
+    }
+    Ok(result)
+}
+
+fn progress_shape(step: &LoopProgress) -> bool {
+    let counter = E::Binding { id: step.counter };
+    let bound = E::Binding { id: step.bound };
+    matches!(&step.guard, E::Compare { operator: Comparison::Less, left, right }
+        if **left == counter && **right == bound)
+        && matches!(&step.step, S::Assign {
+            place: Place::Local { id }, value: E::CheckedArithmetic {
+                operator: CheckedArithmetic::Add, left, right,
+            },
+        } if *id == step.counter && **left == counter && integer(right, ScalarType::Usize) == Some(1))
+}
+
+/// Include every source return and reject control edges that could skip the last update.
+fn collect_progress_paths(
+    node: &serde_json::Value,
+    path: &str,
+    loops: &mut BTreeSet<String>,
+    exits: &mut Vec<String>,
+) -> Result<()> {
+    match node {
+        serde_json::Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                collect_progress_paths(item, &format!("{path}/{index}"), loops, exits)?;
+            }
+        }
+        serde_json::Value::Object(fields) => {
+            match node["kind"].as_str() {
+                Some("while") => {
+                    loops.insert(path.into());
+                }
+                Some("return") => exits.push(path.into()),
+                Some("break" | "continue" | "for" | "loop") => {
+                    return Err(validation("unsupported control edge in validator progress"));
+                }
+                _ => {}
+            }
+            for (field, value) in fields {
+                collect_progress_paths(value, &format!("{path}/{field}"), loops, exits)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn progress_query(
+    body: &ScalarBody,
+    prefix: &Query,
+    records: &RecordQuery,
+    tail: &TailQuery,
+) -> Result<ProgressQuery> {
+    if body.body_hash().map_err(validation)? != prefix.body_hash
+        || hash(&(SCHEMA, prefix))? != tail.prefix_query_hash
+    {
+        return Err(validation(
+            "validator progress must replay the checked source body and prefix",
+        ));
+    }
+    let wire = serde_json::json!({ "body": body });
+    let record = loop_progress(&wire, &records.record_loop)?;
+    let clearing = loop_progress(&wire, &tail.clearing_loop)?;
+    let mut loops = BTreeSet::new();
+    let mut exits = Vec::new();
+    collect_progress_paths(&wire, "", &mut loops, &mut exits)?;
+    if loops != BTreeSet::from([record.path.clone(), clearing.path.clone()])
+        || clearing.bound != record.counter
+        || !exits.contains(&tail.final_return)
+    {
+        return Err(validation("changed validator loop or exit inventory"));
+    }
+    let numeric = checked_numeric_sites(body).map_err(validation)?;
+    let numeric_bounds = super::numeric::check(&numeric)?;
+    Ok(ProgressQuery {
+        prefix_query_hash: tail.prefix_query_hash.clone(),
+        record_query_hash: tail.record_query_hash.clone(),
+        tail_query_hash: hash(&(TAIL_SCHEMA, tail))?,
+        state_fact_hash: records.state_fact_hash.clone(),
+        numeric_fact_hash: hash(&("llmlang-validator-numeric-facts/v1", &numeric, numeric_bounds))?,
+        maximum_count: prefix.layout_count_upper,
+        representation: ScalarType::Usize,
+        record,
+        clearing,
+        exits,
+        condition: "conditional continuing-edge progress under returning helpers and checked arithmetic premises",
+    })
+}
+
+fn issue_progress(query: &ProgressQuery) -> Result<ProgressCertificate> {
+    let n = query.maximum_count;
+    Ok(ProgressCertificate {
+        query_hash: hash(&(PROGRESS_SCHEMA, query))?,
+        record_steps: (n * (n + 1) / 2) as usize,
+        clearing_steps: (n * (n - 1) * (n + 1) / 6) as usize,
+    })
+}
+
+fn replay_progress(
+    body: &ScalarBody,
+    prefix: &Query,
+    lengths: &Certificate,
+    records: &RecordQuery,
+    tail: &TailQuery,
+    query: &ProgressQuery,
+    witness: &ProgressCertificate,
+) -> Result<()> {
+    let reject = || validation("invalid validator continuing-edge progress certificate");
+    let actual = progress_query(body, prefix, records, tail)?;
+    let actual_hash = hash(&(PROGRESS_SCHEMA, actual))?;
+    if actual_hash != hash(&(PROGRESS_SCHEMA, query))?
+        || actual_hash != witness.query_hash
+        || query.prefix_query_hash != lengths.query_hash
+        || query.record_query_hash != hash(&(RECORD_SCHEMA, records))?
+        || query.tail_query_hash != hash(&(TAIL_SCHEMA, tail))?
+        || query.state_fact_hash != records.state_fact_hash
+        || query.maximum_count != 256
+        || query.representation != ScalarType::Usize
+        || !progress_shape(&query.record)
+        || !progress_shape(&query.clearing)
+        || query.record.path != records.record_loop
+        || query.clearing.path != tail.clearing_loop
+        || query.clearing.bound != query.record.counter
+    {
+        return Err(reject());
+    }
+    let check = |limit: u64, cursor: u64| -> Result<()> {
+        let before = u128::from(limit)
+            .checked_sub(u128::from(cursor))
+            .ok_or_else(reject)?;
+        let next = cursor.checked_add(1).ok_or_else(reject)?;
+        let after = u128::from(limit)
+            .checked_sub(u128::from(next))
+            .ok_or_else(reject)?;
+        if before.checked_sub(1) != Some(after) {
+            return Err(reject());
+        }
+        Ok(())
+    };
+    let mut record_steps = 0;
+    let mut clearing_steps = 0;
+    for layout in lengths
+        .survivors
+        .iter()
+        .filter(|case| case.exact_layout_length)
+    {
+        if !(1..=query.maximum_count).contains(&layout.count) {
+            return Err(reject());
+        }
+        for index in 0..layout.count {
+            check(layout.count, index)?;
+            record_steps += 1;
+            for cursor in 0..index {
+                check(index, cursor)?;
+                clearing_steps += 1;
+            }
+        }
+    }
+    if record_steps != witness.record_steps || clearing_steps != witness.clearing_steps {
+        return Err(reject());
+    }
+    Ok(())
+}
+
 /// Certify the direct indexed memory bounds of the exact portable validator.
 pub(crate) fn check(
     source: &str,
@@ -697,14 +925,27 @@ pub(crate) fn check(
         &tail_query,
         &tail_certificate,
     )?;
+    let progress_query = progress_query(&body, &query, &record_query, &tail_query)?;
+    let progress_certificate = issue_progress(&progress_query)?;
+    replay_progress(
+        &body,
+        &query,
+        &certificate,
+        &record_query,
+        &tail_query,
+        &progress_query,
+        &progress_certificate,
+    )?;
     Ok(HeaderEvidence {
-        scope: "CHECKED_VALIDATOR_DIRECT_INDEXED_MEMORY_BOUNDS",
+        scope: "CHECKED_VALIDATOR_DIRECT_INDEXED_BOUNDS_AND_CONDITIONAL_PROGRESS",
         query,
         certificate,
         record_query,
         record_certificate,
         tail_query,
         tail_certificate,
+        progress_query,
+        progress_certificate,
     })
 }
 
@@ -751,6 +992,8 @@ pub(crate) fn check_controls(
         ("while block_start < index", "while block_start <= index"),
         ("kinds[block_start] = 0", "kinds[index] = 0"),
         ("kinds[count - 1]", "kinds[count]"),
+        ("index += 1", "index += 2"),
+        ("block_start += 1", "block_start += 2"),
     ] {
         let mutated = source.replacen(original, changed, 1);
         assert_ne!(mutated, source, "missing mutation marker {original}");
@@ -901,6 +1144,47 @@ pub(crate) fn check_controls(
     changed_bounds.clearing.maximum_index += 1;
     assert!(replay(tail, &changed_bounds).is_err());
 
+    let progress = &evidence.progress_query;
+    let progress_certificate = &evidence.progress_certificate;
+    let replay = |progress: &ProgressQuery, certificate: &ProgressCertificate| {
+        replay_progress(
+            &body,
+            &evidence.query,
+            &evidence.certificate,
+            query,
+            tail,
+            progress,
+            certificate,
+        )
+    };
+    assert_eq!(progress_certificate.record_steps, 32_896);
+    assert_eq!(progress_certificate.clearing_steps, 2_796_160);
+    let mut unchanged_step = progress.clone();
+    unchanged_step.record.step = S::Assign {
+        place: Place::Local {
+            id: progress.record.counter,
+        },
+        value: E::Binding {
+            id: progress.record.counter,
+        },
+    };
+    assert!(replay(&unchanged_step, &issue_progress(&unchanged_step)?).is_err());
+    let mut wrong_count = progress.clone();
+    wrong_count.maximum_count = 255;
+    assert!(replay(&wrong_count, &issue_progress(&wrong_count)?).is_err());
+    let mut changed_invariant = progress.clone();
+    changed_invariant.state_fact_hash = "ff".repeat(32);
+    assert!(replay(&changed_invariant, &issue_progress(&changed_invariant)?).is_err());
+    let mut stale_numeric = progress.clone();
+    stale_numeric.numeric_fact_hash = "ff".repeat(32);
+    assert!(replay(&stale_numeric, &issue_progress(&stale_numeric)?).is_err());
+    let mut missing_exit = progress.clone();
+    missing_exit.exits.remove(0);
+    assert!(replay(&missing_exit, &issue_progress(&missing_exit)?).is_err());
+    let mut skipped_steps = progress_certificate.clone();
+    skipped_steps.clearing_steps -= 1;
+    assert!(replay(progress, &skipped_steps).is_err());
+
     assert_eq!(
         evidence.certificate.query_hash,
         "eb03c6abfd05a86735903606102694f8525942717947a408fbc279b01e710a3e"
@@ -917,6 +1201,10 @@ pub(crate) fn check_controls(
     println!(
         "Exact validator clearing and final-access proof {}",
         tail_certificate.query_hash
+    );
+    println!(
+        "Exact validator conditional progress proof {}",
+        progress_certificate.query_hash
     );
     Ok(())
 }

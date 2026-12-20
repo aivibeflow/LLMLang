@@ -3057,6 +3057,18 @@ are at most 255. Together the three certificates cover all 26 classified
 direct indexed sites. Prior-kind semantics, complete loop behavior and
 native correspondence still need evidence.
 
+The conditional progress certificate binds the typed source's strict
+loop guards, final unit updates and exact return paths to the three
+memory queries and the checked state and numeric premises. Query
+`4c859456aff2c746e1d954f0d753c01df7695f130eabd2b3d0ff9f36c4ea9890`
+checks that `count - index` and `index - cursor` each decrease on the
+respective continuing edge. The independent widened-integer replay
+covers 32,896 record states and 2,796,160 clearing states. Re-keyed
+numeric premises, a removed exit path, a changed increment and an
+incomplete witness are rejected. Termination still depends on the
+helper and checked-operation premises. The certificate does not
+establish opcode semantics or correspondence to native output.
+
 The unified-conformance server's MCP authoring boundary replays the exact portable
 `(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
 publication for missing whole-body evidence. It reports the canonical
