@@ -5511,8 +5511,16 @@ mod published_rows_tests {
                     .expect("published SIMD additions and splats"),
                 "packages/stdlib" => crate::stdlib_projection::compare(&package)
                     .expect("published stdlib sequence operations"),
-                "packages/libc" => crate::errno_framing_comparison::compare(&package)
-                    .expect("published signed decimal diagnostic"),
+                "packages/libc" => {
+                    let mut comparisons = crate::errno_framing_comparison::compare(&package)
+                        .expect("published signed decimal diagnostic");
+                    for (id, comparison) in crate::errno_access_archive_comparison::compare(&package)
+                        .expect("archived errno access comparison")
+                    {
+                        assert!(comparisons.insert(id, comparison).is_none(), "duplicate libc comparison");
+                    }
+                    comparisons
+                }
                 "packages/linux_net" => crate::layout_projection::compare(&package)
                     .expect("published exact layout query and record construction"),
                 "packages/bootstrap_rust_compiller" => crate::bootstrap_direct::compiler(&package)

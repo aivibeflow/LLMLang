@@ -674,6 +674,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == "errno_framing" {
                     return Err(invalid("functions: signed diagnostic framing is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::errno_access_archive::KIND {
+                    return Err(invalid("functions: archived errno access is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "borrowed_iterator_comparison" {
                     return Err(invalid("functions: borrowed iterators are available only for comparison"));
                 }
