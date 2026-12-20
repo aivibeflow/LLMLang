@@ -87,3 +87,64 @@ the full Rust input before removing its private entry point. It then
 authenticates the remaining source against the separate ordinary
 assembly digest. The generated `observed.json` records exact input and
 artifact digests, compiler commands, exit statuses, and complete output.
+
+## Denied reservation inside the complete guarded renderer
+
+The [whole-renderer runner](../build/server/tests/renderer_whole_reservation_e2e.py)
+uses the same exact `cdaa867f…` and `03601845…` capture and joint query
+`0857dcb3c54e1e7c821e351d8c139ff2127dfe4942f84c61da2f0754646b970a`.
+It authenticates both ordinary Rust inputs, compiler settings and the
+assembled prefix. The [private observer](../build/server/tests/fixtures/renderer_whole_reservation_driver.rs)
+replaces the corpus entry point and adds a synthetic global allocator.
+The assembled renderer, clone, append and trap bytes stay identical.
+
+The complete one-record frame `4c5357026300000000` takes the ordinary
+two-argument header and the constant expression branch. The observer
+captures the 49-byte alignment-one allocation inside the renderer and
+matches exactly one 49-to-98-byte growth of that pointer. In a
+[separate calibration executable](../build/server/tests/fixtures/renderer_whole_reservation_calibration.rs),
+one marker before the unique `b"    let "` append checks the pointer,
+49-byte length and capacity, and ordered eight-byte source. The traced
+site immediately precedes the allocator event at O0 and O3. Only the
+calibration executable has that additional call in the renderer.
+
+```mermaid
+flowchart LR
+  H["Full 49-byte header clone"] --> A["Append eight bytes to the same vector"]
+  A --> G["Request 98 bytes for the captured pointer"]
+  G --> S["Delegated growth: compare the complete result"]
+  G --> D["One denied growth: observe child exit"]
+```
+
+| Complete renderer probe | Observed at O0 and O3 |
+| --- | --- |
+| Matching reservation delegated | Returns all 107 independently expected output bytes |
+| Armed allocator, truncated frame | Returns an empty vector before capturing a header |
+| Armed allocator, alternate helper header | Returns all 103 independently expected output bytes with zero matching growth requests |
+| Matching reservation denied once | Ends with SIGABRT and the 98-byte allocator diagnostic after the refusal marker |
+
+The eight primary child executions and four site calibrations are recorded
+in the [compact evidence](implementation-073-075-renderer-whole-reservation.json).
+Both original corpus executables also replay all 66,180 cases and 805,504
+expected bytes per optimization. The runner retains the source and
+artifact digests, target, compiler, actual stderr/stdout and exit statuses.
+The synthetic allocator returns null only for the watched request and
+uses no host memory pressure. The denial observation covers this selected
+input and Rust runtime. Post-failure buffer contents, general allocator
+behavior and the language policy for reservation failure remain open.
+The categorical table displays all observations.
+
+To reproduce, reuse the compiler wrapper capture above. The
+`--capture-dir` must carry the original detached executable inputs
+`ordinary-o{0,3}.rs` and their wrapper-recorded Rust invocations. The
+runner uses retained `renderer0` and `renderer3` binaries when available
+or rebuilds them from the authenticated source.
+
+```sh
+python3 -B "$test_dir/bootstrap_guarded_renderer_cases.py" --encoded-corpus \
+  > "$capture/corpus.bin"
+python3 -B "$test_dir/renderer_whole_reservation_e2e.py" \
+  --rustc "$rustc" --receipt-log "$capture/receipt.log" \
+  --capture-dir "$capture" --corpus "$capture/corpus.bin" \
+  --work-dir "$capture/whole-renderer" > "$capture/whole-observed.json"
+```
