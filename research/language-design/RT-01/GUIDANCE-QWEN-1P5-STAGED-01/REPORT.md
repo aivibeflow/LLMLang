@@ -84,7 +84,6 @@ This is sufficient evidence for the scoped comparison of actual whole and staged
     "path": "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/protocol.json"
   },
   "observations": [
-    "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/qualification-freeze.json",
     "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/evaluation-raw.json",
     "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/evaluation-summary.json",
     "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/independent-check.json"
