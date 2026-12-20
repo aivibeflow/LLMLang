@@ -1,0 +1,289 @@
+//! Closed comparison of the shipped Linux bootstrap launcher's complete command path.
+
+use super::{DirectCall, AST_ENCODING_VERSION};
+use crate::{invalid, Result};
+use quote::{format_ident, ToTokens};
+use serde_json::{json, Value};
+use syn::{parse_quote, Block};
+
+pub(crate) const KIND: &str = "bootstrap_launcher_comparison";
+const EMPTY: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+const READ_CONTRACT: &str = "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907";
+const CLONE_CONTRACT: &str = "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f";
+const APPEND_CONTRACT: &str = "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c";
+const ROW_PROJECTOR: &str = "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5";
+const STDOUT: &str = "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb";
+const GUARD_DISPATCH: &str = "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0";
+const FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
+const CLONE: &str = "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832";
+const CALL_PROJECTOR: &str = "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0";
+const COMBINED: &str = "6f7374deaa5abc549f743537e8cb9065d57a7415e146b1b8e21cf3709d45adf3";
+const HELPER: &str = "71620684a07e5aabc463499b09c4048c1665ab6b8ad08e82ab0d4312a60bf2e0";
+const APPEND: &str = "729888786a26312b7a48f4f9b94054d1e15eb2d20ea743e8cc5ad5351acc4ea1";
+const SPAN_HELPER: &str = "747fc02618aa2c07932188f96f05a74bb17533af69db641c7905717361ace868";
+const READ: &str = "b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc";
+const WRITE_ALL: &str = "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504";
+const STDIN: &str = "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1";
+const READ_OUTCOME: &str = "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47";
+const IO_ERROR: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
+const PORTABLE_FIELD: &str = "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc";
+const PORTABLE_JOIN: &str = "abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338";
+
+const CALLS: [(&str, &str); 13] = [
+    (ROW_PROJECTOR, EMPTY),
+    (STDOUT, EMPTY),
+    (GUARD_DISPATCH, EMPTY),
+    (FRAME, EMPTY),
+    (CLONE, CLONE_CONTRACT),
+    (CALL_PROJECTOR, EMPTY),
+    (COMBINED, EMPTY),
+    (HELPER, EMPTY),
+    (APPEND, APPEND_CONTRACT),
+    (SPAN_HELPER, EMPTY),
+    (READ, READ_CONTRACT),
+    (WRITE_ALL, EMPTY),
+    (STDIN, EMPTY),
+];
+
+/// Encode the checked launcher operations in their source order and bind the exact call closure.
+pub fn comparison_body(calls: &[DirectCall]) -> Result<Value> {
+    if calls.len() != CALLS.len()
+        || calls
+            .iter()
+            .zip(CALLS)
+            .any(|(call, (implementation, contract))| {
+                call.impl_hash != implementation || call.required_contract_hash != contract
+            })
+    {
+        return Err(invalid(
+            "archived bootstrap launcher requires its exact call closure",
+        ));
+    }
+    Ok(json!({
+        "encoding_version": AST_ENCODING_VERSION,
+        "body": {
+            "kind": KIND,
+            "target": {"arch": "x86_64", "os": "linux"},
+            "parameters": ["LaunchArgs"],
+            "result": "ExitStatus",
+            "calls": calls,
+            "dispatch": {
+                "arms": [
+                    {"argc": 0, "mode": 0},
+                    {"argc": 1, "argument_0": "project-call", "mode": 1},
+                    {"argc": 4, "argument_0": "project-guard", "mode": 2},
+                    {"argc": 4, "argument_0": "project-helper", "mode": 3},
+                    {"argc": 8, "argument_0": "project-frame", "mode": 4},
+                    {"argc": 8, "argument_0": "project-span-helper", "mode": 5},
+                    {"argc": 12, "argument_0": "project-validator", "mode": 6},
+                    {"argc": 6, "argument_0": "project-emitter", "mode": 7},
+                    {"argc": 5, "argument_0": "project-launch", "mode": 8},
+                    {"argc": 6, "argument_0": "project-projector", "mode": 9},
+                    {"argc": 6, "argument_0": "project-validator-projector", "mode": 10},
+                    {"argc": 6, "argument_0": "project-launcher-projector", "mode": 11}
+                ],
+                "otherwise": {"return": 1}
+            },
+            "mode_zero": {"call": FRAME, "return": "u8_to_i32"},
+            "input": {
+                "acquire": {"call": STDIN, "error": {"return": 2}},
+                "allocation": {"type": "u8", "count": 98305, "initial": 0},
+                "limit": {"cases": [[[11], 98305], [[9, 10], 16385], [[7], 12289], [[6, 8], 8193]], "otherwise": 1285},
+                "read": {
+                    "call": READ,
+                    "borrow": "exclusive_input_and_buffer_used_to_limit",
+                    "initial_used": 0,
+                    "outcome": READ_OUTCOME,
+                    "bytes": "add_count_as_usize_then_return_1_at_limit",
+                    "eof": "break",
+                    "error": IO_ERROR,
+                    "Interrupted": "retry",
+                    "otherwise": {"return": 2}
+                },
+                "projected_bytes": "shared_buffer_prefix_used",
+                "legacy_no_callee": {"type": "u8", "value": 255}
+            },
+            "projection": {
+                "extended": {
+                    "minimum_mode": 4,
+                    "links": {"clone": CLONE, "initial": [], "index": 4, "argument_size": 64, "error": {"return": 1}, "append": APPEND},
+                    "source_mode": {"cases": [[8, 4], [7, 3], [6, 2]], "otherwise": 1},
+                    "portable": {"mode": 9, "argument": 1, "pins": [PORTABLE_FIELD, PORTABLE_JOIN]},
+                    "selector": [
+                        {"when": "mode_10_11_or_portable", "call": COMBINED, "args": ["bytes", 1, 2, 3, "links", "mode_11_or_portable"]},
+                        {"when": "mode_9", "call": GUARD_DISPATCH, "args": ["bytes", 1, 2, 3, "links"]},
+                        {"otherwise": ROW_PROJECTOR, "args": ["bytes", 1, 2, 3, "source_mode", "links"]}
+                    ],
+                    "postprocess": {"mode": 5, "call": SPAN_HELPER, "args": ["projected", 1, 2]}
+                },
+                "guard_or_helper": {
+                    "modes": [2, 3], "call": ROW_PROJECTOR, "args": ["bytes", 1, 2, 3, "zero_u8", "empty_bytes"],
+                    "postprocess": {"mode": 3, "call": HELPER, "args": ["projected", 1, 2]}
+                },
+                "otherwise": {"call": CALL_PROJECTOR, "args": ["bytes"]}
+            },
+            "output": {
+                "reject_empty": {"return": 1},
+                "acquire": {"call": STDOUT, "error": {"return": 2}},
+                "write": {"call": WRITE_ALL, "args": ["exclusive_stdout", "shared_output"], "ok": 0, "error": 2}
+            }
+        }
+    }))
+}
+
+/// Check each archived statement and operand before projecting the launcher operations.
+pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
+    let outcome = format_ident!("Constant_{READ_OUTCOME}");
+    let error = format_ident!("Constant_{IO_ERROR}");
+    let portable_field =
+        syn::LitByteStr::new(PORTABLE_FIELD.as_bytes(), proc_macro2::Span::call_site());
+    let portable_join =
+        syn::LitByteStr::new(PORTABLE_JOIN.as_bytes(), proc_macro2::Span::call_site());
+    let expected: Block = parse_quote!({
+        let mode: U8 = match slice::len(args) {
+            0 => 0,
+            1 if &args[0][..] == b"project-call" => 1,
+            4 if &args[0][..] == b"project-guard" => 2,
+            4 if &args[0][..] == b"project-helper" => 3,
+            8 if &args[0][..] == b"project-frame" => 4,
+            8 if &args[0][..] == b"project-span-helper" => 5,
+            12 if &args[0][..] == b"project-validator" => 6,
+            6 if &args[0][..] == b"project-emitter" => 7,
+            5 if &args[0][..] == b"project-launch" => 8,
+            6 if &args[0][..] == b"project-projector" => 9,
+            6 if &args[0][..] == b"project-validator-projector" => 10,
+            6 if &args[0][..] == b"project-launcher-projector" => 11,
+            _ => return 1,
+        };
+        if mode == 0 { return bootstrap_rust_compiller::run_frame() as I32; }
+        let mut input = match stdlib::io::stdin() { Ok(file) => file, Err(_) => return 2, };
+        let mut buffer = [0_u8; 98305];
+        let limit: Usize = match mode { 11 => 98305, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
+        let mut used: Usize = 0;
+        loop {
+            match stdlib::io::read(&mut input, &mut buffer[used..limit]) {
+                Ok(#outcome::Bytes(count)) => {
+                    used += count as Usize;
+                    if used == limit { return 1; }
+                }
+                Ok(#outcome::Eof) => break,
+                Err(#error::Interrupted) => continue,
+                _ => return 2,
+            }
+        }
+        let bytes = &buffer[..used];
+        let no_callee = 255_u8;
+        let output = if mode >= 4 {
+            let mut links = stdlib::to_vec(b"");
+            let mut argument: Usize = 4;
+            let argc = slice::len(args);
+            while argument < argc {
+                let pin = &args[argument][..];
+                if slice::len(pin) != 64 { return 1; }
+                stdlib::extend_from_slice(links, pin);
+                argument += 1;
+            }
+            let source_mode = match mode { 8 => 4_u8, 7 => 3_u8, 6 => 2_u8, _ => 1_u8 };
+            let portable_leaf = mode == 9 && (&args[1][..] == #portable_field || &args[1][..] == #portable_join);
+            let projected = if mode == 10 || mode == 11 || portable_leaf {
+                call(#COMBINED, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], &links[..], mode == 11 || portable_leaf)
+            } else if mode == 9 {
+                call(#GUARD_DISPATCH, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], &links[..])
+            } else {
+                call(#ROW_PROJECTOR, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], source_mode, &links[..])
+            };
+            if mode == 5 {
+                call(#SPAN_HELPER, #EMPTY, &projected[..], &args[1][..], &args[2][..])
+            } else {
+                projected
+            }
+        } else if mode == 2 || mode == 3 {
+            let projected = call(#ROW_PROJECTOR, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], 0_u8, b"");
+            if mode == 3 {
+                call(#HELPER, #EMPTY, &projected[..], &args[1][..], &args[2][..])
+            } else {
+                projected
+            }
+        } else {
+            call(#CALL_PROJECTOR, #EMPTY, bytes)
+        };
+        if slice::len(&output[..]) == 0 { return 1; }
+        let mut stdout = match stdlib::io::stdout() { Ok(file) => file, Err(_) => return 2, };
+        match stdlib::io::write_all(&mut stdout, &output[..]) {
+            Ok(()) => 0,
+            Err(_) => 2,
+        }
+    });
+    let parsed: Block = syn::parse_str(source)
+        .map_err(|_| invalid("invalid archived bootstrap launcher source"))?;
+    if parsed.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(invalid("changed archived bootstrap launcher source"));
+    }
+    comparison_body(calls)
+}
+
+/// Rebuild the comparison encoding and reject changed operations or provider pins.
+pub(crate) fn canonical_body(ast: &Value) -> Result<Value> {
+    let calls: Vec<DirectCall> = serde_json::from_value(ast["body"]["calls"].clone())?;
+    let canonical = comparison_body(&calls)?;
+    if canonical != *ast {
+        return Err(invalid(
+            "noncanonical archived bootstrap launcher comparison",
+        ));
+    }
+    Ok(canonical)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        canonical_ast::{decode_body, encode_body},
+        semantic_identity::SemanticFunction,
+        Graph, Package,
+    };
+
+    /// Compare exact effectful startup without admitting it as a hosted function.
+    #[test]
+    fn archived_bootstrap_launcher_is_comparison_only() -> Result<()> {
+        let calls = CALLS.map(|(implementation, contract)| DirectCall {
+            impl_hash: implementation.into(),
+            required_contract_hash: contract.into(),
+        });
+        let body = comparison_body(&calls)?;
+        assert_eq!(decode_body(&encode_body(&body)?)?, body);
+        let mut swapped = calls.clone();
+        swapped.swap(0, 1);
+        assert!(comparison_body(&swapped).is_err());
+
+        let mut changed = body.clone();
+        changed["body"]["input"]["read"]["Interrupted"] = json!("break");
+        assert!(encode_body(&changed).is_err());
+        let mut changed = body.clone();
+        changed["body"]["dispatch"]["arms"][11]["argc"] = json!(5);
+        assert!(encode_body(&changed).is_err());
+
+        let manifest = super::super::file_acquisition::manifest();
+        let mut package = Package::empty(manifest.clone()).as_unified_profile()?;
+        let signature =
+            crate::parse_function_signature(&manifest, "(args: LaunchArgs) -> ExitStatus")?;
+        let pin = package.stage_function_signature(&signature.typed)?;
+        let function = SemanticFunction::new(&pin, body, EMPTY, "x86_64", "linux")?;
+        let row = function.to_row()?;
+        let storage =
+            crate::unified_record_proto_json(&manifest, "functions", &function.impl_hash, &row);
+        package
+            .tables
+            .get_mut("functions")
+            .expect("unified function table")
+            .insert(function.impl_hash, row);
+        for result in [
+            storage.map(|_| ()),
+            Graph::from_named_package(&package, Some("bootstrap_rust_compiller")).map(|_| ()),
+            Graph::from_linked_package(&package, Some("bootstrap_rust_compiller")).map(|_| ()),
+        ] {
+            assert!(result.is_err_and(|error| error.to_string().contains("only for comparison")));
+        }
+        Ok(())
+    }
+}

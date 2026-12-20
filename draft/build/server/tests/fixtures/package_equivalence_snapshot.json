@@ -569,13 +569,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "unsupported body type annotation"
-      },
+      "body_hash": "35849ba686c6fbe0496a38ec3796fddd0563e41f3f83bc3f466fee70776655b3",
       "impl_hash": "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "59a831d151a3be67763febc0b74ad485779e0585d9b629a1f67d4d0d63563542",

@@ -235,6 +235,10 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
         super::bootstrap_call_projector_comparison::IMPLEMENTATION.into(),
         super::bootstrap_call_projector_comparison::compare(package, &bootstrap, &file)?,
     );
+    pairs.insert(
+        super::bootstrap_launcher_comparison::IMPLEMENTATION.into(),
+        super::bootstrap_launcher_comparison::compare(package, &bootstrap, &file)?,
+    );
     let index = super::bootstrap_index::compare_index(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_index::INDEX.into(), index);
     let layout = super::bootstrap_layout_comparison::compare(package, &bootstrap, &file)?;

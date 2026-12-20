@@ -33,6 +33,7 @@ pub mod file_read_exact;
 pub mod file_open;
 pub mod file_seek;
 pub mod bootstrap_stdio;
+pub mod bootstrap_launcher;
 pub mod stdio_entry;
 pub mod file_release;
 pub mod dependent_call;
@@ -139,6 +140,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         darwin_file_transfer::canonical_body(ast)?
     } else if ast["body"]["kind"] == darwin_stdio_acquisition::KIND {
         darwin_stdio_acquisition::canonical_body(ast)?
+    } else if ast["body"]["kind"] == bootstrap_launcher::KIND {
+        bootstrap_launcher::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {
         c_string::canonical_body(ast)?
     } else if ast["body"]["kind"] == "errno_framing" {

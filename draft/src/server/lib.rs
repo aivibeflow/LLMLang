@@ -134,6 +134,8 @@ mod bootstrap_direct;
 #[cfg(test)]
 mod bootstrap_call_projector_comparison;
 #[cfg(test)]
+mod bootstrap_launcher_comparison;
+#[cfg(test)]
 mod bootstrap_renderer_reference;
 #[cfg(test)]
 mod bootstrap_rewrite_equivalence;

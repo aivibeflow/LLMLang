@@ -656,6 +656,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::darwin_stdio_acquisition::KIND {
                     return Err(invalid("functions: archived Darwin stdio acquisition is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_launcher::KIND {
+                    return Err(invalid("functions: archived bootstrap launcher is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "owned_c_string" {
                     return Err(invalid("functions: owned C-string conversion is available only for comparison"));
                 }
