@@ -1,0 +1,22 @@
+{
+  "make": {
+    "signature": "(initial: I64) -> Structure<rt13_alias_portability.Frame>",
+    "canonicalBody": "{ record::rt13_alias_portability::Frame { cell: initial, first: 9i64, middle: 9i64, last: 9i64 } }"
+  },
+  "direct": {
+    "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<rt13_alias_portability.Frame>\"}, replacement: I64, mode: I64) -> I64",
+    "canonicalBody": "{\n    self.first = self.cell;\n    if mode != 0i64 { self.cell = replacement; }\n    self.middle = self.cell;\n    if mode == 2i64 { self.cell = self.first; }\n    self.last = self.cell;\n    self.cell\n}"
+  },
+  "aliased": {
+    "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<rt13_alias_portability.Frame>\"}, replacement: I64, mode: I64) -> I64",
+    "canonicalBody": "{\n    self.first = self.cell;\n    if mode != 0i64 {\n        let slot = &mut self.cell;\n        *slot = replacement;\n    }\n    self.middle = self.cell;\n    if mode == 2i64 {\n        let slot = &mut self.cell;\n        *slot = self.first;\n    }\n    self.last = self.cell;\n    self.cell\n}"
+  },
+  "invalid_shared": {
+    "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<rt13_alias_portability.Frame>\"}, replacement: I64, mode: I64) -> I64",
+    "canonicalBody": "{\n    self.first = self.cell;\n    let view = &self.cell;\n    *view = replacement;\n    self.middle = self.cell;\n    self.last = self.cell;\n    self.cell\n}"
+  },
+  "invalid_overlap": {
+    "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<rt13_alias_portability.Frame>\"}, replacement: I64, mode: I64) -> I64",
+    "canonicalBody": "{\n    self.first = self.cell;\n    let first = &mut self.cell;\n    let second = &mut self.cell;\n    *second = replacement;\n    *first = replacement;\n    self.middle = self.cell;\n    self.last = self.cell;\n    self.cell\n}"
+  }
+}

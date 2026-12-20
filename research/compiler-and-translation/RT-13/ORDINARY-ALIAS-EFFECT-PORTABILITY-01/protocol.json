@@ -1,0 +1,124 @@
+{
+  "id": "ORDINARY-ALIAS-EFFECT-PORTABILITY-01",
+  "study": "backend-effect-portability",
+  "criterion": "c2",
+  "criterion_test": "Run the same extended effect and resource cases on two backends across the target matrix. Compare trace and rejection outcomes, distinguish artifact inspection from execution and prioritize unresolved disagreements.",
+  "baseline": "6de89b69ef3b4bad73126441299ebdd29230b9ef",
+  "edition": "2.5.8.1.1",
+  "package": "rt13_alias_portability",
+  "pins": {
+    "research/research-management/registry/stage-6.json": "a78babf7482f4a1083e348ab3d7101b1b4e4605a",
+    "draft/src/server": "13334cefbc0292e144faf2ac0044bab31259426c",
+    "draft/src/library": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+    "draft/build/server/Cargo.lock": "afa57b127593dbc905698fa6986099fac0578f43",
+    "draft/build/server/Cargo.toml": "fdeb3e8d8c627aa561a6644c803b3217bbb1632a",
+    "draft/build/library": "3ca936deb8b77f69aa6db7549489321465fbe4bc",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "draft/build/server/mcp_supervisor.py": "6b7c3f040d282b9c2e0cf73d6d67fd807d8983c9",
+    "draft/build/server/run_timing.py": "23b5be202c13eec0c8976eced39481bab8caeab3",
+    "draft/build/server/tests/state_mutation_target.py": "6ecfdabcdc56dcd9b3452a0549d2a7cb4de982df",
+    "draft/build/server/README.md": "14bd95067f1f090577a52ccff0e3dc466285fbc2",
+    "draft/adr/052-ownership-and-memory-model.md": "1ba1089707c30350df9449409e085269eeb7717a",
+    "draft/adr/076-target-profile-capability-bitset.md": "a9b73db49dc540c57b120e7fa74fe609c36a5511",
+    "research/compiler-and-translation/RT-13/TARGET-SUPPORT-MATRIX-01/evidence.json": "c2df466296470ec399aecf960338e545f02477e1",
+    "research/compiler-and-translation/RT-13/COMMON-BACKEND-RECEIPTS-01/evidence.json": "bbc49b58b97bfb812873a4adecde20463642b597",
+    "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md": "43fe8079a078fe16e795cc8bcce78d8cc31ad522",
+    "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md": "5c211760193df51f2a95af447ab409a0d77acf85",
+    "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md": "de789469a52625a41dd1a4b183acc64210b6a6e0",
+    "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md": "cccc4acbcdf09145f03c638d27f64aeefda3e6a2",
+    "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md": "8f45f7fd0ea8233eac340ef873eafc1108d15e41",
+    "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md": "ecf09b92b35177cecf6b40e986fa3344d297fc2f",
+    "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md": "d6f85474f44e749efa04a0f0ade0fcbae9e5a53d",
+    "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md": "07252113b729989933abd04eaed0258307fcad35",
+    "research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md": "26dd8108f090bb84653d3e9c92edb077ef67b7f2",
+    "research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md": "0f5efc7f15cf05e3e9feec55b703e35c1065c432",
+    "research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md": "027f3169ab4e3945a71601c1b2a6a0c026d01317",
+    "research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md": "fbdaa387c056593557de56f7923e09b3ff8dbb1a",
+    "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md": "d728d19abbf603e373b2990c8ad5b5fa521935ef",
+    "research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md": "24470fab189cbb6298cb14c5c241535bad889f8a",
+    "research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md": "7d8cf9e181238e0fe47c615596d38f2072100170"
+  },
+  "question": "Do the ordinary stock target profiles preserve the same local scalar-cell mutation and a full ordered in-process log, and refuse invalid borrows through their ordinary admission?",
+  "fixture": "One plain Frame of four I64 fields. make initializes the cell and three distinct log slots to sentinel 9. Two source variants differ only by writing directly or by a temporary exclusive alias. One published snapshot has identical universal bindings on both stock target profiles. No foreign provider, allocator, OS resource, thread or cancellation.",
+  "cohort": "Both variants \u00d7 the complete Cartesian product of initial, replacement and mode in 0..2, paired across O0 and O3 for each executing supported row. The external probe observes first, middle, last, final cell and returned result in that order. The middle value is replacement for modes 1 and 2 and initial for mode 0. The terminal value is replacement for mode 1 and initial otherwise. Mode 2 restores the original value.",
+  "matrix": [
+    {
+      "target": "linux-x86_64",
+      "optimizations": [
+        0,
+        3
+      ],
+      "expected": "native-executed",
+      "rust_target": "x86_64-unknown-linux-gnu",
+      "object": "ELF64-X86_64",
+      "qualification": "stock native rlib plus independent Rust consumer and Linux x86-64 host"
+    },
+    {
+      "target": "macos-aarch64",
+      "optimizations": [
+        0,
+        3
+      ],
+      "expected": "emit-only",
+      "rust_target": "aarch64-apple-darwin",
+      "object": "Mach-O64-ARM64",
+      "qualification": "stock hosted native rlib plus target rust-std; Linux host has no supported macOS execution"
+    },
+    {
+      "target": "linux-aarch64",
+      "optimizations": [
+        0,
+        3
+      ],
+      "expected": "unsupported-target",
+      "qualification": "not accepted by stock build_package selector"
+    },
+    {
+      "target": "linux-riscv64",
+      "optimizations": [
+        0,
+        3
+      ],
+      "expected": "unsupported-target",
+      "qualification": "not accepted by stock build_package selector"
+    },
+    {
+      "target": "wasm32-wasi",
+      "optimizations": [
+        0,
+        3
+      ],
+      "expected": "unsupported-target",
+      "qualification": "not accepted by stock build_package selector"
+    },
+    {
+      "target": "windows-x86_64",
+      "optimizations": [
+        0,
+        3
+      ],
+      "expected": "unsupported-target",
+      "qualification": "not accepted by stock build_package selector"
+    }
+  ],
+  "qualification": "Read the exact stock Build schema and selector, reproduce the existing common-backend and target-matrix audit receipts, and compile only a neutral one-function Rust rlib for both listed rustc target triples before the actual fixture. Freeze the exact server tree and Cargo.lock and build stock from that checkout; capture host, Rust verbose identity, target libdir and inspect archive members for target machine. A rustc target smoke case is setup evidence only.",
+  "controls": [
+    "Positive controls: direct and aliased implementations must have exact saved bodies and distinct implementation identities. In execution, both must match a separate Python oracle on ordered fields and returned value. Native observer must consume exact archived rlib, use fresh records, and retain every coordinate and output.",
+    "Trace-only negative: swap middle and last in the observed vector without touching final cell or result. The independent checker must reject exactly the six unequal-value restore cases per variant per executing lane.",
+    "Invalid controls: a store through a shared borrow and simultaneously live exclusive loans of one field. Submit both through ordinary authoring. Require refusal before native execution on each supported target at author, publication, or native compilation; retain the actual stage and diagnostic. Report any acceptance as contrary or unsupported evidence and do not run the malformed variants.",
+    "Selector controls: request each out-of-selector target at both optimizer settings from the exact positive published snapshot. Preserve an explicit refusal; no replacement model or external manual lowering.",
+    "Audit exact success/refusal and coordinate roster. Plant an omitted coordinate, duplicate coordinate, and changed trace with identical final cell/result; verify refusals by independent checker."
+  ],
+  "failure_policy": "Retain every declared row even if tooling, verifier, authoring, linker, or reads fail. Do not execute an incompatible artifact. Any absolute path in error evidence is secondary to structured stage, subject and diagnostic. No hosted CI or cross-host runtime substitution.",
+  "limits": "Target/capability inspection and native execution are distinct. O0/O3 are modes of the same stock Rust backend. Mach-O is archive member inspection only, not Darwin execution or a C11/LLVM self-hosting claim. Historical prototype and provider fixtures do not supply current maintained execution.",
+  "budgets": {
+    "seed_replays": [
+      37,
+      91
+    ],
+    "request_timeout_seconds": 60,
+    "probe_timeout_seconds": 20,
+    "rustc_timeout_seconds": 60
+  }
+}
