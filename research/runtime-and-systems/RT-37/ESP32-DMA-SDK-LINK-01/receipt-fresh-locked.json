@@ -1,0 +1,116 @@
+{
+  "artifacts": {
+    "bootloader.bin": {
+      "bytes": 26160,
+      "sha256": "c86343850f14676aa1ace5911bc7adf089a3f2af696a1fd779fd0ab7a5b9b55e"
+    },
+    "flasher_args.json": {
+      "bytes": 923,
+      "sha256": "70e047d76d7d488e93fa658d36b3625338a6d8ac836b9c3634217705168ba00d"
+    },
+    "mcu_dma_replay.bin": {
+      "bytes": 192512,
+      "sha256": "86f0273f4251b0c12f9e2ad23ff5f6b0a256baf25f2944f416ca959b5d0e4b6e"
+    },
+    "mcu_dma_replay.elf": {
+      "bytes": 3201060,
+      "sha256": "a695c4620d9ee80699a8ae541c4f1006024b5154a47095ac8e0020f8172e8b9b"
+    },
+    "mcu_dma_replay.map": {
+      "bytes": 2420505,
+      "sha256": "37f330800906518ddda650c5bbd28abc3ceb002e55bdb633d165a87f625eced0"
+    },
+    "partition-table.bin": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "sdkconfig": {
+      "bytes": 79775,
+      "sha256": "11e4877159cb8749c17e106f615d2a03e8be807ee93ede0918a02ae13abb4612"
+    }
+  },
+  "buffer": {
+    "address": 1073420140,
+    "bytes": 72,
+    "name": "buffers",
+    "section": ".dram0.data"
+  },
+  "containing_load_region": {
+    "address": 1073414144,
+    "alignment": 4096,
+    "file_bytes": 11340,
+    "file_sha256": "3caca33ea548bb50153f483e95a384bdbc9f429aa608775f2e2ab6f2c922dd85",
+    "flags": 6,
+    "memory_bytes": 13688,
+    "physical": 1073414144
+  },
+  "entry": 1074271008,
+  "load_segments": [
+    {
+      "address": 1061158944,
+      "alignment": 4096,
+      "file_bytes": 44760,
+      "file_sha256": "be7e1eed1690d944dfc851379b54eeef081657f41da691d5779181f37ef000ef",
+      "flags": 6,
+      "memory_bytes": 44760,
+      "physical": 1061158944
+    },
+    {
+      "address": 1073414144,
+      "alignment": 4096,
+      "file_bytes": 11340,
+      "file_sha256": "3caca33ea548bb50153f483e95a384bdbc9f429aa608775f2e2ab6f2c922dd85",
+      "flags": 6,
+      "memory_bytes": 13688,
+      "physical": 1073414144
+    },
+    {
+      "address": 1074266112,
+      "alignment": 4096,
+      "file_bytes": 61351,
+      "file_sha256": "aa80b6a2e91798c0132b5bac0e8b370b4c6885f2a0ade65b9aa2583fdda78039",
+      "flags": 7,
+      "memory_bytes": 61352,
+      "physical": 1074266112
+    },
+    {
+      "address": 1074593824,
+      "alignment": 4096,
+      "file_bytes": 74914,
+      "file_sha256": "d53e5e528e302501df530c911ec2edd4126e37f3d039577520273e312a893447",
+      "flags": 5,
+      "memory_bytes": 74914,
+      "physical": 1074593824
+    },
+    {
+      "address": 1342177280,
+      "alignment": 4096,
+      "file_bytes": 32,
+      "file_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "flags": 6,
+      "memory_bytes": 32,
+      "physical": 1342177280
+    },
+    {
+      "address": 1342185448,
+      "alignment": 4096,
+      "file_bytes": 0,
+      "file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "flags": 6,
+      "memory_bytes": 24,
+      "physical": 1342185448
+    }
+  ],
+  "map_region": {
+    "buffer_last_address": 1073420211,
+    "bytes": 180736,
+    "name": "dram0_0_seg",
+    "origin": 1073414144,
+    "selection": "dram0_0_seg      0x3ffb0000         0x0002c200"
+  },
+  "readelf": {
+    "bytes": 375128,
+    "sha256": "6d1f2028fac63b319f5ae7cd56fe6719377a0a5cd30d2cac5e7bad7b93949566"
+  },
+  "target": "esp32"
+}
