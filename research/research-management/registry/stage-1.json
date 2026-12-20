@@ -715,7 +715,8 @@
         "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
         "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
         "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md",
-        "r10": "research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md"
+        "r10": "research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md",
+        "r11": "research/language-design/RT-03/RT03-TYPED-SETTLEMENT-STOCK-01/findings.md"
       },
       "criteria": [
         {
@@ -750,7 +751,8 @@
             "r7",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         }
       ]
