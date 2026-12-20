@@ -1,0 +1,70 @@
+[
+  {
+    "job": "ticket_quartz",
+    "family": "power-line",
+    "before": {
+      "feeder": "mint",
+      "backup": "gray"
+    },
+    "request": "Rewire edge feeder from mint to green. Leave the adjacent edge unchanged. The change emits (1) isolate and then (2) connect.",
+    "expected": {
+      "edge": "feeder",
+      "endpoint": "green",
+      "events": [
+        "isolate",
+        "connect"
+      ]
+    }
+  },
+  {
+    "job": "ticket_dawn",
+    "family": "stream-line",
+    "before": {
+      "cold": "brook",
+      "warm": "lake"
+    },
+    "request": "Rewire edge warm from lake to delta. Leave the adjacent edge unchanged. The change emits (1) flush and then (2) switch.",
+    "expected": {
+      "edge": "warm",
+      "endpoint": "delta",
+      "events": [
+        "flush",
+        "switch"
+      ]
+    }
+  },
+  {
+    "job": "ticket_coral",
+    "family": "data-line",
+    "before": {
+      "left": "primary",
+      "right": "shadow"
+    },
+    "request": "Rewire edge right from shadow to spare. Leave the adjacent edge unchanged. The change emits (1) checkpoint and then (2) replace.",
+    "expected": {
+      "edge": "right",
+      "endpoint": "spare",
+      "events": [
+        "checkpoint",
+        "replace"
+      ]
+    }
+  },
+  {
+    "job": "ticket_sky",
+    "family": "signal-line",
+    "before": {
+      "grant": "north",
+      "standby": "south"
+    },
+    "request": "Rewire edge grant from north to west. Leave the adjacent edge unchanged. The change emits (1) probe and then (2) commit.",
+    "expected": {
+      "edge": "grant",
+      "endpoint": "west",
+      "events": [
+        "probe",
+        "commit"
+      ]
+    }
+  }
+]
