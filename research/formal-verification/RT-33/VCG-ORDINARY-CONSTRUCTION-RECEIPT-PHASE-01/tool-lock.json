@@ -1,0 +1,7 @@
+{
+ "route":"ordinary stock trusted-solver with local exact positive job receipt",
+ "certificates":{},
+ "qualification":"Before observations no Carcara executable is available on PATH. Official cvc5 1.4.2 was staged but not enabled without its matching real Carcara route. A genuine Carcara 1.2.0 build from upstream commit 5cf6733639f1e80d5192d574da5b259548a01544 stopped at missing GNU m4. Any later authentic checker qualification is a separate prospectively pinned follow-up, not pooled.",
+ "z3_version":"4.13.3",
+ "z3_sha256":"1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+}

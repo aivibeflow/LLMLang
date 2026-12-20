@@ -616,7 +616,8 @@
         "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md",
         "r9": "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md",
         "r10": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md",
-        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md"
+        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md",
+        "r12": "research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -660,7 +661,8 @@
           "evidence": [
             "r5",
             "r9",
-            "r10"
+            "r10",
+            "r12"
           ]
         }
       ]
@@ -866,7 +868,8 @@
         "r13": "research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md",
         "r14": "research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md",
         "r15": "research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md",
-        "r16": "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md"
+        "r16": "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md",
+        "r17": "research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md"
       },
       "criteria": [
         {
@@ -911,7 +914,8 @@
           "evidence": [
             "r12",
             "r13",
-            "r14"
+            "r14",
+            "r17"
           ]
         },
         {

@@ -4188,6 +4188,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Phase timing with solver-issued certificates](research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md)
   - [RT-33 paired state composition and verification phases](research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md)
   - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
+  - [RT-33 — ordinary cold/warm construction receipts and measured phases](research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4234,6 +4235,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 necessary guards for admission of an exact DIMACS and LRAT pair](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md)
   - [RT-33 — The Alethe certificate writer cutoff in ordinary publication](research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md)
   - [Alethe proof and countermodels across ordinary constructor changes](research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md)
+  - [RT-33 — Stock Boolean decoder and witness conformance](research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md)
 - **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
@@ -4541,6 +4543,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 archived evaluator provenance across staged releases](research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md)
   - [RT-01 pinned live pricing edits through the ordinary Toolchain](research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md)
   - [RT-01 pinned live T03 and T04 provider and caller workflow](research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md)
+  - [RT-01 actual source-readback placement in a bounded edit workflow](research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)

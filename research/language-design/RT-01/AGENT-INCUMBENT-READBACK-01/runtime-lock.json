@@ -1,0 +1,65 @@
+{
+  "arch": "Linux x86-64",
+  "build": "CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked using Rust 1.85.1 and GCC 14.2.0; path-dependent binary digest new to this rebuild",
+  "cpu_affinity": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "locked_cargo": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa",
+  "maintained_server_rebuilt_sha256": "54c44787f1867483036717251693a39d325849f6870aa89d5b8fac0329865d3a",
+  "pinned_legacy_verifier_lock": {
+    "boogie_dlls": {
+      "Boogie.AbstractInterpretation.dll": "e78fe20a8060b7e2112eea1e29e119be4b5b4f0bd77dddbca41030d7f53e75b3",
+      "Boogie.BaseTypes.dll": "e70be3b6097d638f00b5a5c7d54e0bc385c06eb53bdc43af16d9016bf6d836c7",
+      "Boogie.CodeContractsExtender.dll": "a87136a0c80c2dbee47e68ef31a51082190a60990dbe8eb6fbc9c8efc0d97d0e",
+      "Boogie.Concurrency.dll": "b62f7e3b6da673e97cf3b55a910ca075455d9373a00e071f62a4110316800ec0",
+      "Boogie.Core.dll": "51b260f8f0b8983d258dbb339eadc367b81014b764f4b52e8c910caecec9239b",
+      "Boogie.ExecutionEngine.dll": "9a9ad82d4e5a7a1052a11e549a6a721d9e9b7cab683c813650e87e04d8f48ab0",
+      "Boogie.Graph.dll": "bb0c4d78d8024fe22fc02b0755b5fa41a89ad0ec063d7742c2f433edbe272d80",
+      "Boogie.Houdini.dll": "261788110a32d8b090f16d1904e6317d4d00d1103db90017e1abc70261e1a4a9",
+      "Boogie.Model.dll": "6d93222f66c6b0112a9a5dcd9302b0e05118c719ef97975edb18dbcbc0b24528",
+      "Boogie.Provers.LeanAuto.dll": "c68a73eb261673ab19db10e40bcfa03ba91f5ce2c7222c3a6f1f8b5e768042d2",
+      "Boogie.Provers.SMTLib.dll": "20a832feeee8146afe7379b00c64c9e153bd287c175176059d45ce9a28993877",
+      "Boogie.VCExpr.dll": "e77c69b688b346630bd7623b5e49a98a5222691f18fa91f0042bd8a1d1c227b0",
+      "Boogie.VCGeneration.dll": "b57b403519b3305b3208d97ea4e267c2f522ef08443895a4115ab0e142df557a",
+      "BoogieDriver.dll": "ebae9bfbac9628329d4a17bb361232b8f12d7da509795fdbec8afcfa0066ab9e",
+      "Microsoft.Bcl.AsyncInterfaces.dll": "5705d245072d3eb78400547b32147dbb6e2c8b02ba8bda76729798f5efdeaecb",
+      "Microsoft.Win32.SystemEvents.dll": "ca495bf6c86b7f092d624928101985a941532d149dcd8acfea170f8a53be8850",
+      "System.Configuration.ConfigurationManager.dll": "4b265c9faf49bbcd7de9b39677a8db013560ab60760515afcb969d34c4f01941",
+      "System.Drawing.Common.dll": "98d07e6b1e7d3641a8608a360b3dc273fe8a0f78926b6e1e5f679a7a074d491f",
+      "System.Linq.Async.dll": "149757a4113ae6102c425f1469a7cc14deb28635e94cbc9e0404f5e4dc518001",
+      "System.Reactive.dll": "19f0112cd1f5172ee2688e96ddd44ada39a4bb1cb2315a154b63e9064f6e3dc0",
+      "System.Runtime.Caching.dll": "77c77ce3b1fc7d098765af31f19195522e2c675f63248b699f64441d299f3ead",
+      "System.Security.Cryptography.ProtectedData.dll": "d186453eebba21e19a90e4fea16c11c3df59ed9610201c5a3c6d636b9864d840",
+      "System.Security.Permissions.dll": "62068c0f6bffb0eb4ec1c6a45a16784caee7565f6c5404d8342089f4ff4b3712",
+      "System.Windows.Extensions.dll": "810e8767d02d70af173bc33cc1048ff31a7df015fd46cf423a309cc89c50dc69"
+    },
+    "boogie_driver_sha256": "ebae9bfbac9628329d4a17bb361232b8f12d7da509795fdbec8afcfa0066ab9e",
+    "boogie_launcher_sha256": "562139193a54410cc0fc8c07bfd95dc507cec1f001166cf42ba9445814fcc661",
+    "boogie_version": "3.5.5.0",
+    "dotnet_sha256": "3e8074db82af68818d4c0a3b41bbeac4575ca7c723513b5ae0c053fe656e4915",
+    "dotnet_version": "8.0.22",
+    "gcc": "14.2.0",
+    "gcc_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "z3_sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+    "z3_version": "4.13.3"
+  },
+  "pinned_native_model_runtime": {
+    "native_libs": {
+      "libggml-base.so": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+      "libggml-cpu.so": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+      "libggml.so": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+      "libllama.so": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+      "libmtmd.so": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a"
+    },
+    "packages": {
+      "llama-cpp-python": "0.3.19",
+      "numpy": "2.5.5"
+    },
+    "python": "3.12.16"
+  },
+  "tree": "42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea"
+}
