@@ -17,6 +17,7 @@ use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
 mod dispatch_calls;
 mod receive_proof;
+mod window_proof;
 #[cfg(test)]
 mod renderer_identity;
 #[cfg(test)]
@@ -90,6 +91,9 @@ fn check_frame_windows(package: &Package, statements: &[Stmt]) -> Result<Value> 
             "frame dispatch requires a value from either input format",
         ));
     };
+    if !matches!(output, Stmt::Local(local) if local.attrs.is_empty()) || !dispatch.attrs.is_empty() {
+        return Err(validation("frame window dispatch requires an unannotated output initializer"));
+    }
     let [short, split, bounds, helper, caller, tags, arity, paired @ ..] =
         dispatch.then_branch.stmts.as_slice()
     else {
@@ -147,12 +151,15 @@ fn check_frame_windows(package: &Package, statements: &[Stmt]) -> Result<Value> 
             "frame dispatch must preserve the ordered header and both bounded record windows",
         ));
     }
-    dispatch_calls::check(
+    let mut requirements = dispatch_calls::check(
         package,
         paired,
         single,
         [caller_name, helper_name, bytes, arity_name, fallback_name],
-    )
+    )?;
+    let source: Vec<_> = statements.iter().map(|stmt| stmt.to_token_stream().to_string()).collect();
+    requirements["window_source_hash"] = json!(hash(&("llmlang-frame-window-source/v1", source))?);
+    Ok(requirements)
 }
 
 fn check_send(statements: &[Stmt]) -> Result<()> {
@@ -381,6 +388,14 @@ pub(super) fn with_io_selection(
             )
         });
     report["provider_evidence"] = match evidence {
+        Ok(evidence) => evidence,
+        Err(error) => json!({"status": "REJECTED", "message": error.message}),
+    };
+    let windows = window_proof::check(
+        &report["dispatch"]["window_source_hash"],
+        &report["provider_evidence"]["receive_bounds"],
+    );
+    report["dispatch"]["window_bounds"] = match windows {
         Ok(evidence) => evidence,
         Err(error) => json!({"status": "REJECTED", "message": error.message}),
     };

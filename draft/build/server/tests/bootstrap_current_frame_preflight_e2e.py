@@ -181,10 +181,16 @@ def check_report(report, publication, interfaces, records, tables):
     assert receive["status"] == "CHECKED_CONDITIONAL" and receive["capacity"] == 1285
     assert receive["read_query_hash"] == evidence["read_query_hash"]
     assert receive["arithmetic"]["termination"] == "unproved"
+    windows = dispatch["window_bounds"]
+    assert windows["status"] == "CHECKED_CONDITIONAL", windows
+    assert windows["source_hash"] == dispatch["window_source_hash"]
+    assert windows["receive_query_hash"] == receive["query_hash"]
+    assert windows["arithmetic"]["end_before_guards_max"] == 65540
+    assert re.fullmatch("[0-9a-f]{64}", windows["query_hash"]), windows
     for name in ["query_hash", "stdin_ownership_query_hash", "stdout_ownership_query_hash",
                  "read_query_hash", "read_native_query_hash", "write_all_query_hash", "write_all_native_query_hash"]:
         assert re.fullmatch("[0-9a-f]{64}", evidence[name]), (name, evidence)
-    return evidence["query_hash"]
+    return evidence["query_hash"], windows["query_hash"]
 
 
 def check_backend(server, directory, backend, root, receipt, source):
@@ -213,13 +219,15 @@ def check_backend(server, directory, backend, root, receipt, source):
              "preserve exclusive bounds, progress and outcome order"),
             ("changed-window", "used - split < 9", "used - split < 8",
              "preserve the ordered header and both bounded record windows"),
+            ("annotated-window", "let output = if", "#[allow(unused)] let output = if",
+             "requires an unannotated output initializer"),
             ("changed-render", "helper_body , true", "helper_body , false",
              "must preserve both validation guards"),
         ]:
             changed = source.replace(old, new, 1)
             assert changed != source, name
             assert expect_refusal(client, workspace, name, changed, message) is None
-        print(f"{backend}: exact run_frame refused, conditional I/O query {query}, four controls unchanged")
+        print(f"{backend}: exact run_frame refused, I/O query {query[0]}, window query {query[1]}, five controls unchanged")
         return query
 
 

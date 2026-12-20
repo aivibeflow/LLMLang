@@ -4417,6 +4417,39 @@ active providers. Both stores preserve the workspace revision, raw SPG
 tables and exports through the exact refusal and four source or
 declaration controls.
 
+The [frame window checker](draft/src/server/startup_frame/window_proof.rs)
+binds the exact matched source and the replayed receive query. It checks
+that three bytes suffice for the dispatch tag and five for the encoded
+length. Widening both length bytes before arithmetic bounds the computed
+split by 65,540. The paired branch checks `split <= used` before it
+subtracts. At that branch's continuation each record has at least nine
+bytes, so its tag and the helper's arity byte are inside their own views.
+The checker tests every encoded length against independent slice lookups
+at the branch boundaries. Its result is conditional on the receive bound
+and remains a diagnostic for the refused proposal.
+
+```mermaid
+flowchart LR
+    R[Replayed receive prefix] --> U[Used length at most 1285]
+    S[Exact source guards] --> L[Read encoded length after five bytes]
+    L --> B[Check split before subtraction]
+    U --> B
+    B --> V[Two views with at least nine bytes each]
+```
+
+The flow shows the source checks and the separate receive premise needed
+for the two view bounds. It covers arithmetic and extent. The validator,
+renderer, ownership and native caller evidence remain open.
+
+The File and SQLite witness with the regenerated `File.seek` closure
+reports the same window query
+`236c609dcef71e399e1da1b9dfcc6ebee1ac04f33a83eaf7a5bc630604497038`
+and I/O query
+`27be75606473178531759fa5971af609edd489b9261e96c47e4eb966108c0e55`.
+Both stores reject the whole proposal and five source or declaration
+controls without changing their workspace, rows or exports. The extra
+control puts an attribute on the matched output initializer.
+
 ### Current compiler cold self-projection boundary (128, 149)
 
 Stage 0 was built offline from `git archive 74af9266 draft` into an
