@@ -4,7 +4,7 @@
 
 Experiment **LARGE-SPG-SCALE-01** covers plan item 135 ("Test large SPGs") at base revision `9e34bcd4` on `implement/adr-073-075-bigspg`.
 
-The registry preserves the existing measurements as historical evidence and leaves stage-specific memory attribution open.
+The registry preserves the existing measurements as historical evidence and leaves stage-specific memory attribution open. The [stage RSS protocol](LARGE-SPG-SCALE-01/protocol.md) defines the pending read-only measurement and its limits.
 
 Status: bounded measured observation on one machine. The study adopts no language semantics and changes no accepted decision; it fills the measurement gap plan item 135 records.
 
