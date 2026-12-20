@@ -1,0 +1,860 @@
+{
+  "affinity": [
+    2
+  ],
+  "clock_host": "6.18.64",
+  "rows": [
+    {
+      "arm": "stale",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1334366165,
+          "stage": "first",
+          "wall_ns": 1335524902
+        },
+        {
+          "process_cpu_ns": 622535903,
+          "stage": "repair",
+          "wall_ns": 622728877
+        }
+      ],
+      "native_forward_ns": 1907933692,
+      "review": [
+        {
+          "process_cpu_ns": 728879,
+          "wall_ns": 809614
+        },
+        {
+          "process_cpu_ns": 658374,
+          "wall_ns": 1178701
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "incomplete",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1340799691,
+          "stage": "first",
+          "wall_ns": 1342650998
+        },
+        {
+          "process_cpu_ns": 648718498,
+          "stage": "repair",
+          "wall_ns": 649227328
+        }
+      ],
+      "native_forward_ns": 1950835498,
+      "review": [
+        {
+          "process_cpu_ns": 529756,
+          "wall_ns": 640481
+        },
+        {
+          "process_cpu_ns": 576824,
+          "wall_ns": 1070387
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "bounded",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1491765141,
+          "stage": "first",
+          "wall_ns": 1492042264
+        }
+      ],
+      "native_forward_ns": 1473374949,
+      "review": [
+        {
+          "process_cpu_ns": 521078,
+          "wall_ns": 544812
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "full",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1537754898,
+          "stage": "first",
+          "wall_ns": 1538053996
+        }
+      ],
+      "native_forward_ns": 1507015159,
+      "review": [
+        {
+          "process_cpu_ns": 573857,
+          "wall_ns": 628877
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "full",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1589055493,
+          "stage": "first",
+          "wall_ns": 1592399605
+        },
+        {
+          "process_cpu_ns": 637721663,
+          "stage": "repair",
+          "wall_ns": 638032341
+        }
+      ],
+      "native_forward_ns": 2167430169,
+      "review": [
+        {
+          "process_cpu_ns": 636904,
+          "wall_ns": 717963
+        },
+        {
+          "process_cpu_ns": 496910,
+          "wall_ns": 1140506
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "stale",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1511554012,
+          "stage": "first",
+          "wall_ns": 1528585560
+        },
+        {
+          "process_cpu_ns": 707382408,
+          "stage": "repair",
+          "wall_ns": 726056623
+        }
+      ],
+      "native_forward_ns": 2159061199,
+      "review": [
+        {
+          "process_cpu_ns": 850712,
+          "wall_ns": 919988
+        },
+        {
+          "process_cpu_ns": 1380292,
+          "wall_ns": 1846787
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "incomplete",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1692694463,
+          "stage": "first",
+          "wall_ns": 1787550425
+        },
+        {
+          "process_cpu_ns": 614125450,
+          "stage": "repair",
+          "wall_ns": 615554574
+        }
+      ],
+      "native_forward_ns": 2334923200,
+      "review": [
+        {
+          "process_cpu_ns": 535926,
+          "wall_ns": 600449
+        },
+        {
+          "process_cpu_ns": 788678,
+          "wall_ns": 1473884
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "bounded",
+      "id": "banner",
+      "model": [
+        {
+          "process_cpu_ns": 1381507572,
+          "stage": "first",
+          "wall_ns": 1387425664
+        },
+        {
+          "process_cpu_ns": 566448739,
+          "stage": "repair",
+          "wall_ns": 566675257
+        }
+      ],
+      "native_forward_ns": 1892862067,
+      "review": [
+        {
+          "process_cpu_ns": 6155214,
+          "wall_ns": 6233149
+        },
+        {
+          "process_cpu_ns": 526214,
+          "wall_ns": 1069574
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "bounded",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1305059779,
+          "stage": "first",
+          "wall_ns": 1305470321
+        },
+        {
+          "process_cpu_ns": 605715115,
+          "stage": "repair",
+          "wall_ns": 606038914
+        }
+      ],
+      "native_forward_ns": 1863387943,
+      "review": [
+        {
+          "process_cpu_ns": 1058062,
+          "wall_ns": 1236451
+        },
+        {
+          "process_cpu_ns": 615411,
+          "wall_ns": 1109652
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "full",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1509346908,
+          "stage": "first",
+          "wall_ns": 1533542535
+        },
+        {
+          "process_cpu_ns": 676724538,
+          "stage": "repair",
+          "wall_ns": 676848489
+        }
+      ],
+      "native_forward_ns": 2135448542,
+      "review": [
+        {
+          "process_cpu_ns": 4748423,
+          "wall_ns": 4906329
+        },
+        {
+          "process_cpu_ns": 785411,
+          "wall_ns": 1330661
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "stale",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1431353345,
+          "stage": "first",
+          "wall_ns": 1445639505
+        },
+        {
+          "process_cpu_ns": 666204952,
+          "stage": "repair",
+          "wall_ns": 666256314
+        }
+      ],
+      "native_forward_ns": 2046922630,
+      "review": [
+        {
+          "process_cpu_ns": 833930,
+          "wall_ns": 926070
+        },
+        {
+          "process_cpu_ns": 948964,
+          "wall_ns": 1628045
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "incomplete",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1282816446,
+          "stage": "first",
+          "wall_ns": 1306209443
+        },
+        {
+          "process_cpu_ns": 598753441,
+          "stage": "repair",
+          "wall_ns": 598939392
+        }
+      ],
+      "native_forward_ns": 1861497260,
+      "review": [
+        {
+          "process_cpu_ns": 1646456,
+          "wall_ns": 1836892
+        },
+        {
+          "process_cpu_ns": 656656,
+          "wall_ns": 1288021
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "incomplete",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1320496266,
+          "stage": "first",
+          "wall_ns": 1332986163
+        },
+        {
+          "process_cpu_ns": 592932639,
+          "stage": "repair",
+          "wall_ns": 593031292
+        }
+      ],
+      "native_forward_ns": 1864531629,
+      "review": [
+        {
+          "process_cpu_ns": 3061480,
+          "wall_ns": 3418816
+        },
+        {
+          "process_cpu_ns": 901729,
+          "wall_ns": 1324339
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "bounded",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1436688237,
+          "stage": "first",
+          "wall_ns": 1466783905
+        },
+        {
+          "process_cpu_ns": 580571591,
+          "stage": "repair",
+          "wall_ns": 580805616
+        }
+      ],
+      "native_forward_ns": 1969007799,
+      "review": [
+        {
+          "process_cpu_ns": 1080177,
+          "wall_ns": 1077655
+        },
+        {
+          "process_cpu_ns": 526294,
+          "wall_ns": 1140236
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "full",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1492242178,
+          "stage": "first",
+          "wall_ns": 1517583786
+        },
+        {
+          "process_cpu_ns": 601673780,
+          "stage": "repair",
+          "wall_ns": 621859194
+        }
+      ],
+      "native_forward_ns": 1977644908,
+      "review": [
+        {
+          "process_cpu_ns": 5341582,
+          "wall_ns": 5559420
+        },
+        {
+          "process_cpu_ns": 780953,
+          "wall_ns": 1208853
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "stale",
+      "id": "fruit",
+      "model": [
+        {
+          "process_cpu_ns": 1244036203,
+          "stage": "first",
+          "wall_ns": 1244144217
+        },
+        {
+          "process_cpu_ns": 751281081,
+          "stage": "repair",
+          "wall_ns": 783496928
+        }
+      ],
+      "native_forward_ns": 1930502107,
+      "review": [
+        {
+          "process_cpu_ns": 1112711,
+          "wall_ns": 1196144
+        },
+        {
+          "process_cpu_ns": 744454,
+          "wall_ns": 1778621
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "stale",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1417433430,
+          "stage": "first",
+          "wall_ns": 1418965177
+        },
+        {
+          "process_cpu_ns": 668324638,
+          "stage": "repair",
+          "wall_ns": 690484061
+        }
+      ],
+      "native_forward_ns": 2056112994,
+      "review": [
+        {
+          "process_cpu_ns": 676764,
+          "wall_ns": 741405
+        },
+        {
+          "process_cpu_ns": 593133,
+          "wall_ns": 1365938
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "incomplete",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1336349349,
+          "stage": "first",
+          "wall_ns": 1340789646
+        },
+        {
+          "process_cpu_ns": 701317905,
+          "stage": "repair",
+          "wall_ns": 711563910
+        }
+      ],
+      "native_forward_ns": 1976119041,
+      "review": [
+        {
+          "process_cpu_ns": 1099101,
+          "wall_ns": 1191186
+        },
+        {
+          "process_cpu_ns": 3160740,
+          "wall_ns": 3337616
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "bounded",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1457708457,
+          "stage": "first",
+          "wall_ns": 1459287843
+        }
+      ],
+      "native_forward_ns": 1422503698,
+      "review": [
+        {
+          "process_cpu_ns": 9358428,
+          "wall_ns": 9507639
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "full",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1563460043,
+          "stage": "first",
+          "wall_ns": 1611834637
+        },
+        {
+          "process_cpu_ns": 634135227,
+          "stage": "repair",
+          "wall_ns": 660543229
+        }
+      ],
+      "native_forward_ns": 2175125922,
+      "review": [
+        {
+          "process_cpu_ns": 3436999,
+          "wall_ns": 3510399
+        },
+        {
+          "process_cpu_ns": 2104415,
+          "wall_ns": 2787770
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "full",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1425971915,
+          "stage": "first",
+          "wall_ns": 1426165377
+        },
+        {
+          "process_cpu_ns": 612348081,
+          "stage": "repair",
+          "wall_ns": 627592623
+        }
+      ],
+      "native_forward_ns": 1977352506,
+      "review": [
+        {
+          "process_cpu_ns": 1425460,
+          "wall_ns": 1532667
+        },
+        {
+          "process_cpu_ns": 2487961,
+          "wall_ns": 2806628
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "stale",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1269420272,
+          "stage": "first",
+          "wall_ns": 1269685347
+        },
+        {
+          "process_cpu_ns": 571214994,
+          "stage": "repair",
+          "wall_ns": 571350569
+        }
+      ],
+      "native_forward_ns": 1791729903,
+      "review": [
+        {
+          "process_cpu_ns": 764718,
+          "wall_ns": 872145
+        },
+        {
+          "process_cpu_ns": 440040,
+          "wall_ns": 1097034
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "incomplete",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1210663945,
+          "stage": "first",
+          "wall_ns": 1219722611
+        },
+        {
+          "process_cpu_ns": 551716907,
+          "stage": "repair",
+          "wall_ns": 551787681
+        }
+      ],
+      "native_forward_ns": 1726529455,
+      "review": [
+        {
+          "process_cpu_ns": 2392662,
+          "wall_ns": 2471603
+        },
+        {
+          "process_cpu_ns": 466861,
+          "wall_ns": 538303
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "bounded",
+      "id": "bird",
+      "model": [
+        {
+          "process_cpu_ns": 1282384344,
+          "stage": "first",
+          "wall_ns": 1297990121
+        },
+        {
+          "process_cpu_ns": 566965630,
+          "stage": "repair",
+          "wall_ns": 567218960
+        }
+      ],
+      "native_forward_ns": 1820894792,
+      "review": [
+        {
+          "process_cpu_ns": 3219816,
+          "wall_ns": 3299766
+        },
+        {
+          "process_cpu_ns": 527081,
+          "wall_ns": 1028275
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "bounded",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1201645850,
+          "stage": "first",
+          "wall_ns": 1213141116
+        },
+        {
+          "process_cpu_ns": 541340220,
+          "stage": "repair",
+          "wall_ns": 541582898
+        }
+      ],
+      "native_forward_ns": 1713039555,
+      "review": [
+        {
+          "process_cpu_ns": 803021,
+          "wall_ns": 879872
+        },
+        {
+          "process_cpu_ns": 757443,
+          "wall_ns": 1134160
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "full",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1428805452,
+          "stage": "first",
+          "wall_ns": 1459106781
+        },
+        {
+          "process_cpu_ns": 609847316,
+          "stage": "repair",
+          "wall_ns": 609976314
+        }
+      ],
+      "native_forward_ns": 2006613592,
+      "review": [
+        {
+          "process_cpu_ns": 2823437,
+          "wall_ns": 2903605
+        },
+        {
+          "process_cpu_ns": 550897,
+          "wall_ns": 1034590
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "stale",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1231019666,
+          "stage": "first",
+          "wall_ns": 1237805912
+        },
+        {
+          "process_cpu_ns": 538234272,
+          "stage": "repair",
+          "wall_ns": 538351917
+        }
+      ],
+      "native_forward_ns": 1731862322,
+      "review": [
+        {
+          "process_cpu_ns": 1276091,
+          "wall_ns": 1336785
+        },
+        {
+          "process_cpu_ns": 632939,
+          "wall_ns": 1124392
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "incomplete",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1124854933,
+          "stage": "first",
+          "wall_ns": 1125309856
+        },
+        {
+          "process_cpu_ns": 549860547,
+          "stage": "repair",
+          "wall_ns": 560484663
+        }
+      ],
+      "native_forward_ns": 1638215794,
+      "review": [
+        {
+          "process_cpu_ns": 5713935,
+          "wall_ns": 5800272
+        },
+        {
+          "process_cpu_ns": 916443,
+          "wall_ns": 1236981
+        }
+      ],
+      "revision": 1
+    },
+    {
+      "arm": "incomplete",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1099866584,
+          "stage": "first",
+          "wall_ns": 1099976885
+        },
+        {
+          "process_cpu_ns": 568944937,
+          "stage": "repair",
+          "wall_ns": 587795061
+        }
+      ],
+      "native_forward_ns": 1638961014,
+      "review": [
+        {
+          "process_cpu_ns": 1650599,
+          "wall_ns": 1735160
+        },
+        {
+          "process_cpu_ns": 2006187,
+          "wall_ns": 2450848
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "bounded",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1203907600,
+          "stage": "first",
+          "wall_ns": 1204130128
+        }
+      ],
+      "native_forward_ns": 1186533697,
+      "review": [
+        {
+          "process_cpu_ns": 971621,
+          "wall_ns": 963627
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "full",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1388011807,
+          "stage": "first",
+          "wall_ns": 1402839256
+        }
+      ],
+      "native_forward_ns": 1382272807,
+      "review": [
+        {
+          "process_cpu_ns": 1047539,
+          "wall_ns": 1770404
+        }
+      ],
+      "revision": 2
+    },
+    {
+      "arm": "stale",
+      "id": "music",
+      "model": [
+        {
+          "process_cpu_ns": 1215809837,
+          "stage": "first",
+          "wall_ns": 1222337861
+        },
+        {
+          "process_cpu_ns": 561805648,
+          "stage": "repair",
+          "wall_ns": 570040052
+        }
+      ],
+      "native_forward_ns": 1748750360,
+      "review": [
+        {
+          "process_cpu_ns": 863983,
+          "wall_ns": 970991
+        },
+        {
+          "process_cpu_ns": 461844,
+          "wall_ns": 862557
+        }
+      ],
+      "revision": 2
+    }
+  ],
+  "seed": 91
+}

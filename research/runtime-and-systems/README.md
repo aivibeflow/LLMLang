@@ -2,6 +2,7 @@
 
 - [Owned CNode guard replay](RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md) checks an authorized copy and a documented guard refusal on two exact upstream images.
 
+- [PC99 PAT initialization](RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) independently checks an exact source-to-linked control register transformation and its feature-absent branch.
 - [PC99 boot control registers](RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) checks CR0.WP and CPUID-gated CR4 updates on exact loaded instructions and positive and absent feature profiles.
 - [X64 proof-admission census](RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) maps reached release sources and the named initialization axiom chain for an independent theorem-object replay.
 - [TCP cancelled offload](RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) distinguishes native executor cancellation and transport consumption from the separate study ledger.

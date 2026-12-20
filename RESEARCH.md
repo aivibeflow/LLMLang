@@ -4239,6 +4239,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Authorized reuse through an ordinary Bazel cache client](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md)
   - [Ordinary Toolchain admission and retained native delivery](research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md)
   - [RT-11 — Location-dependent unoptimized C shared ELF](research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md)
+  - [RT-11 thin archive closure and ordinary native admission](research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4287,6 +4288,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 — Static invariants across owned receiver providers](research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md)
   - [RT-04 — Exact-layout invariant at a private by-value receiver](research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md)
   - [Caller-managed prepare and retention at a provider boundary](research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md)
+  - [Verified provider rebinding on a move-only receiver](research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4392,6 +4394,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 exact PC99 instruction census and boot FPU control](research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md)
   - [RT-38 stock PC99 descriptor loads and the installed IDT](research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md)
   - [RT-38 PC99 boot control-register feature projection](research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md)
+  - [RT-38 PC99 Page Attribute Table initializer correspondence](research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4407,6 +4410,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
   - [PC99 initial task ELF materialization](research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md)
   - [RT-38 kernel image material at ordinary PC99 Yield dispatch](research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md)
+  - [RT-38 PC99 Page Attribute Table initializer correspondence](research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md)
 - **x64-m4-security-properties** (partial) — Check integrity, access-control availability and confidentiality separately for the verified single-core binary.
   - [RT-38 upstream X64 policy-proof scope](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md)
   - [RT-38 owned CNode guard resolution on exact PC99](research/runtime-and-systems/RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md)
@@ -4604,9 +4608,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
-- **context-recovery-trials** (partial) — Compare full, bounded and incomplete contexts for the same task revisions.
+- **context-recovery-trials** (completed) — Compare full, bounded and incomplete contexts for the same task revisions.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
+  - [RT-14 paired live context recovery with a pinned local model](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md)
 - **joint-context-design** (completed) — Compare representations and lifecycle rules for Knowledge Context and Task Context.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **syntax-profile-trials** (completed) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.

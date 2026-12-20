@@ -1,0 +1,23 @@
+{
+  "study": "type-provider-composition",
+  "criterion": "c2",
+  "experiment": "RT04-OWNED-PROVIDER-REBIND-01",
+  "baseline": "baec4d49a0e241d896e93f73ed8f31bf38046674",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can two alternative flat move-only records preserve receiver invariants through one exact provider reborrow, distinguish an unchanged caller from actual caller rebinding, and reject a new provider's contextual use even when the provider verifies independently?",
+  "layouts": ["plain", "padded"],
+  "relation": "0 <= lower <= upper <= 2, 0 <= phase <= 1 at every write and exit; phase does not regress at operation exit. Padded layout has a sentinel outside the observed write footprint.",
+  "publication_order": [
+    {"version": "1", "public_provider": "first", "exact_wrapper_callee": "first"},
+    {"version": "2", "public_provider": "second", "exact_wrapper_callee": "first"},
+    {"version": "3", "public_provider": "second", "exact_wrapper_callee": "second"},
+    {"version": "4", "public_provider": "third", "exact_wrapper_callee": "second"}
+  ],
+  "falsifiers": [
+    "Provider-only rebind silently changes a retained exact caller edge, or a caller rebind leaves the old edge or proof footprint active.",
+    "A new provider cannot prove itself, or the third provider verifies with the exact unchanged wrapper form's final upper write and wrong resulting relation.",
+    "Independent native probe, invariant witnesses and finite bound arithmetic disagree, or nominal settled and used-after-move observers are admitted."
+  ],
+  "boundary_test": "Try ordinary by-value same-type return with required record invariant; inspect disposition and separately retain exact native move and nominal mismatch evidence. Unsupported general forwarding and cross-nominal/dynamic erasure are outside any completion claim."
+}

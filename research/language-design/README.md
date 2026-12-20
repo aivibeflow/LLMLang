@@ -1,5 +1,6 @@
 # Language design, requirements and contracts
 
+- [Owned provider rebinding](RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact receiver invariants, retained call pins and new provider-induced ordered state changes.
 - [T09 sealed journal preflight](RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten retry and rollover variants against an independent journal and an exact historical pricing and stock route.
 - [T08 sealed order preflight](RT-01/RT-01-T08-SEALED-ORDER.md) checks ten changed lifecycle policies over fresh and mixed terminal histories against an independent stock and exact quote model.
 - [T07 sealed policy preflight](RT-01/RT-01-T07-SEALED-STOCK.md) checks ten exact stock cases over five changed command policies and two initial lifecycle histories, with separate organizer custody and proof gaps.

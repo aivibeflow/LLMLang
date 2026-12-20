@@ -14,7 +14,8 @@
         "r6": "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md",
         "r7": "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md",
         "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
-        "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md"
+        "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md",
+        "r10": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md"
       },
       "criteria": [
         {
@@ -36,7 +37,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         },
         {

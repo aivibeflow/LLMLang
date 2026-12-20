@@ -1,0 +1,24 @@
+{
+  "experiment": "THIN-ARCHIVE-ACTION-01",
+  "study": "build-action-authority",
+  "criterion": "c2",
+  "baseline": "af25f0f7136a99a19400e43dcc5e7dd8769111d4",
+  "question": "Can a deterministic native link action be identified by a static archive container alone, and what dependency encodings stay exact when GNU thin archive members change separately from that container?",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "cases": ["baseline", "selected-change", "unused-change", "missing-selected", "missing-unused"],
+  "checks": [
+    "Run GNU ar and ld on the same small native inputs across preserved thin-container and independent cold roots. Change or remove one external object at a time. Compare complete output bytes and exact linked behavior under an independent sign partition.",
+    "Compare the thin archive roster, ordinary ld selected-member trace and actual successful/failed member-open observations. Keep an absent object and an unused object distinct. Compare rebuilt embedded regular archives using identical available members.",
+    "Form exact candidate content-addressed Directory, Command and Action wire objects using the pinned existing REAPI descriptor. Compare a projected container-only encoding, full declared-member encoding and separate selected-member projection offline. Never publish or reuse any under-scoped request. Keep unmeasured tool/runtime closure separate.",
+    "Provision the actual supported ordinary Toolchain foreign archive fixture first with a genuine thin archive, then with independent regular conversions for both allowed versions. Check the real failure or output, including verification disposition. Leave any executable remote worker or builder authorization gap explicit."
+  ],
+  "falsifiers": [
+    "Changing the selected member leaves both the output and the checked native result unchanged, or the thin container independently changes under an equal-size and equal-symbol mutation.",
+    "The independently derived probe output disagrees or a genuine missing required selected member produces an admissible complete output.",
+    "The ordinary Toolchain accepts a thin archive unexpectedly, corrupts the selection or silently gives the wrong behavior on either supported regular archive.",
+    "A proposed input encoding is described as an executed remote action or production authority without evidence."
+  ],
+  "limits": "Local disposable Linux x86-64 GNU binutils and archived ordinary Toolchain SDK. One selected symbol and one unused object, serialized tiny links. No network, live cache writes, trust-policy changes or product changes.",
+  "hash_seeds": [37, 91]
+}

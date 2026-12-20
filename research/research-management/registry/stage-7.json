@@ -887,10 +887,11 @@
     {
       "id": "context-recovery-trials",
       "goal": "Compare full, bounded and incomplete contexts for the same task revisions.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md",
-        "r2": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md"
+        "r2": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
+        "r3": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md"
       },
       "criteria": [
         {
@@ -905,8 +906,10 @@
         {
           "id": "c2",
           "test": "Run paired live trials and report task success, missed constraints, scope violations, recovery, actual token usage and cost by context. Attribute review effort to the evaluator who performed it.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

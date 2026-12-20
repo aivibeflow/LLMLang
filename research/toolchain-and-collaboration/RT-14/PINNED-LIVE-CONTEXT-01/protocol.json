@@ -1,0 +1,49 @@
+{
+  "id": "PINNED-LIVE-CONTEXT-01",
+  "baseline": "baec4d49a0e241d896e93f73ed8f31bf38046674",
+  "study": "context-recovery-trials/c2",
+  "question": "For the same two synthetic revisions of each task, how do exact full, bounded, incomplete and stale context affect live local patch selection, strict acceptance, missed rules, scope attempts, repair, token usage and cost?",
+  "hypotheses_and_falsifiers": [
+    "Full and bounded show identical mandatory identities; a difference in required coverage falsifies the treatment.",
+    "An incomplete or stale view never warrants strict acceptance unless refreshed. Accepted fresh wrong-value and out-of-scope controls falsify the judge.",
+    "Do not assert monotone model accuracy. Disagreements between arms, universal failure or correct guesses are all admissible."
+  ],
+  "arms": {
+    "full": [
+      "current",
+      "optional"
+    ],
+    "bounded": [
+      "current"
+    ],
+    "incomplete": [],
+    "stale": [
+      "historical"
+    ]
+  },
+  "method": "For each task and exact revision, all arms use the same question, project, four edit options and wait option in the same order. Counterbalance with a rotation of the four arms across pairs and inverse in the repeated seed. Only the rendered facts differ. Run real greedy Guidance/LLGuidance on official local llama2.c TinyStories. Use one first generation and exactly one same-interpreter retry after any non-acceptance, with the authorized current view and generic review diagnostic. Never refresh or retry an already accepted output. Every deterministic evaluator invocation is counted and timed separately from the model call.",
+  "independent_checks": "Judge uses separate frozen state oracle and verifies exact result and unchanged other keys. Missing/stale required provenance fails even a lucky correct patch. Artificial out-of-scope proposals never apply. Freeze all schedules and fixtures, check file bytes in the runner. Replay calibration for all candidate options and four context conditions, verify exact pair axes, separate actual label token selections, native positions, latency and reviewer process CPU, restrict any cost to host resource use.",
+  "boundary": "Synthetic structured edit chooser using public disposable local state. No arbitrary source generation, no private cases, no external inference, no production MCP authority or human review minutes. Repeats are reproducibility and latency observations, not extra task families.",
+  "pins": {
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/run.py": "a41e97f44193ed5b30057b38940fa17c63ded222",
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/protocol.json": "917ffdf1bc3d061a6263d1b240ee684018a6feea",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738"
+  },
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "packages": {
+    "guidance": "0.3.1",
+    "llguidance": "1.5.0",
+    "numpy": "2.5.5"
+  },
+  "seeds": [
+    37,
+    91
+  ],
+  "max_native_prefix": 256,
+  "retry_diagnostic": "Review: check the current rule and edit only the target.\n"
+}

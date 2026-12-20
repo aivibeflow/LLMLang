@@ -363,7 +363,8 @@
         "r14": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md",
         "r15": "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md",
         "r16": "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md",
-        "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md"
+        "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md",
+        "r18": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -409,7 +410,8 @@
             "r14",
             "r15",
             "r16",
-            "r17"
+            "r17",
+            "r18"
           ]
         },
         {
@@ -484,7 +486,8 @@
         "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md",
         "r4": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
         "r5": "research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md",
-        "r6": "research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md"
+        "r6": "research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -513,7 +516,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]

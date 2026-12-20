@@ -74,6 +74,14 @@ The [PC99 boot control-register study](runtime-and-systems/RT-38/PC99-BOOT-CONTR
 
 The [required FFI VCG replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md) checks exact ABI calls, publication and provider evidence across matched tool discovery settings.
 
+The [pinned paired context trial](toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md) measures actual local inference and independently checked recovery over four views.
+
+The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact caller pins, transitive writes and invariant refusal on two layouts.
+
+The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
+
+The [PC99 PAT initialization study](runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) observes and independently checks the pinned upstream source-to-linked register transformation.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).
