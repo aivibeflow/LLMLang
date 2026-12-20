@@ -3648,6 +3648,11 @@ and preserves its query identity. Blocked receipt
 `52e25d21adbdda1b6c8b16657546bb338d0f24f736b9d3f250cc8ed84e930c9e`
 records the first fixed-array state declaration at `/body/statements/16`
 as the next residual. Whole-body verification and publication remain open.
+Cold File and SQLite authoring repeated this layout decision with the
+same 26-row owner and the same named record. Changing its expected layout
+status, changing the earlier guard, or changing the target refused the
+proposal without a layout diagnostic. The original workspace and raw
+graph survived all four proposals in each store.
 
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
@@ -3658,6 +3663,18 @@ existing interval checker. It uses the guarded ordinal for narrowing
 and the original signed stride for the reader. The Linux representations
 and exact operation inventory are checked. Missing or repeated sites and
 reusing the old ten-conversion inventory fail.
+
+The ordinary loop-state comparison connects the two distinct 256-element
+arrays, their exact initial values, and both checked increment paths to
+the selected layout provider, signed prefix, record and tail bounds,
+and block-state checks. The replay binds the exact record and clearing
+writes and confirms that both loops appear in the independently walked
+control inventory. It rejects a changed initial element, guard, or
+increment. Conditional identity
+`08950657ffa95cf5e6698a1da0fe55bc7a339fe82eba5f2559e9f0f34a287fa5`
+applies to the named Linux subject and its selected providers. The
+ordinary whole-body admission still requires complete VIR and VCG
+correspondence, including the remaining dispatch transitions.
 
 For the earlier checked-block body `5fea4848…`, the
 [record-access certificate](draft/src/server/frame_validator/header_proof.rs)

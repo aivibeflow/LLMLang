@@ -12,7 +12,7 @@ use llmlang_spg::canonical_ast::{
     frame_validator::{
         dispatch::{checked_dispatch, checked_ordinary_dispatch},
         memory::{checked_accesses, checked_ordinary_accesses, Access, AccessKind, Extent, Index},
-        state::{checked_ordinary_state, checked_state},
+        state::{checked_ordinary_state, checked_state, project_loop_state, LoopState},
     },
     Expression as E, ScalarBody, Statement as S,
 };
@@ -24,6 +24,7 @@ struct Locations {
     final_return: String,
     record_step: LoopProgress,
     clearing_step: LoopProgress,
+    structure: LoopState,
 }
 
 fn locations(body: &ScalarBody, prefix: &CheckedPrefix) -> Result<Locations> {
@@ -31,38 +32,24 @@ fn locations(body: &ScalarBody, prefix: &CheckedPrefix) -> Result<Locations> {
     let [S::Return { .. }] = body.statements.get(prefix.record + 1..).ok_or_else(fail)? else {
         return Err(fail());
     };
+    let structure = project_loop_state(body).map_err(validation)?;
     let record_path = format!("/body/statements/{}", prefix.record);
-    let Some(S::While {
-        body: records,
-        measure,
-        ..
-    }) = body.statements.get(prefix.record)
-    else {
+    let Some(S::While { measure, .. }) = body.statements.get(prefix.record) else {
         return Err(fail());
     };
     prefix.check_record_loop(measure)?;
-    let close = records.len().checked_sub(3).ok_or_else(fail)?;
-    let [S::If {
-        then_branch,
-        else_branch,
-        ..
-    }, S::Assign { .. }, S::Assign { .. }] = &records[close..]
-    else {
-        return Err(fail());
-    };
-    let [S::While { .. }, S::Assign { .. }, S::Assign { .. }] = then_branch.as_slice() else {
-        return Err(fail());
-    };
-    if !else_branch.is_empty() || prefix.layout >= prefix.record {
+    if structure.record.statement != record_path || prefix.layout >= prefix.record {
         return Err(fail());
     }
-    let clearing_path = format!("{record_path}/body/{close}/then_branch/0");
+    let clearing_path = structure.clearing.statement.clone();
     let wire = json!({"body": body});
     // Reuse the strict typed '<' and final unit-update checks on the new paths.
     // The access proof uses bounds whenever the indexed sites are reached.
     let record_step = loop_progress(&wire, &record_path)?;
     let clearing_step = loop_progress(&wire, &clearing_path)?;
-    if clearing_step.bound != measure.counter {
+    if clearing_step.bound != structure.clearing.bound
+        || record_step.bound != structure.record.bound
+    {
         return Err(fail());
     }
     Ok(Locations {
@@ -71,6 +58,7 @@ fn locations(body: &ScalarBody, prefix: &CheckedPrefix) -> Result<Locations> {
         final_return: format!("/body/statements/{}", prefix.record + 1),
         record_step,
         clearing_step,
+        structure,
     })
 }
 
@@ -131,9 +119,42 @@ fn same_access_roles(original: &[Access], ordinary: &[Access]) -> bool {
 }
 
 pub(super) struct CheckedRecordQueries {
-    pub(super) bounds: String,
-    pub(super) state: String,
-    pub(super) dispatch: String,
+    bounds: String,
+    state: String,
+    dispatch: String,
+    body_hash: String,
+    prefix_query: String,
+    structure: LoopState,
+}
+
+impl CheckedRecordQueries {
+    pub(super) fn bounds(&self) -> &str {
+        &self.bounds
+    }
+
+    pub(super) fn state(&self) -> &str {
+        &self.state
+    }
+
+    pub(super) fn dispatch(&self) -> &str {
+        &self.dispatch
+    }
+
+    pub(super) fn loop_subject(
+        &self,
+        body: &ScalarBody,
+        prefix: &CheckedPrefix,
+    ) -> Result<&LoopState> {
+        if prefix.query_hash != self.prefix_query
+            || body.body_hash().map_err(validation)? != self.body_hash
+            || project_loop_state(body).map_err(validation)? != self.structure
+        {
+            return Err(validation(
+                "ordinary loop state has different checked evidence inputs",
+            ));
+        }
+        Ok(&self.structure)
+    }
 }
 
 /// Recompute ordinary access bounds using the original arithmetic kernels.
@@ -219,6 +240,35 @@ pub(super) fn check_controls(
     *condition = llmlang_spg::canonical_ast::Expression::Bool { value: true };
     assert!(locations(&changed_guard, prefix).is_err());
 
+    let mut wrong_array = ordinary.clone();
+    let first = prefix.record - 7;
+    let S::Let {
+        initializer: E::ArrayLiteral { elements, .. },
+        ..
+    } = &mut wrong_array.statements[first + 1]
+    else {
+        unreachable!("exact mutable-flag array");
+    };
+    elements[255] = E::Bool { value: true };
+    assert!(project_loop_state(&wrong_array).is_err());
+
+    let mut wrong_step = ordinary.clone();
+    let S::While { body: records, .. } = &mut wrong_step.statements[prefix.record] else {
+        unreachable!("exact record loop");
+    };
+    let S::Assign {
+        value: E::CheckedArithmetic { right, .. },
+        ..
+    } = records.last_mut().unwrap()
+    else {
+        unreachable!("exact record continuing update");
+    };
+    let E::Integer { value, .. } = right.as_mut() else {
+        unreachable!("literal unit update");
+    };
+    *value = "2".into();
+    assert!(project_loop_state(&wrong_step).is_err());
+
     let query = hash(&(
         "llmlang-ordinary-validator-record-and-tail-bounds/v1",
         native::LINUX_X86_64,
@@ -243,6 +293,11 @@ pub(super) fn check_controls(
         .ok_or_else(|| validation("missing ordinary validator state write path"))?;
     if state["body_hash"] != body_hash
         || state["paths"]["clear_loop"] != paths.clearing
+        || paths.structure.clearing_write != clearing.path
+        || paths.structure.record_write != format!("{record_write}/place")
+        || state["paths"]["outer_increment"] != paths.structure.record.step
+        || state["paths"]["initialization"].get(0) != Some(&json!(paths.structure.arrays[0].declaration))
+        || state["paths"]["initialization"].get(1) != Some(&json!(paths.structure.arrays[1].declaration))
         || !ordinary_accesses.iter().any(|site| {
             site.kind == AccessKind::Write
                 && site.index == Index::Record
@@ -287,7 +342,14 @@ pub(super) fn check_controls(
     ))?;
     println!("Exact ordinary validator block state {state_query}; 256 supported counts");
     let dispatch = check_dispatch_controls(original, ordinary, &state_query)?;
-    Ok(CheckedRecordQueries { bounds: query, state: state_query, dispatch })
+    Ok(CheckedRecordQueries {
+        bounds: query,
+        state: state_query,
+        dispatch,
+        body_hash,
+        prefix_query: prefix.query_hash.clone(),
+        structure: paths.structure,
+    })
 }
 
 /// Compare the ordinary typed paths with the checked rule table.

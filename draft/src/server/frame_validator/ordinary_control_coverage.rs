@@ -1,13 +1,19 @@
 //! Compose ordinary-validator control coverage under exact returning providers.
 //! Native behavior, provider totality and publication remain separate.
 
-use super::ordinary_prefix_bounds::CheckedPrefix;
-use crate::{frame_validator::checked_provider_facts, hash, native, validation, Package, Result};
+use super::{
+    ordinary_layout_totality::CheckedLayout, ordinary_prefix_bounds::CheckedPrefix,
+    ordinary_record_access::CheckedRecordQueries,
+};
+use crate::{
+    frame_validator::{checked_provider_facts, resolve_providers},
+    hash, native, validation, Package, Result,
+};
 use llmlang_spg::canonical_ast::{
     frame_validator::{
         dispatch::checked_ordinary_dispatch, state::checked_ordinary_state, ORDINARY_BODY_HASH,
     },
-    DirectCall, ScalarBody, Statement as S,
+    DirectCall, ScalarBody, Statement as S, BOOTSTRAP_LENGTH_CONTRACT,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -181,6 +187,7 @@ pub(super) fn check(
     body: &ScalarBody,
     prefix: &CheckedPrefix,
     queries: Queries<'_>,
+    (record, layout): (&CheckedRecordQueries, &CheckedLayout),
     sites: &[DirectCall; 5],
     package: &Package,
     providers: &[crate::obligations::ResolvedCall; 4],
@@ -192,6 +199,10 @@ pub(super) fn check(
     if body_hash != ORDINARY_BODY_HASH
         || body_hash != prefix.body_hash
         || prefix.query_hash != queries.prefix
+        || record.bounds() != queries.record_and_tail
+        || record.state() != queries.block_state
+        || record.dispatch() != queries.dispatch
+        || layout.query != queries.layout_source_totality
         || prefix.max_count != 256
         || format!("/body/statements/{}", prefix.record) != RECORD_LOOP
         || state["body_hash"] != body_hash
@@ -223,6 +234,11 @@ pub(super) fn check(
     let inventory = inspect(&wire, sites)?;
     reject_mutations(&wire, sites)?;
 
+    if &resolve_providers(package, BOOTSTRAP_LENGTH_CONTRACT, sites)? != providers {
+        return Err(validation(
+            "ordinary loop state uses a different provider selection",
+        ));
+    }
     let facts = checked_provider_facts(package, providers)?;
     let provider_rows = providers
         .iter()
@@ -236,6 +252,33 @@ pub(super) fn check(
             })
         })
         .collect::<Vec<_>>();
+    layout.check_subject(providers, &facts)?;
+    let loop_state = record.loop_subject(body, prefix)?;
+    if inventory.loops != [
+        loop_state.record.statement.clone(),
+        loop_state.clearing.statement.clone(),
+    ] {
+        return Err(validation(
+            "ordinary loop state differs from the whole control inventory",
+        ));
+    }
+    let loop_state_identity = hash(&(
+        "llmlang-ordinary-validator-conditional-loop-state/v1",
+        native::LINUX_X86_64,
+        &package.manifest.language_version,
+        &package.manifest.language_component_registry_digest,
+        &body_hash,
+        loop_state,
+        prefix.max_count,
+        queries.prefix,
+        queries.record_and_tail,
+        queries.block_state,
+        queries.layout_source_totality,
+        sites,
+        &provider_rows,
+        &facts,
+    ))?;
+    println!("Exact ordinary validator conditional loop state {loop_state_identity}");
     let layout_source_totality = queries.layout_source_totality.to_owned();
     let identity = hash(&(
         "llmlang-ordinary-validator-conditional-control-coverage/v2",

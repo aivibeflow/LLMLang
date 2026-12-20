@@ -201,7 +201,64 @@ pub fn checked_ordinary_state(body: &ScalarBody) -> Result<StateFact> {
     check_transitions(body, super::ORDINARY_BODY_HASH)
 }
 
-fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<StateFact> {
+/// One fixed local array and its uniform initial value.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct ArrayState {
+    pub declaration: String,
+    pub binding: u32,
+    pub element: ScalarType,
+    pub length: u64,
+    pub initial: ArrayInitial,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ArrayInitial {
+    U8 { value: u8 },
+    Bool { value: bool },
+}
+
+/// An ordered strict loop guard and its ordinary continuing update.
+/// Executing the update remains conditional on reaching the backedge.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct LoopEdge {
+    pub statement: String,
+    pub counter: u32,
+    pub bound: u32,
+    pub direction: LoopDirection,
+    pub guard: Comparison,
+    pub step: String,
+    pub checked_increment: u64,
+}
+
+/// Structural state and progress of the exact record and clearing shapes.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct LoopState {
+    pub arrays: [ArrayState; 2],
+    pub record: LoopEdge,
+    pub clearing: LoopEdge,
+    pub closes_when: u32,
+    pub record_write: String,
+    pub clearing_write: String,
+}
+
+struct LoopShape<'a> {
+    projected: LoopState,
+    position: usize,
+    records: &'a [S],
+    close_pos: usize,
+    end: u32,
+    closer: u32,
+    saw_exit: u32,
+}
+
+/// Project the fixed state arrays and loop edges without evaluating bounds
+/// or assuming that a checked increment or a callee returns normally.
+pub fn project_loop_state(body: &ScalarBody) -> Result<LoopState> {
+    Ok(project_loop_shape(body)?.projected)
+}
+
+fn project_loop_shape(body: &ScalarBody) -> Result<LoopShape<'_>> {
     let bad = || invalid("frame validator block-state structure differs");
     let (position, measure, guard, records) = body
         .statements
@@ -227,10 +284,7 @@ fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<State
     let size = ScalarType::Usize;
     let byte = ScalarType::U8;
     let no = E::Bool { value: false };
-    let yes = E::Bool { value: true };
     let lt = |left, right| compare(Comparison::Less, left, right);
-    let gt = |left, right| compare(Comparison::Greater, left, right);
-    let eq = |left, right| compare(Comparison::Equal, left, right);
     if measure.direction != LoopDirection::IncrementToBound
         || *guard != lt(binding(index), binding(count))
     {
@@ -242,12 +296,17 @@ fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<State
         return Err(bad());
     };
     let kinds = initialized_array(kinds, byte, zero(byte)).ok_or_else(bad)?;
-    initialized_array(mutable, ScalarType::Bool, no.clone()).ok_or_else(bad)?;
+    let mutable = initialized_array(mutable, ScalarType::Bool, no.clone()).ok_or_else(bad)?;
     let start = initialized(start, size, zero(size)).ok_or_else(bad)?;
     let end = initialized(end, size, zero(size)).ok_or_else(bad)?;
     let closer = initialized(closer, byte, zero(byte)).ok_or_else(bad)?;
     let saw_exit = initialized(saw_exit, ScalarType::Bool, no.clone()).ok_or_else(bad)?;
     if initialized(counter, size, zero(size)) != Some(index) {
+        return Err(bad());
+    }
+
+    let bindings = [kinds, mutable, index, count, start, end, closer, saw_exit];
+    if bindings.iter().enumerate().any(|(position, id)| bindings[..position].contains(id)) {
         return Err(bad());
     }
 
@@ -295,10 +354,64 @@ fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<State
     {
         return Err(bad());
     }
+    let record_path = format!("/body/statements/{position}");
+    let clearing_path = format!("{record_path}/body/{close_pos}/then_branch/0");
+    let edge = |statement: String, counter, bound, step_index| LoopEdge {
+        step: format!("{statement}/body/{step_index}"),
+        statement,
+        counter,
+        bound,
+        direction: LoopDirection::IncrementToBound,
+        guard: Comparison::Less,
+        checked_increment: 1,
+    };
+    let array = |offset, binding, element, initial| ArrayState {
+        declaration: format!("/body/statements/{}", position - offset),
+        binding,
+        element,
+        length: 256,
+        initial,
+    };
+    Ok(LoopShape {
+        projected: LoopState {
+            arrays: [
+                array(7, kinds, byte, ArrayInitial::U8 { value: 0 }),
+                array(6, mutable, ScalarType::Bool, ArrayInitial::Bool { value: false }),
+            ],
+            record_write: format!("{record_path}/body/{}/place", close_pos + 1),
+            clearing_write: format!("{clearing_path}/body/0/place"),
+            record: edge(record_path, index, count, close_pos + 2),
+            clearing: edge(clearing_path, start, index, 1),
+            closes_when: *ends_block,
+        },
+        position,
+        records,
+        close_pos,
+        end,
+        closer,
+        saw_exit,
+    })
+}
+
+fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<StateFact> {
+    let bad = || invalid("frame validator block-state structure differs");
+    let LoopShape { projected, position, records, close_pos, end, closer, saw_exit } =
+        project_loop_shape(body)?;
+    let index = projected.record.counter;
+    let count = projected.record.bound;
+    let start = projected.clearing.counter;
+    let ends_block = projected.closes_when;
+    let size = ScalarType::Usize;
+    let byte = ScalarType::U8;
+    let no = E::Bool { value: false };
+    let yes = E::Bool { value: true };
+    let lt = |left, right| compare(Comparison::Less, left, right);
+    let gt = |left, right| compare(Comparison::Greater, left, right);
+    let eq = |left, right| compare(Comparison::Equal, left, right);
     let memo = records[..close_pos]
         .iter()
         .position(|s| {
-            initialized(s, ScalarType::Bool, eq(binding(end), plus(index, 1))) == Some(*ends_block)
+            initialized(s, ScalarType::Bool, eq(binding(end), plus(index, 1))) == Some(ends_block)
         })
         .ok_or_else(bad)?;
     let S::If {
@@ -334,7 +447,7 @@ fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<State
     else {
         return Err(bad());
     };
-    if *condition != *close
+    if *condition != binding(ends_block)
         || **right != binding(closer)
         || !false_return(reject)
         || !okay.is_empty()
@@ -432,7 +545,7 @@ fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<State
     for (id, writes) in [
         (index, 1),
         (count, 0),
-        (*ends_block, 0),
+        (ends_block, 0),
         (opcode, 0),
         (*selected, branches.len()),
         (start, 3),
