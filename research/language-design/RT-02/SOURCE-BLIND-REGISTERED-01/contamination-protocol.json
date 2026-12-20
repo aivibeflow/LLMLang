@@ -1,0 +1,13 @@
+{
+  "id": "SOURCE-BLIND-REGISTERED-01-ISOLATED-INGRESS-CONTROLS",
+  "parent_registration": "b475713008c2a55962fc8545cd1d9cc43f14dbf9",
+  "previous_evidence": "86c722bd84d1ebc4b45c7ec37895d4bfba4f3c6e",
+  "scope": "Prospective separate premodel ingress audit, no generation. This strengthens the exact six prompt controls without amending actual producer inputs or claiming it was part of original measurement.",
+  "inputs": "All six exact public prompts and synthetic evaluator-only canary from the original frozen protocol. Use the pinned inherited safe_packet predicate. Do not send altered prompts to the model.",
+  "protocol": [
+    "Replay each unaltered prompt with and without the one-canary blocklist; both must accept.",
+    "Insert only the canary as a standalone line in the preamble immediately before the Typed packets boundary; leave case label and JSON suffix byte-identical. Both a separate strict JSON decoder and the inherited gate with no blocklist must accept. The inherited gate with the exact canary alone must refuse.",
+    "Replace only the JSON case key with a different structural ID that is not in the blocklist; the result stays valid JSON and contains no canary. Both the empty and populated blocklist variants must refuse because it is the wrong packet."
+  ],
+  "pass_rule": "All six cases meet all three contrasts. Preserve per-case checks and exact old/new literal JSON suffix identity without duplicating the canary text in raw logs."
+}
