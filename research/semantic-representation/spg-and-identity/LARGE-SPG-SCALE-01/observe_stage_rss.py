@@ -3,7 +3,8 @@
 
 import argparse
 from collections import deque
-from dataclasses import asdict, dataclass
+from contextlib import ExitStack
+from dataclasses import asdict
 import hashlib
 import json
 import os
@@ -14,6 +15,8 @@ import signal
 import subprocess
 import time
 
+from proc_stat_discovery import AMENDMENT, CAPS, Discovery, Process
+
 PROC = Path("/proc")
 MIB = 1024 * 1024
 MARKER_ENV = "LLMLANG_LARGE_SPG_MARKERS"
@@ -23,13 +26,6 @@ RSS = re.compile(rb"^VmRSS:\s+(\d+) kB$", re.MULTILINE)
 
 def now():
     return time.clock_gettime_ns(time.CLOCK_MONOTONIC)
-
-
-@dataclass(frozen=True)
-class Process:
-    pid: int
-    parent_pid: int
-    start_ticks: int
 
 
 def process(pid):
@@ -71,7 +67,20 @@ class Tools:
         }
 
     def identify(self, pid):
-        directory = PROC / str(pid)
+        return self.identify_directory(PROC / str(pid))
+
+    def identify_held(self, descriptor):
+        role = self.identify_directory(Path("/proc/self/fd") / str(descriptor))
+        if role is None:
+            return None
+        name, method, executable = role
+        evidence = {"role": name, "role_match": method, "exe": executable}
+        if method == "dotnet-target":
+            target = self.spec["boogie_target"]
+            evidence["target"] = {"path": target["path"], "file_identity": target["file_identity"]}
+        return evidence
+
+    def identify_directory(self, directory):
         exe = file_identity((directory / "exe").stat())
         matches = [(role, "executable") for role in ("boogie", "z3")
                    if self.spec[role] and exe == self.spec[role]["file_identity"]]
@@ -236,14 +245,20 @@ def observe(args, emit, tools, executable):
     observed = set()
     root = None
     stopped = None
+    stack = ExitStack()
     try:
         root = process(child.pid)
         parent_period = args.parent_period_ms * 1_000_000
         helper_period = args.helper_period_ms * 1_000_000
-        emit({"kind": "run", "protocol": PROTOCOL, "process": asdict(root),
-              "command": args.command, "executable": executable,
-              "tools": tools.spec if tools else None, "parent_period_ns": parent_period,
-              "helper_period_ns": helper_period if tools else None})
+        run = {"kind": "run", "protocol": PROTOCOL, "process": asdict(root),
+               "command": args.command, "executable": executable,
+               "tools": tools.spec if tools else None, "parent_period_ns": parent_period,
+               "helper_period_ns": helper_period if tools else None}
+        discovery = None
+        if args.helper_discovery == "proc-stat":
+            run["helper_discovery"] = {"mode": "proc-stat", "revision": AMENDMENT, "caps": CAPS}
+            discovery = stack.enter_context(Discovery(PROC, root, now))
+        emit(run)
         def identify_test(pid):
             identity = file_identity((PROC / str(pid) / "exe").stat())
             return "test", "direct-child", identity
@@ -255,7 +270,14 @@ def observe(args, emit, tools, executable):
                 sample([root], ("test", "direct-child", executable["file_identity"]), emit, identify_test)
                 parent_due = next_deadline(parent_due, parent_period, "test", emit)
             if tools and clock >= helper_due:
-                helpers(root, tools, emit, observed)
+                if discovery is None:
+                    helpers(root, tools, emit, observed)
+                else:
+                    sweep, readings = discovery.scan(tools.identify_held)
+                    emit(sweep)
+                    for reading in readings:
+                        emit(reading)
+                        observed.add(reading["role"])
                 helper_due = next_deadline(helper_due, helper_period, "helpers", emit)
             if clock >= disk_due:
                 enforce_disk(args.work_dir)
@@ -265,6 +287,8 @@ def observe(args, emit, tools, executable):
     except (KeyboardInterrupt, OSError, RuntimeError, ValueError) as error:
         stopped = str(error) or "interrupted"
         terminate(child, root)
+    finally:
+        stack.close()
     if tools:
         for role in sorted({"boogie", "z3"} - observed):
             unavailable(emit, None, "unseen", "no attributable sample", role)
@@ -284,6 +308,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parent-period-ms", type=positive, default=2)
     parser.add_argument("--helper-period-ms", type=positive, default=0)
+    parser.add_argument("--helper-discovery", choices=("task-children", "proc-stat"),
+                        default="task-children")
     parser.add_argument("--dotnet")
     parser.add_argument("--boogie-target", type=Path)
     parser.add_argument("--work-dir", type=Path)
@@ -297,6 +323,8 @@ def main():
         parser.error("supply the test command after --")
     if bool(args.dotnet) != bool(args.boogie_target):
         parser.error("--dotnet and --boogie-target require each other")
+    if args.helper_discovery == "proc-stat" and (args.helper_period_ms, args.parent_period_ms) != (10, 2):
+        parser.error("proc-stat requires the registered helper and parent periods of 10 and 2 ms")
     if args.dotnet and not args.helper_period_ms:
         parser.error("managed tool matching requires --helper-period-ms")
     if args.markers.resolve() == args.samples.resolve() or args.markers.exists():

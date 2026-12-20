@@ -16,6 +16,7 @@ import time
 
 sys.dont_write_bytecode = True
 from observe_stage_rss import descendants, process
+from proc_stat_discovery import AMENDMENT
 
 
 MIB = 1024 ** 2
@@ -243,6 +244,8 @@ def workload(args, suite, size, round_number, arm, campaign_deadline, journal):
         command = [str(getattr(args, suite)), "--ignored", "--exact", TEST[suite], "--test-threads=1"]
         if arm == "instrumented":
             helper_options = ["--helper-period-ms", "10"] if suite == "migration" else []
+            if args.helper_discovery == "proc-stat":
+                helper_options += ["--helper-discovery", "proc-stat"]
             command = [sys.executable, "-B", str(args.observer), "--parent-period-ms", "2", *helper_options,
                        "--markers", str(paths["markers.jsonl"]), "--samples", str(paths["samples.jsonl"]),
                        "--", *command]
@@ -327,25 +330,46 @@ def main():
     for name in ("library", "migration", "audit", "observer", "checker", "scratch", "out", "controls"):
         parser.add_argument(f"--{name}", required=True, type=lambda name: Path(name).resolve())
     parser.add_argument("--harness-revision", required=True)
+    parser.add_argument("--suite", choices=("migration",))
+    parser.add_argument("--helper-discovery", choices=("task-children", "proc-stat"),
+                        default="task-children")
     args = parser.parse_args()
+    fallback = args.helper_discovery == "proc-stat"
+    if fallback != (args.suite == "migration"):
+        parser.error("the registered fallback requires both --suite migration and --helper-discovery proc-stat")
     subprocess.run(["git", "merge-base", "--is-ancestor", PROTOCOL, args.harness_revision], check=True)
+    if fallback:
+        args.harness_revision = subprocess.check_output(
+            ["git", "rev-parse", "--verify", args.harness_revision + "^{commit}"], text=True,
+        ).strip()
+        subprocess.run(["git", "merge-base", "--is-ancestor", AMENDMENT, args.harness_revision], check=True)
+        if args.harness_revision == AMENDMENT:
+            parser.error("use a separately published observation harness revision")
     controls = subprocess.check_output([sys.executable, "-B", str(args.checker), "--controls", str(args.controls)], text=True)
-    if json.loads(controls).get("pass") is not True:
+    checked_controls = json.loads(controls)
+    if checked_controls.get("pass") is not True:
         raise RuntimeError("U135 observer controls failed")
+    if fallback != (checked_controls.get("helper_discovery", {}).get("revision") == AMENDMENT):
+        raise RuntimeError("control discovery mode differs from the campaign")
     args.out.mkdir()
     if "unavailable" in retain(args.controls, args.out / "controls.json.gz", args.out):
         raise BudgetExceeded("could not retain registered control evidence")
     (args.out / "checked-controls.json").write_text(controls)
     journal = args.out / "campaign.jsonl"
-    if not append(journal, {"protocol_revision": PROTOCOL, "implementation_revision": REFERENCE,
-                            "harness_revision": args.harness_revision, "machine": tools_and_machine(args),
-                            "campaign_driver_sha256": file_digest(Path(__file__).resolve()),
-                            "controls_sha256": file_digest(args.controls)}):
+    header = {"protocol_revision": PROTOCOL, "implementation_revision": REFERENCE,
+              "harness_revision": args.harness_revision, "machine": tools_and_machine(args),
+              "campaign_driver_sha256": file_digest(Path(__file__).resolve()),
+              "controls_sha256": file_digest(args.controls)}
+    roster = ROSTER
+    if fallback:
+        header["helper_discovery"] = {"mode": "proc-stat", "revision": AMENDMENT}
+        roster = tuple(entry for entry in ROSTER if entry[0] == args.suite)
+    if not append(journal, header):
         return
     deadline = time.monotonic() + 30 * 60
     for round_number in range(1, 4):
         arms = ("control", "instrumented") if round_number == 2 else ("instrumented", "control")
-        for suite, sizes in ROSTER:
+        for suite, sizes in roster:
             for size in sizes:
                 pair = []
                 for arm in arms:
