@@ -502,8 +502,29 @@ the original item match the respective selected helpers. The bounded
 candidate preserves all 10,698 renderer bytes in mode three and returns
 empty output in modes four and 255. It also refuses truncated frames,
 wrong links and a changed, duplicated or reordered launcher window.
-The active compact dispatcher and the complete unified Stage 2
-bootstrap remain open.
+
+The opt-in `command_dispatch_current_bounded` admits both outputs
+through the same eight-field frame and exact selected links. Authoring
+and native build independently derive the compact item from the
+ordinary full Rust item, checking its two adjacent mode branches and
+the selected launcher and renderer. The full-only command keeps its
+existing identity and continues to refuse a compact request.
+
+The [published command replay](draft/build/server/tests/bootstrap_scoped_bounded_dispatch_e2e.py)
+produced implementation
+`b148c4b78f2efb0f5a625d527c7fae38cb23e4777eaa85c61e4f884e2ede8143`
+and compiler VersionHash
+`4c0c26822fae9c573a77e480faff09f1707517d143ab6bf700a088e68009f288`.
+At O0 and O3, cold File and SQLite restore the exact build receipts,
+return the full item or 5,127 compact bytes, and relink the compact
+item in the ordinary selected context. The published compact bytes
+have SHA-256
+`5fc00fc1590e57df8922eba76869cd1916890a83497577ec47dd5b4656b62e65`.
+They retain the exact mode-three renderer output and refuse the
+launcher and out-of-range modes. The replay also rejects a modified
+compact literal during authoring, then truncation, link order and
+portable scope during execution. The complete unified Stage 2
+bootstrap still requires the current validator, renderer and launcher.
 
 Save the translation unit and receipts with the full-output test's
 `--capture-dir` option, then replay the candidate with the same Rust
@@ -515,6 +536,7 @@ python3 -B "$tests/bootstrap_scoped_command_projector_e2e.py" /path/to/llmlang-s
 python3 -B "$tests/bootstrap_scoped_bounded_projection.py" \
   capture/compiled-source.rs capture/selected-projector.json \
   capture/scoped-command-publication.json capture/exact-scoped-receipts.json
+python3 -B "$tests/bootstrap_scoped_bounded_dispatch_e2e.py" /path/to/llmlang-server capture
 ```
 
 The from-empty authoring run encountered an HTTP 500 during the
@@ -545,6 +567,11 @@ declaration and its copy inside the command's byte literal. The extractor
 now scans outside literals and comments and uses the resulting offsets
 to recover the original Rust bytes. A captured translation unit with
 both occurrences selects the exact 5,597-byte declaration.
+With both corrections in place, a second run from empty storage
+reauthored the entire three-package closure, published the same exact
+`39b9e634…` compiler, and restored its receipts in File and SQLite.
+The command returned and relinked the 5,597 bytes in all four cold
+builds.
 
 The complete assembled replay at `724165f9` runs the stock vector,
 value, framing and compiler oracles in cold File and SQLite stores at

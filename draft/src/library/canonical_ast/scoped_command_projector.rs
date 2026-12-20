@@ -1,4 +1,4 @@
-//! Typed branch for an exact scoped projector's full Rust source.
+//! Typed branch for an exact scoped projector's Rust source.
 use super::{
     row_projector::checked_fields_at,
     source_rewrite::{bind, branch, byte, comparison, literal, local},
@@ -16,6 +16,7 @@ pub struct ScopedProjector {
     pub canonical_body: Vec<u8>,
     pub links: Vec<u8>,
     pub rust: Vec<u8>,
+    pub bounded_rust: Option<Vec<u8>>,
     pub fallback: DirectCall,
     pub field: DirectCall,
 }
@@ -31,6 +32,10 @@ pub(crate) fn project(source: &ScopedProjector, clone: &PackageCall) -> Result<S
         || !source.links.chunks_exact(64).all(is_hash)
         || source.canonical_body.is_empty()
         || source.rust.is_empty()
+        || source
+            .bounded_rust
+            .as_ref()
+            .is_some_and(|bounded| bounded.is_empty() || *bounded == source.rust)
         || clone.qualified_interface != "stdlib.to_vec"
     {
         return Err(invalid(
@@ -65,16 +70,16 @@ pub(crate) fn project(source: &ScopedProjector, clone: &PackageCall) -> Result<S
             arguments: (0..6).map(bind).collect(),
         },
     };
-    let mut statements = vec![
-        branch(wrong(1, &source.implementation), vec![fallback]),
-        branch(
+    let mut statements = vec![branch(wrong(1, &source.implementation), vec![fallback])];
+    if source.bounded_rust.is_none() {
+        statements.push(branch(
             E::LogicalNot {
                 operand: Box::new(bind(5)),
             },
             vec![reject()],
-        ),
-        local(6, BodyType::Scalar(ScalarType::U8), byte(4)),
-    ];
+        ));
+    }
+    statements.push(local(6, BodyType::Scalar(ScalarType::U8), byte(4)));
     statements.extend(checked_fields_at(
         &source.field,
         6,
@@ -91,8 +96,13 @@ pub(crate) fn project(source: &ScopedProjector, clone: &PackageCall) -> Result<S
             vec![reject()],
         ),
         branch(wrong(16, &source.canonical_body), vec![reject()]),
-        copy(&source.rust),
     ]);
+    if let Some(bounded) = &source.bounded_rust {
+        statements.push(branch(bind(5), vec![copy(&source.rust)]));
+        statements.push(copy(bounded));
+    } else {
+        statements.push(copy(&source.rust));
+    }
     Ok(ScalarBody {
         callable_kind: Default::default(),
         callable_form: Default::default(),

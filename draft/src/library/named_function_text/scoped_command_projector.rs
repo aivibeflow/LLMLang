@@ -1,10 +1,12 @@
-//! Closed named form for full source emission of one current projector.
+//! Closed named forms for source emission of one current projector.
 use super::source_rewrite::bytes;
 use crate::{
     canonical_ast::{scoped_command_projector::ScopedProjector, DirectCall},
     Result,
 };
 use std::collections::BTreeMap;
+
+pub(super) const BOUNDED_MARKER: &str = "__scoped_projector_bounded_rust";
 
 pub(super) const BYTE_MARKERS: &[&str] = &[
     "__scoped_projector_pin",
@@ -13,6 +15,7 @@ pub(super) const BYTE_MARKERS: &[&str] = &[
     "__scoped_projector_links",
     "__scoped_projector_body",
     "__scoped_projector_rust",
+    BOUNDED_MARKER,
 ];
 
 pub(super) const SOURCE: &str = r#"{
@@ -85,6 +88,24 @@ pub(super) const SOURCE: &str = r#"{
     stdlib::to_vec(b"__scoped_projector_rust")
 }"#;
 
+/// Build the opt-in grammar from the full-only form without changing its bytes.
+pub(super) fn bounded_source() -> &'static str {
+    static BOUNDED_SOURCE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    BOUNDED_SOURCE.get_or_init(|| {
+        let legacy_refusal = "    if !__full {\n        return stdlib::to_vec(b\"\");\n    }\n";
+        let full_tail = "    stdlib::to_vec(b\"__scoped_projector_rust\")\n}";
+        let bounded_tail = concat!(
+            "    if __full {\n        return stdlib::to_vec(b\"__scoped_projector_rust\");\n    }\n",
+            "    stdlib::to_vec(b\"__scoped_projector_bounded_rust\")\n}",
+        );
+        let without_refusal = SOURCE.replacen(legacy_refusal, "", 1);
+        assert_ne!(without_refusal, SOURCE, "missing fixed scoped full-only refusal");
+        let source = without_refusal.replacen(full_tail, bounded_tail, 1);
+        assert_ne!(source, without_refusal, "missing fixed scoped output position");
+        source
+    })
+}
+
 pub(super) fn read(names: &BTreeMap<String, String>) -> Result<ScopedProjector> {
     let data = |marker: &str| bytes(&names[marker]);
     let direct = |marker: &str| DirectCall {
@@ -98,6 +119,10 @@ pub(super) fn read(names: &BTreeMap<String, String>) -> Result<ScopedProjector> 
         canonical_body: data("__scoped_projector_body")?,
         links: data("__scoped_projector_links")?,
         rust: data("__scoped_projector_rust")?,
+        bounded_rust: names
+            .get(BOUNDED_MARKER)
+            .map(|text| bytes(text))
+            .transpose()?,
         fallback: direct("__command_dispatch_provider"),
         field: direct("__root_field_reader"),
     })

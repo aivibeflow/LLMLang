@@ -293,6 +293,13 @@ impl Form {
     }
 
     fn render_other(self, names: &BTreeMap<String, String>) -> String {
+        if matches!(self, Self::CommandScopedProjector)
+            && names.contains_key(scoped_command_projector::BOUNDED_MARKER)
+        {
+            let template = scoped_command_projector::bounded_source()
+                .parse().expect("fixed bounded scoped projector grammar");
+            return render_bindings(template, names).to_string();
+        }
         if matches!(self, Self::LiteralChoice) {
             return render_bindings(self.source().parse().expect("fixed literal choice syntax"), names).to_string();
         }
@@ -1842,14 +1849,18 @@ impl NamedFunctionText {
             return Ok((form, names));
         }
         for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
-            let mut names = BTreeMap::new();
-            if match_tokens(
-                form.source().parse().expect("fixed byte sequence grammar"),
-                tokens.clone(),
-                &mut names,
-            ) && names.values().collect::<BTreeSet<_>>().len() == names.len()
-            {
-                return Ok((form, names));
+            let bounded = matches!(form, Form::CommandScopedProjector)
+                .then(scoped_command_projector::bounded_source);
+            for template in std::iter::once(form.source()).chain(bounded) {
+                let mut names = BTreeMap::new();
+                if match_tokens(
+                    template.parse().expect("fixed byte sequence grammar"),
+                    tokens.clone(),
+                    &mut names,
+                ) && names.values().collect::<BTreeSet<_>>().len() == names.len()
+                {
+                    return Ok((form, names));
+                }
             }
         }
         Err(invalid("unsupported named byte sequence body"))
