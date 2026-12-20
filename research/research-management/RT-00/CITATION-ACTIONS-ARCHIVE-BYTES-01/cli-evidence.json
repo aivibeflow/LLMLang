@@ -1,0 +1,19 @@
+{
+  "controls": {
+    "changed_archive_digest_refused": true,
+    "missing_outcome_refused": true,
+    "switched_run_refused": true
+  },
+  "eligible_total_bytes": 181954,
+  "ended_utc": "2026-12-20T02:40:43+00:00",
+  "exact_bytes": 0,
+  "exact_zip_directory_entries": 0,
+  "gh": "gh version 2.46.0 (2025-01-13 Debian 2.46.0-3)",
+  "metadata_sha256": "1d5b22963a0c136e032a6da9ca276601731b55f47901adf2f782dad7960d156c",
+  "observed_dispositions": {
+    "download_refused": 31
+  },
+  "revision": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "started_utc": "2026-12-20T02:40:38+00:00",
+  "total_artifacts": 31
+}
