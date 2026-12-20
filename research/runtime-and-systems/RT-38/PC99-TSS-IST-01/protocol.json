@@ -1,0 +1,45 @@
+{
+  "baseline": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "checks": {
+    "controls": "Independently decode byte evidence and reject offline available/busy corruption, wrong TSS pointer selection, wrong gate IST and off-by-one hardware-frame position. No artificial interrupts or modified guest state.",
+    "load": "At exact file-backed LTR instruction before and after one step, capture GDTR and TR, GDT descriptor and TSS header. Require an available descriptor before LTR, a busy descriptor after it, a valid live TR matching selector and descriptor, no other descriptor differences, the source TSS base and stack shape, and stable header bytes.",
+    "stack": "On both exact images capture the inert user marker, the actual timer gate, a pre-delivery user step, and actual kernel RSP/frame immediately after linked stub's first push. Require CTR gate selector and IST1, matching cached TR, same context, and RSP equal to aligned IST1 minus 5 frame words and one ordinary dummy word, in exact linked IRQ stack extent."
+  },
+  "criterion": "c3",
+  "id": "RT38-PC99-TSS-IST-01",
+  "inputs": {
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-PC99-TIMER-IRQ-01/check.py": "9edf9fe7d57ea2d6b37452fb39782c0e25ec8e61eb695dcf51c07530804f8079",
+    "SEL4-X64-PC99-TIMER-IRQ-01/evidence.json": "0a07c99573e44254321fd32b26cd0c0a22359b555de85fe9a124c34a21622ddb",
+    "SEL4-X64-PC99-TIMER-IRQ-01/raw-observation.json": "57576b85ec9ea6faa5f09414c25348a41953e1c5dcaab55f25724c4e911a501e",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "limits": "Live single-core Bochs startup and the first observed ordinary APIC timer from inert user loop. No induced faults, guest memory writes, artificial interrupts or physical hardware. Model selection, comprehensive reachability, semantic exclusion and c3 closure remain separate.",
+  "profiles": [
+    "upstream-default",
+    "fastpath-disabled"
+  ],
+  "question": "Does ordinary linked PC99 boot load the expected long-mode TSS descriptor, and does the next observed ordinary user timer use the TSS's IST1 stack for its hardware frame?",
+  "source_blobs": {
+    "include/arch/x86/arch/64/mode/model/statedata.h": "e5f4d8c72a02f3a4a34a00fdd7a3daf13fd73989",
+    "include/arch/x86/arch/64/mode/object/structures.bf": "d24a7d0320c30687f05dcdeefe5a2e21085d65d6",
+    "include/arch/x86/arch/64/mode/object/structures.h": "287820321aebc0e659d3dd4c8eec352259edc650",
+    "include/arch/x86/arch/model/statedata.h": "478c3344ee6a8aaade99b6563316ec4ac659ced1",
+    "include/arch/x86/arch/object/structures.h": "ed54a4df89809708466d2fafd3ea9354df0490b4",
+    "include/plat/pc99/plat/machine.h": "aebcb55106763afedbe80b0cd22ccfd71952f24d",
+    "src/arch/x86/64/kernel/vspace.c": "bab7edd577de747f230a7acbbec7acaefdb7d0f8",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4"
+  },
+  "source_sha256": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "study": "x64-m1-machine-model",
+  "tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

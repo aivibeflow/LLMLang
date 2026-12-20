@@ -142,6 +142,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [TLC comparison for bounded transition state claims](PROOF-OBLIGATION-BENCHMARK/TLC-TRANSITION-STATE.md)
 - [RT-07 exact CPC assumptions and the Logos verdict](RT-07/RT-07-BOUND-CPC-VERDICT.md)
 - [Logos native axiom origins audit](RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md) maps 2,118 exact native axioms to compiled origin modules and records why the standard policy refuses both roots.
+- [Nested construction certificate replay](RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md) checks distinct left and right obligations with identical proof bytes and refuses stale and malformed evidence.
 - [RT-07 — Distinguish CPC declarations from nullary proof aliases](RT-07/RT-07-CPC-NULLARY-ALIAS-BINDING.md)
 - [RT-32 — Deep and shallow fuel correspondence for recursive SPG effects](RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md)
 - [RT-32 VAC-04 durable proof dependency closure](RT-32/RT-32-PDG-PERSISTENCE-2026-11-25.md)

@@ -3789,6 +3789,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 external citation backlog at the integrated research checkpoint](research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md)
   - [RT-00 current research text affected by historical citation gaps](research/research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md)
   - [RT-00 GitHub Actions artifact citation provenance](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md)
+  - [RT-00 exact bytes of cited GitHub Actions archives](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3906,6 +3907,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-038 — The inert generation guard and its returned value](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md)
   - [POB-040 — Measured logical work and ordinary bounded proof projections](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md)
   - [Proof Obligation Benchmark — exact ordinary-route census](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md)
+  - [POB-001 — Bounded sum proof and slice execution](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-001-BOUNDED-SUM.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4001,6 +4003,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 source premises of an Alethe state-construction certificate](research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md)
   - [RT-07 — Source binding of an ordinary iterator-zip certificate](research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md)
   - [RT-07 — Provenance of the pinned Logos verdict's native axioms](research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md)
+  - [Equal proof bytes at distinct nested construction sites](research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4141,12 +4144,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Byte-identical ordinary C shared-library rebuilds after a contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md)
   - [RT-11 — Exact local reuse after an ordinary consumed-contract check](research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md)
   - [RT-11 — Invalidation of a C consumer of an emitted Toolchain header](research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md)
+  - [RT-11 — Native build verification after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
   - [RT-11 — Authorized transport of an exact native build result](research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md)
   - [RT-11 — Exact static archive inputs in ordinary C shared-library actions](research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md)
   - [RT-11 — Exact action result recovery from a copied cache](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md)
+  - [RT-11 — Tool identity in ordinary split-debug deliveries](research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4181,6 +4186,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 Ordinary Toolchain and Git snapshot-mapping boundary](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md)
   - [RT-24 — Recover an exact Toolchain package from tracked Git bytes](research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md)
   - [RT-24 divergent ordinary package recovery](research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md)
+  - [RT-24 ordinary structural histories and exact caller preservation](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md)
+  - [RT-24 interrupted Git and ordinary Toolchain sequencing](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
@@ -4188,6 +4195,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 — Synchronized publication, explicit inheritance and callable dispatch](research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md)
   - [RT-04 — A managed invariant through owned receiver handoff](research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md)
   - [RT-04 nominal managed receiver handoff and caller re-admission](research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md)
+  - [RT-04 — Static invariants across owned receiver providers](research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4200,6 +4208,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Five-byte shared read budget on the native task executor](research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md)
   - [RT-26 native task migration and delegated metric settlement](research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md)
   - [RT-26 cancelled delegated receive and delivery accounting](research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md)
+  - [RT-26 — Timed completion, cancellation and a live pipe across movable cleanup](research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4267,12 +4276,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 boot-time XSAVE admission on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md)
   - [RT-38 local APIC timer entry and IRETQ on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md)
   - [RT-38 PC99 SYSCALL and SYSRETQ flags and selectors](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md)
+  - [PC99 task-state segment load and timer stack selection](research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
   - [RT-38 — Queue-head decision after ready-priority selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md)
   - [RT-38 — Compose ready priority and queue-head selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md)
   - [RT-38 actual singleton queue and TCB state during PC99 Yield](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md)
+  - [PC99 Yield with two same-priority thread control blocks](research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)

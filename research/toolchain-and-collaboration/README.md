@@ -5,6 +5,8 @@
 - [RT-19 persistent store benchmark](RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md) records paired local recovery times while checking exact recovered package files.
 - [RT-11 selected static archive identity](RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md) checks selected archive bytes, the linked result and the refused missing input.
 - [RT-11 generated-header invalidation](RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md) distinguishes exact produced header bytes from downstream filesystem-triggered compilation.
+- [Consumed-state build verification replay](RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md) distinguishes fresh proof work, warm verdict reuse and native recompilation after changing the consumed contract.
+- [Split-debug action identity replay](RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md) isolates the selected objcopy tool on matched pre-split ELF bytes, including executable and debug companion differences.
 - [RT-11 action result backup recovery](RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md) checks exact output closure, refusal and authorized restoration.
 - [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
 - [RT-11 verified consumed-action reuse](RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md) measures exact local hits and changed-premise rebuilds after ordinary verification.
@@ -65,6 +67,8 @@ This direction groups related research studies without changing their RT identif
 - [RT-24 effective merge attributes](RT-24/RT-24-EFFECTIVE-MERGE-ATTRIBUTES-2026-11-25.md) distinguishes the tracked fallback, effective Git rule and whole-graph outcome.
 - [RT-24 team Git workflow](RT-24/RT-24-TEAM-GIT-WORKFLOW-2026-11-25.md) documents candidate inspection, recovery and publication boundaries.
 - [Divergent ordinary package replay](RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md) extends the same archived history to exact Git and SPG snapshots, rejects crossed mappings and confirms merge conflicts in both tip orders.
+- [Ordinary structural histories replay](RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md) compares duplicate, split and merge bindings and the namespace refusal against the archived interruption model.
+- [Ordinary composition interruption replay](RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md) reproduces both persisted orderings of Git and Toolchain across actual daemon losses on two fixed histories.
 - [RT-24 merge validation audit replay](RT-24/RT-24-MERGE-VALIDATION-AUDIT-REPLAY-2026-11-25.md) checks exact validation decisions across equal candidate results.
 - [RT-27 Git journal compaction](RT-27/RT-27-GIT-JOURNAL-COMPACTION-2026-11-25.md) checks exact logical deletion and index recovery from Git.
 - [Closed Git representation](RT-27/RT-27-GIT-CLOSED-REPRESENTATION-2026-11-25.md) compares packed records, per-object Git paths and external KV with the same closed roots.

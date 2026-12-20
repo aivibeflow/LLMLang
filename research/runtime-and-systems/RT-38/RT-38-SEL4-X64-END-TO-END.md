@@ -29,6 +29,10 @@ The [pinned PC99 build audit](RT-38-SEL4-X64-BUILD-SCOPE.md) checks the actual d
 The [CSpec preprocessing audit](RT-38-SEL4-X64-CSPEC-INPUT.md) runs the exact l4v preprocessor target for default and one-domain PC99 and checks the generated C against direct CMake builds.
 The [PC99 singleton scheduler queue replay](RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md) checks all current-domain queue headers and the selected TCB at five linked stops on both upstream images. The observation covers one runnable thread.
 
+The [PC99 TSS and interrupt stack replay](PC99-TSS-IST-01/REPORT.md) checks linked task-register setup and independently binds an APIC timer frame to the live IST1 stack on both original kernels.
+
+The [PC99 two-thread FIFO replay](PC99-TWO-READY-QUEUE-01/REPORT.md) observes a handoff between two distinct runnable TCBs on a separately built BootInfo-capacity profile. Both original profiles reached ordinary fixture refusal because their BootInfo descriptors supplied no non-device range. The replay retains the distinct configuration identities.
+
 The [kernel configuration theory replay](RT-38-SEL4-X64-KERNEL-CONFIG.md) checks three fresh profiles and shows a stale domain count when the same direct Makefile target is reused without refreshing its configuration inputs.
 The [bitfield definition replay](RT-38-SEL4-X64-BITFIELD-DEFS.md) generates three exact prerequisite theories and records where the complete build requires the Isabelle-generated UMM artifact.
 

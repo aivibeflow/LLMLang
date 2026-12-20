@@ -30,6 +30,7 @@ The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATI
 [External citation backlog](research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md) binds 59 new targets to affected text, records four transport failures and checks references to five historical source replacements.
 [Historical citation reconciliation](research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md) maps all 1,308 current rendered request URLs to four dated observations and preserves affected sources after moves or edits.
 [Actions artifact provenance review](research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md) checks the exact run association and current metadata for all 31 cited artifact redirects in the defined cohort.
+[Actions archive byte replay](research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md) verifies exact digests for the 31 cited archives through the connector file handoff after the CLI route fails.
 
 The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) records the current decision baseline for this research snapshot and separates adopted rules from outstanding validation.
 

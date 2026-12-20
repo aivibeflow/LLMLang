@@ -31,7 +31,10 @@ This direction groups related research studies without changing their RT identif
 - [RT-38 PC99 two-node startup](RT-38/RT-38-X64-PC99-SMP-STARTUP.md) matches the observed AP boot and lock instructions against the exact linked image.
 - [RT-38 PC99 proof launcher preflight](RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md) checks explicit target and environment selection for the pinned session launcher.
 - [RT-38 PC99 syscall return flags](RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md) checks exact saved and restored architectural state against independently decoded observations.
+- [PC99 TSS and interrupt stack replay](RT-38/PC99-TSS-IST-01/REPORT.md) checks linked task-register setup and independently binds an APIC timer frame to the live IST1 stack on both original kernels.
 - [PC99 singleton queue replay](RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md) checks the exact ready queue bank and selected TCB in each upstream image. Multiple ready threads and LLMLang source correspondence remain open.
+- [PC99 two-thread scheduler replay](RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md) records the prerequisite refusal on the original kernels and FIFO handoff on the separately configured BootInfo profile.
+- [Movable pipe cleanup replay](RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md) checks actual pending state, independent sibling settlement and the accepted late cancel request that still yields a completed result.
 
 ## Studies
 

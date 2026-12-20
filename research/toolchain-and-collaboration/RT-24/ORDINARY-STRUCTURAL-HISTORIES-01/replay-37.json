@@ -1,0 +1,3469 @@
+{
+  "archive": {
+    "independent_duplicate": {
+      "history": {
+        "after": {
+          "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+          "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+          "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+        },
+        "before": {
+          "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+          "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+          "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+        },
+        "matches": [
+          {
+            "explicit_lineage": [
+              0
+            ],
+            "scoped_slot": [
+              0
+            ],
+            "stable_entity": [
+              0
+            ],
+            "value_only": [
+              0,
+              1
+            ]
+          }
+        ],
+        "user_lineage": [
+          [
+            0,
+            0
+          ]
+        ],
+        "value_count_after": 1
+      },
+      "policies": {
+        "explicit_lineage": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+                "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+                "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+                "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+                "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unchanged_pin",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+            },
+            "history": "independent_duplicate",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+            "operation": "preserve:independent_duplicate:explicit_lineage",
+            "policy": "explicit_lineage",
+            "previous_mapping_revision": "95ac342f05487a7dfa08b91166c3b1c36b64c846b69e72bbbe5f21ddbcd768c2"
+          }
+        },
+        "scoped_slot": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+                "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+                "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+                "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+                "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unchanged_pin",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+            },
+            "history": "independent_duplicate",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+            "operation": "preserve:independent_duplicate:scoped_slot",
+            "policy": "scoped_slot",
+            "previous_mapping_revision": "22d498d2ab4eaeb5685a71498024966046f1d25084e78f8c9f7268429551c5d6"
+          }
+        },
+        "stable_entity": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+                "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+                "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+                "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+                "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+                "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+                "status": "committed",
+                "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unchanged_pin",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+            },
+            "history": "independent_duplicate",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+            "operation": "preserve:independent_duplicate:stable_entity",
+            "policy": "stable_entity",
+            "previous_mapping_revision": "7297d04fc57d94070affe0b682b31f98c3a39eb7ffc9635421b54571e9baf3c4"
+          }
+        }
+      }
+    },
+    "merge": {
+      "history": {
+        "after": {
+          "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+          "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+          "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+        },
+        "before": {
+          "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+          "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+          "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+        },
+        "matches": [
+          {
+            "explicit_lineage": [
+              0
+            ],
+            "scoped_slot": [],
+            "stable_entity": [],
+            "value_only": []
+          },
+          {
+            "explicit_lineage": [
+              0
+            ],
+            "scoped_slot": [],
+            "stable_entity": [],
+            "value_only": []
+          }
+        ],
+        "user_lineage": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "value_count_after": 1
+      },
+      "policies": {
+        "explicit_lineage": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+                "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+                "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+                "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+                "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+                "old_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+                "preserved_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "compatibility_required",
+                "selected_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+                "target": "consumer-0:direct-target"
+              },
+              {
+                "call_site": "consumer-1:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+                "old_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+                "preserved_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "compatibility_required",
+                "selected_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+                "target": "consumer-1:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+            },
+            "history": "merge",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+            "operation": "preserve:merge:explicit_lineage",
+            "policy": "explicit_lineage",
+            "previous_mapping_revision": "8e970bf59aeb6d21545452d8f5b08dc7f836a9580aea207ecd729098ce8bd7df"
+          }
+        },
+        "scoped_slot": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+                "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+                "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+                "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+                "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [],
+                "old_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+                "old_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+                "preserved_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+                "target": "consumer-0:direct-target"
+              },
+              {
+                "call_site": "consumer-1:invoke",
+                "continuations": [],
+                "old_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+                "old_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+                "preserved_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+                "target": "consumer-1:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+            },
+            "history": "merge",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+            "operation": "preserve:merge:scoped_slot",
+            "policy": "scoped_slot",
+            "previous_mapping_revision": "8ee9f083d23717c86bf0e0fd2606183701612a3d5dcff33aca9c3f852df389c4"
+          }
+        },
+        "stable_entity": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+                "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+                "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+                "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+                "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+                "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+                "status": "committed",
+                "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [],
+                "old_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+                "old_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+                "preserved_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+                "target": "consumer-0:direct-target"
+              },
+              {
+                "call_site": "consumer-1:invoke",
+                "continuations": [],
+                "old_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+                "old_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+                "preserved_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+                "target": "consumer-1:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+            },
+            "history": "merge",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+            "operation": "preserve:merge:stable_entity",
+            "policy": "stable_entity",
+            "previous_mapping_revision": "2e88d8ffd5d92ece1d0a3b1e86daf8efd17ef68fd6ee3fba5c4cb75e79313462"
+          }
+        }
+      }
+    },
+    "scoped_move": {
+      "history": {
+        "after": {
+          "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+          "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+          "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+        },
+        "before": {
+          "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+          "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+          "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+        },
+        "matches": [
+          {
+            "explicit_lineage": [
+              0
+            ],
+            "scoped_slot": [],
+            "stable_entity": [
+              0
+            ],
+            "value_only": [
+              0
+            ]
+          }
+        ],
+        "user_lineage": [
+          [
+            0,
+            0
+          ]
+        ],
+        "value_count_after": 1
+      },
+      "policies": {
+        "explicit_lineage": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+                "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+                "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+                "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+                "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "authority_required",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+            },
+            "history": "scoped_move",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+            "operation": "preserve:scoped_move:explicit_lineage",
+            "policy": "explicit_lineage",
+            "previous_mapping_revision": "346e6dff184d843bb77255c35ae016eeb5ba531e749dd73b70311bcb2d125028"
+          }
+        },
+        "scoped_slot": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+                "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+                "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+                "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+                "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+            },
+            "history": "scoped_move",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+            "operation": "preserve:scoped_move:scoped_slot",
+            "policy": "scoped_slot",
+            "previous_mapping_revision": "97aa3492e8af348da1efda54a7f566384eeec52eed16094b996565f884a82856"
+          }
+        },
+        "stable_entity": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+                "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+                "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+                "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+                "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+                "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+                "status": "committed",
+                "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0
+                ],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "authority_required",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+            },
+            "history": "scoped_move",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+            "operation": "preserve:scoped_move:stable_entity",
+            "policy": "stable_entity",
+            "previous_mapping_revision": "12c99192ed7608a10f158c8c757570cbafdab720d24c537b47f0d1a6c598c468"
+          }
+        }
+      }
+    },
+    "split": {
+      "history": {
+        "after": {
+          "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+          "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+          "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+        },
+        "before": {
+          "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+          "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+          "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+        },
+        "matches": [
+          {
+            "explicit_lineage": [
+              0,
+              1
+            ],
+            "scoped_slot": [],
+            "stable_entity": [],
+            "value_only": []
+          }
+        ],
+        "user_lineage": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "value_count_after": 2
+      },
+      "policies": {
+        "explicit_lineage": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+                "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+                "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+                "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+                "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [
+                  0,
+                  1
+                ],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "multiple_successors",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+            },
+            "history": "split",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+            "operation": "preserve:split:explicit_lineage",
+            "policy": "explicit_lineage",
+            "previous_mapping_revision": "b2a916158c4abae0fb0c4c00b7069eaef4e1720e94f8cafb22a7a0a87bf3475b"
+          }
+        },
+        "scoped_slot": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+                "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+                "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+                "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+                "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+            },
+            "history": "split",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+            "operation": "preserve:split:scoped_slot",
+            "policy": "scoped_slot",
+            "previous_mapping_revision": "351ec201d8fa6cb4d107dc24dc898b6ae024d959f3fe6766f9a10a966c174729"
+          }
+        },
+        "stable_entity": {
+          "exits": {
+            "finalized": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": true
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+                "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+              },
+              "repeat_identical": true
+            },
+            "partial_export": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": false,
+                "result_recorded": false
+              },
+              "fresh_clone": true,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+                "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+              },
+              "repeat_identical": true
+            },
+            "prepared": {
+              "checkpoint": {
+                "git_published": false,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+                "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+              },
+              "repeat_identical": true
+            },
+            "published": {
+              "checkpoint": {
+                "git_published": true,
+                "prepared": true,
+                "result_recorded": false
+              },
+              "fresh_clone": false,
+              "process_exit": 37,
+              "recovered": {
+                "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+                "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+                "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+                "status": "committed",
+                "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+              },
+              "repeat_identical": true
+            }
+          },
+          "mapping": {
+            "before": {
+              "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+            },
+            "callers": [
+              {
+                "call_site": "consumer-0:invoke",
+                "continuations": [],
+                "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+                "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+                "retarget_proposal": "unresolved",
+                "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+                "target": "consumer-0:direct-target"
+              }
+            ],
+            "candidate": {
+              "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+            },
+            "history": "split",
+            "intent": "preserve_existing_callers",
+            "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+            "operation": "preserve:split:stable_entity",
+            "policy": "stable_entity",
+            "previous_mapping_revision": "e4a3c67673e2cbad04ee41020acdfae915375cd7a6a0f74397cf388c8fc1e1e8"
+          }
+        }
+      }
+    }
+  },
+  "baseline": "e021792caf17a37c5006d9309cae531a00cdcd77",
+  "commit_workspace_fields": [
+    "expected_revision",
+    "run_process_cases",
+    "workspace_id"
+  ],
+  "experiment": "ORDINARY-STRUCTURAL-HISTORIES-01",
+  "foreign_namespace_refusal": {
+    "code": "ValidationFailed",
+    "message": "export must belong to the package namespace"
+  },
+  "git": "git version 2.56.1",
+  "histories": {
+    "independent_duplicate": [
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 496,
+            "sha256": "a21130f34335bd7698c40d9cd5f20accf4d2e675189f5917e975f4aafdac5bb9"
+          },
+          "bindings.index.json": {
+            "bytes": 142,
+            "sha256": "b5f35371bc425fc5cf906a2a1c82d26916dcb1c359ad333b5503235a63f2f3a4"
+          },
+          "bindings.json": {
+            "bytes": 529,
+            "sha256": "4bd78f04eb03dd02c78fddb475219b72abd52b3f2046576475bd6f0714a0537f"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 207,
+            "sha256": "5ea8a880f850748a0fd92cc36cf41cabd7c8445c7bdb34cb76a49897ba18e366"
+          },
+          "contract_rules.index.json": {
+            "bytes": 71,
+            "sha256": "0bf8bc0095d6334ec504ed412520cbd87a0b2b27e677cebb5c243898341a2deb"
+          },
+          "contract_rules.json": {
+            "bytes": 225,
+            "sha256": "2bf1f2d1c350dc717768d1e1685580d3ce33784ed83d6113829b627cafdde094"
+          },
+          "contracts.dump": {
+            "bytes": 244,
+            "sha256": "0728ed57530f8ee85af288d91906a6b2dcf7d234e66b8ca36b94bd3bb4f4c298"
+          },
+          "contracts.index.json": {
+            "bytes": 142,
+            "sha256": "be97aa236915af77bef34d6480af49829a70ce63138af05d853fb0e9fab5b81b"
+          },
+          "contracts.json": {
+            "bytes": 225,
+            "sha256": "e225a58ee61055afffb1267e2c5c1b6ca30cc0ca7cc84ff3473a8248e1842cf3"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 608,
+            "sha256": "49ef688e41aec77933e639cb49f3793ac3c6cb5f0e5481d227424bc5899c13db"
+          },
+          "functions.index.json": {
+            "bytes": 142,
+            "sha256": "cb746800faf2af85cd16db920ea5c6ea2e0c7f8d00463729758c17d57bb4c113"
+          },
+          "functions.json": {
+            "bytes": 771,
+            "sha256": "218c679b21e0b5c870df6745309be20bab870c49fabcff658b0092a4d7ef2c4b"
+          },
+          "interfaces.dump": {
+            "bytes": 372,
+            "sha256": "4c02e6274467b74b3e82479ddcfc25fc460278c0c15537bbb90f9190a321d2f9"
+          },
+          "interfaces.index.json": {
+            "bytes": 142,
+            "sha256": "f15d003ebfada46c485d6673fbc056c9ac0bded47b547728b67cb024eed9ccdc"
+          },
+          "interfaces.json": {
+            "bytes": 383,
+            "sha256": "31715be300f5d08d3a5049b9cb61c60c03b572d6aefe180adb750f0909723935"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "cca0454f57bfc02a5786dff64ba1ad9932b7f4078dd98968a411bb6753b4a602"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 1568,
+            "sha256": "e837f43220f99ac59573c6e07e17389e2d4ce9ffba14457f4ad23f70ce7fb299"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 356,
+            "sha256": "2f6acc108842d57c3e9f6130dccd9b590ef2ab2a3b02e145f3cc7e33c6148742"
+          },
+          "verification_obligations.json": {
+            "bytes": 1813,
+            "sha256": "65218b00cabfbc20919fdfb039d116c4142dda35590132df0d12b56510e22f11"
+          },
+          "verification_runs.dump": {
+            "bytes": 2716,
+            "sha256": "050b4ac2c87100f85609bb029a899514013ff40e643e353979b7b880ec48c922"
+          },
+          "verification_runs.index.json": {
+            "bytes": 716,
+            "sha256": "835cec531f18addac79de7d545ca96ca46b34ec7579f47e5c5122f6d136bd56b"
+          },
+          "verification_runs.json": {
+            "bytes": 3013,
+            "sha256": "eab08c52e5f1da69b3e06e9a9eae3dbe66681326b93f55b77bcf78b92457c51f"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "c5a83c64623d93465828ee9a69fe01f58f2d66f6d5e699ca5e14dc7c27f992ef"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "4da3d5241ec6dd483fef5c652fc1c2965d1947694236772bc8c497f3944ff2a9"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "35775e53e7002849b9fd25257d7e0d88fdc98a9bfeb315a76bff0bcca3e1ff0c"
+          }
+        },
+        "generation": {
+          "commit": "0bc309642f54207ff2a81ea0ec057ff182e4008e",
+          "name": "initial",
+          "tree": "109853ad01c20a926a22fea4956a8726d511b41f"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            }
+          },
+          "snapshot": "0bc70d70a473cfb043698f0c12cdf4ea6c77b77375c4430808da2eddd1b62fb6",
+          "version": "1.0.0"
+        },
+        "recovered": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            }
+          },
+          "snapshot": "0bc70d70a473cfb043698f0c12cdf4ea6c77b77375c4430808da2eddd1b62fb6",
+          "version": "1.0.0"
+        },
+        "verified": "VERIFIED"
+      },
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 740,
+            "sha256": "ab4bad8118e50d25588985c2f99d94defd0e088e506aa9963b9b4df923d831f9"
+          },
+          "bindings.index.json": {
+            "bytes": 213,
+            "sha256": "21c5b7fd1379ff0c5dee03eaac7723f4ebb98ffe7117f93ece2a27f70944c4d2"
+          },
+          "bindings.json": {
+            "bytes": 792,
+            "sha256": "f218c6a2ed403a794660fbd7bfa8ac5326d6b1178425bfb0d25e125d39075051"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 207,
+            "sha256": "5ea8a880f850748a0fd92cc36cf41cabd7c8445c7bdb34cb76a49897ba18e366"
+          },
+          "contract_rules.index.json": {
+            "bytes": 71,
+            "sha256": "0bf8bc0095d6334ec504ed412520cbd87a0b2b27e677cebb5c243898341a2deb"
+          },
+          "contract_rules.json": {
+            "bytes": 225,
+            "sha256": "2bf1f2d1c350dc717768d1e1685580d3ce33784ed83d6113829b627cafdde094"
+          },
+          "contracts.dump": {
+            "bytes": 244,
+            "sha256": "0728ed57530f8ee85af288d91906a6b2dcf7d234e66b8ca36b94bd3bb4f4c298"
+          },
+          "contracts.index.json": {
+            "bytes": 142,
+            "sha256": "be97aa236915af77bef34d6480af49829a70ce63138af05d853fb0e9fab5b81b"
+          },
+          "contracts.json": {
+            "bytes": 225,
+            "sha256": "e225a58ee61055afffb1267e2c5c1b6ca30cc0ca7cc84ff3473a8248e1842cf3"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 608,
+            "sha256": "49ef688e41aec77933e639cb49f3793ac3c6cb5f0e5481d227424bc5899c13db"
+          },
+          "functions.index.json": {
+            "bytes": 142,
+            "sha256": "cb746800faf2af85cd16db920ea5c6ea2e0c7f8d00463729758c17d57bb4c113"
+          },
+          "functions.json": {
+            "bytes": 771,
+            "sha256": "218c679b21e0b5c870df6745309be20bab870c49fabcff658b0092a4d7ef2c4b"
+          },
+          "interfaces.dump": {
+            "bytes": 556,
+            "sha256": "c3025ef86a691c0c1ce4b80fb40b49d8943d1d2503ee1abba9cc13b92b19a60e"
+          },
+          "interfaces.index.json": {
+            "bytes": 213,
+            "sha256": "1999c6e56ad5d46a9c18410c3db9380214bcaab53272aa5f16d377ec128db781"
+          },
+          "interfaces.json": {
+            "bytes": 575,
+            "sha256": "a47b3f5b03e0a9214bc93d14378bfa104e82ef6f7122fb5362dc149e979769ef"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "c099dc337507f408e8927798eaab54956e37d338d8a4ee1b19bb974a77ed3a86"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 1894,
+            "sha256": "eae0ef422b0bca67121cfe723e6d8abe94c720e02985bf301824acee866b3ab0"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 428,
+            "sha256": "17054c8fac8dfbd976767da462785be0e29179f87abb72cfbd13a4d30486fd8d"
+          },
+          "verification_obligations.json": {
+            "bytes": 2192,
+            "sha256": "2782e4651637b8520c7a7d365473ab3745da2976b7c0fe9ac23610a4e78b02ca"
+          },
+          "verification_runs.dump": {
+            "bytes": 3260,
+            "sha256": "4de759f31a6e0940a5a0457052ce1d20e9c7139b2a9014649160ad5bf71e8df9"
+          },
+          "verification_runs.index.json": {
+            "bytes": 860,
+            "sha256": "098a9cb84d5213f4e13ff822bf742dc906b9748c9902254fded0afb204edee95"
+          },
+          "verification_runs.json": {
+            "bytes": 3615,
+            "sha256": "cb3ddd53957ffc4a289be774054a4ffd927637500e52963ec1d0f6eb16ff055f"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "2852d9be6653c0dbbb0971358302e4cd9529f1249cd1525168c941466b2a1d7b"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "f2ac2a7bcea2728dc4ffec989e8f29455b4cdc67f96c8a7b7ebd14565970bba0"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "6bc0f2c55a20a470142131dc9dd3300fdcd35d87b3f12f5639705e6bd1f6e34c"
+          }
+        },
+        "generation": {
+          "commit": "a9998879dd241bcccbe75a09cab057dad873da42",
+          "name": "duplicate",
+          "tree": "f4176255e95e53ba14f7c025ecd4f95684126b75"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            },
+            "public_b": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "27f05736a2ccdf144a5889463bed83a4ea950e7a85952a062e93917a163b15e7"
+            }
+          },
+          "snapshot": "9681a2cfbb365405075d27cca087bcb54343c2c1c5f97165a52c132f2ab05031",
+          "version": "1.1.0"
+        },
+        "recovered": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            },
+            "public_b": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "27f05736a2ccdf144a5889463bed83a4ea950e7a85952a062e93917a163b15e7"
+            }
+          },
+          "snapshot": "9681a2cfbb365405075d27cca087bcb54343c2c1c5f97165a52c132f2ab05031",
+          "version": "1.1.0"
+        },
+        "verified": "VERIFIED"
+      }
+    ],
+    "merge": [
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 1228,
+            "sha256": "314b81a57b00f0acc962e1a197c1106406c42ab5723cc397477930aa7c35c376"
+          },
+          "bindings.index.json": {
+            "bytes": 355,
+            "sha256": "1a5ae4ecc293b09ee101e175bb5e4399bd78f818a0ce8ba8b618b5ace6d02609"
+          },
+          "bindings.json": {
+            "bytes": 1318,
+            "sha256": "de1b5cfae83fb3462f17f7fa6b44155e0d2b56ba1c3b9dbfe1e7a19276b6304b"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 605,
+            "sha256": "29b331ae5e5659aebebe1a42fa46989d1a00f4a61064ea0db10a9b3ac7295c99"
+          },
+          "contract_rules.index.json": {
+            "bytes": 213,
+            "sha256": "186863d8d526464e627b7364935142a774596c530c1c825ca61c38a0f248191d"
+          },
+          "contract_rules.json": {
+            "bytes": 669,
+            "sha256": "b3e777eb5f5cc7ee93b02a1d32674c46d6e8c2042c5dfd4a9b75028792a935ac"
+          },
+          "contracts.dump": {
+            "bytes": 480,
+            "sha256": "34bc6d091070f5c3d880b4bcbb9ffc13adbad8011f7eceb7116699dbd1c52b69"
+          },
+          "contracts.index.json": {
+            "bytes": 284,
+            "sha256": "79c10744afee26a7aa4fd9291ff43dcf0d007efd3ee651cf70cf8f91b4333eb0"
+          },
+          "contracts.json": {
+            "bytes": 447,
+            "sha256": "024d79fe39a5ea345d40fbab29c00e1eee73a0392ca8c6e01e8bb38fc4e26d63"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 1808,
+            "sha256": "39f616bf5e28ad9a01359ead256d8f4a9f92c55c1da937b6ac26d6ba8787b2fd"
+          },
+          "functions.index.json": {
+            "bytes": 428,
+            "sha256": "85f88c340c6c0d2ce99efc5764e49069bf4fd0fa8a8494d54c8c7c56981c71ab"
+          },
+          "functions.json": {
+            "bytes": 2307,
+            "sha256": "11238fb571025c297c2b29d0a9da0e86592e780e2aa549b639db9026a4733ffe"
+          },
+          "interfaces.dump": {
+            "bytes": 1118,
+            "sha256": "668a691a751864e5ac96019c725d7a670b60305fa9f45b50cd0e2ca88b918221"
+          },
+          "interfaces.index.json": {
+            "bytes": 426,
+            "sha256": "672270a1987a3cff0482a1283d86fe44cb5318d2d4f220dd06347e592e2e2d35"
+          },
+          "interfaces.json": {
+            "bytes": 1161,
+            "sha256": "1fdfbae27f542abde59dde41db1d9f24a11fb140bb63f38935db33f04f3e4f3e"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "81cfd82da22143338ffc84c35a100f5afac0396bf5b80f1777a092505f90f865"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 4365,
+            "sha256": "5ffe1f75c04d25d2f30371e693f8573cae9b8ec1068bed7ed838ca2ff398c7c9"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 1004,
+            "sha256": "2e258ff8da9537147c66c1e969ef6a0ff5c5b34c2adeff7f207fa0cd0a7c2dc7"
+          },
+          "verification_obligations.json": {
+            "bytes": 5054,
+            "sha256": "5fa7afe49e258a061f5cd58be7954cd458d64174e4fa7ba84b0e39357d0b22b1"
+          },
+          "verification_runs.dump": {
+            "bytes": 7596,
+            "sha256": "0fb4afb9345d4f66c2ca968f290ec21f6cb65b824c58b123be517f8ab9c36e0a"
+          },
+          "verification_runs.index.json": {
+            "bytes": 2012,
+            "sha256": "6bbcbebf922e6801a2d5a10728d07ab868a617de3638f00b2d66105f84e760ba"
+          },
+          "verification_runs.json": {
+            "bytes": 8431,
+            "sha256": "1fc1a7b7a4ced54d90dca17e3237c4e99ca7b7128aa6e56e8085abe33911bd6e"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "c0590b922ac79f9a278dd9daac66440179c6695e5d2e17964c2731fc11b302ae"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "7478ebd27acb7506a7b1856e8dc826d00931799cedb984abe325b8b87b9704f9"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "1f61cb5d3781ed7a5a419280db10c9059f0501e48c483f946a04d78f728e6db8"
+          }
+        },
+        "generation": {
+          "commit": "1ebd255ec4accb8b575e4fae442e8705b393f7a8",
+          "name": "merge_before",
+          "tree": "5f0d14b94aa893f84a5061b046eebef38c68ff94"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+              "callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            },
+            "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563": {
+              "callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+              "required_contract_hash": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+            }
+          },
+          "selected": {
+            "public_legacy": {
+              "canonicalBody": "{ return 43; }",
+              "implementation": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "interface": "cfc90f96f7786d254d4e0ac278db9b9a17295b38af4942f422a8471896e3f2fd"
+            },
+            "public_modern": {
+              "canonicalBody": "{ return 44; }",
+              "implementation": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "interface": "618634c364547c9ba3cee8260f8e284e2a540311b3c8a84ad002ffc21032bf0e"
+            }
+          },
+          "snapshot": "69ecf4606f96ecc69a236315ee8cf4e5120b537072fd89928632b98d734be932",
+          "version": "2.1.0"
+        },
+        "recovered": {
+          "callers": {
+            "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+              "callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            },
+            "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563": {
+              "callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+              "required_contract_hash": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+            }
+          },
+          "selected": {
+            "public_legacy": {
+              "canonicalBody": "{ return 43; }",
+              "implementation": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "interface": "cfc90f96f7786d254d4e0ac278db9b9a17295b38af4942f422a8471896e3f2fd"
+            },
+            "public_modern": {
+              "canonicalBody": "{ return 44; }",
+              "implementation": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "interface": "618634c364547c9ba3cee8260f8e284e2a540311b3c8a84ad002ffc21032bf0e"
+            }
+          },
+          "snapshot": "69ecf4606f96ecc69a236315ee8cf4e5120b537072fd89928632b98d734be932",
+          "version": "2.1.0"
+        },
+        "verified": "VERIFIED"
+      },
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 984,
+            "sha256": "140ea2156d81ea6f99df3837a32a7a982561f57da6a02184a5df7154e95cfd84"
+          },
+          "bindings.index.json": {
+            "bytes": 284,
+            "sha256": "d59be523acf656d634618700d5a1df2ed86feddb6d26e21c74acb987079c523c"
+          },
+          "bindings.json": {
+            "bytes": 1055,
+            "sha256": "8c1291c4893ae202990d07d502d90fd6ecfbfb79e39687b8c20a7b2476d1c479"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 804,
+            "sha256": "e3ffcc48df3ba2c6f6eb96a058c4b28fe14f89d6b0d20bd2b8b837cf79a6abc0"
+          },
+          "contract_rules.index.json": {
+            "bytes": 284,
+            "sha256": "20de4d1a357c839f3cf6902e06f30d1bd446329aa5ba9dd952efd341b25b205c"
+          },
+          "contract_rules.json": {
+            "bytes": 891,
+            "sha256": "b4671aba8d598bdef5a0de1eeb0cd8426e925b9d87df16cc1caa0aaea683a093"
+          },
+          "contracts.dump": {
+            "bytes": 598,
+            "sha256": "c9be31cfd8e8031a39723d37b8babb53ccaad1b5c2caf5b5d968a8510da4ab36"
+          },
+          "contracts.index.json": {
+            "bytes": 355,
+            "sha256": "265912e1d224d058efb54d157504444bc18dc532a4d272843b7d87d0b780afc8"
+          },
+          "contracts.json": {
+            "bytes": 558,
+            "sha256": "036c91e5afad31b1a40f014ad16fb1c8295fc6bd3b22c3045f6c57b9e267eb92"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 2068,
+            "sha256": "24ad2920bd3ce55818a1693986b61e3e6fd10d6d62b8a2a00b3976653c85468a"
+          },
+          "functions.index.json": {
+            "bytes": 500,
+            "sha256": "3173c846e76881eb10709019546caa47993b2daf0aa75ba40ac64aee8fea1b8a"
+          },
+          "functions.json": {
+            "bytes": 2620,
+            "sha256": "d85634caa6bc0bd85f73ceb020e09bfa395c91200ebe7909b675389fc2da37ac"
+          },
+          "interfaces.dump": {
+            "bytes": 1307,
+            "sha256": "3b665a390f3252fa22add217036b194b1afc6d726fcdb021dfb54d5c0751ce11"
+          },
+          "interfaces.index.json": {
+            "bytes": 498,
+            "sha256": "4eefb390d90159cd01c5bb0102c0b1aa670f73705c9a3e7c14229ddd5b5dd5ec"
+          },
+          "interfaces.json": {
+            "bytes": 1358,
+            "sha256": "662c0c7ac2d3f6b8279a5c252526f19f94c9783e47f30f063e2be5929590723a"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "e8298a33b383493980d876b400a5fb0fec73b8c1237db641ef44ddbc0adb694c"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 4295,
+            "sha256": "ab09e315cafb0d8bf209ceaefe5afeb043a977baec522876564f7e067e53df7a"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 1004,
+            "sha256": "fa8dd60a87d9a4de033ebc098b86c62c3d6898993aca79ebb9d9c944b2148595"
+          },
+          "verification_obligations.json": {
+            "bytes": 4965,
+            "sha256": "b7d5ba512d5bd304b11ebf4c8c00b5a0782b670eb7ec3c9f85f85bac7ddd010e"
+          },
+          "verification_runs.dump": {
+            "bytes": 7596,
+            "sha256": "ad1357c73e7c22e72613f465269a1534b112fb06a6db48955e4adb063f9495e7"
+          },
+          "verification_runs.index.json": {
+            "bytes": 2012,
+            "sha256": "610a8f714ad916a3db1bbc97c8ed6d0d582bba0932ef029b8782c78186e8088d"
+          },
+          "verification_runs.json": {
+            "bytes": 8431,
+            "sha256": "6748d4bdc1baee3c70b6745c0728d454cd9c73e4a784884a8507168e41a65979"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "9b28129ae157ce3ab46a33a2ba3b45428a3bc535cafc9a52fca6405e76a94ab4"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "70a057bc33be3eb78a6d29fcc71af720422f161d7bda8770d9c0506289b54e8a"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "819b88661fd13c959f1edc2eab69a6861a2ec170ec0d2fefdc840b58eae52f1f"
+          }
+        },
+        "generation": {
+          "commit": "f77b1d9659e36e290409d2cddd87b27d3bb3554f",
+          "name": "merge",
+          "tree": "b7cce398040a36dcecde27e1de3f8890e241764d"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+              "callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            },
+            "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563": {
+              "callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+              "required_contract_hash": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+            }
+          },
+          "selected": {
+            "public_joined": {
+              "canonicalBody": "{ return 45; }",
+              "implementation": "5e3c65039e26335788c61874431e4287aa968808121ac504eb59217073773212",
+              "interface": "4e34c80e33d921042da4ee6e84b44a291295f09eca9a206eccde5a0da7f64d8f"
+            }
+          },
+          "snapshot": "42fcfe0f795e9c41798f3e59ee69fea965e3645ef3af90b4d8335ed42ca01a03",
+          "version": "3.0.0"
+        },
+        "recovered": {
+          "callers": {
+            "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+              "callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            },
+            "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563": {
+              "callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+              "required_contract_hash": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+            }
+          },
+          "selected": {
+            "public_joined": {
+              "canonicalBody": "{ return 45; }",
+              "implementation": "5e3c65039e26335788c61874431e4287aa968808121ac504eb59217073773212",
+              "interface": "4e34c80e33d921042da4ee6e84b44a291295f09eca9a206eccde5a0da7f64d8f"
+            }
+          },
+          "snapshot": "42fcfe0f795e9c41798f3e59ee69fea965e3645ef3af90b4d8335ed42ca01a03",
+          "version": "3.0.0"
+        },
+        "verified": "VERIFIED"
+      }
+    ],
+    "scoped_move": [
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 496,
+            "sha256": "a21130f34335bd7698c40d9cd5f20accf4d2e675189f5917e975f4aafdac5bb9"
+          },
+          "bindings.index.json": {
+            "bytes": 142,
+            "sha256": "b5f35371bc425fc5cf906a2a1c82d26916dcb1c359ad333b5503235a63f2f3a4"
+          },
+          "bindings.json": {
+            "bytes": 529,
+            "sha256": "4bd78f04eb03dd02c78fddb475219b72abd52b3f2046576475bd6f0714a0537f"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 207,
+            "sha256": "5ea8a880f850748a0fd92cc36cf41cabd7c8445c7bdb34cb76a49897ba18e366"
+          },
+          "contract_rules.index.json": {
+            "bytes": 71,
+            "sha256": "0bf8bc0095d6334ec504ed412520cbd87a0b2b27e677cebb5c243898341a2deb"
+          },
+          "contract_rules.json": {
+            "bytes": 225,
+            "sha256": "2bf1f2d1c350dc717768d1e1685580d3ce33784ed83d6113829b627cafdde094"
+          },
+          "contracts.dump": {
+            "bytes": 244,
+            "sha256": "0728ed57530f8ee85af288d91906a6b2dcf7d234e66b8ca36b94bd3bb4f4c298"
+          },
+          "contracts.index.json": {
+            "bytes": 142,
+            "sha256": "be97aa236915af77bef34d6480af49829a70ce63138af05d853fb0e9fab5b81b"
+          },
+          "contracts.json": {
+            "bytes": 225,
+            "sha256": "e225a58ee61055afffb1267e2c5c1b6ca30cc0ca7cc84ff3473a8248e1842cf3"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 608,
+            "sha256": "49ef688e41aec77933e639cb49f3793ac3c6cb5f0e5481d227424bc5899c13db"
+          },
+          "functions.index.json": {
+            "bytes": 142,
+            "sha256": "cb746800faf2af85cd16db920ea5c6ea2e0c7f8d00463729758c17d57bb4c113"
+          },
+          "functions.json": {
+            "bytes": 771,
+            "sha256": "218c679b21e0b5c870df6745309be20bab870c49fabcff658b0092a4d7ef2c4b"
+          },
+          "interfaces.dump": {
+            "bytes": 372,
+            "sha256": "4c02e6274467b74b3e82479ddcfc25fc460278c0c15537bbb90f9190a321d2f9"
+          },
+          "interfaces.index.json": {
+            "bytes": 142,
+            "sha256": "f15d003ebfada46c485d6673fbc056c9ac0bded47b547728b67cb024eed9ccdc"
+          },
+          "interfaces.json": {
+            "bytes": 383,
+            "sha256": "31715be300f5d08d3a5049b9cb61c60c03b572d6aefe180adb750f0909723935"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "cca0454f57bfc02a5786dff64ba1ad9932b7f4078dd98968a411bb6753b4a602"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 1568,
+            "sha256": "e837f43220f99ac59573c6e07e17389e2d4ce9ffba14457f4ad23f70ce7fb299"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 356,
+            "sha256": "2f6acc108842d57c3e9f6130dccd9b590ef2ab2a3b02e145f3cc7e33c6148742"
+          },
+          "verification_obligations.json": {
+            "bytes": 1813,
+            "sha256": "65218b00cabfbc20919fdfb039d116c4142dda35590132df0d12b56510e22f11"
+          },
+          "verification_runs.dump": {
+            "bytes": 2716,
+            "sha256": "050b4ac2c87100f85609bb029a899514013ff40e643e353979b7b880ec48c922"
+          },
+          "verification_runs.index.json": {
+            "bytes": 716,
+            "sha256": "835cec531f18addac79de7d545ca96ca46b34ec7579f47e5c5122f6d136bd56b"
+          },
+          "verification_runs.json": {
+            "bytes": 3013,
+            "sha256": "eab08c52e5f1da69b3e06e9a9eae3dbe66681326b93f55b77bcf78b92457c51f"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "c5a83c64623d93465828ee9a69fe01f58f2d66f6d5e699ca5e14dc7c27f992ef"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "4da3d5241ec6dd483fef5c652fc1c2965d1947694236772bc8c497f3944ff2a9"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "35775e53e7002849b9fd25257d7e0d88fdc98a9bfeb315a76bff0bcca3e1ff0c"
+          }
+        },
+        "generation": {
+          "commit": "0bc309642f54207ff2a81ea0ec057ff182e4008e",
+          "name": "initial",
+          "tree": "109853ad01c20a926a22fea4956a8726d511b41f"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            }
+          },
+          "snapshot": "0bc70d70a473cfb043698f0c12cdf4ea6c77b77375c4430808da2eddd1b62fb6",
+          "version": "1.0.0"
+        },
+        "recovered": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            }
+          },
+          "snapshot": "0bc70d70a473cfb043698f0c12cdf4ea6c77b77375c4430808da2eddd1b62fb6",
+          "version": "1.0.0"
+        },
+        "verified": "VERIFIED"
+      },
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 496,
+            "sha256": "a5e540573d32e9eba6edbda47269a9543a3baee7c6fa5df8f705d2e650297c74"
+          },
+          "bindings.index.json": {
+            "bytes": 142,
+            "sha256": "0c6cf051b0f5a7368815ebabd9a020d1bd8d926a8ffae92b3014f67f4786600b"
+          },
+          "bindings.json": {
+            "bytes": 529,
+            "sha256": "3f20f3ca395d990982d8389d31056e966635546ddd39258c5800ba3ddefa3fde"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 207,
+            "sha256": "5ea8a880f850748a0fd92cc36cf41cabd7c8445c7bdb34cb76a49897ba18e366"
+          },
+          "contract_rules.index.json": {
+            "bytes": 71,
+            "sha256": "0bf8bc0095d6334ec504ed412520cbd87a0b2b27e677cebb5c243898341a2deb"
+          },
+          "contract_rules.json": {
+            "bytes": 225,
+            "sha256": "2bf1f2d1c350dc717768d1e1685580d3ce33784ed83d6113829b627cafdde094"
+          },
+          "contracts.dump": {
+            "bytes": 244,
+            "sha256": "0728ed57530f8ee85af288d91906a6b2dcf7d234e66b8ca36b94bd3bb4f4c298"
+          },
+          "contracts.index.json": {
+            "bytes": 142,
+            "sha256": "be97aa236915af77bef34d6480af49829a70ce63138af05d853fb0e9fab5b81b"
+          },
+          "contracts.json": {
+            "bytes": 225,
+            "sha256": "e225a58ee61055afffb1267e2c5c1b6ca30cc0ca7cc84ff3473a8248e1842cf3"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 608,
+            "sha256": "49ef688e41aec77933e639cb49f3793ac3c6cb5f0e5481d227424bc5899c13db"
+          },
+          "functions.index.json": {
+            "bytes": 142,
+            "sha256": "cb746800faf2af85cd16db920ea5c6ea2e0c7f8d00463729758c17d57bb4c113"
+          },
+          "functions.json": {
+            "bytes": 771,
+            "sha256": "218c679b21e0b5c870df6745309be20bab870c49fabcff658b0092a4d7ef2c4b"
+          },
+          "interfaces.dump": {
+            "bytes": 555,
+            "sha256": "1762387ec73eb184fa61eb2ac03a7888587da4e96bf3e6de9d4f9984ba9add1e"
+          },
+          "interfaces.index.json": {
+            "bytes": 213,
+            "sha256": "fd7901b16de9ca10448eed919c8d0fb8a9fc83c450a66fdc1a618775857c8a04"
+          },
+          "interfaces.json": {
+            "bytes": 574,
+            "sha256": "cc414bd27521278f86089958077c33cbd7f72e927f094296015e210ccadee0bf"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "84bed1c7f218b12d09138d1a5b9460378f83a73ae8ea401fcb98728cce656d13"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 1569,
+            "sha256": "7ea28c45029b1736a8a747ec67b970c32843318889656418d6e202d33b9d0171"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 356,
+            "sha256": "9115554e0b2b0756c0c035a2e019e576a904cadfd318a81e19d25df7eb645aec"
+          },
+          "verification_obligations.json": {
+            "bytes": 1813,
+            "sha256": "b76395ee9ef29338c8c439082d486160ce76525729af22963df077fac71e8e01"
+          },
+          "verification_runs.dump": {
+            "bytes": 2718,
+            "sha256": "d9db03690c6d3e55aa6cc3942ce0489e72a52179aea52cddaaa6b3fe34c5fa6e"
+          },
+          "verification_runs.index.json": {
+            "bytes": 716,
+            "sha256": "130426acb600b3fc2f23d6032f3ddcf54fd8aaa7997fdf95a7e8715fd38b114c"
+          },
+          "verification_runs.json": {
+            "bytes": 3013,
+            "sha256": "0cd9e0c8373bf39506dc02eb2b7122ef9e5bfda0fa7cac1e38c201873ba11786"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "d22ad046f11f3f09c84564820d78671cb8941f2e2f1332269a68b31fe407f791"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "efedc6922f2fcf46184542ace3de1082671765a7022b1954000df04a77cc819a"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "1a0d47625760cb3e13f92183e58d1de9425407037fe636f5c8f640c8364f867b"
+          }
+        },
+        "generation": {
+          "commit": "ad633ccbe86977a61c885750b07c565491a9a4cd",
+          "name": "move",
+          "tree": "0056d3ab53895483e3405f2390258db425d316a0"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "other_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "327d47bf36d559274db5dc3fc739d7927a09b9acd162c9b303203f92302fbd15"
+            }
+          },
+          "snapshot": "5543e8d8fb0226ee1e84c81914b1edc12ba59c8aa98ff3445b250208ec41263e",
+          "version": "1.2.0"
+        },
+        "recovered": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "other_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "327d47bf36d559274db5dc3fc739d7927a09b9acd162c9b303203f92302fbd15"
+            }
+          },
+          "snapshot": "5543e8d8fb0226ee1e84c81914b1edc12ba59c8aa98ff3445b250208ec41263e",
+          "version": "1.2.0"
+        },
+        "verified": "VERIFIED"
+      }
+    ],
+    "split": [
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 496,
+            "sha256": "a21130f34335bd7698c40d9cd5f20accf4d2e675189f5917e975f4aafdac5bb9"
+          },
+          "bindings.index.json": {
+            "bytes": 142,
+            "sha256": "b5f35371bc425fc5cf906a2a1c82d26916dcb1c359ad333b5503235a63f2f3a4"
+          },
+          "bindings.json": {
+            "bytes": 529,
+            "sha256": "4bd78f04eb03dd02c78fddb475219b72abd52b3f2046576475bd6f0714a0537f"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 207,
+            "sha256": "5ea8a880f850748a0fd92cc36cf41cabd7c8445c7bdb34cb76a49897ba18e366"
+          },
+          "contract_rules.index.json": {
+            "bytes": 71,
+            "sha256": "0bf8bc0095d6334ec504ed412520cbd87a0b2b27e677cebb5c243898341a2deb"
+          },
+          "contract_rules.json": {
+            "bytes": 225,
+            "sha256": "2bf1f2d1c350dc717768d1e1685580d3ce33784ed83d6113829b627cafdde094"
+          },
+          "contracts.dump": {
+            "bytes": 244,
+            "sha256": "0728ed57530f8ee85af288d91906a6b2dcf7d234e66b8ca36b94bd3bb4f4c298"
+          },
+          "contracts.index.json": {
+            "bytes": 142,
+            "sha256": "be97aa236915af77bef34d6480af49829a70ce63138af05d853fb0e9fab5b81b"
+          },
+          "contracts.json": {
+            "bytes": 225,
+            "sha256": "e225a58ee61055afffb1267e2c5c1b6ca30cc0ca7cc84ff3473a8248e1842cf3"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 608,
+            "sha256": "49ef688e41aec77933e639cb49f3793ac3c6cb5f0e5481d227424bc5899c13db"
+          },
+          "functions.index.json": {
+            "bytes": 142,
+            "sha256": "cb746800faf2af85cd16db920ea5c6ea2e0c7f8d00463729758c17d57bb4c113"
+          },
+          "functions.json": {
+            "bytes": 771,
+            "sha256": "218c679b21e0b5c870df6745309be20bab870c49fabcff658b0092a4d7ef2c4b"
+          },
+          "interfaces.dump": {
+            "bytes": 372,
+            "sha256": "4c02e6274467b74b3e82479ddcfc25fc460278c0c15537bbb90f9190a321d2f9"
+          },
+          "interfaces.index.json": {
+            "bytes": 142,
+            "sha256": "f15d003ebfada46c485d6673fbc056c9ac0bded47b547728b67cb024eed9ccdc"
+          },
+          "interfaces.json": {
+            "bytes": 383,
+            "sha256": "31715be300f5d08d3a5049b9cb61c60c03b572d6aefe180adb750f0909723935"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "cca0454f57bfc02a5786dff64ba1ad9932b7f4078dd98968a411bb6753b4a602"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 1568,
+            "sha256": "e837f43220f99ac59573c6e07e17389e2d4ce9ffba14457f4ad23f70ce7fb299"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 356,
+            "sha256": "2f6acc108842d57c3e9f6130dccd9b590ef2ab2a3b02e145f3cc7e33c6148742"
+          },
+          "verification_obligations.json": {
+            "bytes": 1813,
+            "sha256": "65218b00cabfbc20919fdfb039d116c4142dda35590132df0d12b56510e22f11"
+          },
+          "verification_runs.dump": {
+            "bytes": 2716,
+            "sha256": "050b4ac2c87100f85609bb029a899514013ff40e643e353979b7b880ec48c922"
+          },
+          "verification_runs.index.json": {
+            "bytes": 716,
+            "sha256": "835cec531f18addac79de7d545ca96ca46b34ec7579f47e5c5122f6d136bd56b"
+          },
+          "verification_runs.json": {
+            "bytes": 3013,
+            "sha256": "eab08c52e5f1da69b3e06e9a9eae3dbe66681326b93f55b77bcf78b92457c51f"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "c5a83c64623d93465828ee9a69fe01f58f2d66f6d5e699ca5e14dc7c27f992ef"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "4da3d5241ec6dd483fef5c652fc1c2965d1947694236772bc8c497f3944ff2a9"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "35775e53e7002849b9fd25257d7e0d88fdc98a9bfeb315a76bff0bcca3e1ff0c"
+          }
+        },
+        "generation": {
+          "commit": "0bc309642f54207ff2a81ea0ec057ff182e4008e",
+          "name": "initial",
+          "tree": "109853ad01c20a926a22fea4956a8726d511b41f"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            }
+          },
+          "snapshot": "0bc70d70a473cfb043698f0c12cdf4ea6c77b77375c4430808da2eddd1b62fb6",
+          "version": "1.0.0"
+        },
+        "recovered": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_a": {
+              "canonicalBody": "{ return 42; }",
+              "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+            }
+          },
+          "snapshot": "0bc70d70a473cfb043698f0c12cdf4ea6c77b77375c4430808da2eddd1b62fb6",
+          "version": "1.0.0"
+        },
+        "verified": "VERIFIED"
+      },
+      {
+        "files": {
+          "bindings.dump": {
+            "bytes": 740,
+            "sha256": "4d4a131eac8f19eb2ccc962ee939735c63b68a857ca33b853b2b336e383f5f01"
+          },
+          "bindings.index.json": {
+            "bytes": 213,
+            "sha256": "ffa85c37d9af1af126187215f80377a1568340715b39f800259d4758f7a5bcc7"
+          },
+          "bindings.json": {
+            "bytes": 792,
+            "sha256": "c765e2e34d02c799c7e3f1415a66edfa0547f1f4cbd51447f2776434b6f6d477"
+          },
+          "constants.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "constants.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "constants.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "contract_rules.dump": {
+            "bytes": 605,
+            "sha256": "29b331ae5e5659aebebe1a42fa46989d1a00f4a61064ea0db10a9b3ac7295c99"
+          },
+          "contract_rules.index.json": {
+            "bytes": 213,
+            "sha256": "186863d8d526464e627b7364935142a774596c530c1c825ca61c38a0f248191d"
+          },
+          "contract_rules.json": {
+            "bytes": 669,
+            "sha256": "b3e777eb5f5cc7ee93b02a1d32674c46d6e8c2042c5dfd4a9b75028792a935ac"
+          },
+          "contracts.dump": {
+            "bytes": 480,
+            "sha256": "34bc6d091070f5c3d880b4bcbb9ffc13adbad8011f7eceb7116699dbd1c52b69"
+          },
+          "contracts.index.json": {
+            "bytes": 284,
+            "sha256": "79c10744afee26a7aa4fd9291ff43dcf0d007efd3ee651cf70cf8f91b4333eb0"
+          },
+          "contracts.json": {
+            "bytes": 447,
+            "sha256": "024d79fe39a5ea345d40fbab29c00e1eee73a0392ca8c6e01e8bb38fc4e26d63"
+          },
+          "exports.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "exports.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "exports.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "function_signatures.dump": {
+            "bytes": 127,
+            "sha256": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09"
+          },
+          "function_signatures.index.json": {
+            "bytes": 71,
+            "sha256": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482"
+          },
+          "function_signatures.json": {
+            "bytes": 136,
+            "sha256": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e"
+          },
+          "functions.dump": {
+            "bytes": 1128,
+            "sha256": "cc147e9794ff14cf035f04a68d39866a3c46b95da448993f0c6a17efcc929a8a"
+          },
+          "functions.index.json": {
+            "bytes": 284,
+            "sha256": "02bc2c313a526cca876a32ac77626a282d9e729733e84f55a0de72b5b267c1d4"
+          },
+          "functions.json": {
+            "bytes": 1397,
+            "sha256": "a2f2198dbd914312fe1d1054dca8af3d857092f0bd09d0d3a378e3b07e5cd6cb"
+          },
+          "interfaces.dump": {
+            "bytes": 750,
+            "sha256": "e8b7aa23d2a90c81861d2b07aec6a0b87f8374e1980918951506df90a83c142f"
+          },
+          "interfaces.index.json": {
+            "bytes": 284,
+            "sha256": "2b17ad61196838770d055e41b0cf3814e50c75bdec7e29b0ecf2e8c18a1b73d0"
+          },
+          "interfaces.json": {
+            "bytes": 777,
+            "sha256": "4510a2e71c8370a51a6465ee772cd1b4a3033b2463f9fe10935b5f6e801a3ca1"
+          },
+          "manifest.json": {
+            "bytes": 190,
+            "sha256": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac"
+          },
+          "package.json": {
+            "bytes": 232,
+            "sha256": "2c1bdc84f6d4662239bf4884dfdff9fff24cf72e9643366bc3164827668d8c37"
+          },
+          "structure_bindings.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_bindings.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_bindings.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_layouts.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_layouts.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_layouts.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structure_types.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structure_types.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structure_types.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "structures.dump": {
+            "bytes": 8,
+            "sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a"
+          },
+          "structures.index.json": {
+            "bytes": 3,
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          "structures.json": {
+            "bytes": 3,
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          "verification_obligations.dump": {
+            "bytes": 2411,
+            "sha256": "a632b3b465e6e6c0ac3a71bcfe41a34e624b535d4ff56e128887ff636c1aee8c"
+          },
+          "verification_obligations.index.json": {
+            "bytes": 572,
+            "sha256": "dcf33605bdf37b65a073d1da003e8cbebbb148b893794c19ac68027528797b40"
+          },
+          "verification_obligations.json": {
+            "bytes": 2772,
+            "sha256": "b9039404b37504de28ad099d02f7bee6058a70639355842158cb59eb5b7c97aa"
+          },
+          "verification_runs.dump": {
+            "bytes": 4344,
+            "sha256": "78487e6951880bbc2288cd9d3708f2dfb3c73b798676d672ff84fe19942cc15b"
+          },
+          "verification_runs.index.json": {
+            "bytes": 1148,
+            "sha256": "97d82d0c1270376ea84e323a54de62928f3966b731f84f28603cd2ae3b3ca10f"
+          },
+          "verification_runs.json": {
+            "bytes": 4819,
+            "sha256": "5165d583fbcbd115ff24cd9716661de0635a042d3ea669a5c2fa8d37de5c3893"
+          },
+          "versions.dump": {
+            "bytes": 189,
+            "sha256": "f3cc1cdb43e4750660651dd2824b50749fa2789c7cd92b9fb6b8f5ffc9535d23"
+          },
+          "versions.index.json": {
+            "bytes": 71,
+            "sha256": "da7c854fefe2e09f078dc27a07554b315324553247017182af98567579dca959"
+          },
+          "versions.json": {
+            "bytes": 186,
+            "sha256": "ef1215b0c4628377b9289e5a057489ce156e50c81a741c1aafeee0d708294161"
+          }
+        },
+        "generation": {
+          "commit": "9350a5d2f2abe2d18538d7b4cc4b627cbb745613",
+          "name": "split",
+          "tree": "036b1acbe0981123f3edea9ff861f548cb85dfae"
+        },
+        "import_status": "unchecked",
+        "mapping": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_legacy": {
+              "canonicalBody": "{ return 43; }",
+              "implementation": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "interface": "cfc90f96f7786d254d4e0ac278db9b9a17295b38af4942f422a8471896e3f2fd"
+            },
+            "public_modern": {
+              "canonicalBody": "{ return 44; }",
+              "implementation": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "interface": "618634c364547c9ba3cee8260f8e284e2a540311b3c8a84ad002ffc21032bf0e"
+            }
+          },
+          "snapshot": "2d29e41743021b695e76e30849f4ac90048faa59be45410854267a0b8b07f286",
+          "version": "2.0.0"
+        },
+        "recovered": {
+          "callers": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "selected": {
+            "public_legacy": {
+              "canonicalBody": "{ return 43; }",
+              "implementation": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "interface": "cfc90f96f7786d254d4e0ac278db9b9a17295b38af4942f422a8471896e3f2fd"
+            },
+            "public_modern": {
+              "canonicalBody": "{ return 44; }",
+              "implementation": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+              "interface": "618634c364547c9ba3cee8260f8e284e2a540311b3c8a84ad002ffc21032bf0e"
+            }
+          },
+          "snapshot": "2d29e41743021b695e76e30849f4ac90048faa59be45410854267a0b8b07f286",
+          "version": "2.0.0"
+        },
+        "verified": "VERIFIED"
+      }
+    ]
+  },
+  "producer_removed": true,
+  "python": "3.12.14",
+  "python_seed": "37",
+  "server": {
+    "bytes": 212418440,
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "sources_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/toolchain-and-collaboration/RT-24/COMMON-IDENTITY-HISTORIES-01/evidence.json": "70bcd5fee4daeb88b80326b8546f68175f72d9d547297ab863d820fe1b34add7",
+    "research/toolchain-and-collaboration/RT-24/COMMON-IDENTITY-HISTORIES-01/run.py": "aacb4953afa2eaf8442f53bee3f24607c7fe69a0647431d610043814d6d0f81f",
+    "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/check.py": "6e2a2040b7a737ee229c7ef852b4352ce1cb7579e99c061ae14d138cd8ea8554",
+    "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/protocol.json": "6dcb0bf6e710bf2887c6ee399c094624a6a87f07b83c18bf419b13ec752ece9e",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/check.py": "e2997900c9a7d22cb38d17ac609a39e389d419d4220fb12f02c725c63f8b6089",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/protocol.json": "b27c137040b203d1860b22702e3a826be567099c968bf3be02700b7ef4b77141",
+    "research/toolchain-and-collaboration/RT-24/SNAPSHOT-MAPPING-RECOVERY-01/evidence.json": "8c6545715c716a79db5e3f52309a2270ad4de809b824eb5478c13fdaa9cf8f79",
+    "research/toolchain-and-collaboration/RT-24/SNAPSHOT-MAPPING-RECOVERY-01/run.py": "f5b3adae9b388fe6f1a433a5950e9db6f92a8c1bdea85fe598fa5b0522f7d175",
+    "research/toolchain-and-collaboration/RT-24/SNAPSHOT-MAPPING-RECOVERY-01/scope.md": "f5d4d0ddac9bc93518841fc35173ea3b1571bc84c4a54ae38ee7d2990451e991"
+  },
+  "verification_refusals": {
+    "merge": [
+      {
+        "code": "VerificationFailed",
+        "kinds": [
+          "provider-guarantee"
+        ],
+        "original_caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "proposed_callee": "5e3c65039e26335788c61874431e4287aa968808121ac504eb59217073773212",
+        "proposed_caller": "0d9ed377051c2db313a601fedf0e35fe72785484f9fd027e79d42b243787ac78",
+        "required_contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+      },
+      {
+        "code": "VerificationFailed",
+        "kinds": [
+          "provider-guarantee"
+        ],
+        "original_caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+        "proposed_callee": "5e3c65039e26335788c61874431e4287aa968808121ac504eb59217073773212",
+        "proposed_caller": "893ba56ad9d4f3917b63cfdd2508eea568c2f7c9e6020e0a7a357bcdecbe08e2",
+        "required_contract": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+      }
+    ],
+    "split": [
+      {
+        "code": "VerificationFailed",
+        "kinds": [
+          "provider-guarantee"
+        ],
+        "original_caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "proposed_callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "proposed_caller": "901fc003be900f67f8985194629bbd64c69b58c41acab186daacc66030dfd9a8",
+        "required_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      },
+      {
+        "code": "VerificationFailed",
+        "kinds": [
+          "provider-guarantee"
+        ],
+        "original_caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "proposed_callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+        "proposed_caller": "80c48b81c0544bb4764a2269844095b7cbf0693eb2c606b4bd3967639b8096fa",
+        "required_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      }
+    ]
+  }
+}

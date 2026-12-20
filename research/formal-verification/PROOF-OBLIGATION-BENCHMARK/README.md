@@ -14,6 +14,7 @@ The [POB-037 commit marker](POB-037-COMMIT-MARKER.md) compares committed and pre
 The [POB-038 inert-generation replay](POB-038-INERT-GENERATION.md) compares full and weakened contracts against all 36 pairs of numeric descriptor states.
 [POB-040 logical work replay](POB-040-LOGICAL-WORK.md) separates work from outer item count using native observer traces and a checked scalar refusal.
 The [40-case route census](CURRENT-ROUTE-CENSUS.md) distinguishes 25 ordinary anchors including the separately checked POB-040 supplement from 15 gaps.
+[POB-001 bounded sum replay](POB-001-BOUNDED-SUM.md) records scalar proof and refusal across the 40-list cohort and separates native typed behavior from unsupported typed proof.
 
 The [POB-030 quorum replay](POB030-QUORUM-AGREEMENT.md) compares exact majority and agreement scope across all 64 three-voter mask pairs.
 

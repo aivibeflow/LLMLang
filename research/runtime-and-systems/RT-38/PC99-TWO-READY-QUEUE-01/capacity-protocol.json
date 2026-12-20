@@ -1,0 +1,38 @@
+{
+  "control": "Capture original 4096-byte BootInfo via normal debugger readout at root task entry, decode device and size fields independently, and compare observed fail/success marker and setup receipts. No change to device retype or validation.",
+  "falsifiers": {
+    "new-profile": "The stock cap setting is absent, or the generated config differs by any kernel setting except the confirmed cap limit from the fastpath-disabled profile, or expected application outcomes are missing. Keep refusals and any changed configs explicit.",
+    "original": "A sufficient ordinary RAM untyped exists, or setup advances beyond its own precheck despite no eligible descriptor.",
+    "scheduling": "Retain original measurement conditions and NOP control from the preregistered protocol for the separate capacity128 image. The old images keep only their observed BootInfo scope."
+  },
+  "id": "RT38-PC99-TWO-READY-QUEUE-01/bootinfo-capacity",
+  "original_protocol_sha256": "b4e72a48e9473c9ce157e99dbd697ee062cd2660a5f10e2685d5548265bacd2d",
+  "profiles": {
+    "capacity128": {
+      "KernelFastpath": "OFF",
+      "KernelMaxNumBootinfoUntypedCaps": 128,
+      "artifact": "new stock upstream build, separate configuration identity",
+      "expect": "same supported API reaches two-ready experiment with actual ordinary RAM untyped"
+    },
+    "fastpath-disabled": {
+      "KernelMaxNumBootinfoUntypedCaps": 50,
+      "artifact": "prior exact ELF",
+      "expect": "closed prerequisite when no normal untyped fits the TCB"
+    },
+    "upstream-default": {
+      "KernelMaxNumBootinfoUntypedCaps": 50,
+      "artifact": "prior exact ELF",
+      "expect": "closed prerequisite when no normal untyped fits the TCB"
+    }
+  },
+  "reason": "Initial stock Bochs probe reached its pre-setup failure marker. No normal TCB creation could be assumed. Read its BootInfo separately and test a stock setting in a new exact image.",
+  "source_git_blobs": {
+    "config.cmake": "8338d84c3261e6da9cb31d564ea4ff8801e4fae0",
+    "configs/X64_verified.cmake": "33435fa89ffa69ddb1dce53ff9201f01bb60f3ac",
+    "libsel4/include/sel4/bootinfo_types.h": "66c97aa51082c6fe15f5fbed73525835c8f159c5",
+    "libsel4/sel4_arch_include/x86_64/sel4/sel4_arch/constants.h": "51f0e007a97447ce8fca9895123eb8ecddccb267",
+    "libsel4/src/sel4_bootinfo.c": "5cd81d0576d68294256fe913adfd60b6e38f88ac",
+    "src/kernel/boot.c": "412e1b1dbfcb53716f571935cb6753bcc69c9642"
+  },
+  "stage": "preregistered after initial stock setup probe, before full descriptor measurement or alternate builds"
+}

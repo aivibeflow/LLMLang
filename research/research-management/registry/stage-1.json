@@ -326,7 +326,8 @@
         "r27": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md",
         "r28": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md",
         "r29": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md",
-        "r30": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md"
+        "r30": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md",
+        "r31": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-001-BOUNDED-SUM.md"
       },
       "criteria": [
         {
@@ -381,7 +382,8 @@
             "r27",
             "r28",
             "r29",
-            "r30"
+            "r30",
+            "r31"
           ]
         },
         {
