@@ -3027,6 +3027,17 @@ replay against different source bytes. The evidence covers the prefix
 through the layout decision. The whole-body and native correspondence
 requirements remain open.
 
+The next [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
+binds query
+`f0c3c2d6c618ce4eeec42aa2ade899b9ec4bf373803f2dbe82fcaabc6331af87`
+to the same prefix and the exact typed loop state. Independent replay
+checks all 32,896 admissible record positions and all 256 byte values
+for the indexed local reads. It verifies four input operand reads,
+seven byte-indexed local reads and two current-record stores. Mutations
+change a path, index, extent or witness bound, or remove or repeat a
+site. The proof is scoped to those accesses through the loop. Clearing,
+final reads, opcode semantics and native correspondence remain open.
+
 The unified-conformance server's MCP authoring boundary replays the exact portable
 `(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
 publication for missing whole-body evidence. It reports the canonical

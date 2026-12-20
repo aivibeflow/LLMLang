@@ -1,4 +1,4 @@
-//! Executable proof for the exact validator prefix through the layout decision.
+//! Executable bounds evidence for the exact validator prefix and record accesses.
 
 use super::{resolve_providers, Result};
 use crate::{callable_source::project_named_byte_body, hash, unified_source, validation, Package};
@@ -8,9 +8,10 @@ use llmlang_spg::{
             checked_calls,
             layout_facts::checked_layout,
             memory::{Access, AccessKind, Extent, Index},
-            path_facts::checked_memory_paths,
+            path_facts::{checked_memory_paths, MemoryPathFacts},
             reader_facts::checked_reader,
             scalar_facts::{checked_capacity, checked_stride},
+            state::checked_state,
             SIGNATURE,
         },
         CheckedArithmetic, Comparison, DirectCall, Expression as E, ScalarBody, ScalarType,
@@ -20,9 +21,11 @@ use llmlang_spg::{
     FunctionSignature,
 };
 use serde::Serialize;
+use std::collections::BTreeSet;
 use syn::Block;
 
 const SCHEMA: &str = "llmlang-frame-validator-header-prefix/v1";
+const RECORD_SCHEMA: &str = "llmlang-frame-validator-record-access/v1";
 
 #[derive(Serialize)]
 struct Provider {
@@ -78,6 +81,32 @@ pub(crate) struct HeaderEvidence {
     scope: &'static str,
     query: Query,
     certificate: Certificate,
+    record_query: RecordQuery,
+    record_certificate: RecordCertificate,
+}
+
+#[derive(Clone, Serialize)]
+struct RecordQuery {
+    prefix_query_hash: String,
+    state_fact_hash: String,
+    record_loop: String,
+    stride_match: String,
+    negative_reader_rejection: String,
+    sites: Vec<Access>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+struct SiteBounds {
+    minimum_index: u64,
+    maximum_index: u64,
+    minimum_extent_minus_index: u64,
+    cases: usize,
+}
+
+#[derive(Clone, Serialize)]
+struct RecordCertificate {
+    query_hash: String,
+    bounds: Vec<SiteBounds>,
 }
 
 fn integer(value: &E, ty: ScalarType) -> Option<u64> {
@@ -171,7 +200,11 @@ fn prefix_constants(body: &ScalarBody) -> Result<(u64, u64, u64, u64, u64)> {
 }
 
 /// Derive the prefix query from the source and rechecked provider bodies.
-fn derive(source: &str, signature: &FunctionSignature, package: &Package) -> Result<Query> {
+fn derive(
+    source: &str,
+    signature: &FunctionSignature,
+    package: &Package,
+) -> Result<(Query, ScalarBody, Vec<Access>, MemoryPathFacts)> {
     if llmlang_spg::function_signature_text(&signature.typed).map_err(validation)? != SIGNATURE {
         return Err(validation("changed exact typed validator signature"));
     }
@@ -222,8 +255,9 @@ fn derive(source: &str, signature: &FunctionSignature, package: &Package) -> Res
     }
     let (accesses, paths) = checked_memory_paths(&body).map_err(validation)?;
     let header_reads: Vec<_> = accesses
-        .into_iter()
+        .iter()
         .filter(|access| matches!(access.index, Index::Header(_)))
+        .cloned()
         .collect();
     if header_reads.len() != 11 {
         return Err(validation("validator does not retain eleven header reads"));
@@ -244,7 +278,7 @@ fn derive(source: &str, signature: &FunctionSignature, package: &Package) -> Res
             contract_hash: call.required_contract_hash.clone(),
         })
     };
-    Ok(Query {
+    let query = Query {
         source_hash: hash(&("llmlang-validator-source/v1", source))?,
         named_source_hash: hash(&("llmlang-validator-named/v1", normalized))?,
         body_hash: body.body_hash().map_err(validation)?,
@@ -255,9 +289,9 @@ fn derive(source: &str, signature: &FunctionSignature, package: &Package) -> Res
         provided_contract_hash: BOOTSTRAP_LENGTH_CONTRACT,
         ordered_calls,
         providers: [provider(0)?, provider(1)?, provider(2)?, provider(3)?],
-        length_guard_path: paths.length_guard,
-        capacity_rejection_path: paths.capacity_rejection,
-        layout_rejection_path: paths.layout_rejection,
+        length_guard_path: paths.length_guard.clone(),
+        capacity_rejection_path: paths.capacity_rejection.clone(),
+        layout_rejection_path: paths.layout_rejection.clone(),
         header_reads,
         length_guard_upper,
         capacity_lower,
@@ -265,7 +299,8 @@ fn derive(source: &str, signature: &FunctionSignature, package: &Package) -> Res
         count_header_bytes: header,
         count_divisor: width,
         layout_count_upper: u64::try_from(stride.index_max).map_err(validation)? + 1,
-    })
+    };
+    Ok((query, body, accesses, paths))
 }
 
 /// Enumerate every length left after the I32 guard and both capacity results of one.
@@ -343,19 +378,180 @@ fn replay(query: &Query, witness: &Certificate) -> Result<()> {
     Ok(())
 }
 
-/// Certify this prefix using the exact portable validator, with no full-body or native claim.
+/// Bind record-memory evidence to the checked loop state and the same prefix, providers and input.
+fn record_query(
+    body: &ScalarBody,
+    accesses: Vec<Access>,
+    paths: MemoryPathFacts,
+    prefix_query_hash: String,
+) -> Result<RecordQuery> {
+    let state = checked_state(body).map_err(validation)?;
+    let sites = accesses
+        .into_iter()
+        .filter(|site| {
+            matches!(
+                site.index,
+                Index::Operand(_) | Index::OperandByte | Index::Record
+            )
+        })
+        .collect();
+    Ok(RecordQuery {
+        prefix_query_hash,
+        state_fact_hash: hash(&("llmlang-validator-state-fact/v1", state))?,
+        record_loop: paths.record_loop,
+        stride_match: paths.stride_match,
+        negative_reader_rejection: paths.negative_reader_rejection,
+        sites,
+    })
+}
+
+/// Produce closed-form bounds for each classified record access.
+fn issue_records(prefix: &Query, query: &RecordQuery) -> Result<RecordCertificate> {
+    let n = prefix.layout_count_upper;
+    let width = prefix.count_divisor;
+    let record_cases = (n * (n + 1) / 2) as usize;
+    let bounds = query
+        .sites
+        .iter()
+        .map(|site| {
+            let (minimum_index, maximum_index, minimum_extent_minus_index, cases) = match site.index
+            {
+                Index::Operand(slot) if (1..width).contains(&slot) => (
+                    prefix.count_header_bytes + slot,
+                    prefix.count_header_bytes + width * (n - 1) + slot,
+                    width - slot,
+                    record_cases,
+                ),
+                Index::OperandByte => (0, u64::from(u8::MAX), 1, usize::from(u8::MAX) + 1),
+                Index::Record => (0, n - 1, 1, record_cases),
+                _ => return Err(validation("unexpected validator record-certificate site")),
+            };
+            Ok(SiteBounds {
+                minimum_index,
+                maximum_index,
+                minimum_extent_minus_index,
+                cases,
+            })
+        })
+        .collect::<Result<_>>()?;
+    Ok(RecordCertificate {
+        query_hash: hash(&(RECORD_SCHEMA, query))?,
+        bounds,
+    })
+}
+
+/// Replay bounds over all record positions admitted by the checked prefix and loop invariant.
+fn replay_records(
+    prefix: &Query,
+    lengths: &Certificate,
+    query: &RecordQuery,
+    witness: &RecordCertificate,
+) -> Result<()> {
+    replay(prefix, lengths)?;
+    let reject = || validation("invalid validator record-access certificate");
+    if query.prefix_query_hash != lengths.query_hash
+        || witness.query_hash != hash(&(RECORD_SCHEMA, query))?
+        || query.sites.len() != 13
+        || witness.bounds.len() != query.sites.len()
+    {
+        return Err(reject());
+    }
+    let mut paths = BTreeSet::new();
+    let mut operands = BTreeSet::new();
+    let mut byte_reads = 0;
+    let mut record_writes = 0;
+    for (site, expected) in query.sites.iter().zip(&witness.bounds) {
+        if !paths.insert(&site.path)
+            || !site
+                .path
+                .starts_with(&format!("{}/body/", query.record_loop))
+        {
+            return Err(reject());
+        }
+        let mut observed = SiteBounds {
+            minimum_index: u64::MAX,
+            maximum_index: 0,
+            minimum_extent_minus_index: u64::MAX,
+            cases: 0,
+        };
+        let mut observe = |index: u64, extent: u64| -> Result<()> {
+            let remaining = extent
+                .checked_sub(index)
+                .filter(|left| *left > 0)
+                .ok_or_else(reject)?;
+            observed.minimum_index = observed.minimum_index.min(index);
+            observed.maximum_index = observed.maximum_index.max(index);
+            observed.minimum_extent_minus_index =
+                observed.minimum_extent_minus_index.min(remaining);
+            observed.cases += 1;
+            Ok(())
+        };
+        match (site.kind, site.extent, site.index) {
+            (AccessKind::Read, Extent::Input, Index::Operand(slot)) => {
+                if !operands.insert(slot) {
+                    return Err(reject());
+                }
+                for layout in lengths
+                    .survivors
+                    .iter()
+                    .filter(|case| case.exact_layout_length)
+                {
+                    let offsets = (prefix.count_header_bytes..layout.length)
+                        .step_by(prefix.count_divisor as usize);
+                    for offset in offsets {
+                        let index = offset.checked_add(slot).ok_or_else(reject)?;
+                        observe(index, layout.length)?;
+                    }
+                }
+            }
+            (AccessKind::Read, Extent::Array(256), Index::OperandByte) => {
+                byte_reads += 1;
+                // The value comes from an unsigned byte in the same input, widened to USize.
+                for byte in u8::MIN..=u8::MAX {
+                    observe(u64::from(byte), 256)?;
+                }
+            }
+            (AccessKind::Write, Extent::Array(256), Index::Record) => {
+                record_writes += 1;
+                for layout in lengths
+                    .survivors
+                    .iter()
+                    .filter(|case| case.exact_layout_length)
+                {
+                    for record in 0..layout.count {
+                        observe(record, 256)?;
+                    }
+                }
+            }
+            _ => return Err(reject()),
+        }
+        if &observed != expected {
+            return Err(reject());
+        }
+    }
+    if operands != BTreeSet::from([1, 2, 3, 4]) || byte_reads != 7 || record_writes != 2 {
+        return Err(reject());
+    }
+    Ok(())
+}
+
+/// Certify prefix bounds and record-access bounds for the exact portable validator.
 pub(crate) fn check(
     source: &str,
     signature: &FunctionSignature,
     package: &Package,
 ) -> Result<HeaderEvidence> {
-    let query = derive(source, signature, package)?;
+    let (query, body, accesses, paths) = derive(source, signature, package)?;
     let certificate = issue(&query)?;
-    replay(&query, &certificate)?;
+    let record_query = record_query(&body, accesses, paths, certificate.query_hash.clone())?;
+    let record_certificate = issue_records(&query, &record_query)?;
+    replay_records(&query, &certificate, &record_query, &record_certificate)?;
     Ok(HeaderEvidence {
-        scope: "CHECKED_VALIDATOR_HEADER_PREFIX",
+        scope: "CHECKED_VALIDATOR_HEADER_AND_RECORD_ACCESS_BOUNDS",
         query,
         certificate,
+        record_query,
+        record_certificate,
     })
 }
 
@@ -394,6 +590,11 @@ pub(crate) fn check_controls(
         ("1284_i32", "1285_i32"),
         ("count as I32) != 1", "count as I32) == 1"),
         ("2_147_483_647", "2_147_483_648"),
+        ("while index < count", "while index <= count"),
+        ("input[offset + 4]", "input[offset + 5]"),
+        ("kinds[first]", "kinds[count]"),
+        ("mutable[index] = true", "mutable[count] = true"),
+        ("kinds[index] = kind", "kinds[count] = kind"),
     ] {
         let mutated = source.replacen(original, changed, 1);
         assert_ne!(mutated, source, "missing mutation marker {original}");
@@ -409,7 +610,7 @@ pub(crate) fn check_controls(
         .unwrap()["body_hash"] = serde_json::json!("ff".repeat(32));
     assert!(check(source, signature, &different_provider).is_err());
 
-    let formatted = derive(&format!("{source}\n"), signature, package)?;
+    let (formatted, body, accesses, paths) = derive(&format!("{source}\n"), signature, package)?;
     assert_eq!(formatted.body_hash, evidence.query.body_hash);
     assert_eq!(
         formatted.named_source_hash,
@@ -417,9 +618,73 @@ pub(crate) fn check_controls(
     );
     assert_ne!(formatted.source_hash, evidence.query.source_hash);
     assert!(replay(&formatted, &evidence.certificate).is_err());
+    let formatted_prefix = issue(&formatted)?;
+    let formatted_records =
+        record_query(&body, accesses, paths, formatted_prefix.query_hash.clone())?;
+    assert!(replay_records(
+        &formatted,
+        &formatted_prefix,
+        &formatted_records,
+        &evidence.record_certificate
+    )
+    .is_err());
+
+    let query = &evidence.record_query;
+    let records = &evidence.record_certificate;
+    let replay = |query: &RecordQuery, certificate: &RecordCertificate| {
+        replay_records(&evidence.query, &evidence.certificate, query, certificate)
+    };
+    assert_eq!(query.sites.len(), 13);
+    for (site, bounds) in query.sites.iter().zip(&records.bounds) {
+        let expected = match site.index {
+            Index::Operand(slot) => (4 + slot, 1279 + slot, 5 - slot, 32_896),
+            Index::OperandByte => (0, 255, 1, 256),
+            Index::Record => (0, 255, 1, 32_896),
+            _ => panic!("unexpected record-memory site {site:?}"),
+        };
+        assert_eq!(
+            (
+                bounds.minimum_index,
+                bounds.maximum_index,
+                bounds.minimum_extent_minus_index,
+                bounds.cases
+            ),
+            expected
+        );
+    }
+
+    let mut changed_bound = records.clone();
+    changed_bound.bounds[0].maximum_index += 1;
+    assert!(replay(query, &changed_bound).is_err());
+    let mut dropped_site = query.clone();
+    dropped_site.sites.pop();
+    assert!(replay(
+        &dropped_site,
+        &issue_records(&evidence.query, &dropped_site)?
+    )
+    .is_err());
+    let mut duplicated_site = query.clone();
+    duplicated_site.sites[0] = duplicated_site.sites[1].clone();
+    assert!(replay(
+        &duplicated_site,
+        &issue_records(&evidence.query, &duplicated_site)?
+    )
+    .is_err());
+    let mut stale_state = query.clone();
+    stale_state.state_fact_hash = "ff".repeat(32);
+    assert!(replay(&stale_state, records).is_err());
+    let mut too_short = query.clone();
+    let record_store = too_short
+        .sites
+        .iter_mut()
+        .find(|site| site.kind == AccessKind::Write)
+        .unwrap();
+    record_store.extent = Extent::Array(255);
+    assert!(replay(&too_short, &issue_records(&evidence.query, &too_short)?).is_err());
     println!(
         "Exact validator prefix proof {}",
         evidence.certificate.query_hash
     );
+    println!("Exact validator record-access proof {}", records.query_hash);
     Ok(())
 }
