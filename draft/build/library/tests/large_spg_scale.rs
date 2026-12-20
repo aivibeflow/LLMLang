@@ -35,7 +35,13 @@
 //! driven by the harness with `LLMLANG_LARGE_SPG_N` set. The separate
 //! storage boundary test can be run with
 //! `cargo test --locked --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact version_record_boundary --nocapture`.
+//! The U135 observer optionally requests monotonic stage markers and the saved
+//! package through `LLMLANG_LARGE_SPG_MARKERS` and `LLMLANG_LARGE_SPG_AUDIT_PACKAGE`.
 
+#[path = "support/large_spg_markers.rs"]
+mod large_spg_markers;
+
+use large_spg_markers::StageMeasurements;
 use llmlang_spg::graph_membership::{
     selected_manifest_from_graph, validate_membership_closure, ExportRoot, FunctionBindingRoot,
     PublicationSelection,
@@ -70,13 +76,6 @@ fn peak_rss_kib() -> u64 {
             })
         })
         .expect("Linux /proc/self/status carries VmHWM")
-}
-
-fn timed<T>(stages: &mut BTreeMap<String, u128>, name: &str, run: impl FnOnce() -> T) -> T {
-    let start = Instant::now();
-    let result = run();
-    stages.insert(name.to_string(), start.elapsed().as_nanos());
-    result
 }
 
 fn journal(record: &serde_json::Value) {
@@ -264,22 +263,20 @@ fn stamp_export(fixture: &mut Fixture, symbol: &str) -> (SelectedManifest, Strin
 /// The measured scale pipeline over the four library surfaces plus the
 /// package save/load pair. Returns the journal record; asserts correctness
 /// and never time.
-fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value {
-    let mut stages = BTreeMap::new();
-
+fn run_scale_surfaces(n: usize, seed: u64, revision: &str, mut stages: StageMeasurements) -> serde_json::Value {
     // Fixture authoring is setup, not a measured surface, but it is journaled
     // so the reported per-row costs stay interpretable.
-    let mut fixture = timed(&mut stages, "fixture_authoring", || large_unified_fixture(n, seed));
-    let (manifest, version) = timed(&mut stages, "fixture_stamp_publication", || {
+    let mut fixture = stages.timed("fixture_authoring", || large_unified_fixture(n, seed));
+    let (manifest, version) = stages.timed("fixture_stamp_publication", || {
         stamp_publication(&mut fixture)
     });
 
     // Surface 3: dependency closure — graph admission, the worklist
     // membership projection and the closure validation.
-    let graph = timed(&mut stages, "graph_admission", || {
+    let graph = stages.timed("graph_admission", || {
         llmlang_spg::Graph::from_named_package(&fixture.package, Some(PACKAGE_NAME)).unwrap()
     });
-    let projected = timed(&mut stages, "closure_projection", || {
+    let projected = stages.timed("closure_projection", || {
         let selection = PublicationSelection {
             entry_point: Some(fixture.entry.clone()),
             bindings: vec![FunctionBindingRoot {
@@ -297,7 +294,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
         };
         selected_manifest_from_graph(&graph, &selection).unwrap()
     });
-    timed(&mut stages, "closure_validation", || {
+    stages.timed("closure_validation", || {
         validate_membership_closure(&graph, &projected).unwrap()
     });
 
@@ -321,7 +318,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
 
     // Surface 2: VersionHash over the N-member publication. The assert
     // checks stability and order independence, never the elapsed time.
-    let computed = timed(&mut stages, "version_hash", || manifest.version_hash().unwrap());
+    let computed = stages.timed("version_hash", || manifest.version_hash().unwrap());
     assert_eq!(computed, version, "the VersionHash re-derives from the projection");
     let mut shuffled = manifest.clone();
     shuffled.implementations.reverse();
@@ -331,8 +328,8 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
 
     // Surface 1: BodyIndex build and rebuild over the N admitted rows.
     let rows: &Rows = &fixture.package.tables["functions"];
-    let index_a = timed(&mut stages, "body_index_build", || FunctionIndex::rebuild(rows).unwrap());
-    let index_b = timed(&mut stages, "body_index_rebuild", || FunctionIndex::rebuild(rows).unwrap());
+    let index_a = stages.timed("body_index_build", || FunctionIndex::rebuild(rows).unwrap());
+    let index_b = stages.timed("body_index_rebuild", || FunctionIndex::rebuild(rows).unwrap());
     assert_eq!(index_a, index_b, "the BodyIndex rebuilds to the identical index");
     // Every implementation stays a candidate under its own body hash after
     // the rebuild.
@@ -347,27 +344,26 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
     // Surfaces 4 and 5: package save, load and row comparison.
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("scale");
-    timed(&mut stages, "package_save", || {
+    stages.timed("package_save", || {
         save(&path, &fixture.package, SaveOptions { write_text_dump: false }).unwrap()
     });
-    let loaded = timed(&mut stages, "package_load", || {
+    let loaded = stages.timed("package_load", || {
         load(&path, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap()
     });
-    timed(&mut stages, "package_equality", || {
+    stages.timed("package_equality", || {
         assert_eq!(loaded, fixture.package, "manifest and every row survive the round trip");
     });
     let reloaded_functions = loaded.tables["functions"].len();
     assert_eq!(reloaded_functions, n);
 
-    json!({
+    stages.finish(json!({
         "schema": 1,
         "suite": "library",
         "n": n,
         "seed": seed,
         "revision": revision,
-        "stages_ns": stages,
         "peak_rss_kib_process": peak_rss_kib(),
-    })
+    }), &path)
 }
 
 /// The default `cargo test` smoke: the full pipeline at a tiny scale with
@@ -375,7 +371,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
 /// unless `LLMLANG_LARGE_SPG_RESULTS` is set.
 #[test]
 fn smoke_scale_pipeline_is_correct_at_small_n() {
-    let record = run_scale_surfaces(12, 0, "smoke");
+    let record = run_scale_surfaces(12, 0, "smoke", StageMeasurements::default());
     let stages = record["stages_ns"].as_object().unwrap();
     for stage in [
         "fixture_authoring", "fixture_stamp_publication", "graph_admission",
@@ -403,7 +399,7 @@ fn large_spg_scale_surfaces() {
         .and_then(|value| value.parse().ok())
         .unwrap_or(0);
     let revision = std::env::var("LLMLANG_LARGE_SPG_REVISION").unwrap_or_else(|_| "unknown".into());
-    let record = run_scale_surfaces(n, seed, &revision);
+    let record = run_scale_surfaces(n, seed, &revision, StageMeasurements::from_env(11));
     journal(&record);
 }
 

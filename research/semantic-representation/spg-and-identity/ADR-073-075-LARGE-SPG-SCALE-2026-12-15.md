@@ -81,6 +81,27 @@ python3 research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/plo
 
 The committed `samples.json` records: revision `9e34bcd4`, seed `0`, run profile `cargo test --locked --release`, host `1.vm-adtech.yurial-dev.rc.adcld.ru` (kernel 6.8.0-94-generic), CPU Intel Xeon Gold 6338 @ 2.00 GHz, 32 logical CPUs, ~121.8 GiB memory, rustc/cargo 1.95.0, Python 3.12.3, and the exact cargo command per sample. Verification used Boogie from `~/.dotnet/tools/boogie` with `DOTNET_ROOT=~/.dotnet` and system Z3 4.8.12 on `PATH`.
 
+### Stage RSS observation harness
+
+The test-only [marker recorder](../../../draft/build/library/tests/support/large_spg_markers.rs)
+records Linux monotonic boundaries and optionally copies the saved package after the last stage.
+The [observer](LARGE-SPG-SCALE-01/observe_stage_rss.py) reads the test process and eligible verifier
+processes through `/proc`. The separate [checker](LARGE-SPG-SCALE-01/check_stage_rss.py)
+reassigns raw reads by bracket and the [package audit](../../../draft/build/library/tests/large_spg_package_audit.rs)
+reads back the persisted fixture in its own process. The [roster runner](LARGE-SPG-SCALE-01/run_stage_rss.py)
+gates collection on checked controls, pairs the saved package identities, and retains raw journals.
+The protocol records the scope and budgets. No stage RSS measurements are included in this harness revision.
+
+```sh
+# Use a fresh directory, the published harness revision, and its release test executables.
+python3 -B "$harness/stage_rss_controls.py" --collect --output "$work/controls.json"
+python3 -B "$harness/check_stage_rss.py" --controls "$work/controls.json"
+python3 -B "$harness/run_stage_rss.py" --harness-revision "$harness_revision" \
+  --library "$library_exe" --migration "$migration_exe" --audit "$audit_exe" \
+  --observer "$harness/observe_stage_rss.py" --checker "$harness/check_stage_rss.py" \
+  --scratch "$work" --controls "$work/controls.json" --out "$work/campaign"
+```
+
 ## Measured results
 
 Single-run wall-clock observations, one run per point, release profile; times are milliseconds, RSS is the test process high-water mark. These are measured values; no value below is an estimate or interpolation.

@@ -23,18 +23,22 @@
 //! `PATH`), so the whole suite is `#[ignore]`d and driven by the harness,
 //! which also sets the verification environment. The stage list keeps
 //! verification wall time separate from the migration wall time.
+//! The U135 observer optionally requests monotonic stage markers and the saved
+//! package through `LLMLANG_LARGE_SPG_MARKERS` and `LLMLANG_LARGE_SPG_AUDIT_PACKAGE`.
 
+#[path = "../../library/tests/support/large_spg_markers.rs"]
+mod large_spg_markers;
+
+use large_spg_markers::StageMeasurements;
 use llmlang_server::{Server, StateStore};
 use llmlang_spg::{
     load, selected_manifest::SelectedManifest, LoadOptions, CALLABLE_EFFECTS_LANGUAGE_VERSION,
     SUPPORTED_LANGUAGE_VERSIONS,
 };
 use serde_json::json;
-use std::collections::BTreeMap;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
-use std::time::Instant;
 
 /// The legacy fixture package name (the migrator keys its outputs by it).
 const PACKAGE_NAME: &str = "scale.mig";
@@ -48,13 +52,6 @@ fn peak_rss_kib() -> u64 {
             })
         })
         .expect("Linux /proc/self/status carries VmHWM")
-}
-
-fn timed<T>(stages: &mut BTreeMap<String, u128>, name: &str, run: impl FnOnce() -> T) -> T {
-    let start = Instant::now();
-    let result = run();
-    stages.insert(name.to_string(), start.elapsed().as_nanos());
-    result
 }
 
 fn journal(record: &serde_json::Value) {
@@ -75,9 +72,9 @@ fn author_legacy_package(
     server: &mut Server,
     n: usize,
     seed: u64,
-    stages: &mut BTreeMap<String, u128>,
+    stages: &mut StageMeasurements,
 ) -> String {
-    let workspace = timed(stages, "authoring_create", || {
+    let workspace = stages.timed("authoring_create", || {
         server
             .call("create_package", json!({
                 "name": PACKAGE_NAME, "language_version": CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -112,7 +109,7 @@ fn author_legacy_package(
     operations.push(json!({
         "op": "set_entry_point", "implementation": {"local": "main"}, "expected_implementation": null,
     }));
-    timed(stages, "authoring_apply", || {
+    stages.timed("authoring_apply", || {
         server
             .call("apply_change_set", json!({
                 "workspace_id": id, "expected_revision": 0,
@@ -121,18 +118,20 @@ fn author_legacy_package(
             }))
             .unwrap()
     });
-    timed(stages, "verification", || {
+    stages.timed("verification", || {
         server
             .call("verify_workspace", json!({
                 "workspace_id": id, "expected_revision": 1,
             }))
             .unwrap()
     });
-    let report_ok = server
-        .call("commit_workspace", json!({
-            "workspace_id": id, "expected_revision": 1,
-        }))
-        .unwrap();
+    let report_ok = stages.observed("authoring_commit", || {
+        server
+            .call("commit_workspace", json!({
+                "workspace_id": id, "expected_revision": 1,
+            }))
+            .unwrap()
+    });
     report_ok["snapshot_id"].as_str().expect("the legacy publication commits").to_owned()
 }
 
@@ -148,7 +147,7 @@ fn large_spg_migration_scale() {
         .and_then(|value| value.parse().ok())
         .unwrap_or(0);
     let revision = std::env::var("LLMLANG_LARGE_SPG_REVISION").unwrap_or_else(|_| "unknown".into());
-    let mut stages = BTreeMap::new();
+    let mut stages = StageMeasurements::from_env(7);
 
     // The state directory must be owner-private (the server refuses a
     // group- or world-accessible directory), so the fixture builds its own
@@ -157,14 +156,14 @@ fn large_spg_migration_scale() {
         .permissions(std::fs::Permissions::from_mode(0o700))
         .tempdir()
         .unwrap();
-    let mut server = timed(&mut stages, "server_open", || {
+    let mut server = stages.timed("server_open", || {
         Server::open_with_store(directory.path(), StateStore::Json).unwrap()
     });
     let old = author_legacy_package(&mut server, n, seed, &mut stages);
     drop(server);
 
     // The production offline migration over the sealed historical state.
-    let migrated = timed(&mut stages, "migration", || {
+    let migrated = stages.timed("migration", || {
         Server::migrate_unified_copy(directory.path(), None, None).unwrap()
     });
     assert_eq!(migrated["converted"], json!([PACKAGE_NAME]));
@@ -177,7 +176,7 @@ fn large_spg_migration_scale() {
     // carries every migrated function with its identity re-deriving from the
     // stored tables.
     let destination = directory.path().join("packages").join(PACKAGE_NAME).join("@unified");
-    let converted = timed(&mut stages, "migrated_load", || {
+    let converted = stages.timed("migrated_load", || {
         load(&destination, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap()
     });
     assert!(converted.is_unified_profile(), "the migrated package is unified");
@@ -203,14 +202,13 @@ fn large_spg_migration_scale() {
     expected.sort_unstable();
     assert_eq!(actual, expected, "the migrated bodies keep their seeded literals");
 
-    journal(&json!({
+    journal(&stages.finish(json!({
         "schema": 1,
         "suite": "migration",
         "n": n,
         "seed": seed,
         "revision": revision,
-        "stages_ns": stages,
         "peak_rss_kib_process": peak_rss_kib(),
         "converted_version_hash": version,
-    }));
+    }), &destination));
 }
