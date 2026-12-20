@@ -1,0 +1,12 @@
+{
+  "sleeve": {
+    "1": {
+      "sleeve": "canvas",
+      "label": "small"
+    },
+    "2": {
+      "sleeve": "velvet",
+      "label": "small"
+    }
+  }
+}

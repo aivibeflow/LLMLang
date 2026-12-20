@@ -239,7 +239,8 @@
         "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md",
         "r35": "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md",
         "r36": "research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md",
-        "r37": "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md"
+        "r37": "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md",
+        "r38": "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md"
       },
       "criteria": [
         {
@@ -290,7 +291,8 @@
             "r34",
             "r35",
             "r36",
-            "r37"
+            "r37",
+            "r38"
           ]
         },
         {
@@ -313,7 +315,8 @@
             "r34",
             "r35",
             "r36",
-            "r37"
+            "r37",
+            "r38"
           ]
         }
       ]

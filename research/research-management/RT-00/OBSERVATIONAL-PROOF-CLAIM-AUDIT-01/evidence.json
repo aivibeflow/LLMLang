@@ -1,0 +1,155 @@
+{
+  "adequacy": {
+    "adequate_without_admission_coverage": 280,
+    "candidate_valid_intent_false_triples": 4032,
+    "candidate_valid_triples": 9216,
+    "contract_pairs": 4096,
+    "feasible_candidate_pairs": 3136,
+    "feasible_inadequate_pairs": 1767,
+    "inadequate_and_narrowed": 1256,
+    "inadequate_despite_coverage": 511,
+    "infeasible_breaks_pointwise_equivalence": 304,
+    "infeasible_vacuous_implication_pairs": 960
+  },
+  "archived_per_claim_trust": {
+    "disposition_counts": {
+      "closed-kernel-only": 2,
+      "conditional-explicit-premise": 1,
+      "forbidden-placeholder": 1,
+      "unadmitted-axioms": 2
+    },
+    "named_claims": 6
+  },
+  "boolean_record_pairs": {
+    "agree": 219,
+    "final_state_only_after_result": 8,
+    "ordered_trace_only": 37,
+    "result_or_error": 30
+  },
+  "claims": {
+    "archive-source-review": 16,
+    "archived-artifact": 32,
+    "fresh-executable": 2,
+    "independent-finite": 9,
+    "open-production-boundary": 6,
+    "prior-native-log": 1
+  },
+  "controls": {
+    "changed_axiom": true,
+    "equal_final_different_trace": true,
+    "omitted_finite_subject": true,
+    "unsupported_fresh_promotion": true,
+    "wrong_coordinate": true
+  },
+  "countdown_values_and_traces": 16,
+  "finite_control": {
+    "deadlock_hidden_by_return_error_only": 19290,
+    "deadlocking_starts": 6888,
+    "divergent_starts": 81984,
+    "graphs": 32768,
+    "liberal_holds": 292518,
+    "liberal_only_accepts_with_divergence": 239631,
+    "outcome_comparisons": 98304,
+    "postconditions_per_mode": 786432,
+    "total_holds": 52887
+  },
+  "fresh_reference": {
+    "equal_value_final_cell_different_trace": true,
+    "exact_comparisons": 8210
+  },
+  "historical_lean_axioms": {
+    "discarding_equal_branch_guard_hides_failure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "rewrite_preserves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "swapping_addends_changes_trace": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "joint_marginals": {
+    "false_marginal_refinements": 20912,
+    "joint_equalities": 256,
+    "joint_refinements": 6561,
+    "marginal_equalities": 9070,
+    "ordered_set_pairs": 65536
+  },
+  "lean_source_receipt_identities": [
+    "research/formal-verification/RT-07/BOOLEAN-EFFECT-ORDER-01/Order.lean",
+    "research/formal-verification/RT-07/DEAD-STORE-BOUNDARY-01/Store.lean",
+    "research/formal-verification/RT-07/DECLARED-OBSERVATIONS-01/Profile.lean",
+    "research/formal-verification/RT-07/ENVIRONMENT-BOUNDARY-01/Boundary.lean",
+    "research/formal-verification/RT-07/NONDETERMINISTIC-REFINEMENT-01/Refinement.lean",
+    "research/formal-verification/RT-07/PARTIAL-OUTPUT-01/Prefix.lean",
+    "research/formal-verification/RT-07/PER-CLAIM-TRUST-01/Audit.lean",
+    "research/formal-verification/RT-07/PROOF-ADEQUACY-01/Adequacy.lean",
+    "research/formal-verification/RT-07/RECOVERY-CONTRACTS-01/Recovery.lean",
+    "research/formal-verification/RT-07/SEQUENTIAL-CONTRACTS-01/Sequence.lean",
+    "research/formal-verification/RT-32/BOUND-METHOD-OBSERVATIONS-01/Receiver.lean",
+    "research/formal-verification/RT-32/LEAN-DEPENDENCIES-01/Caller.lean",
+    "research/formal-verification/RT-32/LEAN-DEPENDENCIES-01/Inspect.lean",
+    "research/formal-verification/RT-32/LEAN-DEPENDENCIES-01/Provider.lean",
+    "research/formal-verification/RT-32/LOOP-OBLIGATIONS-01/LoopCore.lean"
+  ],
+  "nondeterminism": {
+    "comparisons": 262144,
+    "counts": {
+      "explicit_refinement": 108276,
+      "of_which_no_terminal_replacement": 23824,
+      "terminal_refinement": 155904,
+      "unsound_projected_admission": 47628
+    },
+    "states": 512
+  },
+  "nonvacuity": {
+    "admitted_branches_hide_holes": 1784,
+    "cases": 32768,
+    "covered": 16648,
+    "covered_without_possible_return": 11144,
+    "empty_composite_passes_universal_no_error": 2401,
+    "nonempty_composite_hides_holes": 13719,
+    "not_covered": 16120,
+    "uncovered_passes_universal_no_error": 7484
+  },
+  "sequential": {
+    "checked_compositions": 972,
+    "contract_pairs": 60,
+    "gates": {
+      "all_final_states": {
+        "admitted": 21,
+        "false_admission": 0,
+        "false_refusal": 11
+      },
+      "all_successful": {
+        "admitted": 32,
+        "false_admission": 0,
+        "false_refusal": 0
+      },
+      "some_successful": {
+        "admitted": 28,
+        "false_admission": 8,
+        "false_refusal": 12
+      },
+      "unchecked": {
+        "admitted": 60,
+        "false_admission": 28,
+        "false_refusal": 0
+      }
+    },
+    "observed_outputs": 1728
+  },
+  "transitive": {
+    "closed_cases": 879,
+    "directed_graphs": 512,
+    "local_only_false_admissions": 2577,
+    "receipt_coverage_masks": 8,
+    "root_cases": 12288
+  }
+}

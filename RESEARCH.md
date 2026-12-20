@@ -3873,6 +3873,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit: RT-35 function discovery and binding](research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md)
   - [RT-00 claim audit: ordinary values, cleanup and resource accounting](research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md)
   - [RT-00 claim audit: exact workspace recovery and Git identity](research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: observations, composition and stored proof boundaries](research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4682,10 +4683,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
-- **context-recovery-trials** (partial) — Compare full, bounded and incomplete contexts for the same task revisions.
+- **context-recovery-trials** (completed) — Compare full, bounded and incomplete contexts for the same task revisions.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
   - [RT-14 paired live context recovery with a pinned local model](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md)
+  - [RT-14 — Live matched context-recovery development gate (not qualified)](research/toolchain-and-collaboration/RT-14/RT14-NATIVE-CONTEXT-02/REPORT.md)
+  - [RT-14 — Paired native context recovery at exact task revisions](research/toolchain-and-collaboration/RT-14/RT14-NATIVE-EXACT-LOOKUP-03/REPORT.md)
 - **joint-context-design** (completed) — Compare representations and lifecycle rules for Knowledge Context and Task Context.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **syntax-profile-trials** (partial) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
