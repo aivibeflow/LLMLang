@@ -16,6 +16,9 @@ use syn::{parse_quote, ItemFn};
 #[path = "seek/darwin.rs"]
 mod darwin;
 
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+mod active_caller;
+
 pub(super) const NAME: &str = "stdlib.io.seek";
 pub(super) const IMPLEMENTATION: &str =
     "c729fde85a2014c8083955aa860635cf91685dfdb42578f348a30796bae0e174";

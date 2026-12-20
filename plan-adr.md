@@ -5420,6 +5420,26 @@ correspondence between the caller source, emitted Rust and ownership
 on each returning path. A stale import produces a provider refusal
 before deriving a caller query.
 
+The [caller comparison](draft/src/server/stdio_transfer_projection/seek/active_caller.rs)
+checks the complete archived Rust body against the same preflight body
+identity, then relocates the receiver and result ABI in a test harness.
+Reversing the relocation recovers the complete original item. The harness
+observes an instrumented File receiver and links the exact active lseek
+provider. At O0 and O3, 19 scripted cases check the descriptor, member
+value, call count, signed result handling and rejection of an oversized
+absolute offset. The real Linux cases observe a shared file position
+and an unchanged size after seeking beyond EOF. The comparison query is
+`2941b52605cb54b6132d7ae18d9092bed45aa860981243489e8e5cde300f4c41`.
+This is a test relocation with an instrumented receiver. Production
+caller verification and admission remain open.
+
+```sh
+LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
+  cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --lib independently_checks_the_active_file_seek_caller_relocation \
+  -- --ignored --nocapture
+```
+
 #### Archived Darwin seek comparison (018)
 
 The AArch64 macOS [seek comparison](draft/src/server/stdio_transfer_projection/seek/darwin.rs)
