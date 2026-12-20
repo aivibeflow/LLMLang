@@ -178,6 +178,44 @@ python3 -B "$harness/summarize_stage_rss.py" "$work/rechecked.jsonl" \
 cmp "$work/stage-rss.json" "$harness/stage-rss-data/stage-rss.json"
 ```
 
+### Follow-up verifier process discovery
+
+The migration-only follow-up used the amended limits at `47367616…`
+and the separate observer implementation `4008cb17…`. The [original
+failed control](LARGE-SPG-SCALE-01/stage-rss-data/helper-initial-controls.json)
+retains the first attempt with its smaller limits. The amended controls
+found the indirect helper, excluded its identical off-tree decoy, and
+rejected stale ancestry, changed roles and crossing read brackets. The
+observed 49,160 KiB helper increase agreed with the independent live read.
+Its parent increased by 4 KiB.
+
+All nine pairs completed and passed the saved-package and stage checks
+using the same binary and verifier tool identities as the first campaign.
+In 8,398 discovery sweeps the checker found zero candidate verifier
+processes and attributed zero readings to Boogie or Z3. The controls
+exercise the discovery mechanism. The workload outcome describes the
+observed subset and leaves the underlying invocation census unresolved.
+
+| Generated functions | Checked pairs | Sweeps | Sweeps limited | Missed helper deadlines | Missed test-PID deadlines |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 3 | 99 | 0 | 0 | 116 |
+| 2,000 | 3 | 2,309 | 20 | 58 | 3,859 |
+| 5,000 | 3 | 5,990 | 23 | 57 | 8,264 |
+
+The [discovery summary](LARGE-SPG-SCALE-01/stage-rss-data/helpers/helper-rss.json)
+records zero covered attempts for each role and stage, with the scheduler,
+limit and omission counts. The [separate parent RSS aggregate](LARGE-SPG-SCALE-01/stage-rss-data/helpers/parent-rss.json)
+preserves the results obtained with the changed discovery overhead. The
+original parent measurements retain their original scope. A table conveys
+the missing helper coverage without plotting an RSS series at zero.
+
+Replay the [follow-up raw archive](LARGE-SPG-SCALE-01/stage-rss-data/helpers/campaign.tar.gz)
+with the same checker used above. In the aggregation step supply
+`--output "$work/parent-rss.json" --helpers "$work/helper-rss.json"`
+to regenerate both committed JSON files. The archive includes the control
+record and the serialized matched attempts. Study criterion `c1` remains
+open for helper RSS and the original uncovered parent stages.
+
 ## Historical whole-process measurements
 
 Single-run wall-clock observations, one run per point, release profile; times are milliseconds, RSS is the test process high-water mark. These are measured values; no value below is an estimate or interpolation.

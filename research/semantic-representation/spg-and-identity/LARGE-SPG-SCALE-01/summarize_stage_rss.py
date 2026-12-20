@@ -69,6 +69,41 @@ def summarize(records):
     return groups
 
 
+def summarize_helper_discovery(records):
+    """Summarize a separate proc-stat campaign without merging process maxima."""
+    valid_pairs = {(row["round"], row["n"]) for row in records
+                   if row.get("suite") == "migration" and row.get("pair_stage_match")}
+    reports = []
+    for suite, sizes in SIZES:
+        if suite != "migration":
+            continue
+        for size in sizes:
+            attempts = [row for row in records if row.get("suite") == suite and row.get("n") == size
+                        and row.get("arm") == "instrumented" and (row["round"], size) in valid_pairs]
+            coverage = {role: {stage: 0 for stage in STAGES[suite]} for role in ("boogie", "z3")}
+            sweeps = candidates = 0
+            limits, gaps, omissions = Counter(), Counter(), Counter()
+            processes = []
+            for attempt in attempts:
+                checked = attempt["checked"]
+                discovered = checked["helper_discovery"]
+                sweeps += discovered["sweeps"]
+                candidates += discovered["candidates"]
+                limits.update(discovered["limited"])
+                omissions.update(discovered["omissions"])
+                gaps.update(checked["missed_deadlines"])
+                sampled = {(helper["role"], stage["stage"]) for helper in checked["helpers"]
+                           for stage in helper["stages"] if stage["sample_count"] > 0}
+                for role, stage in sampled:
+                    coverage[role][stage] += 1
+                processes.extend({"round": attempt["round"], **helper} for helper in checked["helpers"])
+            reports.append({"n": size, "planned_pairs": 3, "checked_pairs": len(attempts),
+                            "coverage": coverage, "helper_processes": processes,
+                            "sweeps": sweeps, "candidates": candidates, "limited": dict(limits),
+                            "omissions": dict(omissions), "missed_deadlines": dict(gaps)})
+    return reports
+
+
 def chart(groups, suite, output):
     import matplotlib
     matplotlib.use("Agg")
@@ -114,12 +149,20 @@ def main():
     parser.add_argument("campaign", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--charts", type=Path)
+    parser.add_argument("--helpers", type=Path)
     args = parser.parse_args()
     records = [json.loads(line) for line in args.campaign.read_text().splitlines()]
     groups = summarize(records)
+    migration_only = records[0].get("helper_discovery", {}).get("mode") == "proc-stat"
+    if migration_only:
+        groups = [group for group in groups if group["suite"] == "migration"]
     args.output.write_text(json.dumps(groups, indent=2) + "\n")
+    if args.helpers:
+        if not migration_only:
+            parser.error("a helper discovery summary requires the proc-stat campaign")
+        args.helpers.write_text(json.dumps(summarize_helper_discovery(records), indent=2) + "\n")
     if args.charts:
-        for suite, _ in SIZES:
+        for suite in dict.fromkeys(group["suite"] for group in groups):
             chart(groups, suite, args.charts / f"stage-rss-{suite}.png")
 
 

@@ -1,0 +1,581 @@
+[
+  {
+    "suite": "migration",
+    "n": 100,
+    "checked_pairs": 3,
+    "parent_stages": [
+      {
+        "stage": "server_open",
+        "sampled_attempts": 0,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_rss_kib": null,
+        "maximum_sampled_rss_kib": null,
+        "maximum_gap_ns": {
+          "median": 497744,
+          "min": 350434,
+          "max": 595210
+        }
+      },
+      {
+        "stage": "authoring_create",
+        "sampled_attempts": 0,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_rss_kib": null,
+        "maximum_sampled_rss_kib": null,
+        "maximum_gap_ns": {
+          "median": 1594223,
+          "min": 1543717,
+          "max": 2410694
+        }
+      },
+      {
+        "stage": "authoring_apply",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 8,
+          "min": 7,
+          "max": 9
+        },
+        "first_rss_kib": {
+          "median": 18344,
+          "min": 18228,
+          "max": 20644
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 24376,
+          "min": 23660,
+          "max": 26084
+        },
+        "maximum_gap_ns": {
+          "median": 4453447,
+          "min": 4401649,
+          "max": 5311419
+        }
+      },
+      {
+        "stage": "verification",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 5,
+          "min": 5,
+          "max": 5
+        },
+        "first_rss_kib": {
+          "median": 24500,
+          "min": 24412,
+          "max": 26136
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 26516,
+          "min": 25412,
+          "max": 27764
+        },
+        "maximum_gap_ns": {
+          "median": 4017776,
+          "min": 3929563,
+          "max": 5230859
+        }
+      },
+      {
+        "stage": "authoring_commit",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 12,
+          "min": 10,
+          "max": 12
+        },
+        "first_rss_kib": {
+          "median": 26368,
+          "min": 26168,
+          "max": 27900
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 27176,
+          "min": 26844,
+          "max": 28552
+        },
+        "maximum_gap_ns": {
+          "median": 4263403,
+          "min": 3994080,
+          "max": 5639159
+        }
+      },
+      {
+        "stage": "migration",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 88,
+          "min": 86,
+          "max": 95
+        },
+        "first_rss_kib": {
+          "median": 27432,
+          "min": 26972,
+          "max": 28616
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 33780,
+          "min": 33004,
+          "max": 34168
+        },
+        "maximum_gap_ns": {
+          "median": 5894161,
+          "min": 4394478,
+          "max": 7325680
+        }
+      },
+      {
+        "stage": "migrated_load",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 7,
+          "min": 6,
+          "max": 7
+        },
+        "first_rss_kib": {
+          "median": 33784,
+          "min": 33004,
+          "max": 34176
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 33820,
+          "min": 33044,
+          "max": 34208
+        },
+        "maximum_gap_ns": {
+          "median": 4282071,
+          "min": 4111596,
+          "max": 4970079
+        }
+      }
+    ],
+    "control_process_hwm_kib": {
+      "median": 33820,
+      "min": 33340,
+      "max": 33880
+    },
+    "identified_helpers": {
+      "boogie": {
+        "attempts_with_readings": 0,
+        "processes_per_checked_attempt": [
+          0,
+          0,
+          0
+        ]
+      },
+      "z3": {
+        "attempts_with_readings": 0,
+        "processes_per_checked_attempt": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "unavailable_readings_by_category": {
+      "reading": 1,
+      "unseen": 6
+    }
+  },
+  {
+    "suite": "migration",
+    "n": 2000,
+    "checked_pairs": 3,
+    "parent_stages": [
+      {
+        "stage": "server_open",
+        "sampled_attempts": 0,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_rss_kib": null,
+        "maximum_sampled_rss_kib": null,
+        "maximum_gap_ns": {
+          "median": 454760,
+          "min": 348001,
+          "max": 599676
+        }
+      },
+      {
+        "stage": "authoring_create",
+        "sampled_attempts": 0,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_rss_kib": null,
+        "maximum_sampled_rss_kib": null,
+        "maximum_gap_ns": {
+          "median": 1807512,
+          "min": 1409246,
+          "max": 1948562
+        }
+      },
+      {
+        "stage": "authoring_apply",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 155,
+          "min": 147,
+          "max": 242
+        },
+        "first_rss_kib": {
+          "median": 18740,
+          "min": 16684,
+          "max": 20708
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 88764,
+          "min": 88612,
+          "max": 90404
+        },
+        "maximum_gap_ns": {
+          "median": 12675657,
+          "min": 9553570,
+          "max": 13400961
+        }
+      },
+      {
+        "stage": "verification",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 91,
+          "min": 89,
+          "max": 98
+        },
+        "first_rss_kib": {
+          "median": 88812,
+          "min": 88640,
+          "max": 90448
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 95372,
+          "min": 94972,
+          "max": 96828
+        },
+        "maximum_gap_ns": {
+          "median": 8044835,
+          "min": 7595123,
+          "max": 10314308
+        }
+      },
+      {
+        "stage": "authoring_commit",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 116,
+          "min": 88,
+          "max": 153
+        },
+        "first_rss_kib": {
+          "median": 95372,
+          "min": 94972,
+          "max": 96828
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 104968,
+          "min": 104568,
+          "max": 106296
+        },
+        "maximum_gap_ns": {
+          "median": 13194412,
+          "min": 7575112,
+          "max": 13667961
+        }
+      },
+      {
+        "stage": "migration",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 2046,
+          "min": 2009,
+          "max": 2125
+        },
+        "first_rss_kib": {
+          "median": 103048,
+          "min": 102688,
+          "max": 104312
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 194032,
+          "min": 193560,
+          "max": 194416
+        },
+        "maximum_gap_ns": {
+          "median": 25864620,
+          "min": 15197793,
+          "max": 37476777
+        }
+      },
+      {
+        "stage": "migrated_load",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 150,
+          "min": 143,
+          "max": 157
+        },
+        "first_rss_kib": {
+          "median": 182148,
+          "min": 181676,
+          "max": 182596
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 182932,
+          "min": 182460,
+          "max": 183380
+        },
+        "maximum_gap_ns": {
+          "median": 8729498,
+          "min": 8582168,
+          "max": 9694551
+        }
+      }
+    ],
+    "control_process_hwm_kib": {
+      "median": 193296,
+      "min": 193172,
+      "max": 193724
+    },
+    "identified_helpers": {
+      "boogie": {
+        "attempts_with_readings": 0,
+        "processes_per_checked_attempt": [
+          0,
+          0,
+          0
+        ]
+      },
+      "z3": {
+        "attempts_with_readings": 0,
+        "processes_per_checked_attempt": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "unavailable_readings_by_category": {
+      "reading": 5,
+      "unseen": 6
+    }
+  },
+  {
+    "suite": "migration",
+    "n": 5000,
+    "checked_pairs": 3,
+    "parent_stages": [
+      {
+        "stage": "server_open",
+        "sampled_attempts": 0,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_rss_kib": null,
+        "maximum_sampled_rss_kib": null,
+        "maximum_gap_ns": {
+          "median": 946414,
+          "min": 535060,
+          "max": 959504
+        }
+      },
+      {
+        "stage": "authoring_create",
+        "sampled_attempts": 0,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_rss_kib": null,
+        "maximum_sampled_rss_kib": null,
+        "maximum_gap_ns": {
+          "median": 1681894,
+          "min": 1597718,
+          "max": 2768518
+        }
+      },
+      {
+        "stage": "authoring_apply",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 495,
+          "min": 450,
+          "max": 587
+        },
+        "first_rss_kib": {
+          "median": 22948,
+          "min": 20700,
+          "max": 24364
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 190220,
+          "min": 190176,
+          "max": 190416
+        },
+        "maximum_gap_ns": {
+          "median": 18660561,
+          "min": 7405347,
+          "max": 25678213
+        }
+      },
+      {
+        "stage": "verification",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 345,
+          "min": 277,
+          "max": 422
+        },
+        "first_rss_kib": {
+          "median": 190344,
+          "min": 190296,
+          "max": 190428
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 202036,
+          "min": 201804,
+          "max": 202200
+        },
+        "maximum_gap_ns": {
+          "median": 13660328,
+          "min": 11859287,
+          "max": 22501363
+        }
+      },
+      {
+        "stage": "authoring_commit",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 237,
+          "min": 229,
+          "max": 241
+        },
+        "first_rss_kib": {
+          "median": 201876,
+          "min": 201644,
+          "max": 202040
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 227376,
+          "min": 227084,
+          "max": 227556
+        },
+        "maximum_gap_ns": {
+          "median": 8263041,
+          "min": 7450406,
+          "max": 8377306
+        }
+      },
+      {
+        "stage": "migration",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 5710,
+          "min": 5565,
+          "max": 5711
+        },
+        "first_rss_kib": {
+          "median": 217960,
+          "min": 217668,
+          "max": 218140
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 447556,
+          "min": 447496,
+          "max": 448160
+        },
+        "maximum_gap_ns": {
+          "median": 15250992,
+          "min": 13236364,
+          "max": 31196909
+        }
+      },
+      {
+        "stage": "migrated_load",
+        "sampled_attempts": 3,
+        "planned_attempts": 3,
+        "sample_count": {
+          "median": 417,
+          "min": 403,
+          "max": 419
+        },
+        "first_rss_kib": {
+          "median": 418540,
+          "min": 418416,
+          "max": 419140
+        },
+        "maximum_sampled_rss_kib": {
+          "median": 420492,
+          "min": 420368,
+          "max": 421092
+        },
+        "maximum_gap_ns": {
+          "median": 10409559,
+          "min": 9176071,
+          "max": 13096675
+        }
+      }
+    ],
+    "control_process_hwm_kib": {
+      "median": 447656,
+      "min": 447440,
+      "max": 447864
+    },
+    "identified_helpers": {
+      "boogie": {
+        "attempts_with_readings": 0,
+        "processes_per_checked_attempt": [
+          0,
+          0,
+          0
+        ]
+      },
+      "z3": {
+        "attempts_with_readings": 0,
+        "processes_per_checked_attempt": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "unavailable_readings_by_category": {
+      "reading": 10,
+      "unseen": 6
+    }
+  }
+]
