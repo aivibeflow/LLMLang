@@ -26,6 +26,8 @@
     "2": "Compare-and-replace the exact public receiver binding with second provider, verify, and publish.",
     "projected": "Fork version 2 and expose a by-value Open to Sealed operation preserving credit from its argument.",
     "constant": "Fork version 2 and expose a by-value Open to Sealed operation setting constant credit.",
+    "factory_constant": "Match the constant handoff with a nullary Sealed factory in destination and both masks.",
+    "factory_invalid": "Match the invalid handoff with a nullary Sealed factory in destination and both masks.",
     "invalid": "Fork version 2 and expose a by-value Open to Sealed operation constructing an invalid phase."
   },
   "expected": {
@@ -36,6 +38,7 @@
     },
     "handoff_prediction": "All six no-contract arms publish as NO_OBLIGATIONS. A projected handoff with any contract fails closed. A constant destination-only handoff discriminates whether construction can be proved despite the owned argument. A false Sealed phase with a destination contract must fail closed. Source-only constant and invalid arms test whether the source contract alone blocks a body that never observes the owner.",
     "native": "Zero optimization. A valid handoff yields phase 1 and credit 7 (projected or constant), an invalid no-contract handoff yields phase 0 and credit 7. In both representations Rust refuses a second use of a moved Open with E0382 and a Sealed argument to the Open receiver with E0308.",
+    "nullary_factories": "With destination rules the valid constant factory verifies and publishes; the invalid twin verifies as REJECTED and refuses publication.",
     "wrong_exact_binding": "An attempt to use Sealed in place of the Open receiver at the same version-2 public interface must fail before publication. Record whether authoring or verification refuses it."
   },
   "decision_rule": "Independently derive value, footprint and admission expectations from the fixture. Report the actual stage and obligation owner separately. Any admitted false destination invariant, silently crossed type, stale public provider binding, or incorrect receiver footprint falsifies the corresponding scoped claim. A correct unsupported result is a route blocker, not verified transfer. No registry closure unless the requested composed guarantees have coverage.",
@@ -45,6 +48,7 @@
     "baseline_publications_attempted": 16,
     "handoff_arms": 24,
     "wrong_binding_arms": 2,
+    "matched_factory_arms": 8,
     "mcp_timeout_seconds": 90,
     "rust_compile_timeout_seconds": 45,
     "native_run_timeout_seconds": 10,
