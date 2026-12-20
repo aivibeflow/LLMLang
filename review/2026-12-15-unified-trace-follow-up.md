@@ -251,3 +251,89 @@ compilation and bounded executable observations.
   separate status and the output lists which Linux profiles ran.
   [Private native witness](../draft/src/server/read_exact_loop_native.rs)
   · [Conditional loop replay](../draft/src/server/read_exact_loop_comparison.rs)
+
+## Validator, fixed metadata output and the 26-row compiler owner
+
+This independent implementation trace uses the published PR head
+[`d16d02d753d4ff0f6bf392808f61236df59bb88f`](https://github.com/aivibeflow/LLMLang/commit/d16d02d753d4ff0f6bf392808f61236df59bb88f).
+The question is whether each inspected code and evidence path supports
+its claimed identity, verification or publication scope. A changed
+call pin receiving the same checked report, a refused proposal changing
+the workspace, or an incomplete archive passing strict coverage would
+falsify the corresponding claim. The audit reads production paths,
+compares retained evidence to their pinned inputs and reruns the existing
+fixed-output and archive checks. It does not measure new workloads or
+close a research criterion.
+
+```mermaid
+flowchart TD
+    Named["Exact Linux named validator"] --> Prefix["Typed structural prefix through layout"]
+    Named --> Proof["Whole-body reference IR"]
+    Prefix --> Refusal["Atomic refusal with a diagnostic"]
+    Proof --> Gap["Unsupported slice_len"]
+    Catalog["Cold selected 26-row owner"] --> Leaf["Four published portable providers"]
+    Leaf --> Witness["Separate layout query and bounded native checks"]
+    Fixed["Fresh exclusive 144-byte fstat candidate"] --> Loan["Layout and operand check"]
+    Loan --> Missing["Refusal pending the active provider and live caller proof"]
+```
+
+The prefix, provider witness and fixed-output diagnostic have different
+subjects. In particular, the layout provider's checked query cannot
+replace the validator's whole-body route.
+
+| Requirement and path | Production code and evidence checked | Disposition and next discriminating test |
+| --- | --- | --- |
+| ADR-074 and unified profile U-FN-1, U-FN-2, U-FN-8 and U-FN-9. ADR-082 VER-ARCH-001, 002, 005 and 007. Linux validator identity and verification. | The normal authoring dispatcher checks the prototype before reaching the dedicated authoring refusal. That refusal matches owner, target and provided contract, round-trips the detached named record, resolves four providers against five ordered occurrences, and returns a structural diagnostic. The independent blocked-receipt test reopens the same record, rechecks identities and paths, and tests the production `reference_ir` failure separately. The cold File and SQLite v4 diagnostic records agree on the exact body, the five occurrences, the eleven header reads, the layout decision and the residual at statement 16. [Entry point](../draft/src/server/changes.rs) · [Structural refusal](../draft/src/server/frame_validator/ordinary_vir_preflight.rs) · [Blocked receipt](../draft/src/server/frame_validator/ordinary_verification_receipt.rs) | Structural identity and atomic refusal evidence for this body. The proof route still refuses `slice_len` at statement 0. The archived and ordinary proof comparisons and the conditional loop-state composition leave whole-body VIR, complete obligation generation and ordinary linked publication open. The next test must exercise source-derived sequence VIR through full obligation enumeration and reject a changed call, guard or omitted path. |
+| ADR-075 and U-VER-2, U-VER-5, U-VER-6 and AG-4. Retained compiler selection and cold replay. | The maintained authoring driver preserves all 22 previous function rows and adds exactly capacity, stride, signed reader and layout. It asserts exact versions, imports, the two layout edges, the selected build-input receipts and all 29 bindings. Fresh File and SQLite builds exercise O0 and O3. [Authoring and witness](../draft/build/server/tests/bootstrap_first_block_validator_leaves_e2e.py) · [Layout verification job](../draft/src/server/frame_layout.rs) | The 26-row component is useful ordinary selection, persistence and execution evidence. A separate portable validator probe remains refused. The next replay must select the full validator, renderer and frame dispatcher, compare the proof/build selection for those bodies, and execute the clean Stage 2 route. This component does not complete AG-4 across the profile. |
+| ADR-073 exact imported provider association, ADR-059 result domains and ADR-082 VER-ARCH-005 and 007. Count-less Linux `fstat`. | The production check constructs the address plan only for the exact fresh mutable U64 array and staged unbound `stat` layout. The existing cold MCP fixture checks the refusal and atomic controls on File and SQLite. The archive guard check confirms that `status < 0` still permits positive I64 results without a provider premise. Its detached nonzero-guard control reaches the mode word only after zero. [Production refusal](../draft/src/server/fixed_output_diagnostic.rs) · [Cold fixture](../draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py) · [Archived guard check](../draft/src/library/canonical_ast/fixed_abi_loan/mode_guard.rs) · [Source kernel scope](../draft/reports/implementation-073-075-linux-fstat-review.md) | The refusal binds geometry and syntax, including RSI and the 144-byte extent. It establishes no live loan, active provider authorization or deployed-kernel effect. The next test must replay the exact active wrapper and caller, tie normal success to the selected provider premise, and reject stale provider selection and the wrong loan. |
+| ADR-074 implementation acceptance and AG-2/AG-3. Historical whole-body equivalence. | Independent archive coverage accounting enumerates 694 archive rows. It checks the full key roster, declaration separation, reasons and digest presence against the accepted result classes. The checker controls reject missing and duplicate classifications, malformed digests and candidate-only evidence. [Checker](../tools/check_unified_coverage.py) · [Controls](../tools/test_check_unified_coverage.py) · [Inventory](../draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | Strict mode refuses the 13 unconfirmed bodies. There are 671 reported matched BodyHashes out of 684 executable bodies, eight unrepresented framing bodies and five old-frontend `libm` refusals. The ten declarations are counted separately. Accounting checks the roster and carried status, while the two projections provide the semantic comparison. The next test must supply both complete projections for each remaining body and include a changed-source control. |
+
+### Evidence identities and replay limits
+
+The checked owner is
+`2abdc811632d220f4dd66473a6b6aa1803eba10c751bd6c18ee709eba6d59286`
+with stdlib
+`036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28`.
+The reviewer rehashed all 36 retained owner archive files and matched
+their receipt. The maintained rerun receipt
+`f095c588bc58931f0df1d00384603c593055bdc8097f25eedcfdb406f04da2fe`
+matches the initial retained receipt byte for byte and names the
+rehashed daemon
+`e44893d24e05a035161fb4e97d381e0d72f778b95852971fa0bfed7d9d87f5e0`.
+Recounting the test loops yields 36 capacity, 260 stride, 1,280 reader
+and 773 layout checks per store and optimization pairing. The four
+pairings repeat the same input families. The `checked_frame_layout`
+entry records a solver-checked layout-provider result under exact local
+references and the Z3 4.13.3 fingerprint. The compact receipt carries
+no independently checked solver certificate or compiled artifact bytes.
+Its build inputs and bounded observations have their own scope.
+
+The Linux validator refusal receipt
+`6eb223d31fc9f99ae265442b21166e8cd269044ab181f05896b2e7082b0f1a76`
+names the same owner, the rehashed daemon
+`36f5ff61c9c3607d7eb558ec878c2287d33e3c131217e6d10436806f5b7aea40`
+and the structural named-record digest
+`e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f`.
+The receipt and the package-driver portable refusal have distinct
+targets and bodies. Neither is a verification status for an admitted
+validator. This review joined retained receipts and bytes without
+rerunning the four native builds or the Linux validator daemon trial.
+
+From a checkout at the audited revision, the six coverage controls
+pass. Strict coverage prints the archive counts and exits 1 with
+`AG-2/AG-3 blocked by 13 unconfirmed executable bodies`. A fresh
+run of the existing fixed-output fixture against the rehashed diagnostic
+daemon `d2f6e2829c4b0d2e2aee9f714783ea5a5b11670b9126d340f9eb07410b6b4dc6`
+reproduced the File and SQLite refusals. Use that daemon binary for
+historical replay or build the server at the pinned revision to check
+current applicability.
+
+```sh
+python3 -B -m unittest discover -s tools -p test_check_unified_coverage.py
+python3 -B tools/check_unified_coverage.py --require-complete
+python3 -B draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py "$server"
+```
+
+The scoped trace leaves the full final U141 mapping, the active kernel
+caller proof and the clean Stage 2 acceptance test open. Hosted Mermaid
+rendering was not checked.
