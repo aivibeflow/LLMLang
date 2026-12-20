@@ -35,6 +35,7 @@ This direction groups related research studies without changing their RT identif
 - [PC99 long mode replay](RT-38/PC99-LONG-MODE-01/REPORT.md) checks the exact linked transition, independent page walk, first instruction bytes and retirement on both original kernels.
 - [PC99 initial application ELF replay](RT-38/PC99-ROOT-ELF-01/REPORT.md) checks the exact load, relocation, five-page user mapping and observations against independent ELF projection on both original kernels.
 - [PC99 cross-core reschedule replay](RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md) observes exact interrupt delivery and a user thread on the second CPU in a separate capacity profile with a same-core control.
+- [PC99 blocking cross-core stall replay](RT-38/PC99-SMP-STALL-01/REPORT.md) checks both arrival events, barrier transition, successful suspend and the separate absence-of-call control on the exact capacity profile.
 - [PC99 singleton queue replay](RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md) checks the exact ready queue bank and selected TCB in each upstream image. Multiple ready threads and LLMLang source correspondence remain open.
 - [PC99 two-thread scheduler replay](RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md) records the prerequisite refusal on the original kernels and FIFO handoff on the separately configured BootInfo profile.
 - [Movable pipe cleanup replay](RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md) checks actual pending state, independent sibling settlement and the accepted late cancel request that still yields a completed result.

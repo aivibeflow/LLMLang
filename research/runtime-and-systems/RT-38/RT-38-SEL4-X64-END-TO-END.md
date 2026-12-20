@@ -31,6 +31,8 @@ The [PC99 singleton scheduler queue replay](RT-38-SEL4-X64-SINGLETON-QUEUE-STATE
 
 The [PC99 long-mode replay](PC99-LONG-MODE-01/REPORT.md) checks the exact bootstrap register transition, translation and first executed instruction on both original upstream images. Its artifact correspondence covers the observed entry sequence.
 
+The [PC99 blocking cross-core stall replay](PC99-SMP-STALL-01/REPORT.md) separately observes both barrier arrivals and a successful remote suspend on the exact capacity profile.
+
 The [PC99 cross-core reschedule replay](PC99-SMP-RESCHEDULE-01/REPORT.md) observes scheduler IPI delivery and a real second-core user-thread handoff on the separate BootInfo-capacity profile, with same-core affinity as control.
 
 The [PC99 initial application ELF replay](PC99-ROOT-ELF-01/REPORT.md) follows the same exact stock images through root-task staging, relocation and the first user-visible bytes on all five mapped pages.

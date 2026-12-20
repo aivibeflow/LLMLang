@@ -78,12 +78,16 @@ Run from two independently extracted guest roots.
 study=research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01
 out=$(mktemp -d)
 for seed in 37 91; do
+  case "$seed" in
+    37) guest=$GUEST37; rust_sysroot=$RUST_SYSROOT37 ;;
+    91) guest=$GUEST91; rust_sysroot=$RUST_SYSROOT91 ;;
+  esac
   for flavor in replay normalized; do
     flags=()
     if [ "$flavor" = normalized ]; then flags+=(--normalize); fi
     PYTHONHASHSEED="$seed" taskset -c 4 python3 -B "$study/run.py" \
-      --checkout "$PWD" --tools "$TOOLS" --guest "$GUEST" --gnu "$GNU" \
-      --rust-sysroot "$RUST_SYSROOT" "${flags[@]}" > "$out/$flavor$seed.json" || exit 1
+      --checkout "$PWD" --tools "$TOOLS" --guest "$guest" --gnu "$GNU" \
+      --rust-sysroot "$rust_sysroot" "${flags[@]}" > "$out/$flavor$seed.json" || exit 1
   done
 done
 python3 -B "$study/compare.py" "$study"/replay{37,91}.json "$study"/normalized{37,91}.json \

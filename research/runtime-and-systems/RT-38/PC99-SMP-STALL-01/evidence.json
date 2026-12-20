@@ -1,0 +1,45 @@
+{
+  "blocking": {
+    "arrival_counts": [
+      0,
+      1
+    ],
+    "arrival_cpus": [
+      0,
+      1
+    ],
+    "count_after": 0,
+    "cpu1_after_root_return_cpl": 0,
+    "cpu1_after_root_return_pc": "0xffffffff8080db9b",
+    "order": [
+      "before_suspend",
+      "dispatch",
+      "receiver",
+      "arrival",
+      "callback",
+      "arrival",
+      "after_suspend"
+    ],
+    "receiver": 1,
+    "secondary_idle_at_return": false,
+    "sender": 0,
+    "sender_in_wait_loop_at_ap_arrival": true,
+    "sender_wait_pc_at_ap_arrival": "0xffffffff80811229",
+    "sense_after": 1,
+    "sense_before": 0,
+    "target_count": 1,
+    "vector": 158
+  },
+  "kernel_sha256": "2cae6ab55a9951860c28317e9c76de60ded3d6095d4595aaa68875d4b4cfbbba",
+  "no_call_barrier": [
+    0,
+    0,
+    0
+  ],
+  "refusals": [
+    "wrong-vector",
+    "wrong-participant",
+    "stale-sense",
+    "wrong-count"
+  ]
+}

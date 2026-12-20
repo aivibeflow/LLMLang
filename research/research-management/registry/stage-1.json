@@ -343,7 +343,11 @@
         "r44": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-029-OWNED-BUDGET.md",
         "r45": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-034-PUBLIC-TAG.md",
         "r46": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-OBLIGATION-AUDIT.md",
-        "r47": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-LINKED-COUNTDOWN.md"
+        "r47": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-LINKED-COUNTDOWN.md",
+        "r48": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS.md",
+        "r49": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md",
+        "r50": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md",
+        "r51": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md"
       },
       "criteria": [
         {
@@ -415,7 +419,11 @@
             "r44",
             "r45",
             "r46",
-            "r47"
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51"
           ]
         },
         {

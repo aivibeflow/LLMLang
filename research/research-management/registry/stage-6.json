@@ -143,7 +143,7 @@
     {
       "id": "backend-mode-alternatives",
       "goal": "Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
@@ -152,7 +152,9 @@
         "r5": "research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md",
         "r6": "research/compiler-and-translation/RT-13/RT-13-MODE-ORC-REGISTERED-ORIGINS.md",
         "r7": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md",
-        "r8": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md"
+        "r8": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md",
+        "r9": "research/compiler-and-translation/RT-13/RT-13-SEPARATE-AOT-AARCH64.md",
+        "r10": "research/compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md"
       },
       "criteria": [
         {
@@ -174,7 +176,7 @@
         {
           "id": "c3",
           "test": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",
@@ -182,7 +184,9 @@
             "r5",
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9",
+            "r10"
           ]
         }
       ]
@@ -523,7 +527,8 @@
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md",
         "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md",
-        "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md"
+        "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -540,7 +545,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         },
         {

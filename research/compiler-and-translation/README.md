@@ -85,6 +85,8 @@ This direction groups related research studies without changing their RT identif
 - [ORC registered origin maintenance replay](RT-13/RT-13-MODE-ORC-REGISTERED-ORIGINS.md) checks two explicit registration lifecycles and changed debug origins at identical native callback instructions.
 - [Cranelift native warm comparison](RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md) compares Cranelift and the three LLVM modes through an exact shared driver.
 - [Cranelift AArch64 guest comparison](RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md) executes the same guest driver and checks exact behavior and distinct preparation clocks for the alternative JIT.
+- [separate GNU and Rust AArch64 replay](RT-13/RT-13-SEPARATE-AOT-AARCH64.md) checks the two remaining AOT alternatives on the same guest and verifies linked origins, detached debug binding and GNU path normalization.
+- [Six-mode LLVM and alternative backend comparison](RT-13/RT-13-MODE-COMPARISON-COMPLETION.md) independently checks correctness, matched timing, portability and maintenance on the exact checked-add workload.
 - [RT-13 LLVM correlated choice](RT-13/RT-13-LLVM-CORRELATED-FREEZE-2026-11-25.md) checks correlation and definedness under three LLVM optimization pipelines.
 - [RT-13 WASI reactor output](RT-13/RT-13-WASI-REACTOR-WRITE-2026-11-25.md) compares direct and LLVM builds, lifecycle admission and observed write prefixes.
 - [RT-13 LLVM bitcode toolchain](RT-13/RT-13-LLVM-BITCODE-TOOLCHAIN-2026-11-25.md) checks exact producer, consumer and native compatibility scopes.
