@@ -128,10 +128,12 @@ within the original six-hour budget.
 
 ## Active heap-capped checkpoint
 
-At 2026-12-20T12:15:32+00:00, the third launcher is active in `Refine`. The
+At 2026-12-20T13:22:06+00:00, the third launcher is active in `Refine`. The
 strict options and Poly/ML cap were read back before launch.
-`ArchEmptyFail`, `CSpace1_R`, `ArchCSpace1_R`, `CSpace_R`, and
-`ArchCSpace_R` have completed. `TcbAcc_R` is in progress. There is
+`ArchEmptyFail`, the capability-space theories, `ArchVSpace_R`,
+`ArchSchedule_R`, `ArchFinalise_R`, `ArchIpc_R`,
+`ArchCNodeInv_R`, and `Tcb_R` have completed. `ArchTcb_R` is in
+progress. There is
 no Refine session finish yet, and cgroup OOM events and kills each
 remain at two. Across the first two attempts, actual Isabelle
 session finishes were `Word_Lib`, `Lib`, `ASpec`, `AInvs` and
