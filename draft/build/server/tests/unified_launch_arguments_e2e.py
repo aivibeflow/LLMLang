@@ -653,6 +653,26 @@ fn check_stock_capacity() {{
 """
 
 
+def assert_stock_validator_refused(client, package_name, signature, source):
+    """Check that normal MCP authoring refuses the complete public validator atomically."""
+    workspace = client.call("open_workspace", {"package_name": package_name})
+    scope = {"workspace_id": workspace["workspace_id"]}
+    query = {**scope, "mode": "raw"}
+    before = client.call("inspect_spg", query)["tables"]
+    error = apply(client, workspace, "exact-validator-dependencies", [
+        {"op": "put_contract", "id": "plain", "rules": []},
+        *public_function(package_name, "validator", signature, source),
+    ], succeeds=False)
+    assert error["code"] == "InvalidArguments", error
+    assert "does not admit the ByteSlice type" in error["message"], error
+    after = client.call("inspect_workspace", scope)
+    assert after["revision"] == workspace["revision"], after
+    tables = client.call("inspect_spg", query)["tables"]
+    assert tables == before, sorted(key for key in tables.keys() | before.keys()
+                                   if tables.get(key) != before.get(key))
+    return error["message"]
+
+
 def check_stock_layout_projection(server, work, launcher):
     opcode_cases = validator_opcode_cases()
     rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
@@ -768,7 +788,8 @@ def check_stock_layout_projection(server, work, launcher):
                     for level in (0, 3)}
 
         validator = rows[VALIDATOR]
-        validator_workspace = client.call("open_workspace", {"package_name": name})
+        validator_signature = signatures[validator["functionSignatureHash"]]
+        assert validator_signature == "(input: ByteSlice, callee_arity: U8) -> Bool"
         check_validator_frame_bounds(validator["canonicalBody"])
         check_validator_state_bounds(validator["canonicalBody"])
         check_renderer_call_bounds(rows)
@@ -778,20 +799,20 @@ def check_stock_layout_projection(server, work, launcher):
                                    (capacity["implHash"], capacity_pin)):
             assert historical in validator_source
             validator_source = validator_source.replace(historical, active)
-        error = apply(client, validator_workspace, "exact-validator-dependencies", [
-            plain, public_function(name, "validator",
-                                   signatures[validator["functionSignatureHash"]], validator_source)[0],
-        ], succeeds=False)
-        assert "does not admit the ByteSlice type" in error["message"], error
-        print(f"Stock validator {VALIDATOR} with four active dependencies: {error['message']}")
+        providers = {implementation: graph["functions"][implementation]
+                     for implementation in (pin, leaves["stride"], leaves["read"], capacity_pin)}
+        assert len(providers) == 4 and all(row["canonicalTextVersion"] == 1 for row in providers.values())
+        refusal = assert_stock_validator_refused(client, name, validator_signature, validator_source)
+        print(f"Stock validator {VALIDATOR} with four active dependencies: {refusal}")
 
     for backend in ("file", "sqlite"):
         restored = clean_git_package(work / backend, package)
         with session(server, work / f"cold-{backend}", backend) as client:
             assert client.call("inspect_spg", {})["packages"] == []
             assert client.call("import_package", {"path": str(restored)})["version_hash"] == package["version_hash"]
-            current = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"][pin]
-            assert current == stored
+            current = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"]
+            assert {implementation: current[implementation] for implementation in providers} == providers
+            assert assert_stock_validator_refused(client, name, validator_signature, validator_source) == refusal
             for level, receipt in receipts.items():
                 artifact = client.call("build_package", {**args, "optimize": bool(level),
                                                          "expected_build_inputs": receipt})

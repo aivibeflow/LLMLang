@@ -20,6 +20,12 @@
 
 mod borrowed;
 mod opcode_match;
+#[cfg(test)]
+mod validator_identity_tests;
+#[cfg(test)]
+mod validator_native_comparison;
+#[cfg(test)]
+mod validator_native_harness;
 
 use super::{native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
@@ -5263,7 +5269,10 @@ mod tests {
         project_validator(&prefix).unwrap();
         let complete = project_validator(&active).unwrap();
         assert_eq!(project_validator(&render_for_text_round_trip(&active)).unwrap(), complete);
-        assert_projected_frame_validation(&complete);
+        validator_identity_tests::assert_validator_identity(&complete);
+        let cases = projected_frame_cases();
+        assert_projected_frame_validation(&complete, &cases);
+        validator_native_harness::check_native_validator(&complete, &active, &cases).unwrap();
 
         use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
         use std::cell::Cell;
@@ -5408,7 +5417,7 @@ mod tests {
     }
 
     /// Compare the complete projected body with fixed frame outcomes and independent helper semantics.
-    fn assert_projected_frame_validation(body: &canonical::ScalarBody) {
+    fn assert_projected_frame_validation(body: &canonical::ScalarBody, cases: &[(Vec<u8>, u8, bool)]) {
         use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
         use canonical::{ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
             ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT};
@@ -5451,11 +5460,17 @@ mod tests {
             }
         }
 
-        let verify = |bytes: Vec<u8>, arity, expected| {
+        for (bytes, arity, expected) in cases {
             let arguments = BTreeMap::from([(0, json!(bytes)), (1, json!(arity))]);
             let (value, _) = run_with_calls(&body.statements, arguments, &FrameProviders);
             assert_eq!(value, Some(json!(expected)));
-        };
+        }
+    }
+
+    /// Frame outcomes shared by the typed evaluator and the native comparison.
+    fn projected_frame_cases() -> Vec<(Vec<u8>, u8, bool)> {
+        let mut cases = Vec::new();
+        let mut verify = |bytes, arity, expected| cases.push((bytes, arity, expected));
         let frame = |profile, records: &[[u8; 5]]| {
             let mut bytes = vec![b'L', b'S', profile, 0];
             bytes.extend(records.iter().flatten().copied());
@@ -5483,6 +5498,7 @@ mod tests {
         verify(frame(b'X', &branch), 0, false);
         verify(frame(b'W', &[[b'A', 5, 6, 0, 0], constant]), 0, false);
         verify(frame(b'1', &[[b'?', 0, 0, 0, 0]]), 0, false);
+        cases
     }
 
     #[test]

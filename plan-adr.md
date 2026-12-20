@@ -2846,6 +2846,23 @@ That evaluator supplies independent capacity, layout, stride and read
 functions. Eleven isolated dispatch cases also distinguish selected
 writes, guarded fallthrough, unknown opcodes, and nested arity
 rejection without evaluating an out-of-range operand read.
+The complete canonical envelope round-trips with BodyHash
+`5fea4848435da4f3cf5837036cba40b307235c3ebc97f40a099eded75e6d8676`.
+The exact ordered reference occurrences are both capacity calls,
+layout, stride and signed read. The comparison checks the operand
+identities, conversion modes and shared-input roles for these sites.
+Changing the validated final kind predicate changes BodyHash.
+
+The test-only Rust emitter consumes that typed body and preserves
+checked matches, conversions, arithmetic, index bounds and local
+writes. At O0 and O3 it agrees with the archived source adapter on the
+same 18 frame outcomes and six scripted traces. Both forms use the
+same independent capacity, layout, stride and reader fixtures. The
+traces compare the result and every ordered provider argument. A
+capacity error or failed payload still reaches the second capacity
+call. A stride error or negative offset stops before reading and a
+negative reader payload stops before the next record. The native
+comparison is bounded evidence under the fixture provider semantics.
 The original archived body keeps its inventory classification.
 
 Cold File and SQLite O0/O3 verify the exact capacity and layout
@@ -2858,7 +2875,11 @@ capacity/layout checks, and find counterexamples when the exact
 layout or count guard is omitted.
 
 The complete `(ByteSlice, U8) -> Bool` remains outside unified MCP
-admission. The comparison projector now preserves eager left-to-right
+admission. The authoring transaction includes the contract, function,
+public interface and binding. Its refusal leaves the workspace
+revision and all raw SPG tables unchanged in the authoring store and
+in cold File and SQLite stores with the four precise provider rows.
+The comparison projector preserves eager left-to-right
 evaluation of both capacity calls. Each checked outcome is observed in
 its own Boolean binding before the conjunction decides the original
 `(Ok(1), Ok(1))` and fallback arms. The isolated typed projection
@@ -2913,8 +2934,8 @@ signed reader, including all 256 byte values, the last valid byte,
 negative and out-of-window offsets, empty input, and the same stride
 offset presented to a shorter view. The arithmetic model and Rust
 witness are independent of the unified projector and its admission
-path. Whole-body proof, named-text replay and native lowering from
-the unified AST remain open. This witness adds no equivalent body to
+path. Whole-body proof, named-text replay and production native
+lowering from the unified AST remain open. This witness adds no equivalent body to
 U018.
 
 The exact receiver validates each borrowed frame before calling
