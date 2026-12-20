@@ -3785,6 +3785,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 exact Toolchain relationships in the residual adjacency queue](research/research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md)
   - [RT-00 semantic review of the final strong-cue cohort](research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md)
   - [RT-00 historical run attribution for the link audit and QF_LIA profile](research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md)
+  - [RT-00 exact destinations missing from the OCI and Alive2 copies](research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3944,6 +3945,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Research Scenario 104 — Mutable Values and Predicate Identity](research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md)
   - [Parsed native ownership return, unwind and cleanup](research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md)
   - [Analysis-budget boundary for the parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md)
+  - [RT-03 ordinary cleanup panic during return and unwind](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -4106,6 +4108,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
+  - [RT-33 — Clean rollback to the retained affine proof package](research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md)
 - **call-dependency-coverage** (completed) — Determine which call dependencies the Toolchain can recover from source and graph records.
   - [RT-06 — Exact call dependencies across recursion and native imports](research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)

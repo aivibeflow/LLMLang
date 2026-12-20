@@ -977,7 +977,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
-        "r2": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md"
+        "r2": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md",
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md"
       },
       "criteria": [
         {
@@ -1006,7 +1007,9 @@
           "id": "c4",
           "test": "Reproduce clean builds and rollback from an independently justified seed and audit the complete trusted dependency chain.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     }

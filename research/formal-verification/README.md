@@ -90,6 +90,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Two-Boolean DPLL reference](RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md) checks exhaustive tiny formulas and node limits against a truth-table oracle and separate local step lemmas.
 - [Typed SMT command profile](RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md) matches two scoped command round trips with pinned solvers and an independent finite oracle.
 - [Compiled affine checker](RT-33/RT-33-SMT-AFFINE-NATIVE.md) checks the exact typed fixture against native and kernel execution.
+- [Affine checker clean rollback](RT-33/RT-33-SMT-AFFINE-ROLLBACK.md) checks selected build inputs, incompatible module refusal and exact independent proof replay.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
 - [Frozen benchmark case and route index](PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md) distinguishes finite coverage from ordinary backend and publication evidence.
 - [POB-039 joint distribution](PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md) checks pointwise source, premise and exact finite success mass.

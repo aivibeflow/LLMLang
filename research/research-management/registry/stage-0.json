@@ -42,7 +42,8 @@
         "r34": "research/research-management/RT-00/RT-00-UNBOUND-CUE-RECOVERY.md",
         "r35": "research/research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md",
         "r36": "research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md",
-        "r37": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md"
+        "r37": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md",
+        "r38": "research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md"
       },
       "criteria": [
         {
@@ -98,7 +99,8 @@
             "r33",
             "r34",
             "r35",
-            "r37"
+            "r37",
+            "r38"
           ]
         }
       ]
