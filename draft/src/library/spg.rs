@@ -683,6 +683,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::libc_descriptor_archive::KIND {
                     return Err(invalid("functions: archived libc descriptor operation is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::libc_pthread_archive::KIND {
+                    return Err(invalid("functions: archived pthread is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::f80_sqrt_archive::KIND {
                     return Err(invalid("functions: archived F80 square-root helper is available only for comparison"));
                 }

@@ -189,10 +189,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "62d4b898d2b371bbc51fe79d286bb2c850fec66f7e39bded123c5e210b058534",
       "impl_hash": "0e4465aa9c88c0df0aac01a37f27e54df337e57c669ae100094e739741eec0e3",
       "package": "packages/libc",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "d5bc985fe26e8abccb954ef477f999aee3a3f4605eb9b63fc5f6609af6cc648b",
@@ -2552,10 +2553,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "76262ae91d2269468eefd212870e2836ed8d18b2845d613779a12f5166f5735b",
       "impl_hash": "862ccea35b54313f72b19271eb49d289e56cc65e91284cc6f8d0d609d8cf2f2e",
       "package": "packages/libc",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "bd288e6a93a053a151ae36a22066de6dc2d35edaad12c880c73995c3555904d0",
