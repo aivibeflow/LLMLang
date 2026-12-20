@@ -2925,10 +2925,17 @@ divisors and signed inputs. Changing 16 to 15 changes BodyHash.
 Unified FUNCTIONS refuse the new forms at both staging and
 publication. The existing `U64` decimal emitter retains its
 previous guard and admission.
-The regenerated inventory now reaches the shared `&left` array
-argument to `stdlib.extend_from_slice` in `bcf4453a…`.
-The renderer remains open, with 600 of 684 complete matches,
-62 missing comparisons and 22 historical refusals overall.
+The comparison also projects `&left` and the other named fixed byte
+arrays passed to `stdlib.extend_from_slice` in `bcf4453a…`.
+It retains the array binding as the origin, derives the whole range
+from the array's type, and keeps the exclusive vector destination
+first. The two- and three-byte cases match an explicit range over the
+same array. A shorter range has a different BodyHash. Mutable views,
+bare arrays and non-byte arrays are refused. The specialized call
+continues to require the existing exact named path for publication.
+The first remaining diagnostic is the guarded opcode match that
+selects the result annotation. The comparison total remains 600
+matched bodies out of 684.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

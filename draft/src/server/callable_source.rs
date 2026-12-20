@@ -2268,6 +2268,26 @@ impl Lower<'_> {
                             arguments.push(expression);
                             continue;
                         }
+                        if let Expr::Path(path) = unparenthesized(&view.expr) {
+                            let name = self.binding_path(path)?;
+                            if let Some(BodyType::Array { element, length }) =
+                                self.slot(&name).map(|slot| &slot.ty)
+                            {
+                                if **element != BodyType::Scalar(ScalarType::U8) {
+                                    return Err(diagnostic(argument.span(), "expected a fixed byte array"));
+                                }
+                                // The local supplies the full extent without evaluating a source bound.
+                                let bound = |value| Box::new(AuthoredExpression::Integer {
+                                    ty: ScalarType::Usize, value,
+                                });
+                                arguments.push(AuthoredExpression::RangeSlice {
+                                    base: Box::new(AuthoredExpression::Name(name)),
+                                    start: bound("0".into()),
+                                    end: Some(bound(length.to_string())),
+                                });
+                                continue;
+                            }
+                        }
                     }
                 }
             }
@@ -4388,6 +4408,69 @@ mod tests {
         ] {
             assert_ne!(source, wrong);
             assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn renderer_append_borrows_the_whole_fixed_byte_array() {
+        let reference = |name: &str, signature: &str, contract: &str| canonical::PackageCall {
+            package_slot: "stdlib".into(),
+            qualified_interface: name.into(),
+            required_interface_hash: llmlang_spg::semantic_identity::interface_hash(
+                name, contract, signature,
+            ).unwrap(),
+            required_contract_hash: contract.into(),
+            function_signature_hash: signature.into(),
+        };
+        let clone = reference("stdlib.to_vec",
+            "e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f",
+            "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f");
+        let append = reference("stdlib.extend_from_slice",
+            "1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0",
+            "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c");
+        let imports = BTreeMap::from([
+            (clone.qualified_interface.clone(), clone),
+            (append.qualified_interface.clone(), append.clone()),
+        ]);
+        let mut package = fixture().package.as_unified_profile().unwrap();
+        for entry in imports.values() {
+            package.tables.get_mut("interfaces").unwrap()
+                .insert(entry.required_interface_hash.clone(), json!({"name": entry.qualified_interface}));
+        }
+        package.tables.get_mut("imports").unwrap().insert("stdlib".into(), json!({
+            "library": "stdlib", "type": "native_package", "version": "22".repeat(32),
+        }));
+        let declaration = signature(&json!({
+            "parameters": [{"name": "byte", "type": "U8"}], "result": "ByteVec",
+        }));
+        let project = |text: &str| project_prefix_rewrite(&package, declaration.clone(), text, &imports);
+        for (elements, extent) in [("b'v', b'0', byte", 3), ("b'0', byte", 2)] {
+            let source = format!(r#"{{
+                let mut output = stdlib::to_vec(b"prefix");
+                let left = [{elements}];
+                stdlib::extend_from_slice(output, &left);
+                output
+            }}"#);
+            let body = project(&source).unwrap();
+            assert_eq!(project(&source.replace("&left", &format!("&left[0..{extent}]"))).unwrap(), body);
+            assert_ne!(project(&source.replace("&left", "&left[0..1]")).unwrap().body_hash().unwrap(),
+                       body.body_hash().unwrap());
+            let Statement::Discard { value: call } = &body.statements[2]
+            else { panic!("expected an append operation"); };
+            assert!(matches!(call, Expression::PackageCall { reference, arguments, .. }
+                if *reference == append && matches!(arguments.as_slice(), [
+                    Expression::Binding { id: 1 }, Expression::RangeSlice { base, start, end: Some(end) },
+                ] if **base == (Expression::Binding { id: 2 })
+                    && **start == (Expression::Integer { ty: ScalarType::Usize, value: "0".into() })
+                    && **end == (Expression::Integer { ty: ScalarType::Usize, value: extent.to_string() }))));
+            for wrong in [
+                source.replace("&left", "&mut left"),
+                source.replace("&left", "left"),
+                source.replace(elements, "1_u16, 2_u16"),
+                source.replace("stdlib::extend_from_slice(output, &left);", "let copy = stdlib::to_vec(&left);"),
+            ] {
+                assert!(project(&wrong).is_err(), "{wrong}");
+            }
         }
     }
 
