@@ -1,0 +1,96 @@
+"""Check exact Linux fstat output diagnostics without publishing an ABI binding."""
+
+import argparse
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from active_linux_stat_layout_e2e import ABI, declaration, identities, snapshot
+from mcp_e2e import local
+from unified_duplicates_e2e import create, session
+from unified_size_spelling_e2e import apply
+
+
+TARGET = {"arch": "x86_64", "os": "linux"}
+SOURCE = "{ let mut metadata = [0u64; 18]; builtin::syscall(5, fd, &mut metadata) }"
+
+
+def attempt(client, workspace, label, source, *, target=TARGET, signature="(fd: U32) -> I64",
+            code="ValidationFailed"):
+    before = snapshot(client, workspace)
+    error = apply(client, workspace, label, [
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "probe", "signature": signature, "canonical_body": source,
+         "provided_contract": local("plain"), **target},
+    ], succeeds=False)
+    assert error["code"] == code, error
+    assert snapshot(client, workspace) == before
+    return error
+
+
+def exercise(server, path, backend):
+    expected, _ = identities()
+    with session(server, path, backend, shutdown_timeout=45) as client:
+        workspace = create(client, "syscalls")
+        absent = attempt(client, workspace, "missing-layout", SOURCE)
+        assert absent["message"] == "fstat preflight requires the exact staged unbound stat layout"
+        assert "verification" not in absent
+        workspace = apply(client, workspace, "stat-layout", [
+            declaration(),
+            {"op": "put_structure_layout", "id": "layout", "structure": local("stat"),
+             "target_abi_profile": ABI, "fields": []},
+            {"op": "put_structure_type", "id": "type", "layout": local("layout")},
+        ])
+        assert workspace["identities"] == expected, workspace
+
+    with session(server, path, backend, shutdown_timeout=45) as client:
+        exact = attempt(client, workspace, "exact-fixed-output", SOURCE)
+        assert exact["message"] == "ordinary fixed output requires reviewed provider and caller evidence"
+        report = exact["verification"]["fixed_output_operand"]
+        assert report == {
+            "status": "REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE",
+            "scope": "AUTHORED_LEXICAL_LAYOUT_DIAGNOSTIC",
+            "target": TARGET, "syscall_number": 5,
+            "layout_candidate": {"type_hash": expected["type"], "layout_hash": expected["layout"],
+                                 "size_bytes": 144, "alignment_bytes": 8},
+            "output": {"raw_argument": 1, "register": "rsi",
+                       "operand": "WHOLE_EXCLUSIVE_LOCAL_ARRAY", "element_type": "U64",
+                       "element_count": 18, "capacity_bytes": 144,
+                       "natural_alignment_bytes": 8, "offset_bytes": 0},
+        }, report
+        for label, mutation in [
+            ("short-array", SOURCE.replace("; 18", "; 17")),
+            ("shared-loan", SOURCE.replace("&mut metadata", "&metadata")),
+            ("interior-loan", SOURCE.replace("&mut metadata", "&mut metadata[1..]")),
+            ("count-slot", SOURCE.replace("&mut metadata", "&mut metadata, 144")),
+            ("wrong-argument", SOURCE.replace("5, fd", "5, 0")),
+            ("raw-name-shadow", SOURCE.replace("metadata", "r#fd")),
+        ]:
+            error = attempt(client, workspace, label, mutation)
+            assert "whole mutable U64 array reborrow and no count word" in error["message"], error
+            assert "verification" not in error
+        wrong_target = attempt(client, workspace, "scope", SOURCE, target={"arch": "aarch64", "os": "linux"})
+        assert wrong_target["message"] == "fixed output diagnostic requires Linux x86-64 scope"
+        wrong_signature = attempt(client, workspace, "signature", SOURCE, signature="(fd: I32) -> I64")
+        assert "single U32 input" in wrong_signature["message"]
+        for number, role in ((0, "WriteBuffer"), (1, "ReadBuffer")):
+            dynamic = attempt(
+                client, workspace, f"dynamic-buffer-{number}",
+                f"{{ builtin::syscall({number}, fd, data, count) }}",
+                signature=f"(fd: U32, data: {role}<count>, count: USize) -> I64",
+                code="InvalidArguments",
+            )
+            assert dynamic["message"] == "operation requires an exact builtin version pin", dynamic
+            assert "verification" not in dynamic
+        assert client.call("inspect_spg", {})["packages"] == []
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    args = parser.parse_args()
+    server = args.server.resolve(strict=True)
+    with TemporaryDirectory(prefix="llmlang-fixed-output-refusal-") as temporary:
+        base = Path(temporary)
+        assert exercise(server, base / "file", "file") == exercise(server, base / "sqlite", "sqlite")
+    print("File and SQLite preserved the draft through the fixed-output refusal and its controls.")

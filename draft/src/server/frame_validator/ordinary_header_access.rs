@@ -9,16 +9,17 @@ use crate::{
     Package, Result,
 };
 use llmlang_spg::canonical_ast::{
-    frame_validator::memory::{Access, AccessKind, Extent, Index},
-    BodyType, Comparison, ConversionMode, DirectCall, DirectCallSignature, Expression as E,
-    ScalarBody, ScalarCallSignature,
+    frame_validator::{
+        memory::{Access, AccessKind, Extent, Index},
+        vir_prefix::{false_rejection, project_capacity, CapacityOperand, CAPACITY_END},
+    },
+    Comparison, DirectCall, DirectCallSignature, Expression as E, ScalarBody,
     ScalarType::{self, Usize, I32},
     Statement as S, BOOTSTRAP_LENGTH_CONTRACT,
 };
 use serde_json::{json, Value};
 
 const BODY_HASH: &str = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65";
-const CAPACITY_END: usize = 7;
 
 struct Header {
     input: u32,
@@ -39,59 +40,6 @@ fn i32_literal(value: i32) -> E {
         ty: I32,
         value: value.to_string(),
     }
-}
-
-fn reject_condition(statement: &S) -> Option<&E> {
-    match statement {
-        S::If {
-            condition,
-            then_branch,
-            else_branch,
-        } if then_branch.as_slice()
-            == [S::Return {
-                value: E::Bool { value: false },
-            }]
-            && else_branch.is_empty() =>
-        {
-            Some(condition)
-        }
-        _ => None,
-    }
-}
-
-fn capacity(statement: &S, pin: &DirectCall, size: u32, lower_bound: bool) -> Option<(u32, i32)> {
-    let S::Let {
-        id,
-        ty: BodyType::Scalar(I32),
-        initializer:
-            E::DirectCall {
-                reference,
-                signature: DirectCallSignature::Scalar(ScalarCallSignature { parameters, result }),
-                arguments,
-            },
-    } = statement
-    else {
-        return None;
-    };
-    let [first, second] = arguments.as_slice() else {
-        return None;
-    };
-    let (bound, actual_size) = if lower_bound {
-        (first, second)
-    } else {
-        (second, first)
-    };
-    let E::Integer { ty: I32, value } = bound else {
-        return None;
-    };
-    if reference != pin
-        || parameters != &[I32, I32]
-        || *result != I32
-        || *actual_size != binding(size)
-    {
-        return None;
-    }
-    Some((*id, value.parse().ok()?))
 }
 
 /// Classify only direct shared-input reads with literal offsets after both capacity guards.
@@ -144,57 +92,23 @@ fn collect_reads(
 }
 
 fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
-    let fail = || validation("changed ordinary validator length or capacity guards");
-    let [S::Let {
-        id: length,
-        ty: BodyType::Scalar(Usize),
-        initializer: E::SliceLen { operand },
-    }, length_guard, S::Let {
-        id: size,
-        ty: BodyType::Scalar(I32),
-        initializer:
-            E::IntegerConversion {
-                source: Usize,
-                target: I32,
-                mode: ConversionMode::Proof,
-                operand: from_length,
-            },
-    }, min_call, max_call, min_guard, max_guard, ..] = body.statements.as_slice()
+    let capacity = project_capacity(body).map_err(validation)?;
+    let [minimum, maximum] = &capacity.calls;
+    let ([CapacityOperand::LiteralI32 { value: lower }, _],
+        [_, CapacityOperand::LiteralI32 { value: upper }]) = (&minimum.arguments, &maximum.arguments)
     else {
-        return Err(fail());
+        return Err(validation("ordinary header capacity bounds are not I32 literals"));
     };
-    let E::Binding { id: input } = operand.as_ref() else {
-        return Err(fail());
-    };
-    if *input != 0
-        || body.parameters.first()
-            != Some(
-                &llmlang_spg::canonical_ast::parse_body_type_annotation("ByteSlice")
-                    .map_err(validation)?,
-            )
-        || **from_length != binding(*length)
-        || !matches!(reject_condition(length_guard),
-            Some(E::Compare { operator: Comparison::Greater, left, right })
-                if **left == binding(*length) && matches!(right.as_ref(),
-                    E::Integer { ty: Usize, value } if value == "2147483647"))
-    {
-        return Err(fail());
+    if minimum.reference != sites[0] || maximum.reference != sites[1] {
+        return Err(validation("ordinary header uses different selected capacity providers"));
     }
-    let (minimum, lower) = capacity(min_call, &sites[0], *size, true).ok_or_else(fail)?;
-    let (maximum, upper) = capacity(max_call, &sites[1], *size, false).ok_or_else(fail)?;
-    for (guard, expected) in [(min_guard, minimum), (max_guard, maximum)] {
-        if !matches!(reject_condition(guard), Some(E::Compare { operator: Comparison::NotEqual, left, right })
-            if **left == binding(expected) && **right == i32_literal(1))
-        {
-            return Err(fail());
-        }
-    }
+    let extent = capacity.extent;
     let layout = body
         .statements
         .iter()
         .enumerate()
         .skip(CAPACITY_END)
-        .find_map(|(path, statement)| match reject_condition(statement) {
+        .find_map(|(path, statement)| match false_rejection(statement) {
             Some(E::Compare {
                 operator: Comparison::NotEqual,
                 left,
@@ -202,7 +116,7 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
             }) if **right == i32_literal(1)
                 && matches!(left.as_ref(), E::DirectCall {
                     reference, arguments, signature: DirectCallSignature::Borrowed { .. },
-                } if *reference == sites[2] && arguments.first() == Some(&binding(*input))) =>
+                } if *reference == sites[2] && arguments.first() == Some(&binding(extent.argument))) =>
             {
                 Some(path)
             }
@@ -215,16 +129,16 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
             &serde_json::to_value(statement)?,
             &format!("/body/statements/{top}"),
             top,
-            *input,
+            extent.argument,
             &mut reads,
         )?;
     }
     Ok(Header {
-        input: *input,
-        length: *length,
-        narrowed: *size,
-        lower,
-        upper,
+        input: extent.argument,
+        length: extent.length_binding,
+        narrowed: extent.narrowed_binding,
+        lower: *lower,
+        upper: *upper,
         layout,
         reads,
     })
@@ -349,6 +263,35 @@ fn mutation_controls(
     };
     **right = i32_literal(0);
     assert!(inspect(&changed_guard, sites).is_err());
+
+    let mut checked_result = body.clone();
+    let S::Let {
+        initializer: E::DirectCall { signature: call_signature, .. },
+        ..
+    } = &mut checked_result.statements[3]
+    else {
+        panic!("expected first capacity call");
+    };
+    let DirectCallSignature::Scalar(scalar) = call_signature else {
+        panic!("expected ordinary scalar call");
+    };
+    *call_signature = DirectCallSignature::Checked { checked_scalar: scalar.clone() };
+    assert!(project_capacity(&checked_result).is_err());
+
+    let mut wrong_pin = body.clone();
+    let S::Let {
+        initializer: E::DirectCall { reference, .. },
+        ..
+    } = &mut wrong_pin.statements[4]
+    else {
+        panic!("expected second capacity call");
+    };
+    reference.required_contract_hash = "f".repeat(64);
+    assert!(project_capacity(&wrong_pin).is_err());
+
+    let mut crosswired_guard = body.clone();
+    crosswired_guard.statements.swap(5, 6);
+    assert!(project_capacity(&crosswired_guard).is_err());
 
     let mut wrong_extent = body.clone();
     let S::Let {

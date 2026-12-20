@@ -1,4 +1,4 @@
-//! Report the exact ordinary validator's typed length prefix on an authoring refusal.
+//! Report the exact ordinary validator's typed length and capacity prefix on an authoring refusal.
 
 use super::{require_whole_body_verification, resolve_providers};
 use crate::{hash, invalid, validation, Package, Result};
@@ -65,7 +65,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
     // matches every call against the resolved declarations and exact pins.
     let function = decode_candidate(scope, &wire, resolve).map_err(validation)?;
     let body: AstEnvelope = serde_json::from_value(function.canonical_body)?;
-    let extent = vir_prefix::project(&body.body).map_err(validation)?;
+    let capacity = vir_prefix::project_capacity(&body.body).map_err(validation)?;
     Ok(json!({
         "status": "REQUIRES_WHOLE_BODY_VERIFICATION",
         "owner": OWNER,
@@ -81,9 +81,9 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         "call_sites": call_site_diagnostics(&sites),
         "providers": provider_diagnostics(package, &providers),
         "vir_prefix": {
-            "schema_version": 1,
+            "schema_version": 2,
             "status": "STRUCTURAL_PROJECTION",
-            "extent": extent,
+            "extent": capacity.extent,
             "input": { "borrow_role": "shared", "element": "U8" },
             "length_source": "/body/statements/0/initializer",
             "rejection": {
@@ -92,7 +92,8 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
                 "returns": false,
             },
             "fallthrough": { "guard_result": false, "conversion": "/body/statements/2/initializer" },
-            "first_unprojected_statement": "/body/statements/3",
+            "capacity_calls": capacity.calls,
+            "first_unprojected_statement": format!("/body/statements/{}", vir_prefix::CAPACITY_END),
         }
     }))
 }
@@ -171,8 +172,30 @@ pub(in crate::frame_validator) fn check_controls(
     assert_eq!(diagnostic["vir_prefix"]["extent"]["reject_above"], i32::MAX);
     assert_eq!(
         diagnostic["vir_prefix"]["first_unprojected_statement"],
-        "/body/statements/3"
+        "/body/statements/7"
     );
+    let prefix = &diagnostic["vir_prefix"];
+    let calls = prefix["capacity_calls"].as_array().unwrap();
+    assert_eq!(calls.len(), 2);
+    assert_eq!(prefix["schema_version"], 2);
+    for (index, call) in calls.iter().enumerate() {
+        assert_eq!(call["statement"], 3 + index);
+        assert_eq!(call["reference"]["impl_hash"], ACTIVE_BOOTSTRAP_CAPACITY);
+        assert_eq!(
+            call["reference"]["required_contract_hash"],
+            BOOTSTRAP_LENGTH_CONTRACT
+        );
+        assert_eq!(call["signature"]["result"], "i32");
+        assert_eq!(call["rejection"]["statement"], 5 + index);
+        assert_eq!(call["rejection"]["result_binding"], call["result_binding"]);
+        assert_eq!(call["rejection"]["reject_if_not_equal"], 1);
+        assert_eq!(call["rejection"]["returns"], false);
+        let length = &call["arguments"][1 - index];
+        assert_eq!(length["kind"], "narrowed_length_i32");
+        assert_eq!(length["binding"], prefix["extent"]["narrowed_binding"]);
+    }
+    assert_eq!(calls[0]["arguments"][0]["value"], 9);
+    assert_eq!(calls[1]["arguments"][1]["value"], 1284);
     assert_eq!(diagnostic["call_sites"].as_array().unwrap().len(), 5);
     assert_eq!(diagnostic["providers"].as_array().unwrap().len(), 4);
     assert!(package.tables["functions"]

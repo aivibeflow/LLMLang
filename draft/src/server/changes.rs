@@ -1,4 +1,7 @@
 //! Typed workspace changes and their canonical identities.
+#[path = "fixed_output_diagnostic.rs"]
+mod fixed_output_diagnostic;
+
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{
     authored_constant_names, authored_structure_names, content_hash,
@@ -1571,6 +1574,9 @@ pub(super) fn put_unified_function(
             let ast = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
             return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), None);
         }
+    }
+    if !dependent && owner == "syscalls" {
+        fixed_output_diagnostic::check(package, parsed, source, (arch, os))?;
     }
     if dependent {
         let projection = super::dependent_buffer_source::project_forwarding(
