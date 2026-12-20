@@ -1,0 +1,55 @@
+{
+  "study": "type-provider-composition",
+  "criterion": "c2",
+  "criterion_text": "Test an owned record with an explicit receiver and invariant. Compare admission, inferred effects, ownership transfer and typestate across alternative representations and provider changes.",
+  "experiment": "RT04-OWNED-HANDOFF-CONTRACT-MATRIX-01",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "historical_pr_head": "b617cd30bd2c407cb17679585d8855d7b9f540eb",
+  "question": "Which individual structure contract requires unmodeled obligations at an ordinary by-value nominal handoff after a change to the exact explicit receiver provider?",
+  "representations": {
+    "compact": ["phase", "credit"],
+    "extended": ["sentinel", "phase", "credit"]
+  },
+  "contract_masks": {
+    "none": [],
+    "source": ["Open"],
+    "destination": ["Sealed"],
+    "both": ["Open", "Sealed"]
+  },
+  "invariants": {
+    "Open": "0 <= phase <= 1 and 0 <= credit <= 9",
+    "Sealed": "phase == 1 and 0 <= credit <= 9",
+    "boundary": "operation_exit"
+  },
+  "versions": {
+    "1": "Publish a nullary Open constructor and an exclusive self receiver with first provider.",
+    "2": "Compare-and-replace the exact public receiver binding with second provider, verify, and publish.",
+    "projected": "Fork version 2 and expose a by-value Open to Sealed operation preserving credit from its argument.",
+    "constant": "Fork version 2 and expose a by-value Open to Sealed operation setting constant credit.",
+    "invalid": "Fork version 2 and expose a by-value Open to Sealed operation constructing an invalid phase."
+  },
+  "expected": {
+    "baseline": "All 16 baseline/rebind publications succeed; an Open contract yields VERIFIED with receiver footprint, otherwise the baseline has NO_OBLIGATIONS.",
+    "receiver_footprints": {
+      "1": {"reads": [], "writes": [["phase"]]},
+      "2": {"reads": [["credit"]], "writes": [["credit"], ["phase"]]}
+    },
+    "handoff_prediction": "All six no-contract arms publish as NO_OBLIGATIONS. A projected handoff with any contract fails closed. A constant destination-only handoff discriminates whether construction can be proved despite the owned argument. A false Sealed phase with a destination contract must fail closed. Source-only constant and invalid arms test whether the source contract alone blocks a body that never observes the owner.",
+    "native": "Zero optimization. A valid handoff yields phase 1 and credit 7 (projected or constant), an invalid no-contract handoff yields phase 0 and credit 7. In both representations Rust refuses a second use of a moved Open with E0382 and a Sealed argument to the Open receiver with E0308.",
+    "wrong_exact_binding": "An attempt to use Sealed in place of the Open receiver at the same version-2 public interface must fail before publication. Record whether authoring or verification refuses it."
+  },
+  "decision_rule": "Independently derive value, footprint and admission expectations from the fixture. Report the actual stage and obligation owner separately. Any admitted false destination invariant, silently crossed type, stale public provider binding, or incorrect receiver footprint falsifies the corresponding scoped claim. A correct unsupported result is a route blocker, not verified transfer. No registry closure unless the requested composed guarantees have coverage.",
+  "budget": {
+    "runs": 1,
+    "layouts": 2,
+    "baseline_publications_attempted": 16,
+    "handoff_arms": 24,
+    "wrong_binding_arms": 2,
+    "mcp_timeout_seconds": 90,
+    "rust_compile_timeout_seconds": 45,
+    "native_run_timeout_seconds": 10,
+    "optimizations": [0]
+  },
+  "controls": "None mask is type-only. Baseline and rebound receiver are positive controls. The invalid body differs from constant by one literal. The identical provider signature across each rebind leaves exact receiver type fixed. Wrong-binding uses no contracts to isolate nominal admission.",
+  "independence": "The audit reads recorded requests and wire responses, independently derives expected projections, and discriminates omitted, duplicated, changed verdict and wrong-subject rows. Server and generated Rust are distinct observation paths; there is no independent human review."
+}
