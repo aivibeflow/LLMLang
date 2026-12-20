@@ -7796,13 +7796,15 @@ This diagnostic covers the local lexical proposal and layout. Whole
 `File.open` liveness, selected provider premises and native lowering
 remain open.
 
-The [typed address plan](draft/src/server/fixed_output_diagnostic/address_plan.rs)
+The [typed address plan](draft/src/server/native/fixed_output_address.rs)
 retains six raw words for that lexical request. Its test renderer emits
 the U32 descriptor conversion, the whole mutable array address via a
 byte pointer, and four zero padding words. The independent AST checker
 rejects reordered or inserted words, shifted/shared addresses and
-mistyped extents and alignment. The existing authoring refusal remains
-the boundary for this plan.
+mistyped extents and alignment. The shared metadata witness uses the
+same renderer for a reborrow of its full mutable array. The existing
+two-argument native wrapper supplies syscall number 5 and the four
+zero words. Production authoring still refuses the proposal.
 
 Rebuilding the server with fixed-array refusal branches in C ABI
 lowering changes the runtime-source identity consumed by primitive

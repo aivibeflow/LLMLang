@@ -1,6 +1,5 @@
 //! Refusal-only layout and lexical address diagnostic for an fstat proposal.
-#[path = "fixed_output_diagnostic/address_plan.rs"]
-mod address_plan;
+use crate::native::fixed_output_address as address_plan;
 
 use crate::{native, validation, Package, Result};
 use llmlang_spg::{structure_layout::admit_unified_structure_rows, FunctionSignature};

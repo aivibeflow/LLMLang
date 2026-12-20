@@ -12,6 +12,7 @@ use super::{
 };
 mod direct_await;
 pub(super) mod dependent_tail;
+pub(super) mod fixed_output_address;
 mod hosted_main;
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 pub(crate) mod adapter_probe;
