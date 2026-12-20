@@ -1,0 +1,46 @@
+{
+  "added_wheels": {
+    "msgspec-0.19.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "d911c442571605e17658ca2b416fd8579c5050ac9adc5e00c2cb3126c97f73bc",
+    "pybase64-1.4.2-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl": "ace8b23093a6bb862477080d9059b784096ab2f97541e8bfc40d42f062875149",
+    "tqdm-4.67.1-py3-none-any.whl": "26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2"
+  },
+  "cpu_backend": "llama-cpp-python 0.3.19 source build; CPU-only n_ctx=1024, n_threads=4, n_batch=128",
+  "frontend": {
+    "lang/api.py": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174",
+    "lang/backend/runtime_endpoint.py": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16",
+    "lang/interpreter.py": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66",
+    "lang/ir.py": "64d00230c51290620fc84061cab08aa63e9b917eb5fa55d6d095c99d04a7ad87"
+  },
+  "frontend_commit": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+  "frontend_tgz_sha256": "19ea5b97972d568408f2745ac52b62c95bbcede283b6787d699cc20d4d7f1a90",
+  "model_filename": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "model_source": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/tree/f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+  "native_library": {
+    "libggml-base.so": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+    "libggml-base.so.0": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+    "libggml-base.so.0.9.8": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+    "libggml-cpu.so": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+    "libggml-cpu.so.0": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+    "libggml-cpu.so.0.9.8": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+    "libggml.so": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+    "libggml.so.0": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+    "libggml.so.0.9.8": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+    "libllama.so": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+    "libllama.so.0": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+    "libllama.so.0.0.1": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+    "libmtmd.so": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a",
+    "libmtmd.so.0": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a",
+    "libmtmd.so.0.0.1": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a"
+  },
+  "python": "3.12.16",
+  "versions": {
+    "aiohttp": "3.14.5",
+    "llama-cpp-python": "0.3.19",
+    "msgspec": "0.19.0",
+    "numpy": "2.3.5",
+    "pybase64": "1.4.2",
+    "requests": "2.34.2",
+    "tqdm": "4.67.1"
+  }
+}
