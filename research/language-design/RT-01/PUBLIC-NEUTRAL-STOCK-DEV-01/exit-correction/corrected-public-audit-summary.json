@@ -1,0 +1,27 @@
+{
+  "extra_native_exit_results": {
+    "balance-release-refusal-marker/baseline": {
+      "exit": 1,
+      "id": "extra-refusal-event"
+    },
+    "balance-release-refusal-marker/positive": {
+      "exit": 1,
+      "id": "extra-refusal-event"
+    },
+    "balance-release-success-marker/baseline": {
+      "exit": 0,
+      "id": "extra-success-event"
+    },
+    "balance-release-success-marker/positive": {
+      "exit": 0,
+      "id": "extra-success-event"
+    }
+  },
+  "heldout_runs": 0,
+  "model_calls": 0,
+  "native_executions": 60,
+  "one_unit_refusals": 4,
+  "qualified_dev_controls": true,
+  "rows_checked": 8,
+  "scope": "corrected dev ordinary controls, not model or heldout"
+}
