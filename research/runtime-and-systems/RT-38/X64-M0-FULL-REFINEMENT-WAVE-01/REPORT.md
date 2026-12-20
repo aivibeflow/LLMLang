@@ -124,3 +124,21 @@ within the original six-hour budget.
 [Amendment at bc6bc545](https://github.com/aivibeflow/LLMLang/blob/bc6bc545d27bfea744f3bc68fc18bb64615149ff/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md) ·
 [Heap readback](refine-retry-inherited-heaps.log) ·
 [Bounded launcher](run-refine-retry.sh)
+
+
+## Active heap-capped checkpoint
+
+At 2026-12-20T11:30:44+00:00, the third launcher is active in `Refine`. The
+strict options and Poly/ML cap were read back before launch.
+`Refine.ArchEmptyFail` completed in this attempt, followed by
+kernel-heap and capability-space theory milestones. There is no
+Refine session finish yet, and cgroup OOM and kill counts remain
+two. Across the first two attempts, actual Isabelle session finishes
+were `Word_Lib`, `Lib`, `ASpec`, `AInvs` and `BaseRefine`.
+The latest attempt reused its digest-checked local heaps. It has
+yet to run the standalone `ExecSpec`, `CParser`, `CKernel`,
+`CSpec`, `CBaseRefine` or `CRefine` sessions. Imported ExecSpec
+theory milestones are recorded as such. No top-level refinement
+theorem verdict is claimed.
+[Third-attempt progress](replay.log) · [Coverage receipt](receipt.json) ·
+[Memory counters](refine-retry-memory-events-checkpoint.txt)
