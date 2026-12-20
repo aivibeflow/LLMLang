@@ -148,3 +148,24 @@ one subexperiment alone does not close c3. The SVG was parsed locally;
 no hosted rendering or CI is asserted. Human/independent final review,
 production LLMLang backends, physical AArch64 measurements, broader
 workloads and interactive debugging remain separate.
+
+```research-verdict
+{
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "protocol": {
+    "commit": "63e248fecec4675b17ab50a1decaac1ca3db002d",
+    "path": "research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/protocol.json"
+  },
+  "observations": [
+    "research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/replay-37.json",
+    "research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/replay-91.json"
+  ],
+  "independent_check": "research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/audit.py",
+  "controls": "Each mode first agrees with the 4,596-case checked-add reference, then rejects the reversed-effect control with 3,661 mismatches. The independent archive checkers also confirm the detached-debug and live ORC origin observations at their declared boundaries.",
+  "paired_analysis": "Two registered seed runs cover the same six modes on native x86-64 and a common AArch64 Linux-user guest driver. The native process, native ORC inner, AOT preparation, guest warm and guest JIT materialization intervals are kept separate.",
+  "cost": "Record process and artifact maintenance costs only within the measured workload and interval. Native Cranelift inner setup is unavailable and guest engines' materialization clocks include different engine-specific operations. No engineering-labor estimate or absolute launch-speed conclusion follows.",
+  "outcome": "All 12 registered lanes passed the independent audit. The same checked-add workload supplies matched scoped performance and portability observations and origin-artifact maintenance observations across the three mode families.",
+  "limitations": "The result covers one checked-add workload, one native host, and AArch64 Linux-user emulation. It does not establish physical AArch64 performance, interchangeable timers, interactive debugger behavior, or production LLMLang backend coverage."
+}
+```
