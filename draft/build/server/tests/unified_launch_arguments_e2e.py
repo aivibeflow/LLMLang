@@ -11,6 +11,7 @@ from active_linux_io_boundary_e2e import LINUX_IO
 from bootstrap_c11_validator_scope_e2e import borrowed_and_call_cases, loop_cases, storage_cases
 from bootstrap_decimal_reference import arithmetic as ast_arithmetic, binding, compare, guard, integer, local as ast_local, logical, return_value, write_local
 from bootstrap_length_reference import fingerprint
+from bootstrap_scalar_lsx_e2e import constant, program, record as frame_record
 from bootstrap_scalar_own_validator_e2e import cases as archived_validator_cases
 from bootstrap_u149_repin_e2e import run_bound_queries
 from unified_cycle_e2e import publish, verify
@@ -838,17 +839,30 @@ def validator_opcode_cases():
     _, storage = storage_cases(programs)
     _, borrowed, _, calls = borrowed_and_call_cases(programs)
     loop_and_storage = loops | storage
+    binary_prefix = (constant(4), frame_record("t", 1))
     return {
-        **{name: programs[name] for name in ("scalar arithmetic", "mutable countdown")},
+        **{name: programs[name] for name in (
+            "scalar arithmetic", "mutable countdown", "guard closes", "use local outside guard",
+        )},
         **{name: (loop_and_storage[name][0], 255, loop_and_storage[name][1]) for name in (
             "Bool mutation", "small array conversion and read/write",
             "maximum array with length and checked cursor advance",
+            "cursor advance amount is U8", "cursor advance amount is not earlier",
         )},
         **{name: borrowed[name] for name in (
             "authentic borrowed byte read", "borrowed profile arity one", "forward fallback",
+            "borrowed slice as fallback",
         )},
         **{name: calls[name] for name in (
             "zero arguments", "one integer argument", "two integer arguments", "unsupported callee arity",
+            "reverse two well-typed slots", "arity one with second argument",
+            "byte in first argument", "byte in second argument",
+        )},
+        **{name: (program(*binary_prefix, frame_record("+", first, second)), 255, valid)
+           for name, first, second, valid in (
+            ("binary integer operands beside a Bool", 0, 0, True),
+            ("binary Bool left operand", 1, 0, False),
+            ("binary Bool right operand", 0, 1, False),
         )},
     }
 

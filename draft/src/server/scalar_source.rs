@@ -1569,6 +1569,13 @@ pub(crate) mod canonical_ast_tests {
             panic!("no checked scalar provider for this fixture")
         }
 
+        /// Supply a borrow-only direct provider for a fixture with shared views.
+        fn borrowed_call(
+            &self, _reference: &llmlang_spg::canonical_ast::DirectCall, _arguments: &[Value],
+        ) -> Value {
+            panic!("no borrowed direct provider for this fixture")
+        }
+
         /// Execute a resolved package call in a fixture that supplies its provider semantics.
         fn package_call(
             &self, _reference: &llmlang_spg::canonical_ast::PackageCall, _arguments: &mut [Value],
@@ -1623,7 +1630,7 @@ pub(crate) mod canonical_ast_tests {
         bindings: &mut BTreeMap<u32, Value>,
         calls: &dyn InterfaceCalls,
     ) -> Value {
-        use llmlang_spg::canonical_ast::{ConversionMode::Proof, ScalarType::{I32, Usize}};
+        use llmlang_spg::canonical_ast::{ConversionMode::Proof, ScalarType::{I32, U8, Usize}};
         match expr {
             Expression::Bool { value } => json!(value),
             Expression::I64 { value } => json!(value),
@@ -1648,6 +1655,10 @@ pub(crate) mod canonical_ast_tests {
                 let value = i32::try_from(value).expect("fixture stride payload fits I32");
                 json!(u64::try_from(value).expect("fixture stride payload is nonnegative"))
             }
+            Expression::IntegerConversion { source: I32, target: U8, mode: Proof, operand } => {
+                let value = number_of(&expression(operand, bindings, calls));
+                json!(u8::try_from(value).expect("fixture reader payload fits U8"))
+            }
             Expression::PackageCall { reference, signature, arguments } => {
                 let llmlang_spg::canonical_ast::PackageCallSignature::Specialized {
                     argument_roles, ..
@@ -1671,6 +1682,16 @@ pub(crate) mod canonical_ast_tests {
                 let values: Vec<_> = arguments.iter()
                     .map(|argument| expression(argument, bindings, calls)).collect();
                 calls.checked_call(reference, &values)
+            }
+            Expression::DirectCall {
+                reference, signature: llmlang_spg::canonical_ast::DirectCallSignature::Borrowed { argument_roles, .. },
+                arguments,
+            } => {
+                assert!(!argument_roles.contains(&llmlang_spg::canonical_ast::ArgumentRole::Exclusive),
+                    "the fixture does not simulate exclusive direct calls");
+                let values: Vec<_> = arguments.iter()
+                    .map(|argument| expression(argument, bindings, calls)).collect();
+                calls.borrowed_call(reference, &values)
             }
             Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::LayoutQuery { .. }
             | Expression::RecordLiteral { .. }
@@ -2106,8 +2127,11 @@ pub(crate) mod canonical_ast_tests {
                 }
                 // Block locals keep their scope.
                 Statement::Block { statements } => {
-                    let (inner, _) = run_flow(statements, bindings.clone(), calls);
-                    inner
+                    let (flow, inner) = run_flow(statements, bindings.clone(), calls);
+                    for (id, value) in &mut bindings {
+                        *value = inner[id].clone();
+                    }
+                    flow
                 }
                 Statement::If { condition, then_branch, else_branch } => {
                     let guard = expression(condition, &mut bindings, calls).as_bool().unwrap();

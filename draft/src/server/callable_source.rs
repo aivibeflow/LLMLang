@@ -19,6 +19,7 @@
 //! admission.
 
 mod borrowed;
+mod opcode_match;
 
 use super::{native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
@@ -585,6 +586,8 @@ impl Lower<'_> {
                                 Ok(boolean)
                             } else if let Some(size) = self.bootstrap_size_choice(choice)? {
                                 Ok(size)
+                            } else if let Some(kind) = self.prior_record_kind(choice)? {
+                                Ok(kind)
                             } else {
                                 self.borrowed_byte_choice(choice)
                             }
@@ -592,6 +595,9 @@ impl Lower<'_> {
                         Expr::Match(branch) if self.bootstrap_comparison => {
                             if let Some(offset) = self.checked_frame_offset(branch)? {
                                 Ok(offset)
+                            } else if let Some((prelude, value, ty)) = self.validator_opcode_match(branch)? {
+                                statements.extend(prelude);
+                                Ok((value, ty))
                             } else if let Some(choice) = self.shared_byte_match(branch)? {
                                 Ok(choice)
                             } else {
@@ -2823,6 +2829,48 @@ impl Lower<'_> {
             ty: ty.clone(), condition: Box::new(condition),
             then_statements: Vec::new(), then_value: Box::new(then_value),
             else_statements: Vec::new(), else_value: Box::new(else_value),
+        }, ty)))
+    }
+
+    /// Read a record kind only on the branch proving that its index is earlier.
+    fn prior_record_kind(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use ScalarType::{Bool, U8, Usize};
+        let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
+        let (Expr::Block(otherwise), Expr::Binary(test)) = (unparenthesized(otherwise), unparenthesized(&choice.cond))
+        else { return Ok(None); };
+        let ([Stmt::Expr(then_value, None)], [Stmt::Expr(else_value, None)]) =
+            (choice.then_branch.stmts.as_slice(), otherwise.block.stmts.as_slice())
+        else { return Ok(None); };
+        let (Expr::Index(read), Expr::Path(limited), Expr::Path(bound), Expr::Lit(fallback)) = (
+            unparenthesized(then_value), unparenthesized(&test.left),
+            unparenthesized(&test.right), unparenthesized(else_value),
+        ) else { return Ok(None); };
+        let (Expr::Path(base), Expr::Path(index)) = (unparenthesized(&read.expr), unparenthesized(&read.index))
+        else { return Ok(None); };
+        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some()
+            || !test.attrs.is_empty() || !matches!(test.op, BinOp::Lt(_)) || !fallback.attrs.is_empty()
+            || !matches!(&fallback.lit, Lit::Int(zero) if matches!(zero.suffix(), "" | "u8") && zero.base10_digits() == "0")
+        {
+            return Ok(None);
+        }
+        let index = self.binding_path(index)?;
+        let base = self.binding_path(base)?;
+        let bound = self.binding_path(bound)?;
+        if index != self.binding_path(limited)?
+            || !self.slot(&index).is_some_and(|slot| slot.ty == BodyType::Scalar(Usize))
+            || !self.slot(&bound).is_some_and(|slot| slot.ty == BodyType::Scalar(Usize))
+            || !self.slot(&base).is_some_and(|slot| matches!(&slot.ty, BodyType::Array { element, length: 256 }
+                if **element == BodyType::Scalar(U8)))
+        {
+            return Ok(None);
+        }
+        let (condition, condition_type) = self.expr(&choice.cond)?;
+        let (value, ty) = self.index_read(read)?;
+        debug_assert_eq!(condition_type, BodyType::Scalar(Bool));
+        Ok(Some((AuthoredExpression::ValueIf {
+            ty: ty.clone(), condition: Box::new(condition),
+            then_statements: Vec::new(), then_value: Box::new(value),
+            else_statements: Vec::new(), else_value: Box::new(AuthoredExpression::Integer { ty: U8, value: "0".into() }),
         }, ty)))
     }
 
@@ -5210,12 +5258,12 @@ mod tests {
             Statement::Return { value: Expression::Bool { value: true } },
         ] if matches!(left.as_ref(), Expression::DirectCall { reference, .. }
             if reference.impl_hash == ACTIVE_BOOTSTRAP_FRAME_LAYOUT && reference.required_contract_hash == plain)));
-        let refusal = project_validator(&active).unwrap_err();
-        let opcode_line = active.lines().position(|line| line.contains("let opcode = selected as U8"))
-            .unwrap() + 1;
-        let refusal_line = refusal.message.strip_prefix("callable body line ")
-            .and_then(|location| location.split_once(',')).and_then(|(line, _)| line.parse::<usize>().ok());
-        assert!(refusal_line.is_some_and(|line| line > opcode_line), "{refusal:?}");
+        let before_dispatch = active.split_once("        let kind = match opcode").unwrap().0;
+        let prefix = format!("{before_dispatch}        index += 1;\n    }}\n    true\n}}");
+        project_validator(&prefix).unwrap();
+        let complete = project_validator(&active).unwrap();
+        assert_eq!(project_validator(&render_for_text_round_trip(&active)).unwrap(), complete);
+        assert_projected_frame_validation(&complete);
 
         use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
         use std::cell::Cell;
@@ -5357,6 +5405,158 @@ mod tests {
             .get_mut(ACTIVE_BOOTSTRAP_FRAME_LAYOUT).unwrap().as_object_mut().unwrap()
             .remove("named_text");
         assert!(project(&package, &guard).is_err());
+    }
+
+    /// Compare the complete projected body with fixed frame outcomes and independent helper semantics.
+    fn assert_projected_frame_validation(body: &canonical::ScalarBody) {
+        use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
+        use canonical::{ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
+            ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT};
+
+        struct FrameProviders;
+        impl InterfaceCalls for FrameProviders {
+            fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)> {
+                panic!("unexpected interface call {implementation}");
+            }
+
+            fn checked_call(&self, reference: &DirectCall, arguments: &[Value]) -> Value {
+                assert_eq!(reference.required_contract_hash, BOOTSTRAP_LENGTH_CONTRACT);
+                match (reference.impl_hash.as_str(), arguments) {
+                    (ACTIVE_BOOTSTRAP_CAPACITY, [minimum, maximum]) => {
+                        let accepted = minimum.as_i64().unwrap() <= maximum.as_i64().unwrap();
+                        json!({"ok": i32::from(accepted)})
+                    }
+                    (ACTIVE_BOOTSTRAP_STRIDE, [index]) => {
+                        let index = index.as_i64().unwrap();
+                        assert!((0..256).contains(&index));
+                        json!({"ok": 4 + 5 * index})
+                    }
+                    _ => panic!("unexpected checked call {reference:?}"),
+                }
+            }
+
+            fn borrowed_call(&self, reference: &DirectCall, arguments: &[Value]) -> Value {
+                assert_eq!(reference.required_contract_hash, BOOTSTRAP_LENGTH_CONTRACT);
+                let [bytes, argument] = arguments else { panic!("expected two borrowed call operands"); };
+                let bytes = bytes.as_array().unwrap();
+                let argument = argument.as_i64().unwrap();
+                match reference.impl_hash.as_str() {
+                    ACTIVE_BOOTSTRAP_FRAME_LAYOUT => json!(i32::from(
+                        (1..=256).contains(&argument) && bytes.len() == 4 + 5 * argument as usize,
+                    )),
+                    ACTIVE_BOOTSTRAP_SIGNED_READ => usize::try_from(argument).ok()
+                        .and_then(|offset| bytes.get(offset)).cloned().unwrap_or(json!(-1)),
+                    _ => panic!("unexpected borrowed call {reference:?}"),
+                }
+            }
+        }
+
+        let verify = |bytes: Vec<u8>, arity, expected| {
+            let arguments = BTreeMap::from([(0, json!(bytes)), (1, json!(arity))]);
+            let (value, _) = run_with_calls(&body.statements, arguments, &FrameProviders);
+            assert_eq!(value, Some(json!(expected)));
+        };
+        let frame = |profile, records: &[[u8; 5]]| {
+            let mut bytes = vec![b'L', b'S', profile, 0];
+            bytes.extend(records.iter().flatten().copied());
+            bytes
+        };
+        let constant = [b'c', 0, 0, 0, 0];
+        for count in [1, 2, 255, 256] {
+            let mut bytes = frame(b'1', &vec![constant; count]);
+            verify(bytes.clone(), 0, true);
+            bytes.pop();
+            verify(bytes, 0, false);
+        }
+        let binary = [b'+', 0, 1, 0, 0];
+        verify(frame(b'1', &[constant, constant, binary]), 0, true);
+        verify(frame(b'X', &[[b't', 1, 0, 0, 0], constant, binary]), 0, false);
+        verify(frame(b'X', &[constant, [b't', 1, 0, 0, 0], binary]), 0, false);
+        let call = [b'C', 0, 0, 1, 0];
+        verify(frame(b'W', &[constant, constant, call]), 2, true);
+        verify(frame(b'W', &[constant, constant, call]), 1, false);
+        verify(frame(b'W', &[constant, [b'C', 0, 0, 1, 0]]), 2, false);
+        let mut branch = [constant, [b't', 1, 0, 0, 0], [b'b', 1, 5, 0, 0], constant,
+            [b'r', 3, 0, 0, 0], [b'i', 0, 0, 0, 0]];
+        verify(frame(b'X', &branch), 0, true);
+        branch[5][1] = 3;
+        verify(frame(b'X', &branch), 0, false);
+        verify(frame(b'W', &[[b'A', 5, 6, 0, 0], constant]), 0, false);
+        verify(frame(b'1', &[[b'?', 0, 0, 0, 0]]), 0, false);
+    }
+
+    #[test]
+    fn earlier_record_kind_does_not_read_on_fallback() {
+        use crate::scalar_source::canonical_ast_tests::run;
+        let context = signature(&json!({
+            "parameters": [{"name": "slot", "type": "USize"}, {"name": "current", "type": "USize"}],
+            "result": "Bool",
+        }));
+        let package = fixture().package.as_unified_profile().unwrap();
+        let source = "{ let kinds = [7_u8; 256]; let kind = if slot < current { kinds[slot] } else { 0 }; kind == 7_u8 }";
+        let project = |source: &str| project_named_byte_body(&package, context.clone(), &syn::parse_str(source).unwrap());
+        let body = project(source).unwrap();
+        for (slot, current, found) in [(0, 0, false), (0, 1, true), (1, 0, false), (255, 256, true), (256, 256, false)] {
+            let (value, _) = run(&body.statements, BTreeMap::from([(0, json!(slot)), (1, json!(current))]));
+            assert_eq!(value, Some(json!(found)), "slot {slot}, current {current}");
+        }
+        for wrong in [
+            source.replace("slot < current", "slot <= current"),
+            source.replace("kinds[slot]", "kinds[current]"),
+            source.replace("else { 0 }", "else { 1 }"),
+        ] {
+            assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn validator_opcode_dispatch_preserves_guard_order_and_mutations() {
+        use crate::scalar_source::canonical_ast_tests::run;
+        let context = signature(&json!({
+            "parameters": [{"name": "opcode", "type": "U8"}, {"name": "slot", "type": "USize"},
+                {"name": "current", "type": "USize"}, {"name": "callee_arity", "type": "U8"}],
+            "result": "Bool",
+        }));
+        let package = fixture().package.as_unified_profile().unwrap();
+        let source = r#"{
+            let kinds = [b'i'; 256];
+            let mut selected = false;
+            let kind = match opcode {
+                b'+' | b'-' if slot < current && kinds[slot] == b'i' => {
+                    selected = true;
+                    b'i'
+                }
+                b'+' => b'i',
+                b'C' => {
+                    let arguments_match = match callee_arity {
+                        0 => slot == 0,
+                        1 => slot == 1,
+                        2 => slot < current && kinds[slot] == b'i',
+                        _ => false,
+                    };
+                    if !arguments_match { return false; }
+                    selected = true;
+                    b'i'
+                }
+                _ => return false,
+            };
+            kind == b'i' && selected
+        }"#;
+        let project = |source: &str| project_named_byte_body(&package, context.clone(), &syn::parse_str(source).unwrap());
+        let body = project(source).unwrap();
+        assert_eq!(project(&render_for_text_round_trip(source)).unwrap(), body);
+        for (opcode, slot, current, arity, expected) in [
+            (b'+', 0, 1, 255, true), (b'-', 0, 1, 255, true),
+            (b'+', 256, 256, 0, false), (b'-', 256, 256, 0, false),
+            (b'C', 0, 0, 0, true), (b'C', 1, 0, 1, true), (b'C', 1, 0, 0, false),
+            (b'C', 255, 256, 2, true), (b'C', 256, 256, 2, false), (b'C', 256, 256, 3, false),
+            (b'?', 256, 257, 0, false),
+        ] {
+            let arguments = BTreeMap::from([(0, json!(opcode)), (1, json!(slot)), (2, json!(current)), (3, json!(arity))]);
+            let (value, _) = run(&body.statements, arguments);
+            assert_eq!(value, Some(json!(expected)), "opcode {opcode}, slot {slot}, current {current}, arity {arity}");
+        }
     }
 
     #[test]

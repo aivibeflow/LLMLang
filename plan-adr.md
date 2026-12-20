@@ -2832,6 +2832,20 @@ reader's successful payload is an unsigned byte widened to `I32`, so
 the following `I32` to `U8` conversion preserves the byte on the
 nonnegative path. Canonical comparison checks the adjacent stride,
 reader and guard and rejects a substituted offset or changed guard.
+The comparison also projects the four operand reads, the two
+prior-kind reads with zero fallback, the guarded opcode dispatch and
+the nested callee-arity match. The opcode cases become a flat sequence
+of conditional branches. Each tests whether an earlier arm was
+selected before evaluating its pattern and guard. A selected branch
+performs its original writes and computes the kind before setting the
+selection flag. The final rejection runs before the kind is used.
+This keeps the full validator projection within the regular stack
+budget. The typed body round-trips the full source with the active
+pins and agrees with 18 fixed frame outcomes in the test evaluator.
+That evaluator supplies independent capacity, layout, stride and read
+functions. Eleven isolated dispatch cases also distinguish selected
+writes, guarded fallthrough, unknown opcodes, and nested arity
+rejection without evaluating an out-of-range operand read.
 The original archived body keeps its inventory classification.
 
 Cold File and SQLite O0/O3 verify the exact capacity and layout
@@ -2882,9 +2896,9 @@ The test-only package exposes the same stride and signed reader
 bodies so the adapter can link them. The adapter
 maps scalar aliases and slice length to Rust and requires the two
 direct scalar calls to return successfully. Each cold File and SQLite
-build at O0 and O3 runs 533 cases covering all complete record counts
+build at O0 and O3 runs 545 cases covering all complete record counts
 and truncated records, branch and loop cleanup, writes through mutable
-bindings, and the guarded third operand. Twelve cases reuse independent
+bindings, and the guarded third operand. Twenty-four cases reuse independent
 expectations from the [archived scalar validator](draft/build/server/tests/bootstrap_scalar_own_validator_e2e.py)
 and the [C11 comparison](draft/build/server/tests/bootstrap_c11_validator_scope_e2e.py)
 for arithmetic, mutation, storage, borrowed reads and local calls with
