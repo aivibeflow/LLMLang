@@ -1,5 +1,9 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 combined manifest replay](RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md) rebuilds both pinned configurations and distinguishes detailed- and coarse-observer boot outcomes on the same combined ELF.
+
+- [Concurrent movable mapping attribution](RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md) separates virtual span, sampled private residency and unchanged pipe bytes under two scoped provider policies.
+
 - [PC99 timer IRQ FS context replay](RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md) observes the exact linked save and restoration of FS base and validates the returned user marker.
 
 - [Ordinary executor credit boundary](RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md) compares exact five-byte provider settlement with actual movable-child admission before and after cancellation acknowledgement.

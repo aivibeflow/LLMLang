@@ -421,7 +421,8 @@
         "r63": "research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md",
         "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md",
         "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md",
-        "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md"
+        "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md",
+        "r67": "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md"
       },
       "criteria": [
         {
@@ -501,7 +502,8 @@
           "evidence": [
             "r64",
             "r65",
-            "r66"
+            "r66",
+            "r67"
           ]
         },
         {
@@ -510,7 +512,8 @@
           "status": "open",
           "evidence": [
             "r65",
-            "r66"
+            "r66",
+            "r67"
           ]
         }
       ]

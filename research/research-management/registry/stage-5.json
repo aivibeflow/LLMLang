@@ -89,7 +89,8 @@
         "r6": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
         "r7": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md",
         "r8": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
-        "r9": "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md"
+        "r9": "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md",
+        "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md"
       },
       "criteria": [
         {
@@ -121,7 +122,8 @@
           "evidence": [
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r10"
           ]
         }
       ]

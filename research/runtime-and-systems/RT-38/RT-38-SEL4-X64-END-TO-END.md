@@ -124,6 +124,8 @@ flowchart LR
 
 The M7 combined-profile claim requires explicit composition of SMP and virtualization/DMA, not the conjunction of independently verified configurations. Any claim about fast path, startup, side channels, devices or additional processor features is scoped separately. A feasibility report may falsify a hypothesis; it does not satisfy a missing proof gate.
 
+The [PC99 combined manifest replay](PC99-COMBINED-MANIFEST-01/REPORT.md) records exact rebuilt image identities, the observed VMXON and zero-remapping-unit path, and different boot progress when observation density changes.
+
 ## 5. Required benchmark cohort SEL4-X64 (planned)
 
 Extend the [existing proof-obligation benchmark](../../formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md) and KRN-14 rather than create a competing corpus. Each family has revisions, independent expected observations or mathematical oracle, a correct implementation, alternative valid candidate where meaningful, targeted mutants and witnesses, exact profile/bounds, property and obligation IDs, dependency/assumption manifests and expected evidence class. Require both positive acceptance and negative discrimination under the appropriate model; unsupported/unknown must not pass. Compare upstream reference and LLMLang with identical admitted inputs, where feasible. No cases or measurements are claimed yet.

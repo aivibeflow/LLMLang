@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [T02 sealed native preflight](RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md) independently exercises ten temporarily held, development-disjoint cases and catches an ordinary stale public quote binding.
+
 - [T01 native split calibration](RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md) exercises public and separately held cases and records only public observations and opaque commitments.
 
 - [Matched scenario and provenance review](RT-02/RT-02-CONTROLLED-REVIEW-FACTORIAL.md) compares four automated review methods on 33 matched order and withdrawal cases, with independently checked decisions, abstentions and 4,488 wall-clock samples.

@@ -1,0 +1,19 @@
+{
+  "algorithm": "SHA-256 of ASCII llmlang-t02-case-v1, one NUL, 32-byte salt, then compact sorted ASCII JSON record without salt",
+  "cases": 10,
+  "cohort": "T02-sealed-preparation",
+  "commitments": {
+    "01f40fd07a0f5961bd929d7f283d9659": "bafc514eb4babf83f54e3a09faa06760d2f427613fc3ce5ef18f694f1dac944e",
+    "1c9b0c92bd095ac818b4fcc01cdb4806": "2a156a9fbf5a00bf505d4e9fb4d09ec54332b5787258895436fcd333564fb2c8",
+    "3558640111ffa40c9a70cc1d4e72b969": "26cf01bb950d72b4a34b3b81e32fc55b8bc8d55ab8ac671c1cba85dcf32dead9",
+    "4dd79b00756361b32cc4f61b53e6b787": "569712faa856e529ee61701089826b054ca825a8d7c3e3b985dd967b3bbcbbc8",
+    "74166b51f6b7cfc6ac8a49eef4c390c2": "efb2c4e93bea5ce9a59bef9e749b96cf9d53f92b27ba976cb2a42708769cc543",
+    "7a36d88f5468cd83aabe9fb08d594d0e": "86f3ad06ce6289c4b39cac87555a54e050166b0168750a5ad74790993f1084b4",
+    "9d0c1fd4eeddf9e36777f6a0022772e9": "b4b38a6c62bc6423d8671611ffa1976a9e8d0ebb2e368a5acb96b1a61399bc2a",
+    "a9abab47453a71e3eba79b8bd41c8820": "de863c0305574b00d7cee2d3cee45e48c31debd20c275d1dbcf02226d6eef324",
+    "bf4332bb9852d41e35bfc7708ed86b9f": "9e4ad7a237f0e4753e2925e19234f782493c9c74e044721da4d57174ba3c5adc",
+    "ddb422e9cd9135677964cb65a419b9e8": "ab60b29b2807ed0cfc512181090b19e0c90e1b5a49fc8b78f267f048b9e8793d"
+  },
+  "coverage": "five policy axes and both published starter classes, no base or development input-coordinate overlap",
+  "native_reference_and_omission_checks_passed": 10
+}

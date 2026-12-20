@@ -673,7 +673,8 @@
         "r7": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md",
         "r8": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md",
         "r9": "research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md",
-        "r10": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md"
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md",
+        "r11": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md"
       },
       "criteria": [
         {
@@ -707,10 +708,11 @@
         {
           "id": "c4",
           "test": "Independently review coverage and evidence strength against the mandatory legacy workloads.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r8",
-            "r10"
+            "r10",
+            "r11"
           ]
         },
         {
@@ -928,7 +930,8 @@
         "r4": "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md",
         "r5": "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md",
         "r6": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md",
-        "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md"
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md",
+        "r8": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
       },
       "criteria": [
         {
@@ -970,7 +973,8 @@
           "test": "Validate shared equalities and consistency of combined models. Prevent unsupported or undecided combinations from satisfying a required obligation.",
           "status": "open",
           "evidence": [
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -983,7 +987,8 @@
         "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md",
         "r2": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md",
         "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md",
-        "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md"
+        "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md",
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md"
       },
       "criteria": [
         {
@@ -1009,7 +1014,8 @@
           "test": "Check capability and evidence negotiation, command round trips, cancellation and resource limits through the typed API and supported SMT-LIB profiles.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r5"
           ]
         },
         {

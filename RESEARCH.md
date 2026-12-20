@@ -4123,6 +4123,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 evidence strength of the mandatory independent libc I/O leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md)
   - [RT-33 managed verifier discovery on the retained independent libc route](research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md)
   - [RT-33 mandatory I/O movable-fiber errno leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md)
+  - [Verification migration review against current required CI](research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
@@ -4161,11 +4162,13 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
   - [RT-33 exact guard binding for two ordered array writes](research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md)
   - [RT-33 — Ordinary first-byte verification with arrays and bit-vectors](research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md)
+  - [RT-33 — Shared lookup equality and integer consistency](research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md)
 - **smt-32-37-integration** (partial) — Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)
   - [RT-33 — Typed Boolean command negotiation and exact SMT-LIB transport](research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md)
   - [RT-33 parallel reuse of raw SMT models across typed revision changes](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md)
+  - [RT-33 typed workspace recovery after a native solver resource limit](research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
@@ -4254,6 +4257,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 cancelled delegated receive and delivery accounting](research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md)
   - [RT-26 — Timed completion, cancellation and a live pipe across movable cleanup](research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md)
   - [Ordinary movable-child admission under the five-byte workload](research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md)
+  - [RT-26 concurrent movable child mapping accounting](research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4357,6 +4361,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 distinct VT-x and VT-d provider projections on PC99](research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md)
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.
   - [RT-38 exact PC99 profile and evidence composition audit](research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md)
+  - [RT-38 detached replay of the combined PC99 manifest](research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
@@ -4469,6 +4474,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Public development calibration for T02 threshold discounts](research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md)
   - [RT-01 — Public development calibration for the T03 helper starters](research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md)
   - [T01 native development calibration and disjoint organizer preparation](research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md)
+  - [T02 sealed native preflight and an omitted starter binding](research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

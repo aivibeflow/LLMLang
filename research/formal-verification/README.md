@@ -1,5 +1,11 @@
 # Formal verification and evidence
 
+- [Required VCG migration evidence review](RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md) compares all eight required managed groups and locates a live scalar Boogie dependency despite retained conditional evidence.
+
+- [Shared-function integer comparison](RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md) separates satisfiable projections from the inconsistent combined query and checks exact typed witnesses and resource exhaustion.
+
+- [Typed solver resource replay](RT-33/RT-33-SMT-TYPED-RESOURCE.md) observes actual solver resource exhaustion, ordinary publication refusal and fresh-equivalent recovery on the same solver process.
+
 - [Cross-parent state write replay](RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md) joins exact generated obligations with two write steps and independently rejects missing or mismatched write-scope evidence.
 
 - [Parallel SMT cache revision replay](RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md) compares fresh and revalidated Boolean models and refuses an obsolete typed completion with unchanged solver bytes.

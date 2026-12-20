@@ -598,7 +598,8 @@
       "goal": "Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.",
       "status": "partial",
       "reports": {
-        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md"
+        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md",
+        "r2": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
       },
       "criteria": [
         {
@@ -619,7 +620,9 @@
           "id": "c3",
           "test": "Replay the full manifest from a clean checkout and publish the coverage matrix, exclusions, remaining assumptions and trusted computing base.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },
