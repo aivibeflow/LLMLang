@@ -92,7 +92,7 @@ mod tests {
     };
 
     #[test]
-    fn named_file_seek_rebuilds_the_typed_comparison_without_admission() -> Result<()> {
+    fn named_file_seek_rebuilds_the_typed_caller_and_requires_archive_metadata() -> Result<()> {
         let rows: Vec<Value> = serde_json::from_slice(&std::fs::read(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../../packages/stdlib/functions.json"),
@@ -179,19 +179,16 @@ mod tests {
         function.validate()?;
         let row = function.to_row()?;
         for published in [false, true] {
-            let error = crate::check_semantic_record(
+            crate::check_semantic_record(
                 WireProfile::Unified,
                 &manifest,
                 "functions",
                 &function.impl_hash,
                 &row,
                 published,
-            )
-            .unwrap_err();
-            assert!(error
-                .to_string()
-                .contains("typed File seek requires checked native caller and ownership evidence"));
+            )?;
         }
+        assert!(file_seek_active::check_archive(&package, &function.impl_hash, &row).is_err());
         Ok(())
     }
 }

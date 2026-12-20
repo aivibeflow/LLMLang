@@ -131,10 +131,54 @@ pub fn requirement(ast: &Value) -> Result<Option<PackageCall>> {
     (ast["body"]["kind"] == KIND).then(|| FileSeek::from_body(ast).map(|operation| operation.lseek)).transpose()
 }
 
-/// Keep staging and publication closed while active native caller ownership is unresolved.
-pub(crate) fn check_admission(ast: &Value) -> Result<()> {
-    if ast["body"]["kind"] == KIND {
-        return Err(invalid("functions: typed File seek requires checked native caller and ownership evidence"));
+/// Admit only the exact authored caller form to the callable-effects graph.
+pub(crate) fn check_admission(
+    manifest: &crate::Manifest,
+    function: &crate::semantic_identity::SemanticFunction,
+) -> Result<()> {
+    if function.canonical_body["body"]["kind"] == KIND
+        && (manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+            || function.provided_contract_hash != CONTRACT
+            || function.named_text.is_none())
+    {
+        return Err(invalid("functions: File seek requires its exact named Linux x86-64 source and rule-free contract"));
+    }
+    Ok(())
+}
+
+/// Require the published operation's interface and retained syscall dependency.
+pub(crate) fn check_archive(package: &crate::Package, implementation: &str, row: &Value) -> Result<()> {
+    let operation = FileSeek::from_body(&row["canonical_body"])?;
+    operation.check_signature(&package.function_signature(row)?)?;
+    let imports = crate::unified_imports::from_rows(&package.tables["imports"], true)?;
+    let import = crate::unified_imports::resolve_import(
+        &imports, &operation.lseek.package_slot, crate::unified_imports::ImportType::NativePackage,
+    )?;
+    let mut bindings = package.tables["bindings"].values().filter(|binding| {
+        binding["impl_hash"] == implementation
+    });
+    let mut edges = package.tables["verification_obligations"].values().filter(|edge| {
+        edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == implementation
+    });
+    if import.version.is_none()
+        || !bindings.next().is_some_and(|binding| {
+            binding["arch"] == "x86_64" && binding["os"] == "linux"
+                && binding["interface_hash"].as_str()
+                    .and_then(|key| package.tables["interfaces"].get(key))
+                    .is_some_and(|interface| {
+                        interface["name"] == "stdlib.io.seek"
+                            && interface["public_contract_hash"] == row["provided_contract_hash"]
+                            && interface["function_signature_hash"] == row["function_signature_hash"]
+                    })
+        })
+        || bindings.next().is_some()
+        || !edges.next().is_some_and(|edge| {
+            edge["caller_required_contract_hash"] == operation.lseek.required_contract_hash
+        })
+        || edges.next().is_some()
+    {
+        return Err(invalid("File seek archive requires the exact Linux binding, syscall import and single call obligation"));
     }
     Ok(())
 }
@@ -224,7 +268,7 @@ mod tests {
         for published in [false, true] {
             let rejected = crate::check_semantic_record(WireProfile::Unified, &manifest,
                 "functions", &function.impl_hash, &row, published).unwrap_err();
-            assert!(rejected.to_string().contains("typed File seek requires checked native caller and ownership evidence"));
+            assert!(rejected.to_string().contains("File seek requires its exact named Linux x86-64 source"));
         }
         Ok(())
     }

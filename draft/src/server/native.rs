@@ -461,6 +461,7 @@ pub(super) struct CallBindings {
     pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_closes: BTreeMap<String, super::native_resource::affine::owned_close::NativeClose>,
+    pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
@@ -3315,6 +3316,7 @@ pub(super) struct Output {
     pub exports: Value,
     pub calls: CallsByCaller,
     pub file_closes: BTreeMap<String, Value>,
+    pub file_seeks: BTreeMap<String, Value>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -4725,6 +4727,42 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        if let Some(reference) =
+            llmlang_spg::canonical_ast::file_seek_active::requirement(&row["canonical_body"])
+                .map_err(validation)?
+        {
+            let admission = bindings.file_seeks.get(&implementation)
+                .ok_or_else(|| validation("native File seek has no replayed evidence"))?;
+            let plan = admission.native_plan();
+            let record = plan.layout.declaration_hash();
+            let key = (implementation.clone(), reference);
+            let selected_cleanup = bindings.file_cleanups.get(&plan.cleanup)
+                .ok_or_else(|| validation("native File seek has no replayed cleanup"))?;
+            if target != LINUX_X86_64
+                || cleanup_provider(package, bindings, owners, record, target)? != plan.cleanup
+                || selected_cleanup.layout.layout_hash() != plan.layout.layout_hash()
+                || selected_cleanup.raw != plan.primitive
+                || bindings.package_links.get(&key) != Some(&plan.call.callee_impl_hash)
+                || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
+                || owners.get(&implementation) != owners.get(&plan.cleanup)
+                || plan.item.sig.ident != source_symbol(&implementation)
+            {
+                return Err(validation("native File seek differs from its replayed selection"));
+            }
+            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
+            records.add_checked_release(&plan.layout)?;
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(),
+                name: plan.item.sig.ident.clone(),
+                public: public_sources.contains(&implementation),
+                item: plan.item.clone(),
+            });
+            pending.insert(plan.call.callee_impl_hash.clone());
+            resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
+            continue;
+        }
         if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
             let plan = bindings.file_write_loops.get(&implementation)
                 .ok_or_else(|| validation("native File write_all has no replayed evidence"))?;
@@ -5305,12 +5343,16 @@ pub(super) fn lower(
     let mut emitted_closes = bindings.file_closes.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut file_closes = BTreeMap::new();
+    let mut emitted_seeks = bindings.file_seeks.iter()
+        .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    let mut file_seeks = BTreeMap::new();
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
-        || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some() || stdio_entry.is_some()
+        || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
+        || emitted_seeks.peek().is_some() || stdio_entry.is_some()
     {
         use super::native_resource::affine::checked_release;
 
@@ -5346,6 +5388,16 @@ pub(super) fn lower(
             }
             file_closes.insert(implementation.clone(), plan.check_assembled(&file, public_sources.contains(implementation))?);
         }
+        for (implementation, admission) in emitted_seeks {
+            let plan = admission.native_plan();
+            if cleanups.get(plan.layout.declaration_hash()) != Some(&plan.cleanup)
+                || resolved_calls.get(implementation) != Some(&BTreeSet::from([plan.call.clone()]))
+                || resolved_calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.primitive.clone()]))
+            {
+                return Err(validation("assembled File seek differs from its cleanup or lseek primitive call"));
+            }
+            file_seeks.insert(implementation.clone(), admission.check_assembled(&file)?);
+        }
         for (implementation, plan) in emitted_transfers {
             let row = &package.tables["functions"][implementation];
             let operation = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(&row["canonical_body"])
@@ -5377,6 +5429,7 @@ pub(super) fn lower(
         exports: json!(symbols),
         calls: resolved_calls,
         file_closes,
+        file_seeks,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,

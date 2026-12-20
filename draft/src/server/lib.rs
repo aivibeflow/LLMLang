@@ -41,7 +41,6 @@ mod bootstrap_scoped_command_projector;
 mod launch_arguments;
 mod startup_frame;
 mod file_seek_diagnostic;
-#[cfg(test)]
 mod file_seek_native;
 mod linear_certificate;
 mod frame_layout;
@@ -405,6 +404,12 @@ struct Workspace {
     program: Program,
     requests: BTreeMap<String, Receipt>,
     reports: BTreeMap<u64, Value>,
+}
+
+#[derive(Default)]
+struct FileResourceChecks {
+    closes: BTreeMap<String, Value>,
+    seeks: BTreeMap<String, Value>,
 }
 
 struct RevisionVerification {
@@ -1357,6 +1362,14 @@ impl Server {
             {
                 return Err(validation("owned File close requires its exact Linux contract and ordinary binding"));
             }
+            if function["canonical_body"]["body"]["kind"] == "file_seek"
+                && (name != "stdlib.io.seek" || program.name != "stdlib"
+                    || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("File seek requires its exact Linux contract and ordinary binding"));
+            }
             if let Some(mode) = llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&function["canonical_body"]) {
                 if name != mode.interface() || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1576,12 +1589,12 @@ impl Server {
     }
 
     /// Require the checked Linux output for each File resource operation owned by a publication.
-    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
+    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<FileResourceChecks> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))).peekable();
+                Some("file_release" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))).peekable();
         if resources.peek().is_none() {
-            return Ok(BTreeMap::new());
+            return Ok(FileResourceChecks::default());
         }
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
@@ -1595,8 +1608,13 @@ impl Server {
             {
                 return Err(validation("File close publication requires its checked assembled operation"));
             }
+            if row["canonical_body"]["body"]["kind"] == "file_seek"
+                && !output.file_seeks.contains_key(implementation)
+            {
+                return Err(validation("File seek publication requires its checked assembled operation"));
+            }
         }
-        Ok(output.file_closes)
+        Ok(FileResourceChecks { closes: output.file_closes, seeks: output.file_seeks })
     }
 
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
@@ -1716,6 +1734,14 @@ impl Server {
                         let plan = native_resource::affine::owned_close::replay_staged(self, owner, implementation, row)?;
                         if catalog.file_closes.insert(implementation.clone(), plan).is_some() {
                             return Err(validation("ambiguous native owned close owner"));
+                        }
+                    }
+                    if row["canonical_body"]["body"]["kind"] == "file_seek" && members.reaches(implementation) {
+                        let input = file_seek_native::admission::AdmissionInput::replay_staged(
+                            self, owner, implementation, row,
+                        )?;
+                        if catalog.file_seeks.insert(implementation.clone(), input).is_some() {
+                            return Err(validation("ambiguous native File seek owner"));
                         }
                     }
                     if row["canonical_body"]["body"]["kind"] != "file_acquisition"
@@ -2129,6 +2155,7 @@ impl Server {
             }
         }
         let mut rows = obligations::rows(package, &calls)?;
+        let mut seeks = Vec::new();
         for (implementation, row) in &program.tables["functions"] {
             if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                 let plan = stdio_entry::derive(self, program, implementation, row)?;
@@ -2161,11 +2188,29 @@ impl Server {
                 let (key, obligation) = plan.obligation()?;
                 rows.insert(key, obligation);
             }
+            if row["canonical_body"]["body"]["kind"] == "file_seek" {
+                seeks.push((implementation, row));
+            }
             if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
                 let obligation = &replay["provider"]["call_compatibility"]["row"];
                 let id = obligation["obligation_hash"].as_str()
                     .ok_or_else(|| validation("missing staged File release obligation identity"))?;
                 rows.insert(id.into(), obligation.clone());
+            }
+        }
+        if !seeks.is_empty() {
+            // Edits clear the old call rows before re-derivation. Check seek
+            // against an overlay containing the freshly derived cleanup row.
+            let mut overlay = program.clone();
+            let mut staged = local;
+            obligations::replace(&mut staged, rows.clone());
+            overlay.tables = staged.tables;
+            for (implementation, row) in seeks {
+                let input = file_seek_native::admission::AdmissionInput::derive_row(
+                    self, &overlay, implementation, row,
+                )?;
+                let (key, obligation) = input.obligation()?;
+                rows.insert(key.to_owned(), obligation.clone());
             }
         }
         Ok(rows)
@@ -3531,6 +3576,8 @@ impl Server {
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
         let closes = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_close");
+        let seeks = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_seek");
         let reads = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_read");
         let writes = program.tables["functions"].values()
@@ -3547,17 +3594,23 @@ impl Server {
                 stdio_entries.insert(id.clone(), plan.evidence);
             }
         }
-        if acquisitions || closes || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
+        if acquisitions || closes || seeks || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
-                    let file_closes = self.check_file_resource_output(program, &package)?;
+                    let checked = self.check_file_resource_output(program, &package)?;
                     if closes {
                         report["report"]["file_close_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["file_close"] = json!(file_closes);
-                        if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                            ids.retain(|id| !id.as_str().is_some_and(|id| file_closes.contains_key(id)));
-                        }
+                        report["report"]["file_close"] = json!(checked.closes);
+                    }
+                    if seeks {
+                        report["report"]["file_seek_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["file_seek"] = json!(checked.seeks);
+                    }
+                    if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                        ids.retain(|id| !id.as_str().is_some_and(|id| {
+                            checked.closes.contains_key(id) || checked.seeks.contains_key(id)
+                        }));
                     }
                     report["report"]["file_cleanup_native_source"] = json!("CHECKED");
                     if acquisitions {

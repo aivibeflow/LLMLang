@@ -825,6 +825,37 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{}", plan.assumption()?)]);
                             return Ok(());
                         }
+                        if row["canonical_body"]["body"]["kind"] == "file_seek" {
+                            let input = file_seek_native::admission::AdmissionInput::replay_staged(
+                                self.server, owner, caller, row,
+                            )?;
+                            let selected = publication::select_package_binding(
+                                provider, &call, &call.qualified_interface, target,
+                            )?;
+                            let resolved = obligations::ResolvedCall {
+                                callee_impl_hash: selected.implementation_hash.into(),
+                                required_contract_hash: call.required_contract_hash.clone(),
+                                binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+                            };
+                            input.check_selected_edge(&path, &resolved)?;
+                            let linked = self.server.combined_package(owner)?;
+                            let checked = self.server.check_file_resource_output(owner, &linked)?;
+                            let proof = checked.seeks.get(caller).ok_or_else(|| {
+                                validation("File seek upgrade requires the exact assembled caller evidence")
+                            })?;
+                            let (obligation, _) = input.obligation()?;
+                            if proof["status"] != "CHECKED_CONDITIONAL" || proof["obligation_hash"] != obligation {
+                                return Err(validation("File seek upgrade changed the assembled caller evidence"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend": "checked_file_seek", "status": "CHECKED_CONDITIONAL",
+                                "obligation_hash": obligation, "query_hash": proof["query_hash"],
+                            });
+                            check["assumptions"] = proof["assumptions"].clone();
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
                             if target != native::LINUX_X86_64 || path != "/canonical_body/body/fcntl" {
                                 return Err(validation("File acquisition requires its exact Linux fcntl site"));

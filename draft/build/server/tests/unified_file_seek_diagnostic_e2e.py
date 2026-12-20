@@ -1,4 +1,4 @@
-"""Check the exact File.seek authoring refusal against restored Linux publications."""
+"""Replay the pre-admission File.seek refusal with a historical server."""
 
 import argparse
 import json

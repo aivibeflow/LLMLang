@@ -1,4 +1,4 @@
-//! Test-side replay of the canonical named File.seek row and the exact caller edge.
+//! Derive and replay the canonical named File.seek row and its exact caller edge.
 
 use super::{
     derive, file_seek_active, pin, validation, NativeFileSeek, Program, Result, SemanticFunction,
@@ -6,8 +6,8 @@ use super::{
 };
 use llmlang_spg::named_function_text::NamedFunctionText;
 
-/// Check the graph row and rederive its native inputs through the retained named source.
-pub(super) fn replay_staged(
+/// Derive the native inputs before the caller obligation is generated.
+pub(super) fn derive_row(
     server: &Server,
     owner: &Program,
     implementation: &str,
@@ -48,10 +48,20 @@ pub(super) fn replay_staged(
         return Err(validation("staged File seek function row is not canonical"));
     }
 
-    let plan = derive(server, owner, &expected, &signature, &named.text)?;
+    derive(server, owner, &expected, &signature, &named.text)
+}
+
+/// Re-derive the caller and verify its exact keyed obligation in the same graph.
+pub(super) fn replay_staged(
+    server: &Server,
+    owner: &Program,
+    implementation: &str,
+    row: &Value,
+) -> Result<NativeFileSeek> {
+    let plan = derive_row(server, owner, implementation, row)?;
     let obligation = &plan.evidence["candidate_call_compatibility"];
     let key = pin(&obligation["obligation_hash"])?;
-    let obligations = &package.tables["verification_obligations"];
+    let obligations = &owner.tables["verification_obligations"];
     let mut caller_rows = obligations
         .iter()
         .filter(|(_, entry)| {
@@ -69,7 +79,7 @@ pub(super) fn replay_staged(
 #[cfg(test)]
 use super::FunctionSignature;
 
-/// Exercise the replay with a temporary graph snapshot while ordinary storage stays gated.
+/// Exercise the replay with a temporary graph snapshot and no public binding.
 #[cfg(test)]
 pub(super) fn check_fixture(
     server: &Server,
@@ -97,9 +107,8 @@ pub(super) fn check_fixture(
             .map_err(validation)?,
         candidate.function_signature_hash
     );
-    assert!(
-        llmlang_spg::unified_record_proto_json(&owner.manifest, "functions", key, &row).is_err()
-    );
+    llmlang_spg::unified_record_proto_json(&owner.manifest, "functions", key, &row)
+        .map_err(validation)?;
 
     let mut scratch = owner.clone();
     scratch.tables = package.tables;

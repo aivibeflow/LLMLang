@@ -5640,10 +5640,10 @@ original file size. Negative positions, `I64::MIN` and an invalid
 origin produce `EINVAL` on the test file. An invalid descriptor
 produces `EBADF` and a socket produces `ESPIPE`. The stdlib package
 keeps its VersionHash while its import record and build receipts bind
-the new syscalls publication. Active `stdlib.io.seek` still requires
-its own caller and ownership evidence.
+the new syscalls publication. The provider result is conditional on its
+kernel premise and supplies one input to the File caller check.
 
-The [seek preflight](draft/build/server/tests/unified_file_seek_diagnostic_e2e.py)
+The [historical seek preflight](draft/build/server/tests/unified_file_seek_diagnostic_e2e.py)
 restores the active packages, stages the retained seek types and interface,
 and submits the complete File caller. The [diagnostic](draft/src/server/file_seek_diagnostic.rs)
 checks the caller's absolute offset limit, signed origins, unchanged
@@ -5667,8 +5667,7 @@ value, call count, signed result handling and rejection of an oversized
 absolute offset. The real Linux cases observe a shared file position
 and an unchanged size after seeking beyond EOF. The comparison query is
 `2941b52605cb54b6132d7ae18d9092bed45aa860981243489e8e5cde300f4c41`.
-This is a test relocation with an instrumented receiver. Production
-caller verification and admission remain open.
+This is a test relocation with an instrumented receiver.
 
 The [typed caller comparison](draft/src/library/canonical_ast/file_seek_active.rs)
 retains the current exclusive File receiver and the exact ordinary
@@ -5689,7 +5688,7 @@ The real-file O0 and O3 witnesses confirm all three origins, signed
 errors, shared file position, unchanged file size beyond EOF and
 cleanup of the owned descriptor while stdin remains open. The check
 rejects a changed source origin and a substituted emitted receiver.
-The fixture also confirms that the SPG still refuses this caller form.
+The fixture also confirms that the SPG refuses an unnamed candidate.
 
 The [named comparison codec](draft/src/library/named_function_text/file_seek.rs)
 reconstructs that BodyHash from the canonical function text and exact
@@ -5697,8 +5696,8 @@ File, SeekFrom and IoError prototype. It retains one `syscalls.lseek`
 package reference for inspection. Missing or altered references, stale
 nominal metadata and a changed error case fail the comparison. Ordinary
 calls with a different prototype keep their existing decoding path.
-Both the named round-trip test and the native O0/O3 replay pass with
-the existing storage refusal in force.
+The named round-trip test checks the exact function row and refuses
+archive admission without the associated metadata.
 
 The [returning-path check](draft/src/server/file_seek_native/return_proof.rs)
 binds query `0b27238fb07c4ce603fa3cf1f383f23fafba40308864bbce640d11b0183ebfc7`
@@ -5711,8 +5710,8 @@ retain the descriptor, and distinguish a checked error from the
 ordered negative mapping and the nonnegative result. The replay
 rejects a changed origin or emitted receiver. It is conditional on
 the approved kernel premise for the shared file position and on the
-returning-path Rust semantics. Native artifact equivalence, termination
-and ordinary caller publication still need their own checks.
+returning-path Rust semantics. Termination and universal native
+artifact equivalence remain separate obligations.
 
 The [staged-row replay](draft/src/server/file_seek_native/staged.rs)
 round-trips the candidate in a temporary graph and rederives its named
@@ -5720,8 +5719,7 @@ text, typed body, signature, File cleanup and exact `lseek` provider.
 It requires the single compatibility obligation under its rederived
 key. A changed row, missing signature or source, substituted reference,
 and missing, re-keyed, stale or duplicated obligation each fail the
-same check. The native witness passes on O0 and O3. Normal storage
-still rejects the candidate.
+same check. The native witness passes on O0 and O3.
 
 The [authoring preparation](draft/src/server/file_seek_native/authoring.rs)
 accepts the ordinary resolved prototype and source and reconstructs the
@@ -5738,13 +5736,35 @@ compatibility row to the Rust `File` getter, destructor, checked
 release helper and actual `close` return path. It records the scoped
 kernel premise separately from the returning-path check. The two
 replays reproduce query
-`a4932760bdfeb4cc928508e9b7ea4b06a451e518fd3c4165fa609436d5935c83`.
+`e6afd3ed07ef7dead3c871b8ad8b9dbb62cd117b6eded4d0632d158ad0f61f8e`.
 The witness refuses a substituted provider or call site, a rehashed
 layout mutation and assembled Rust with the destructor removed.
-Ordinary authoring, native assembly and publication still need to
-require this evidence.
+
+The [ordinary File.seek replay](draft/build/server/tests/active_linux_file_seek_e2e.py)
+authors `stdlib.io.seek` through the normal workspace APIs and requires
+the conditional assembled evidence during verification, commit and
+import. The edit stage derives cleanup obligations before replaying the
+seek caller, then validates both against the installed rows. The
+dependency gate matches the exact selected syscall publication and
+rechecks the linked caller.
+
+The published implementation is
+`a008b64fa34da2986fa08cd7aa32faace544b0f4ac8dc8099f904e627c6f7b08`.
+Its conditional query is
+`851de458f5ee64908797066391bd02cec958a58c2a2df6403d7659beb5e40ab5`.
+Clean Git imports reproduce stdlib VersionHash
+`bf5e4bc943b2dd7279a4dd5cb53692ea4c44f3a129e96e04eae39fa7aacb8f23`,
+the complete build receipts and generated Rust SHA-256
+`1a8d1f61dc29f6e151cff1b789ee810e253c43529f550df5a3d231d926aa96ed`
+in File and SQLite at O0 and O3. All four native runs exercise alias
+movement, each offset origin, signed errors, a nonseekable socket
+and descriptor cleanup. Changed source, stale dependencies and a
+missing cold closure fail the same fixture. Its scope is the exact
+Linux x86-64 File and lseek publication.
 
 ```sh
+python3 -B draft/build/server/tests/active_linux_file_seek_e2e.py \
+  /path/to/llmlang-server /path/to/linux-io-output
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
   --features unified-conformance --lib independently_checks_the_active_file_seek_caller_relocation \

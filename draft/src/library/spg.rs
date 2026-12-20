@@ -713,7 +713,7 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_seek::KIND {
                     return Err(invalid("functions: archived File seek is available only for comparison"));
                 }
-                canonical_ast::file_seek_active::check_admission(&function.canonical_body)?;
+                canonical_ast::file_seek_active::check_admission(manifest, &function)?;
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio::KIND {
                     return Err(invalid("functions: archived bootstrap stdio is available only for comparison"));
                 }
@@ -951,6 +951,9 @@ fn check_local_rows(package: &Package) -> Result<()> {
             }
             if let Some(close) = canonical_ast::owned_file_close_requirement(&row["canonical_body"])? {
                 canonical_ast::file_close::check_archive(package, key, &close)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == canonical_ast::file_seek_active::KIND {
+                canonical_ast::file_seek_active::check_archive(package, key, row)?;
             }
             if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
                 let acquisition = canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])?;

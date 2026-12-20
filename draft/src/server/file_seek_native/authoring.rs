@@ -10,14 +10,14 @@ use llmlang_spg::{
 use serde_json::Value;
 
 #[derive(PartialEq, Eq)]
-pub(super) struct PreparedSeek {
+pub(crate) struct PreparedSeek {
     pub candidate: SemanticFunction,
     signature: FunctionSignature,
     retained_import: Import,
 }
 
 /// Project the already resolved PutFunction prototype and braced source against the local graph.
-pub(super) fn prepare(
+pub(crate) fn prepare(
     owner_name: &str,
     package: &Package,
     signature: &FunctionSignature,

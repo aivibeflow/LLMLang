@@ -12,10 +12,10 @@ use llmlang_spg::canonical_ast::file_release::FileRelease;
 use serde_json::json;
 
 const DOMAIN: &str = "llmlang-file-seek-call-compatibility/v1";
-pub(super) const CALL_SITE: &str = "/canonical_body/body/seek";
+pub(crate) const CALL_SITE: &str = "/canonical_body/body/seek";
 
 /// Reproducible graph selections required before checking the emitted seek caller.
-pub(super) struct AdmissionInput {
+pub(crate) struct AdmissionInput {
     plan: NativeFileSeek,
     cleanup_body: FileRelease,
     cleanup: NativeRelease,
@@ -24,7 +24,7 @@ pub(super) struct AdmissionInput {
 
 impl AdmissionInput {
     /// Resolve an authored candidate before creating any function or obligation row.
-    pub(super) fn prepare(
+    pub(crate) fn prepare(
         server: &Server,
         owner: &Program,
         prepared: &authoring::PreparedSeek,
@@ -32,8 +32,22 @@ impl AdmissionInput {
         Self::with_cleanup(server, owner, prepared.replay_selection(server, owner)?)
     }
 
+    /// Check the staged function row before deriving its caller obligation.
+    pub(crate) fn derive_row(
+        server: &Server,
+        owner: &Program,
+        implementation: &str,
+        row: &Value,
+    ) -> Result<Self> {
+        Self::with_cleanup(
+            server,
+            owner,
+            staged::derive_row(server, owner, implementation, row)?,
+        )
+    }
+
     /// Re-derive the selected closure and require the exact persisted caller obligation.
-    pub(super) fn replay_staged(
+    pub(crate) fn replay_staged(
         server: &Server,
         owner: &Program,
         implementation: &str,
@@ -77,18 +91,18 @@ impl AdmissionInput {
     }
 
     /// Expose the checked caller and owner selection for placement by the native assembler.
-    pub(super) fn native_plan(&self) -> &NativeFileSeek {
+    pub(crate) fn native_plan(&self) -> &NativeFileSeek {
         &self.plan
     }
 
     /// Return the caller's derived obligation without claiming its discharge.
-    pub(super) fn obligation(&self) -> Result<(&str, &Value)> {
+    pub(crate) fn obligation(&self) -> Result<(&str, &Value)> {
         let row = &self.plan.evidence["candidate_call_compatibility"];
         Ok((pin(&row["obligation_hash"])?, row))
     }
 
     /// Verify the publication upgrade selected exactly the retained call and target.
-    pub(super) fn check_selected_edge(&self, path: &str, selected: &ResolvedCall) -> Result<()> {
+    pub(crate) fn check_selected_edge(&self, path: &str, selected: &ResolvedCall) -> Result<()> {
         if path != CALL_SITE || selected != &self.plan.call {
             return Err(validation(
                 "File seek admission selected a different caller site or lseek publication",
@@ -98,7 +112,7 @@ impl AdmissionInput {
     }
 
     /// Check the caller, its actual File destructor chain and the conditional signed return model.
-    pub(super) fn check_assembled(&self, file: &File) -> Result<Value> {
+    pub(crate) fn check_assembled(&self, file: &File) -> Result<Value> {
         checked_release::check_native(
             file,
             &self.plan.cleanup,
@@ -143,7 +157,7 @@ impl AdmissionInput {
     }
 
     /// Accept only evidence freshly reproduced from the selected graph and assembled source.
-    pub(super) fn replay_evidence(&self, file: &File, supplied: &Value) -> Result<()> {
+    pub(crate) fn replay_evidence(&self, file: &File, supplied: &Value) -> Result<()> {
         if self.check_assembled(file)? != *supplied {
             return Err(validation(
                 "File seek conditional proof differs from exact replay",

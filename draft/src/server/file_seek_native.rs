@@ -1,8 +1,7 @@
 //! Native comparison of the typed File.seek caller and its exact Linux resource closure.
 
-#[cfg(test)]
-mod admission;
-mod authoring;
+pub(super) mod admission;
+pub(super) mod authoring;
 mod return_proof;
 mod staged;
 
