@@ -51,9 +51,14 @@ def verify(receipt):
             assert vals==((7,6) if i==0 else (6,7))
             assert sum(vals)==sum((8,5))==13 and vals[1]>=5
             report=evt["response"]["report"]["report"]
-            checks=report["managed_region_checks"]
             identity=receipt["layouts"][tag]["versions"][i]["static_impl"]
-            assert evt["response"]["report"]["ok"] and all(row["implementation_hash"]==identity for row in checks)
+            all_checks=report["managed_region_checks"]
+            actual={row["implementation_hash"] for row in all_checks}
+            expected={v["static_impl"] for v in receipt["layouts"][tag]["versions"][:i+1]}
+            assert actual==expected and len(all_checks)==3*len(expected)
+            checks=[row for row in all_checks if row["implementation_hash"]==identity]
+            assert evt["response"]["report"]["ok"]
+            assert not report["state_mutation_checks"] and "inferred_effects" not in report
             assert all(row["contract_hash"]==ids["static"] and row["struct_impl_hash"]==ids["record"] and row["role_mapping"]==roles for row in checks)
             assert all(row["status"]=="VERIFIED" for row in checks)
             assert Counter(row["phase"] for row in checks)=={"admission":1,"publication":2}
@@ -62,6 +67,9 @@ def verify(receipt):
             assert native["request"]["optimize"] is False
             version=receipt["layouts"][tag]["versions"][i]
             assert version["snapshot"]==commit["response"]["snapshot_id"] and version["outcome"]==0
+            assert version["retained_static_subjects"]==sorted(expected)
+            ids_at_start=edits["runtime-typed-and-v1"]["response"]["identities"]
+            assert {ids_at_start[k] for k in ("peek","forward","runtime_bad")} <= set(report["no_behavioral_obligations"])
             proof_phase_counts.append(dict(Counter(row["phase"] for row in checks)))
         final=commits[-1]
         assert final["response"]["code"]=="VerificationFailed" and final["expected_tool_success"] is False
