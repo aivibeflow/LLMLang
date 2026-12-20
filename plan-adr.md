@@ -3145,6 +3145,18 @@ The interval model uses the existing count, block-state and helper
 premises. Other opcode behavior, complete state reachability and
 native correspondence still need separate checks.
 
+The [callee-arity check](draft/src/server/frame_validator/call_opcode_proof.rs)
+binds query `2c86728e51458f18c196129f789dab786b478e75ab55697881dcf0c9e4fa60b9`
+to the exact typed `C` arm and provider identities. The replay derives
+one outcome for each of 4,096 classes formed by the four arity groups
+and the ten Boolean observations used by the arm. An independent table
+checks 3,968 skipped cases, 108 rejections, 20 integer selections and
+eight guarded reads of the third operand's prior kind. The checked
+model includes combinations that surrounding invariants may exclude.
+Re-keyed changes to the arm or provider evidence and omitted witness
+rows fail replay. The scope is the selected arm's behavior under the
+declared observations.
+
 The [selected-helper native comparison](draft/src/server/frame_validator/active_native_comparison.rs)
 derives the actual Rust and resolved call edges of the four current
 helper providers through ordinary native lowering. Query
