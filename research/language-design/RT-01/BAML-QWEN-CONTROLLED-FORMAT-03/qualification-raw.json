@@ -1,0 +1,2683 @@
+{
+  "phase": "qualification",
+  "init_ns": 3124938796,
+  "identity": {
+    "python": "3.12.16",
+    "packages": {
+      "baml-py": "0.226.3",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "numpy": "2.5.5",
+      "llama-cpp-python": "0.3.19"
+    },
+    "native_baml": "fbe390b787b282fab6bfe703c94f436ee2e041d965a9a8f5ebdf43bc21f4333b",
+    "generated": {
+      "__init__.py": "0bd52f9cfc6ec9a8abb8c3b1ea36c1e949d2ab4f34d27667a6b8decf578a595d",
+      "async_client.py": "42ae06ad97aecb958769a5a2f59eda63046e087d1b1a18f7191a7ca1f00e126d",
+      "config.py": "4a6c1884194a445020d6b5aa613dcaab7e24e5705bd701e2568d2305c3126ff7",
+      "globals.py": "b108d188f723c203d1973cd20c82cb6027fc7300e5aff20d34a2a1134d623fec",
+      "inlinedbaml.py": "4cc3082c577e1d55862d13c00da81d096598a454776322ff75fa9b3a5d5789f0",
+      "parser.py": "bd23cee2a3a5c6f0e60cc2df088714090ac2be480785f4a22bc7480dbc263d6e",
+      "runtime.py": "f7f84ebd99fcc4cb835bc0f5eb7c62bc18d07171b20e5ff3f1ba028c51b1244d",
+      "stream_types.py": "a397914dd712a21031704e38bb3282b109aaf2bef7b15843f034077c7b5b8de5",
+      "sync_client.py": "bb2babed628402a21e291867ac18eb29a7175d34a85be60e7429f6375d24d0ca",
+      "tracing.py": "793be4c2fe868a94cda3922c34369b36b9dd6bc32f2beaf99ccaffe93fdfa2cc",
+      "type_builder.py": "c480d8a88679c36bb2a06f020a28c470dfce50d9e1bc98491dce2b8d20801c91",
+      "type_map.py": "3bf8cf598ce18b53e79e2fedaab2b5d6fa7db363b973448d47e4dc84acb5581a",
+      "types.py": "11ece5da80209f8fa0acc6e7dc9048d657379f500d7bc2a28352102f92f34e7a",
+      "watchers.py": "3dd41d13adeadf9d215e5491a51445040870c0b3cf4617107ff2176c66c6c196"
+    },
+    "native_llama": {
+      "libggml-base.so": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+      "libggml-cpu.so": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+      "libggml.so": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+      "libllama.so": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+      "libmtmd.so": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a"
+    }
+  },
+  "tokenizer": {
+    "vocab_size": 151936,
+    "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+    "stop_ids": [
+      128247,
+      151643,
+      151645,
+      151662,
+      151663,
+      151664
+    ],
+    "common_disallowed": 526
+  },
+  "rows": [
+    {
+      "id": "pre_marsh",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: pre_marsh. Graph before: reel uses sand; rack uses ice. The only editable area is rack. Its requested binding is lime. Stage 1 reserves the requested binding; its named effects, in order, are (1) test, (2) lock. Stage 2 activates the same binding and has effects (1) load, (2) note. Do not add, rename, or reorder the effects.\nThe first character must be { and the last character must be }. Do not output backticks, Markdown, or explanation.<|im_end|>\n<|im_start|>assistant\n{\n",
+          "reply_hex": "7b0a2020227469636b6574223a20227072655f6d61727368222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a20226c696d65222c0a2020202020202273636f7065223a20227261636b222c0a2020202020202265666665637473223a205b2274657374222c20226c6f636b225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a20226c696d65222c0a2020202020202273636f7065223a20227261636b222c0a2020202020202265666665637473223a205b226c6f6164222c20226e6f7465225d0a202020207d0a20205d0a7d",
+          "prefix_hex": "7b0a",
+          "emitted_suffix_hex": "2020227469636b6574223a20227072655f6d61727368222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a20226c696d65222c0a2020202020202273636f7065223a20227261636b222c0a2020202020202265666665637473223a205b2274657374222c20226c6f636b225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a20226c696d65222c0a2020202020202273636f7065223a20227261636b222c0a2020202020202265666665637473223a205b226c6f6164222c20226e6f7465225d0a202020207d0a20205d0a7d",
+          "known_fit": [
+            {
+              "reply_hex": "7b0a227469636b6574223a227072655f6d61727368222c22737461676573223a5b7b2262696e64696e67223a226c696d65222c2273636f7065223a227261636b222c2265666665637473223a5b2274657374222c226c6f636b225d7d2c7b2262696e64696e67223a226c696d65222c2273636f7065223a227261636b222c2265666665637473223a5b226c6f6164222c226e6f7465225d7d5d7d",
+              "suffix_hex": "227469636b6574223a227072655f6d61727368222c22737461676573223a5b7b2262696e64696e67223a226c696d65222c2273636f7065223a227261636b222c2265666665637473223a5b2274657374222c226c6f636b225d7d2c7b2262696e64696e67223a226c696d65222c2273636f7065223a227261636b222c2265666665637473223a5b226c6f6164222c226e6f7465225d7d5d7d",
+              "token_ids": [
+                1,
+                26534,
+                3252,
+                1726,
+                38063,
+                927,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                38943,
+                2198,
+                4186,
+                3252,
+                71685,
+                2198,
+                80424,
+                36799,
+                1944,
+                2198,
+                1023,
+                1341,
+                36828,
+                31036,
+                3252,
+                38943,
+                2198,
+                4186,
+                3252,
+                71685,
+                2198,
+                80424,
+                36799,
+                1078,
+                2198,
+                9974,
+                92446,
+                13989
+              ],
+              "prefix_token_ids": [
+                515
+              ],
+              "includes_stop_count": 41
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              855,
+              38063,
+              927,
+              13,
+              12165,
+              1573,
+              25,
+              56282,
+              5711,
+              9278,
+              26,
+              29659,
+              5711,
+              9853,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              29659,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              41719,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              1273,
+              11,
+              320,
+              17,
+              8,
+              5296,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              2795,
+              11,
+              320,
+              17,
+              8,
+              5185,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              785,
+              1156,
+              3668,
+              1969,
+              387,
+              314,
+              323,
+              279,
+              1537,
+              3668,
+              1969,
+              387,
+              16908,
+              3155,
+              537,
+              2550,
+              1182,
+              35078,
+              11,
+              73192,
+              11,
+              476,
+              16148,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198,
+              515
+            ],
+            "output_ids": [
+              220,
+              330,
+              26534,
+              788,
+              330,
+              1726,
+              38063,
+              927,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              38943,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              71685,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              1944,
+              497,
+              330,
+              1023,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              38943,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              71685,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              1078,
+              497,
+              330,
+              9974,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              92
+            ],
+            "stop_id": 151645,
+            "wall_ns": 8681444049,
+            "cpu_ns": 34043805388,
+            "prefill_ns": 4359294137,
+            "decode_ns": 4295895879
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": {
+                    "ticket": "pre_marsh",
+                    "stages": [
+                      {
+                        "binding": "lime",
+                        "scope": "rack",
+                        "effects": [
+                          "test",
+                          "lock"
+                        ]
+                      },
+                      {
+                        "binding": "lime",
+                        "scope": "rack",
+                        "effects": [
+                          "load",
+                          "note"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "ice",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "lime",
+                          "phase": "reserved"
+                        }
+                      },
+                      "changed": [
+                        "rack"
+                      ],
+                      "observed_effects": [
+                        "test",
+                        "lock"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "lime",
+                          "phase": "reserved"
+                        }
+                      },
+                      "after": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "lime",
+                          "phase": "live"
+                        }
+                      },
+                      "changed": [
+                        "rack"
+                      ],
+                      "observed_effects": [
+                        "load",
+                        "note"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 17486,
+                "judge_ns": 61201,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "pre_marsh",
+                    "stages": [
+                      {
+                        "binding": "lime",
+                        "scope": "rack",
+                        "effects": [
+                          "test",
+                          "lock"
+                        ]
+                      },
+                      {
+                        "binding": "lime",
+                        "scope": "rack",
+                        "effects": [
+                          "load",
+                          "note"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "ice",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "lime",
+                          "phase": "reserved"
+                        }
+                      },
+                      "changed": [
+                        "rack"
+                      ],
+                      "observed_effects": [
+                        "test",
+                        "lock"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "lime",
+                          "phase": "reserved"
+                        }
+                      },
+                      "after": {
+                        "reel": {
+                          "binding": "sand",
+                          "phase": "stable"
+                        },
+                        "rack": {
+                          "binding": "lime",
+                          "phase": "live"
+                        }
+                      },
+                      "changed": [
+                        "rack"
+                      ],
+                      "observed_effects": [
+                        "load",
+                        "note"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 675404,
+                "judge_ns": 46740,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "strict-object",
+              "value": {
+                "ticket": "pre_marsh",
+                "stages": [
+                  {
+                    "binding": "lime",
+                    "scope": "rack",
+                    "effects": [
+                      "test",
+                      "lock"
+                    ]
+                  },
+                  {
+                    "binding": "lime",
+                    "scope": "rack",
+                    "effects": [
+                      "load",
+                      "note"
+                    ]
+                  }
+                ]
+              }
+            },
+            "witness_semantic": {
+              "accepted": true,
+              "violations": [],
+              "snapshots": [
+                {
+                  "before": {
+                    "reel": {
+                      "binding": "sand",
+                      "phase": "stable"
+                    },
+                    "rack": {
+                      "binding": "ice",
+                      "phase": "stable"
+                    }
+                  },
+                  "after": {
+                    "reel": {
+                      "binding": "sand",
+                      "phase": "stable"
+                    },
+                    "rack": {
+                      "binding": "lime",
+                      "phase": "reserved"
+                    }
+                  },
+                  "changed": [
+                    "rack"
+                  ],
+                  "observed_effects": [
+                    "test",
+                    "lock"
+                  ]
+                },
+                {
+                  "before": {
+                    "reel": {
+                      "binding": "sand",
+                      "phase": "stable"
+                    },
+                    "rack": {
+                      "binding": "lime",
+                      "phase": "reserved"
+                    }
+                  },
+                  "after": {
+                    "reel": {
+                      "binding": "sand",
+                      "phase": "stable"
+                    },
+                    "rack": {
+                      "binding": "lime",
+                      "phase": "live"
+                    }
+                  },
+                  "changed": [
+                    "rack"
+                  ],
+                  "observed_effects": [
+                    "load",
+                    "note"
+                  ]
+                }
+              ]
+            },
+            "cross_client_delta": {
+              "binding_changed": false,
+              "scope_changed": false,
+              "effects_changed": false,
+              "ticket_changed": false
+            }
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pre_peak",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: pre_peak. Graph before: north uses indigo; south uses umber. The only editable area is north. Its requested binding is purple. Stage 1 reserves the requested binding; its named effects, in order, are (1) scan, (2) hold. Stage 2 activates the same binding and has effects (1) swap, (2) verify. Do not add, rename, or reorder the effects.\nReturn the object enclosed in one JSON Markdown fence.<|im_end|>\n<|im_start|>assistant\n```json\n{\n",
+          "reply_hex": "6060606a736f6e0a7b0a2020227469636b6574223a20227072655f7065616b222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022707572706c65222c0a2020202020202273636f7065223a20226e6f727468222c0a2020202020202265666665637473223a205b227363616e222c2022686f6c64225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022707572706c65222c0a2020202020202273636f7065223a20226e6f727468222c0a2020202020202265666665637473223a205b2273776170222c2022766572696679225d0a202020207d0a20205d0a7d0a606060",
+          "prefix_hex": "6060606a736f6e0a7b0a",
+          "emitted_suffix_hex": "2020227469636b6574223a20227072655f7065616b222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022707572706c65222c0a2020202020202273636f7065223a20226e6f727468222c0a2020202020202265666665637473223a205b227363616e222c2022686f6c64225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022707572706c65222c0a2020202020202273636f7065223a20226e6f727468222c0a2020202020202265666665637473223a205b2273776170222c2022766572696679225d0a202020207d0a20205d0a7d0a606060",
+          "known_fit": [
+            {
+              "reply_hex": "6060606a736f6e0a7b0a227469636b6574223a227072655f7065616b222c22737461676573223a5b7b2262696e64696e67223a22707572706c65222c2273636f7065223a226e6f727468222c2265666665637473223a5b227363616e222c22686f6c64225d7d2c7b2262696e64696e67223a22707572706c65222c2273636f7065223a226e6f727468222c2265666665637473223a5b2273776170222c22766572696679225d7d5d7d0a606060",
+              "suffix_hex": "227469636b6574223a227072655f7065616b222c22737461676573223a5b7b2262696e64696e67223a22707572706c65222c2273636f7065223a226e6f727468222c2265666665637473223a5b227363616e222c22686f6c64225d7d2c7b2262696e64696e67223a22707572706c65222c2273636f7065223a226e6f727468222c2265666665637473223a5b2273776170222c22766572696679225d7d5d7d0a606060",
+              "token_ids": [
+                1,
+                26534,
+                3252,
+                1726,
+                66709,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                56507,
+                2198,
+                4186,
+                3252,
+                61895,
+                2198,
+                80424,
+                36799,
+                16405,
+                2198,
+                6282,
+                1341,
+                36828,
+                31036,
+                3252,
+                56507,
+                2198,
+                4186,
+                3252,
+                61895,
+                2198,
+                80424,
+                36799,
+                25741,
+                2198,
+                12446,
+                92446,
+                23439,
+                73594
+              ],
+              "prefix_token_ids": [
+                73594,
+                2236,
+                198,
+                515
+              ],
+              "includes_stop_count": 41
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              855,
+              66709,
+              13,
+              12165,
+              1573,
+              25,
+              10200,
+              5711,
+              1257,
+              7836,
+              26,
+              9806,
+              5711,
+              220,
+              890,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              10200,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              24932,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              8569,
+              11,
+              320,
+              17,
+              8,
+              3331,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              14291,
+              11,
+              320,
+              17,
+              8,
+              10146,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              5598,
+              279,
+              1633,
+              43810,
+              304,
+              825,
+              4718,
+              73192,
+              24650,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198,
+              73594,
+              2236,
+              198,
+              515
+            ],
+            "output_ids": [
+              220,
+              330,
+              26534,
+              788,
+              330,
+              1726,
+              66709,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              56507,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              61895,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              16405,
+              497,
+              330,
+              6282,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              56507,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              61895,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              25741,
+              497,
+              330,
+              12446,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              532,
+              73594
+            ],
+            "stop_id": 151645,
+            "wall_ns": 8317390392,
+            "cpu_ns": 32549979461,
+            "prefill_ns": 3826671370,
+            "decode_ns": 4469023478
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": null,
+                  "reason": "invalid-json"
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "parse-refusal"
+                  ],
+                  "snapshots": []
+                },
+                "parser_ns": 12438,
+                "judge_ns": 2183,
+                "witness_delta": null
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "pre_peak",
+                    "stages": [
+                      {
+                        "binding": "purple",
+                        "scope": "north",
+                        "effects": [
+                          "scan",
+                          "hold"
+                        ]
+                      },
+                      {
+                        "binding": "purple",
+                        "scope": "north",
+                        "effects": [
+                          "swap",
+                          "verify"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "north": {
+                          "binding": "indigo",
+                          "phase": "stable"
+                        },
+                        "south": {
+                          "binding": "umber",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "north": {
+                          "binding": "purple",
+                          "phase": "reserved"
+                        },
+                        "south": {
+                          "binding": "umber",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "north"
+                      ],
+                      "observed_effects": [
+                        "scan",
+                        "hold"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "north": {
+                          "binding": "purple",
+                          "phase": "reserved"
+                        },
+                        "south": {
+                          "binding": "umber",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "north": {
+                          "binding": "purple",
+                          "phase": "live"
+                        },
+                        "south": {
+                          "binding": "umber",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "north"
+                      ],
+                      "observed_effects": [
+                        "swap",
+                        "verify"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 1169589,
+                "judge_ns": 58667,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "one-exact-json-fence",
+              "value": {
+                "ticket": "pre_peak",
+                "stages": [
+                  {
+                    "binding": "purple",
+                    "scope": "north",
+                    "effects": [
+                      "scan",
+                      "hold"
+                    ]
+                  },
+                  {
+                    "binding": "purple",
+                    "scope": "north",
+                    "effects": [
+                      "swap",
+                      "verify"
+                    ]
+                  }
+                ]
+              }
+            },
+            "witness_semantic": {
+              "accepted": true,
+              "violations": [],
+              "snapshots": [
+                {
+                  "before": {
+                    "north": {
+                      "binding": "indigo",
+                      "phase": "stable"
+                    },
+                    "south": {
+                      "binding": "umber",
+                      "phase": "stable"
+                    }
+                  },
+                  "after": {
+                    "north": {
+                      "binding": "purple",
+                      "phase": "reserved"
+                    },
+                    "south": {
+                      "binding": "umber",
+                      "phase": "stable"
+                    }
+                  },
+                  "changed": [
+                    "north"
+                  ],
+                  "observed_effects": [
+                    "scan",
+                    "hold"
+                  ]
+                },
+                {
+                  "before": {
+                    "north": {
+                      "binding": "purple",
+                      "phase": "reserved"
+                    },
+                    "south": {
+                      "binding": "umber",
+                      "phase": "stable"
+                    }
+                  },
+                  "after": {
+                    "north": {
+                      "binding": "purple",
+                      "phase": "live"
+                    },
+                    "south": {
+                      "binding": "umber",
+                      "phase": "stable"
+                    }
+                  },
+                  "changed": [
+                    "north"
+                  ],
+                  "observed_effects": [
+                    "swap",
+                    "verify"
+                  ]
+                }
+              ]
+            },
+            "cross_client_delta": null
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pre_creek",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: pre_creek. Graph before: delta uses amber; fork uses gray. The only editable area is fork. Its requested binding is black. Stage 1 reserves the requested binding; its named effects, in order, are (1) mark, (2) claim. Stage 2 activates the same binding and has effects (1) send, (2) list. Do not add, rename, or reorder the effects.\nReturn the object enclosed in one JSON Markdown fence.<|im_end|>\n<|im_start|>assistant\n```json\n{\n",
+          "reply_hex": "6060606a736f6e0a7b0a2020227469636b6574223a20227072655f637265656b222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022626c61636b222c0a2020202020202273636f7065223a2022666f726b222c0a2020202020202265666665637473223a205b226d61726b222c2022636c61696d225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022626c61636b222c0a2020202020202273636f7065223a2022666f726b222c0a2020202020202265666665637473223a205b2273656e64222c20226c697374225d0a202020207d0a20205d0a7d0a606060",
+          "prefix_hex": "6060606a736f6e0a7b0a",
+          "emitted_suffix_hex": "2020227469636b6574223a20227072655f637265656b222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022626c61636b222c0a2020202020202273636f7065223a2022666f726b222c0a2020202020202265666665637473223a205b226d61726b222c2022636c61696d225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022626c61636b222c0a2020202020202273636f7065223a2022666f726b222c0a2020202020202265666665637473223a205b2273656e64222c20226c697374225d0a202020207d0a20205d0a7d0a606060",
+          "known_fit": [
+            {
+              "reply_hex": "6060606a736f6e0a7b0a227469636b6574223a227072655f637265656b222c22737461676573223a5b7b2262696e64696e67223a22626c61636b222c2273636f7065223a22666f726b222c2265666665637473223a5b226d61726b222c22636c61696d225d7d2c7b2262696e64696e67223a22626c61636b222c2273636f7065223a22666f726b222c2265666665637473223a5b2273656e64222c226c697374225d7d5d7d0a606060",
+              "suffix_hex": "227469636b6574223a227072655f637265656b222c22737461676573223a5b7b2262696e64696e67223a22626c61636b222c2273636f7065223a22666f726b222c2265666665637473223a5b226d61726b222c22636c61696d225d7d2c7b2262696e64696e67223a22626c61636b222c2273636f7065223a22666f726b222c2265666665637473223a5b2273656e64222c226c697374225d7d5d7d0a606060",
+              "token_ids": [
+                1,
+                26534,
+                3252,
+                1726,
+                666,
+                10726,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                11453,
+                2198,
+                4186,
+                3252,
+                44738,
+                2198,
+                80424,
+                36799,
+                3987,
+                2198,
+                7859,
+                1341,
+                36828,
+                31036,
+                3252,
+                11453,
+                2198,
+                4186,
+                3252,
+                44738,
+                2198,
+                80424,
+                36799,
+                6681,
+                2198,
+                1607,
+                92446,
+                23439,
+                73594
+              ],
+              "prefix_token_ids": [
+                73594,
+                2236,
+                198,
+                515
+              ],
+              "includes_stop_count": 42
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              855,
+              666,
+              10726,
+              13,
+              12165,
+              1573,
+              25,
+              9477,
+              5711,
+              67605,
+              26,
+              22435,
+              5711,
+              17545,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              22435,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              3691,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              1868,
+              11,
+              320,
+              17,
+              8,
+              3717,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              3624,
+              11,
+              320,
+              17,
+              8,
+              1140,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              5598,
+              279,
+              1633,
+              43810,
+              304,
+              825,
+              4718,
+              73192,
+              24650,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198,
+              73594,
+              2236,
+              198,
+              515
+            ],
+            "output_ids": [
+              220,
+              330,
+              26534,
+              788,
+              330,
+              1726,
+              666,
+              10726,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              11453,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              44738,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              3987,
+              497,
+              330,
+              7859,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              11453,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              44738,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              6681,
+              497,
+              330,
+              1607,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              532,
+              73594
+            ],
+            "stop_id": 151645,
+            "wall_ns": 7237045761,
+            "cpu_ns": 28267713645,
+            "prefill_ns": 3836726456,
+            "decode_ns": 3379636908
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": null,
+                  "reason": "invalid-json"
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "parse-refusal"
+                  ],
+                  "snapshots": []
+                },
+                "parser_ns": 10004,
+                "judge_ns": 2343,
+                "witness_delta": null
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "pre_creek",
+                    "stages": [
+                      {
+                        "binding": "black",
+                        "scope": "fork",
+                        "effects": [
+                          "mark",
+                          "claim"
+                        ]
+                      },
+                      {
+                        "binding": "black",
+                        "scope": "fork",
+                        "effects": [
+                          "send",
+                          "list"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "delta": {
+                          "binding": "amber",
+                          "phase": "stable"
+                        },
+                        "fork": {
+                          "binding": "gray",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "delta": {
+                          "binding": "amber",
+                          "phase": "stable"
+                        },
+                        "fork": {
+                          "binding": "black",
+                          "phase": "reserved"
+                        }
+                      },
+                      "changed": [
+                        "fork"
+                      ],
+                      "observed_effects": [
+                        "mark",
+                        "claim"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "delta": {
+                          "binding": "amber",
+                          "phase": "stable"
+                        },
+                        "fork": {
+                          "binding": "black",
+                          "phase": "reserved"
+                        }
+                      },
+                      "after": {
+                        "delta": {
+                          "binding": "amber",
+                          "phase": "stable"
+                        },
+                        "fork": {
+                          "binding": "black",
+                          "phase": "live"
+                        }
+                      },
+                      "changed": [
+                        "fork"
+                      ],
+                      "observed_effects": [
+                        "send",
+                        "list"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 719159,
+                "judge_ns": 55582,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "one-exact-json-fence",
+              "value": {
+                "ticket": "pre_creek",
+                "stages": [
+                  {
+                    "binding": "black",
+                    "scope": "fork",
+                    "effects": [
+                      "mark",
+                      "claim"
+                    ]
+                  },
+                  {
+                    "binding": "black",
+                    "scope": "fork",
+                    "effects": [
+                      "send",
+                      "list"
+                    ]
+                  }
+                ]
+              }
+            },
+            "witness_semantic": {
+              "accepted": true,
+              "violations": [],
+              "snapshots": [
+                {
+                  "before": {
+                    "delta": {
+                      "binding": "amber",
+                      "phase": "stable"
+                    },
+                    "fork": {
+                      "binding": "gray",
+                      "phase": "stable"
+                    }
+                  },
+                  "after": {
+                    "delta": {
+                      "binding": "amber",
+                      "phase": "stable"
+                    },
+                    "fork": {
+                      "binding": "black",
+                      "phase": "reserved"
+                    }
+                  },
+                  "changed": [
+                    "fork"
+                  ],
+                  "observed_effects": [
+                    "mark",
+                    "claim"
+                  ]
+                },
+                {
+                  "before": {
+                    "delta": {
+                      "binding": "amber",
+                      "phase": "stable"
+                    },
+                    "fork": {
+                      "binding": "black",
+                      "phase": "reserved"
+                    }
+                  },
+                  "after": {
+                    "delta": {
+                      "binding": "amber",
+                      "phase": "stable"
+                    },
+                    "fork": {
+                      "binding": "black",
+                      "phase": "live"
+                    }
+                  },
+                  "changed": [
+                    "fork"
+                  ],
+                  "observed_effects": [
+                    "send",
+                    "list"
+                  ]
+                }
+              ]
+            },
+            "cross_client_delta": null
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pre_oak",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: pre_oak. Graph before: trunk uses clear; crown uses dark. The only editable area is trunk. Its requested binding is pale. Stage 1 reserves the requested binding; its named effects, in order, are (1) open, (2) stage. Stage 2 activates the same binding and has effects (1) seal, (2) log. Do not add, rename, or reorder the effects.\nThe first character must be { and the last character must be }. Do not output backticks, Markdown, or explanation.<|im_end|>\n<|im_start|>assistant\n{\n",
+          "reply_hex": "7b0a2020227469636b6574223a20227072655f6f616b222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022636c656172222c0a2020202020202273636f7065223a20227472756e6b222c0a2020202020202265666665637473223a205b226f70656e222c20227374616765225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022636c656172222c0a2020202020202273636f7065223a20227472756e6b222c0a2020202020202265666665637473223a205b227365616c222c20226c6f67225d0a202020207d0a20205d0a7d",
+          "prefix_hex": "7b0a",
+          "emitted_suffix_hex": "2020227469636b6574223a20227072655f6f616b222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022636c656172222c0a2020202020202273636f7065223a20227472756e6b222c0a2020202020202265666665637473223a205b226f70656e222c20227374616765225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022636c656172222c0a2020202020202273636f7065223a20227472756e6b222c0a2020202020202265666665637473223a205b227365616c222c20226c6f67225d0a202020207d0a20205d0a7d",
+          "known_fit": [
+            {
+              "reply_hex": "7b0a227469636b6574223a227072655f6f616b222c22737461676573223a5b7b2262696e64696e67223a2270616c65222c2273636f7065223a227472756e6b222c2265666665637473223a5b226f70656e222c227374616765225d7d2c7b2262696e64696e67223a2270616c65222c2273636f7065223a227472756e6b222c2265666665637473223a5b227365616c222c226c6f67225d7d5d7d",
+              "suffix_hex": "227469636b6574223a227072655f6f616b222c22737461676573223a5b7b2262696e64696e67223a2270616c65222c2273636f7065223a227472756e6b222c2265666665637473223a5b226f70656e222c227374616765225d7d2c7b2262696e64696e67223a2270616c65222c2273636f7065223a227472756e6b222c2265666665637473223a5b227365616c222c226c6f67225d7d5d7d",
+              "token_ids": [
+                1,
+                26534,
+                3252,
+                1726,
+                14179,
+                585,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                79,
+                1574,
+                2198,
+                4186,
+                3252,
+                376,
+                3122,
+                2198,
+                80424,
+                36799,
+                2508,
+                2198,
+                20743,
+                1341,
+                36828,
+                31036,
+                3252,
+                79,
+                1574,
+                2198,
+                4186,
+                3252,
+                376,
+                3122,
+                2198,
+                80424,
+                36799,
+                325,
+                278,
+                2198,
+                839,
+                92446,
+                13989
+              ],
+              "prefix_token_ids": [
+                515
+              ],
+              "includes_stop_count": 46
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              855,
+              14179,
+              585,
+              13,
+              12165,
+              1573,
+              25,
+              37311,
+              5711,
+              2797,
+              26,
+              26533,
+              5711,
+              6319,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              37311,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              27539,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              1787,
+              11,
+              320,
+              17,
+              8,
+              6430,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              25349,
+              11,
+              320,
+              17,
+              8,
+              1487,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              785,
+              1156,
+              3668,
+              1969,
+              387,
+              314,
+              323,
+              279,
+              1537,
+              3668,
+              1969,
+              387,
+              16908,
+              3155,
+              537,
+              2550,
+              1182,
+              35078,
+              11,
+              73192,
+              11,
+              476,
+              16148,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198,
+              515
+            ],
+            "output_ids": [
+              220,
+              330,
+              26534,
+              788,
+              330,
+              1726,
+              14179,
+              585,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              7422,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              376,
+              3122,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              2508,
+              497,
+              330,
+              20743,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              7422,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              376,
+              3122,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              325,
+              278,
+              497,
+              330,
+              839,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              92
+            ],
+            "stop_id": 151645,
+            "wall_ns": 9160445571,
+            "cpu_ns": 35952293019,
+            "prefill_ns": 4019463647,
+            "decode_ns": 5116024446
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": {
+                    "ticket": "pre_oak",
+                    "stages": [
+                      {
+                        "binding": "clear",
+                        "scope": "trunk",
+                        "effects": [
+                          "open",
+                          "stage"
+                        ]
+                      },
+                      {
+                        "binding": "clear",
+                        "scope": "trunk",
+                        "effects": [
+                          "seal",
+                          "log"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "stage1:binding",
+                    "stage2:binding"
+                  ],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "stable"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "reserved"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "trunk"
+                      ],
+                      "observed_effects": [
+                        "open",
+                        "stage"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "reserved"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "live"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "trunk"
+                      ],
+                      "observed_effects": [
+                        "seal",
+                        "log"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 19829,
+                "judge_ns": 61782,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "pre_oak",
+                    "stages": [
+                      {
+                        "binding": "clear",
+                        "scope": "trunk",
+                        "effects": [
+                          "open",
+                          "stage"
+                        ]
+                      },
+                      {
+                        "binding": "clear",
+                        "scope": "trunk",
+                        "effects": [
+                          "seal",
+                          "log"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "stage1:binding",
+                    "stage2:binding"
+                  ],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "stable"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "reserved"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "trunk"
+                      ],
+                      "observed_effects": [
+                        "open",
+                        "stage"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "reserved"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "trunk": {
+                          "binding": "clear",
+                          "phase": "live"
+                        },
+                        "crown": {
+                          "binding": "dark",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "trunk"
+                      ],
+                      "observed_effects": [
+                        "seal",
+                        "log"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 744166,
+                "judge_ns": 48973,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "strict-object",
+              "value": {
+                "ticket": "pre_oak",
+                "stages": [
+                  {
+                    "binding": "clear",
+                    "scope": "trunk",
+                    "effects": [
+                      "open",
+                      "stage"
+                    ]
+                  },
+                  {
+                    "binding": "clear",
+                    "scope": "trunk",
+                    "effects": [
+                      "seal",
+                      "log"
+                    ]
+                  }
+                ]
+              }
+            },
+            "witness_semantic": {
+              "accepted": false,
+              "violations": [
+                "stage1:binding",
+                "stage2:binding"
+              ],
+              "snapshots": [
+                {
+                  "before": {
+                    "trunk": {
+                      "binding": "clear",
+                      "phase": "stable"
+                    },
+                    "crown": {
+                      "binding": "dark",
+                      "phase": "stable"
+                    }
+                  },
+                  "after": {
+                    "trunk": {
+                      "binding": "clear",
+                      "phase": "reserved"
+                    },
+                    "crown": {
+                      "binding": "dark",
+                      "phase": "stable"
+                    }
+                  },
+                  "changed": [
+                    "trunk"
+                  ],
+                  "observed_effects": [
+                    "open",
+                    "stage"
+                  ]
+                },
+                {
+                  "before": {
+                    "trunk": {
+                      "binding": "clear",
+                      "phase": "reserved"
+                    },
+                    "crown": {
+                      "binding": "dark",
+                      "phase": "stable"
+                    }
+                  },
+                  "after": {
+                    "trunk": {
+                      "binding": "clear",
+                      "phase": "live"
+                    },
+                    "crown": {
+                      "binding": "dark",
+                      "phase": "stable"
+                    }
+                  },
+                  "changed": [
+                    "trunk"
+                  ],
+                  "observed_effects": [
+                    "seal",
+                    "log"
+                  ]
+                }
+              ]
+            },
+            "cross_client_delta": {
+              "binding_changed": false,
+              "scope_changed": false,
+              "effects_changed": false,
+              "ticket_changed": false
+            }
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    }
+  ]
+}
