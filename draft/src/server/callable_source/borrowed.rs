@@ -20,6 +20,27 @@ fn complete_static_view(value: &Expr) -> Option<AuthoredExpression> {
     complete_static_bytes(value).map(AuthoredExpression::ByteString)
 }
 
+impl canonical::shared_byte_match::Context for Lower<'_> {
+    type Error = crate::ServerError;
+
+    fn binding_name(&self, path: &syn::ExprPath) -> Result<String> {
+        self.binding_path(path)
+    }
+
+    fn is_immutable_byte(&self, name: &str) -> bool {
+        self.slot(name)
+            .is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(ScalarType::U8))
+    }
+
+    fn expression(&mut self, value: &Expr) -> Result<(AuthoredExpression, BodyType)> {
+        self.expr(value)
+    }
+
+    fn result_type(&self) -> &BodyType {
+        &self.result
+    }
+}
+
 impl Lower<'_> {
     /// Preserve both rejection paths of the exact checked record stride.
     pub(super) fn checked_frame_offset(&self, branch: &syn::ExprMatch) -> Result<Option<(AuthoredExpression, BodyType)>> {
@@ -308,100 +329,17 @@ impl Lower<'_> {
     pub(super) fn shared_byte_match(
         &mut self, branch: &syn::ExprMatch,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
-        use canonical::{AuthoredStatement, Comparison};
-        if !branch.arms.iter().any(|arm| complete_static_view(&arm.body).is_some()) {
-            return Ok(None);
-        }
-        let error = || diagnostic(branch.span(), "expected an ordered match over a U8 binding with static byte views");
-        let [cases @ .., fallback] = branch.arms.as_slice() else { return Err(error()); };
-        let Expr::Path(path) = unparenthesized(&branch.expr) else { return Err(error()); };
-        let name = self.binding_path(path)?;
-        if !branch.attrs.is_empty() || cases.is_empty()
-            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(ScalarType::U8))
-            || !fallback.attrs.is_empty() || fallback.guard.is_some()
-            || !matches!(&fallback.pat, Pat::Wild(wild) if wild.attrs.is_empty())
-        {
-            return Err(error());
-        }
-        let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
-        let equal_byte = |pattern: &Pat| {
-            let Pat::Lit(syn::ExprLit { attrs, lit: syn::Lit::Byte(byte) }) = pattern else {
-                return Err(diagnostic(pattern.span(), "expected a byte literal in a static byte view match"));
-            };
-            if !attrs.is_empty() {
-                return Err(error());
-            }
-            Ok(AuthoredExpression::Compare {
-                operator: Comparison::Equal,
-                left: Box::new(AuthoredExpression::Name(name.clone())),
-                right: Box::new(AuthoredExpression::Integer { ty: ScalarType::U8, value: byte.value().to_string() }),
+        use canonical::shared_byte_match::{project, ProjectionError};
+        project(branch, unparenthesized, complete_static_bytes, self)
+            .map_err(|error| match error {
+                ProjectionError::Shape => diagnostic(
+                    branch.span(), "expected an ordered match over a U8 binding with static byte views",
+                ),
+                ProjectionError::LiteralPattern(span) => diagnostic(
+                    span, "expected a byte literal in a static byte view match",
+                ),
+                ProjectionError::Context(error) => error,
             })
-        };
-        let mut arms = Vec::with_capacity(cases.len());
-        for arm in cases {
-            if !arm.attrs.is_empty() {
-                return Err(error());
-            }
-            let mut condition = if let Pat::Or(pattern) = &arm.pat {
-                if !pattern.attrs.is_empty() {
-                    return Err(error());
-                }
-                let mut alternatives = pattern.cases.iter().map(equal_byte);
-                let first = alternatives.next().ok_or_else(error)??;
-                alternatives.try_fold(first, |left, right| -> Result<_> {
-                    Ok(AuthoredExpression::LogicalOr { left: Box::new(left), right: Box::new(right?) })
-                })?
-            } else {
-                equal_byte(&arm.pat)?
-            };
-            if let Some((_, guard)) = &arm.guard {
-                let (guard, ty) = self.expr(guard)?;
-                if ty != BodyType::Scalar(ScalarType::Bool) {
-                    return Err(error());
-                }
-                condition = AuthoredExpression::LogicalAnd { left: Box::new(condition), right: Box::new(guard) };
-            }
-            arms.push((condition, complete_static_view(&arm.body).ok_or_else(error)?));
-        }
-        let (mut selection, mut miss_check) = if let Some(fallback) = complete_static_view(&fallback.body) {
-            (fallback, Vec::new())
-        } else {
-            let Expr::Return(exit) = unparenthesized(&fallback.body) else { return Err(error()); };
-            let Some(value) = &exit.expr else { return Err(error()); };
-            let Expr::Call(call) = unparenthesized(value) else { return Err(error()); };
-            let Expr::Path(callee) = unparenthesized(&call.func) else { return Err(error()); };
-            let Some(Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::ByteStr(bytes) })) =
-                call.args.first().map(unparenthesized)
-            else { return Err(error()); };
-            if !exit.attrs.is_empty() || !call.attrs.is_empty() || !callee.attrs.is_empty()
-                || callee.qself.is_some() || native::call_spelling(&callee.path) != "stdlib::to_vec"
-                || call.args.len() != 1 || !attrs.is_empty() || !bytes.suffix().is_empty()
-                || !bytes.value().is_empty() || cases.len() < 2
-                || cases.iter().any(|arm| arm.guard.is_some())
-            {
-                return Err(error());
-            }
-            let (returned, ty) = self.expr(value)?;
-            if ty != self.result {
-                return Err(error());
-            }
-            let (condition, last_value) = arms.pop().ok_or_else(error)?;
-            // On the last remaining arm, reject a miss before binding its view.
-            // Each join still ends in a shared value on its continuing path.
-            (last_value, vec![AuthoredStatement::If {
-                condition: AuthoredExpression::LogicalNot { operand: Box::new(condition) },
-                then_branch: vec![AuthoredStatement::Return(returned)],
-                else_branch: Vec::new(),
-            }])
-        };
-        for (condition, value) in arms.into_iter().rev() {
-            selection = AuthoredExpression::ValueIf {
-                ty: shared.clone(), condition: Box::new(condition),
-                then_statements: Vec::new(), then_value: Box::new(value),
-                else_statements: std::mem::take(&mut miss_check), else_value: Box::new(selection),
-            };
-        }
-        Ok(Some((selection, shared)))
     }
 
     /// Split the renderer's fixed tuple patterns after capturing both operands in order.

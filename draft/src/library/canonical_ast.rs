@@ -39,6 +39,7 @@ pub mod framing_read_file;
 pub mod frame_validator;
 pub mod frame_validator_archive;
 pub mod renderer_header;
+pub mod shared_byte_match;
 mod capacity_pair;
 mod stride_outcome;
 mod signed_opcode;
