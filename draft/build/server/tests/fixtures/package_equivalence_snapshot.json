@@ -2878,13 +2878,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "explicit callable safety is outside this projection"
-      },
+      "body_hash": "e74b80a5be26b01aa5207c9f19d3839c8e7457b6c5b4eabc92fe1bbad5c9fcc5",
       "impl_hash": "952aa0e3e7cd2d164265604fbc3c0bc423139a6b6c58670ab02021cd186dc6d4",
       "package": "packages/bootstrap_scalar_stdio",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "c0182f6fb720d28158905b0827b585b369f8cb3f13d4e4515b0efa4235b636cb",
@@ -3077,13 +3075,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "explicit callable safety is outside this projection"
-      },
+      "body_hash": "ee434dead74dbb34cae0b2d1a2fabadf01b77ff2f61293157720af7daf33b61d",
       "impl_hash": "9f93e948a0a9092f4da954014ba1f279ad62f75cd3d7986e62d44a347b1a4781",
       "package": "packages/bootstrap_scalar_stdio",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "06b9a6f7be5686b6684fe087aa8809cf1024f24b775342d13a0a74061d125f05",
@@ -3341,13 +3337,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "explicit callable safety is outside this projection"
-      },
+      "body_hash": "958aadf349121156de448c9cb5efe947f1be31e6054c32ecd6e9badd6d511cf8",
       "impl_hash": "b0f456692d30a2ed462096d23ec9088581f13741e661eb65270bc12e2dda3a5f",
       "package": "packages/bootstrap_scalar_stdio",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "0b1ae7dc139bbc6c68d4835c41ca47413cbf67f12b1eb9075325d48b5fee37d6",
@@ -3821,10 +3815,11 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "f5c873ae957c90faa9d5a3bed9842c54bde9c544bfef951a4967e0da9b599951",
       "impl_hash": "c729fde85a2014c8083955aa860635cf91685dfdb42578f348a30796bae0e174",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "f1ea353eaf6021b190123b897fc13537c04ffde7a559d313cf303b991437731b",
@@ -4201,13 +4196,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "explicit callable safety is outside this projection"
-      },
+      "body_hash": "ce960e7961323db3f7b1e6d5c40815287acc2c26c2d98e93d302a80dec323956",
       "impl_hash": "dcb2aba0c52cf2cd4fae0f83e1f056e20952d0ea26afa2ed25508897cff58ccb",
       "package": "packages/bootstrap_scalar_stdio",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "callable_probe": {

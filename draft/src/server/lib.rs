@@ -147,6 +147,8 @@ mod stdio_entry_projection;
 mod stdio_open_probe;
 #[cfg(test)]
 mod stdio_transfer_projection;
+#[cfg(test)]
+mod bootstrap_stdio_comparison;
 mod native_region;
 mod native_constant;
 mod native_resource;

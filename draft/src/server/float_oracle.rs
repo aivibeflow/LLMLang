@@ -5517,6 +5517,8 @@ mod published_rows_tests {
                     .expect("published exact layout query and record construction"),
                 "packages/bootstrap_rust_compiller" => crate::bootstrap_direct::compiler(&package)
                     .expect("published bootstrap token consumers"),
+                "packages/bootstrap_scalar_stdio" => crate::bootstrap_stdio_comparison::compare(&package)
+                    .expect("published bootstrap stdio forwards"),
                 "packages/bootstrap_spg_framing" => crate::framing_projection::compare(&package)
                     .expect("published bootstrap validators"),
                 "examples/0001-hello-world" => crate::stdio_entry_projection::compare(&package)

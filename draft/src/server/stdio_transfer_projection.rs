@@ -19,6 +19,7 @@ use syn::{parse_quote, Item, ItemFn};
 mod acquisition;
 #[path = "stdio_transfer_projection/read_exact.rs"]
 mod read_exact;
+mod seek;
 
 const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
 const ACCESS: &str = "04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b";
@@ -44,6 +45,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         ("stdlib.io.read".into(), READ.into()),
         ("stdlib.io.write".into(), WRITE.into()),
         (read_exact::NAME.into(), read_exact::IMPLEMENTATION.into()),
+        (seek::NAME.into(), seek::IMPLEMENTATION.into()),
     ]
     .into_iter()
     .chain(
@@ -150,6 +152,12 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         .is_some()
     {
         return Err(validation("duplicate archived read_exact comparison"));
+    }
+    if pairs.insert(
+        seek::IMPLEMENTATION.into(),
+        seek::compare(package, &linked, &provider, &providers, &output, &file)?,
+    ).is_some() {
+        return Err(validation("duplicate archived seek comparison"));
     }
     Ok(pairs)
 }
