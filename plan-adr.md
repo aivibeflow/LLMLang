@@ -327,6 +327,40 @@ It exercises the published `operator` and `binary` helpers. The
 [separate call-projector replay](draft/build/server/tests/unified_bootstrap_binary_e2e.py)
 also exercises `call_operands`, including its Stage 0 seed.
 
+The assembled replay also accepts the Linux I/O regeneration output
+through `--linux-io`. In that mode the vector and text rows extend the
+restored Linux stdlib workspace. Both paths use the archived
+`stdlib.IoError` declaration and the same `TransferError` record.
+The combined compiler guards use the newly published stdlib VersionHash
+and the reviewed builtin VersionHash. The cold replay restores
+`builtin`, `syscalls`, `stdlib`, the compiler and the framing package
+with their exact import pins, then checks that both native optimization
+levels retain the original stdio exports and selected provider
+bindings. The no-argument `run_frame` implementation remains open.
+
+The combined stdlib publication has VersionHash
+`c7c297008525df5dd9bcaa18549fa2e3b7cc8992ad6883f7fd55057684b6de63`.
+An isolated cold replay of this publication reproduced the pinned
+bindings and passed the stdlib native oracles on File and SQLite at
+both O0 and O3.
+
+The combined compiler publication has VersionHash
+`b0f1231573e3832ed8d32f67fb9f6f5ab98b00f3df9903505735976082565ba8`.
+The authoring process was interrupted after the five publications were
+saved. The resumed test recovered the exact archives, recreated the
+reference build inputs in a fresh File store, and used those inputs
+for the cold native matrix. File and SQLite at O0 and O3 reproduced
+the 2,334-byte guarded projection and twelve refusals per build
+alongside the vector, value, framing and compiler checks. Both stores
+also passed the standalone UTF-8 allocation-transfer check at both
+optimization levels.
+
+```sh
+python3 -B draft/build/server/tests/unified_first_block_e2e.py \
+  /path/to/llmlang-server /path/to/llmlang-stage0 \
+  --linux-io /path/to/new-linux-io-output
+```
+
 The original `push_value` row `9ec49a7e…` now uses active ImplHash
 `eb4f54d3cf9b690ded8d7dd3fb711368d07a0ef2411b1ab89174a8e15497d159`
 and BodyHash
@@ -918,7 +952,7 @@ do not block regeneration of current development packages.
 | 137 | Update the RFC, ARCHITECTURE-DECISIONS, SPG documentation, table descriptions, hash formulas, glossary, publication, dependency resolution, verification and migration documentation. | Documentation matches the implemented semantics. | DONE | The RFC, ADR index, glossary, 17 table descriptions, identity inputs and operator guides separate conformance from adoption. They document owner resolution, scoped verification, recovery and release eligibility. [RFC.md](draft/RFC.md) [ARCHITECTURE-DECISIONS.md](draft/ARCHITECTURE-DECISIONS.md) [GLOSSARY.md](draft/GLOSSARY.md) [library guide](draft/build/library/README.md) [server guide](draft/docs/server.md) [bootstrap guide](tools/bootstrap/README.md) | 129–136 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 138 | Document release migration and rollback, and the separate agent procedure for minor format changes. Include prerequisites, commands, identity mapping and tests. | An agent can distinguish a release pair from either mixed direction and two development versions, then update active packages without invoking an old development toolchain. | DONE | The guide separates all four release and development combinations. It documents prerequisites, evidence, replay, identity mapping and rollback. The guide separates ordinary cases from the solver-backed proof and determinism checks. [server.md](draft/docs/server.md) [tests.rs](draft/src/server/migration/tests.rs) `migration_records_a_proved_call_and_refuses_a_counterexample` | 137 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 139 | Run current unit, integration, MCP, cross-target, verification and replay controls in Required CI. Include migration and rollback for applicable release cases. | Current packages pass without an old development build. Record release results separately from fixture tests and rehearsals. | PARTIAL | The [server workflow](.github/workflows/llmlang-server.yml) exercises HTTP MCP with the file and SQLite stores, exact build replay and proof reuse. Required CI also covers the migration proof and counterexample. Full adoption still lacks both target lifecycles and clean bootstrap. Solver and process workflows are separate. [ci-required.yml](.github/workflows/ci-required.yml) [llmlang-linux-syscalls.yml](.github/workflows/llmlang-linux-syscalls.yml) | 129–138 | RFC, ADR index, glossary, migration documentation, Required CI |
-| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 50554772415](https://github.com/aivibeflow/LLMLang/actions/runs/50554772415) passed for `0afbc4d9`, which includes main `6cde2554`. Every subsequent candidate needs its own result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
+| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 50556691752](https://github.com/aivibeflow/LLMLang/actions/runs/50556691752) passed for `82ba1426`, which includes main `6cde2554`. Every subsequent candidate needs its own result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 141 | Conduct an independent semantic audit of the ADR-073/074/075 implementation. Use a separate auditing agent. Map every normative requirement and acceptance criterion to specific production code and a test. | A complete `ADR requirement → implementation → test → evidence` traceability table is saved. | PARTIAL | The original review maps 295 statements at 9e34bcd4. The follow-up rechecks all nine P1 findings and selected changed rules, leaving the full final mapping open. [follow-up](review/2026-12-15-unified-trace-follow-up.md) [2026-12-15-adr-073-075-semantic-audit.md](review/2026-12-15-adr-073-075-semantic-audit.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 142 | Conduct an independent security and integrity audit covering identity validation, immutable objects, authorization, duplicate diagnostics, native artifact resolution, concurrent publication and verification admission. | No significant security or integrity findings remain open. | PARTIAL | The independent baseline report and follow-up cover recovery and catalog checks. Final independent confirmation and the documented process isolation boundary remain open. [2026-12-15-adr-073-075-security-audit.md](review/2026-12-15-adr-073-075-security-audit.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 143 | Address all independent audit findings. Rerun the relevant checks and update the traceability table. Do not mark requirements complete on the strength of library primitives alone. | Every mandatory requirement has a production implementation and confirmed tests. | PARTIAL | The follow-up records corrections to publication and dependency checks. Generic bodies, non-scalar verification and full target coverage remain unresolved. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) | 141,142 | independent audit, traceability, remediation, rebase, final report and review |
@@ -3876,7 +3910,7 @@ Linux x86-64.
 | --- | --- |
 | `builtin` | `6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc` |
 | `syscalls` | `553f96e3ced20967ef556d81894cfa6b1dfe87ca5e172135ee2ae553d1ce28db` |
-| `stdlib` standard streams | `1bc5cd922b6fa5a5fcfe599003f43743ac67f9fb554171873c45df091315540d` |
+| `stdlib` standard streams with shared archived types | `4b69a914afbdd62999f4b282607c4a3f8d673a04ddd8aa97b27522deb4439659` |
 
 Build the current `llmlang-server` with the `unified-conformance`
 feature and use an output directory whose parent already exists.
@@ -3890,12 +3924,18 @@ The output contains the three package archives and `replay.json` with
 the exact obligation, implementation, tool and build input identities.
 The [first two-package replay](draft/reports/implementation-073-075-linux-io-replay.json)
 used the daemon built from `2cc4a8a6f54c8d03aa616283be2103c19a6e58d4`.
-The [three-package replay](draft/reports/implementation-073-075-linux-stdio-replay.json)
-used the daemon at `54759623` and records the exact archived stdlib
-source files and selected native exports. This Linux publication covers
-standard-stream acquisition, read, write, write-all and resource cleanup.
-The full stdlib and syscalls catalogs and the production bootstrap
-closure remain open.
+The [first three-package replay](draft/reports/implementation-073-075-linux-stdio-replay.json)
+used the daemon at `54759623` and a narrower fixture declaration of
+`stdlib.IoError`. The first-block decimal formatter also uses that name
+through `TransferError`, with the full archived variant list. The
+combined workspace rejects both declarations under the same name.
+The [shared-type replay](draft/reports/implementation-073-075-linux-stdio-shared-types-replay.json)
+retains the full archived `FileAccess`, `IoError` and `ReadOutcome` enum
+identities, including their variant order and payload types. The recipe
+recomputes the File and TransferError identities and re-verifies every
+affected provider. Both stores replay identical exports and build
+inputs for the new stdlib version. The full stdlib and syscalls catalogs
+and the production bootstrap closure remain open.
 
 A separate authoring probe retained the regenerated `syscalls` version
 and its exact `syscalls.close` interface, recreated the shipped

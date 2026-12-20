@@ -51,13 +51,23 @@ def raw(client, package):
     return client.call("inspect_spg", {"package_name": package, "mode": "raw"})["tables"]["functions"]
 
 
-def author_providers(client):
+def selected_trap(client):
+    """Read the ordinary trap binding from the selected builtin publication."""
+    tables = client.call("inspect_spg", {"package_name": "builtin", "mode": "raw"})["tables"]
+    interface, = (pin for pin, row in tables["interfaces"].items() if row["name"] == "builtin.trap")
+    pin, = (row["implHash"] for row in tables["bindings"].values()
+            if row["interfaceHash"] == interface and not row["arch"] and not row["os"])
+    return pin, tables["functions"][pin]
+
+
+def author_providers(client, *, builtin=None, stdlib_workspace=None):
     original, signature, body = source("builtin", TRAP)
-    builtin_workspace = apply(client, create(client, "builtin"), "shipped-trap", [
-        PLAIN, *public_function("builtin", "trap", signature, body),
-    ])
-    trap = publish(client, builtin_workspace)
-    trap_record = raw(client, "builtin")[builtin_workspace["identities"]["trap"]]
+    if builtin is None:
+        builtin_workspace = apply(client, create(client, "builtin"), "shipped-trap", [
+            PLAIN, *public_function("builtin", "trap", signature, body),
+        ])
+        builtin = publish(client, builtin_workspace)
+    _, trap_record = selected_trap(client)
     for field in ("functionSignatureHash", "providedContractHash"):
         assert trap_record[field] == original[field], trap_record
 
@@ -67,8 +77,8 @@ def author_providers(client):
         ("to_vec", clone_row, clone_signature, clone_body, CLONE_RULE),
         ("extend_from_slice", append_row, append_signature, append_body, CONTRACT),
     )
-    workspace = apply(client, create(client, "stdlib"), "exact-trap-requirement", [
-        {"op": "put_import", "library": "builtin", "type": "native_package", "version": trap["version_hash"]},
+    workspace = apply(client, stdlib_workspace or create(client, "stdlib"), "exact-trap-requirement", [
+        {"op": "put_import", "library": "builtin", "type": "native_package", "version": builtin["version_hash"]},
         PLAIN, {"op": "put_interface", "id": "trap", "name": "builtin.trap",
                 "signature": signature, "public_contract": local("plain")},
     ])
@@ -85,7 +95,7 @@ def author_providers(client):
         assert row["canonicalBody"] == body and row["canonicalTextVersion"] == 1, row
         for field in ("functionSignatureHash", "providedContractHash"):
             assert row[field] == original[field], row
-    return trap, stdlib, specs, staged["identities"]
+    return builtin, stdlib, specs, staged["identities"]
 
 
 def function(name, signature, body):

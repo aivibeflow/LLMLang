@@ -131,13 +131,8 @@ def author_stdio(client, syscalls, review):
     functions = {row["implHash"]: row for row in sources["functions.json"]}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
                   for row in sources["function_signatures.json"]}
-    constants = {row["name"]: row["constantHash"] for row in sources["constants.json"]}
-    variants = {
-        "FileAccess": {name: [] for name in ("ReadOnly", "WriteOnly", "ReadWrite")},
-        "IoError": {name: [] for name in ("InvalidAccess", "PermissionDenied", "Interrupted",
-                                         "StorageFull", "Unsupported", "Other", "WriteZero")},
-        "ReadOutcome": {"Bytes": ["U64"], "Eof": [], "EmptyRequest": []},
-    }
+    constants = {row["name"]: row for row in sources["constants.json"]}
+    enum_names = ("FileAccess", "IoError", "ReadOutcome")
     prepare = [
         PLAIN,
         {"op": "put_contract", "id": "prefix",
@@ -152,14 +147,16 @@ def author_stdio(client, syscalls, review):
         prepare.append({"op": "put_interface", "id": f"{name}_syscall",
                         "name": f"syscalls.{name}", "signature": signature,
                         "public_contract": local("plain")})
-    for name, items in variants.items():
+    for name in enum_names:
+        declaration = constants[f"stdlib.{name}"]["canonicalDeclaration"]["enumeration"]
         prepare.append({"op": "put_enum", "id": name, "name": f"stdlib.{name}",
                         "copy_policy": "copyable",
-                        "variants": [{"name": variant, "payload": payload}
-                                     for variant, payload in items.items()]})
+                        "variants": [{"payload": [], **variant} for variant in declaration["variants"]]})
     staged = apply(client, create(client, "stdlib"), "stdio-prototypes", prepare)
     declarations = staged["identities"]
-    aliases = {constants[f"stdlib.{name}"]: declarations[name] for name in variants}
+    aliases = {constants[f"stdlib.{name}"]["constantHash"]: declarations[name] for name in enum_names}
+    require(all(prior == current for prior, current in aliases.items()),
+            "the selected stdlib enum declaration differs from the archived type")
     staged = apply(client, staged, "stdio-records", [
         {"op": "put_structure", "id": "File", "name": "stdlib.File", "parents": [],
          "copy_policy": "forbidden", "cleanup": "dispose",

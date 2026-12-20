@@ -20,7 +20,8 @@ from unified_compound_text_e2e import archived, authored_records, stock_body
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import session
 from unified_framing_vector_e2e import (
-    FRAMING, PLAIN, author_callers, author_providers, function as scoped_framing_function, header_cases, rows, source,
+    FRAMING, PLAIN, author_callers, author_providers, function as scoped_framing_function, header_cases, rows,
+    selected_trap, source,
 )
 from unified_shared_byte_order_e2e import probe_native as check_search
 from unified_utf8_transfer_e2e import exercise as exercise_utf8_transfer
@@ -147,8 +148,8 @@ def author_stdlib(client):
     text_pin = text["identities"]["to_string"]
     verified = verify(client, text)
     text_proof = verified["report"]["report"]
-    trap, = package_tables(client, "builtin")["functions"]
     trap_checks = [check for check in verified["dependency_upgrade"]["checks"] if check["caller_impl_hash"] == text_pin]
+    trap, _ = selected_trap(client)
     assert len(trap_checks) == 2 and all(
         check["status"] == "VERIFIED" and check["impl_hash"] == trap
         and check["qualified_interface"] == "builtin.trap"
@@ -818,26 +819,49 @@ fn main() {{
 """, historical=archive)
 
 
-def exercise(server, stage0, work):
+def import_linux_stdio(client, regenerated):
+    """Restore the reviewed Linux publications before adding compiler dependencies."""
+    receipt = json.loads((regenerated / "replay.json").read_text(encoding="utf-8"))
+    assert receipt["schema"] == "llmlang-linux-io-regeneration/v2", receipt
+    assert receipt["target"] == {"arch": "x86_64", "os": "linux"}, receipt["target"]
+    publications = {}
+    for name in ("builtin", "syscalls", STDLIB):
+        archive = regenerated / "packages" / name
+        restored = client.call("import_package", {"path": str(archive)})
+        expected = receipt["publications"][name]
+        assert all(restored[key] == expected[key] for key in ("version_hash", "imports")), restored
+        publications[name] = {**restored, "package_name": name, "package_path": archive}
+    return publications, receipt["publications"][STDLIB]
+
+
+def check_stdio_build(built, original, level):
+    """Keep the reviewed stdio exports and provider bindings in the combined build."""
+    assert all(built["exports"].get(name) == symbol
+               for name, symbol in original["exports"].items()), built["exports"]
+    previous = original["build_inputs"][f"O{level}"]["bindings"]
+    retained = built["build_inputs"]["bindings"]
+    assert all(binding in retained for binding in previous), (previous, retained)
+
+
+def capture_replay(client, packages):
+    """Record the authored function tables and target receipts before cold import."""
+    versions = {package["package_name"]: package["version_hash"] for package in packages}
+    records = {name: package_tables(client, name)["functions"] for name in versions}
+    targets = (STDLIB, COMPILER, FRAMING)
+    receipts = {(name, level): client.call("build_package", {
+        "target": "linux-x86_64", "package_name": name, "optimize": bool(level),
+        "expected_version_hash": versions[name],
+    })["build_inputs"] for name in targets for level in LEVELS}
+    return records, receipts
+
+
+def replay_first_block(server, stage0, work, packages, records, receipts, io_receipt):
+    """Restore Git archives in empty stores and execute the complete native witness matrix."""
     oracle = inputs_and_expected()
     cases, _ = header_cases()
     catalog = "".join(sorted({row["functionSignatureHash"] for row in rows(COMPILER, "function_signatures")}))
-    # The assembled publication can take longer than the default daemon shutdown budget.
-    with session(server, work / "author", "file", shutdown_timeout=60) as client:
-        builtin, _, vector_specs, vector_pins = author_providers(client)
-        stdlib = author_stdlib(client)
-        compiler = author_compiler(client, stdlib, vector_specs, selected_links(builtin, stdlib))
-        author_callers(client, stdlib, vector_specs, vector_pins)
-        author_framing_decimal(client)
-        framing = author_framing_utf8(client)
-        packages = (builtin, stdlib, compiler, framing)
-        versions = {package["package_name"]: package["version_hash"] for package in packages}
-        records = {name: package_tables(client, name)["functions"] for name in versions}
-        targets = (STDLIB, COMPILER, FRAMING)
-        receipts = {(name, level): client.call("build_package", {
-            "target": "linux-x86_64", "package_name": name, "optimize": bool(level),
-            "expected_version_hash": versions[name],
-        })["build_inputs"] for name in targets for level in LEVELS}
+    versions = {package["package_name"]: package["version_hash"] for package in packages}
+    targets = (STDLIB, COMPILER, FRAMING)
     paths = [clean_git_package(work / package["package_name"], package) for package in packages]
     command_cases = command_oracle(work)
     utf8_oracle = framing_utf8_oracle(work)
@@ -850,12 +874,14 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
     for backend in ("file", "sqlite"):
         with session(server, work / f"cold-{backend}", backend, shutdown_timeout=60) as client:
             assert client.call("inspect_spg", {})["packages"] == []
-            for path in paths[2:]:
+            for path in paths[1:]:
                 assert client.call("import_package", {"path": str(path)}, succeeds=False)["code"] == "MissingDependency"
             restored_packages = {}
-            for name, path in zip(versions, paths, strict=True):
+            for package, path in zip(packages, paths, strict=True):
+                name = package["package_name"]
                 restored = client.call("import_package", {"path": str(path)})
                 assert restored["version_hash"] == versions[name]
+                assert restored["imports"] == package["imports"], restored
                 assert package_tables(client, name)["functions"] == records[name]
                 restored_packages[name] = restored
             links = selected_links(restored_packages["builtin"], restored_packages[STDLIB])
@@ -869,6 +895,8 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                         "expected_build_inputs": receipt,
                     })
                     assert built[name]["build_inputs"] == receipt
+                if io_receipt is not None:
+                    check_stdio_build(built[STDLIB], io_receipt, level)
                 execute_stdlib(work, built[STDLIB], level)
                 execute_framing(work, built[FRAMING], level, cases)
                 execute_framing_decimal(work, built[FRAMING], level)
@@ -889,10 +917,34 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
     exercise_utf8_transfer(server, work / "standalone-utf8")
 
 
+def exercise(server, stage0, work, *, linux_io=None):
+    """Author the first-block closure and verify it independently in both stores."""
+    # The assembled publication can take longer than the default daemon shutdown budget.
+    with session(server, work / "author", "file", shutdown_timeout=60) as client:
+        base, io_receipt = import_linux_stdio(client, linux_io) if linux_io else ({}, None)
+        builtin, _, vector_specs, vector_pins = author_providers(
+            client, builtin=base.get("builtin"),
+            stdlib_workspace=open_workspace(client, STDLIB) if linux_io else None,
+        )
+        stdlib = author_stdlib(client)
+        if io_receipt is not None:
+            assert stdlib["imports"]["syscalls:native_package"] == base["syscalls"]["version_hash"]
+        compiler = author_compiler(client, stdlib, vector_specs, selected_links(builtin, stdlib))
+        author_callers(client, stdlib, vector_specs, vector_pins)
+        author_framing_decimal(client)
+        framing = author_framing_utf8(client)
+        dependencies = (base["syscalls"],) if linux_io else ()
+        packages = (builtin, *dependencies, stdlib, compiler, framing)
+        records, receipts = capture_replay(client, packages)
+    replay_first_block(server, stage0, work, packages, records, receipts, io_receipt)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("stage0", type=Path)
+    parser.add_argument("--linux-io", type=Path, help="output of the reviewed Linux I/O regeneration")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-first-block-") as directory:
-        exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(directory))
+        exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(directory),
+                 linux_io=args.linux_io.resolve(strict=True) if args.linux_io else None)
