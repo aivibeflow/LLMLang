@@ -4,17 +4,13 @@
 //! The caller supplies the resolved binding and allocation event. Complete
 //! live-loan facts and a returning, non-retaining provider remain separate.
 
-use super::{AllocationOrigin, FixedOperand, LocalAllocation};
+use super::{
+    geometry::{ArrayGeometry, OutputRequirement},
+    AllocationOrigin, FixedOperand, LocalAllocation,
+};
 use crate::canonical_ast::{ArgumentRole, BodyType, Expression, ScalarType, Statement};
 use crate::{invalid, Result};
 use syn::{parse_quote, Expr, Ident, LitInt, Type};
-
-/// Minimum byte extent and alignment from the selected ABI operand contract.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Geometry {
-    pub bytes: u64,
-    pub alignment: u64,
-}
 
 #[derive(Debug)]
 pub(super) struct ArrayAddress {
@@ -23,7 +19,7 @@ pub(super) struct ArrayAddress {
     origin: AllocationOrigin,
     element: ScalarType,
     length: u64,
-    pub geometry: Geometry,
+    pub geometry: ArrayGeometry,
 }
 
 fn word(ty: ScalarType) -> Result<(u64, &'static str)> {
@@ -67,16 +63,13 @@ impl ArrayAddress {
     /// Require a whole borrow of the current mutable binding at byte zero.
     pub(super) fn project(
         target: (&str, &str),
-        minimum: Geometry,
+        minimum: OutputRequirement,
         allocation: LocalAllocation<'_>,
         argument: &Expr,
         resolve: impl FnOnce(&Ident) -> Option<u32>,
     ) -> Result<Self> {
         if target != ("x86_64", "linux") {
             return Err(invalid("fixed ABI address requires Linux x86-64 LP64"));
-        }
-        if minimum.bytes == 0 || !minimum.alignment.is_power_of_two() {
-            return Err(invalid("invalid fixed ABI output geometry"));
         }
         let Statement::Let {
             id,
@@ -103,17 +96,7 @@ impl ArrayAddress {
             return Err(invalid("fixed ABI address requires a scalar element"));
         };
         let (stride, _) = word(element)?;
-        let bytes = length
-            .checked_mul(stride)
-            .filter(|bytes| (minimum.bytes..=i64::MAX as u64).contains(bytes))
-            .ok_or_else(|| {
-                invalid("fixed ABI output has insufficient or unrepresentable capacity")
-            })?;
-        if stride % minimum.alignment != 0 {
-            return Err(invalid(
-                "fixed ABI output has insufficient natural alignment",
-            ));
-        }
+        let geometry = minimum.check_unsigned_array(stride, *length).map_err(invalid)?;
         if initialized != length || u64::try_from(elements.len()).ok() != Some(*length) {
             return Err(invalid(
                 "fixed ABI output requires every array element to be initialized",
@@ -136,10 +119,7 @@ impl ArrayAddress {
             origin: allocation.origin,
             element,
             length: *length,
-            geometry: Geometry {
-                bytes,
-                alignment: stride,
-            },
+            geometry,
         })
     }
 
@@ -232,7 +212,7 @@ mod tests {
 
     fn project(
         target: (&str, &str),
-        minimum: Geometry,
+        minimum: OutputRequirement,
         declaration: &Statement,
         mutable: bool,
         operand: Expr,
@@ -261,9 +241,9 @@ mod tests {
             (ScalarType::U64, 18, 8, "u64"),
         ] {
             let declaration = allocation(ty, count);
-            let minimum = Geometry {
-                bytes: 144,
-                alignment,
+            let minimum = OutputRequirement {
+                minimum_writable_bytes: 144,
+                required_alignment_bytes: alignment,
             };
             let address = project(
                 LINUX,
@@ -272,7 +252,13 @@ mod tests {
                 true,
                 parse_quote!((&mut (output))),
             )?;
-            assert_eq!(address.geometry, minimum);
+            assert_eq!(
+                address.geometry,
+                ArrayGeometry {
+                    capacity_bytes: 144,
+                    natural_alignment_bytes: alignment,
+                },
+            );
             let operand = address.operand();
             assert_eq!(*operand.expression, Expression::Binding { id: 7 });
             assert_eq!(operand.role, ArgumentRole::Exclusive);
@@ -294,10 +280,7 @@ mod tests {
 
     #[test]
     fn fixed_abi_addresses_refuse_geometry_alias_and_address_changes() -> Result<()> {
-        let minimum = Geometry {
-            bytes: 144,
-            alignment: 8,
-        };
+        let minimum = super::super::METADATA_GEOMETRY;
         let valid = allocation(ScalarType::U64, 18);
         assert!(project(
             ("aarch64", "linux"),
@@ -309,9 +292,9 @@ mod tests {
         .is_err());
         assert!(project(
             LINUX,
-            Geometry {
-                bytes: 144,
-                alignment: 3
+            OutputRequirement {
+                minimum_writable_bytes: 144,
+                required_alignment_bytes: 3,
             },
             &valid,
             true,

@@ -5,8 +5,9 @@
 //! completeness and returning, non-retaining provider semantics remain premises.
 
 use super::{
-    address::{ArrayAddress, Geometry},
-    check_metadata_output, AllocationOrigin, CallerSite, CheckedOperand, LocalAllocation,
+    address::ArrayAddress,
+    check_metadata_output, geometry::ArrayGeometry, AllocationOrigin, CallerSite, CheckedOperand,
+    LocalAllocation, METADATA_GEOMETRY,
 };
 use crate::canonical_ast::{
     syscall_adapter::SyscallAdapter, BodyType, Expression, PackageCall, ScalarType, Statement,
@@ -16,10 +17,6 @@ use quote::ToTokens;
 use syn::{parse_quote, Expr, Lit, Pat, Stmt};
 
 const TARGET: (&str, &str) = ("x86_64", "linux");
-const METADATA_GEOMETRY: Geometry = Geometry {
-    bytes: 144,
-    alignment: 8,
-};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Site {
@@ -347,9 +344,9 @@ mod tests {
             assert_eq!(candidate.raw_requirement, requirement);
             assert_eq!(
                 candidate.address.geometry,
-                Geometry {
-                    bytes: candidate.geometry.capacity_bytes,
-                    alignment: candidate.geometry.natural_alignment_bytes,
+                ArrayGeometry {
+                    capacity_bytes: candidate.geometry.capacity_bytes,
+                    natural_alignment_bytes: candidate.geometry.natural_alignment_bytes,
                 }
             );
             assert_eq!(

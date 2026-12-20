@@ -1,5 +1,7 @@
 //! Conditional Linux read_exact comparison with the archived loop and exact active reader.
 
+#[path = "read_exact_named_replay.rs"]
+mod named_replay;
 #[path = "read_exact_loop_native.rs"]
 mod native_comparison;
 #[path = "read_exact_loop_obligations.rs"]
@@ -17,16 +19,16 @@ use llmlang_spg::{
         file_transfer::{FileTransfer, Mode},
         DirectCall, PackageCall,
     },
+    named_function_text::NamedFunctionText,
     structure::MemberType,
+    FunctionSignature,
 };
-use quote::ToTokens;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     ops::Range,
     path::{Path, PathBuf},
 };
-use syn::{parse_quote, Block, Expr, LitStr, Stmt};
 
 const STDLIB: &str = "104fa5d0986ab2da68c9ef3747967657ce9662ca593c9658447d935b7e377551";
 const READ: &str = "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e";
@@ -198,8 +200,14 @@ fn selected_domain(evidence: &Value, domain: ByteCountResult) -> Result<ByteCoun
     Ok(domain)
 }
 
-/// Authenticate all archived branches before changing only current types, size and the pinned call.
-fn checked_source(owner: &Program, reader: &DirectCall) -> Result<(String, String, Value)> {
+struct AuthoredSource {
+    archive_body_hash: String,
+    text: String,
+    signature: FunctionSignature,
+}
+
+/// Authenticate all archived branches before restamping current types and pointer-width spelling.
+fn checked_authored_source(owner: &Program) -> Result<AuthoredSource> {
     let rows: Vec<Value> =
         serde_json::from_str(include_str!("../../packages/stdlib/functions.json"))?;
     let row = rows
@@ -229,28 +237,29 @@ fn checked_source(owner: &Program, reader: &DirectCall) -> Result<(String, Strin
         .find(|signature| signature["functionSignatureHash"] == row["functionSignatureHash"])
         .and_then(|signature| signature["functionSignatureContent"].as_str())
         .ok_or_else(|| validation("missing archived read_exact prototype"))?;
-    let prototype = llmlang_spg::parse_function_signature(&owner.manifest, &restamp(signature))
-        .map_err(validation)?
-        .typed;
-    let restamped = restamp(source);
-    let mut source: Block = syn::parse_str(&restamped).map_err(validation)?;
-    let [_, _, Stmt::Expr(Expr::While(loop_), _), _] = source.stmts.as_mut_slice() else {
-        return Err(validation("missing restamped read_exact loop"));
-    };
-    let [Stmt::Expr(Expr::Match(branches), _)] = loop_.body.stmts.as_mut_slice() else {
-        return Err(validation("missing restamped read_exact outcomes"));
-    };
-    let expected: Expr = parse_quote!(stdlib::io::read(file, &mut dst[transferred as USize..]));
-    if branches.expr.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(validation("changed restamped read_exact suffix or reader"));
-    }
-    let pin = LitStr::new(&reader.impl_hash, proc_macro2::Span::call_site());
-    let contract = LitStr::new(
-        &reader.required_contract_hash,
-        proc_macro2::Span::call_site(),
-    );
-    *branches.expr = parse_quote!(call(#pin, #contract, file, &mut dst[transferred as USize..]));
-    Ok((old_hash, source.to_token_stream().to_string(), prototype))
+    let signature = llmlang_spg::parse_function_signature(&owner.manifest, &restamp(signature))
+        .map_err(validation)?;
+    Ok(AuthoredSource {
+        archive_body_hash: old_hash,
+        text: restamp(source),
+        signature,
+    })
+}
+
+fn checked_source(owner: &Program, reader: &DirectCall) -> Result<(String, String, Value)> {
+    let authored = checked_authored_source(owner)?;
+    let named = NamedFunctionText::project_file_read_exact_candidate(
+        &owner.manifest,
+        &authored.text,
+        &authored.signature,
+        reader.clone(),
+    )
+    .map_err(validation)?;
+    Ok((
+        authored.archive_body_hash,
+        named.text,
+        authored.signature.typed,
+    ))
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -434,6 +443,39 @@ fn check_controls(domain: ByteCountResult) -> Result<Value> {
     )
 }
 
+/// Recompute the complete conditional receipt from independent cold inputs.
+fn checked_loop_evidence(
+    owner: &Program,
+    receipt_sha256: &str,
+    reader: &DirectCall,
+    proof: &read_prefix::NativeFileTransfer,
+    archive_hash: &str,
+    source: &str,
+    prototype: &Value,
+) -> Result<Value> {
+    let domain = selected_domain(&proof.evidence, proof.result_domain)?;
+    let controls = check_controls(domain)?;
+    Ok(json!({
+        "status": "CHECKED_CONDITIONAL",
+        "target": native::LINUX_X86_64,
+        "owner": owner.publication_inputs()?,
+        "receipt_sha256": receipt_sha256,
+        "archive_body_hash": archive_hash,
+        "candidate_source": source,
+        "candidate_prototype": prototype,
+        "reader": reader,
+        "selected_reader_query": proof.evidence["query_hash"],
+        "selected_reader_native_query": proof.native["query_hash"],
+        "selected_result_domain": domain,
+        "induction": super::check_induction()?,
+        "success_frame": "only the translated returned prefix of the exclusive suffix may change",
+        "errno_frame": "unproved",
+        "termination": "unproved",
+        "candidate_native_correspondence": "unproved",
+        "bounded_controls": controls,
+    }))
+}
+
 #[test]
 fn modeled_read_exact_controls_cover_bounded_allocations_and_abi_endpoints() -> Result<()> {
     // The cold test below derives the same domain from the imported reader.
@@ -459,7 +501,6 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         .active_unified("stdlib")?
         .expect("cold Linux stdlib")
         .1;
-    let inputs = owner.publication_inputs()?;
     let reader = DirectCall {
         impl_hash: READ.into(),
         required_contract_hash: PREFIX.into(),
@@ -474,8 +515,10 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     let package = owner.package();
     let layout = return_layout::check(&package, &prototype, row)?;
     return_layout::check_controls(&package, &prototype, row, &layout)?;
-    println!("Exact ordinary read_exact nominal return layout {}", layout["query_hash"]);
-    let controls = check_controls(domain)?;
+    println!(
+        "Exact ordinary read_exact nominal return layout {}",
+        layout["query_hash"]
+    );
     let mut stale_reader = reader.clone();
     stale_reader.impl_hash = ARCHIVE_READ.into();
     assert!(selected_reader(owner, &stale_reader).is_err());
@@ -496,27 +539,31 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
             .is_err()
     );
 
-    let evidence = json!({
-        "status": "CHECKED_CONDITIONAL",
-        "target": native::LINUX_X86_64,
-        "owner": inputs,
-        "receipt_sha256": format!("{:x}", Sha256::digest(receipt_bytes)),
-        "archive_body_hash": archive_hash,
-        "candidate_source": source,
-        "candidate_prototype": prototype,
-        "reader": reader,
-        "selected_reader_query": proof.evidence["query_hash"],
-        "selected_reader_native_query": proof.native["query_hash"],
-        "selected_result_domain": domain,
-        "induction": super::check_induction()?,
-        "success_frame": "only the translated returned prefix of the exclusive suffix may change",
-        "errno_frame": "unproved",
-        "termination": "unproved",
-        "candidate_native_correspondence": "unproved",
-        "bounded_controls": controls,
-    });
+    let receipt_sha256 = format!("{:x}", Sha256::digest(receipt_bytes));
+    let evidence = checked_loop_evidence(
+        owner,
+        &receipt_sha256,
+        &reader,
+        &proof,
+        &archive_hash,
+        &source,
+        &prototype,
+    )?;
     let query = hash(&("llmlang-read-exact-candidate-loop/v1", &evidence))?;
     println!("Exact ordinary read_exact conditional loop {query}");
+    let named = named_replay::check(
+        owner,
+        &receipt_sha256,
+        &reader,
+        &proof,
+        &evidence,
+        &query,
+        &layout,
+    )?;
+    println!(
+        "Exact ordinary read_exact named replay {}",
+        named["query_hash"]
+    );
     let rust = native_comparison::check(&server, owner, &evidence, &query, &operation, &proof)?;
     let native_query = rust.evidence()["query_hash"]
         .as_str()

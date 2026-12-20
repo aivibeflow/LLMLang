@@ -65,7 +65,6 @@ pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
 pub mod file_read_exact;
-#[cfg(test)]
 pub(crate) mod file_read_exact_candidate;
 pub mod file_open;
 pub mod file_seek;

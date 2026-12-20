@@ -13,6 +13,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod ordinary_scalar;
+pub mod ordinary_validator;
 mod layout_size;
 mod unit_store;
 pub use unit_store::parameters as unit_simd_store_parameters;
@@ -28,7 +29,6 @@ mod byte_copy;
 mod file_acquisition;
 mod file_transfer;
 mod file_write_all;
-#[cfg(test)]
 mod file_read_exact_candidate;
 mod stdio_entry;
 mod bootstrap_stdio_forward;
@@ -2076,6 +2076,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if ordinary_validator::recognizes(self) {
+            return Ok(serde_json::to_value(ordinary_validator::wire_body(self, contract)?)?);
+        }
         if let Some(body) = self.bootstrap_stdio_forward_body()? {
             return Ok(body);
         }
@@ -2239,7 +2242,8 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if unit_store::is_signature(expected)
+            let actual = if ordinary_validator::recognizes(self)
+                || unit_store::is_signature(expected)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()
                 || self.decimal_write()?.is_some()

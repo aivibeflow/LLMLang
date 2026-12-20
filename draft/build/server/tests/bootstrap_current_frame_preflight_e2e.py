@@ -18,6 +18,7 @@ RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
 EMPTY = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 TARGET = {"arch": "x86_64", "os": "linux"}
 IO = ["stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stdout", "stdlib.io.write_all"]
+APPEND = "stdlib.extend_from_slice"
 
 
 def archived_source():
@@ -120,6 +121,48 @@ def retain_interfaces(client, workspace, tables):
     workspace = apply(client, workspace, "retained-io-before-write", declarations)
     assert workspace["identities"] == {key: pin for key, pin in expected.items() if key != "write_all"}
     return workspace, interfaces, write
+
+
+def retain_append(client, workspace, tables, publication):
+    """Retain the selected vector prototype when the same stdlib supplies I/O."""
+    if APPEND not in publication["exports"]:
+        return workspace, None
+    interface, = (row for row in tables["interfaces"].values() if row["name"] == APPEND)
+    contract = interface["publicContractHash"]
+    signature = tables["function_signatures"][interface["functionSignatureHash"]]["functionSignatureContent"]
+    rules = [{"kind": row["kind"], "predicate": row["predicate"]["expression"]}
+             for row in tables["contract_rules"].values() if row["contractHash"] == contract]
+    workspace = apply(client, workspace, "retained-append", [
+        {"op": "put_contract", "id": "append_contract", "rules": rules},
+        {"op": "put_interface", "id": "append", "name": APPEND,
+         "signature": signature, "public_contract": local("append_contract")},
+    ])
+    assert workspace["identities"] == {"append_contract": contract, "append": interface["interfaceHash"]}
+    return workspace, interface
+
+
+def check_append(report, interface, publication):
+    dispatch = report["dispatch"]
+    append = dispatch["append_provider"]
+    if interface is None:
+        assert append["status"] == "REJECTED", append
+        return None
+    assert append["status"] == "CHECKED_CONDITIONAL", append
+    assert append["source_hash"] == dispatch["append_source_hash"], append
+    assert append["requirement"] == {
+        "package_slot": "stdlib", "qualified_interface": APPEND,
+        "required_interface_hash": interface["interfaceHash"],
+        "required_contract_hash": interface["publicContractHash"],
+        "function_signature_hash": interface["functionSignatureHash"],
+    }, append
+    call = append["call"]
+    assert call["required_contract_hash"] == interface["publicContractHash"], call
+    assert publication["exports"][APPEND] == f"llmlang_source_{call['callee_impl_hash']}", call
+    selected = call["binding"]["interface"]
+    assert selected["interface_hash"] == interface["interfaceHash"], selected
+    assert selected["version_hash"] == publication["version_hash"], selected
+    assert re.fullmatch("[0-9a-f]{64}", append["query_hash"]), append
+    return append["query_hash"]
 
 
 def expect_refusal(client, workspace, key, source, message, *, code="ValidationFailed"):
@@ -253,11 +296,13 @@ def check_backend(server, directory, backend, root, receipt, source):
 
         workspace = apply(client, workspace, "retained-write", [write])
         assert workspace["identities"] == {"write_all": interfaces[IO[-1]]["interfaceHash"]}
+        workspace, append = retain_append(client, workspace, tables, publication)
         report = expect_refusal(
             client, workspace, "exact-archived-frame", source,
             "requires verified resource transfer, cleanup and validator/renderer providers",
         )
         query = check_report(report, publication, interfaces, records, tables)
+        append_query = check_append(report, append, publication)
         for name, old, new, message in [
             ("changed-loop", "used == limit", "used < limit",
              "preserve exclusive bounds, progress and outcome order"),
@@ -277,7 +322,9 @@ def check_backend(server, directory, backend, root, receipt, source):
                               "frame ownership requires distinct lexical input and output owners") is None
         print(f"{backend}: exact run_frame refused, I/O query {query[0]}, window query {query[1]}, "
               f"ownership query {query[2]}, six controls unchanged")
-        return query
+        if append_query is not None:
+            print(f"{backend}: combined stdlib append query {append_query}")
+        return (*query, append_query)
 
 
 def main():

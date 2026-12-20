@@ -4,12 +4,65 @@ use super::{NamedFunctionText, TEXT_VERSION};
 use crate::{
     canonical_ast::{
         file_read_exact_candidate::{self, FileReadExactCandidate},
+        file_transfer::FileTransfer,
         DirectCall,
     },
     invalid, FunctionSignature, Manifest, Result,
 };
 
+/// The candidate uses the current callable-effects profile and registry.
+fn check_profile(manifest: &Manifest) -> Result<()> {
+    if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || manifest.language_component_registry_digest
+            != crate::language_component_registry_digest()
+        || !manifest.dependencies.is_empty()
+    {
+        return Err(invalid(
+            "File read_exact named projection requires the current callable-effects profile",
+        ));
+    }
+    Ok(())
+}
+
 impl NamedFunctionText {
+    /// Project the authored local reader and exact ordered loop for preflight.
+    pub fn project_file_read_exact_candidate(
+        manifest: &Manifest,
+        source: &str,
+        signature: &FunctionSignature,
+        selected: DirectCall,
+    ) -> Result<Self> {
+        check_profile(manifest)?;
+        Self::from_file_read_exact_candidate(manifest, source, signature, selected)
+            .map(|(named, _)| named)
+    }
+
+    /// Rebuild the comparison-only typed loop from named text and exact selected declarations.
+    pub fn replay_file_read_exact_candidate(
+        &self,
+        manifest: &Manifest,
+        signature: &FunctionSignature,
+        selected: &DirectCall,
+        transfer: &FileTransfer,
+    ) -> Result<serde_json::Value> {
+        check_profile(manifest)?;
+        let signature_text = crate::function_signature_text(&signature.typed)?;
+        if self.scalar_signature.as_deref() != Some(signature_text.as_str()) {
+            return Err(invalid(
+                "File read_exact named prototype differs from the selected declaration",
+            ));
+        }
+        let operation = self.file_read_exact_candidate(manifest)?;
+        operation.check_reader(selected, transfer)?;
+        let body = operation.canonical_body()?;
+        if FileReadExactCandidate::from_body(&body)? != operation {
+            return Err(invalid(
+                "File read_exact named loop could not be reconstructed",
+            ));
+        }
+        Ok(body)
+    }
+
     /// Prepare standard named text for the comparison candidate and its local reader.
     fn from_file_read_exact_candidate(
         manifest: &Manifest,
@@ -200,6 +253,32 @@ mod tests {
 
         let mut transfer = FileTransfer::from_body(&transfer).unwrap();
         operation.check_reader(&reader, &transfer).unwrap();
+        let issued = NamedFunctionText::project_file_read_exact_candidate(
+            &manifest,
+            &source,
+            &declaration,
+            reader.clone(),
+        )
+        .unwrap();
+        let persisted = serde_json::to_vec(&issued).unwrap();
+        let restored: NamedFunctionText = serde_json::from_slice(&persisted).unwrap();
+        assert_eq!(
+            restored
+                .replay_file_read_exact_candidate(&manifest, &declaration, &reader, &transfer)
+                .unwrap(),
+            body,
+        );
+        assert!(restored.project(PLAIN).is_err());
+        let mut stale_version = restored.clone();
+        stale_version.version += 1;
+        assert!(stale_version
+            .replay_file_read_exact_candidate(&manifest, &declaration, &reader, &transfer)
+            .is_err());
+        let mut stale_profile = manifest.clone();
+        stale_profile.language_component_registry_digest = "0".repeat(64);
+        assert!(restored
+            .replay_file_read_exact_candidate(&stale_profile, &declaration, &reader, &transfer)
+            .is_err());
         let mut stale_text = named.clone();
         stale_text.text = stale_text.text.replace(READ, ARCHIVE_READ);
         let stale_candidate = stale_text.file_read_exact_candidate(&manifest).unwrap();

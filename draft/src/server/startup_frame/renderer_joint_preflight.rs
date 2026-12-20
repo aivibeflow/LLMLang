@@ -15,6 +15,9 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{parse_quote, visit_mut::VisitMut, Expr, Item, ItemFn};
 
+#[path = "renderer_joint_execution.rs"]
+mod execution;
+
 const BODY_HASH: &str = "18400befa664def4887f32158bb9fa020392c85ce1a53b5d4faf75ee945cc291";
 const TARGET: native::Target<'static> = native::LINUX_X86_64;
 const REFUSAL: &str = "functions: counted renderer is available only for comparison";
@@ -385,19 +388,8 @@ pub(super) fn check(
         assert!(plan.check_assembled(&format!("{prefix}{altered}")).is_err());
     }
 
-    let artifacts = crate::tests::private_state_directory();
-    for optimize in [false, true] {
-        let path = artifacts.path().join(if optimize {
-            "guarded-o3.rlib"
-        } else {
-            "guarded-o0.rlib"
-        });
-        native::compile(&output, &path, TARGET, false, optimize, Some(&server.root))?;
-        assert!(
-            path.is_file(),
-            "ordinary detached compiler omitted the library artifact"
-        );
-    }
+    let assembled_rust_hash = hash(&output.source)?;
+    let execution = execution::check(server, &plan, &mut output)?;
 
     let closure_edges = plan.providers.each_ref().map(|link| &link.call);
     let obligations: Vec<_> = closure_edges
@@ -425,8 +417,9 @@ pub(super) fn check(
         "exact_guarded_call_edges": closure_edges,
         "exact_guarded_call_obligations": obligations,
         "ordinary_provider_context": provider_context,
-        "assembled_rust_hash": hash(&output.source)?,
+        "assembled_rust_hash": assembled_rust_hash,
         "compiled_optimizations": ["O0", "O3"],
+        "execution": execution,
         "open_effect": {
             "operation": "Vec::reserve",
             "scope": "selected active stdlib.extend_from_slice",
@@ -436,7 +429,7 @@ pub(super) fn check(
         "storage_refusal": REFUSAL,
     });
     report["query_hash"] = json!(hash(&(
-        "llmlang-guarded-renderer-detached-joint-lowering/v1",
+        "llmlang-guarded-renderer-detached-joint-lowering/v2",
         &report
     ))?);
     Ok(report)

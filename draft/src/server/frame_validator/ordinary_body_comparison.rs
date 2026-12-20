@@ -11,6 +11,8 @@ mod ordinary_header_access;
 mod ordinary_layout_totality;
 #[path = "ordinary_named_replay.rs"]
 mod ordinary_named_replay;
+#[path = "ordinary_named_record.rs"]
+mod ordinary_named_record;
 #[path = "ordinary_native_assembly.rs"]
 pub(crate) mod ordinary_native_assembly;
 #[path = "ordinary_numeric.rs"]
@@ -405,6 +407,7 @@ pub(crate) fn check_controls(
         body: reauthored.clone(),
     };
     ordinary_named_replay::check(&guarded_named, signature, &envelope, package, &providers)?;
+    ordinary_named_record::check(&guarded_named, signature, &envelope, package, &providers)?;
     ordinary_native_assembly::check(
         package, signature, &envelope, &guarded_named, &sites, &providers, cases,
     )?;

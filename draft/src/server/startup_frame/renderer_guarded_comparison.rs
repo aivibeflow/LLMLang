@@ -466,38 +466,9 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
     }
     let reference = Command::new("python3")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests"))
-        .args(["-B", "-c", r#"
-import json
-import bootstrap_renderer_reference as renderer
-import bootstrap_scalar_own_validator_e2e as validator
-
-cases = []
-def add(name, frame, expected, helper=False, arity=255):
-    cases.append(dict(name=name, frame=list(frame), helper=helper, arity=arity, expected=list(expected)))
-for name, (frame, arity, valid) in validator.cases().items():
-    if valid:
-        add(name, frame, renderer.render(frame, False, arity), arity=arity)
-constant = b"LS1\x00c\0\0\0\x07"
-for length in range(9):
-    add(f"length-{length}", constant[:length], b"")
-for extra in range(1, 5):
-    add(f"trailing-{extra}", constant + b"\0" * extra, b"")
-add("257 records", constant[:4] + constant[4:] * 257, b"")
-add("unknown opcode", b"LSW\x02~\0\0\0\0", b"")
-for capacity in (0, 1285, 4095, 4096, 65535):
-    frame = b"LSW\x02A" + capacity.to_bytes(2, "big") + b"\0\0"
-    add(f"wide capacity {capacity}", frame, renderer.render(frame, False, 255) if capacity < 4096 else b"")
-at_limit = b"pub fn scalar(p0: i32, p1: i32) -> Option<i32> {\n    let v00: i32 = p\xff;\n    Some(v00)\n}\n"
-add("parameter addition exact limit", b"LSW\x02p\xcf\0\0\0", at_limit)
-add("parameter addition overflow", b"LSW\x02p\xd0\0\0\0", b"")
-for helper in (False, True):
-    for arity in (0, 1, 2, 3, 255):
-        for opcode in (b"c", b"C"):
-            frame = b"LSW\x02" + opcode + b"\0\0\0\0"
-            add(f"callee arity {arity}, helper {helper}, opcode {opcode}",
-                frame, renderer.render(frame, helper, arity), helper, arity)
-print(json.dumps(cases))
-"#]).output().map_err(validation)?;
+        .args(["-B", "bootstrap_guarded_renderer_cases.py", "--explicit-json"])
+        .output()
+        .map_err(validation)?;
     assert!(
         reference.status.success(),
         "{}",

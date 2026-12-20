@@ -11,6 +11,17 @@ use crate::{invalid, Result};
 mod address;
 #[cfg(test)]
 mod caller;
+#[cfg(test)]
+mod wire;
+
+mod geometry;
+use geometry::OutputRequirement;
+
+// Fixture geometry from the archived Linux x86-64 UAPI correspondence.
+const METADATA_GEOMETRY: OutputRequirement = OutputRequirement {
+    minimum_writable_bytes: 144,
+    required_alignment_bytes: 8,
+};
 
 /// Origin identity belongs to a live allocation event in the caller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,13 +135,9 @@ pub fn check_metadata_output(site: CallerSite<'_>) -> Result<CheckedOperand> {
             ))
         }
     };
-    let capacity_bytes = length
-        .checked_mul(stride)
-        .filter(|size| (144..=i64::MAX as u64).contains(size))
-        .ok_or_else(|| invalid("metadata output requires at least 144 representable bytes"))?;
-    if stride % 8 != 0 {
-        return Err(invalid("metadata output requires natural 8-byte alignment"));
-    }
+    let geometry = METADATA_GEOMETRY
+        .check_unsigned_array(stride, *length)
+        .map_err(invalid)?;
     if length != literal_length || u64::try_from(elements.len()).ok() != Some(*length) {
         return Err(invalid(
             "metadata output array initializer has an inconsistent length",
@@ -155,8 +162,8 @@ pub fn check_metadata_output(site: CallerSite<'_>) -> Result<CheckedOperand> {
         origin,
         element,
         count: *length,
-        capacity_bytes,
-        natural_alignment_bytes: stride,
+        capacity_bytes: geometry.capacity_bytes,
+        natural_alignment_bytes: geometry.natural_alignment_bytes,
     })
 }
 
