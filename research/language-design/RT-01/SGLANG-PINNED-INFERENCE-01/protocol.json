@@ -22,5 +22,16 @@
     "Any reported successful edit lacks an independent staged check.",
     "A scripted response or synthetic substituted answer is included as a live generation."
   ],
-  "limits": "Pinned weak base model, three fixed cases, local model per-arm actual CPU argmax with no cache reuse. No production SGLang engine, throughput, KV residency or ordinary workspace publication claim."
+  "limits": "Pinned weak base model, three fixed cases, local model per-arm actual CPU argmax with no cache reuse. No production SGLang engine, throughput, KV residency or ordinary workspace publication claim.",
+  "preflight_amendment": {
+    "initial_formal_binding": "b26acdb7730d41590e38ba7d7e3534b59bbad841",
+    "reason": "The longest held-out prompt exceeded shared context preflight after adding one source-neutral suffix. A launch failed before producing a receipt. Earlier case forwards from that launch were not archived or used for selection. No outputs were inspected.",
+    "suffixes": [
+      "",
+      "Object only.\n",
+      "In order.\n"
+    ],
+    "maximum_prompt_ids": 157,
+    "policy": "Preflight every slot against the context before serving any actual requests. Keep the issued user edits, three slots, independent oracle, same comparison, and 144 request cap."
+  }
 }
