@@ -2,8 +2,19 @@
 import argparse, hashlib, itertools, json, re
 from pathlib import Path
 from judge import grade, positive
+from copy import deepcopy
 
 HERE=Path(__file__).resolve().parent
+FIXED_DIAGNOSTICS={'shape':'Return only the requested JSON.', 'stale':'Use the current revision.',
+ 'unsupported':'Use only supported arithmetic in x.', 'value':'Correct the expression result.',
+ 'scope':'Keep the unrequested expression structure.'}
+
+def expected_request(case, arm, diagnostic):
+    instruction=read(HERE/'protocol.json')['selection'][arm]
+    prologue='Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\n'
+    fields=f'Current {case["rev"]}; previous {case["previous"]}; source {case["source"]}.'
+    suffix=(' '+FIXED_DIAGNOSTICS[diagnostic]) if diagnostic else ''
+    return prologue+instruction+' '+fields+'\n'+case['request']+suffix+'\nReply:'
 def read(p): return json.loads(p.read_bytes())
 def native(row):
     text=row['native']['stdout']
@@ -47,7 +58,7 @@ def collect(doc,cases):
         assert row['native']['wall_ns']>0 and row['native']['cpu_ns']>=0
         if rows: assert row['diagnostic']==rows[0]['verdict'] and row['prompt']!=rows[0]['prompt']
         else: assert row['diagnostic'] is None
-        assert case['request'] in row['prompt'] and case['source'] in row['prompt']
+        assert row['prompt']==expected_request(case,doc['arms'][row['lane']],row['diagnostic'])
         assert positive(case) not in row['prompt']
         rows.append(row)
     assert set(groups)==set(itertools.product(ids,doc['arms']))
@@ -80,6 +91,28 @@ def main():
         held=read(HERE/'evaluation.json')
         assert not set(x['id'] for x in cases)&set(x['id'] for x in held)
         g=collect(ev,held)
+        controls=0
+        for alter in range(4):
+            bad=deepcopy(ev)
+            if alter==0: bad['attempts'].pop()
+            elif alter==1: bad['attempts'].append(deepcopy(bad['attempts'][0]))
+            elif alter==2: bad['attempts'][0]['prompt']+=' unregistered extra text'
+            else: bad['attempts'][0]['sampled']=65
+            try: collect(bad,held)
+            except (AssertionError,ValueError,KeyError): controls+=1
+            else: raise AssertionError('altered ledger accepted')
+        result['altered_ledger_controls_rejected']=controls
+        if ev['arms']['baseline']==ev['arms']['selected']:
+            fields=('prompt','verdict','sampled')
+            match=0
+            for item in held:
+                pair=[g[item['id'],a] for a in ('baseline','selected')]
+                assert len(pair[0])==len(pair[1])
+                for x,y in zip(*pair):
+                    assert all(x[k]==y[k] for k in fields)
+                    assert x['native']['stdout']==y['native']['stdout']
+                    match+=1
+            result['identical_arm_reply_pairs']=match
         verdict=lambda c,a,first:any(row['verdict']=='accepted' for row in g[c,a][:1 if first else 2])
         def summary(first):
             delta=[(item['family'],item['id'],int(verdict(item['id'],'selected',first))-
