@@ -106,6 +106,7 @@ for seed in range(p["repetitions"]):
                     if marker:
                         rec["marker_address"]=marker.group(1)
                         rec["line"]=run(tools["addr2line"],["-f","-e","consumer",marker.group(1)],root,log)
+                        rec["inline_line"]=run(tools["addr2line"],["-i","-f","-e","consumer",marker.group(1)],root,log)
                     probe=run(rustc,["--edition=2021","--extern","bridge="+lib,"probe.rs","-o","probe"],root,log)
                     rec["old_api"]=probe
                     if probe["exit"]==0:
