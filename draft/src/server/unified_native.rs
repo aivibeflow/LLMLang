@@ -17,10 +17,10 @@
 
 use super::{native, validation, Package, Result, ServerError};
 use llmlang_spg::abi_contract::{foreign_layouts, function_abi_contract, FunctionAbiContract};
-use llmlang_spg::structure_layout::ExactLayout;
+use llmlang_spg::structure_layout::{ExactLayout, TargetAbiProfile};
 use llmlang_spg::native_candidates::{ArtifactForm, ArtifactProvenance, NativeCandidate};
 use llmlang_spg::unified_imports::{self, ForeignDeclaration, ImportType};
-use llmlang_spg::{CImport, CImportLinkage, CImportProvider, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
+use llmlang_spg::{CImport, CImportLinkage, CImportProvider, MACOS_AARCH64_C_ABI};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -79,21 +79,12 @@ pub(super) struct ResolvedNativeImport {
     pub layouts: BTreeMap<String, ExactLayout>,
 }
 
-/// The canonical ABI identifier of one native build target.
-pub(super) fn target_abi(target: native::Target<'_>) -> &'static str {
-    if target == native::MACOS_AARCH64 {
-        MACOS_AARCH64_C_ABI
-    } else {
-        LINUX_X86_64_C_ABI
-    }
-}
-
 /// The build failure of one foreign declaration's native resolution: the
 /// environment cannot satisfy the declared slot, so the build stops with the
 /// production resolver's own diagnostic (the historical build failures of a
 /// missing C import archive use the same code).
 fn resolution_failure(
-    declaration: &ForeignDeclaration, abi: &'static str, error: llmlang_spg::Error,
+    declaration: &ForeignDeclaration, abi: &str, error: llmlang_spg::Error,
 ) -> ServerError {
     ServerError::new(
         "BuildFailed",
@@ -133,7 +124,12 @@ pub(super) fn resolve_scoped_declaration(
         local.as_slice()
     };
     let slot = declaration.resolve(imports).map_err(validation)?;
-    let abi = target_abi(target);
+    let profile = TargetAbiProfile::for_native_target(target).map_err(validation)?;
+    // Exact foreign layout selection still reads the version-1 structure profile.
+    if profile.version != 1 {
+        return Err(validation("unified foreign layouts require target ABI profile version 1"));
+    }
+    let abi = profile.abi.as_str();
     // The recorded foreign contract rules of the provided contract, read
     // with the same `{contract_hash}:{rule}` prefix scan the historical
     // C-import machinery applies (`Package::foreign_effect`,
@@ -175,7 +171,7 @@ pub(super) fn resolve_scoped_declaration(
     .map_err(validation)?;
     llmlang_spg::native_candidates::validate_discovery_name(abi, &slot.library)
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
-    let (available, paths) = discover_artifacts(state_root, target, &slot.library);
+    let (available, paths) = discover_artifacts(state_root, target, abi, &slot.library);
     let candidates = llmlang_spg::native_candidates::eligible_candidates(slot, abi, &available)
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
     let resolved = candidates
@@ -219,7 +215,7 @@ pub(super) fn resolve_scoped_declaration(
         symbol: declaration.symbol,
         library: slot.library.clone(),
         kind: slot.kind,
-        abi,
+        abi: contract.target_abi,
         linkage: match linkage {
             CImportLinkage::StaticArchive => "static",
             CImportLinkage::SystemLibrary | CImportLinkage::StagedShared => "shared",
@@ -254,10 +250,10 @@ fn resolve_foreign_declaration(
 fn discover_artifacts(
     state_root: Option<&Path>,
     target: native::Target<'_>,
+    abi: &str,
     library: &str,
 ) -> (Vec<llmlang_spg::native_candidates::NativeArtifact>, BTreeMap<String, PathBuf>) {
     let (arch, os) = target;
-    let abi = target_abi(target);
     let staged_forms = [
         (format!("lib{library}.a"), ArtifactForm::StaticArchive),
         (
@@ -513,7 +509,7 @@ mod tests {
     use super::*;
     use crate::tests::private_state_directory;
     use llmlang_spg::abi_contract::SelectedMemberKind;
-    use llmlang_spg::structure_layout::TargetAbiProfile;
+    use llmlang_spg::LINUX_X86_64_C_ABI;
 
     fn linux_declaration(package: &mut Package, policy: &str, ty: Value) -> Value {
         use serde_json::json;
@@ -754,8 +750,13 @@ mod tests {
 
     #[test]
     fn target_abi_identifies_the_registered_targets() {
-        assert_eq!(target_abi(native::LINUX_X86_64), LINUX_X86_64_C_ABI);
-        assert_eq!(target_abi(native::MACOS_AARCH64), MACOS_AARCH64_C_ABI);
+        for (target, abi) in [(native::LINUX_X86_64, LINUX_X86_64_C_ABI),
+                              (native::MACOS_AARCH64, MACOS_AARCH64_C_ABI)] {
+            let selected = TargetAbiProfile::for_native_target(target).unwrap();
+            assert_eq!(selected.abi, abi);
+            assert_eq!(selected.version, 1);
+        }
+        assert!(TargetAbiProfile::for_native_target(("i686", "linux")).is_err());
     }
 
     /// The unified build consumes the recorded foreign contract rules of the

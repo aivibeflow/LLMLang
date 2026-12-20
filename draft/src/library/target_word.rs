@@ -1,6 +1,10 @@
 //! Detached ADR-080 checks. These types cannot reach the normal scalar parser or SPG loader.
 
-use crate::{invalid, structure_layout::TargetAbiProfile, Result, LINUX_X86_64_C_ABI};
+use crate::{
+    invalid,
+    structure_layout::{AbiWordWidth as Width, TargetAbiProfile},
+    Result,
+};
 use serde::{Deserialize, Serialize};
 
 const LINUX_I686_SYSV: &str = "linux-i686-sysv";
@@ -9,21 +13,6 @@ const LINUX_I686_SYSV: &str = "linux-i686-sysv";
 enum WordInteger {
     IWord,
     UWord,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Width {
-    Bits32,
-    Bits64,
-}
-
-impl Width {
-    fn bits(self) -> u32 {
-        match self {
-            Self::Bits32 => 32,
-            Self::Bits64 => 64,
-        }
-    }
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -45,19 +34,16 @@ struct ResolvedWord {
 impl WordInteger {
     /// Resolve the exact ABI registry entry before asking for a layout or bound.
     fn resolve(self, abi: &TargetAbiProfile) -> Result<ResolvedWord> {
-        let (width, alignment_bytes) = match (abi.abi.as_str(), abi.version) {
-            (LINUX_I686_SYSV, 1) => (Width::Bits32, 4),
-            (LINUX_X86_64_C_ABI, 1) => (Width::Bits64, 8),
-            _ => return Err(invalid("target ABI has no supported word integer width")),
-        };
+        let layout = abi.word_layout()?;
+        let width = layout.width;
         let word_bits = width.bits();
         Ok(ResolvedWord {
             inputs: WordInputs {
                 integer: self,
                 target_abi_profile: abi.clone(),
                 word_bits,
-                size_bytes: word_bits / 8,
-                alignment_bytes,
+                size_bytes: layout.size_bytes(),
+                alignment_bytes: layout.alignment_bytes,
             },
             width,
         })
@@ -100,6 +86,7 @@ impl ResolvedWord {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::LINUX_X86_64_C_ABI;
     use serde_json::{json, Value};
 
     fn profile(abi: &str, version: u64) -> TargetAbiProfile {
