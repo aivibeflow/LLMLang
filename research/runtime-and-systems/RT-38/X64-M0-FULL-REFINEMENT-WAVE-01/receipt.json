@@ -39,7 +39,7 @@
   ],
   "launcher_exit": null,
   "raw_sha256": {
-    "replay.log": "fe1ac5024004eddd4faf08a48e83689aaa8281ea0b7d47bf3eaadf783fa9f02b",
+    "replay.log": "e74356f5b148dbbca773daf641acb0c583a5f405eb0d6ab77cec02fcd51674e6",
     "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
     "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
     "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
@@ -344,7 +344,9 @@
       "build_finishes": [],
       "build_starts": [],
       "completed_theories": [
-        "AsmRefine.ArchSetup"
+        "AsmRefine.ArchSetup",
+        "AsmRefine.CommonOps",
+        "AsmRefine.GlobalsSwap"
       ],
       "disposition": "theories processed through another session",
       "failure_markers": []
@@ -445,6 +447,8 @@
       "build_starts": [],
       "completed_theories": [
         "ExecSpec.Kernel_Config",
+        "ExecSpec.MachineTypes",
+        "ExecSpec.Platform",
         "ExecSpec.Setup_Locale"
       ],
       "disposition": "theories processed through another session",
@@ -489,7 +493,9 @@
         "Lib.Eval_Bool",
         "Lib.Extract_Conjunct",
         "Lib.Find_Names",
+        "Lib.HaskellLib_H",
         "Lib.Insulin",
+        "Lib.Lib",
         "Lib.Locale_Abbrev",
         "Lib.ML_Goal",
         "Lib.Match_Abbreviation",

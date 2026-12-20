@@ -191,3 +191,26 @@ and theorem-object coverage remain pending.
 [C input and UMM identities](c-input-coverage.json) ·
 [Generated inputs](generated-c-inputs-checkpoint.log) ·
 [Live progress checkpoint](replay.log)
+
+## CKernel session-manager path diagnostic
+
+The fourth invocation reached `CKernel.Kernel_C`. Isabelle's Scala
+session manager reported a missing source entry with a literal
+`$L4V_ARCH` path. The Poly/ML prover remained active and the launcher
+had yet to report a CKernel verdict. The diagnostic concerns the
+Scala source-blob lookup for a loaded theory. It is not a theorem
+failure or a session-completion receipt.
+[Fourth-attempt transcript](replay.log)
+
+A separate read-only probe on the same workbench shows that
+`File.symbolic_path` produces different source keys for the literal
+architecture variable path and its expanded X64 path, even though
+the paths read identical C bytes. Registering the existing X64
+generated-input directory as an Isabelle symbolic directory makes
+the two keys identical while preserving the input bytes. The probe
+does not alter the active proof process or the checkout. Applicability
+of the alias to a new full CKernel build awaits an executed result.
+[Scala probe](c-file-symbolic-probe.scala) ·
+[Unregistered directory result](c-file-symbolic-probe-none.log) ·
+[Registered directory result](c-file-symbolic-probe-alias.log) ·
+[Isolated probe settings](c-file-symbolic-probe-isabelle-settings)

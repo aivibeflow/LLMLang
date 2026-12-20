@@ -675,3 +675,17 @@ CKernel: theory Lib.Sorted_Addrs
 CKernel: theory Lib.More_Numeral_Type 100% (2.777s cumulated time)
 CKernel: theory Lib.Lib
 CKernel: theory Lib.Sorted_Addrs 100% (2.328s cumulated time)
+CKernel: theory AsmRefine.GlobalsSwap
+CKernel: theory Lib.Lib 100% (15.465s cumulated time)
+CKernel: theory AsmRefine.CommonOps
+CKernel: theory ExecSpec.Platform
+CKernel: theory AsmRefine.GlobalsSwap 100% (14.823s cumulated time)
+CKernel: theory AsmRefine.CommonOps 100% (0.907s cumulated time)
+CKernel: theory Lib.HaskellLib_H
+CKernel: theory ExecSpec.Platform 100% (2.137s cumulated time)
+CKernel: theory ExecSpec.MachineTypes
+CKernel: theory Lib.HaskellLib_H 100% (4.399s cumulated time)
+CKernel: theory CKernel.Kernel_C
+*** Consumer thread failure: "Isabelle.Session.manager"
+*** Missing session sources entry "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/build/$L4V_ARCH/kernel_all.c_pp"
+CKernel: theory ExecSpec.MachineTypes 100% (33.559s cumulated time)
