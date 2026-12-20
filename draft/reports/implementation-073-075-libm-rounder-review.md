@@ -124,3 +124,22 @@ Normal package emission and canonical body identity remain open.
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
   --lib archived_float_refusals -- --nocapture
 ```
+
+## Checked tie-branch conversion domain
+
+The [archive branch check](../src/server/libm_round_tie_branch.rs) reopens
+the F32 and F64 bodies and their exact portable signatures, compatibility
+edges, and selected truncation, absolute value and bitcast providers. It
+matches the complete short-circuit expression and the immutable source of
+the signed conversion. Under IEEE value semantics on the returning local
+operations, the exponent partition excludes nonfinite input and the large
+finite inputs whose distance is zero. The remaining exponents yield a
+truncated integer with magnitude below `2^23` for F32 or `2^52` for F64.
+The signed conversion is therefore value-preserving whenever evaluation
+reaches it on these exact archived branches.
+
+The checks reject 32 source, provider or compatibility mutations and
+compare 48 boundary observations. The source match and exponent argument
+support the branch-local range. The finite observations cover selected
+edge cases independently. Canonical conversion encoding and ordinary
+native correspondence remain open.

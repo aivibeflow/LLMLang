@@ -5,6 +5,10 @@ use super::*;
 use quote::{format_ident, quote, ToTokens};
 use syn::{parse_quote, visit_mut::VisitMut as _, Block, Expr, ItemFn};
 
+mod archived_round_tie_branch {
+    include!("libm_round_tie_branch.rs");
+}
+
 const SQRT: &str = "077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a";
 const NARROW: &str = "35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c";
 const WIDEN: &str = "9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a";
