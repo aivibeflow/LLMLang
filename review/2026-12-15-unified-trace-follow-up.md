@@ -382,3 +382,41 @@ mapping each still-open normative route to its actual final implementation
 and exact evidence, including the remaining named writers, replay input
 matrix, target support and applicable release conversion. Mermaid
 rendering was not checked.
+
+## Three archived framing call arguments
+
+An independent U018 check at
+[`73269cf80794a29bd0b19b5ce92886d35e3b8576`](https://github.com/aivibeflow/LLMLang/commit/73269cf80794a29bd0b19b5ce92886d35e3b8576)
+reopens the archived source and exact callee prototypes for three
+`expected a complete byte view or Usize input` refusals. Positions
+are one-based within the stored canonical bodies. The caller and
+callee prefixes below are expanded in the reproduction test. [Archive](../draft/packages/bootstrap_spg_framing/functions.json)
+· [Coverage snapshot](../draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
+· [Focused checks](../draft/build/library/tests/framing_borrowed_arguments.rs)
+
+| Caller and position | Exact callee and first argument | Second argument |
+| --- | --- | --- |
+| `b2879250…` at 9:154 | `d16444f4…`, identifier check with `&name[prefix..]` | `stdlib_enum` Bool binding |
+| `dcba8f54…` at 17:161 | `fec6b6e4…`, declaration renderer with `&record[start..end]` | `link` shared binding |
+| `fec6b6e4…` at 9:154 | `d16444f4…`, first identifier check with `&name[7..]` | Literal `true` |
+
+The callable source fallback refuses each inline range. The separate
+canonical checker accepts its typed USize bounds inside a length
+expression and rejects a signed I32 start. Each exact direct call
+accepts a whole shared binding and independently refuses the inline
+range with `invalid direct byte input or borrow`. [Callable source gate](../draft/src/server/callable_source/borrowed.rs)
+· [Canonical call gate](../draft/src/library/canonical_ast/direct_call.rs)
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml \
+  --test framing_borrowed_arguments
+```
+
+The next comparison must extend both pin- and role-specific checks
+to the two suffix sites and the bounded declaration window. The
+identifier source reader also needs to preserve the exact Bool
+binding at `b2879250…`, since its current rule requires a literal.
+Keep evaluation inside the original guards and verify the actual byte
+ranges and selected providers. The complete historical and ordinary
+body projections still need to agree before any inventory row can
+change.
