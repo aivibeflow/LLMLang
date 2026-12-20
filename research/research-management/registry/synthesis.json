@@ -41,7 +41,8 @@
         "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md",
         "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md",
         "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md",
-        "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md"
+        "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md",
+        "r8": "research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md"
       },
       "criteria": [
         {
@@ -62,7 +63,8 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

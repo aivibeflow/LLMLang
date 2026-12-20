@@ -4112,6 +4112,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 Stored callee obligation and issuer evidence boundary](research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md)
   - [Contract and termination from a published acyclic scalar SPG](research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md)
   - [RT-32 — An exact stored callee across ordinary checker changes](research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md)
+  - [RT-32 — live maintained proof-issuer surface across storage modes](research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
@@ -4727,6 +4728,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Compatible evidence joins across matched backend modes](research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md)
   - [Descriptor replacement across ownership and target profiles](research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md)
   - [Descriptor transfer through an ordinary LLMLang owner](research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md)
+  - [Checked read composition: arithmetic, effects, ownership and logical quota](research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md)
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)

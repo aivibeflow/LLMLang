@@ -205,7 +205,8 @@
         "r4": "research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md",
         "r5": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md",
         "r6": "research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md",
-        "r7": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md"
+        "r7": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md",
+        "r8": "research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -233,7 +234,8 @@
           "status": "open",
           "evidence": [
             "r5",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

@@ -1,0 +1,30 @@
+{
+  "draft/src/server/proof_certificates.rs": [
+    "9091cffb3b95f82329d07869b5fcc2792fab2b4c",
+    "9091cffb3b95f82329d07869b5fcc2792fab2b4c"
+  ],
+  "draft/build/server/mcp_client.py": [
+    "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "20ad926eba8c954516a2fbbe627df5b22d938dd0"
+  ],
+  "draft/src/library/verification_certificate.rs": [
+    "d98bc29a03bd93c0e6686bb51eedc3c7d467f661",
+    "d98bc29a03bd93c0e6686bb51eedc3c7d467f661"
+  ],
+  "draft/src/server/verification_runs.rs": [
+    "ace29cf5109aae6466b8ae8bc00634006ecced48",
+    "ace29cf5109aae6466b8ae8bc00634006ecced48"
+  ],
+  "draft/src/server/main.rs": [
+    "d28c5fd282378037daa6f7dcae5c6346a2235160",
+    "d28c5fd282378037daa6f7dcae5c6346a2235160"
+  ],
+  "draft/build/server/Cargo.lock": [
+    "afa57b127593dbc905698fa6986099fac0578f43",
+    "afa57b127593dbc905698fa6986099fac0578f43"
+  ],
+  "draft/src/server/state_solver.rs": [
+    "6ad6f030e80b712d82a2c5b9d834445e82caf092",
+    "6ad6f030e80b712d82a2c5b9d834445e82caf092"
+  ]
+}
