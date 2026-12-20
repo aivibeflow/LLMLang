@@ -1,0 +1,634 @@
+{
+  "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "urls": {
+    "https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/49629777508/artifacts": [
+      {
+        "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+        "block_start_line": 44,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md"
+      }
+    ],
+    "https://api.github.com/repos/aivibeflow/LLMLang/actions/runs/50543767009/artifacts": [
+      {
+        "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+        "block_start_line": 44,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md"
+      }
+    ],
+    "https://api.github.com/repos/aivibeflow/LLMLang/commits/f7848a551848d90c0a0545075fd34c8a88347fbc/check-runs": [
+      {
+        "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md"
+      }
+    ],
+    "https://api.github.com/repos/aivibeflow/LLMLang/rules/branches/main": [
+      {
+        "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md"
+      }
+    ],
+    "https://creativecommons.org/licenses/by/4.0/": [
+      {
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "block_start_line": 9,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md"
+      }
+    ],
+    "https://docs.rs/nanoda_lib/0.4.17/nanoda_lib/": [
+      {
+        "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+        "block_start_line": 31,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md"
+      }
+    ],
+    "https://github.com/NixOS/nixpkgs/blob/b6018f87da91d19d0ab4cf979885689b469cdd41/pkgs/by-name/ve/verit/package.nix": [
+      {
+        "blob": "2e9193a79c31a678b1f36714626fbabfb3e8ca43",
+        "block_start_line": 26,
+        "fragment": "L39",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-EXIT-REVIEW.md"
+      },
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 11,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/FixedSizeBitVectors.smt2": [
+      {
+        "blob": "b0273f2c6f59707d55c2d308edb5f8d121f5ce15",
+        "block_start_line": 40,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md"
+      }
+    ],
+    "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/Theories/Ints.smt2": [
+      {
+        "blob": "b0273f2c6f59707d55c2d308edb5f8d121f5ce15",
+        "block_start_line": 40,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md"
+      }
+    ],
+    "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/benchmarks.shtml": [
+      {
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md"
+      }
+    ],
+    "https://github.com/SMT-LIB/SMT-LIB.github.io/blob/800f6432de3a1ffe50c6f970d858bba4ae4dddaa/logics-all.shtml": [
+      {
+        "blob": "b0273f2c6f59707d55c2d308edb5f8d121f5ce15",
+        "block_start_line": 40,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-INITIAL-RESEARCH-READINESS.md"
+      }
+    ],
+    "https://github.com/SMT-LIB/benchmark-submission-2022/tree/81a39628827f61fbd74c6f3e67feb5c1b740d2f0/non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01": [
+      {
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/actions/runs/44185102839": [
+      {
+        "blob": "31b5c08ce6410c6a52c601ddf76f5ed40608feb6",
+        "block_start_line": 84,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/actions/runs/49629777508": [
+      {
+        "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+        "block_start_line": 15,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md"
+      },
+      {
+        "blob": "cdc3267df487ebc6399ca9844e75614d34004ecb",
+        "block_start_line": 17,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/actions/runs/50543767009": [
+      {
+        "blob": "dd9b4ced2669eb41b180e80acfd5a31a4d519e7e",
+        "block_start_line": 15,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CLEAN-CI-ACCEPTANCE.md"
+      },
+      {
+        "blob": "cdc3267df487ebc6399ca9844e75614d34004ecb",
+        "block_start_line": 17,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/1b131a3fe48c22c14acbe30be4007a3c86adeae5/research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md": [
+      {
+        "blob": "3e6adcdb45df672c0e8c6762b72042515edc3673",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/4e63e65768fc1eed2af67e199652d58c23005ab2/research/formal-verification/RT-33/SMT-ARRAY-FRAME-01/Frames.lean": [
+      {
+        "blob": "c2b8721fe838647aa90771dcbb6713db6fb66da3",
+        "block_start_line": 9,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/builtin.rs": [
+      {
+        "blob": "d5244843299ccb463a25fcdd850b53608b9d20d2",
+        "block_start_line": 37,
+        "fragment": "L1344",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/913e03e8319d1ef79e4f023215262eeb292a365b/draft/src/server/native_local_tasks.rs": [
+      {
+        "blob": "d5244843299ccb463a25fcdd850b53608b9d20d2",
+        "block_start_line": 37,
+        "fragment": "L5270",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/9681fe4440fd0113485a8b3e98f682af66f91681/research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean": [
+      {
+        "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/a2bdd53425e67d6108182174f5cc1df7461d1a8b/draft/src/server/native_local_tasks.rs": [
+      {
+        "blob": "580461fb9b05e2f5bd13cd661186940fea3b7071",
+        "block_start_line": 56,
+        "fragment": "L5348",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/RFC.md": [
+      {
+        "blob": "85303a1208884bc8968a143474f8401bbc89516d",
+        "block_start_line": 136,
+        "fragment": "L2904-L2967",
+        "kind": "link",
+        "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/draft/adr/082-native-verification-ir-and-vcg.md": [
+      {
+        "blob": "85303a1208884bc8968a143474f8401bbc89516d",
+        "block_start_line": 136,
+        "fragment": "L29-L40",
+        "kind": "link",
+        "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/a8e39b3b93aea8b4dde7aded2c316946b741ad01/research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md": [
+      {
+        "blob": "ea39212fc66a78117c6eec5419d0b7773196db92",
+        "block_start_line": 37,
+        "fragment": "L35",
+        "kind": "link",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/boogie_verify.rs": [
+      {
+        "blob": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c",
+        "block_start_line": 40,
+        "fragment": "L18",
+        "kind": "link",
+        "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/ac1434d2406977a774de23f6625cddfa1461dbd8/draft/src/server/lib.rs": [
+      {
+        "blob": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c",
+        "block_start_line": 38,
+        "fragment": "L3199",
+        "kind": "link",
+        "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/ed47c9fde55b0fa52cc119adaf37ef195a5fb6af/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01/propagate.llmlang": [
+      {
+        "blob": "c5cd0df0b86d02fc2d71b15e3686dd70106e9cd6",
+        "block_start_line": 18,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/f25984aa44fd6294f31c4b1700fb23e963d99f24/draft/src/server/lib.rs": [
+      {
+        "blob": "3e2ad902d2ca09fdd86642b150e08be6cc87cfc0",
+        "block_start_line": 37,
+        "fragment": "L430",
+        "kind": "link",
+        "path": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-07": [
+      {
+        "blob": "c47a185db751fb9a13eb8a45918b6fd17cc7f9da",
+        "block_start_line": 66,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-MASK-01": [
+      {
+        "blob": "f164dbd5c9f649dc200a845f7484e116723dfd05",
+        "block_start_line": 43,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-MASK.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01": [
+      {
+        "blob": "aa61af97c7a2b302964c7a628920e51aa647a472",
+        "block_start_line": 35,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/tree/e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c/research/language-design/RT-01": [
+      {
+        "blob": "dfa209598c75fa9e18d27e171c53f2981c080291",
+        "block_start_line": 73,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md"
+      }
+    ],
+    "https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/README.md": [
+      {
+        "blob": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+        "block_start_line": 42,
+        "fragment": "http11-rest-api",
+        "kind": "link",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md"
+      }
+    ],
+    "https://github.com/buchgr/bazel-remote/blob/7586516bfab045373eeece55048e441976fc8a27/server/http.go": [
+      {
+        "blob": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+        "block_start_line": 42,
+        "fragment": "L500",
+        "kind": "link",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md"
+      }
+    ],
+    "https://github.com/buchgr/bazel-remote/releases/tag/v2.6.4": [
+      {
+        "blob": "3f22893efe7895a5d8630ff882e120c1d38d56a8",
+        "block_start_line": 48,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md"
+      }
+    ],
+    "https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/Dockerfile": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 12,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/cvc5/artifact-cav25-lean/blob/9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d/README.md": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 12,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst": [
+      {
+        "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "block_start_line": 28,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+      }
+    ],
+    "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst": [
+      {
+        "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "block_start_line": 28,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+      }
+    ],
+    "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst": [
+      {
+        "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "block_start_line": 28,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+      }
+    ],
+    "https://github.com/gentoo/gentoo/blob/8062e93446abf76ba3f568e61bbc5f77bf4be2b1/sci-mathematics/verit/Manifest": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 11,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml": [
+      {
+        "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "block_start_line": 30,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+      },
+      {
+        "blob": "20c0b45a12d23791fb154bf8ed77c52714960321",
+        "block_start_line": 31,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/research-management/RT-00/RT-00-VERIFICATION-CITATION-DELTA.md"
+      }
+    ],
+    "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/components.shasum": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 10,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 10,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/etc/settings": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 10,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/isabelle-prover/mirror-isabelle/blob/832915b8f33b2f0f7f9e42da16735068a75e99dc/src/Pure/Admin/component_verit.scala": [
+      {
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "block_start_line": 9,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md"
+      }
+    ],
+    "https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/LeanChecker.lean": [
+      {
+        "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+        "block_start_line": 29,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md"
+      }
+    ],
+    "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/index.md": [
+      {
+        "blob": "21efe8e3cc7c1ee9d7d8c4d0eef3ee86a6785f4e",
+        "block_start_line": 11,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md"
+      }
+    ],
+    "https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy": [
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 21,
+        "fragment": "L71-L81",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 21,
+        "fragment": "L23-L47",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+        "block_start_line": 19,
+        "fragment": "L71-L81",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md"
+      },
+      {
+        "blob": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+        "block_start_line": 21,
+        "fragment": "L71-L81",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md"
+      }
+    ],
+    "https://github.com/seL4/l4v/blob/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs": [
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 21,
+        "fragment": "L409-L424",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 21,
+        "fragment": "L106-L114",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+        "block_start_line": 19,
+        "fragment": "L382-L424",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md"
+      },
+      {
+        "blob": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+        "block_start_line": 21,
+        "fragment": "L409-L424",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md"
+      }
+    ],
+    "https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h": [
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 23,
+        "fragment": "L151-L161",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 23,
+        "fragment": "L39-L53",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+        "block_start_line": 20,
+        "fragment": "L19-L75",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md"
+      }
+    ],
+    "https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/arch/x86/machine/fpu.c": [
+      {
+        "blob": "c739de657a9c20107619d93cc37d315a21c0dadd",
+        "block_start_line": 36,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md"
+      }
+    ],
+    "https://github.com/seL4/seL4/blob/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c": [
+      {
+        "blob": "c2ad4cbb9e6b779f7be3eed168d58467e54224d2",
+        "block_start_line": 23,
+        "fragment": "L435-L460",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+      },
+      {
+        "blob": "9e314ea534e5407af4b71f5726ceb1f7802f47a2",
+        "block_start_line": 20,
+        "fragment": "L435-L457",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md"
+      },
+      {
+        "blob": "81fe1527b5eb1cfed690fa6a8bf2575abbed3abb",
+        "block_start_line": 21,
+        "fragment": "L435-L460",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md"
+      }
+    ],
+    "https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md": [
+      {
+        "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "block_start_line": 27,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md"
+      }
+    ],
+    "https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/mod.rs": [
+      {
+        "blob": "fb63fb41c36c314342de4a572ceb3c3bb22b29e7",
+        "block_start_line": 24,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-ALETHE-SUBPROOF-SCOPE.md"
+      }
+    ],
+    "https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/src/checker/rules/subproof.rs": [
+      {
+        "blob": "fb63fb41c36c314342de4a572ceb3c3bb22b29e7",
+        "block_start_line": 24,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-ALETHE-SUBPROOF-SCOPE.md"
+      }
+    ],
+    "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/tools/tools.json": [
+      {
+        "blob": "7a353647fe7a56a35677bbe9cf7456722d3bd79a",
+        "block_start_line": 120,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md"
+      }
+    ],
+    "https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239": [
+      {
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md"
+      }
+    ],
+    "https://zenodo.org/communities/smt-lib": [
+      {
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "block_start_line": 7,
+        "fragment": "",
+        "kind": "link",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md"
+      }
+    ]
+  }
+}
