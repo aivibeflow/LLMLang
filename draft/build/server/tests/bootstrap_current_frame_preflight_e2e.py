@@ -165,13 +165,16 @@ def check_append(report, interface, publication):
     return append["query_hash"]
 
 
-def expect_refusal(client, workspace, key, source, message, *, code="ValidationFailed"):
+def expect_refusal(client, workspace, key, source, message, *, code="ValidationFailed", functions=None):
     """Require an atomic authoring refusal and return the scoped diagnostic."""
     address = {"workspace_id": workspace["workspace_id"]}
     before = client.call("inspect_workspace", address)
     raw_before = client.call("inspect_spg", {**address, "mode": "raw"})["tables"]
-    assert before["revision"] == workspace["revision"] and not before["exports"]
-    assert not raw_before["functions"] and not raw_before["bindings"]
+    assert before["revision"] == workspace["revision"]
+    if functions is None:
+        assert not before["exports"] and not raw_before["functions"] and not raw_before["bindings"]
+    else:
+        assert raw_before["functions"] == functions
     error = apply(client, workspace, key, [{
         "op": "put_function", "id": "run_frame", "signature": "() -> U8",
         "canonical_body": source, "provided_contract": EMPTY, **TARGET,
@@ -280,6 +283,30 @@ def check_report(report, publication, interfaces, records, tables):
     return evidence["query_hash"], windows["query_hash"], ownership["query_hash"]
 
 
+def stage_frame_dependencies(client, workspace, tables, publication, source, *, functions=None):
+    """Retain the exact local call declarations, including a missing-write control."""
+    workspace, records = retain_types(client, workspace, tables)
+    workspace, interfaces, write = retain_interfaces(client, workspace, tables)
+    assert expect_refusal(client, workspace, "missing-write", source,
+                          "requires the exact stdlib.io.write_all prototype",
+                          code="InvalidArguments", functions=functions) is None
+    workspace = apply(client, workspace, "retained-write", [write])
+    assert workspace["identities"] == {"write_all": interfaces[IO[-1]]["interfaceHash"]}
+    workspace, append = retain_append(client, workspace, tables, publication)
+    return workspace, interfaces, records, append
+
+
+def check_staged_frame(client, workspace, tables, publication, source, interfaces, records, append, *, functions=None):
+    """Require the verified-preflight refusal and check the conditional evidence."""
+    report = expect_refusal(
+        client, workspace, "exact-archived-frame", source,
+        "requires verified resource transfer, cleanup and validator/renderer providers",
+        functions=functions,
+    )
+    query = check_report(report, publication, interfaces, records, tables)
+    return (*query, check_append(report, append, publication))
+
+
 def check_backend(server, directory, backend, root, receipt, source):
     """Stage the dependency before checking the exact archived frame and its negative controls."""
     with session(server, directory, backend) as client:
@@ -289,20 +316,10 @@ def check_backend(server, directory, backend, root, receipt, source):
             "op": "put_import", "library": "stdlib", "type": "native_package",
             "version": publication["version_hash"],
         }])
-        workspace, records = retain_types(client, workspace, tables)
-        workspace, interfaces, write = retain_interfaces(client, workspace, tables)
-        assert expect_refusal(client, workspace, "missing-write", source,
-                              "requires the exact stdlib.io.write_all prototype", code="InvalidArguments") is None
-
-        workspace = apply(client, workspace, "retained-write", [write])
-        assert workspace["identities"] == {"write_all": interfaces[IO[-1]]["interfaceHash"]}
-        workspace, append = retain_append(client, workspace, tables, publication)
-        report = expect_refusal(
-            client, workspace, "exact-archived-frame", source,
-            "requires verified resource transfer, cleanup and validator/renderer providers",
+        workspace, interfaces, records, append = stage_frame_dependencies(
+            client, workspace, tables, publication, source,
         )
-        query = check_report(report, publication, interfaces, records, tables)
-        append_query = check_append(report, append, publication)
+        query = check_staged_frame(client, workspace, tables, publication, source, interfaces, records, append)
         for name, old, new, message in [
             ("changed-loop", "used == limit", "used < limit",
              "preserve exclusive bounds, progress and outcome order"),
@@ -322,9 +339,9 @@ def check_backend(server, directory, backend, root, receipt, source):
                               "frame ownership requires distinct lexical input and output owners") is None
         print(f"{backend}: exact run_frame refused, I/O query {query[0]}, window query {query[1]}, "
               f"ownership query {query[2]}, six controls unchanged")
-        if append_query is not None:
-            print(f"{backend}: combined stdlib append query {append_query}")
-        return (*query, append_query)
+        if query[3] is not None:
+            print(f"{backend}: combined stdlib append query {query[3]}")
+        return query
 
 
 def main():

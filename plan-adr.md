@@ -3160,6 +3160,14 @@ Both stores retain the frame refusal and report the missing local
 validator and renderer implementations. The I/O-only fixture still
 reports the append prerequisite as unresolved.
 
+The [cold 26-row frame preflight](draft/build/server/tests/bootstrap_first_block_frame_preflight_e2e.py)
+restores the expanded compiler owner against the exact combined stdlib.
+File and SQLite reproduce all four conditional I/O, ownership, window
+and append query identities. The tests check atomic refusals for missing
+stdin and write declarations, the archived frame with missing full
+validator and renderer providers, and a changed paired-window bound.
+The published 26-row selection remains intact after every proposal.
+
 The four-export stdio fixture also republishes against this exact
 combined stdlib and replays all four calls at O0 and O3 in both cold
 stores. Its exports and VersionHash `f70491ea…` are unchanged. Its
