@@ -1,0 +1,26 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T15-SEALED-PROMOTION-01",
+  "baseline": "8f7fe56767b91dffef5e8f0bce14077658cb0ad2",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can each registered T15 change be distinguished at an honest branch witness while a real unique or tied winner survives native enum selection, stock admission, persistent-in-session stored decision and immutable exact replay?",
+  "starters": ["unique_winner", "tied_offers"],
+  "axes": [
+    {"name": "coupon_eligibility", "rule": "Raise the Bonus coupon minimum gross. Exclusive and Base remain unchanged."},
+    {"name": "priority", "rule": "Bonus wins equality against Exclusive. Strictly stronger offers still win regardless of priority."},
+    {"name": "stacking", "rule": "Bonus can add the base rebate only for members. For nonmembers Bonus is a flat offer, with the separately eligible Base retained in the competition."},
+    {"name": "amount_cap", "rule": "Cap each eligible offer before selection, including Base as an offer. Compare capped amounts, retain the original tie order and store the selected amount."},
+    {"name": "membership_exclusion", "rule": "Require membership for the Bonus offer. The member Base calculation and the independent Exclusive option remain unchanged."}
+  ],
+  "scope": "Ten custodian-only changed-policy cases. The basket anchor is genuinely unique or tied at the maximum before tie-break, with a real repeated-line native stock hold. A separate positive/negative direct probe in each case reaches the changed policy branch even when an anchor cannot distinguish that policy, especially unique-winner priority. Case growth differs by selected policy and private catalog, not by claiming unknown points in the complete earlier public gross grid.",
+  "checks": [
+    "Freeze all organizer manifests and salted commitments before native execution. Keep rendered source, native receipts and per-case rows inside restricted storage.",
+    "Author the actual closed three-way enum and exact wrapper call in ordinary Toolchain packages. Decode tag and amount from native C observation; verify stored function identity, publication evidence class and exact native stock pins separately.",
+    "For each case compare all direct probe tag/amount pairs to an independent ordered offer table, require the intended tie multiplicity at the basket anchor, and distinguish a one-rule omission at a registered probe.",
+    "Execute fresh actual native stock admission, exact normalized retry, changed flag at the same key, legacy false default equivalence, a same-net inert-flag conflict, and a shortage that calls neither the native chooser nor stock mutation. Check complete held/sold/available stocks, stored reason/amount/net and ordered first request journal.",
+    "Compare matching whole observations at O0 and O3 and retain unsupported enum proof boundaries. Finite host execution is separate from general state, subtype or tagged result proof."
+  ],
+  "falsifier": "A tie label or amount differs, intended comparator omissions have no witness, a duplicate or shortage reexecutes native work, stored quote/reason or ordered payload changes, optimization disagrees, or private details enter public files."
+}

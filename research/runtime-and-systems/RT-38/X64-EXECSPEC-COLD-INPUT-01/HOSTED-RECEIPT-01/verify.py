@@ -47,14 +47,15 @@ def git(*args):
     return subprocess.check_output(["git", "-C", ROOT, *args])
 
 
-def git_subjects():
-    workflow = POLICY["workflow"]
+def git_subjects(policy=POLICY, additional_subjects=()):
+    workflow = policy["workflow"]
     stem = STUDY.relative_to(ROOT)
     paths = [workflow, *(str(stem / name) for name in (
         "pr-1090.request", "require-request.py", "prepare-hosted.sh", "prepare.py",
         "option-audit.py", "run-hosted.sh", "session.sh",
     ))]
-    head = POLICY["head"]
+    paths.extend(str(stem / name) for name in additional_subjects)
+    head = policy["head"]
     identities = {}
     for path in paths:
         spec = f"{head}:{path}"
@@ -77,19 +78,19 @@ def git_subjects():
     return identities
 
 
-def run_and_job(run, job):
-    head = POLICY["head"]
-    require(run["id"] == POLICY["run"] and run["run_attempt"] == POLICY["attempt"]
+def run_and_job(run, job, policy=POLICY):
+    head = policy["head"]
+    require(run["id"] == policy["run"] and run["run_attempt"] == policy["attempt"]
             and run["head_sha"] == head and run["event"] == "pull_request"
-            and run["path"] == POLICY["workflow"], "unexpected Actions workflow or run identity")
+            and run["path"] == policy["workflow"], "unexpected Actions workflow or run identity")
     repo = run["repository"]
-    require(repo["full_name"] == run["head_repository"]["full_name"] == POLICY["repository"],
+    require(repo["full_name"] == run["head_repository"]["full_name"] == policy["repository"],
             "unexpected run repository")
-    pr, = [row for row in run["pull_requests"] if row["number"] == POLICY["pull_request"]]
+    pr, = [row for row in run["pull_requests"] if row["number"] == policy["pull_request"]]
     require(pr["head"]["repo"]["id"] == pr["base"]["repo"]["id"] == repo["id"]
             and pr["base"]["ref"] == "main" and pr["head"]["ref"] == run["head_branch"],
             "unexpected pull request relation")
-    require(job["id"] == POLICY["job"] and job["run_id"] == run["id"]
+    require(job["id"] == policy["job"] and job["run_id"] == run["id"]
             and job["head_sha"] == head and job["run_attempt"] == run["run_attempt"]
             and job["name"] == "cold-execspec" and "ubuntu-24.04" in job["labels"]
             and job["runner_group_name"] == "GitHub Actions", "unexpected exact hosted job")

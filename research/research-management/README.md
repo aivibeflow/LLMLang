@@ -2,6 +2,7 @@
 
 - [Typed descriptor comparison](planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) links ordinary source-owner consumption, native table outcomes and cross-profile limitations.
 - [Rt-07 adjacency audit](RT-00/RT-00-RT07-ADJACENCY.md) rechecks seventeen exact historical relationships and refines the Logos proof-availability boundary.
+- [RT-05 adjacency audit](RT-00/RT-00-RT05-ADJACENCY.md) independently checks eleven remaining relationships with finite, byte-level and source proof observations.
 - [RT-13 remaining adjacency audit](RT-00/RT-00-RT13-ADJACENCY.md) rechecks twelve scoped historical relations while separating process timing, proof provenance and exact finite numeric workloads.
 - [RT-28 migration claim audit](RT-00/RT-00-RT28-CLAIM-AUDIT.md) reviews twenty claims in six reports and replays native observations with an independent C caller.
 - [RT-20 migration claim audit](RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md) joins 23 source-bound claim units in six reports with exact maintained inputs and independently rederived call, state and commit observations.

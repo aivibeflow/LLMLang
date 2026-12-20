@@ -93,7 +93,10 @@ own bundle and HOL heap identities and disk accounting. The later [hosted provis
 qualifies setup and two strict control proofs on one runner. Docker
 root free bytes changed from 94,523,523,072 to 90,650,238,976 across
 that setup. These are before-and-after observations. Peak resources
-for pulling the image and running release sessions remain unmeasured.
+for pulling the image and running the complete release stack remain
+unmeasured. The [cold ExecSpec retry](X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
+now measures the selected ExecSpec portion, with container peak memory
+of 11,016,855,552 bytes on the exact hosted run.
 
 ## Reproduction and remaining evidence
 

@@ -3806,6 +3806,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 cumulative corpus discrepancy ledger](research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md)
   - [RT-00 residual RT-13 evidence relationships](research/research-management/RT-00/RT-00-RT13-ADJACENCY.md)
   - [RT-00 residual RT-07 evidence relationships](research/research-management/RT-00/RT-00-RT07-ADJACENCY.md)
+  - [RT-00 residual public interface and typed identity relationships](research/research-management/RT-00/RT-00-RT05-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4122,6 +4123,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Generic vector-tail frame obligations and an exact consuming call](research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md)
   - [RT-33 — Ordered modular obligations across disjoint parent writes](research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md)
   - [RT-33 — Ordinary lazy split loop and separate rank checks](research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md)
+  - [Ordinary VCG obligations for repeated projected observations](research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4387,6 +4389,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 exact X64 ExecSpec cold-input qualification](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md)
   - [RT-38 first cold hosted ExecSpec attempt stopped at PDF generation](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md)
   - [RT-38 proof-only ExecSpec document retry](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md)
+  - [RT-38 exact hosted X64 ExecSpec retry succeeded](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4481,6 +4484,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 exact sensitivity of small paired trial designs](research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md)
   - [RT-01 archived evaluator provenance across staged releases](research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md)
   - [RT-01 pinned live pricing edits through the ordinary Toolchain](research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md)
+  - [RT-01 pinned live T03 and T04 provider and caller workflow](research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
@@ -4567,6 +4571,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T12 sealed preflight for durable recovery changes](research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md)
   - [T13 sealed preflight for concurrent reservation policies](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md)
   - [T14 sealed preflight for rolling pricing changes](research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md)
+  - [T15 sealed preflight for tagged promotion choices](research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

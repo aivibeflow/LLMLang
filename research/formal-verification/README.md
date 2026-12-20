@@ -142,6 +142,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
 - [Required FFI VCG migration replay](RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md) checks exact ordinary ABI outcomes and the owned C-string provider evidence refusal.
 - [State polarity and premise correspondence](RT-33/RT-33-SMT-STATE-POLARITY.md) compares exact ordinary checked evidence and counterexample models across two distinct source changes.
+- [Repeated staged observation](RT-33/RT-33-VCG-REPEATED-OBSERVATION.md) checks ordinary observation roles and refutes a changed intervening write.
 - [State certificate revision](RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md) compares genuine proof reuse, revision races and locally scoped stale refusals.
 - [Required scheduling VCG migration replay](RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks normal calls in three leaves and records the pinned-fiber auxiliary O3 deadline.
 - [F32 verifier-artifact reuse](RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md) compares fresh and reused proof roles across two real binaries with the same reported version.

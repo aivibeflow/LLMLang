@@ -12,6 +12,10 @@ its exact inputs and the observed PDF tool failure before ExecSpec.
 The [retry qualification](HOSTED-DOCUMENT-RETRY-01/REPORT.md) records
 the proof-preserving presentation change for the next request.
 
+The [verified retry](HOSTED-RETRY-RECEIPT-01/REPORT.md) completes the
+selected cold ExecSpec proof and preserves the measured resource
+profile and exact fresh heap identity.
+
 ## Activation
 
 The [separate workflow](../../../../.github/workflows/rt38-execspec-hosted.yml)

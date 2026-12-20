@@ -1,0 +1,64 @@
+{
+  "id": "PINNED-PROVIDER-WORKFLOW-01",
+  "study": "agent-workflow-pilot/c2-c3",
+  "baseline": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "server_source": "cb0d4a8fe10c58e0796f80296d5b7fb58d871dd8",
+  "question": "Do actual pinned model producer stages create correct private helper and public quote programs with the intended exact call in the original T03/T04 requirements and separately frozen held-outs? Do typed/text submission routes or one genuine verifier diagnostic change acceptance?",
+  "model": "TinyStories 15M official runner, same greedy Guidance and token limits across arms. One helper-field and one caller-field generation before any verifier/model feedback. At most one matched repair after the complete draft is frozen; context retained separately per producer stage. No human or higher reasoning setting.",
+  "arms": [
+    [
+      "semantic",
+      "generic"
+    ],
+    [
+      "semantic",
+      "witness"
+    ],
+    [
+      "text",
+      "generic"
+    ],
+    [
+      "text",
+      "witness"
+    ]
+  ],
+  "scope": "Exact original development requirement bodies, unchanged domain and separate public held-out parameter variants. Narrow field authoring, no full pre-existing project edit or agent-authored contracts. Do not pool denominators or cost across T03/T04, or use public development to claim sealed confirmation.",
+  "independent_checks": "Ordinary apply and verify both functions with independently rendered full helper and quote contracts. Verify exact resolved quote to helper implementation and required contract separately from results; reproduce native quotes and direct private helper through a separate ordinary probe publication. An inline body can be value-equivalent but must not pass. An early helper cap can escape public factorability but must fail the helper. Retain first-stage exact bytes, proof outcomes, source-confirmed diagnostic, selected tokens and timed attempts. Test known correct body native at every roster case and negative dead-helper and wrong-argument discriminators.",
+  "falsifiers": [
+    "An accepted unused helper or incorrect exact argument edge contradicts structure or native gates.",
+    "An accepted known wrong helper or quote contradicts the independently frozen contract.",
+    "Different prompts, shape options, public rules, initial model fields, or test budgets across matched arms invalidate the corresponding contrast."
+  ],
+  "controls": "Known correct independent direct/C ABI outcomes in both formats for all four cases. For T03 use a value-equivalent unused helper and a caller passing unit price; for original T04 use the seeded early-cap cutoff and nearest rounding. Run one independent raw capture, exact clocks separated. Full quote contract feasibility is a gate to claim full shape.",
+  "tools": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  },
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "packages": {
+    "guidance": "0.3.1",
+    "llguidance": "1.5.0",
+    "numpy": "2.5.5"
+  },
+  "seed": 37,
+  "pins": {
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/run.py": "a41e97f44193ed5b30057b38940fa17c63ded222",
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/protocol.json": "917ffdf1bc3d061a6263d1b240ee684018a6feea",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738",
+    "research/language-design/RT-01/PINNED-TOOLCHAIN-WORKFLOW-01/protocol.json": "d9bc44a1b3dce29e9d04746af626574486eb17a1",
+    "agent-test-tasks/examples/T03-extract-the-pricing-rule.md": "3c68164b6bd3f48160a569d36d1b5314b677332f",
+    "agent-test-tasks/examples/T04-capped-member-discount.md": "ee978dcfbcfb9c9bfb74c63a03ac9bbab69e8ee0",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/tests/mcp_test_daemon.py": "4b68c2161753df86654d1ebef69f3af75edb7511",
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "draft/build/server/run_timing.py": "23b5be202c13eec0c8976eced39481bab8caeab3"
+  }
+}

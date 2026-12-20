@@ -293,7 +293,8 @@
         "r4": "research/language-design/RT-01/RT-01-PAIRED-ANALYSIS-REPLAY.md",
         "r5": "research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md",
         "r6": "research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md",
-        "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md"
+        "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md",
+        "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md"
       },
       "criteria": [
         {
@@ -314,7 +315,8 @@
           "test": "Freeze model and reasoning settings, instructions, tools, baselines, budgets, checks and splits. Run matched agent trials with an isolated evaluator.",
           "status": "open",
           "evidence": [
-            "r7"
+            "r7",
+            "r8"
           ]
         },
         {
@@ -322,7 +324,8 @@
           "test": "Record sanitized traces, failures, paired uncertainty and cost per accepted edit. Retest one intervention on held-out variants before recommending it.",
           "status": "open",
           "evidence": [
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -443,7 +446,8 @@
         "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
         "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
         "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
-        "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md"
+        "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
+        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md"
       },
       "criteria": [
         {
@@ -536,7 +540,8 @@
             "r76",
             "r77",
             "r78",
-            "r79"
+            "r79",
+            "r80"
           ]
         },
         {
@@ -558,7 +563,8 @@
             "r76",
             "r77",
             "r78",
-            "r79"
+            "r79",
+            "r80"
           ]
         }
       ]

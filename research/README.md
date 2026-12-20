@@ -122,6 +122,16 @@ The [branch-local bound migration replay](toolchain-and-collaboration/RT-20/RT-2
 
 The [T14 sealed cutover preflight](language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md) checks ten prepared activation changes and distinguishes preserved historic replies from verified fresh quotes.
 
+The [RT-05 adjacency audit](research-management/RT-00/RT-00-RT05-ADJACENCY.md) checks eleven relationships, independently reconstructing finite and wire-level evidence.
+
+The [repeated staged observation study](formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md) checks distinct ordinary generated roles for two calls and separate staged state requirements.
+
+The [pinned provider workflow trial](language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md) covers original and revised T03/T04 helper and public quote tasks with exact ordinary and independent native checks.
+
+The [qualified cold ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) preserves strict hosted session results, observed resources and a fresh heap identity for exact X64 release inputs.
+
+The [T15 sealed promotion preflight](language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md) checks ten prepared variant cases and retains temporary custody and review limits.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

@@ -1,0 +1,872 @@
+{
+  "artifact": {
+    "bytes": 26401,
+    "digest": "sha256:ef70cd3cb36a8f7b285abcd6f5e8547cbd3661f32698baeff1ca2ab12ccdde59",
+    "id": 17353413593,
+    "members": {
+      "preparation-host.log": {
+        "bytes": 219,
+        "sha256": "14a7f649e71fc3ff8e2881848e99d110bc3070be384cce14d5fe695531acc1bf"
+      },
+      "prepared/generate.log": {
+        "bytes": 58161,
+        "sha256": "50d8114166818af719dfb4c81aa5aa780318526805a054c62ac898712b042527"
+      },
+      "prepared/preparation.json": {
+        "bytes": 16847,
+        "sha256": "f07ce31bb63356963f004f582148030a22298481fae7146656eb30d4c17ea59f"
+      },
+      "prepared/proof-inputs.sha256": {
+        "bytes": 7426,
+        "sha256": "df712b3571716f2da070d11a60a761a0fd6bfdc43e7f0f452dcf6a2a32a87438"
+      },
+      "proof/execspec.log": {
+        "bytes": 29526,
+        "sha256": "6bc55c69692a4776178ada02ea201274f6fb7acbfb7734da3b2b2927a68cc0a9"
+      },
+      "proof/host.log": {
+        "bytes": 33948,
+        "sha256": "10a736af910992275d956e3f87dcd9e2ea605950a32ef5f1230988ceff0f8bc2"
+      },
+      "proof/image-inspect.json": {
+        "bytes": 3213,
+        "sha256": "c859cddaa139053474522727afb5f07ea86a18248a27fda640ae63c3659d9566"
+      },
+      "proof/proof-disk-samples.tsv": {
+        "bytes": 1180,
+        "sha256": "5a0067c31d2501befd5fef674690a3743ad9d6096edf253b5da8e526ecf86a85"
+      },
+      "root-options.json": {
+        "bytes": 10655,
+        "sha256": "8a85d24f9d15e2f7e9d3a53a78c23dd6e86d9c658fde4f4b007cdd7380a6c978"
+      }
+    }
+  },
+  "github": {
+    "job_conclusion": "success",
+    "job_status": "completed",
+    "job_wall_seconds": 574,
+    "run_conclusion": "success",
+    "steps": {
+      "Build the cold upstream ExecSpec session offline": {
+        "conclusion": "success",
+        "wall_seconds": 550
+      },
+      "Check out the exact PR head": {
+        "conclusion": "success",
+        "wall_seconds": 1
+      },
+      "Check the explicit ExecSpec request": {
+        "conclusion": "success",
+        "wall_seconds": 0
+      },
+      "Prepare and verify exact upstream X64 inputs": {
+        "conclusion": "success",
+        "wall_seconds": 17
+      },
+      "Upload generation, options, build and resource receipts": {
+        "conclusion": "success",
+        "wall_seconds": 2
+      }
+    }
+  },
+  "image": {
+    "config": "sha256:56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77",
+    "docker_manifest_observed": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+    "platform": "linux/amd64",
+    "shortcut_environment_entries_in_image": 0,
+    "status": "checked",
+    "user": "isabelle"
+  },
+  "phase": "completed_expected_phases",
+  "preparation": {
+    "cold_root_audit": {
+      "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+      "runtime_proof_options_checked": false,
+      "session_root_options": {
+        "Basics": {
+          "directories": [
+            "lib/Basics"
+          ],
+          "git_blob": "add4bd49bc59a12d1a1ec8915197992ca288f893",
+          "proof_overrides_found": [],
+          "root": "lib/Basics/ROOT",
+          "theories": [
+            [
+              "CLib",
+              null
+            ]
+          ]
+        },
+        "Eisbach_Tools": {
+          "directories": [
+            "lib/Eisbach_Tools"
+          ],
+          "git_blob": "058206ba445fc01e4a20707c7daca3f3705b291e",
+          "proof_overrides_found": [],
+          "root": "lib/Eisbach_Tools/ROOT",
+          "theories": [
+            [
+              "Apply_Debug",
+              null
+            ],
+            [
+              "Apply_Trace_Cmd",
+              null
+            ],
+            [
+              "Conjuncts",
+              null
+            ],
+            [
+              "Eisbach_Methods",
+              null
+            ],
+            [
+              "Local_Method",
+              null
+            ],
+            [
+              "ProvePart",
+              null
+            ],
+            [
+              "Rule_By_Method",
+              null
+            ],
+            [
+              "Subgoal_Methods",
+              null
+            ],
+            [
+              "Simp_No_Conditional",
+              null
+            ],
+            [
+              "Trace_Schematic_Insts",
+              null
+            ],
+            [
+              "Local_Method_Tests",
+              null
+            ]
+          ]
+        },
+        "ExecSpec": {
+          "directories": [
+            "spec/design",
+            "spec/design/X64",
+            "spec/machine",
+            "spec/machine/X64"
+          ],
+          "git_blob": "3e802241cbe347100330995c4cb77e0e9010211a",
+          "proof_overrides_found": [],
+          "root": "spec/ROOT",
+          "theories": [
+            [
+              "API_H",
+              null
+            ],
+            [
+              "$L4V_ARCH/ArchIntermediate_H",
+              null
+            ]
+          ]
+        },
+        "Lib": {
+          "directories": [
+            "lib"
+          ],
+          "git_blob": "64d9f33d6f3aee74c5f6d05eb53c9f1bd7fe194b",
+          "proof_overrides_found": [],
+          "root": "lib/ROOT",
+          "theories": [
+            [
+              "Lib",
+              null
+            ],
+            [
+              "AddUpdSimps",
+              null
+            ],
+            [
+              "List_Lib",
+              null
+            ],
+            [
+              "SubMonadLib",
+              null
+            ],
+            [
+              "Simulation",
+              null
+            ],
+            [
+              "SimpStrategy",
+              null
+            ],
+            [
+              "Extract_Conjunct",
+              null
+            ],
+            [
+              "GenericLib",
+              null
+            ],
+            [
+              "Corres_Adjust_Preconds",
+              null
+            ],
+            [
+              "Requalify",
+              null
+            ],
+            [
+              "Value_Abbreviation",
+              null
+            ],
+            [
+              "HaskellLib_H",
+              null
+            ],
+            [
+              "Eval_Bool",
+              null
+            ],
+            [
+              "Bisim_UL",
+              null
+            ],
+            [
+              "Solves_Tac",
+              null
+            ],
+            [
+              "Crunch",
+              null
+            ],
+            [
+              "Crunch_Instances_NonDet",
+              null
+            ],
+            [
+              "Crunch_Instances_Trace",
+              null
+            ],
+            [
+              "StateMonad",
+              null
+            ],
+            [
+              "Corres_UL",
+              null
+            ],
+            [
+              "Corres_Method",
+              null
+            ],
+            [
+              "Find_Names",
+              null
+            ],
+            [
+              "LemmaBucket",
+              null
+            ],
+            [
+              "ListLibLemmas",
+              null
+            ],
+            [
+              "Time_Methods_Cmd",
+              null
+            ],
+            [
+              "MonadicRewrite",
+              null
+            ],
+            [
+              "HaskellLemmaBucket",
+              null
+            ],
+            [
+              "FP_Eval",
+              null
+            ],
+            [
+              "Insulin",
+              null
+            ],
+            [
+              "ExtraCorres",
+              null
+            ],
+            [
+              "CorresWhile",
+              null
+            ],
+            [
+              "RCorres",
+              null
+            ],
+            [
+              "NICTATools",
+              null
+            ],
+            [
+              "BCorres_UL",
+              null
+            ],
+            [
+              "Qualify",
+              null
+            ],
+            [
+              "LexordList",
+              null
+            ],
+            [
+              "Defs",
+              null
+            ],
+            [
+              "Distinct_Cmd",
+              null
+            ],
+            [
+              "Match_Abbreviation",
+              null
+            ],
+            [
+              "ShowTypes",
+              null
+            ],
+            [
+              "SpecValid_R",
+              null
+            ],
+            [
+              "EquivValid",
+              null
+            ],
+            [
+              "SplitRule",
+              null
+            ],
+            [
+              "DataMap",
+              null
+            ],
+            [
+              "FastMap",
+              null
+            ],
+            [
+              "RangeMap",
+              null
+            ],
+            [
+              "CorresK_Method",
+              null
+            ],
+            [
+              "DetWPLib",
+              null
+            ],
+            [
+              "Guess_ExI",
+              null
+            ],
+            [
+              "GenericTag",
+              null
+            ],
+            [
+              "ML_Goal_Test",
+              null
+            ],
+            [
+              "Value_Type",
+              null
+            ],
+            [
+              "Named_Eta",
+              null
+            ],
+            [
+              "Rules_Tac",
+              null
+            ],
+            [
+              "Heap_List",
+              null
+            ],
+            [
+              "None_Top_Bot",
+              null
+            ],
+            [
+              "Sorted_Addrs",
+              null
+            ],
+            [
+              "Clear_Named_Theorems",
+              null
+            ],
+            [
+              "NonDetMonadLemmaBucket",
+              null
+            ]
+          ]
+        },
+        "ML_Utils": {
+          "directories": [
+            "lib/ML_Utils"
+          ],
+          "git_blob": "9ea3ec85b109e21946ecbcd6b8875eb2cf39ac1a",
+          "proof_overrides_found": [],
+          "root": "lib/ML_Utils/ROOT",
+          "theories": [
+            [
+              "ML_Utils",
+              null
+            ],
+            [
+              "MkTermAntiquote",
+              null
+            ],
+            [
+              "TermPatternAntiquote",
+              null
+            ],
+            [
+              "TacticAntiquotation",
+              null
+            ],
+            [
+              "TacticTutorial",
+              null
+            ],
+            [
+              "MkTermAntiquote_Tests",
+              null
+            ],
+            [
+              "TacticAntiquotation_Test",
+              null
+            ],
+            [
+              "TermPatternAntiquote_Tests",
+              null
+            ]
+          ]
+        },
+        "Monads": {
+          "directories": [
+            "lib/Monads",
+            "lib/Monads/nondet",
+            "lib/Monads/reader_option",
+            "lib/Monads/trace",
+            "lib/Monads/wp"
+          ],
+          "git_blob": "35cd4923aca9e35c35f85331c566dded1f39e1b6",
+          "proof_overrides_found": [],
+          "root": "lib/Monads/ROOT",
+          "theories": [
+            [
+              "Fun_Pred_Syntax",
+              null
+            ],
+            [
+              "Nondet_Monad",
+              null
+            ],
+            [
+              "Nondet_Lemmas",
+              null
+            ],
+            [
+              "Nondet_VCG",
+              null
+            ],
+            [
+              "Nondet_More_VCG",
+              null
+            ],
+            [
+              "Nondet_In_Monad",
+              null
+            ],
+            [
+              "Nondet_Sat",
+              null
+            ],
+            [
+              "Nondet_Det",
+              null
+            ],
+            [
+              "Nondet_No_Fail",
+              null
+            ],
+            [
+              "Nondet_No_Throw",
+              null
+            ],
+            [
+              "Nondet_Empty_Fail",
+              null
+            ],
+            [
+              "Nondet_Monad_Equations",
+              null
+            ],
+            [
+              "Nondet_While_Loop_Rules",
+              null
+            ],
+            [
+              "Nondet_While_Loop_Rules_Completeness",
+              null
+            ],
+            [
+              "Nondet_Reader_Option",
+              null
+            ],
+            [
+              "Reader_Option_Monad",
+              null
+            ],
+            [
+              "Reader_Option_VCG",
+              null
+            ],
+            [
+              "Trace_Monad",
+              null
+            ],
+            [
+              "Trace_Lemmas",
+              null
+            ],
+            [
+              "Trace_VCG",
+              null
+            ],
+            [
+              "Trace_Det",
+              null
+            ],
+            [
+              "Trace_No_Throw",
+              null
+            ],
+            [
+              "Trace_Empty_Fail",
+              null
+            ],
+            [
+              "Trace_No_Trace",
+              null
+            ],
+            [
+              "Trace_Total",
+              null
+            ],
+            [
+              "Trace_Strengthen_Setup",
+              null
+            ],
+            [
+              "Trace_Monad_Equations",
+              null
+            ],
+            [
+              "Trace_RG",
+              null
+            ],
+            [
+              "Trace_More_RG",
+              null
+            ],
+            [
+              "Trace_In_Monad",
+              null
+            ],
+            [
+              "Trace_More_VCG",
+              null
+            ],
+            [
+              "Trace_No_Fail",
+              null
+            ],
+            [
+              "Trace_Reader_Option",
+              null
+            ],
+            [
+              "Trace_Sat",
+              null
+            ],
+            [
+              "Strengthen",
+              null
+            ],
+            [
+              "Nondet_Strengthen_Setup",
+              null
+            ],
+            [
+              "Strengthen_Demo",
+              null
+            ],
+            [
+              "WPBang",
+              null
+            ],
+            [
+              "WPFix",
+              null
+            ],
+            [
+              "Eisbach_WP",
+              null
+            ],
+            [
+              "WPI",
+              null
+            ],
+            [
+              "WPC",
+              null
+            ],
+            [
+              "WP_Pre",
+              null
+            ],
+            [
+              "WP",
+              null
+            ],
+            [
+              "Datatype_Schematic",
+              null
+            ]
+          ]
+        },
+        "Word_Lib": {
+          "directories": [
+            "lib/Word_Lib",
+            "lib/Word_Lib/X64"
+          ],
+          "git_blob": "cb6f9719a21d5a00ce091c0525ca9eea1dd5ae71",
+          "proof_overrides_found": [],
+          "root": "lib/Word_Lib/ROOT",
+          "theories": [
+            [
+              "Distinct_Prop",
+              null
+            ],
+            [
+              "$L4V_ARCH/WordSetup",
+              null
+            ],
+            [
+              "More_Int",
+              null
+            ],
+            [
+              "Bin_sign",
+              null
+            ],
+            [
+              "More_Arithmetic",
+              null
+            ],
+            [
+              "Even_More_List",
+              null
+            ],
+            [
+              "More_Sublist",
+              null
+            ],
+            [
+              "More_Misc",
+              null
+            ],
+            [
+              "Strict_part_mono",
+              null
+            ],
+            [
+              "Many_More",
+              null
+            ],
+            [
+              "Examples",
+              null
+            ],
+            [
+              "Guide",
+              null
+            ]
+          ]
+        }
+      }
+    },
+    "design_theories": 72,
+    "design_theory_bytes": 667617,
+    "exact_manifest_sha256": "df712b3571716f2da070d11a60a761a0fd6bfdc43e7f0f452dcf6a2a32a87438",
+    "generation_max_child_rss_kib": 34932,
+    "generation_tool_versions": {
+      "cmake": "cmake version 3.31.6",
+      "cpp": "cpp (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "git": "git version 2.56.1",
+      "make": "GNU Make 4.3",
+      "ninja": "1.13.2",
+      "python3": "Python 3.12.3",
+      "rsync": "rsync  version 3.2.7  protocol version 31"
+    },
+    "generation_wall_milliseconds": 11784,
+    "raw_kernel_config_sha256": "f285a6c85077dcec831d3753b0731d0fdb7723e81485787c34689df09e89fdc7",
+    "verified_manifest_entries": 76
+  },
+  "proof": {
+    "cancelled_sessions": [],
+    "container_exit": "0",
+    "document_phase_diagnostics": [],
+    "effective_settings": {
+      "architecture": "X64",
+      "effective_document_variants": "<>",
+      "effective_quick_and_dirty": "false",
+      "effective_skip_proofs": "false",
+      "isabelle_system_heaps": "/home/isabelle/Isabelle/heaps",
+      "isabelle_user": "/tmp/llmlang-execspec.dpgNpEJq/.isabelle",
+      "isabelle_user_heaps": "/tmp/llmlang-execspec.dpgNpEJq/.isabelle/heaps",
+      "isabelle_version": "Isabelle2025-2"
+    },
+    "empty_document_variants_observed": true,
+    "explicit_admission_diagnostic_lines": [],
+    "failed_sessions": [],
+    "generated_and_bound_input_checks": {
+      "host": 76,
+      "proof_container": 76
+    },
+    "heap_finish_order": [
+      "Word_Lib",
+      "ExecSpec"
+    ],
+    "heap_finish_timings": {
+      "ExecSpec": "0:05:43 elapsed time, 0:05:39 cpu time, factor 0.99)",
+      "Word_Lib": "0:02:15 elapsed time, 0:02:10 cpu time, factor 0.96)"
+    },
+    "heap_path": "/tmp/llmlang-execspec.dpgNpEJq/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/ExecSpec",
+    "heap_sha256_stdout": "bdec31c7a3f2b9f0a966186664a0eefa95001f0a6999af04dd0e9c2d6638be1c",
+    "heap_start_order": [
+      "Word_Lib",
+      "ExecSpec"
+    ],
+    "isabelle_release_root_checks": [
+      "src/Pure/ROOT",
+      "src/FOL/ROOT",
+      "src/HOL/ROOT",
+      "src/Tools/ROOT"
+    ],
+    "listed_import_closure": [
+      "Pure",
+      "FOL",
+      "Tools",
+      "HOL",
+      "HOL-Cardinals",
+      "HOL-Library",
+      "HOL-Combinatorics",
+      "HOL-Computational_Algebra",
+      "HOL-Algebra",
+      "HOL-Decision_Procs",
+      "HOL-Real_Asymp",
+      "HOL-Analysis",
+      "HOL-Eisbach",
+      "ML_Utils",
+      "Eisbach_Tools",
+      "Monads",
+      "Word_Lib",
+      "Basics",
+      "Lib",
+      "ExecSpec"
+    ],
+    "reported_completion_milestones": {
+      "API_H": true,
+      "ArchIntermediate_H": true,
+      "Kernel_Config": true,
+      "WordSetup": true
+    },
+    "reported_theory_completion_counts_by_heap_session": {
+      "ExecSpec": 162,
+      "Word_Lib": 67
+    },
+    "strict_settings_observed": true,
+    "theorem_object_dependency_audits": 0,
+    "total_user_heap_tree_bytes": 242294112
+  },
+  "request_source": {
+    ".github/workflows/rt38-execspec-hosted.yml": {
+      "git_blob": "6c996026c9df3995ae3a65650d840c7f606ae1fa",
+      "sha256": "c9b745589c5ea7d6e7791e7db31ea59d3352efa9362e34e9828b0ab54df963ef"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/isabelle-root-sources.sha256": {
+      "git_blob": "5b70cc727978f6e21cab44a0f6f1d408ac67ab91",
+      "sha256": "ea9a76b49d8d6e609651e573726393aafb5bf53354c653fe5bc4130b2f4fdfa5"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/local-qualification.json": {
+      "git_blob": "924534ef695024b353815de1ea9d91b18481cf06",
+      "sha256": "2ab90c9866a2dddfb65faa0e0d8cb2a3b885d2abd107bc2233b2bf87ffe99d71"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/option-audit.py": {
+      "git_blob": "24bc303e882e7ffd350b059fc2b316bad46a77a0",
+      "sha256": "51a86c4185f05e5016e8bd0d7bfaa09ab64e5c13fad927bbfdc9de552f74c86d"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/pr-1090.request": {
+      "git_blob": "ed7d684e822cf12ee422840e7065141afff2a65b",
+      "sha256": "2a734ee20b8d141420eb3cf20fb096d561a6956938f47476e21b8a2af9ee69a3"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/prepare-hosted.sh": {
+      "git_blob": "287d697711a38f755df640bd37ad124be4691085",
+      "sha256": "a04be20b7f4c87199b4ee97b323f59f93bfa8a6825e8ca84d777bc2dd0c5c19c"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/prepare.py": {
+      "git_blob": "79f8c9c39bba63fbc22052b0b8c40e02878f650e",
+      "sha256": "aeee5695b640e710c01bbf7cb67023500b95f3ed525eb50500827e012280a6b5"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/require-request.py": {
+      "git_blob": "c0a660c7d431eeb8ea7a8afeb747024fee35a411",
+      "sha256": "be8e45540012265db1b71c86c849fba563e88b6cfe211adf170ab555f6e75bb1"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/run-hosted.sh": {
+      "git_blob": "cad3e859997f70a80b28de41c2acacff2f936019",
+      "sha256": "753b339c35b621867ec01ea829378485cdbff638bad26bbe10c19748b823bf20"
+    },
+    "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/session.sh": {
+      "git_blob": "ab8c1dac8804fdf302b0bac07410a60b57bc94d8",
+      "sha256": "a70c460c658ea108534374a3ee342e4b848a7e48b6bece4edfa40dcb01dee378"
+    }
+  },
+  "resources": {
+    "docker_reported_host_memory_bytes": 16760320000,
+    "docker_root": "/var/lib/docker",
+    "free_after_pull_bytes": 87111856128,
+    "free_before_pull_bytes": 90985066496,
+    "proof_cgroup_cpu_microseconds": 614809189,
+    "proof_disk_samples": 50,
+    "proof_first_sample_free_bytes": 87111847936,
+    "proof_maximum_cgroup_memory_bytes": 11016855552,
+    "proof_minimum_sampled_free_bytes": 87014092800,
+    "proof_sampled_free_space_change_bytes": 97755136,
+    "proof_wall_seconds": 500,
+    "pull_change_bytes": 3873210368
+  },
+  "scope": "upstream X64 ExecSpec retry; no theorem-object dependency inspection",
+  "verdict": "cold_execspec_qualified"
+}

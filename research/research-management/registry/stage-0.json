@@ -52,7 +52,8 @@
         "r44": "research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md",
         "r45": "research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md",
         "r46": "research/research-management/RT-00/RT-00-RT13-ADJACENCY.md",
-        "r47": "research/research-management/RT-00/RT-00-RT07-ADJACENCY.md"
+        "r47": "research/research-management/RT-00/RT-00-RT07-ADJACENCY.md",
+        "r48": "research/research-management/RT-00/RT-00-RT05-ADJACENCY.md"
       },
       "criteria": [
         {
@@ -118,7 +119,8 @@
             "r44",
             "r45",
             "r46",
-            "r47"
+            "r47",
+            "r48"
           ]
         }
       ]

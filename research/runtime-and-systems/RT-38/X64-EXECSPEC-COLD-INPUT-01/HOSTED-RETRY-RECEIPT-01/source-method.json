@@ -1,0 +1,30 @@
+{
+  "files": {
+    "src/Pure/Build/sessions.scala": {
+      "anchors": {
+        "global_theories, restrict(build_graph), restrict(imports_graph)": 1042,
+        "val build_graph = augment_graph(info_graph, \"parent\", _.parent)": 902,
+        "val imports_graph = augment_graph(build_graph, \"imports\", _.imports)": 903
+      },
+      "sha256": "b346b5c1d0a173dfc30c5a60531e61f3829a0730684380d95928a01695298395",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Build/sessions.scala"
+    },
+    "src/Pure/Pure.thy": {
+      "anchors": {
+        "print all oracles used in theorems (full graph of transitive dependencies)": 1390,
+        "print theorem dependencies (immediate non-transitive)": 1382
+      },
+      "sha256": "98d5e889f09e42ca8f8e2dca1046a96cee321a1ce6d9179ad66f8e1575c966ae",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Pure.thy"
+    },
+    "src/Pure/thm_deps.ML": {
+      "anchors": {
+        "fun all_oracles thms =": 23,
+        "fun has_skip_proof thms =": 35
+      },
+      "sha256": "82b1420fcff3302f757ca53069faf6cdfb3eb0e8ef051511ee27dc1bf65dd62c",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/thm_deps.ML"
+    }
+  },
+  "release": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8"
+}
