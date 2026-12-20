@@ -2841,10 +2841,34 @@ and provider errors to check both calls' order and arguments
 regardless of the first result. A short-circuit conjunction loses the
 second call on a first failure, and reversing the tuple operands
 changes the trace even when both return success. These are controls
-for the source match and its native witness. The remaining validator
-state, guarded opcode arms and loops still need whole-body proof,
-named-text replay and native execution. The partial projection adds
-no equivalent body to U018.
+for the source match and its native witness.
+
+The same test pins the archived validator source before checking a
+conditional block-state invariant. After the layout and capacity
+checks, there are 1 to 256 records. With a block open, its start is at
+or before the current record and its end is after that record and
+strictly below the record count. The opening arms establish this
+invariant, the regular step preserves it, and the closing arm clears
+only prior record slots before dropping the active end. Eleven Z3
+4.13.3 queries cover initialization, array indices, branch and loop
+opening, clearing and progress. Four satisfiable controls remove the
+strict end bound, omit the reset or cursor advance, or allow the
+outer loop to write at index 256.
+
+A Rust adapter executes the archived validator body against the four
+restored helper symbols at VersionHash
+`516381c9b26155224fbe24423a7c96cf3c3fe0202df20a20df29bea85705f2ab`.
+The test-only package exposes the same stride and signed reader
+bodies so the adapter can link them. The adapter
+maps scalar aliases and slice length to Rust and requires the two
+direct scalar calls to return successfully. Each cold File and SQLite
+build at O0 and O3 runs 521 cases covering all complete record counts
+and truncated records, branch and loop cleanup, writes through mutable
+bindings, and the guarded third operand. The arithmetic model and Rust
+witness are independent of the unified projector and its admission
+path. Whole-body proof, named-text replay and native lowering from
+the unified AST remain open. This witness adds no equivalent body to
+U018.
 
 The exact receiver validates each borrowed frame before calling
 renderer `bcf4453a…`. Conditional checks establish the record windows

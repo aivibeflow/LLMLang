@@ -1,5 +1,6 @@
 """Verify, restore and run the unified ADR-032 argument dispatch."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -427,6 +428,86 @@ def check_renderer_call_bounds(rows):
                              for name, premise, claim, outcome in cases]))
 
 
+def check_validator_state_bounds(source):
+    """Check array indices and block transitions under successful frame layout."""
+    assert sha256(source.encode()).hexdigest() == (
+        "ddbc14e4b513295cb68d9ab6af9e8b0b430093f38f734a3cefc27775cf2a15f6"
+    ), "review the block model against the changed stock validator"
+    compact = "".join(source.split())
+    clauses = (
+        "letmutkinds=[0_u8;256];letmutmutable=[false;256];",
+        "letmutblock_start:Usize=0;letmutblock_end:Usize=0;",
+        "letmutindex:Usize=0;whileindex<count{",
+        "letends_block=block_end==index+1;",
+        "&&second>index+1&&second<count=>{block_start=index+1;block_end=second;",
+        "mutable[index]=true;",
+        "&&mutable[first]&&trailing_zero=>0",
+        "&&first>index+2&&first<count=>{block_start=index+1;block_end=first;",
+        "&&third<index&&kinds[third]==b'i'",
+        "&&third<index&&kinds[third]==b'i'",
+        "&&third<index&&kinds[third]==b'u'",
+        "&&third<index&&kinds[third]==b'i'",
+        "ifends_block{whileblock_start<index{kinds[block_start]=0;block_start+=1;}"
+        "block_end=0;closer=0;}kinds[index]=kind;index+=1;",
+    )
+    # Scan forward so identical guarded reads must occur at distinct sites.
+    pos = 0
+    for clause in clauses:
+        pos = compact.index(clause, pos) + len(clause)
+    assert "input[offset+1]asUsize" in compact
+    assert "input[offset+2]asUsize" in compact
+    assert "input[offset+3]asUsize" in compact
+    arithmetic = """
+(declare-const count Int)
+(declare-const index Int)
+(declare-const start Int)
+(declare-const end Int)
+(declare-const cursor Int)
+(declare-const first Int)
+(declare-const second Int)
+(declare-const third Int)
+(define-fun byte ((i Int)) Bool (<= 0 i 255))
+(define-fun state ((i Int) (s Int) (e Int)) Bool
+  (and (<= 0 s i count)
+       (or (= e 0) (and (< s e) (< i e count)))))
+(define-fun current () Bool (and (<= 1 count 256) (state index start end) (< index count)))
+(define-fun next () Int (+ index 1))
+(define-fun closes () Bool (= end next))
+"""
+    cases = (
+        ("validator-block-initialization", "(<= 1 count 256)", "(state 0 0 0)", "unsat"),
+        ("validator-current-record-writes", "current", "(byte index)", "unsat"),
+        ("validator-mutable-read", "(byte first)", "(<= 0 first 255)", "unsat"),
+        ("validator-prior-kind-reads", "(and current (<= 0 first) (<= 0 second) (<= 0 third))",
+         "(and (=> (< first index) (byte first)) (=> (< second index) (byte second)) "
+         "(=> (< third index) (byte third)))", "unsat"),
+        ("validator-branch-open", "(and current (= end 0) (< next second count))",
+         "(state next next second)", "unsat"),
+        ("validator-loop-open", "(and current (= end 0) (< (+ index 2) first count))",
+         "(state next next first)", "unsat"),
+        ("validator-ordinary-step", "(and current (not closes))",
+         "(state next start end)", "unsat"),
+        ("validator-clear-initialization", "(and current closes)",
+         "(<= 0 start index)", "unsat"),
+        ("validator-clear-step", "(and current closes (<= start cursor) (< cursor index))",
+         "(and (byte cursor) (<= start (+ cursor 1) index) (< (- index (+ cursor 1)) (- index cursor)))",
+         "unsat"),
+        ("validator-clear-finish", "(and current closes (<= start cursor index) (>= cursor index))",
+         "(and (= cursor index) (state next cursor 0))", "unsat"),
+        ("validator-outer-progress", "current",
+         "(and (<= 0 (- count next)) (< (- count next) (- count index)))", "unsat"),
+        ("validator-open-needs-strict-record-bound", "(and current (= end 0) (< next second) (= second count))",
+         "(state next next second)", "sat"),
+        ("validator-close-needs-reset", "(and current closes)", "(state next start end)", "sat"),
+        ("validator-clear-needs-progress", "(and current closes (<= start cursor) (< cursor index))",
+         "(< (- index cursor) (- index cursor))", "sat"),
+        ("validator-current-index-needs-loop-guard", "(and (= count 256) (state index start end) (= index count))",
+         "(byte index)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{arithmetic}\n(assert {premise})\n(assert (not {claim}))", outcome)
+                             for name, premise, claim, outcome in cases]))
+
+
 def capacity_match_witness(source, implementation, contract, symbol):
     """Run the stock tuple branch with restored providers and a scripted trace."""
     matched = re.search(r"\bmatch\s*\(\s*call\(.*?\)\s*\{[^{}]*\}", source, re.S)
@@ -535,8 +616,10 @@ def check_stock_layout_projection(server, work, launcher):
         operations = [plain]
         for leaf in ("stride", "read"):
             row = rows[pins[leaf]]
-            operations.append(public_function(name, leaf, signatures[row["functionSignatureHash"]],
-                                             re.sub(r"\bUsize\b", "USize", row["canonicalBody"]))[0])
+            operations.extend(public_function(
+                name, leaf, signatures[row["functionSignatureHash"]],
+                re.sub(r"\bUsize\b", "USize", row["canonicalBody"]),
+            ))
         staged = apply(client, workspace, "actual-leaves", operations)
         leaves = staged["identities"]
         for leaf in ("stride", "read"):
@@ -606,6 +689,7 @@ def check_stock_layout_projection(server, work, launcher):
         validator = rows[VALIDATOR]
         validator_workspace = client.call("open_workspace", {"package_name": name})
         check_validator_frame_bounds(validator["canonicalBody"])
+        check_validator_state_bounds(validator["canonicalBody"])
         check_renderer_call_bounds(rows)
         validator_source = re.sub(r"\bUsize\b", "USize", validator["canonicalBody"])
         for historical, active in ((pins["layout"], pin), (pins["stride"], leaves["stride"]),
@@ -636,9 +720,17 @@ def check_stock_layout_projection(server, work, launcher):
                 capacity_match = capacity_match_witness(
                     validator_source, capacity_pin, EMPTY_CONTRACT, capacity_symbol
                 )
-                run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout", capacity_match + f"""
+                validator_state = validator_state_witness(validator_source, {
+                    capacity_pin: (capacity_symbol, True),
+                    leaves["stride"]: (artifact["exports"][f"{name}.stride"], True),
+                    leaves["read"]: (artifact["exports"][f"{name}.read"], False),
+                    pin: (symbol, False),
+                })
+                run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout",
+                                   capacity_match + validator_state + f"""
 fn main() {{
     check_stock_capacity();
+    check_stock_validator_state();
     let bytes: Vec<u8> = (0..1285).map(|i| (i * 17) as u8).collect();
     for count in 1..=256 {{
         let end = 4 + 5 * count as usize;
@@ -652,7 +744,76 @@ fn main() {{
 }}
 """)
     print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
-          f"VersionHash {package['version_hash']}, 1029 layout, 1289 capacity and 112 scripted order cases per build")
+          f"VersionHash {package['version_hash']}, 1029 layout, 1289 capacity, "
+          "112 scripted order and 521 validator state cases per build")
+
+
+def validator_state_witness(source, links):
+    """Run exact archived control flow with the restored native helpers in a Rust adapter."""
+    def link(call):
+        implementation, arguments = call.groups()
+        symbol, checked = links[implementation]
+        seen.append(implementation)
+        invocation = f"llmlang_native::{symbol}({arguments})"
+        return invocation if checked else f"validator_value({invocation})"
+
+    seen = []
+    body = re.sub(rf'\bcall\("([0-9a-f]{{64}})",\s*"{EMPTY_CONTRACT}",\s*([^()]*)\)', link, source)
+    assert len(seen) == 5 and set(seen) == links.keys()
+    assert body.count("validator_value(") == 2
+    assert "call(" not in body
+    return f"""
+type I32 = i32;
+type U8 = u8;
+type USize = usize;
+
+fn validator_value<T, E>(value: Result<T, E>) -> T {{
+    value.ok().expect("unchecked helper must succeed inside the validated frame")
+}}
+
+fn stock_validator(input: &[u8], callee_arity: u8) -> bool {body.replace("slice::len(input)", "input.len()")}
+""" + """
+fn check_stock_validator_state() {
+    let frame = |profile, records: &[[u8; 5]]| {
+        let mut bytes = vec![b'L', b'S', profile, 0];
+        bytes.extend(records.iter().flatten().copied());
+        bytes
+    };
+    let constant = *b"c\\0\\0\\0\\0";
+    for count in 1..=256 {
+        let bytes = frame(b'1', &vec![constant; count]);
+        assert!(stock_validator(&bytes, 0), "whole frame with {count} records");
+        assert!(!stock_validator(&bytes[..bytes.len() - 1], 0), "incomplete record");
+    }
+
+    let mut branch = [constant, *b"t\\x01\\0\\0\\0", *b"b\\x01\\x05\\0\\0", constant,
+                      *b"r\\x03\\0\\0\\0", *b"i\\0\\0\\0\\0"];
+    assert!(stock_validator(&frame(b'X', &branch), 0));
+    branch[5][1] = 3;
+    assert!(!stock_validator(&frame(b'X', &branch), 0), "cleared branch binding");
+    branch[5][1] = 0;
+    branch[2][2] = 6;
+    assert!(!stock_validator(&frame(b'X', &branch), 0), "end outside the frame");
+
+    let mut loop_records = [constant, *b"t\\x01\\0\\0\\0", *b"w\\x06\\0\\0\\0",
+                            *b"x\\x01\\x06\\0\\0", constant, *b"e\\x02\\0\\0\\0",
+                            *b"i\\0\\0\\0\\0"];
+    assert!(stock_validator(&frame(b'L', &loop_records), 0));
+    loop_records[6][1] = 4;
+    assert!(!stock_validator(&frame(b'L', &loop_records), 0), "cleared loop binding");
+
+    let mut assignment = [constant, *b"m\\0\\0\\0\\0", constant, *b"s\\x01\\x02\\0\\0",
+                          *b"i\\x01\\0\\0\\0"];
+    assert!(stock_validator(&frame(b'L', &assignment), 0));
+    assignment[3][1] = 0;
+    assert!(!stock_validator(&frame(b'L', &assignment), 0), "immutable binding");
+
+    let mut wide = [constant, *b"A\\x05\\x05\\0\\0", *b"d\\x01\\0\\0\\0"];
+    assert!(stock_validator(&frame(b'W', &wide), 0));
+    wide[2][3] = 2;
+    assert!(!stock_validator(&frame(b'W', &wide), 0), "third operand must precede this record");
+}
+"""
 
 
 def verify_frame_windows(source):
