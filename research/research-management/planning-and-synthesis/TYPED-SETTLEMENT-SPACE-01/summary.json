@@ -1,0 +1,577 @@
+{
+  "by_context_status": [
+    [
+      "os-thread",
+      "conflict",
+      5248
+    ],
+    [
+      "os-thread",
+      "model-admitted",
+      640
+    ],
+    [
+      "os-thread",
+      "outside-fixture",
+      13824
+    ],
+    [
+      "os-thread",
+      "unavailable",
+      1024
+    ],
+    [
+      "stackful",
+      "conflict",
+      15368
+    ],
+    [
+      "stackful",
+      "model-admitted",
+      1624
+    ],
+    [
+      "stackful",
+      "unavailable",
+      3744
+    ],
+    [
+      "stackless",
+      "conflict",
+      17048
+    ],
+    [
+      "stackless",
+      "model-admitted",
+      1160
+    ],
+    [
+      "stackless",
+      "unavailable",
+      2528
+    ]
+  ],
+  "by_owner_status": [
+    [
+      "cleanup",
+      "conflict",
+      1184
+    ],
+    [
+      "consumed",
+      "conflict",
+      768
+    ],
+    [
+      "consumed",
+      "model-admitted",
+      2816
+    ],
+    [
+      "not-executed",
+      "conflict",
+      35328
+    ],
+    [
+      "not-executed",
+      "outside-fixture",
+      13824
+    ],
+    [
+      "not-executed",
+      "unavailable",
+      5888
+    ],
+    [
+      "quarantined",
+      "conflict",
+      384
+    ],
+    [
+      "quarantined",
+      "unavailable",
+      1408
+    ],
+    [
+      "result",
+      "model-admitted",
+      608
+    ]
+  ],
+  "by_reason": {
+    "caller-bound-exceeded": 3072,
+    "inline-thread-block": 4608,
+    "loan-expires": 12672,
+    "premature-publication": 1536,
+    "provider-effect-unknown": 5888,
+    "release-disposition-unknown": 1408,
+    "retained-owner-unrouted": 800,
+    "settled": 3424,
+    "stackful-call-required": 10368,
+    "thread-outside-cooperative-fixture": 13824,
+    "transfer-property-missing": 4608
+  },
+  "by_route_status": [
+    [
+      "cooperative-offload",
+      "conflict",
+      11488
+    ],
+    [
+      "cooperative-offload",
+      "model-admitted",
+      928
+    ],
+    [
+      "cooperative-offload",
+      "outside-fixture",
+      6912
+    ],
+    [
+      "cooperative-offload",
+      "unavailable",
+      1408
+    ],
+    [
+      "suspending-inline",
+      "conflict",
+      15600
+    ],
+    [
+      "suspending-inline",
+      "model-admitted",
+      464
+    ],
+    [
+      "suspending-inline",
+      "outside-fixture",
+      3456
+    ],
+    [
+      "suspending-inline",
+      "unavailable",
+      1216
+    ],
+    [
+      "sync-inline",
+      "conflict",
+      10576
+    ],
+    [
+      "sync-inline",
+      "model-admitted",
+      2032
+    ],
+    [
+      "sync-inline",
+      "outside-fixture",
+      3456
+    ],
+    [
+      "sync-inline",
+      "unavailable",
+      4672
+    ]
+  ],
+  "by_status": {
+    "conflict": 37664,
+    "model-admitted": 3424,
+    "outside-fixture": 13824,
+    "unavailable": 7296
+  },
+  "controls": "all preregistered semantic control groups passed",
+  "effect_projections": [
+    [
+      "cooperative-offload",
+      "['coroutine_switch', 'coroutine_wait']",
+      "None",
+      6912
+    ],
+    [
+      "cooperative-offload",
+      "['coroutine_switch', 'coroutine_wait']",
+      "['thread_block']",
+      6912
+    ],
+    [
+      "cooperative-offload",
+      "['coroutine_switch', 'coroutine_wait']",
+      "[]",
+      6912
+    ],
+    [
+      "suspending-inline",
+      "None",
+      "[]",
+      6912
+    ],
+    [
+      "suspending-inline",
+      "['coroutine_switch', 'coroutine_wait', 'thread_block']",
+      "[]",
+      6912
+    ],
+    [
+      "suspending-inline",
+      "['coroutine_switch', 'coroutine_wait']",
+      "[]",
+      6912
+    ],
+    [
+      "sync-inline",
+      "None",
+      "[]",
+      6912
+    ],
+    [
+      "sync-inline",
+      "['thread_block']",
+      "[]",
+      6912
+    ],
+    [
+      "sync-inline",
+      "[]",
+      "[]",
+      6912
+    ]
+  ],
+  "first_witness_by_reason": {
+    "caller-bound-exceeded": {
+      "caller_effects": [
+        "thread_block"
+      ],
+      "caller_known": [
+        "thread_block"
+      ],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "thread-block",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "caller-bound-exceeded",
+      "status": "conflict",
+      "terminal": null
+    },
+    "inline-thread-block": {
+      "caller_effects": [
+        "thread_block"
+      ],
+      "caller_known": [
+        "thread_block"
+      ],
+      "coordinate": [
+        "stackless",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "thread-block",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "inline-thread-block",
+      "status": "conflict",
+      "terminal": null
+    },
+    "loan-expires": {
+      "caller_effects": [],
+      "caller_known": [],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "shared-sync",
+        "ends-before-settlement",
+        "no-scheduling",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "loan-expires",
+      "status": "conflict",
+      "terminal": null
+    },
+    "premature-publication": {
+      "caller_effects": [],
+      "caller_known": [],
+      "coordinate": [
+        "stackless",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "body-cancel",
+        "success-consumes",
+        "no-owner",
+        "on-cancel-request"
+      ],
+      "events": [
+        "select:Cancelled",
+        "cancel-request",
+        "publish:Cancelled",
+        "dispatch:sync-inline",
+        "release:success-consumes",
+        "settle:consumed"
+      ],
+      "helper_effects": [],
+      "owner": "consumed",
+      "reason": "premature-publication",
+      "status": "conflict",
+      "terminal": "Cancelled"
+    },
+    "provider-effect-unknown": {
+      "caller_effects": null,
+      "caller_known": [],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "unknown",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "provider-effect-unknown",
+      "status": "unavailable",
+      "terminal": null
+    },
+    "release-disposition-unknown": {
+      "caller_effects": [],
+      "caller_known": [],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "normal",
+        "error-unknown",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [
+        "select:Completed(normal)",
+        "dispatch:sync-inline",
+        "release:error-unknown",
+        "quarantine:owner"
+      ],
+      "helper_effects": [],
+      "owner": "quarantined",
+      "reason": "release-disposition-unknown",
+      "status": "unavailable",
+      "terminal": null
+    },
+    "retained-owner-unrouted": {
+      "caller_effects": [],
+      "caller_known": [],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "normal",
+        "error-retains",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [
+        "select:Completed(normal)",
+        "dispatch:sync-inline",
+        "release:error-retains",
+        "retain:owner"
+      ],
+      "helper_effects": [],
+      "owner": "cleanup",
+      "reason": "retained-owner-unrouted",
+      "status": "conflict",
+      "terminal": null
+    },
+    "settled": {
+      "caller_effects": [],
+      "caller_known": [],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [
+        "select:Completed(normal)",
+        "dispatch:sync-inline",
+        "release:success-consumes",
+        "settle:consumed",
+        "publish:Completed(normal)"
+      ],
+      "helper_effects": [],
+      "owner": "consumed",
+      "reason": "settled",
+      "status": "model-admitted",
+      "terminal": "Completed(normal)"
+    },
+    "stackful-call-required": {
+      "caller_effects": [
+        "coroutine_switch",
+        "coroutine_wait"
+      ],
+      "caller_known": [
+        "coroutine_switch",
+        "coroutine_wait"
+      ],
+      "coordinate": [
+        "os-thread",
+        "suspending-inline",
+        "owned-send",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "stackful-call-required",
+      "status": "conflict",
+      "terminal": null
+    },
+    "thread-outside-cooperative-fixture": {
+      "caller_effects": [],
+      "caller_known": [],
+      "coordinate": [
+        "os-thread",
+        "sync-inline",
+        "owned-send",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "body-cancel",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "thread-outside-cooperative-fixture",
+      "status": "outside-fixture",
+      "terminal": null
+    },
+    "transfer-property-missing": {
+      "caller_effects": [
+        "coroutine_switch",
+        "coroutine_wait"
+      ],
+      "caller_known": [
+        "coroutine_switch",
+        "coroutine_wait"
+      ],
+      "coordinate": [
+        "stackless",
+        "cooperative-offload",
+        "owned-affine",
+        "through-settlement",
+        "no-scheduling",
+        "none",
+        "normal",
+        "success-consumes",
+        "no-owner",
+        "after-settlement"
+      ],
+      "events": [],
+      "helper_effects": [],
+      "owner": "not-executed",
+      "reason": "transfer-property-missing",
+      "status": "conflict",
+      "terminal": null
+    }
+  },
+  "mutations": {
+    "duplicate": "wrong coordinate at 1",
+    "omitted": "wrong coordinate at 0",
+    "reordered": "wrong coordinate at 0",
+    "same-input-changed-trace": "wrong observation at 0",
+    "same-input-wrong-verdict": "wrong observation at 0",
+    "wrong-baseline": "wrong roster header"
+  },
+  "paired_publication": [
+    [
+      "body-cancel",
+      "full_differs",
+      768
+    ],
+    [
+      "body-cancel",
+      "full_equal",
+      7008
+    ],
+    [
+      "body-cancel",
+      "same_terminal_different_full",
+      384
+    ],
+    [
+      "cleanup-cancel",
+      "full_differs",
+      768
+    ],
+    [
+      "cleanup-cancel",
+      "full_equal",
+      7008
+    ],
+    [
+      "cleanup-cancel",
+      "same_terminal_different_full",
+      480
+    ],
+    [
+      "domain-error",
+      "full_equal",
+      7776
+    ],
+    [
+      "normal",
+      "full_equal",
+      7776
+    ]
+  ],
+  "rows": 62208
+}

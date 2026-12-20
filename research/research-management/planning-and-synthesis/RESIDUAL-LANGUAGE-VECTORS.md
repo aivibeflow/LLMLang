@@ -56,3 +56,198 @@ PYTHONHASHSEED=91 python3 -B research/research-management/planning-and-synthesis
 Both seeds generated identical output on CPython 3.12.16. The checker reads only the listed public source files, requires each exact Git blob and verifies the independent oracles, missing coverage, denominator and false-transfer controls. It uses host binary64 only after checking its representation and rounding assumptions. No production compiler, authoring toolchain, native provider, protected corpus or external service was invoked.
 
 Next, consume the 27 precise residual rows in shared typed workloads rather than taking a Cartesian product of unjoined measurements. For example, pin a parsed multi-module fixture that fixes explicit generic binding, literal spelling/parsing and expected numeric-contract outcomes; then cross source and emitted observations on the same input. Until that and the other residual domain work exist, c2 remains open and there is no new candidate recommendation.
+
+## Typed capture, cleanup effects and terminal settlement
+
+**Study** `synthesis-specification-space/c2` · **Experiment** `TYPED-SETTLEMENT-SPACE-01`
+
+**Baseline** Draft [#1098](https://github.com/aivibeflow/LLMLang/pull/1098) at
+`a8b17c5fa5732578d8f44e280ce654d1656a8831`, registry blob
+`0b92dd33e01e32c324bc2c4ae5a1abe2a39b776d`
+
+**Registration** `8bb7f720541586ab42169140f0cc060fadf25d56`. The final
+[protocol](TYPED-SETTLEMENT-SPACE-01/protocol.json) and both programs were
+published and read back at `0242abeb0a408c32ae158deba44301cf7a4f34b1`
+before producing rows. That revision clarified the already-published result
+case: a late retaining release leaves the owner with cleanup.
+
+**Outcome** Conditional finite model evidence. The registry criterion remains open.
+
+The exact criterion asks to extend enumeration to remaining language vectors,
+document constraints, sampling or equivalence classes, and preserve reasons
+for excluding each family of combinations. This subspace asks whether a
+single structured operation can combine local or offloaded cleanup with its
+typed capture, effect contract, affine release outcome and terminal
+publication. The same abstract resource and separate captured value or
+borrow are used throughout. The falsifiers are a missing or wrong row, an
+accepted premature terminal publication, or an admitted release that loses
+a confirmed live owner or treats an unknown owner as usable.
+
+Earlier [schedule enumeration](SCHEDULE-SPECIFICATION-SPACE.md) varies
+delivered orders and requested evidence rosters. The
+[owned-provider enumeration](OWNED-PROVIDER-SPECIFICATION-SPACE.md) varies
+exact provider and ownership/effect receipt joins. The
+[wire experiment](VERSIONED-OWNED-WIRE-SPECIFICATION.md) follows an owner across
+versioned foreign delivery. The
+[construction study](CONSTRUCTION-PUBLICATION-SPECIFICATION.md) tests
+initialization before publishing a two-owner value. The budget model above
+is sequential. This new product asks which of these *kinds* of requirements
+compose in one cancellation-and-settlement subject, using its own trace and
+without transferring measured agreement from a different workload.
+
+### Axes and authority
+
+| Decision family | Complete local axis | Accepted rule or declared model premise |
+| --- | --- | --- |
+| Async function types and scheduling | OS thread, stackless, stackful × synchronous inline, suspending stackful inline, cooperative offload | [ADR-053](../../../draft/adr/053-threads-coroutines-and-local-storage.md#execution-units-and-suspension) distinguishes callable shapes and disallows a direct stackful suspending call in a stackless body. The offload route always assigns work to another OS thread and always takes the cooperative wait path. |
+| Closures, capture and escape; copy, move and reference semantics | Owned `Send` or thread-affine owner, shared borrow with/without `Sync`, exclusive borrow with/without `Send` × lifetime through settlement or expiring before it | [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md#transfer-sharing-pinning-and-suspension) separates lifetime and transfer. The parent loan covers a separate buffer. The released resource is independently transferable and nonaliased. |
+| Type/effect/resource model and the transfer slice of concurrent mutable state | No provider scheduling effect, possible thread block or unknown × explicit caller set empty, wait/switch, or all | [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md#classification-in-the-llmlang-execution-model) checks inline effects against both the caller's bound and the intrinsic coroutine restriction. The offload helper has its own admitted context and, in this model, an independent broad bound. A wide declared set leaves an unknown provider unavailable. There is no interthread memory-order claim. |
+| Structured concurrency and task lifetimes | Normal, domain error, body cancellation or cancellation during cleanup × publish after settlement or at request | [ADR-053](../../../draft/adr/053-threads-coroutines-and-local-storage.md#wakeup-cancellation-and-terminal-publication) separates a request from terminal completion and preserves mandatory cleanup. This fixture freezes the primary result at cleanup entry, with a late request preserving normal completion. Publication at request is a deliberate contrary control. |
+| Error propagation and recovery, and cleanup/lifetime | Consuming success, consuming error, retaining error or unknown disposition × absence or presence of a typed owner result channel | [ADR-065](../../../draft/adr/065-affine-resource-contracts.md#decision) distinguishes consuming, retaining and quarantined acquisition identities. An explicit result transfers a known live owner only with a completed result in this fixture. There is no designated external owner after task cancellation. The offload/wait paths are explicit structured settlement, distinct from the synchronous automatic cleanup specified by [ADR-063](../../../draft/adr/063-structure-cleanup.md#decision). |
+
+The [normalized decisions](../RESEARCH-OPTION-MATRIX-01.md#3-normalized-decisions)
+and the [dependency map](../RESEARCH-DEPENDENCY-MAP.md) provide the wider
+questions. This join instantiates the type/effect and observation conditions
+of DEP-004, DEP-007, DEP-018 and DEP-019. It uses the closed transition trace
+as its observation boundary. It leaves target and runtime proof obligations
+to their own subjects.
+
+```mermaid
+flowchart LR
+    A["Callable context, capture, loan and effect bounds"] --> B{"Applicable cleanup lane?"}
+    B -->|Outside, conflict or unknown| R["Retain reason and withhold execution"]
+    B -->|Applicable| C["Select primary outcome and dispatch cleanup"]
+    C --> D{"Release disposition"}
+    D -->|"Consumed or exact owner forwarded"| E["Publish settled outcome"]
+    D -->|"Retained without route or unknown"| F["Keep owner at cleanup or quarantine"]
+    C -->|"Planted policy"| G["Publish at cancellation request"]
+    G --> H["Ordered trace shows publication before settlement"]
+```
+
+The model records caller/helper effects separately, then checks exact
+ordered events, terminal label and owner location. The publication control
+still runs modeled cleanup. Recording only its final owner state would
+miss the premature publication.
+
+### Exhaustive results and counterexamples
+
+No sampling is used inside the declared product. The
+[raw roster](TYPED-SETTLEMENT-SPACE-01/raw.jsonl.gz) retains all 62,208 labelled
+coordinates. Each context contributes 20,736 rows. Percentages over this
+Cartesian product would depend on how the protocol labels choices, so the
+counts describe the search space.
+
+| Context | Admitted by model | Conflict | Evidence unavailable | Outside fixture |
+| --- | ---: | ---: | ---: | ---: |
+| OS thread | 640 | 5,248 | 1,024 | 13,824 |
+| Stackless | 1,160 | 17,048 | 2,528 | 0 |
+| Stackful | 1,624 | 15,368 | 3,744 | 0 |
+| Total | 3,424 | 37,664 | 7,296 | 13,824 |
+
+Of 3,424 admitted rows, 2,816 consume the owner and 608 forward the live
+owner into the typed result. Forwarding preserves the obligation for the
+caller. It does not demonstrate the caller's subsequent discharge.
+Of 37,664 conflicts, 35,328 stop at preflight, 800 reach a retaining release
+without a legal owner route, and 1,536 publish prematurely. Of 7,296
+unavailable rows, 5,888 lack a provider effect bound and 1,408 quarantine
+an unknown release. The
+[summary](TYPED-SETTLEMENT-SPACE-01/summary.json) records the first decisive
+reason in protocol order. These counts are disjoint and do not count every
+constraint that would fail on each coordinate.
+
+- **Context matters even with a permissive bound.** Inline
+  `thread_block` conflicts under both coroutine contexts even with an
+  all-effects bound. A matching synchronous OS-thread caller with a
+  normal exit can admit it. The cooperative offload admits the separately
+  bounded worker while the task accounts for wait and switch. Missing
+  evidence at the worker remains unavailable.
+- **Lifetime and transfer are independent.** A same-thread shared
+  borrow of a non-`Sync` value or exclusive borrow of a non-`Send` value
+  can admit under its live loan. Each fails the otherwise matched
+  offload. The transferable references still fail if the loan expires
+  before matching settlement. Changing the parent lifetime label of
+  a fixed owned-`Send` capture leaves its exact projection equal.
+- **The same terminal label can conceal an ordering conflict.** Hold the
+  stackless, synchronous, no-effect body-cancellation case fixed with a
+  consuming release. The after-settlement arm records
+  `cancel-request → dispatch → release → settle → publish:Cancelled`.
+  The request arm records
+  `cancel-request → publish:Cancelled → dispatch → release → settle`.
+  Across the two cancellation exits, 864 paired coordinates have the
+  same nonempty terminal label and different full observations. Neither
+  no-request exit distinguishes the two publication policies within the
+  fixture. In each no-request stratum all 7,776 paired full projections
+  are equal. This equivalence includes identical preflight outcomes and
+  has no implication for cancellation.
+- **Release status cannot substitute for ownership.** For otherwise
+  matched normal exits, a retaining error forwards the owner with the
+  typed channel and leaves it in cleanup without one. A body-cancelled
+  task cannot use the completed-result route in this model. Unknown
+  disposition yields a quarantined owner and no valid terminal outcome.
+  An already published normal result also cannot receive a late owner.
+
+These are model observations. As separate measured support,
+[RT-10 terminal settlement](../../runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md)
+observes an actual descriptor remaining open when cancellation interferes
+with a directly awaited finalizer, and closure before publication with its
+protected finalizer. [RT-04 cancellation cleanup](../../language-design/RT-04/RT-04-ASYNC-RESOURCE-CANCELLATION-2026-11-25.md)
+observes agreement with a separate oracle in a Rust two-guard fixture.
+Neither supplies measured source typing, worker transfer, recovery channels
+or effects for this product.
+
+### Exclusions and remaining c2 evidence
+
+| Remaining family | Reason kept outside this enumeration and useful discriminator |
+| --- | --- |
+| Wider typed surface, aliasing and dependents | One typed capture and independent affine resource cannot establish alias disjointness, live-dependent absence, implicit destruction, generic/callback subtyping, effects-polymorphic calls or grammar. An ordinary fixture can add one competing borrow and a failing compile control while checking identical successful resource traces. |
+| Scheduler, races and placement | A single trace per coordinate cannot settle fairness, competing outcomes, multiple children, waking after re-registration, migration, atomics or arbitrary interleavings. A next bounded fixture can add one parked operation and independently match one stale wake and one actual return after cancellation. |
+| Release recovery and portability | No native provider, target ABI, caller recovery discharge or profile-defined reconciliation executes here. Exercise a known retaining-error provider in ordinary source and follow the exact owner into a subsequent discharge, keeping unknown disposition separately unavailable. |
+| Other normalized vectors and cross-family joins | Numeric policy, lexical/text/representation choices, initialization, persistent workflows, verification and deployment decisions keep their earlier scoped evidence and exclusions. No results connect those axes to this subject. Complete candidate specifications and their composition across workloads remain open. |
+
+The smallest common follow-up uses the same typed resource and a distinct
+scoped borrow in ordinary LLMLang on one maintained target. Compare a
+nonblocking inline provider and an explicitly offloaded blocking provider.
+Use one valid borrow and one expired loan, one cancellation while
+settling, and same-status consuming/retaining controls. Bind compiler
+diagnostics, independently observed release and owner state, and terminal
+publication to the same exact task and provider. Keep unsupported compiler
+or runtime paths visible. This would check source and runtime
+correspondence without claiming the final compatibility audit.
+
+### Reproduce the finite audit
+
+The [enumerator](TYPED-SETTLEMENT-SPACE-01/enumerate.py) uses a product and a
+transition trace. The [independent audit](TYPED-SETTLEMENT-SPACE-01/audit.py)
+never imports it. It indexes each coordinate by mixed-radix division and
+builds the expected row from route and result tables, explicit precedence
+and event ordering. It verifies the recorded baseline source objects and
+criterion wording. Both methods consume the published axes, so agreement
+checks faithful implementation of the model and does not validate the
+model's omissions. Six planted receipt changes exercise omission,
+duplication, order, wrong baseline, and changed verdict or trace with the
+same input. Additional asserted controls cover typed transfer, bounded
+effects, cancellation, live owner forwarding and quarantine.
+
+From an independent checkout with the baseline commit in its history, run
+the following with CPython 3.12.14 and Git. The example requires Bash,
+GNU coreutils and gzip. Each timed command has the preregistered 30-second
+limit.
+
+```bash
+set -euo pipefail
+study=research/research-management/planning-and-synthesis/TYPED-SETTLEMENT-SPACE-01
+out=$(mktemp -d)
+for seed in 37 91; do
+  PYTHONHASHSEED=$seed timeout 30s python3 -B "$study/enumerate.py" |
+    gzip -n -9 > "$out/raw-$seed.jsonl.gz"
+  gzip -dc "$out/raw-$seed.jsonl.gz" | cmp - <(gzip -dc "$study/raw.jsonl.gz")
+  PYTHONHASHSEED=$seed timeout 30s python3 -B "$study/audit.py" "$out/raw-$seed.jsonl.gz" |
+    cmp - "$study/summary.json"
+done
+```
+
+Both seeds reproduced identical compressed roster bytes and audit
+summaries in the recorded environment. This appendix preserves the
+historical r6 coverage denominator above. It adds a new bounded join and
+leaves the criterion wording and status intact. It makes no adoption or
+ranking claim.
