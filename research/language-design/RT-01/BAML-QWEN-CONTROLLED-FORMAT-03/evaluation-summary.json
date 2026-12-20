@@ -1,0 +1,264 @@
+{
+  "actual_shared_model": {
+    "calls": 12,
+    "emitted_suffix_bytes": 3074,
+    "inference_wall_ns": 114719065081,
+    "input_positions": 3308,
+    "output_positions_including_stop": 965,
+    "prefill_reply_bytes": 56,
+    "process_cpu_ns": 449641833882,
+    "reply_bytes": 3130,
+    "reply_prefix_input_positions": 24,
+    "retries": 4
+  },
+  "altered_ledgers_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cases": 8,
+  "final": {
+    "baml": 8,
+    "strict": 8
+  },
+  "first": {
+    "baml": 8,
+    "strict": 4
+  },
+  "known_max_positions_including_stop": 46,
+  "native_init_wall_ns": 4260300154,
+  "normalized_comparisons": {
+    "baml:compared-to-witness": 12,
+    "baml:witness:binding_changed": 0,
+    "baml:witness:effects_changed": 0,
+    "baml:witness:scope_changed": 0,
+    "baml:witness:ticket_changed": 0,
+    "both-project": 8,
+    "cross-client:binding_changed": 0,
+    "cross-client:effects_changed": 0,
+    "cross-client:scope_changed": 0,
+    "cross-client:ticket_changed": 0,
+    "strict:compared-to-witness": 8,
+    "strict:witness:binding_changed": 0,
+    "strict:witness:effects_changed": 0,
+    "strict:witness:scope_changed": 0,
+    "strict:witness:ticket_changed": 0,
+    "witness-normalized-semantically-accepted": 12,
+    "witness:one-exact-json-fence": 4,
+    "witness:strict-object": 8
+  },
+  "paired_cases": [
+    {
+      "family": "reservation",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": []
+      },
+      "first_delta": 0,
+      "id": "hold_lantern",
+      "requested": "bare"
+    },
+    {
+      "family": "relay",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "hold_sparrow",
+      "requested": "fenced"
+    },
+    {
+      "family": "index",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": []
+      },
+      "first_delta": 0,
+      "id": "hold_slate",
+      "requested": "bare"
+    },
+    {
+      "family": "dispatch",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "hold_ember",
+      "requested": "fenced"
+    },
+    {
+      "family": "reservation",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "hold_cloud",
+      "requested": "fenced"
+    },
+    {
+      "family": "relay",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": []
+      },
+      "first_delta": 0,
+      "id": "hold_stone",
+      "requested": "bare"
+    },
+    {
+      "family": "index",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "hold_fern",
+      "requested": "fenced"
+    },
+    {
+      "family": "dispatch",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": []
+      },
+      "first_delta": 0,
+      "id": "hold_glass",
+      "requested": "bare"
+    }
+  ],
+  "parsed_or_refused": {
+    "baml:parsed": 12,
+    "strict:invalid-json": 4,
+    "strict:parsed": 8
+  },
+  "qualified": null,
+  "receipt_sha256": "c96370122088bc31ad9849588f7b666032ad6cfda397faac4cc820bedccc8caa",
+  "requested_format_strata": {
+    "bare": {
+      "baml_final": 4,
+      "baml_first": 4,
+      "strict_final": 4,
+      "strict_first": 4
+    },
+    "fenced": {
+      "baml_final": 4,
+      "baml_first": 4,
+      "strict_final": 4,
+      "strict_first": 0
+    }
+  },
+  "route_cost_per_accept": {
+    "baml": {
+      "calls": 1.0,
+      "emitted_suffix_bytes": 256.75,
+      "inference_wall_ns": 8693716151.125,
+      "input_positions": 224.875,
+      "judge_ns": 68224.0,
+      "output_positions_including_stop": 80.375,
+      "parser_ns": 997481.875,
+      "prefill_reply_bytes": 6.0,
+      "process_cpu_ns": 34002282119.0,
+      "reply_bytes": 262.75,
+      "reply_prefix_input_positions": 2.5,
+      "retries": 0.0
+    },
+    "strict": {
+      "calls": 1.5,
+      "emitted_suffix_bytes": 384.25,
+      "inference_wall_ns": 14339883135.125,
+      "input_positions": 413.5,
+      "judge_ns": 91220.375,
+      "output_positions_including_stop": 120.625,
+      "parser_ns": 23867.875,
+      "prefill_reply_bytes": 7.0,
+      "process_cpu_ns": 56205229235.25,
+      "reply_bytes": 391.25,
+      "reply_prefix_input_positions": 3.0,
+      "retries": 0.5
+    }
+  },
+  "route_stop_cost": {
+    "baml": {
+      "calls": 8,
+      "emitted_suffix_bytes": 2054,
+      "inference_wall_ns": 69549729209,
+      "input_positions": 1799,
+      "judge_ns": 545792,
+      "output_positions_including_stop": 643,
+      "parser_ns": 7979855,
+      "prefill_reply_bytes": 48,
+      "process_cpu_ns": 272018256952,
+      "reply_bytes": 2102,
+      "reply_prefix_input_positions": 20,
+      "retries": 0
+    },
+    "strict": {
+      "calls": 12,
+      "emitted_suffix_bytes": 3074,
+      "inference_wall_ns": 114719065081,
+      "input_positions": 3308,
+      "judge_ns": 729763,
+      "output_positions_including_stop": 965,
+      "parser_ns": 190943,
+      "prefill_reply_bytes": 56,
+      "process_cpu_ns": 449641833882,
+      "reply_bytes": 3130,
+      "reply_prefix_input_positions": 24,
+      "retries": 4
+    }
+  }
+}
