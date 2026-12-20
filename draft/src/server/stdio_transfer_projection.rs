@@ -165,6 +165,18 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     ).is_some() {
         return Err(validation("duplicate archived Darwin read_exact comparison"));
     }
+    if pairs.insert(
+        acquisition::DARWIN_DISPOSE.into(),
+        acquisition::compare_darwin_dispose(package, &server)?,
+    ).is_some() {
+        return Err(validation("duplicate archived Darwin disposal comparison"));
+    }
+    if pairs.insert(
+        seek::DARWIN_IMPLEMENTATION.into(),
+        seek::compare_darwin(package, &server)?,
+    ).is_some() {
+        return Err(validation("duplicate archived Darwin seek comparison"));
+    }
     Ok(pairs)
 }
 

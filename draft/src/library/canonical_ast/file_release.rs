@@ -1,9 +1,84 @@
-//! Canonical form and archive metadata for the checked Linux File release.
+//! Canonical Linux File release and a comparison for the archived Darwin release.
 
 use super::{PackageCall, AST_ENCODING_VERSION};
 use crate::{invalid, Result};
+use quote::ToTokens;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use syn::{parse_quote, Block};
+
+pub(crate) const DARWIN_KIND: &str = "file_release_darwin_comparison";
+pub const ARCHIVED_DARWIN_RECORD: &str =
+    "41142a7528b9ef231d508978e271a0bfb8eb2f63e6e3c4ca2d84bae0099cabfb";
+const DARWIN_CLOSE_SIGNATURE: &str =
+    "28256ef8eefb87be436c57e7744cde3b01b76c54d8974228dbcd4c4bc2841275";
+const DARWIN_CLOSE_CONTRACT: &str =
+    "a1f5ae672fc23062b8f4fa05074d8b2d983160fca0c8214647e5e33433ef1842";
+const DARWIN_CLOSE_INTERFACE: &str =
+    "b726b989dc1b20fb41d0d4a263db75c6934faa14bb47010e7f54ef74816d01ac";
+
+/// Encode the exact archived Darwin descriptor release and its retained C interface.
+pub fn archived_darwin_comparison_body(close: &PackageCall) -> Result<Value> {
+    close.validate()?;
+    if close.package_slot != "darwin_io"
+        || close.qualified_interface != "darwin_io.close"
+        || close.required_interface_hash != DARWIN_CLOSE_INTERFACE
+        || close.required_contract_hash != DARWIN_CLOSE_CONTRACT
+        || close.function_signature_hash != DARWIN_CLOSE_SIGNATURE
+    {
+        return Err(invalid(
+            "Darwin File release comparison requires the archived close interface",
+        ));
+    }
+    Ok(json!({
+        "encoding_version": AST_ENCODING_VERSION,
+        "body": {
+            "kind": DARWIN_KIND,
+            "receiver": {"parameter": 0, "mode": "exclusive", "record_impl_hash": ARCHIVED_DARWIN_RECORD},
+            "field": "fd",
+            "close": close,
+            "close_result": "discard",
+        }
+    }))
+}
+
+/// Recognize the complete source with its exact exclusive receiver and discarded signed result.
+pub fn project_archived_darwin(
+    source: &str,
+    signature: &crate::FunctionSignature,
+    close: &PackageCall,
+) -> Result<Value> {
+    let expected_signature = crate::parse_function_signature(
+        &super::file_acquisition::manifest(),
+        &format!(
+            r#"safe (self: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{ARCHIVED_DARWIN_RECORD}"}}}}) -> Unit"#
+        ),
+    )?;
+    let expected: Block = parse_quote!({
+        let _ = resource::release(self, |fd| unsafe { darwin_io::close(fd) });
+    });
+    let parsed: Block = syn::parse_str(source)
+        .map_err(|_| invalid("invalid archived Darwin File release source"))?;
+    if signature.typed != expected_signature.typed
+        || parsed.to_token_stream().to_string() != expected.to_token_stream().to_string()
+    {
+        return Err(invalid(
+            "changed archived Darwin File release signature or source",
+        ));
+    }
+    archived_darwin_comparison_body(close)
+}
+
+/// Check the comparison body by exact reconstruction from its typed retained reference.
+pub(crate) fn check_darwin_comparison_body(ast: &Value) -> Result<()> {
+    let close: PackageCall = serde_json::from_value(ast["body"]["close"].clone())?;
+    if archived_darwin_comparison_body(&close)? != *ast {
+        return Err(invalid(
+            "noncanonical archived Darwin File release comparison",
+        ));
+    }
+    Ok(())
+}
 
 /// The exact record slot and retained close prototype of a File cleanup.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -197,5 +272,61 @@ mod tests {
         let package = package.as_unified_profile().unwrap();
         let error = check_archive(&package, &function.impl_hash, &release.close).unwrap_err();
         assert!(error.to_string().contains("requires its associated binding"), "{error}");
+    }
+
+    /// Guard the comparison codec and every production row or graph admission path.
+    #[test]
+    fn archived_darwin_release_is_a_comparison_only() -> Result<()> {
+        let manifest = super::super::file_acquisition::manifest();
+        let prototype = format!(
+            r#"safe (self: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{ARCHIVED_DARWIN_RECORD}"}}}}) -> Unit"#
+        );
+        let signature = crate::parse_function_signature(&manifest, &prototype)?;
+        let close = PackageCall {
+            package_slot: "darwin_io".into(),
+            qualified_interface: "darwin_io.close".into(),
+            required_interface_hash: DARWIN_CLOSE_INTERFACE.into(),
+            required_contract_hash: DARWIN_CLOSE_CONTRACT.into(),
+            function_signature_hash: DARWIN_CLOSE_SIGNATURE.into(),
+        };
+        let source = "{ let _ = resource::release(self, |fd| unsafe { darwin_io::close(fd) }); }";
+        let body = project_archived_darwin(source, &signature, &close)?;
+        assert_eq!(decode_body(&encode_body(&body)?)?, body);
+        assert_eq!(
+            crate::semantic_identity::body_hash(&body)?,
+            "5fcc7c8ac03f4fad8ab5cacad8be59d8fabe58d5b6df57c5471153fb5ed1b529"
+        );
+        let shared = crate::parse_function_signature(
+            &manifest,
+            &prototype.replace("exclusive", "shared"),
+        )?;
+        assert!(project_archived_darwin(source, &shared, &close).is_err());
+        let mut wrong_close = body.clone();
+        wrong_close["body"]["close"]["required_contract_hash"] = json!("aa".repeat(32));
+        assert!(encode_body(&wrong_close).is_err());
+        assert!(FileRelease::from_body(&body).is_err());
+        assert!(FileRelease::close_requirement(&body)?.is_none());
+
+        for (arch, os) in [("aarch64", "macos"), ("x86_64", "linux")] {
+            let mut package = crate::Package::empty(manifest.clone()).as_unified_profile()?;
+            let signature = package.stage_function_signature(&signature.typed)?;
+            let function = SemanticFunction::new(&signature, body.clone(), &"bb".repeat(32), arch, os)?;
+            let row = function.to_row()?;
+            let storage =
+                crate::unified_record_proto_json(&manifest, "functions", &function.impl_hash, &row);
+            package
+                .tables
+                .get_mut("functions")
+                .expect("unified function table")
+                .insert(function.impl_hash, row);
+            for result in [
+                storage.map(|_| ()),
+                crate::Graph::from_named_package(&package, Some("stdlib")).map(|_| ()),
+                crate::Graph::from_linked_package(&package, Some("stdlib")).map(|_| ()),
+            ] {
+                assert!(result.is_err_and(|error| error.to_string().contains("only for comparison")));
+            }
+        }
+        Ok(())
     }
 }

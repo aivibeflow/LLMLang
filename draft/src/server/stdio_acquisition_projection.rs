@@ -1,13 +1,17 @@
 //! Compare historical standard stream acquisition and its generated File ownership boundary.
 use super::{
-    current_requirement, emitted, native, owner_function, require_edge, three_word_wrapper,
-    validation, NamedFunctionText, Package, Result, ACCESS, AST_ENCODING_VERSION, CONTRACT, ERROR,
-    FILE, RAW,
+    current_requirement, emitted, native, owner_function, require_edge, require_edge_contract,
+    three_word_wrapper, validation, NamedFunctionText, Package, Result, Server, ACCESS,
+    AST_ENCODING_VERSION, CONTRACT, ERROR, FILE, RAW, STDLIB,
 };
 use crate::stdlib_projection::require_item;
 use llmlang_spg::{
-    canonical_ast::{file_release::FileRelease, PackageCall},
+    canonical_ast::{
+        file_release::{self, FileRelease},
+        PackageCall,
+    },
     semantic_identity::{body_hash, SemanticFunction},
+    CImportEffect, CImportLinkage, MACOS_AARCH64_C_ABI,
 };
 use quote::{format_ident, quote, ToTokens};
 use serde_json::json;
@@ -35,6 +39,128 @@ pub(super) const EXPLICIT_CLOSE: (&str, &str) = (
 const FCNTL: &str = "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed";
 const CLOSE: &str = "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd";
 const DISPOSE: &str = "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac";
+pub(super) const DARWIN_DISPOSE: &str =
+    "55445ce133c451692b8e997a79b497b2353478414c7d87454aca3772a3c1a67a";
+const DARWIN_CLOSE: &str = "d6c5773a7cca17eb39305f3f0b1d499536cd74d728726c27e701a0492c09fcb4";
+const DARWIN_PROVIDER: &str = "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7";
+const DARWIN_IMPORT: &str = "4871ea7f8c1947fcce8a5c9845f3cbaf84aeb7a9dbab0d2ce74eff310201f5ad";
+const DARWIN_CONTRACT: &str = "a1f5ae672fc23062b8f4fa05074d8b2d983160fca0c8214647e5e33433ef1842";
+const DARWIN_RELEASE_SIGNATURE: &str =
+    "f25b79c419e29b69ed5d66b6fc13e2caaaa8446a65bf8d286a40d04e83fa5cf6";
+const DARWIN_OBLIGATION: &str = "365dc80f8f02847116a2965f4a42e4f94ae644420539291f83766b588b7a945b";
+
+/// Resolve Darwin destruction through the archived File type and compare its static emission.
+pub(super) fn compare_darwin_dispose(
+    package: &Package,
+    server: &Server,
+) -> Result<(String, String)> {
+    let owner = &server.state.snapshots[STDLIB];
+    let provider = &server.state.snapshots[DARWIN_PROVIDER];
+    let catalog = Server::native_catalog(owner)?;
+    let provider_catalog = Server::native_catalog(provider)?;
+    let binding = &provider_catalog["darwin_io.close"];
+    let target = native::MACOS_AARCH64;
+    let linked = server.validate(owner)?;
+    let row = &package.tables["functions"][DARWIN_DISPOSE];
+    let callee = &provider.tables["functions"][DARWIN_CLOSE];
+    if package.manifest != owner.manifest
+        || package.tables != owner.tables
+        || !catalog["stdlib.File.dispose"].associated
+        || catalog["stdlib.File.dispose"].select(target, &linked.tables["functions"])?
+            != (target, DARWIN_DISPOSE)
+        || row["function_signature_hash"] != DARWIN_RELEASE_SIGNATURE
+        || row["provided_contract_hash"] != CONTRACT
+        || catalog["stdlib.File.dispose"].pin.required_contract_hash != CONTRACT
+        || callee["provided_contract_hash"] != DARWIN_CONTRACT
+        || callee["canonical_body"]["foreign"]
+            != json!({"import_hash": DARWIN_IMPORT, "symbol": "close"})
+        || !package.tables["verification_obligations"].contains_key(DARWIN_OBLIGATION)
+    {
+        return Err(validation("changed Darwin File release archive pins"));
+    }
+
+    // The read loop's exclusive File parameter makes the archived cleanup reachable.
+    // Selecting it as an ordinary export would bypass implicit resource destruction.
+    let root = super::read_exact::DARWIN_IMPLEMENTATION;
+    let root_name = super::read_exact::NAME;
+    if catalog[root_name].select(target, &linked.tables["functions"])? != (target, root) {
+        return Err(validation("changed Darwin File release source root"));
+    }
+    let output = native::lower(
+        "stdlib",
+        &linked,
+        &BTreeMap::from([(root_name.into(), root.into())]),
+        &server.native_catalogs(owner)?,
+        &server.native_owners(owner, &linked)?,
+        target,
+        None,
+        None,
+        None,
+    )?;
+    require_edge_contract(
+        package,
+        &linked,
+        &output,
+        DARWIN_DISPOSE,
+        DARWIN_CLOSE,
+        binding,
+        DARWIN_CONTRACT,
+        target,
+    )?;
+    let import = output
+        .imports
+        .get(DARWIN_CLOSE)
+        .ok_or_else(|| validation("missing Darwin File release C import"))?;
+    if import.target().map_err(validation)? != target
+        || import.abi != MACOS_AARCH64_C_ABI
+        || import.symbol != "close"
+        || import.library != "System"
+        || import.linkage != CImportLinkage::SystemLibrary
+        || import.effect != Some(CImportEffect::CloseDescriptor)
+        || import.call_abi.is_some()
+    {
+        return Err(validation("changed Darwin File release import"));
+    }
+    let reference = PackageCall {
+        package_slot: "darwin_io".into(),
+        qualified_interface: binding.pin.name.clone(),
+        required_interface_hash: binding.pin.interface_hash.clone(),
+        required_contract_hash: binding.pin.required_contract_hash.clone(),
+        function_signature_hash: callee["function_signature_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing Darwin close function signature"))?
+            .into(),
+    };
+    let file = syn::parse_file(&output.source).map_err(validation)?;
+    check_darwin_owner(&file)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("missing archived Darwin release source"))?;
+    for (original, change) in [
+        ("close(fd)", "close(0i32)"),
+        ("darwin_io::close", "syscalls::close"),
+        ("release(self,", "release(&self,"),
+        ("let _ =", "let status ="),
+    ] {
+        let changed = source.replacen(original, change, 1);
+        if changed == source
+            || file_release::project_archived_darwin(&changed, &signature, &reference).is_ok()
+        {
+            return Err(validation(format!(
+                "Darwin File release accepted changed source: {original}"
+            )));
+        }
+    }
+    let historical =
+        file_release::archived_darwin_comparison_body(&reference).map_err(validation)?;
+    let named = file_release::project_archived_darwin(source, &signature, &reference)
+        .map_err(validation)?;
+    Ok((
+        body_hash(&historical).map_err(validation)?,
+        body_hash(&named).map_err(validation)?,
+    ))
+}
 
 /// Compare all three archived acquisitions with the current named projection.
 pub(super) fn compare(
@@ -330,12 +456,43 @@ fn check_acquisition(
 
 /// Check the generated owner, its shared getter and its exact single-release cleanup.
 fn check_file_owner(file: &File) -> Result<()> {
-    let resource_name = format_ident!("llmlang_resource_{FILE}");
+    check_resource_owner(file, FILE, DISPOSE)?;
     let record = format_ident!("Record_{FILE}");
-    let access = format_ident!("Constant_{ACCESS}");
     let dispose = native::source_symbol(DISPOSE);
     let close = format_ident!("llmlang_syscall_close__{CLOSE}");
     let raw = native::source_symbol(RAW);
+    let expected_dispose: ItemFn = parse_quote! {
+        pub(crate) fn #dispose(__llmlang_self: &mut #record) -> () {
+            let _ = (__llmlang_self).__llmlang_resource_release(|fd| unsafe { unsafe { #close((fd) as usize) } });
+        }
+    };
+    let actual = owner_function(file, &dispose)?
+        .to_token_stream()
+        .to_string();
+    if actual != expected_dispose.to_token_stream().to_string() {
+        return Err(validation(format!(
+            "changed archived File cleanup: {actual}"
+        )));
+    }
+    let expected_close: ItemFn = parse_quote! {
+        pub unsafe fn #close(word_0: usize) -> isize {
+            unsafe { #raw(3u16 as usize, word_0, 0, 0, 0, 0, 0) }
+        }
+    };
+    if emitted(file, close)?.to_token_stream().to_string()
+        != expected_close.to_token_stream().to_string()
+    {
+        return Err(validation("changed archived File close ABI wrapper"));
+    }
+    Ok(())
+}
+
+/// Check the emitted record geometry, Drop target and guarded single-release implementation.
+fn check_resource_owner(file: &File, record_pin: &str, dispose_pin: &str) -> Result<()> {
+    let resource_name = format_ident!("llmlang_resource_{record_pin}");
+    let record = format_ident!("Record_{record_pin}");
+    let access = format_ident!("Constant_{ACCESS}");
+    let dispose = native::source_symbol(dispose_pin);
     let mut resources = file
         .items
         .iter()
@@ -372,6 +529,17 @@ fn check_file_owner(file: &File) -> Result<()> {
     require_item(
         resource,
         quote! {
+            const _: () = {
+                assert!(core::mem::size_of::<#record>() == 8);
+                assert!(core::mem::align_of::<#record>() == 4);
+                assert!(core::mem::offset_of!(#record, fd) == 0);
+                assert!(core::mem::offset_of!(#record, access) == 4);
+            };
+        },
+    )?;
+    require_item(
+        resource,
+        quote! {
             impl #record {
                 pub(super) fn __llmlang_resource_acquire(value_1: #access, raw: isize,) -> Result<Self, i64> {
                     if raw < 0 { return Err(raw as i64); }
@@ -387,28 +555,87 @@ fn check_file_owner(file: &File) -> Result<()> {
             }
         },
     )?;
+    Ok(())
+}
+
+/// Match the complete Darwin cleanup and exact signed System close adapter.
+fn check_darwin_owner(file: &File) -> Result<()> {
+    let record_pin = file_release::ARCHIVED_DARWIN_RECORD;
+    check_resource_owner(file, record_pin, DARWIN_DISPOSE)?;
+    require_item(
+        &file.items,
+        quote!(
+            type I32 = i32;
+        ),
+    )?;
+    require_item(
+        &file.items,
+        quote!(
+            type AbiResult = isize;
+        ),
+    )?;
+    let record = format_ident!("Record_{record_pin}");
+    let dispose = native::source_symbol(DARWIN_DISPOSE);
+    let close = native::source_symbol(DARWIN_CLOSE);
     let expected_dispose: ItemFn = parse_quote! {
         pub(crate) fn #dispose(__llmlang_self: &mut #record) -> () {
-            let _ = (__llmlang_self).__llmlang_resource_release(|fd| unsafe { unsafe { #close((fd) as usize) } });
+            let _ = (__llmlang_self).__llmlang_resource_release(|fd| (unsafe { #close(fd) }) as AbiResult);
         }
     };
     let actual = owner_function(file, &dispose)?
         .to_token_stream()
         .to_string();
     if actual != expected_dispose.to_token_stream().to_string() {
-        return Err(validation(format!(
-            "changed archived File cleanup: {actual}"
-        )));
+        return Err(validation(format!("changed Darwin File cleanup: {actual}")));
     }
     let expected_close: ItemFn = parse_quote! {
-        pub unsafe fn #close(word_0: usize) -> isize {
-            unsafe { #raw(3u16 as usize, word_0, 0, 0, 0, 0, 0) }
+        unsafe fn #close(arg_0: I32) -> I32 {
+            type Foreign = unsafe extern "C" fn(I32) -> I32;
+            static FUNCTION: std::sync::OnceLock<Foreign> = std::sync::OnceLock::new();
+            let function = if let Some(function) = FUNCTION.get() {
+                function
+            } else {
+                use std::ffi::{c_char, c_int, c_void};
+                extern "C" {
+                    fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
+                    fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
+                    #[link_name = "__error"]
+                    fn errno_location() -> *mut c_int;
+                }
+                let errno = unsafe { errno_location() };
+                let saved_errno = unsafe { *errno };
+                let function = FUNCTION.get_or_init(|| {
+                    let path = concat!(env!("LLMLANG_DARWIN_LIBRARY_System"), "\0");
+                    let handle = unsafe {
+                        dlopen(path.as_ptr().cast(), {
+                            const RTLD_FIRST: c_int = 0x100;
+                            const RTLD_LAZY: c_int = 0x1;
+                            const RTLD_LOCAL: c_int = 0x4;
+                            RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL
+                        })
+                    };
+                    let address = if handle.is_null() {
+                        std::ptr::null_mut()
+                    } else {
+                        unsafe { dlsym(handle, "close\0".as_ptr().cast()) }
+                    };
+                    if address.is_null() {
+                        eprintln!("{}", "unable to resolve C import System:close");
+                        std::process::abort();
+                    }
+                    unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
+                });
+                unsafe { *errno = saved_errno; }
+                function
+            };
+            unsafe { function(arg_0) }
         }
     };
-    if emitted(file, close)?.to_token_stream().to_string()
-        != expected_close.to_token_stream().to_string()
-    {
-        return Err(validation("changed archived File close ABI wrapper"));
+    let actual = emitted(file, close)?.to_token_stream().to_string();
+    if actual != expected_close.to_token_stream().to_string() {
+        return Err(validation(format!(
+            "changed Darwin File close ABI adapter: {actual}"
+        )));
     }
     Ok(())
 }

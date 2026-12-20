@@ -1599,16 +1599,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "561573bbe9a28493d12c6fbd81e55d450b1d8cf4b53a59d7a14744b6bf5fa054",
       "impl_hash": "54d97aaf4e143a48cb88a0b112a1ebffd56816801b9221da06f8386a9e067403",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5fcc7c8ac03f4fad8ab5cacad8be59d8fabe58d5b6df57c5471153fb5ed1b529",
       "impl_hash": "55445ce133c451692b8e997a79b497b2353478414c7d87454aca3772a3c1a67a",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "3655a41e0e37204b4c532be668ec23b7575023c548fe4fecf8ad82a703143885",
@@ -1915,13 +1917,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "0fb9e7d0605018a062c2866721f87c40309a10575661cd6441a65c95c444739c",
       "impl_hash": "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "c75b33d3502723ddada2f74fb111c6c65d74dbe27fe9c75434e8cd8593c04605",

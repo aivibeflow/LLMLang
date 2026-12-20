@@ -125,6 +125,9 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_release" {
         file_release::FileRelease::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == file_release::DARWIN_KIND {
+        file_release::check_darwin_comparison_body(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == "file_close" {
         file_close::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {

@@ -231,6 +231,10 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
     )?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let mut pairs = compare(package, &bootstrap, &file, &[TOKEN, EXPECTED, OPERATOR, BINARY, DELTA, GUARD, DECIMAL])?;
+    pairs.insert(
+        super::bootstrap_call_projector_comparison::IMPLEMENTATION.into(),
+        super::bootstrap_call_projector_comparison::compare(package, &bootstrap, &file)?,
+    );
     let index = super::bootstrap_index::compare_index(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_index::INDEX.into(), index);
     let layout = super::bootstrap_layout_comparison::compare(package, &bootstrap, &file)?;

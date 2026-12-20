@@ -1,4 +1,4 @@
-//! Compare the complete archived Linux File seek wrapper and its lseek edge.
+//! Compare the complete archived File seek wrappers and their exact provider edges.
 
 use super::{
     native, obligations, owner_function, require_edge, three_word_wrapper, validation, Package,
@@ -13,9 +13,14 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use syn::{parse_quote, ItemFn};
 
+#[path = "seek/darwin.rs"]
+mod darwin;
+
 pub(super) const NAME: &str = "stdlib.io.seek";
 pub(super) const IMPLEMENTATION: &str =
     "c729fde85a2014c8083955aa860635cf91685dfdb42578f348a30796bae0e174";
+pub(super) const DARWIN_IMPLEMENTATION: &str =
+    "54d97aaf4e143a48cb88a0b112a1ebffd56816801b9221da06f8386a9e067403";
 const SIGNATURE: &str = "63029b466d496cf8f09bb9e719524379dddc06f58fbb789e18fa5899e365793f";
 const LSEEK: &str = "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263";
 const LSEEK_SIGNATURE: &str = "8e4970d1718fadac3b1a3e37e899e56a226816c1d3aa5d655853e6601ebb275a";
@@ -156,12 +161,17 @@ pub(super) fn compare(
     }
     let named = file_seek::project(source, &syscall).map_err(validation)?;
     let historical = project_emitted(file, &syscall)?;
-    check_comparison_only(&named)?;
+    check_comparison_only(&named, SIGNATURE, native::LINUX_X86_64)?;
     Ok((body_hash(&historical).map_err(validation)?, body_hash(&named).map_err(validation)?))
 }
 
+/// Lower and compare the exact archived Darwin seek without native linkage.
+pub(super) fn compare_darwin(package: &Package, server: &super::Server) -> Result<(String, String)> {
+    darwin::compare(package, server)
+}
+
 /// Check exact comparison admission and mutations to branch order, result and provider.
-fn check_comparison_only(body: &Value) -> Result<()> {
+fn check_comparison_only(body: &Value, signature: &str, target: native::Target<'_>) -> Result<()> {
     let mut origins = body.clone();
     origins["body"]["origins"].as_array_mut().expect("seek origins").swap(1, 2);
     let mut wrong_result = body.clone();
@@ -177,7 +187,7 @@ fn check_comparison_only(body: &Value) -> Result<()> {
         dependencies: Default::default(),
     };
     let mut candidate = Package::empty(manifest).as_unified_profile().map_err(validation)?;
-    let function = SemanticFunction::new(SIGNATURE, body.clone(), CONTRACT, "x86_64", "linux")
+    let function = SemanticFunction::new(signature, body.clone(), CONTRACT, target.0, target.1)
         .map_err(validation)?;
     let row = function.to_row().map_err(validation)?;
     let storage = llmlang_spg::unified_record_proto_json(
