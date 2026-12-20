@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="495" role="img" aria-label="Compiler elapsed milliseconds per case">
+<rect width="100%" height="100%" fill="white"/>
+<g fill="#162934" font-family="sans-serif" font-size="12">
+<text x="16" y="22" font-size="16">Rust compiler elapsed time, one pair per profile and repetition</text>
+<text x="16" y="44">Top bar: first edit. Bottom bar: fresh cache. Milliseconds; ordered controls, not a speed estimate.</text>
+<text x="16" y="74">plain 0:discard_local</text>
+<rect x="202" y="61" width="290.58" height="10" fill="#316886"/>
+<text x="497.58" y="70" font-size="10">221.6</text>
+<rect x="202" y="75" width="377.87" height="10" fill="#70818a"/>
+<text x="584.87" y="84" font-size="10">288.1</text>
+<text x="16" y="109">plain 0:no_build_id</text>
+<rect x="202" y="96" width="302.61" height="10" fill="#316886"/>
+<text x="509.61" y="105" font-size="10">230.8</text>
+<rect x="202" y="110" width="324.92" height="10" fill="#70818a"/>
+<text x="531.92" y="119" font-size="10">247.8</text>
+<text x="16" y="144">plain 0:split</text>
+<rect x="202" y="131" width="213.65" height="10" fill="#316886"/>
+<text x="420.65" y="140" font-size="10">162.9</text>
+<rect x="202" y="145" width="241.40" height="10" fill="#70818a"/>
+<text x="448.40" y="154" font-size="10">184.1</text>
+<text x="16" y="179">plain 1:discard_local</text>
+<rect x="202" y="166" width="328.59" height="10" fill="#316886"/>
+<text x="535.59" y="175" font-size="10">250.6</text>
+<rect x="202" y="180" width="322.47" height="10" fill="#70818a"/>
+<text x="529.47" y="189" font-size="10">245.9</text>
+<text x="16" y="214">plain 1:no_build_id</text>
+<rect x="202" y="201" width="234.04" height="10" fill="#316886"/>
+<text x="441.04" y="210" font-size="10">178.5</text>
+<rect x="202" y="215" width="287.31" height="10" fill="#70818a"/>
+<text x="494.31" y="224" font-size="10">219.1</text>
+<text x="16" y="249">plain 1:split</text>
+<rect x="202" y="236" width="255.00" height="10" fill="#316886"/>
+<text x="462.00" y="245" font-size="10">194.4</text>
+<rect x="202" y="250" width="318.03" height="10" fill="#70818a"/>
+<text x="525.03" y="259" font-size="10">242.5</text>
+<text x="16" y="284">inline 0:discard_local</text>
+<rect x="202" y="271" width="222.81" height="10" fill="#316886"/>
+<text x="429.81" y="280" font-size="10">169.9</text>
+<rect x="202" y="285" width="248.03" height="10" fill="#70818a"/>
+<text x="455.03" y="294" font-size="10">189.1</text>
+<text x="16" y="319">inline 0:no_build_id</text>
+<rect x="202" y="306" width="276.46" height="10" fill="#316886"/>
+<text x="483.46" y="315" font-size="10">210.8</text>
+<rect x="202" y="320" width="530.00" height="10" fill="#70818a"/>
+<text x="737.00" y="329" font-size="10">404.1</text>
+<text x="16" y="354">inline 0:split</text>
+<rect x="202" y="341" width="529.50" height="10" fill="#316886"/>
+<text x="736.50" y="350" font-size="10">403.8</text>
+<rect x="202" y="355" width="354.29" height="10" fill="#70818a"/>
+<text x="561.29" y="364" font-size="10">270.2</text>
+<text x="16" y="389">inline 1:discard_local</text>
+<rect x="202" y="376" width="196.64" height="10" fill="#316886"/>
+<text x="403.64" y="385" font-size="10">149.9</text>
+<rect x="202" y="390" width="227.27" height="10" fill="#70818a"/>
+<text x="434.27" y="399" font-size="10">173.3</text>
+<text x="16" y="424">inline 1:no_build_id</text>
+<rect x="202" y="411" width="196.94" height="10" fill="#316886"/>
+<text x="403.94" y="420" font-size="10">150.2</text>
+<rect x="202" y="425" width="221.06" height="10" fill="#70818a"/>
+<text x="428.06" y="434" font-size="10">168.6</text>
+<text x="16" y="459">inline 1:split</text>
+<rect x="202" y="446" width="255.21" height="10" fill="#316886"/>
+<text x="462.21" y="455" font-size="10">194.6</text>
+<rect x="202" y="460" width="257.52" height="10" fill="#70818a"/>
+<text x="464.52" y="469" font-size="10">196.4</text>
+</g>
+</svg>

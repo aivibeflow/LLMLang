@@ -15,7 +15,8 @@
         "r7": "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md",
         "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
         "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md",
-        "r10": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md"
+        "r10": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md",
+        "r11": "research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md"
       },
       "criteria": [
         {
@@ -38,7 +39,8 @@
             "r7",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         },
         {
@@ -97,7 +99,8 @@
         "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md",
         "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
         "r12": "research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md",
-        "r13": "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md"
+        "r13": "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md",
+        "r14": "research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md"
       },
       "criteria": [
         {
@@ -121,7 +124,8 @@
             "r8",
             "r9",
             "r11",
-            "r13"
+            "r13",
+            "r14"
           ]
         },
         {

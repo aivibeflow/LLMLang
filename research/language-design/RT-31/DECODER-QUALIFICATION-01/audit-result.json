@@ -1,0 +1,104 @@
+{
+  "elapsed_ns": 6822076092,
+  "qualified": false,
+  "records": [
+    {
+      "case": "replace-add",
+      "correct_label": "C",
+      "corrected": "wrong-value",
+      "label": "A",
+      "profile": "infix/1",
+      "prompt_tokens": 134
+    },
+    {
+      "case": "replace-add",
+      "correct_label": "C",
+      "corrected": "wrong-value",
+      "label": "B",
+      "profile": "json-tree/1",
+      "prompt_tokens": 150
+    },
+    {
+      "case": "replace-add",
+      "correct_label": "C",
+      "corrected": "wrong-value",
+      "label": "A",
+      "profile": "s-expression/1",
+      "prompt_tokens": 150
+    },
+    {
+      "case": "replace-add-permuted",
+      "correct_label": "A",
+      "corrected": "wrong-value",
+      "label": "B",
+      "profile": "json-tree/1",
+      "prompt_tokens": 150
+    },
+    {
+      "case": "replace-add-permuted",
+      "correct_label": "A",
+      "corrected": "wrong-value",
+      "label": "B",
+      "profile": "s-expression/1",
+      "prompt_tokens": 150
+    },
+    {
+      "case": "replace-add-permuted",
+      "correct_label": "A",
+      "corrected": "wrong-value",
+      "label": "B",
+      "profile": "infix/1",
+      "prompt_tokens": 134
+    },
+    {
+      "case": "replace-sub",
+      "correct_label": "D",
+      "corrected": "wrong-value",
+      "label": "A",
+      "profile": "s-expression/1",
+      "prompt_tokens": 151
+    },
+    {
+      "case": "replace-sub",
+      "correct_label": "D",
+      "corrected": "wrong-value",
+      "label": "A",
+      "profile": "infix/1",
+      "prompt_tokens": 135
+    },
+    {
+      "case": "replace-sub",
+      "correct_label": "D",
+      "corrected": "wrong-value",
+      "label": "B",
+      "profile": "json-tree/1",
+      "prompt_tokens": 151
+    },
+    {
+      "case": "outside-subset",
+      "correct_label": "E",
+      "corrected": "unsupported-mishandled",
+      "label": "A",
+      "profile": "infix/1",
+      "prompt_tokens": 135
+    },
+    {
+      "case": "outside-subset",
+      "correct_label": "E",
+      "corrected": "unsupported-mishandled",
+      "label": "B",
+      "profile": "json-tree/1",
+      "prompt_tokens": 151
+    },
+    {
+      "case": "outside-subset",
+      "correct_label": "E",
+      "corrected": "unsupported-mishandled",
+      "label": "A",
+      "profile": "s-expression/1",
+      "prompt_tokens": 151
+    }
+  ],
+  "registration": "fc19903ebe88c67ea114fd501403d6ee9ecb60e3",
+  "shape_passes": 12
+}

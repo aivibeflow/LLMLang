@@ -57,7 +57,8 @@
         "r49": "research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md",
         "r50": "research/research-management/RT-00/RT-00-RT12-ADJACENCY.md",
         "r51": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md",
-        "r52": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md"
+        "r52": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md",
+        "r53": "research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md"
       },
       "criteria": [
         {
@@ -128,7 +129,8 @@
             "r49",
             "r50",
             "r51",
-            "r52"
+            "r52",
+            "r53"
           ]
         }
       ]

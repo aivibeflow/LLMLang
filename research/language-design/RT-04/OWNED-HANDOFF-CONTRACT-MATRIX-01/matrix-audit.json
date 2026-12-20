@@ -1,0 +1,427 @@
+{
+  "audit_controls": {
+    "changed_verdict": true,
+    "duplicated": true,
+    "omitted": true,
+    "wrong_obligation_subject": true,
+    "wrong_subject": true
+  },
+  "trials": {
+    "compact/both/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/both/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/both/constant": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "0e7b4e89b53d1926b93e3babc34b323a31225175b4f3f6abef99e04969257d48",
+        "b12118424bca2a5df71afdaadf62b031cd6a6cbeda5ceedad1972ade4564709d"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/both/factory_constant": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/both/factory_invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "b12118424bca2a5df71afdaadf62b031cd6a6cbeda5ceedad1972ade4564709d"
+      ],
+      "native": {},
+      "verify": "REJECTED"
+    },
+    "compact/both/invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "0e7b4e89b53d1926b93e3babc34b323a31225175b4f3f6abef99e04969257d48",
+        "b12118424bca2a5df71afdaadf62b031cd6a6cbeda5ceedad1972ade4564709d"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/both/projected": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "0e7b4e89b53d1926b93e3babc34b323a31225175b4f3f6abef99e04969257d48",
+        "b12118424bca2a5df71afdaadf62b031cd6a6cbeda5ceedad1972ade4564709d"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/destination/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/destination/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/destination/constant": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "45e8c2834f244a6d0ddf379c91f0c240a73a12ca18631189f336c2d670e47383"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/destination/factory_constant": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/destination/factory_invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "45e8c2834f244a6d0ddf379c91f0c240a73a12ca18631189f336c2d670e47383"
+      ],
+      "native": {},
+      "verify": "REJECTED"
+    },
+    "compact/destination/invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "45e8c2834f244a6d0ddf379c91f0c240a73a12ca18631189f336c2d670e47383"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/destination/projected": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "45e8c2834f244a6d0ddf379c91f0c240a73a12ca18631189f336c2d670e47383"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/none/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "NO_OBLIGATIONS"
+    },
+    "compact/none/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "NO_OBLIGATIONS"
+    },
+    "compact/none/constant": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {
+        "positive": "1 7 -1 16"
+      },
+      "verify": "NO_OBLIGATIONS"
+    },
+    "compact/none/invalid": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {
+        "positive": "0 7 -1 16"
+      },
+      "verify": "NO_OBLIGATIONS"
+    },
+    "compact/none/projected": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {
+        "moved": 1,
+        "nominal": 1,
+        "positive": "1 7 -1 16"
+      },
+      "verify": "NO_OBLIGATIONS"
+    },
+    "compact/none/wrong": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "NO_OBLIGATIONS"
+    },
+    "compact/source/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/source/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "compact/source/constant": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "b2525d113d36a0f376822a468169a935175b4c56c48bd36eab0cc78587931f32"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/source/invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "b2525d113d36a0f376822a468169a935175b4c56c48bd36eab0cc78587931f32"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "compact/source/projected": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "b2525d113d36a0f376822a468169a935175b4c56c48bd36eab0cc78587931f32"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/both/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/both/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/both/constant": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "626135d52be3e23e6ac5fc0c6e5dd1378e32f6411d3589374927c27bd70a3d23",
+        "69cc3fb16a94d1a6a6db294a57eaed5dde4e0d3fc7fd29b7d112e811e3f00926"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/both/factory_constant": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/both/factory_invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "69cc3fb16a94d1a6a6db294a57eaed5dde4e0d3fc7fd29b7d112e811e3f00926"
+      ],
+      "native": {},
+      "verify": "REJECTED"
+    },
+    "extended/both/invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "626135d52be3e23e6ac5fc0c6e5dd1378e32f6411d3589374927c27bd70a3d23",
+        "69cc3fb16a94d1a6a6db294a57eaed5dde4e0d3fc7fd29b7d112e811e3f00926"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/both/projected": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "626135d52be3e23e6ac5fc0c6e5dd1378e32f6411d3589374927c27bd70a3d23",
+        "69cc3fb16a94d1a6a6db294a57eaed5dde4e0d3fc7fd29b7d112e811e3f00926"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/destination/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/destination/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/destination/constant": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "e6f33d71650f83683985a7b037e373d9520b753e768ca94fd2b55bc33169877b"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/destination/factory_constant": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/destination/factory_invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "e6f33d71650f83683985a7b037e373d9520b753e768ca94fd2b55bc33169877b"
+      ],
+      "native": {},
+      "verify": "REJECTED"
+    },
+    "extended/destination/invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "e6f33d71650f83683985a7b037e373d9520b753e768ca94fd2b55bc33169877b"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/destination/projected": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "e6f33d71650f83683985a7b037e373d9520b753e768ca94fd2b55bc33169877b"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/none/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "NO_OBLIGATIONS"
+    },
+    "extended/none/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "NO_OBLIGATIONS"
+    },
+    "extended/none/constant": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {
+        "positive": "1 7 31 24"
+      },
+      "verify": "NO_OBLIGATIONS"
+    },
+    "extended/none/invalid": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {
+        "positive": "0 7 31 24"
+      },
+      "verify": "NO_OBLIGATIONS"
+    },
+    "extended/none/projected": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {
+        "moved": 1,
+        "nominal": 1,
+        "positive": "1 7 31 24"
+      },
+      "verify": "NO_OBLIGATIONS"
+    },
+    "extended/none/wrong": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "NO_OBLIGATIONS"
+    },
+    "extended/source/1": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/source/2": {
+      "apply": "accepted",
+      "commit": "published",
+      "failure_subjects": [],
+      "native": {},
+      "verify": "VERIFIED"
+    },
+    "extended/source/constant": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "ebbb90fe29a06987b02b2e5dd2a37cf13fe4ba8c3b03dce07bc7556406b48fbb"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/source/invalid": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "ebbb90fe29a06987b02b2e5dd2a37cf13fe4ba8c3b03dce07bc7556406b48fbb"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    },
+    "extended/source/projected": {
+      "apply": "accepted",
+      "commit": "VerificationFailed",
+      "failure_subjects": [
+        "ebbb90fe29a06987b02b2e5dd2a37cf13fe4ba8c3b03dce07bc7556406b48fbb"
+      ],
+      "native": {},
+      "verify": "UNSUPPORTED"
+    }
+  }
+}

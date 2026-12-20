@@ -3812,6 +3812,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 residual public interface and package relationships](research/research-management/RT-00/RT-00-RT12-ADJACENCY.md)
   - [RT-00 mechanical review of the full residual adjacency queue](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md)
   - [RT-00 cross-study semantic review of residual adjacency cues](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md)
+  - [RT-00 index and source-provenance relationship review](research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4247,6 +4248,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 rustc metadata views after a consumed contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md)
   - [Native invalidation after a consumed Rust crate changes](research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md)
   - [Exact linked delivery across a consumed crate edit](research/toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md)
+  - [RT-11 — Split debug delivery after a consumed Rust edit](research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DELIVERY-CONTROLS.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4309,6 +4311,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 — Exact-layout invariant at a private by-value receiver](research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md)
   - [Caller-managed prepare and retention at a provider boundary](research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md)
   - [Verified provider rebinding on a move-only receiver](research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md)
+  - [RT-04 ordinary owned handoff contract matrix](research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4327,6 +4330,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Managed read credits across movable delivery and cancellation refusal](research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md)
   - [CPU brackets for delegated native reads and task-side observations](research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md)
   - [TCP transport after native task cancellation acknowledgment](research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md)
+  - [RT-26 maintained executor quota reachability](research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4662,6 +4666,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-31 — Production scalar authoring, identity and native equivalence](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md)
   - [Live authoring across three syntax profiles with a common trace oracle](research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md)
   - [Three syntax profiles under pinned local constrained inference](research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md)
+  - [RT-31 — Qualification of a shared label decoder for three syntax profiles](research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md)
 - **mcp-log-retention** (completed) — Test how logging limits and retention affect attribution of MCP session failures.
   - [RT-31 — Capture limits and retention for MCP failure attribution](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md)
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.

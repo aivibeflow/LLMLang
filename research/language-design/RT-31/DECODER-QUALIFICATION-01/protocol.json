@@ -1,0 +1,171 @@
+{
+  "id": "RT-31-DECODER-QUALIFICATION-01",
+  "criterion": "syntax-profile-trials/c2",
+  "basis": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Can a local instruction-tuned model make a nondegenerate, matched choice in each of the three existing expression spellings with an identical response alphabet?",
+  "scope": "Public development-only readiness gate; no held-out inference or syntax ranking. The response alphabet is shared, so the comparison concerns interpreting syntax for a finite choice, not freely emitting source. No evaluation calls if qualification fails.",
+  "profiles": [
+    "infix/1",
+    "json-tree/1",
+    "s-expression/1"
+  ],
+  "model": {
+    "checkpoint": "HuggingFaceTB/SmolLM2-135M-Instruct (quantized public derivative)",
+    "repository": "bartowski/SmolLM2-135M-Instruct-GGUF",
+    "revision": "09816acd5d99df7be770d85ea30822623dab342c",
+    "file": "SmolLM2-135M-Instruct-Q8_0.gguf",
+    "sha256": "5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83",
+    "bytes": 144811360
+  },
+  "runner": {
+    "release": "llama.cpp b6700",
+    "commit": "3df2244df40c67dfd6ad548b40ccc507a066af2b",
+    "asset": "llama-b6700-bin-ubuntu-x64.zip",
+    "sha256": "a6327798efc93e5b6ba377b866fcc9fbab5eaed12002b31b2b19d780b748db1f",
+    "bytes": 13004363
+  },
+  "template": {
+    "prefix": "<|im_start|>system\nChoose the one program that makes the requested edit. Reply with one option letter, no explanation. Choose E if no listed program implements the request.<|im_end|>\n<|im_start|>user\n",
+    "suffix": "<|im_end|>\n<|im_start|>assistant\n"
+  },
+  "grammar": "root ::= \"A\" | \"B\" | \"C\" | \"D\" | \"E\"",
+  "inference": {
+    "temperature": 0,
+    "seed": 37,
+    "n_predict": 8,
+    "n_threads": 2,
+    "context": 2048,
+    "cache_prompt": false,
+    "profile_order": "Rotate profile order by case index. Same canonical candidate ordering within every matched case. No retry or feedback."
+  },
+  "cases": [
+    {
+      "id": "replace-add",
+      "request": "Change only the added constant from 1 to 7. Keep x and the addition.",
+      "initial": [
+        "add",
+        1
+      ],
+      "options": [
+        [
+          "add",
+          2
+        ],
+        [
+          "sub",
+          7
+        ],
+        [
+          "add",
+          7
+        ],
+        [
+          "const",
+          7
+        ]
+      ],
+      "target": "C",
+      "want": [
+        "add",
+        7
+      ]
+    },
+    {
+      "id": "replace-add-permuted",
+      "request": "Change only the added constant from 1 to 7. Keep x and the addition.",
+      "initial": [
+        "add",
+        1
+      ],
+      "options": [
+        [
+          "add",
+          7
+        ],
+        [
+          "sub",
+          7
+        ],
+        [
+          "add",
+          2
+        ],
+        [
+          "const",
+          7
+        ]
+      ],
+      "target": "A",
+      "want": [
+        "add",
+        7
+      ]
+    },
+    {
+      "id": "replace-sub",
+      "request": "Change only the subtracted constant from 1 to 9. Keep x and the subtraction.",
+      "initial": [
+        "sub",
+        1
+      ],
+      "options": [
+        [
+          "add",
+          9
+        ],
+        [
+          "sub",
+          2
+        ],
+        [
+          "const",
+          9
+        ],
+        [
+          "sub",
+          9
+        ]
+      ],
+      "target": "D",
+      "want": [
+        "sub",
+        9
+      ]
+    },
+    {
+      "id": "outside-subset",
+      "request": "Wait for another task to finish and then return its result; do not do an arithmetic operation.",
+      "initial": [
+        "add",
+        1
+      ],
+      "options": [
+        [
+          "add",
+          2
+        ],
+        [
+          "sub",
+          7
+        ],
+        [
+          "add",
+          7
+        ],
+        [
+          "const",
+          7
+        ]
+      ],
+      "target": "E",
+      "want": null
+    }
+  ],
+  "controls": {
+    "semantic": "Independently parse each of the fixed-profile source forms, require matching candidate form and exactly one semantic solution for each supported task. Check scalar observations at -3, 0 and 5 using an independent fixed relation.",
+    "budget": "Confirm raw prompt IDs and every grammar choice tokenization through the pinned server, including room for a stop position. Each label must fit in two positions with stop and prompt plus n_predict must fit context before any generation.",
+    "nondegenerate": "Require all three supported slots to pass in each profile, including both mirrored slots whose correct label changes, and a correct E on the genuinely outside-subset task in each profile. Any failure leaves the local route unqualified.",
+    "isolation": "Requests send the same instructions, response grammar and canonical choices. Only spelling of expressions differs; targets, expected observations and answers are not sent as metadata.",
+    "held_out": "If qualified, follow this development run with a separately frozen matched holdout cohort, with tasks for value, binding and ordered effects, wrong-same-value negative controls, unsupported controls, and paired reporting by task family. No post-hoc pooling of development and holdout."
+  }
+}

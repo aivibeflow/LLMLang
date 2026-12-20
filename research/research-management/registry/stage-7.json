@@ -984,7 +984,8 @@
         "r1": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
         "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
         "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md",
-        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md"
+        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md",
+        "r5": "research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md"
       },
       "criteria": [
         {
@@ -1002,7 +1003,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

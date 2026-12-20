@@ -1,0 +1,130 @@
+{
+  "compact/both/open_to_open": {
+    "build": "archive",
+    "exact_callee": "8a4022e954205f281b50822db17dbb07fc846822dd899173750acb859b6b9372",
+    "exact_caller": "194e77f6ffbf5d2ca61daa601eb220ee47cde30bdddb31365105c7766ecd5b8f",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "VERIFIED"
+  },
+  "compact/both/open_to_sealed": {
+    "build": null,
+    "exact_callee": "5cda0c21681913a410f69abe121f3907e66c94d26530f8656c387aadfbbd17c7",
+    "exact_caller": "db17021a500f8847e14afb6e7ae975746256f70e89efaf399edd7b6f7c932b05",
+    "publication": "VerificationFailed",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "UNSUPPORTED"
+  },
+  "compact/both/sealed_to_open": {
+    "build": null,
+    "exact_callee": "8a4022e954205f281b50822db17dbb07fc846822dd899173750acb859b6b9372",
+    "exact_caller": "e0bcf7daa369ea0eade8528829ef74c0c958bc2b3d61ae9910e23eb90e38081b",
+    "publication": "VerificationFailed",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "UNSUPPORTED"
+  },
+  "compact/both/sealed_to_sealed": {
+    "build": "archive",
+    "exact_callee": "5cda0c21681913a410f69abe121f3907e66c94d26530f8656c387aadfbbd17c7",
+    "exact_caller": "7eb46f0c98ff04969abbd21dde8762c780668da77f82623134bc10e0c51b28d5",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "VERIFIED"
+  },
+  "compact/none/open_to_open": {
+    "build": "archive",
+    "exact_callee": "639a21e97af05b7127782e2fe294e9356112e0db91dc06ab66574d185b7c2e6e",
+    "exact_caller": "3222f4ff6c1420870efb856c3d7748e6de71eb3612105d03621a4ceaf7117c68",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "compact/none/open_to_sealed": {
+    "build": "BuildFailed",
+    "exact_callee": "104a0f06b946d017abf2e2abf1cab0ccc995f0e2e2e0883ad417eae4c91eed5d",
+    "exact_caller": "2349f12ce49b6f65cf85089dd6bc2eeb942bc9b7675dc160c49dade2bdc5895f",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "compact/none/sealed_to_open": {
+    "build": "BuildFailed",
+    "exact_callee": "639a21e97af05b7127782e2fe294e9356112e0db91dc06ab66574d185b7c2e6e",
+    "exact_caller": "c35274c441b5401c1294295d2c415d837bb4a6fefc8ce70c431c9e1fafa5fb5f",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "compact/none/sealed_to_sealed": {
+    "build": "archive",
+    "exact_callee": "104a0f06b946d017abf2e2abf1cab0ccc995f0e2e2e0883ad417eae4c91eed5d",
+    "exact_caller": "627826f9bb80f6fd75aa8cf92c383a1388b6a18105adcadff60fb220efb30bcb",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "extended/both/open_to_open": {
+    "build": "archive",
+    "exact_callee": "26248c542308c10931657309bba992bc7f4a9742934b4841c7856b99ad1a93f8",
+    "exact_caller": "046f30e624d81eeb093a6344aca35a15f80679d8c09d8e4d3764c4153f061074",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "VERIFIED"
+  },
+  "extended/both/open_to_sealed": {
+    "build": null,
+    "exact_callee": "1a0f15ee324081cccd7d175bc34a49717769d1fb8a70703b7b829cd563c52166",
+    "exact_caller": "6a9611a845f6710baea9c17d03f81e26a0b92980fcf62b6c222b0fd0bf1c4b99",
+    "publication": "VerificationFailed",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "UNSUPPORTED"
+  },
+  "extended/both/sealed_to_open": {
+    "build": null,
+    "exact_callee": "26248c542308c10931657309bba992bc7f4a9742934b4841c7856b99ad1a93f8",
+    "exact_caller": "5a07ed0efb7c052bcce4c97f7d4f9b0637759b3249fa9339071c23ba2ccb2fc1",
+    "publication": "VerificationFailed",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "UNSUPPORTED"
+  },
+  "extended/both/sealed_to_sealed": {
+    "build": "archive",
+    "exact_callee": "1a0f15ee324081cccd7d175bc34a49717769d1fb8a70703b7b829cd563c52166",
+    "exact_caller": "347a8e14aec06be1cab9538ca2fedd9c7e9ebd947d31fb272df26e5be721d9e9",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "VERIFIED"
+  },
+  "extended/none/open_to_open": {
+    "build": "archive",
+    "exact_callee": "5044040222a3ac6aa4fd31b7b604e5b617b3aaa7ed58851f68f73afbe81b5ea0",
+    "exact_caller": "cf00b18794f36765e3c5e18f95821bc0a3bb64af66343502f4078e9a369bf368",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "extended/none/open_to_sealed": {
+    "build": "BuildFailed",
+    "exact_callee": "49864ef329fb13f864e09f68c94bd45daa330f395bd729cc3d97f6447cb9fd80",
+    "exact_caller": "0ae178f99e5caa0bd9c7c08e93c02b4614a23f09fcafc9da0b7664544c2a229c",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "extended/none/sealed_to_open": {
+    "build": "BuildFailed",
+    "exact_callee": "5044040222a3ac6aa4fd31b7b604e5b617b3aaa7ed58851f68f73afbe81b5ea0",
+    "exact_caller": "bea329a441a6645f6382ef896bf4362a92d489bff5699de1d9fbe86a2190cdfa",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  },
+  "extended/none/sealed_to_sealed": {
+    "build": "archive",
+    "exact_callee": "49864ef329fb13f864e09f68c94bd45daa330f395bd729cc3d97f6447cb9fd80",
+    "exact_caller": "fb64c59f1209e98f62e671189d3d46b99501b2b5f8f3be261e4bab930dc79955",
+    "publication": "published",
+    "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "verification": "NO_OBLIGATIONS"
+  }
+}
