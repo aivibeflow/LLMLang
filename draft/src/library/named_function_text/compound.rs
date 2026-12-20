@@ -248,6 +248,7 @@ fn pattern(value: &Pat) -> Result<String> {
         Pat::Wild(wildcard) if wildcard.attrs.is_empty() => Ok("_".into()),
         Pat::Lit(value) if value.attrs.is_empty() => match &value.lit {
             Lit::Int(value) => Ok(value.to_string()),
+            Lit::Bool(value) => Ok(value.value.to_string()),
             Lit::Byte(value) if value.suffix().is_empty() =>
                 Ok(proc_macro2::Literal::byte_character(value.value()).to_string()),
             _ => Err(invalid("unsupported named compound literal pattern")),
@@ -270,5 +271,63 @@ fn tuple(items: &[String]) -> String {
     match items {
         [item] => format!("({item},)"),
         _ => format!("({})", items.join(", ")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frame_renderer_patterns_round_trip_with_exact_compound_text() {
+        let source = r#"{
+            if slice::len(input) < 9 { return stdlib::to_vec(b""); }
+            let header = match (helper, input[3]) {
+                (true, 0) => &b"helper\n"[..],
+                (false, _) => &b"scalar\n"[..],
+                (true, _) => &b"helper parameters\n"[..],
+            };
+            let mut output: Vec<u8> = stdlib::to_vec(header);
+            let mut index: Usize = 0;
+            while index < count {
+                let offset = 4 + index * 5;
+                match input[offset] {
+                    b'a' | b'A' if index < 255 => {
+                        stdlib::extend_from_slice(output, b"array");
+                    }
+                    _ => return stdlib::to_vec(b""),
+                }
+                index += 1;
+            }
+            output
+        }"#;
+        let expected = r#"{
+    if slice::len(input) < 9 { return stdlib::to_vec(b""); }
+    let header = match (helper, input[3]) { (true, 0) => &b"helper\n"[..], (false, _) => &b"scalar\n"[..], (true, _) => &b"helper parameters\n"[..] };
+    let mut output: Vec<u8> = stdlib::to_vec(header);
+    let mut index: Usize = 0;
+    while index < count {
+        let offset = 4 + index * 5;
+        match input[offset] {
+            b'a' | b'A' if index < 255 => {
+                stdlib::extend_from_slice(output, b"array");
+            },
+            _ => return stdlib::to_vec(b""),
+        }
+        index += 1;
+    }
+    output
+}"#;
+        assert_eq!(render(&parse(source).unwrap()).unwrap(), expected);
+        assert!(check_canonical(&parse(expected).unwrap(), expected).is_ok());
+        assert!(check_canonical(&parse(source).unwrap(), source).is_err());
+    }
+
+    #[test]
+    fn compound_literal_patterns_remain_limited() {
+        let original = "{\n    match value { (0, Some(b'a' | b'A')) => 1, _ => 0 }\n}";
+        assert_eq!(render(&parse(original).unwrap()).unwrap(), original);
+        let unsupported = r#"{ match ("a", 0) { ("a", 0) => 1, _ => 0 } }"#;
+        assert!(render(&parse(unsupported).unwrap()).is_err());
     }
 }

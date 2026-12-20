@@ -241,9 +241,13 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
         scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls},
         Server,
     };
-    use llmlang_spg::canonical_ast::{
-        AstEnvelope, PackageCall, Statement, AST_ENCODING_VERSION,
-        BOOTSTRAP_SCALAR_FRAME_RENDERER as RENDERER, BOOTSTRAP_SCALAR_FRAME_VALIDATOR as VALIDATOR,
+    use llmlang_spg::{
+        canonical_ast::{
+            AstEnvelope, PackageCall, Statement, AST_ENCODING_VERSION,
+            BOOTSTRAP_SCALAR_FRAME_RENDERER as RENDERER,
+            BOOTSTRAP_SCALAR_FRAME_VALIDATOR as VALIDATOR,
+        },
+        named_function_text::NamedFunctionText,
     };
     use quote::quote;
     use serde::Deserialize;
@@ -299,12 +303,21 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
     let proposed = guarded(substrate, length, empty)?;
     let candidate = callable_source::project_with_imports(
         &package,
-        signature,
+        signature.clone(),
         &proposed.to_token_stream().to_string(),
         &imports,
     )?;
     let candidate_id = candidate.body_hash().map_err(validation)?;
     assert_ne!(candidate_id, COUNTED_BODY);
+    let named = NamedFunctionText::render_frame_validator_candidate(&proposed).map_err(validation)?;
+    let reparsed: Block = syn::parse_str(&named).map_err(validation)?;
+    assert_eq!(
+        NamedFunctionText::render_frame_validator_candidate(&reparsed).map_err(validation)?,
+        named
+    );
+    let restored = callable_source::project_with_imports(&package, signature, &named, &imports)?;
+    assert_eq!(restored, candidate);
+    assert_eq!(restored.body_hash().map_err(validation)?, candidate_id);
     let encoded = serde_json::to_value(AstEnvelope {
         encoding_version: AST_ENCODING_VERSION,
         body: candidate.clone(),

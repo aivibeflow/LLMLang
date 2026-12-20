@@ -3795,6 +3795,14 @@ The guards guarantee local bounds for the checked shape. A renderer can
 still return bytes for a semantically invalid frame, and the selected
 vector provider's allocation and return behavior remain conditional.
 
+The shared named formatter round-trips the guarded source, including
+Boolean literal patterns in the header choice. Parsing that canonical
+text and passing it through the comparison projector recovers the exact
+typed tree and BodyHash. The library still needs renderer reconstruction
+from text and retained requirements during ordinary record validation.
+The selected byte-vector calls also require verified admission and
+native correspondence. [Formatter](draft/src/library/named_function_text/compound.rs)
+
 The caller check also covers the detached pinned-renderer rewrite.
 All four archived render calls use the same immutable view and
 callee arity as their preceding validator calls. The paired path
