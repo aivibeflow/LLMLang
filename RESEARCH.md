@@ -3726,11 +3726,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
 - **mvp-release** (completed) — Make the archived release profile and replay commands discoverable.
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
-- **sglang-generation-and-branching** (partial) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
+- **sglang-generation-and-branching** (completed) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
   - [RT-01 — SGLang independent requests and shared-prefix DSL branches](research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md)
   - [RT-01 SGLang handoff of a revision-specific response schema](research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md)
   - [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md)
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
+  - [RT-01 — SGLang branching and schema on pinned local inference](research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md)
 - **lmql-operation-constraints** (completed) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
   - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
@@ -4153,6 +4154,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 mandatory I/O movable-fiber errno leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md)
   - [Verification migration review against current required CI](research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md)
   - [RT-33 — Required F16 square-root leaf with native-only discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md)
+  - [Mandatory scheduling leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
@@ -4299,6 +4301,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 concurrent movable child mapping accounting](research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md)
   - [Managed read credits across movable delivery and cancellation refusal](research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md)
   - [CPU brackets for delegated native reads and task-side observations](research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md)
+  - [TCP transport after native task cancellation acknowledgment](research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4579,6 +4582,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Joint benchmark of durable workspaces and tracked Git recovery](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md)
   - [Ordinary workspace permissions across restart](research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md)
   - [Authenticated Git receipt recovery after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md)
+  - [RT-19 dirty worktree import after a persistent restart](research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
@@ -4601,10 +4605,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
 - **joint-context-design** (completed) — Compare representations and lifecycle rules for Knowledge Context and Task Context.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
-- **syntax-profile-trials** (partial) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
+- **syntax-profile-trials** (completed) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
   - [RT-31 — Production scalar authoring, identity and native equivalence](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md)
   - [Live authoring across three syntax profiles with a common trace oracle](research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md)
+  - [Three syntax profiles under pinned local constrained inference](research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md)
 - **mcp-log-retention** (completed) — Test how logging limits and retention affect attribution of MCP session failures.
   - [RT-31 — Capture limits and retention for MCP failure attribution](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md)
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.

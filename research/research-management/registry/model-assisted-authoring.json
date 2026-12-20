@@ -4,12 +4,13 @@
     {
       "id": "sglang-generation-and-branching",
       "goal": "Separate the effects of SGLang schema constraints and branching on the cost of verified edits.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md",
         "r3": "research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md",
-        "r4": "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md"
+        "r4": "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "r5": "research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md"
       },
       "criteria": [
         {
@@ -31,8 +32,10 @@
         {
           "id": "c3",
           "test": "Run matched live comparisons on held-out staged edits. Vary schema constraints and branching separately at equal attempt budgets, check binding, scope and ordered effects, and report paired outcomes and total cost per accepted edit.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r5"
+          ]
         },
         {
           "id": "c4",

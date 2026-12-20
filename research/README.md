@@ -58,6 +58,16 @@ The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNA
 
 The [typed descriptor comparison](research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) compares exact ordinary source ownership, native descriptor observations and bounded historical WASI overlap.
 
+The [pinned live SGLang comparison](language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md) checks matched schema and branch arms on independently assessed staged edits.
+
+The [pinned three-profile trial](language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md) checks actual inference, refusal and paired outcomes with fixed semantic alternatives.
+
+The [dirty-view import replay](toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) distinguishes committed, indexed and physically imported package generations across restart.
+
+The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks ordinary migration leaves and records a reproducible resource limit.
+
+The [TCP cancelled offload replay](runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) records transport arrival and worker consumption after a native executor cancellation acknowledgment.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

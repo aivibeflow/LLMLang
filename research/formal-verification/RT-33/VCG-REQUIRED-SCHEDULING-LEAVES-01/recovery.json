@@ -1,0 +1,8 @@
+{
+  "applies_to": "pinned_fiber only",
+  "initial_observation": "Restricted run 37 completed the two generated program executions and the O0 auxiliary Rust test executable. The unmodified fixture then hit a subprocess timeout while compiling the auxiliary Rust test at O3 under the initial full ptrace trace.",
+  "change_before_retry": "Use strace --seccomp-bpf with the same execve selector. Keep the build commands, fixture timeout and required checks unchanged. Retain the failed attempt separately. Capture the exact failed subprocess role and timeout if the subsequent attempt still stops.",
+  "falsifier": "A retry omits an ordinary scenario assertion or the compiler timeout is changed, or the exec trace does not cover actual native tool and server invocations.",
+  "interpretation": "The filter is a change to verification observation overhead, not to the released server or the mandatory fixture. Treat success or failure as a result of the exact pinned closure and host.",
+  "second_falsifier": "If exec-only filtered tracing still reaches the retained O3 compile limit, run an independent restricted no-trace diagnostic on the same fixture to test whether tracing is necessary for the failure. Without an exec trace the observation does not certify native-only invocation."
+}

@@ -706,7 +706,8 @@
         "r13": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md",
         "r14": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md",
         "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md",
-        "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md"
+        "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md",
+        "r17": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md"
       },
       "criteria": [
         {
@@ -746,7 +747,8 @@
             "r10",
             "r12",
             "r15",
-            "r16"
+            "r16",
+            "r17"
           ]
         },
         {
@@ -937,11 +939,12 @@
     {
       "id": "syntax-profile-trials",
       "goal": "Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
         "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
-        "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md"
+        "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md",
+        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md"
       },
       "criteria": [
         {
@@ -956,9 +959,10 @@
         {
           "id": "c2",
           "test": "Compare at least three profiles on matched live tasks with the same semantic checks and one changed variable per contrast. Record unsupported cases, held-out regressions, attribution and paired uncertainty before recommending a profile.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
