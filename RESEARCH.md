@@ -3879,6 +3879,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-018 exact nearest-even half-grid rounding through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB018-NEAREST-EVEN.md)
   - [POB-016 exact callee precondition through ordinary Toolchain routes](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB016-CALL-PRECONDITION.md)
   - [POB-019 exact output mass through four ordinary verified calls](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB019-EXACT-MASS.md)
+  - [POB-021 application wire default through ordinary versioned bindings](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB021-WIRE-DEFAULT.md)
+  - [Paired composition check for the POB-007 transfer](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md)
+  - [POB-009 bounded service progress and event retention through ordinary scalar verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB009-BOUNDED-PROGRESS.md)
+  - [POB-017 ordinary retry logic with a durable result fixture](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB017-DURABLE-RETRY.md)
+  - [POB-008 sequential FIFO through the ordinary verified scalar route](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB008-SEQUENTIAL-FIFO.md)
+  - [Six-transition countdown traces through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4029,6 +4035,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Boogie 3.5.5 package identity and named verification replay](research/formal-verification/RT-33/RT-33-BOOGIE-355-NUGET-REPLAY.md)
   - [RT-33 — Native Verification IR and certified VCG research](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md)
   - [Stage-separated scalar verification and exact reuse](research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md)
+  - [Paired composition check for the POB-007 transfer](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md)
+  - [Six-transition countdown traces through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4167,6 +4175,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 real descriptor lifecycle through raw Linux syscalls](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md)
   - [RT-13 real descriptor effects through explicit JavaScript Wasm imports](research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md)
   - [RT-13 32-bit atomic handoff on native Linux and shared-memory Wasm](research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md)
+  - [RT-13 shared-slot atomic handoff on AArch64 Linux](research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4206,6 +4215,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
   - [RT-38 — Queue-head decision after ready-priority selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md)
+  - [RT-38 — Compose ready priority and queue-head selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)

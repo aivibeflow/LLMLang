@@ -1,0 +1,296 @@
+{
+  "graph": {
+    "bodies": {
+      "compose": "{\n    let priority = match scheduler_compose::select_ready(summary, hi, mid_hi, mid_lo, lo) {\n        Ok(value) => value,\n        Err(_) => return -1i64,\n    };\n    if priority == -1i64 { return scheduler_compose::queue_head(priority, 0i64, 0i64, 0i64); }\n    if priority < 0i64 { return -1i64; }\n    if priority == first_priority {\n        if priority == second_priority { return -1i64; }\n        return scheduler_compose::queue_head(priority, first_head, first_second, first_state);\n    }\n    if priority == second_priority {\n        return scheduler_compose::queue_head(priority, second_head, second_second, second_state);\n    }\n    return -1i64;\n}",
+      "swap_payloads": "{\n    let priority = match scheduler_compose::select_ready(summary, hi, mid_hi, mid_lo, lo) {\n        Ok(value) => value,\n        Err(_) => return -1i64,\n    };\n    if priority == -1i64 { return scheduler_compose::queue_head(priority, 0i64, 0i64, 0i64); }\n    if priority < 0i64 { return -1i64; }\n    if priority == first_priority {\n        if priority == second_priority { return -1i64; }\n        return scheduler_compose::queue_head(priority, second_head, second_second, second_state);\n    }\n    if priority == second_priority {\n        return scheduler_compose::queue_head(priority, first_head, first_second, first_state);\n    }\n    return -1i64;\n}"
+    },
+    "contracts": {
+      "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "projection": "d72755bf61918daa8d9e8113c2e93e774b524d926ba7502d045731488822b23a"
+    },
+    "implementations": {
+      "compose": "4fb5e3fe84ffa4ff1e8320919dcac4b5dd11b234978f3f51e0e767d163551ddf",
+      "queue_head": "49331684fd064a832a7a4e495f0ea638686ff7db594b69b68dbe3f36190d4aa0",
+      "select_ready": "7be3c834bdd8280b876e04813f7337651842b8b061fb4cf5be5ba0186efb77b0",
+      "swap_payloads": "7268ae9d6f1959c491aa7f9f07a26822bf9206a2a092495db8001520aa273a50",
+      "top_bit": "bbcc03619dc15f0e66278cf41722d41383d86eda0896df58c1d9aab9285c8b57"
+    },
+    "scalar_route_refusal": {
+      "code": "ValidationFailed",
+      "message": "use a native package binding to call a total scalar function"
+    },
+    "snapshot": "8e003c0c03b7cbecb2390d317612d9bbab52e140a803ec2bc5503c71879324ed",
+    "tables": {
+      "bindings.json": {
+        "bytes": 1318,
+        "sha256": "bbcb77ebceffa31383e8226ba1e6a3f7d0d1f818e08f18cdb3dfb4559058a76e"
+      },
+      "contract_rules.json": {
+        "bytes": 465,
+        "sha256": "dd831b11c261fb49ea90e922e1b8a41375053dd2c0052d4bf8145a07b770664a"
+      },
+      "contracts.json": {
+        "bytes": 225,
+        "sha256": "bb53282fdb0b289dd166721a9ef74b3766385aa96a456a1fb9f8a0b0f664dd99"
+      },
+      "exports.json": {
+        "bytes": 485,
+        "sha256": "1e0b18f52bd43132c0f48897f7d4b0f7738bd4372ab8782d9f5e1f10fb56bbee"
+      },
+      "function_signatures.json": {
+        "bytes": 864,
+        "sha256": "9b9460b23197b20227d91e91872e9781865f05f6ca0145fb3ae3d541be38130c"
+      },
+      "functions.json": {
+        "bytes": 7943,
+        "sha256": "651d9d6f7a70ce13da9510966191e76e006712d216f17d7e0f16ff8a00e4b500"
+      },
+      "interfaces.json": {
+        "bytes": 972,
+        "sha256": "089e527e6a17e2cc6fda78751b4febee7bfc6239b4f0f0baa0aa7530c90e45ac"
+      },
+      "verification_runs.json": {
+        "bytes": 1207,
+        "sha256": "4685775ce73c6e8bec4203e8b7869d00c7279144d4ead26eea161353b2123235"
+      }
+    }
+  },
+  "input": {
+    "Compose.lean": {
+      "bytes": 4653,
+      "sha256": "d73b5c3a5f69f0235da360717a18f7492981955ef9d6da027591eee735ec92b5"
+    },
+    "caller.json": {
+      "bytes": 847,
+      "sha256": "5a405db1c6e52cab344af8ea5f525d296cc107b89c90a105cbb9d25c02931e38"
+    },
+    "criteria.json": {
+      "bytes": 1581,
+      "sha256": "b537a711b9b83426eac74de042c006c64d0f79ba9330a9b3385e658f27d533b7"
+    },
+    "run.py": {
+      "bytes": 15887,
+      "sha256": "230620b92d7d7af3dfe39d4fdf8acd1029103bde8907905151c9979572d049fb"
+    }
+  },
+  "lean": {
+    "axioms": [
+      "'priority_from_pair' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'composed_pair' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'composed_idle' depends on axioms: [propext, Quot.sound]"
+    ],
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "native": {
+    "artifact": {
+      "bytes": 3550600,
+      "sha256": "4c28a0b868c86b811b706235b1052055e1f329bb9a65c4107f855f3252661c8c"
+    },
+    "edges": {
+      "compose": {
+        "adapter": "llmlang_source_4fb5e3fe84ffa4ff1e8320919dcac4b5dd11b234978f3f51e0e767d163551ddf",
+        "queue_head_callsites": 3,
+        "select_ready_callsites": 1
+      },
+      "swap_payloads": {
+        "adapter": "llmlang_source_7268ae9d6f1959c491aa7f9f07a26822bf9206a2a092495db8001520aa273a50",
+        "queue_head_callsites": 3,
+        "select_ready_callsites": 1
+      }
+    },
+    "groups": {
+      "duplicate_highest": {
+        "cases": 1,
+        "control_differences": 0
+      },
+      "eligible_phase_pair": {
+        "cases": 8,
+        "control_differences": 8,
+        "first_witness": {
+          "control": 1063,
+          "expected": 1064,
+          "inputs": [
+            3,
+            0,
+            0,
+            1,
+            9223372036854775808,
+            63,
+            1063,
+            5063,
+            1,
+            64,
+            1064,
+            5064,
+            1
+          ]
+        }
+      },
+      "idle": {
+        "cases": 1,
+        "control_differences": 0
+      },
+      "incoherent_summary": {
+        "cases": 1,
+        "control_differences": 0
+      },
+      "ineligible_highest": {
+        "cases": 1,
+        "control_differences": 1,
+        "first_witness": {
+          "control": 1063,
+          "expected": -1,
+          "inputs": [
+            3,
+            0,
+            0,
+            1,
+            9223372036854775808,
+            63,
+            1063,
+            5063,
+            2,
+            64,
+            1064,
+            5064,
+            0
+          ]
+        }
+      },
+      "missing_highest": {
+        "cases": 1,
+        "control_differences": 0
+      },
+      "pair": {
+        "cases": 65280,
+        "control_differences": 65280,
+        "first_witness": {
+          "control": 1000,
+          "expected": 1001,
+          "inputs": [
+            1,
+            0,
+            0,
+            0,
+            3,
+            0,
+            1000,
+            5000,
+            1,
+            1,
+            1001,
+            5001,
+            2
+          ]
+        }
+      },
+      "singleton": {
+        "cases": 512,
+        "control_differences": 512,
+        "first_witness": {
+          "control": -1,
+          "expected": 1000,
+          "inputs": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1000,
+            5000,
+            1,
+            -1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "unrelated_rows": {
+        "cases": 1,
+        "control_differences": 0
+      }
+    },
+    "header": {
+      "bytes": 582,
+      "sha256": "00540a399f81d59d0d4e577cdc01219f15c01ee948b53e57aa9d3d710ebde7c8"
+    },
+    "ordered_trace_sha256": "d7eee4c0c0a304deedc87fd19a90094bcdfbd51a90ce5a62b4f29a32c52dc108",
+    "rustc": {
+      "args": [
+        "--edition=2021",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-name",
+        "llmlang_native",
+        "--crate-type",
+        "cdylib",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "panic=abort",
+        "-C",
+        "relocation-model=pic",
+        "-C",
+        "opt-level=3",
+        "-o",
+        "$OUTPUT/program",
+        "$SOURCE/package.rs"
+      ],
+      "bytes": 37389,
+      "sha256": "50faa39f23d90358ef69ec267eb30d473409772f18fd358d5e0335d9e736d136"
+    },
+    "verification_status": "unchecked"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+    "rustc": [
+      "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "binary: rustc",
+      "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+      "commit-date: 2025-03-15",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.85.1",
+      "LLVM version: 19.1.7"
+    ],
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+    }
+  },
+  "upstream_fragments": {
+    "SEL4-X64-QUEUE-HEAD-01": {
+      "QueueHead.lean": {
+        "bytes": 3294,
+        "sha256": "12a3346e87312552350fa49a60b1f25fd0ef91ea4e90ace4a78f8862ee302b9d"
+      },
+      "evidence.json": {
+        "bytes": 74711,
+        "sha256": "3ab2cd26aa77b9c518570659bed99682a5add6654269d5eac49f024d8849b83b"
+      },
+      "fixture.json": {
+        "bytes": 694,
+        "sha256": "964b99d9298e77ca6a0ea011922da2497c8029ca8ac6503e15e0d12ad20041a4"
+      }
+    },
+    "SEL4-X64-READY-PRIORITY-01": {
+      "Selector.lean": {
+        "bytes": 7282,
+        "sha256": "22637c9137895dac7b08ccb2f2d4a62ed8368aa1060929182fa4dfc13958e125"
+      },
+      "evidence.json": {
+        "bytes": 22002,
+        "sha256": "6e2148d4a22dca016686b13043cfaee053126e8db1470ba3233d5972fe17a93c"
+      },
+      "selector.json": {
+        "bytes": 4513,
+        "sha256": "facb473cd46f2e388a021e14be7a6f85e6a593a9cdffcb8681c3c33b7ab41a02"
+      }
+    }
+  }
+}

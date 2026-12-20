@@ -547,7 +547,9 @@
         "r2": "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md",
         "r3": "research/formal-verification/RT-33/RT-33-BOOGIE-355-NUGET-REPLAY.md",
         "r4": "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md",
-        "r5": "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md"
+        "r5": "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md",
+        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
+        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md"
       },
       "criteria": [
         {
@@ -576,7 +578,10 @@
           "id": "c3",
           "test": "Extend the matched comparison to all required families, including composition, termination, missing obligations, evidence admission, incremental reuse and deployment. Count omissions, unsupported cases, disagreements and false decisions.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r6",
+            "r7"
+          ]
         },
         {
           "id": "c4",

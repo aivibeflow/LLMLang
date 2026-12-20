@@ -1,0 +1,33 @@
+{
+  "id": "RT13-AARCH64-SHARED-SLOT-01",
+  "study": "backend-effect-portability",
+  "criterion": "c2",
+  "baseline": "615f369de38f4919b191ffd00b6828c0b21e1a6b",
+  "question": "Does the exact previously published shared-slot handoff preserve its traces and guard refusals on actual linked AArch64 Linux pthread executables with and without LSE under QEMU Linux user mode?",
+  "unchanged_shared_slot_inputs_sha256": {
+    "protocol.json": "a2cd5b2e5e762d6bfb5147948c7f14b5eec8b0a3fb9d372d1807fe5ae5985910",
+    "slot.c": "3512e0a4cf92acfe2330b0391cc2556bfecc690859dbb1ff4e258f27db0be237",
+    "slot.h": "7179cf4e0cd46d61a0c7cf3344a2c3c036a88ee3dd23919c2a9f4d5d62afdb48",
+    "native.c": "7f02d898fde00597e79a4f30ed43aa41c80e842e58f5bb45a6072819dc038179",
+    "run.py": "429cd760125eaacf6786b0991eb3200e4c5ab7a35c56c24ce6fb91ca98291808",
+    "evidence.json": "6575e5656d9756d92b9972607086db6a6a437135f01b9ece04b04a8f3d75223b"
+  },
+  "profiles": {
+    "baseline": {"architecture": "armv8-a", "qemu_cpu": "cortex-a53"},
+    "lse": {"architecture": "armv8.1-a+lse", "qemu_cpu": "max"}
+  },
+  "target": "aarch64-linux-gnu",
+  "interpreter": "/lib/ld-linux-aarch64.so.1",
+  "compiler_common": ["-mno-outline-atomics", "-pthread", "-D_POSIX_C_SOURCE=200809L", "-std=c11", "-Wall", "-Wextra", "-Werror"],
+  "optimizations": ["O0", "O2"],
+  "seeds": [37, 91],
+  "fixture": {"named_histories": 8, "concurrent_trials_per_cell": 16,
+              "guard_input": ["reset", "put 7 42 1", "take 7", "snap"],
+              "guard_success": ["reset", "put 65536", "take 65578", "snap 0 42"]},
+  "criteria": {
+    "artifact": "Link to the selected AArch64 loader and exact glibc startup inputs, resolve the same glibc under each chosen guest CPU, and require width-32 acquire flag loads and release stores plus baseline acquire/release exclusive pair or single LSE acquire-release CAS in the linked take. A mismatched ELF, instruction family or outlined atomic helper falsifies the mapping claim.",
+    "effects": "Execute all inherited cases in each of four cells, with unchanged C source and pthread observer, and compare exact line records against the independent Python queue and archived native and Wasm outcomes. One changed outcome, checkpoint, timeout or error falsifies agreement.",
+    "feature_guard": "Run the same ordinary take on an emulated Cortex-A53 against the exact baseline and LSE binaries. An accepted LSE take on that CPU, a failed baseline take, or a refusal other than the guest illegal-instruction result falsifies the feature-boundary claim. Disable generated core files."
+  },
+  "limits": "No source text changes, no tool installation, no physical AArch64 claim, no raw Linux or bare-metal reuse claim. Record QEMU user-mode translation, explicit CPU models, named histories and bounded two-actor shared slot only. Keep RV64, Windows, embedded, optional atomic widths and LLMLang frontend qualification separate."
+}

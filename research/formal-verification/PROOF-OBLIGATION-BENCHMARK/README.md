@@ -6,6 +6,10 @@ The [ordinary Toolchain routing replay](TOOLCHAIN-ROUTING.md) matches two exact 
 
 The [POB-010 arithmetic route](POB010-ARITHMETIC-ROUTING.md) checks the complete bounded reassociation inputs and source-confirmed subtraction refusal.
 
+The [POB-009 bounded progress replay](POB009-BOUNDED-PROGRESS.md) checks both deadline completion and its service event.
+
+The [POB-008 sequential FIFO route](POB008-SEQUENTIAL-FIFO.md) exercises all original queue histories. The [POB-023 countdown trace](POB-023-BOUNDED-COUNTDOWN-TRACE.md) distinguishes verified local step behavior, bounded stutter and unsupported linked proof.
+
 The [POB-012 four-bit route](POB012-FOUR-BIT-ROUTING.md) checks the complete finite signed domain and real wrapped-overflow refusal.
 
 The [POB-014 option route](POB014-OPTION-ROUTING.md) compares ordinary typed presence and a scalar verified tag, including the present-zero mutation.
@@ -14,7 +18,11 @@ The [POB-015 rational route](POB015-DEFINED-DIVISION.md) checks the defined divi
 
 The [POB-016 call precondition route](POB016-CALL-PRECONDITION.md) separates legal source calls from equal scalar outcomes after an illegal negative argument.
 
+The [POB-017 durable retry replay](POB017-DURABLE-RETRY.md) separates repeat responses from the effect on persisted credit.
+
 The [POB-019 exact mass route](POB019-EXACT-MASS.md) checks four actual caller occurrences and an explicit uniform measure.
+
+The [POB-021 wire default replay](POB021-WIRE-DEFAULT.md) follows real immutable reader revisions. The [POB-007 transfer composition replay](POB-007-TRANSFER-COMPOSITION.md) compares exact rollback and frame checks across three proof routes.
 
 ## Reproduce
 

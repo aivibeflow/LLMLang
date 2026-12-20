@@ -70,7 +70,8 @@
         "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md",
         "r6": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md",
         "r7": "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md",
-        "r8": "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md"
+        "r8": "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md",
+        "r9": "research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md"
       },
       "criteria": [
         {
@@ -92,7 +93,8 @@
             "r5",
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]
@@ -375,7 +377,8 @@
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md",
         "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
-        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+        "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md"
       },
       "criteria": [
         {
@@ -392,7 +395,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         },
         {
@@ -401,7 +405,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
