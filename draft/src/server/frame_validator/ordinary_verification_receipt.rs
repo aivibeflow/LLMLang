@@ -2,10 +2,15 @@
 //! Checked comparison evidence does not fulfill the production proof gate.
 
 use super::{
-    ordinary_control_coverage::CheckedControl, ordinary_named_record::CheckedRecord,
-    ordinary_named_replay::resolve, ordinary_native_assembly::CheckedAssembly,
+    ordinary_control_coverage::{reopened_calls, CheckedControl},
+    ordinary_named_record::CheckedRecord,
+    ordinary_named_replay::resolve,
+    ordinary_native_assembly::CheckedAssembly,
 };
-use crate::{frame_validator, hash, native, unified_source, validation, Package, Result};
+use crate::{
+    frame_validator::{self, ordinary_vir_preflight},
+    hash, native, unified_source, validation, Package, Result,
+};
 use llmlang_spg::{
     canonical_ast::frame_validator::ORDINARY_BODY_HASH,
     named_function_text::ordinary_validator::{decode_candidate, CandidateScope, OWNER},
@@ -13,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v1";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v2";
 const PROJECTION_GAP: &str =
     "the unified AST lowering does not support the slice_len node in this increment";
 
@@ -68,7 +73,8 @@ pub(super) fn check_staged(
             projection.message
         )));
     }
-    let authoring = frame_validator::require_whole_body_verification(
+    let authoring = frame_validator::require_source_verification(
+        OWNER,
         package,
         signature,
         text,
@@ -76,7 +82,32 @@ pub(super) fn check_staged(
         target,
     )
     .expect_err("scoped ordinary validator staging remains outside the production authoring gate");
-    if authoring.message != "the frame validator requires portable scope" {
+    let diagnostic = authoring.verification.as_deref().ok_or_else(|| {
+        validation("ordinary validator authoring refusal lacks its typed prefix diagnostic")
+    })?;
+    let authoring_subject = &diagnostic["frame_validator"];
+    let diagnostic_record = ordinary_vir_preflight::record_digest(staged.bytes())?;
+    let sites = reopened_calls(&function.canonical_body["body"])?;
+    if authoring.code != "InvalidArguments"
+        || authoring_subject["status"] != "REQUIRES_WHOLE_BODY_VERIFICATION"
+        || authoring_subject["owner"] != OWNER
+        || authoring_subject["target"] != json!({"arch": target.0, "os": target.1})
+        || authoring_subject["language_version"] != package.manifest.language_version
+        || authoring_subject["language_component_registry_digest"]
+            != package.manifest.language_component_registry_digest
+        || authoring_subject["implementation_hash"] != function.impl_hash
+        || authoring_subject["body_hash"] != function.body_hash
+        || authoring_subject["function_signature_hash"] != function.function_signature_hash
+        || authoring_subject["provided_contract_hash"] != function.provided_contract_hash
+        || authoring_subject["canonical_record_digest"] != diagnostic_record
+        || authoring_subject["call_sites"]
+            != json!(ordinary_vir_preflight::call_site_diagnostics(&sites))
+        || authoring_subject["providers"]
+            != json!(ordinary_vir_preflight::provider_diagnostics(
+                package, providers
+            ))
+        || authoring_subject["vir_prefix"]["status"] != "STRUCTURAL_PROJECTION"
+    {
         return Err(validation(
             "ordinary validator authoring gate changed and requires fresh policy review",
         ));
@@ -93,10 +124,13 @@ pub(super) fn check_staged(
         "provided_contract": function.provided_contract_hash,
         "named_source": hash(text)?,
         "canonical_record": hash(&staged.bytes())?,
+        "diagnostic_record": diagnostic_record,
         "production_policy": {
             "authoring": authoring.message,
             "proof_status": "MISSING_WHOLE_BODY_PROOF",
             "first_unsupported_path": "/body/statements/0/initializer",
+            "diagnostic_first_unprojected_path":
+                authoring_subject["vir_prefix"]["first_unprojected_statement"],
             "proof_projection": projection.message,
         },
     })))
@@ -169,6 +203,7 @@ pub(super) fn check(
         ("/status", "VERIFIED"),
         ("/stage/owner", "stdlib"),
         ("/stage/canonical_record", "another stored row"),
+        ("/stage/diagnostic_record", "another diagnostic wire record"),
         ("/stage/production_policy/proof_status", "VERIFIED"),
         (
             "/conditional_source/layout_normal_return_query",

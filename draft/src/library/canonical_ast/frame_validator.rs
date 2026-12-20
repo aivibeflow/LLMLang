@@ -11,6 +11,7 @@ pub mod path_facts;
 pub mod reader_facts;
 pub mod scalar_facts;
 pub mod state;
+pub mod vir_prefix;
 
 use super::{
     ArgumentRole, AstEnvelope, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode,

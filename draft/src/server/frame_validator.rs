@@ -2,6 +2,9 @@
 
 mod memory;
 mod numeric;
+mod ordinary_vir_preflight;
+
+pub(super) use ordinary_vir_preflight::require_source_verification;
 #[cfg(test)]
 pub(crate) mod active_native_comparison;
 #[cfg(test)]

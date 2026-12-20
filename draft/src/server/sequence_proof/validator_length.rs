@@ -1,121 +1,44 @@
 //! Scoped sequence obligation for the ordinary validator's initial length guard.
 
-use super::unsupported;
 use crate::{hash, native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
-    frame_validator::ORDINARY_BODY_HASH, BodyType, BorrowRole, Comparison, ConversionMode,
-    Expression as E, ScalarBody, ScalarType, Statement as S,
+    frame_validator::{vir_prefix::{project, SharedSliceExtent}, ORDINARY_BODY_HASH},
+    BodyType, BorrowRole, Comparison, Expression as E, ScalarBody, ScalarType, Statement as S,
 };
-use serde::Serialize;
 use serde_json::json;
 use std::collections::BTreeMap;
 
-#[derive(Debug, PartialEq, Eq, Serialize)]
-struct SharedSliceExtent {
-    argument: u32,
-    length_binding: u32,
-    narrowed_binding: u32,
-    slice_index_bits: u8,
-    signed_result_bits: u8,
-    reject_above: u32,
-}
-
-fn project(body: &ScalarBody) -> Result<SharedSliceExtent> {
-    use ScalarType::{Bool, Usize, I32, U8};
-    let [BodyType::Sequence {
-        element,
-        role: BorrowRole::Shared,
-    }, BodyType::Scalar(U8)] = body.parameters.as_slice()
-    else {
-        return Err(unsupported());
-    };
-    if **element != BodyType::Scalar(U8) || body.result != BodyType::Scalar(Bool) {
-        return Err(unsupported());
-    }
-    let [S::Let {
-        id: length,
-        ty: BodyType::Scalar(Usize),
-        initializer: E::SliceLen { operand },
-    }, S::If {
-        condition:
-            E::Compare {
-                operator: Comparison::Greater,
-                left,
-                right,
-            },
-        then_branch,
-        else_branch,
-    }, S::Let {
-        id: narrowed,
-        ty: BodyType::Scalar(I32),
-        initializer:
-            E::IntegerConversion {
-                source: Usize,
-                target: I32,
-                mode: ConversionMode::Proof,
-                operand: narrowed_operand,
-            },
-    }, ..] = body.statements.as_slice()
-    else {
-        return Err(unsupported());
-    };
-    if !matches!(operand.as_ref(), E::Binding { id: 0 })
-        || !matches!(left.as_ref(), E::Binding { id } if id == length)
-        || !matches!(right.as_ref(), E::Integer { ty: Usize, value } if value == "2147483647")
-        || !matches!(
-            then_branch.as_slice(),
-            [S::Return {
-                value: E::Bool { value: false }
-            }]
-        )
-        || !else_branch.is_empty()
-        || !matches!(narrowed_operand.as_ref(), E::Binding { id } if id == length)
-    {
-        return Err(unsupported());
-    }
-    Ok(SharedSliceExtent {
-        argument: 0,
-        length_binding: *length,
-        narrowed_binding: *narrowed,
-        slice_index_bits: 64,
-        signed_result_bits: 32,
-        reject_above: i32::MAX as u32,
-    })
-}
-
-impl SharedSliceExtent {
-    /// Model the extent of a valid immutable slice in the target USize domain.
-    fn extent_terms(&self) -> String {
-        let argument = self.argument;
-        let maximum = (1_u128 << self.slice_index_bits) - 1;
-        format!(
-            "(declare-const input_{argument} (Seq Int))
+/// Model the extent of a valid immutable slice in the target USize domain.
+fn extent_terms(extent: &SharedSliceExtent) -> String {
+    let argument = extent.argument;
+    let maximum = (1_u128 << extent.slice_index_bits) - 1;
+    format!(
+        "(declare-const input_{argument} (Seq Int))
              (define-fun len () Int (seq.len input_{argument}))
              (define-fun max_usize () Int {maximum})
              (define-fun returns_false () Bool (> len {}))",
-            self.reject_above
-        )
-    }
+        extent.reject_above
+    )
+}
 
-    /// Establish the condition under which Proof conversion preserves value.
-    fn conditions(&self) -> String {
-        let terms = self.extent_terms();
-        let signed_maximum = (1_u64 << (self.signed_result_bits - 1)) - 1;
-        format!(
-            "{terms}
+/// Establish the condition under which Proof conversion preserves value.
+fn conditions(extent: &SharedSliceExtent) -> String {
+    let terms = extent_terms(extent);
+    let signed_maximum = (1_u64 << (extent.signed_result_bits - 1)) - 1;
+    format!(
+        "{terms}
              (assert (<= len max_usize))
              (assert (not (and
                (<= 0 len max_usize)
                (=> (not returns_false) (<= 0 len {signed_maximum})))))"
-        )
-    }
+    )
+}
 
-    fn classify_length(&self, length: u64) -> Option<i32> {
-        if length > u64::from(self.reject_above) {
-            return None;
-        }
-        i32::try_from(length).ok()
+fn classify_length(extent: &SharedSliceExtent, length: u64) -> Option<i32> {
+    if length > u64::from(extent.reject_above) {
+        return None;
     }
+    i32::try_from(length).ok()
 }
 
 fn independent_oracle(body: &ScalarBody, extent: &SharedSliceExtent) {
@@ -130,7 +53,7 @@ fn independent_oracle(body: &ScalarBody, extent: &SharedSliceExtent) {
                     byte
                 })
                 .collect::<Vec<_>>();
-            let result = extent.classify_length(u64::try_from(bytes.len()).unwrap());
+            let result = classify_length(extent, u64::try_from(bytes.len()).unwrap());
             let expected = bytes.iter().fold(0_i32, |count, _| count + 1);
             let (reject, bindings) = run(
                 &body.statements[..3],
@@ -148,7 +71,7 @@ fn independent_oracle(body: &ScalarBody, extent: &SharedSliceExtent) {
         u64::from(i32::MAX as u32) + 1,
         u64::MAX,
     ] {
-        assert_eq!(extent.classify_length(length), i32::try_from(length).ok());
+        assert_eq!(classify_length(extent, length), i32::try_from(length).ok());
     }
 }
 
@@ -218,18 +141,18 @@ impl CheckedLength {
     }
 
     pub(crate) fn extent_terms(&self) -> String {
-        self.extent.extent_terms()
+        extent_terms(&self.extent)
     }
 
     pub(crate) fn classify_length(&self, length: u64) -> Option<i32> {
-        self.extent.classify_length(length)
+        classify_length(&self.extent, length)
     }
 }
 
 /// Check the exact candidate's typed subject. No ordinary scalar IR or
 /// validator body proof is returned from this isolated prefix projection.
 pub(crate) fn check_controls(body: &ScalarBody, package: &Package) -> Result<CheckedLength> {
-    let extent = project(body)?;
+    let extent = project(body).map_err(validation)?;
     let body_hash = body.body_hash().map_err(validation)?;
     if body_hash != ORDINARY_BODY_HASH {
         return Err(validation(
@@ -245,7 +168,7 @@ pub(crate) fn check_controls(body: &ScalarBody, package: &Package) -> Result<Che
         &package.manifest.language_component_registry_digest,
         &body_hash,
         &extent,
-        extent.conditions(),
+        conditions(&extent),
     ))?;
     println!("Exact ordinary validator slice-length projection {query}");
     let solver_checked = std::env::var_os("Z3").is_some();
@@ -267,7 +190,7 @@ fn verify(
 ) -> Result<()> {
     use super::{solve, Solver};
 
-    let conditions = extent.conditions();
+    let conditions = conditions(extent);
     let mut checks = [
         json!({
             "kind": "validator_prefix_length",
@@ -338,7 +261,7 @@ fn verified_shared_extent_and_guard() -> Result<()> {
     let candidate = ordinary_validator_source::project(&signature, &syntax, |_| Ok(None))
         .map_err(validation)?;
     let body_hash = candidate.body.body_hash().map_err(validation)?;
-    let extent = project(&candidate.body)?;
+    let extent = project(&candidate.body).map_err(validation)?;
     independent_oracle(&candidate.body, &extent);
     reject_wrong_shapes(&candidate.body);
 

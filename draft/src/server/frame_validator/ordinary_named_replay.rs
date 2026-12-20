@@ -4,71 +4,14 @@ use crate::{validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{
         encode_body, ordinary_validator_source, validator_calls_source::ResolvedCall as SourceCall,
-        ArgumentRole, AstEnvelope, BodyType, DirectCall, DirectCallSignature, ScalarCallSignature,
-        ScalarType, ACTIVE_BOOTSTRAP_SIGNED_READ,
+        ArgumentRole, AstEnvelope, DirectCallSignature, ACTIVE_BOOTSTRAP_SIGNED_READ,
     },
     FunctionSignature,
 };
 use syn::Block;
 
-/// The callers already checked the exact provider bodies and declarations.
-/// Read the resolved type signature from those package rows for each use.
-pub(super) fn resolve(
-    package: &Package,
-    providers: &[crate::obligations::ResolvedCall; 4],
-    reference: &DirectCall,
-) -> llmlang_spg::Result<Option<SourceCall>> {
-    let Some(provider) = providers.iter().find(|provider| {
-        provider.callee_impl_hash == reference.impl_hash
-            && provider.required_contract_hash == reference.required_contract_hash
-            && provider.binding.is_none()
-    }) else {
-        return Ok(None);
-    };
-    let invalid = |message: &str| llmlang_spg::Error::Invalid(message.into());
-    let row = package.tables["functions"]
-        .get(&provider.callee_impl_hash)
-        .ok_or_else(|| invalid("missing resolved validator provider row"))?;
-    let signature = package.function_signature(row)?;
-    let read_type = |value: &serde_json::Value| {
-        let spelling = value
-            .as_str()
-            .ok_or_else(|| invalid("missing provider type"))?;
-        llmlang_spg::canonical_ast::parse_body_type_annotation(spelling)
-    };
-    let parameters = signature.typed["parameters"]
-        .as_array()
-        .ok_or_else(|| invalid("missing validator provider parameters"))?
-        .iter()
-        .map(|parameter| read_type(&parameter["type"]))
-        .collect::<llmlang_spg::Result<Vec<_>>>()?;
-    let result = read_type(&signature.typed["result"])?;
-    let call_signature = match (parameters.as_slice(), &result) {
-        (
-            [BodyType::Scalar(ScalarType::I32), BodyType::Scalar(ScalarType::I32)],
-            BodyType::Scalar(ScalarType::I32),
-        ) => ScalarCallSignature {
-            parameters: vec![ScalarType::I32; 2],
-            result: ScalarType::I32,
-        }
-        .into(),
-        ([BodyType::Scalar(ScalarType::I32)], BodyType::Scalar(ScalarType::I32)) => {
-            ScalarCallSignature {
-                parameters: vec![ScalarType::I32],
-                result: ScalarType::I32,
-            }
-            .into()
-        }
-        _ => DirectCallSignature::borrowed(parameters, result)?,
-    };
-    Ok(Some(SourceCall {
-        reference: DirectCall {
-            impl_hash: provider.callee_impl_hash.clone(),
-            required_contract_hash: provider.required_contract_hash.clone(),
-        },
-        signature: call_signature,
-    }))
-}
+
+pub(super) use crate::frame_validator::ordinary_vir_preflight::resolve;
 
 pub(super) fn check(
     text: &str,

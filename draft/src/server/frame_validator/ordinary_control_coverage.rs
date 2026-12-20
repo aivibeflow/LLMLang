@@ -100,6 +100,19 @@ fn collect(node: &Value, path: &str, inventory: &mut Inventory) -> Result<()> {
     Ok(())
 }
 
+/// Recover the five ordered calls from the reopened ordinary validator body.
+pub(super) fn reopened_calls(wire: &Value) -> Result<[DirectCall; 5]> {
+    let mut inventory = Inventory::default();
+    collect(wire, "", &mut inventory)?;
+    inventory
+        .calls
+        .into_iter()
+        .map(|(_, call)| call)
+        .collect::<Vec<_>>()
+        .try_into()
+        .map_err(|_| validation("reopened ordinary validator requires five calls"))
+}
+
 /// Independently classify control edges and call occurrences from the typed
 /// tree. The exact state and dispatch checkers supply decrease and final value.
 fn inspect(wire: &Value, expected_calls: &[DirectCall; 5]) -> Result<Inventory> {

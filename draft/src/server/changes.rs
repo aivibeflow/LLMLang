@@ -1497,7 +1497,7 @@ fn project_unified_scoped_syscall(
 
 /// Project an authored unified function and stage it with its semantic
 /// identity. Supported named bodies also retain their formatted source.
-fn put_unified_function(
+pub(super) fn put_unified_function(
     owner: &str,
     package: &mut Package,
     parsed: &llmlang_spg::FunctionSignature,
@@ -1515,7 +1515,9 @@ fn put_unified_function(
     if llmlang_spg::function_signature_text(&parsed.typed)
         .is_ok_and(|text| text == llmlang_spg::canonical_ast::frame_validator::SIGNATURE)
     {
-        return super::frame_validator::require_whole_body_verification(package, parsed, source, provided, (arch, os));
+        return super::frame_validator::require_source_verification(
+            owner, package, parsed, source, provided, (arch, os),
+        );
     }
     if owner == super::bootstrap_stdio_forward::OWNER {
         if let Some(operation) = super::bootstrap_stdio_forward::operation(source) {

@@ -3996,6 +3996,10 @@ mod published_rows_tests {
     use std::collections::BTreeSet;
     use syn::visit_mut::VisitMut as _;
 
+    mod archived_float_refusals {
+        include!("libm_archive_refusals.rs");
+    }
+
     // -------------------------------------------------------------------
     // The named float call resolution (task 018, the AG-3 closure of the
     // named-call group). A same-package qualified call spelling resolves

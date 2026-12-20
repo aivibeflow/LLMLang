@@ -379,6 +379,7 @@ pub(crate) fn check_controls(
         .map_err(validation)?;
     let guarded_ordinal = syn::parse_str(&guarded_named).map_err(validation)?;
     let correspondence = ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
+    crate::frame_validator::ordinary_vir_preflight::check_controls(package, signature, &guarded_named);
     let reauthored = project(&guarded_ordinal)?;
     let length = crate::sequence_proof::validator_length::check_controls(&reauthored, package)?;
     let header = ordinary_header_access::check_controls(&reauthored, &sites, package, &length)?;
