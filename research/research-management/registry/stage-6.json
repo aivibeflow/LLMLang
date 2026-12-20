@@ -516,14 +516,17 @@
       "goal": "Check integrity, access-control availability and confidentiality separately for the verified single-core binary.",
       "status": "partial",
       "reports": {
-        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md"
+        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md",
+        "r2": "research/runtime-and-systems/RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md"
       },
       "criteria": [
         {
           "id": "c1",
           "test": "Specify the initial authority configuration, policy, permitted flows and observer model for the M3 binary.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         },
         {
           "id": "c2",

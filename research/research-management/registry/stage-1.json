@@ -356,7 +356,8 @@
         "r52": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md",
         "r53": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md",
         "r54": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md",
-        "r55": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md"
+        "r55": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md",
+        "r56": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md"
       },
       "criteria": [
         {
@@ -436,7 +437,8 @@
             "r52",
             "r53",
             "r54",
-            "r55"
+            "r55",
+            "r56"
           ]
         },
         {

@@ -16,6 +16,8 @@
 
 - [Ordinary shared state composition](RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md) checks exact mixed Bool and integer invariants against independent shared assignments and a joint-only resource limit.
 
+- [POB-025 direct-source model](PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) checks computed bounds and exact guarded slot and byte in Lean while preserving the missing ordinary obligations.
+
 - [POB-025 typed copy address replay](PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md) distinguishes equal-value wrong-address behavior from the still unsupported exact direct typed slice obligations.
 
 - [Clean LRAT seed replay](RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md) checks clean rebuilds and rollback, independently exported proof roots, and the archived transitive Lean release inputs.

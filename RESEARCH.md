@@ -3731,8 +3731,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 SGLang handoff of a revision-specific response schema](research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md)
   - [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md)
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
-- **lmql-operation-constraints** (partial) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
+- **lmql-operation-constraints** (completed) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
+  - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
 - **baml-client-parsing** (completed) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
@@ -3747,9 +3748,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
   - [Pinned local model inference with and without XGrammar](research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md)
-- **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
+- **dspy-instruction-optimization** (completed) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
+  - [RT-01 — Development-only instruction selection with a pinned local model](research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md)
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
@@ -3837,6 +3839,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
   - [Recent kernel, compiler, verification and workspace claims](research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md)
   - [RT-00 claim audit across the RT-25 allocator research partition](research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md)
+  - [RT-00 claim audit for RT-20 caller migration](research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3948,6 +3951,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-006 symbolic cleanup at the ordinary admission boundary](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md)
   - [POB-025 direct typed records and maintained copy-address proof](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md)
   - [POB-006 cleanup through emitted Rust control flow](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md)
+  - [POB-025 source-derived model for direct ByteSlice indexing](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4393,6 +4397,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 kernel image material at ordinary PC99 Yield dispatch](research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md)
 - **x64-m4-security-properties** (partial) — Check integrity, access-control availability and confidentiality separately for the verified single-core binary.
   - [RT-38 upstream X64 policy-proof scope](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md)
+  - [RT-38 owned CNode guard resolution on exact PC99](research/runtime-and-systems/RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md)
 - **x64-m5-smp-refinement** (partial) — Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.
   - [RT-38 two-core publication and completion under an x86-TSO model](research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md)
   - [RT-38 exact two-core PC99 startup, CLH enqueue and scheduler entry](research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md)
@@ -4525,6 +4530,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T04 sealed native preflight for masked discount omissions](research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md)
   - [T05 sealed native preflight for exact provider changes and two clients](research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md)
   - [T06 sealed provider replacement with frozen callers](research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md)
+  - [T07 sealed preflight for five stock-ledger changes](research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

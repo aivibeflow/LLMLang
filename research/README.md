@@ -40,6 +40,8 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 [ADR-076](../draft/adr/076-target-profile-capability-bitset.md) fixes the target feature and `only_features` model used by the translation, embedded and kernel research. Implementation and target-conformance evidence remain separate.
 
+The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

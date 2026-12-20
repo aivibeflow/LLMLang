@@ -1,5 +1,11 @@
 # Language design, requirements and contracts
 
+- [T07 sealed policy preflight](RT-01/RT-01-T07-SEALED-STOCK.md) checks ten exact stock cases over five changed command policies and two initial lifecycle histories, with separate organizer custody and proof gaps.
+
+- [Pinned LMQL roster comparison](RT-01/RT-01-LMQL-PINNED-ROSTER.md) runs actual constrained model choices through the ordinary Toolchain and measures legal exclusions and matched costs.
+
+- [Pinned local DSPy instruction comparison](RT-01/RT-01-DSPY-PINNED-LOCAL.md) freezes a development-only tie decision and records paired local failures and total model cost for both held-out families.
+
 - [Pinned XGrammar inference comparison](RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md) measures actual local inference under matched masked and unmasked settings, with an independent semantic gate and separate mask timing.
 
 - [T04 ordinary feedback retry](RT-01/RT-01-T04-FEEDBACK-RETRY.md) compares withheld and disclosed reports for two exact seeded faults and checks authorized in-place retries against the entire native oracle domain.

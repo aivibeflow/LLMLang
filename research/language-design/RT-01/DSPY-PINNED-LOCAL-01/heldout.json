@@ -1,0 +1,54 @@
+{
+  "branch": [
+    {
+      "expected": "(x + 1) if x <= 0 else (2 * x)",
+      "id": "h4",
+      "instruction": "Change the guard to include zero, keeping both branch expressions unchanged.",
+      "previous": "r6",
+      "revision": "r7",
+      "source": "(x + 1) if x < 0 else (2 * x)"
+    },
+    {
+      "expected": "((x - 2) if x < 0 else (x + 6)) if x < 4 else x",
+      "id": "h5",
+      "instruction": "Only for inputs from zero through three, change the addition offset from 8 to 6.",
+      "previous": "r10",
+      "revision": "r5",
+      "source": "((x - 2) if x < 0 else (x + 8)) if x < 4 else x"
+    },
+    {
+      "expected": "(3 * x) if x < -2 else (x * x - 2)",
+      "id": "h6",
+      "instruction": "Keep the guard and negative branch. In the other branch subtract 2 after squaring x.",
+      "previous": "r10",
+      "revision": "r11",
+      "source": "(3 * x) if x < -2 else (x * x)"
+    }
+  ],
+  "precedence": [
+    {
+      "expected": "2 * (x + -4)",
+      "id": "h1",
+      "instruction": "Change the offset inside the inner parentheses to -4. Keep the multiplication outside the addition.",
+      "previous": "r11",
+      "revision": "r12",
+      "source": "2 * (x + 3)"
+    },
+    {
+      "expected": "(x + 2) * (x - 5)",
+      "id": "h2",
+      "instruction": "Change the right factor's subtraction constant from 1 to 5.",
+      "previous": "r10",
+      "revision": "r4",
+      "source": "(x + 2) * (x - 1)"
+    },
+    {
+      "expected": "-((x + 1) * 4)",
+      "id": "h3",
+      "instruction": "Replace the multiplier with 4. Preserve the outer negation.",
+      "previous": "r8",
+      "revision": "r9",
+      "source": "-((x + 1) * 3)"
+    }
+  ]
+}

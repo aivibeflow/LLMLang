@@ -210,7 +210,8 @@
         "r29": "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md",
         "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
         "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
-        "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md"
+        "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md",
+        "r33": "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md"
       },
       "criteria": [
         {
@@ -256,7 +257,8 @@
             "r29",
             "r30",
             "r31",
-            "r32"
+            "r32",
+            "r33"
           ]
         },
         {
@@ -274,7 +276,8 @@
             "r29",
             "r30",
             "r31",
-            "r32"
+            "r32",
+            "r33"
           ]
         }
       ]

@@ -26,6 +26,7 @@ The [residual review](C3-RESIDUAL-REVIEW.md) checks each of the eight strict pro
 [POB-011 inert public output replay](POB-011-PUBLIC-OUTPUT.md) checks equal public results and distinct fidelity and precondition refusals.
 [POB-022 abstract trace replay](POB-022-ABSTRACT-TRACE.md) distinguishes public value from encoded abstract step count across two exact calls.
 [POB-023 linked countdown replay](POB-023-LINKED-COUNTDOWN.md) checks all complete six-step traces through ordinary pinned calls and preserves the unsupported original while monitor.
+[POB-025 direct-source model](POB025-DIRECT-SOURCE-MODEL.md) checks the guarded direct template and a repeated-byte counterexample with separate modeled O1 and O2.
 [POB-025 typed index witnesses](POB-025-TYPED-INDEX-WITNESSES.md) checks the exact shifted selected address and returned byte, including equal bytes at different safe positions.
 [POB-027 conditional reassociation replay](POB-027-CONDITIONAL-REASSOCIATION.md) checks grouping and exact result independently and confirms distinct effects of widening body and public domains.
 The [POB-029 owned budget replay](POB-029-OWNED-BUDGET.md) checks scalar budget and cleanup obligations alongside real bounded descriptor closure.

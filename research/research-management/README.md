@@ -1,5 +1,7 @@
 # Research management and audits
 
+- [RT-20 migration claim audit](RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md) joins 23 source-bound claim units in six reports with exact maintained inputs and independently rederived call, state and commit observations.
+
 - [RT-25 claim inventory](RT-00/RT-00-RT25-CLAIM-AUDIT.md) links 44 claims in 15 exact documents to source evidence, including unflagged reports, and separately rederives 25 claims.
 
 - [Outstanding corpus discrepancy ledger](RT-00/RT-00-CORPUS-C5-LEDGER.md) accounts for the exact report inventory, citation acquisition and recorded external gaps and joins three historical scan artifacts. Remaining scope is recorded by revision.

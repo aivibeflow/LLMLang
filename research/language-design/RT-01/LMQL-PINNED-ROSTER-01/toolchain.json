@@ -1,0 +1,102 @@
+{
+  "actual_local_model": {
+    "binding-only-broad": {
+      "catalog": "unavailable-operation",
+      "toolchain_submitted": false
+    },
+    "binding-only-cut": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "binding-only-exact": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "body-only-broad": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "body-only-cut": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "body-only-exact": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "mixed-broad": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "mixed-cut": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    },
+    "mixed-exact": {
+      "apply": "accepted",
+      "catalog": "listed-operation",
+      "publication": "published",
+      "revision_advanced": true,
+      "toolchain_submitted": true
+    }
+  },
+  "fixed_positive_and_stale": {
+    "binding-only-pin-provider-r0": {
+      "apply": "StaleRevision",
+      "revision_preserved": true
+    },
+    "binding-only-pin-provider-r1": {
+      "apply": "accepted",
+      "publication": "published",
+      "revision_advanced": true
+    },
+    "body-only-replace-body-r0": {
+      "apply": "StaleRevision",
+      "revision_preserved": true
+    },
+    "body-only-replace-body-r1": {
+      "apply": "accepted",
+      "publication": "published",
+      "revision_advanced": true
+    },
+    "mixed-pin-provider-r0": {
+      "apply": "StaleRevision",
+      "revision_preserved": true
+    },
+    "mixed-pin-provider-r1": {
+      "apply": "accepted",
+      "publication": "published",
+      "revision_advanced": true
+    },
+    "mixed-replace-body-r0": {
+      "apply": "StaleRevision",
+      "revision_preserved": true
+    },
+    "mixed-replace-body-r1": {
+      "apply": "accepted",
+      "publication": "published",
+      "revision_advanced": true
+    }
+  }
+}

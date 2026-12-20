@@ -1,0 +1,26 @@
+[
+  {
+    "expected": "x + 4",
+    "id": "d1",
+    "instruction": "Set the offset to 4.",
+    "previous": "r7",
+    "revision": "r8",
+    "source": "x + 2"
+  },
+  {
+    "expected": "-2 * x",
+    "id": "d2",
+    "instruction": "Change the multiplier to -2.",
+    "previous": "r9",
+    "revision": "r6",
+    "source": "3 * x"
+  },
+  {
+    "expected": "(x - 1) if x < 0 else (x + 3)",
+    "id": "d3",
+    "instruction": "Change only the nonnegative branch's offset to 3.",
+    "previous": "r3",
+    "revision": "r4",
+    "source": "(x - 1) if x < 0 else (x + 1)"
+  }
+]
