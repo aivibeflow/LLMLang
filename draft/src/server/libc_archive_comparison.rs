@@ -19,7 +19,9 @@ use llmlang_spg::{
             SINGLE_SIGNATURE,
         },
         libc_io_archive::{
-            Direction, READ, READ_SIGNATURE, READ_SYSCALL, WRITE, WRITE_SIGNATURE, WRITE_SYSCALL,
+            Direction, PREAD, PREAD_SIGNATURE, PREAD_SYSCALL, PWRITE, PWRITE_SIGNATURE,
+            PWRITE_SYSCALL, READ, READ_SIGNATURE, READ_SYSCALL, WRITE, WRITE_SIGNATURE,
+            WRITE_SYSCALL,
         },
     },
     semantic_identity::{body_hash, SemanticFunction},
@@ -77,6 +79,32 @@ const BYTE_TRANSFERS: [Archived; 2] = [
         symbol: "llmlang_c_write",
         operation_kind: OperationKind::Transfer(Direction::Write),
         c_prototype: "ssize_t llmlang_c_write(int fd, const void * buf, size_t count);",
+    },
+];
+
+const POSITIONED_TRANSFERS: [Archived; 2] = [
+    Archived {
+        name: "libc.pread",
+        operation: "pread",
+        implementation: PREAD,
+        signature: PREAD_SIGNATURE,
+        syscall: PREAD_SYSCALL,
+        number: 17,
+        symbol: "llmlang_c_pread",
+        operation_kind: OperationKind::Transfer(Direction::Pread),
+        c_prototype: "ssize_t llmlang_c_pread(int fd, void * buf, size_t count, off_t offset);",
+    },
+    Archived {
+        name: "libc.pwrite",
+        operation: "pwrite",
+        implementation: PWRITE,
+        signature: PWRITE_SIGNATURE,
+        syscall: PWRITE_SYSCALL,
+        number: 18,
+        symbol: "llmlang_c_pwrite",
+        operation_kind: OperationKind::Transfer(Direction::Pwrite),
+        c_prototype:
+            "ssize_t llmlang_c_pwrite(int fd, const void * buf, size_t count, off_t offset);",
     },
 ];
 
@@ -164,11 +192,21 @@ const SCALAR_DESCRIPTORS: [Archived; 4] = [
 ];
 
 impl Archived {
+    /// Resolve the operation spelling in the exact syscall publication.
+    fn kernel_operation(&self) -> &'static str {
+        match self.operation_kind {
+            OperationKind::Transfer(Direction::Pread) => "pread64",
+            OperationKind::Transfer(Direction::Pwrite) => "pwrite64",
+            _ => self.operation,
+        }
+    }
+
     /// Resolve the exact immediate errno edge. Some veneers call the setter.
     fn errno_provider(&self) -> (&'static str, &'static str) {
         if matches!(
             self.operation_kind,
             OperationKind::Descriptor(Operation::Fchmod | Operation::Fsync)
+                | OperationKind::Transfer(Direction::Pread | Direction::Pwrite)
         ) {
             ("libc.errno_set", SET)
         } else {
@@ -282,7 +320,7 @@ fn lower(package: &Package, archives: &[Archived]) -> Result<(native::Output, Pr
             return Err(validation("changed archived libc C export symbol"));
         }
         declarations.insert(archive.name.into(), declaration);
-        let kernel = format!("syscalls.{}", archive.operation);
+        let kernel = format!("syscalls.{}", archive.kernel_operation());
         let (errno, errno_pin) = archive.errno_provider();
         let references = [
             (&kernel[..], archive.syscall, SYSCALLS),
@@ -360,24 +398,39 @@ fn historical_transfer(
 ) -> Result<Value> {
     let symbol = native::source_symbol(archive.implementation);
     let raw = native::source_symbol(RAW);
-    let errno = native::source_symbol(LOCATION);
-    let syscall = format_ident!("llmlang_syscall_{}__{}", archive.operation, archive.syscall);
+    let syscall = format_ident!(
+        "llmlang_syscall_{}__{}",
+        archive.kernel_operation(),
+        archive.syscall
+    );
     let (pointer, operand): (Type, syn::Expr) = match direction {
-        Direction::Read => (
+        Direction::Read | Direction::Pread => (
             parse_quote!(*mut u8),
             parse_quote!((buffer) as *mut _ as *mut u8 as usize),
         ),
-        Direction::Write => (
+        Direction::Write | Direction::Pwrite => (
             parse_quote!(*const u8),
             parse_quote!((buffer) as *const _ as *const u8 as usize),
         ),
     };
+    let positioned = direction.positioned();
+    let offset_word_arg = positioned.then(|| quote!(, word_3: usize));
+    let offset_word = if positioned {
+        quote!(word_3, 0, 0)
+    } else {
+        quote!(0, 0, 0)
+    };
+    let c_offset_param = positioned.then(|| quote!(, arg_3: i64));
+    let c_offset = positioned.then(|| quote!(, arg_3));
+    let offset_param = positioned.then(|| quote!(, offset: i64));
+    let offset = positioned.then(|| quote!(, (offset) as usize));
+    let store = native_errno_store(file, archive)?;
     let number = archive.number;
     require_item(
         &file.items,
         quote! {
-            pub unsafe fn #syscall(word_0: usize, word_1: usize, word_2: usize) -> isize {
-                unsafe { #raw(#number as usize, word_0, word_1, word_2, 0, 0, 0) }
+            pub unsafe fn #syscall(word_0: usize, word_1: usize, word_2: usize #offset_word_arg) -> isize {
+                unsafe { #raw(#number as usize, word_0, word_1, word_2, #offset_word) }
             }
         },
     )?;
@@ -387,18 +440,18 @@ fn historical_transfer(
         &file.items,
         quote! {
             #[export_name = #c_symbol]
-            pub unsafe extern "C" fn #wrapper(arg_0: I32, arg_1: #pointer, arg_2: u64) -> i64 {
-                unsafe { #symbol(arg_0, arg_1, arg_2) }
+            pub unsafe extern "C" fn #wrapper(arg_0: I32, arg_1: #pointer, arg_2: u64 #c_offset_param) -> i64 {
+                unsafe { #symbol(arg_0, arg_1, arg_2 #c_offset) }
             }
         },
     )?;
     let expected: ItemFn = parse_quote! {
         #[deny(unsafe_op_in_unsafe_fn)]
-        pub unsafe fn #symbol(fd: I32, buffer: #pointer, count: u64) -> i64 {
+        pub unsafe fn #symbol(fd: I32, buffer: #pointer, count: u64 #offset_param) -> i64 {
             unsafe {
-                let raw = unsafe { #syscall((fd as u32) as usize, #operand, (count as Usize) as usize) } as i64;
+                let raw = unsafe { #syscall((fd as u32) as usize, #operand, (count as Usize) as usize #offset) } as i64;
                 if raw < 0i64 {
-                    *#errno() = (-raw) as i32;
+                    #store;
                     -1i64
                 } else {
                     raw
@@ -416,6 +469,26 @@ fn historical_transfer(
     direction.comparison_body(providers).map_err(validation)
 }
 
+/// Check the exact conditional store route used by the emitted archived veneer.
+fn native_errno_store(file: &File, archive: &Archived) -> Result<proc_macro2::TokenStream> {
+    let errno = native::source_symbol(LOCATION);
+    if archive.errno_provider().1 != SET {
+        return Ok(quote!(*#errno() = (-raw) as i32));
+    }
+    let setter = native::source_symbol(SET);
+    let item = emitted(file, setter.clone())?;
+    let expected: ItemFn = parse_quote! {
+        fn #setter(value: I32) -> () { unsafe { *#errno() = value; } }
+    };
+    if !item.attrs.is_empty()
+        || item.sig.to_token_stream().to_string() != expected.sig.to_token_stream().to_string()
+        || item.block.to_token_stream().to_string() != expected.block.to_token_stream().to_string()
+    {
+        return Err(validation("changed emitted archived libc errno setter"));
+    }
+    Ok(quote!(#setter((-raw) as i32)))
+}
+
 fn historical_descriptor(
     file: &File,
     archive: &Archived,
@@ -425,8 +498,6 @@ fn historical_descriptor(
 ) -> Result<Value> {
     let symbol = native::source_symbol(archive.implementation);
     let raw = native::source_symbol(RAW);
-    let errno = native::source_symbol(LOCATION);
-    let setter = native::source_symbol(SET);
     let syscall = format_ident!("llmlang_syscall_{}__{}", archive.operation, archive.syscall);
     let number = archive.number;
     let (parameters, types, arguments): (_, Vec<Type>, _) = match operation {
@@ -479,22 +550,7 @@ fn historical_descriptor(
         Operation::Dup | Operation::Dup3 | Operation::Fsync => quote!(raw as i32),
         Operation::Lseek => quote!(raw),
     };
-    let store = if archive.errno_provider().1 == SET {
-        let item = emitted(file, setter.clone())?;
-        let expected: ItemFn = parse_quote! {
-            fn #setter(value: I32) -> () { unsafe { *#errno() = value; } }
-        };
-        if !item.attrs.is_empty()
-            || item.sig.to_token_stream().to_string() != expected.sig.to_token_stream().to_string()
-            || item.block.to_token_stream().to_string()
-                != expected.block.to_token_stream().to_string()
-        {
-            return Err(validation("changed emitted archived libc errno setter"));
-        }
-        quote!(#setter((-raw) as i32))
-    } else {
-        quote!(*#errno() = (-raw) as i32)
-    };
+    let store = native_errno_store(file, archive)?;
     let words: Vec<_> = (0..count)
         .map(|index| format_ident!("word_{index}"))
         .collect();
@@ -596,7 +652,11 @@ fn comparison_only(signature: &str, body: &Value, refusal: &str) -> Result<()> {
 /// Compare the exact installed archive source, Linux native body and selected C ABI.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let mut comparisons = compare_group(package, &BYTE_TRANSFERS)?;
-    for archives in [&DESCRIPTORS[..], &SCALAR_DESCRIPTORS[..]] {
+    for archives in [
+        &DESCRIPTORS[..],
+        &SCALAR_DESCRIPTORS[..],
+        &POSITIONED_TRANSFERS[..],
+    ] {
         for (implementation, hashes) in compare_group(package, archives)? {
             if comparisons.insert(implementation, hashes).is_some() {
                 return Err(validation("duplicate archived libc veneer"));
@@ -639,6 +699,15 @@ fn compare_group(
                 .as_str()
                 .expect("archived libc byte transfer source");
             let (extra_controls, refusal): (&[(&str, &str)], _) = match archive.operation_kind {
+                OperationKind::Transfer(direction) if direction.positioned() => (
+                    &[
+                        ("fd as U32", "0u32"),
+                        ("count as Usize, offset", "count as Usize, 0i64"),
+                        ("count as Usize, offset", "offset as Usize, count as I64"),
+                        ("errno_set", "errno_location"),
+                    ],
+                    "archived libc byte transfer is available only for comparison",
+                ),
                 OperationKind::Transfer(_) => (
                     &[("fd as U32", "0u32"), ("-1i64", "0i64")],
                     "archived libc byte transfer is available only for comparison",
@@ -1049,6 +1118,97 @@ fn archived_libc_c_scalar_descriptors_preserve_widths_status_and_errno() -> Resu
             assert!(
                 observed.status.success(),
                 "{name} O{level}: {}",
+                String::from_utf8_lossy(&observed.stderr)
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Run the existing C differential at the exact positioned-export boundary.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn archived_libc_c_positioned_transfers_preserve_offsets_and_buffer_bounds() -> Result<()> {
+    use std::{fs, process::Command};
+
+    let package = Server::load_snapshot(&Path::new(native_projection::PACKAGES).join(OWNER))?
+        .0
+        .package();
+    let (mut output, providers) = lower(&package, &POSITIONED_TRANSFERS)?;
+    let file = syn::parse_file(&output.source).map_err(validation)?;
+    for (index, archive) in POSITIONED_TRANSFERS.iter().enumerate() {
+        let pins = &providers[archive.implementation];
+        historical(&file, archive, index, pins)?;
+        let mut changed = file.clone();
+        let name = native::source_symbol(archive.implementation);
+        let item = changed
+            .items
+            .iter_mut()
+            .find_map(|item| match item {
+                syn::Item::Fn(item) if item.sig.ident == name => Some(item),
+                _ => None,
+            })
+            .ok_or_else(|| validation("missing checked positioned libc veneer"))?;
+        let token = quote!((offset) as usize).to_string();
+        let original = item.block.to_token_stream().to_string();
+        let mutated = original.replace(&token, "0usize");
+        assert_ne!(original, mutated);
+        item.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
+        assert!(historical(&changed, archive, index, pins).is_err());
+    }
+
+    // The C fixtures observe the selected errno slot, independently of the host libc slot.
+    // The test-only export calls the actual archived selector in the same library.
+    let errno = native::source_symbol(LOCATION);
+    output.source.push_str(
+        &quote! {
+            #[no_mangle]
+            pub unsafe extern "C" fn llmlang_c_errno_location() -> *mut i32 {
+                unsafe { #errno() }
+            }
+        }
+        .to_string(),
+    );
+
+    let directory = super::tests::private_state_directory();
+    let cc = std::env::var_os("CC").unwrap_or_else(|| "cc".into());
+    for level in [0, 3] {
+        let sandbox = directory.path().join(format!("O{level}"));
+        fs::create_dir(&sandbox)?;
+        let artifact = sandbox.join("libpositioned.so");
+        native::compile(&output, &artifact, TARGET, true, level == 3, None)?;
+        for (archive, fixture) in POSITIONED_TRANSFERS.iter().zip([
+            include_str!("../../build/server/tests/fixtures/libc_pread.c"),
+            include_str!("../../build/server/tests/fixtures/libc_pwrite.c"),
+        ]) {
+            let source = sandbox.join(format!("{}.c", archive.operation));
+            let binary = sandbox.join(archive.operation);
+            fs::write(
+                &source,
+                format!(
+                    "#include <sys/types.h>\nint *llmlang_c_errno_location(void);\n{}\n{fixture}",
+                    archive.c_prototype
+                ),
+            )?;
+            let built = Command::new(&cc)
+                .args(["-std=gnu11", "-Wall", "-Werror", &format!("-O{level}")])
+                .arg(&source)
+                .arg(&artifact)
+                .arg("-Wl,-rpath,$ORIGIN")
+                .arg("-o")
+                .arg(&binary)
+                .output()?;
+            assert!(
+                built.status.success(),
+                "{} O{level}: {}",
+                archive.operation,
+                String::from_utf8_lossy(&built.stderr)
+            );
+            let observed = Command::new(&binary).current_dir(&sandbox).output()?;
+            assert!(
+                observed.status.success(),
+                "{} O{level}: {}",
+                archive.operation,
                 String::from_utf8_lossy(&observed.stderr)
             );
         }
