@@ -1,10 +1,10 @@
-//! Closed comparison of two archived wire-field collection renderers.
+//! Closed comparison of archived wire-field collection renderers.
 
 use super::AST_ENCODING_VERSION;
 use crate::{invalid, Result};
 use quote::ToTokens;
 use serde_json::{json, Value};
-use syn::{parse_quote, Block, Expr, LitByteStr, LitInt};
+use syn::{parse_quote, Arm, Block, Expr, LitByteStr, LitInt};
 
 pub(crate) const KIND: &str = "framing_collection_comparison";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
@@ -13,33 +13,70 @@ const VARINT: &str = "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5
 const DECIMAL: &str = "4c2f64de640216bbd3c57a0ecac833be1c9a451b5f44e930c5d116e0b6d36e5c";
 const JSON: &str = "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4";
 const MEMBER: &str = "c9fc831d7d10dcf0d454dabcf877c0cf2dd5d8a1fb6e5b1c7f8fb3cb9b492a7e";
+const SOURCE: &str = "a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852";
+const CLAUSE: &str = "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36";
+const DECLARATION: &str = "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d";
 
 /// Select the exact table and field order of the archived record renderer.
 #[derive(Clone, Copy)]
 pub enum Schema {
     TrapBoundary,
     SourceText,
+    Clause,
+    Declaration,
+    Commands,
 }
 
 impl Schema {
-    fn fields(self) -> [(&'static str, u8, u8, u8); 2] {
+    fn fields(self) -> &'static [(&'static str, u8, u8, u8)] {
         match self {
-            Self::TrapBoundary => [("kind", 10, 0, 1), ("trap_implementation_hash", 18, 0, 0)],
-            Self::SourceText => [("sources", 18, 0, 2), ("text", 10, 0, 1)],
+            Self::TrapBoundary => &[("kind", 10, 0, 1), ("trap_implementation_hash", 18, 0, 0)],
+            Self::SourceText => &[("sources", 18, 0, 2), ("text", 10, 0, 1)],
+            Self::Clause => &[("clause", 18, 10, 1), ("kind", 10, 0, 1)],
+            Self::Declaration => &[
+                ("conditions", 10, 10, 1),
+                ("errors", 26, 11, 1),
+                ("observable_effects", 34, 10, 1),
+                ("qualifications", 42, 10, 3),
+                ("success", 18, 10, 1),
+            ],
+            Self::Commands => &[("commands", 10, 6, 1), ("declaration", 18, 12, 1)],
+        }
+    }
+
+    fn nested_renderers(self) -> &'static [(u8, &'static str)] {
+        match self {
+            Self::TrapBoundary | Self::SourceText => &[],
+            Self::Clause => &[(10, SOURCE)],
+            Self::Declaration => &[(10, SOURCE), (11, CLAUSE)],
+            Self::Commands => &[(12, DECLARATION)],
         }
     }
 
     /// Compare the complete renderer grammar, including branches shared by the fixed tables.
     pub fn project(self, source: &Block) -> Result<Value> {
         let fields = self.fields();
-        let widths = fields.into_iter().map(|(_, key, kind, mode)| -> Expr {
+        let widths = fields.iter().map(|&(_, key, kind, mode)| -> Expr {
             let [key, kind, mode] = [key, kind, mode]
                 .map(|value| LitInt::new(&format!("{value}_u8"), proc_macro2::Span::call_site()));
             parse_quote!((#key, #kind, #mode))
         });
         let names = fields
-            .into_iter()
+            .iter()
             .map(|(name, ..)| LitByteStr::new(name.as_bytes(), proc_macro2::Span::call_site()));
+        let nested = self
+            .nested_renderers()
+            .iter()
+            .map(|&(kind, implementation)| {
+                let kind = LitInt::new(&kind.to_string(), proc_macro2::Span::call_site());
+                let arm: Arm = parse_quote!(
+                    #kind => {
+                        output = call(#implementation, #CONTRACT, bytes, &output[..]);
+                        if slice::len(output) == 0 { return output; }
+                    },
+                );
+                arm
+            });
         let expected: Block = parse_quote!({
             let mut output = stdlib::to_vec(prefix);
             if slice::len(input) > 32768 { return stdlib::to_vec(&b""[..]); }
@@ -134,6 +171,7 @@ impl Schema {
                                 output = call(#MEMBER, #CONTRACT, bytes, kind == 5, &output[..]);
                                 if slice::len(output) == 0 { return output; }
                             }
+                            #(#nested)*
                             _ => return stdlib::to_vec(&b""[..]),
                         }
                         count += 1;
@@ -176,15 +214,18 @@ impl Schema {
         let name = match self {
             Self::TrapBoundary => "trap_boundary",
             Self::SourceText => "source_text",
+            Self::Clause => "clause",
+            Self::Declaration => "declaration",
+            Self::Commands => "commands",
         };
-        json!({
+        let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
             "body": {
                 "kind": KIND,
                 "schema": name,
-                "fields": self.fields().map(|(name, tag, kind, mode)| {
+                "fields": self.fields().iter().map(|(name, tag, kind, mode)| {
                     json!({"name": name, "tag": tag, "kind": kind, "mode": mode})
-                }),
+                }).collect::<Vec<_>>(),
                 "input": {"limit": 32768, "copy_prefix_first": true, "result": "json_object_or_empty"},
                 "scan": {
                     "order": "schema_fields_then_wire_order",
@@ -215,7 +256,19 @@ impl Schema {
                 ],
                 "vector_operations": ["stdlib.to_vec", "stdlib.push_value", "stdlib.extend_from_slice"]
             }
-        })
+        });
+        let nested = self.nested_renderers();
+        if !nested.is_empty() {
+            body["body"]["nested_renderers"] = json!({
+                "on_empty": "return_empty",
+                "calls": nested.iter().map(|(kind, implementation)| json!({
+                    "kind": kind,
+                    "impl_hash": implementation,
+                    "required_contract_hash": CONTRACT
+                })).collect::<Vec<_>>()
+            });
+        }
+        body
     }
 }
 
@@ -224,6 +277,9 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
     let schema = match ast["body"]["schema"].as_str() {
         Some("trap_boundary") => Schema::TrapBoundary,
         Some("source_text") => Schema::SourceText,
+        Some("clause") => Schema::Clause,
+        Some("declaration") => Schema::Declaration,
+        Some("commands") => Schema::Commands,
         _ => return Err(invalid("unknown archived framing collection schema")),
     };
     let expected = schema.body();

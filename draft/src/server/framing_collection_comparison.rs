@@ -1,4 +1,4 @@
-//! U018 comparison of two archived wire-field collection renderers.
+//! U018 comparison of archived wire-field collection renderers.
 
 use super::{
     bootstrap_calls,
@@ -28,6 +28,27 @@ use syn::{
 
 const TRAP_SECTION: &str = "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133";
 const SOURCE_SECTION: &str = "a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852";
+const CLAUSE_SECTION: &str = "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36";
+const DECLARATION_SECTION: &str =
+    "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d";
+const COMMANDS_SECTION: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba";
+const ROOTS: [(&str, &str, Schema); 5] = [
+    ("trap", TRAP_SECTION, Schema::TrapBoundary),
+    ("source", SOURCE_SECTION, Schema::SourceText),
+    ("clause", CLAUSE_SECTION, Schema::Clause),
+    ("declaration", DECLARATION_SECTION, Schema::Declaration),
+    ("commands", COMMANDS_SECTION, Schema::Commands),
+];
+const PREVIOUS_BODIES: [(&str, &str); 2] = [
+    (
+        TRAP_SECTION,
+        "1beb645bd97487f204ea24f5da449327295100b5e14a3afdccada8bdab5e3c7d",
+    ),
+    (
+        SOURCE_SECTION,
+        "886ec055cf4e62eb5fc09e9beff4acc9d65946c5b7b1627c39abf72051ba8fc1",
+    ),
+];
 const SIGNATURE: &str = "e9fd936566182020687c30a316cab3b0dc65db8d9c76a51f2f23fafb8084d42e";
 const DIRECT: [(&str, usize); 5] = [
     (
@@ -71,26 +92,35 @@ const VECTORS: [(&str, &str, &str); 3] = [
     ),
 ];
 
-/// Lower only the two private roots and their wire, JSON and vector dependencies.
+/// Pin the nested private edges independently of the comparison grammar.
+fn nested_calls(implementation: &str) -> &'static [(&'static str, usize)] {
+    match implementation {
+        CLAUSE_SECTION => &[(SOURCE_SECTION, 2)],
+        DECLARATION_SECTION => &[(SOURCE_SECTION, 2), (CLAUSE_SECTION, 2)],
+        COMMANDS_SECTION => &[(DECLARATION_SECTION, 2)],
+        _ => &[],
+    }
+}
+
+/// Lower only private collection roots and their wire, JSON and vector dependencies.
 fn lower(package: &Package) -> Result<Bootstrap> {
     let program = shipped(OWNER, package)?;
     let directory = super::tests::private_state_directory();
     let mut server = Server::open(directory.path())?;
     // The archived stdlib manifest requires the original syscalls and Darwin
-    // declarations in the catalog. The two selected roots reach neither.
+    // declarations in the catalog. The selected roots reach neither.
     super::stdio_entry_projection::load_dependencies(&mut server)?;
     let linked = server.combined_package(&program)?;
     let bindings = server.native_catalogs(&program)?;
-    let roots = BTreeMap::from([
-        (
-            "bootstrap_spg_framing.archive_trap_section".into(),
-            TRAP_SECTION.into(),
-        ),
-        (
-            "bootstrap_spg_framing.archive_source_section".into(),
-            SOURCE_SECTION.into(),
-        ),
-    ]);
+    let roots = ROOTS
+        .map(|(name, implementation, _)| {
+            (
+                format!("bootstrap_spg_framing.archive_{name}_section"),
+                implementation.into(),
+            )
+        })
+        .into_iter()
+        .collect();
     let output = native::lower(
         OWNER,
         &linked,
@@ -102,8 +132,10 @@ fn lower(package: &Package) -> Result<Bootstrap> {
         None,
         None,
     )?;
-    let expected = [TRAP_SECTION, SOURCE_SECTION, UTF8, ALLOCATION_TRAP]
+    let expected = ROOTS
+        .map(|(_, implementation, _)| implementation)
         .into_iter()
+        .chain([UTF8, ALLOCATION_TRAP])
         .chain(DIRECT.map(|(implementation, _)| implementation))
         .chain(VECTORS.map(|(implementation, _, _)| implementation))
         .collect::<BTreeSet<_>>();
@@ -163,13 +195,14 @@ fn check_archive(package: &Package, bootstrap: &Bootstrap, implementation: &str)
         })
         .map(|(id, row)| (id.clone(), row.clone()))
         .collect();
+    let nested = nested_calls(implementation);
     if emitted != &resolved
-        || emitted.len() != DIRECT.len() + VECTORS.len()
+        || emitted.len() != DIRECT.len() + nested.len() + VECTORS.len()
         || obligations::rows(
             &bootstrap.linked,
             &BTreeMap::from([(implementation.into(), resolved)]),
         )? != stored
-        || DIRECT.iter().any(|(id, _)| {
+        || DIRECT.iter().chain(nested).any(|(id, _)| {
             !emitted.iter().any(|call| {
                 call.callee_impl_hash == *id
                     && call.required_contract_hash == CONTRACT
@@ -214,7 +247,9 @@ fn project_emitted(item: &ItemFn, implementation: &str, schema: Schema) -> Resul
     if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return Err(validation("changed emitted framing collection prototype"));
     }
-    let mut recovered = historical_body(item, &DIRECT)?;
+    let mut calls = DIRECT.to_vec();
+    calls.extend_from_slice(nested_calls(implementation));
+    let mut recovered = historical_body(item, &calls)?;
     RestoreScalarTypes.visit_block_mut(&mut recovered);
     schema.project(&recovered).map_err(validation)
 }
@@ -230,10 +265,16 @@ fn check_comparison_only(body: &Value) -> Result<()> {
     wrong_accounting["body"]["scan"]["accounting"] = json!("ignore_unknown");
     let mut wrong_provider = body.clone();
     wrong_provider["body"]["calls"][0]["impl_hash"] = json!(DIRECT[1].0);
-    if [wrong_fields, wrong_accounting, wrong_provider]
-        .iter()
-        .any(|changed| body_hash(changed).is_ok())
-    {
+    let mut malformed = vec![wrong_fields, wrong_accounting, wrong_provider];
+    if body["body"]["nested_renderers"].is_object() {
+        let mut wrong_nested = body.clone();
+        wrong_nested["body"]["nested_renderers"]["calls"][0]["required_contract_hash"] =
+            json!(SIGNATURE);
+        let mut wrong_failure = body.clone();
+        wrong_failure["body"]["nested_renderers"]["on_empty"] = json!("continue");
+        malformed.extend([wrong_nested, wrong_failure]);
+    }
+    if malformed.iter().any(|changed| body_hash(changed).is_ok()) {
         return Err(validation(
             "framing collection accepted malformed comparison evidence",
         ));
@@ -278,7 +319,7 @@ fn check_comparison_only(body: &Value) -> Result<()> {
     Ok(())
 }
 
-/// Reproduce both complete archive comparisons and their negative source controls.
+/// Reproduce complete archive comparisons and their negative source controls.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let bootstrap = lower(package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
@@ -288,55 +329,64 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             type Usize = usize;
         ),
     )?;
-    [
-        (TRAP_SECTION, Schema::TrapBoundary),
-        (SOURCE_SECTION, Schema::SourceText),
-    ]
-    .into_iter()
-    .map(|(implementation, schema)| {
-        check_archive(package, &bootstrap, implementation)?;
-        let source = package.tables["functions"][implementation]["canonical_body"]
-            .as_str()
-            .ok_or_else(|| validation("missing archived collection source"))?;
-        for (original, replacement) in [
-            ("32768", "32767"),
-            ("tag < previous", "tag <= previous"),
-            ("accounted += end - cursor", "accounted += end"),
-            ("if mode == 1 { return", "if mode == 0 { return"),
-            (
-                "accounted != slice::len(input)",
-                "accounted < slice::len(input)",
-            ),
-            ("b','", "b';'"),
-        ] {
-            let changed = source.replace(original, replacement);
-            let syntax: Block = syn::parse_str(&changed).map_err(validation)?;
-            if changed == source || schema.project(&syntax).is_ok() {
-                return Err(validation(format!(
-                    "framing collection accepted a changed operation: {original}"
-                )));
+    ROOTS
+        .into_iter()
+        .map(|(_, implementation, schema)| {
+            check_archive(package, &bootstrap, implementation)?;
+            let source = package.tables["functions"][implementation]["canonical_body"]
+                .as_str()
+                .ok_or_else(|| validation("missing archived collection source"))?;
+            for (original, replacement) in [
+                ("32768", "32767"),
+                ("tag < previous", "tag <= previous"),
+                ("accounted += end - cursor", "accounted += end"),
+                ("if mode == 1 { return", "if mode == 0 { return"),
+                (
+                    "accounted != slice::len(input)",
+                    "accounted < slice::len(input)",
+                ),
+                ("b','", "b';'"),
+            ] {
+                let changed = source.replace(original, replacement);
+                let syntax: Block = syn::parse_str(&changed).map_err(validation)?;
+                if changed == source || schema.project(&syntax).is_ok() {
+                    return Err(validation(format!(
+                        "framing collection accepted a changed operation: {original}"
+                    )));
+                }
             }
-        }
-        let named: Block = syn::parse_str(source).map_err(validation)?;
-        let named = schema.project(&named).map_err(validation)?;
-        let historical = project_emitted(
-            emitted(&file, native::source_symbol(implementation))?,
-            implementation,
-            schema,
-        )?;
-        check_comparison_only(&named)?;
-        Ok((
-            implementation.into(),
-            (
-                body_hash(&historical).map_err(validation)?,
-                body_hash(&named).map_err(validation)?,
-            ),
-        ))
-    })
-    .collect()
+            for (nested, _) in nested_calls(implementation) {
+                let changed = source.replace(nested, TRAP_SECTION);
+                let syntax: Block = syn::parse_str(&changed).map_err(validation)?;
+                if changed == source || schema.project(&syntax).is_ok() {
+                    return Err(validation(
+                        "framing collection accepted a changed nested pin",
+                    ));
+                }
+            }
+            let named: Block = syn::parse_str(source).map_err(validation)?;
+            let named = schema.project(&named).map_err(validation)?;
+            let historical = project_emitted(
+                emitted(&file, native::source_symbol(implementation))?,
+                implementation,
+                schema,
+            )?;
+            check_comparison_only(&named)?;
+            let native_hash = body_hash(&historical).map_err(validation)?;
+            let named_hash = body_hash(&named).map_err(validation)?;
+            if native_hash != named_hash
+                || PREVIOUS_BODIES
+                    .iter()
+                    .any(|(previous, hash)| implementation == *previous && named_hash != *hash)
+            {
+                return Err(validation("changed archived framing collection identity"));
+            }
+            Ok((implementation.into(), (native_hash, named_hash)))
+        })
+        .collect()
 }
 
-/// Exercise the exact emitted collection roots and reject a changed emitted ordering guard.
+/// Exercise the exact emitted collection roots and reject changed emitted operations.
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result<()> {
@@ -349,6 +399,9 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let trap = native::source_symbol(TRAP_SECTION);
     let sources = native::source_symbol(SOURCE_SECTION);
+    let clause = native::source_symbol(CLAUSE_SECTION);
+    let declaration = native::source_symbol(DECLARATION_SECTION);
+    let commands = native::source_symbol(COMMANDS_SECTION);
     let trap_item = emitted(&file, trap.clone())?;
     project_emitted(trap_item, TRAP_SECTION, Schema::TrapBoundary)?;
     project_emitted(
@@ -365,6 +418,23 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
     assert_ne!(altered, original);
     changed.block = Box::new(syn::parse_str(&altered).map_err(validation)?);
     assert!(project_emitted(&changed, TRAP_SECTION, Schema::TrapBoundary).is_err());
+    for (_, implementation, schema) in ROOTS.into_iter().skip(2) {
+        let item = emitted(&file, native::source_symbol(implementation))?;
+        project_emitted(item, implementation, schema)?;
+        for (callee, _) in nested_calls(implementation) {
+            let mut changed = item.clone();
+            let original = changed.block.to_token_stream().to_string();
+            // Substitute an allowed two-argument helper before the inverse
+            // native veneer is checked against the exact nested operation.
+            let altered = original.replace(
+                &native::source_symbol(callee).to_string(),
+                &native::source_symbol(DIRECT[3].0).to_string(),
+            );
+            assert_ne!(altered, original);
+            changed.block = Box::new(syn::parse_str(&altered).map_err(validation)?);
+            assert!(project_emitted(&changed, implementation, schema).is_err());
+        }
+    }
 
     let driver = quote! {
         fn field(tag: u8, payload: &[u8]) -> Vec<u8> {
@@ -399,6 +469,39 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
                 assert!(#trap(&malformed, b"prefix").is_empty());
                 assert!(#sources(&malformed, b"prefix").is_empty());
             }
+
+            let inner = field(10, b"inner");
+            let outer = [field(10, b"outer"), field(18, &inner)].concat();
+            assert_eq!(#clause(&outer, b"prefix"),
+                       br#"prefix{"clause":{"sources":[],"text":"inner"},"kind":"outer"}"#);
+            let wrong_inner = [field(10, b"outer"), field(18, &field(18, b"no text"))].concat();
+            assert!(#clause(&wrong_inner, b"prefix").is_empty());
+
+            let required = [
+                field(10, &field(10, b"conditions")),
+                field(18, &field(10, b"success")),
+                field(26, &outer),
+                field(34, &field(10, b"effects")),
+            ];
+            let qualified = [
+                required.concat(),
+                field(42, &field(10, b"first")),
+                field(42, &field(10, b"second")),
+            ].concat();
+            assert_eq!(#declaration(&qualified, b""),
+                       br#"{"conditions":{"sources":[],"text":"conditions"},"errors":{"clause":{"sources":[],"text":"inner"},"kind":"outer"},"observable_effects":{"sources":[],"text":"effects"},"qualifications":[{"sources":[],"text":"first"},{"sources":[],"text":"second"}],"success":{"sources":[],"text":"success"}}"#);
+            let invalid_declaration = [
+                required[0].clone(),
+                required[1].clone(),
+                field(26, &wrong_inner),
+                required[3].clone(),
+            ].concat();
+            assert!(#declaration(&invalid_declaration, b"prefix").is_empty());
+
+            let command = field(10, &field(10, b"run"));
+            assert_eq!(#commands(&[command.clone(), field(18, &required.concat())].concat(), b""),
+                       br#"{"commands":{"run":0},"declaration":{"conditions":{"sources":[],"text":"conditions"},"errors":{"clause":{"sources":[],"text":"inner"},"kind":"outer"},"observable_effects":{"sources":[],"text":"effects"},"success":{"sources":[],"text":"success"}}}"#);
+            assert!(#commands(&[command, field(18, &invalid_declaration)].concat(), b"prefix").is_empty());
         }
     };
     let directory = super::tests::private_state_directory();

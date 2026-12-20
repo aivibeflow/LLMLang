@@ -223,13 +223,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "88440dd4594b9138a44621009355ad38bc4422fc3000a569ee07b62bdfc1efff",
       "impl_hash": "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "61ff77d946d7e740501288a23ea634be7feffa90ab241dd30cac1269a030c66d",
@@ -2100,13 +2098,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "a48f555d1d1de70c9a42639fc91eeb430d4d8fccbb1fb629cc8113349953f24c",
       "impl_hash": "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "7c227e276027fda7ee76bcbef39276d68ea180b255e1cf8d77c98c19d450e7e6",
@@ -4300,13 +4296,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "c418053ba504f37320a4c2a8d4f1e04937d55de193da763ebc9aba71555ee2d7",
       "impl_hash": "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "5d125c77da7dc3a79cd2f81c0d00d200ff2ed7bb14a378e8e5d4f39ecfbf5933",
