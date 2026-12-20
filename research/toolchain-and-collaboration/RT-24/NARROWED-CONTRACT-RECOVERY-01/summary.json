@@ -1,0 +1,105 @@
+{
+  "altered_evidence_refusals": 4,
+  "common_parent": "d2ab4e92a22efd03055be6a4e13f0c335fc74306",
+  "coordinated_cuts": 0,
+  "import": {
+    "import_package/persist state": {
+      "identical_import_subject": "8b8f9b56f41f6a8e6549a96eabe0103741b47b4a25baf8822ad5199222d3a6e8",
+      "target_present_at_restart": true
+    },
+    "import_package/stage state": {
+      "identical_import_subject": "8b8f9b56f41f6a8e6549a96eabe0103741b47b4a25baf8822ad5199222d3a6e8",
+      "target_present_at_restart": false
+    }
+  },
+  "missing_route": "InvalidArguments",
+  "native": {
+    "apply_change_set/persist state": {
+      "apply_retry": "exact stored receipt",
+      "catalog_committed_at_cut": false,
+      "child_git": "79347fd709de7d87918b208a926fd96a53509d47",
+      "commit_retry": "published",
+      "pending_at_cut": null,
+      "published_at_cut": false,
+      "revision": 1,
+      "target": "a08b85aa506c207d3d41273e9ec130d8ded5dbc8de401c52962182e8cd0e49c8"
+    },
+    "apply_change_set/stage state": {
+      "apply_retry": "accepted revision one",
+      "catalog_committed_at_cut": false,
+      "child_git": "8532bdac741cb72627b9a53112f97ad660d0ea77",
+      "commit_retry": "published",
+      "pending_at_cut": null,
+      "published_at_cut": false,
+      "revision": 0,
+      "target": "34fc2fc948a5177d732adecf5edad97b01e6c7bf49aee81d2c5a7ad398211d87"
+    },
+    "commit_workspace/persist state": {
+      "apply_retry": "exact stored receipt",
+      "catalog_committed_at_cut": true,
+      "child_git": "ea83712d87dfa6c0c670b569b3e0ac5198a47446",
+      "commit_retry": "Conflict",
+      "pending_at_cut": "8b8f9b56f41f6a8e6549a96eabe0103741b47b4a25baf8822ad5199222d3a6e8",
+      "published_at_cut": true,
+      "revision": 1,
+      "target": "8b8f9b56f41f6a8e6549a96eabe0103741b47b4a25baf8822ad5199222d3a6e8"
+    },
+    "commit_workspace/publish package": {
+      "apply_retry": "exact stored receipt",
+      "catalog_committed_at_cut": false,
+      "child_git": "d58638502289557e15aca421ed027761ae6546b7",
+      "commit_retry": "Conflict",
+      "pending_at_cut": "b1ffa4e12e3fed5adb3be6adef0bfb021aeb44df0622f4815d7228b4dbd7a6dc",
+      "published_at_cut": true,
+      "revision": 1,
+      "target": "b1ffa4e12e3fed5adb3be6adef0bfb021aeb44df0622f4815d7228b4dbd7a6dc"
+    },
+    "commit_workspace/write package metadata": {
+      "apply_retry": "exact stored receipt",
+      "catalog_committed_at_cut": false,
+      "child_git": "7bf17ccd9d69a70f5fcd4b03a16cc89bbd802bd4",
+      "commit_retry": "published",
+      "pending_at_cut": null,
+      "published_at_cut": false,
+      "revision": 1,
+      "target": "ab2b5f10a91354b3a9e081ab8f2e4f109be065a97fc24a1121df9d1bdb8c7f73"
+    },
+    "commit_workspace/write package tables": {
+      "apply_retry": "exact stored receipt",
+      "catalog_committed_at_cut": false,
+      "child_git": "988fdca03c7264fedbf6870234e79eb4eac62685",
+      "commit_retry": "published",
+      "pending_at_cut": null,
+      "published_at_cut": false,
+      "revision": 1,
+      "target": "4935b14dbb31f734f045ff71e8b020cbdf5e87611b7b376c94f535c10a6bdd84"
+    },
+    "commit_workspace/write pending journal": {
+      "apply_retry": "exact stored receipt",
+      "catalog_committed_at_cut": false,
+      "child_git": "2aea8d58be823de42eb3bc8cb96061c8790b8409",
+      "commit_retry": "published",
+      "pending_at_cut": "36f5b47f55ea3b81545c7901d88ff4e30dc853bed2d20e9fca57857d0b445459",
+      "published_at_cut": false,
+      "revision": 1,
+      "target": "04812214cb0b847487c441deeb5b847b9b6d0dda67bad16169e45cfc6a18c63a"
+    }
+  },
+  "new_edge": [
+    "f85897264e0182e7f913d4a9fd0b1e6c6d281bf1393164d6891fa09700ec647e",
+    "2c8b596e0e0a2e0f082fc2abbbf148ace5d151231f2e439e5629d2794fc632dd",
+    "9d7396330b2edfd28abbb8a35d21836583bcedfc5d6cd32f11f31816c429dc72"
+  ],
+  "observed_cuts": 9,
+  "old_edge": [
+    "5584df21712799e7181412eea395f47cd4a31b7e06831cbd258dc7e7db908690",
+    "2c8b596e0e0a2e0f082fc2abbbf148ace5d151231f2e439e5629d2794fc632dd",
+    "cff65447c801964c3d78895aa17e478f679ea55665013a76b0af95d0db83599f"
+  ],
+  "repin_only": "ValidationFailed",
+  "selected_import_child": "ea83712d87dfa6c0c670b569b3e0ac5198a47446",
+  "wrong_provider": {
+    "code": "MissingDependency",
+    "message": "unavailable narrowed_provider at 2"
+  }
+}
