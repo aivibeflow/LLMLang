@@ -252,6 +252,42 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
                 let metadata: &mut Metadata = words.try_into().unwrap();
                 unsafe { call(input, metadata.as_mut_ptr() as usize) }
             }
+            fn check_copy_boundary<R: From<i8> + PartialEq + core::fmt::Debug>(
+                call: unsafe fn(usize, usize) -> R,
+                input: usize,
+                expected_mode: u32,
+            ) {
+                use core::ffi::c_void;
+                const PROT_NONE: i32 = 0;
+                const PROT_READ_WRITE: i32 = 3;
+                const MAP_PRIVATE_ANONYMOUS: i32 = 0x22;
+                const EFAULT: i8 = 14;
+                unsafe extern "C" {
+                    fn getpagesize() -> i32;
+                    fn mmap(addr: *mut c_void, len: usize, prot: i32, flags: i32, fd: i32, offset: isize) -> *mut c_void;
+                    fn mprotect(addr: *mut c_void, len: usize, prot: i32) -> i32;
+                    fn munmap(addr: *mut c_void, len: usize) -> i32;
+                }
+                unsafe {
+                    let page_size = usize::try_from(getpagesize()).unwrap();
+                    assert!(page_size > #STAT_BYTES + core::mem::size_of::<u64>());
+                    let mapping = mmap(core::ptr::null_mut(), 2 * page_size, PROT_NONE, MAP_PRIVATE_ANONYMOUS, -1, 0).cast::<u8>();
+                    assert_ne!(mapping as usize, usize::MAX);
+                    assert_eq!(mprotect(mapping.cast(), page_size, PROT_READ_WRITE), 0);
+                    let output = mapping.add(page_size - #STAT_BYTES).cast::<Metadata>();
+                    let canary = output.cast::<u64>().sub(1);
+                    canary.write(CANARY);
+                    output.write([CANARY; WORDS]);
+                    assert_eq!(call(input, output as usize), R::from(0));
+                    assert_eq!((*output)[MODE_WORD] as u32, expected_mode);
+                    assert_eq!(canary.read(), CANARY);
+                    // Leave the last word inaccessible. Discard the entire output on error.
+                    let short_output = output.cast::<u64>().add(1);
+                    assert_eq!(call(input, short_output as usize), R::from(-EFAULT));
+                    assert_eq!(canary.read(), CANARY);
+                    assert_eq!(munmap(mapping.cast(), 2 * page_size), 0);
+                }
+            }
             let mut by_path = [CANARY; WORDS + 2];
             let mut by_descriptor = [CANARY; WORDS + 2];
             symlink("regular", "lookup").unwrap();
@@ -269,6 +305,8 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
             assert_eq!(rejected, [CANARY; WORDS + 2]);
             assert_eq!(invoke(#fstat, usize::MAX, &mut rejected[1..=WORDS]), -9);
             assert_eq!(rejected, [CANARY; WORDS + 2]);
+            check_copy_boundary(#stat, c"lookup".as_ptr() as usize, expected_mode);
+            check_copy_boundary(#fstat, file.as_raw_fd() as usize, expected_mode);
 
             fs::remove_file("lookup").unwrap();
             symlink("directory", "lookup").unwrap();

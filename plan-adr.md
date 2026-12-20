@@ -6207,6 +6207,13 @@ After a symlink changes from the regular file to a directory, `stat`
 reports the directory, while `fstat` on the held descriptor still reports
 the regular file.
 
+The [protected page witness](research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md#protected-page-boundary-witness)
+also checks the exact output boundary. The aligned 144-byte region
+ends at the protected page and both calls succeed. An aligned address
+eight bytes later places the final word in the protected page and both
+calls report `-EFAULT`. The caller discards the output on that path.
+The archived and restamped native wrappers pass at O0 and O3.
+
 The [unified builtin comparison](draft/src/server/native/adapter_probe.rs)
 reuses the same metadata witness for the canonical wrappers linked to the
 exact active `builtin.syscall` implementation. Both wrappers pass two

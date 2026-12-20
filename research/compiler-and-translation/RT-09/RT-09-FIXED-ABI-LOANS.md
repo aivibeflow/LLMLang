@@ -163,6 +163,32 @@ This candidate flow uses the same source facts and ABI operands for checking
 and native lowering. It leaves provider conformance open until there is
 separate evidence and authorization for the exact Linux call.
 
+### Protected page boundary witness
+
+The same [native witness](../../../draft/src/server/stdio_open_probe.rs)
+places the aligned 144-byte region directly before a protected page.
+Both metadata wrappers return zero at that boundary, produce the mode
+reported by independent host metadata, and preserve the canary before
+the region. Advancing the address by eight bytes leaves the last word
+inaccessible. Each call returns `-EFAULT`, and the caller discards the
+entire output. The error case is outside the modeled loan precondition
+and the witness leaves the extent of a partial write unspecified.
+
+Both the archived native path and the restamped raw-wrapper comparison
+passed these conditions at O0 and O3 with Rust 1.85.1 (`4eb161250`),
+Debian GCC 14.2.0-19 and Linux 6.18.64 x86-64. The two native paths use
+the same witness and each has its own exact wrapper and raw provider.
+These observations cover the host copy boundary. A production caller
+still needs the exact typed live loan, and the provider effect remains
+a separate premise in the diagram above.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- \
+  archived_linux_open_preserves_path_errors_and_closes_rejected_owners
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- \
+  all_shipped_syscall_consumers_agree_with_the_registered_boundaries
+```
+
 ## Bounded check and reproduction
 
 The [typed Rust candidate](../../../draft/src/library/canonical_ast/fixed_abi_loan.rs)
