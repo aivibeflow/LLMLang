@@ -304,7 +304,11 @@
         "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md",
         "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md",
         "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING.md",
-        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md"
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md",
+        "r9": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION.md",
+        "r10": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB018-NEAREST-EVEN.md",
+        "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB016-CALL-PRECONDITION.md",
+        "r12": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB019-EXACT-MASS.md"
       },
       "criteria": [
         {
@@ -337,7 +341,11 @@
             "r5",
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12"
           ]
         },
         {

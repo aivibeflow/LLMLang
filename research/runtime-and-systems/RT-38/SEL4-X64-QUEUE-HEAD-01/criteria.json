@@ -1,0 +1,12 @@
+{
+  "id": "SEL4-X64-QUEUE-HEAD-01",
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "claim": "For a previously chosen highest-ready priority and an abstract list with provider-supplied head identity/state, observe the same head switch request or idle tag as the pinned abstract/design path.",
+  "candidate_scope": "One explicit head, second component and state code; second component is ignored by the candidate; no pointer access or kernel effects.",
+  "domain": "The priority is either -1 (already established idle) or 0..255, with positive opaque head ID and Running or Restart. Other supplied values are probe refusals, whose behavior is not projected to a valid upstream transition.",
+  "oracle": "Independently map the supplied queue to its first element and state predicate with a Lean projected-object model, and a direct Python list oracle for finite native execution.",
+  "cases": "Fourteen boundary priorities plus the signed 64-bit maximum, six stable identifier values for each head/second slot, eight state codes, and all priorities 0..255 separately for two list orders and both eligible states.",
+  "falsifiers": ["Two eligible entries with distinct identities and swapped order return the same selected ID.", "The stable queue returns the second ID.", "Running is refused where Restart is accepted by the candidate.", "A probe refusal is reported as idle or a successful positive head observation."],
+  "criteria": ["Try exact Toolchain source postcondition admission on canonical body; check swapped-second and drop-Running controls through same requirement, or record the exact ordinary-route limitation.", "Check the mathematical list projection in Lean.", "Record bounded native observations on an exact ordinary artifact when available."],
+  "remaining": "Actual providers for selected priority/domain, head/list/state correspondences, idle TCB identity, schedulability and switch effects; verified SPG source semantics and complete X64-M2."
+}

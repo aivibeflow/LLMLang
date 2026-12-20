@@ -18,6 +18,7 @@
 | Does a narrower actor roster preserve ownership and publication scope? | [Two-order actor publication](TWO-ORDER-ACTOR-PUBLICATION.md) |
 | Which plan studies are scoped, open, or externally dependent? | [Plan reconciliation](PLAN-RECONCILIATION.md) |
 | Which conditional recommendations follow from the current audit and accepted decisions? | [Architecture recommendations](ARCHITECTURE-RECOMMENDATIONS.md) |
+| Which observations reverse scoped recommendations or cost tiers? | [Scoped recommendation reversals](SCOPED-RECOMMENDATION-REVERSALS.md) |
 | What evidence supports each current registry feature and representative interaction? | [Feature compatibility audit](FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) |
 | Which requirements remain before directly comparing all four integrated candidates? | [Candidate comparison evidence](CANDIDATE-COMPARISON-2026-11-25.md) |
 

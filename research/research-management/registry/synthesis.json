@@ -118,7 +118,8 @@
       "goal": "Derive whole-language recommendations from integrated evidence.",
       "status": "partial",
       "reports": {
-        "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+        "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "r2": "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md"
       },
       "criteria": [
         {
@@ -133,7 +134,9 @@
           "id": "c2",
           "test": "Revisit each affected question after integrated comparison. Publish supported trade-offs, conditions that reverse the recommendation and unresolved ties with the smallest distinguishing test.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

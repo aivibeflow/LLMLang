@@ -10,6 +10,12 @@ The [POB-012 four-bit route](POB012-FOUR-BIT-ROUTING.md) checks the complete fin
 
 The [POB-014 option route](POB014-OPTION-ROUTING.md) compares ordinary typed presence and a scalar verified tag, including the present-zero mutation.
 
+The [POB-015 rational route](POB015-DEFINED-DIVISION.md) checks the defined division representation, and the [POB-018 rounding route](POB018-NEAREST-EVEN.md) checks nearest-even on its exact half-grid.
+
+The [POB-016 call precondition route](POB016-CALL-PRECONDITION.md) separates legal source calls from equal scalar outcomes after an illegal negative argument.
+
+The [POB-019 exact mass route](POB019-EXACT-MASS.md) checks four actual caller occurrences and an explicit uniform measure.
+
 ## Reproduce
 
 From the repository root, Python 3.11+ (standard library only):

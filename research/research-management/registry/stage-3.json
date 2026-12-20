@@ -64,7 +64,8 @@
         "r1": "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md",
         "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md",
         "r3": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md",
-        "r4": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md"
+        "r4": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md",
+        "r5": "research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md"
       },
       "criteria": [
         {
@@ -82,7 +83,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

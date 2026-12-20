@@ -3,9 +3,11 @@
 - [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.
 - [RT-19 persistent store benchmark](RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md) records paired local recovery times while checking exact recovered package files.
 - [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
+- [RT-11 verified consumed-action reuse](RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md) measures exact local hits and changed-premise rebuilds after ordinary verification.
 - [RT-11 authenticated action transport](RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md) reuses exact C shared artifacts through a real HTTP cache under two scoped accounts.
 
 - [RT-20 action review at publication](RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md) checks defensive refusal and ordinary Toolchain integration limits.
+- [RT-20 guarded caller split](RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md) checks independently derived call obligations for ordinary branch-specific migration.
 
 - [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
 - [RT-24 ordinary worktree mapping boundary](RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md) distinguishes exact package reimport from reauthoring and external Git alias edits.

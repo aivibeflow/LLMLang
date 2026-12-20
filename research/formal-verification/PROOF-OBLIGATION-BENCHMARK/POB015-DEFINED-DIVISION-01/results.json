@@ -1,0 +1,3261 @@
+{
+  "baseline": "b0ae39a1fa128ba60835521341728a0e5a5d2086",
+  "case_sha256": "c7318d9e42bed1143e80edcb093eaafeb70adaa436adf95593a6789fd914c3d6",
+  "independent_conditions": [
+    {
+      "kind": "requires",
+      "predicate": "-2 <= n <= 2"
+    },
+    {
+      "kind": "requires",
+      "predicate": "-2 <= d <= 2"
+    },
+    {
+      "kind": "ensures",
+      "predicate": "(d == 0 and result == -1) or (d != 0 and ((result == 1 and (-2) * d == 1 * n) or (result == 17 and (-1) * d == 1 * n) or (result == 18 and (-1) * d == 2 * n) or (result == 33 and (0) * d == 1 * n) or (result == 50 and (1) * d == 2 * n) or (result == 49 and (1) * d == 1 * n) or (result == 65 and (2) * d == 1 * n)))"
+    }
+  ],
+  "plain_experiment": {
+    "native": [
+      {
+        "artifact_sha256": "8d600df3c4a03435c180ed9eb15eb62b786b7254c0cebf8eb215d50f6e58f86f",
+        "artifact_status": "unchecked",
+        "observations": {
+          "scalar": [
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -2
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -2,
+                0
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                1
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                2
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -2
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -1,
+                0
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                1
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                0,
+                0
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                2
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                1,
+                0
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                1
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -2
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                2,
+                0
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                1
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                2
+              ]
+            }
+          ],
+          "typed": [
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -2
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -2,
+                0
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                1
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                2
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -2
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -1,
+                0
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                1
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                0,
+                0
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                2
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                1,
+                0
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                1
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -2
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                2,
+                0
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                1
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                2
+              ]
+            }
+          ],
+          "zero_as_value": [
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -2
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                -2,
+                0
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                1
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                2
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -2
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                -1,
+                0
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                1
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                0,
+                0
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                2
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                1,
+                0
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                1
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -2
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                2,
+                0
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                1
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                2
+              ]
+            }
+          ]
+        },
+        "optimize": false
+      },
+      {
+        "artifact_sha256": "0db8b4f9e8a8c02dab66c56372fa99774196edbc21aa17891da4f554bd5751ed",
+        "artifact_status": "unchecked",
+        "observations": {
+          "scalar": [
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -2
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -2,
+                0
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                1
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                2
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -2
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -1,
+                0
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                1
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                0,
+                0
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                2
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                1,
+                0
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                1
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -2
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                2,
+                0
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                1
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                2
+              ]
+            }
+          ],
+          "typed": [
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -2
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -2,
+                0
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                1
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                2
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -2
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                -1,
+                0
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                1
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                0,
+                0
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                2
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                1,
+                0
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                1
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -2
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -1
+              ]
+            },
+            {
+              "code": -1,
+              "decoded": {
+                "status": "DivisionByZero",
+                "value": null
+              },
+              "different": false,
+              "input": [
+                2,
+                0
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                1
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                2
+              ]
+            }
+          ],
+          "zero_as_value": [
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -2
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                -2,
+                0
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                1
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -2,
+                2
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -2
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                -1,
+                0
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                1
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                -1,
+                2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -2
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                0,
+                0
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                0,
+                2
+              ]
+            },
+            {
+              "code": 18,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                1,
+                0
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                1
+              ]
+            },
+            {
+              "code": 50,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              "different": false,
+              "input": [
+                1,
+                2
+              ]
+            },
+            {
+              "code": 17,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -2
+              ]
+            },
+            {
+              "code": 1,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  -2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                -1
+              ]
+            },
+            {
+              "code": 33,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              "different": true,
+              "input": [
+                2,
+                0
+              ]
+            },
+            {
+              "code": 65,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  2,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                1
+              ]
+            },
+            {
+              "code": 49,
+              "decoded": {
+                "status": "Value",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              "different": false,
+              "input": [
+                2,
+                2
+              ]
+            }
+          ]
+        },
+        "optimize": true
+      }
+    ],
+    "subjects": {
+      "scalar": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "c1725b2ec92b0349cac5606b78a23737b5693df1e900dc3ef0686276c654e425",
+        "signature": "1e50395af800c10290a52f21e62fb1039bcb8cf337bb2d73eb144e37b9e3d673",
+        "source_sha256": "9f9eea2e018e9fac3b7a45bc771653e8abb6d57cd3f3ed492ee32dc9ec6f9219"
+      },
+      "typed": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "695ff21e90e8a2644dd8cb1010952191e838b93d57489b5ec044e57b0921532a",
+        "signature": "b06623cf15d371365babfa3500fbaecbb57af8076965e16b6d23925d5a50af24",
+        "source_sha256": "0b86a42b1feceae7daf6c10c4b351b321cc1eedfcbed64c1addd85551a7130d9"
+      },
+      "zero_as_value": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "9e53a5a8470adf2ff34db84badcf83ad7a499c735265d2b7020f88e55dab2da0",
+        "signature": "1e50395af800c10290a52f21e62fb1039bcb8cf337bb2d73eb144e37b9e3d673",
+        "source_sha256": "e35ee345717a48626f56eb975924e017b1a568ff8a933773e4cd159a9f34aafb"
+      }
+    },
+    "verification": {
+      "attempts": [],
+      "checks": [],
+      "ok": true,
+      "run_ids_field_returned": false,
+      "status": "NO_OBLIGATIONS",
+      "unsupported": [],
+      "wire_sha256": null
+    }
+  },
+  "python": "3.12.14",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "strong": {
+    "scalar": {
+      "native": [
+        {
+          "artifact_sha256": "e27d4e39b42c7d2261fd2ac9b515d09d787760981aa3da35dc2cc10ae6548f58",
+          "artifact_status": "unchecked",
+          "observations": {
+            "scalar": [
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  -2
+                ]
+              },
+              {
+                "code": 65,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  0
+                ]
+              },
+              {
+                "code": 1,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  1
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  2
+                ]
+              },
+              {
+                "code": 50,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  -2
+                ]
+              },
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  0
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  1
+                ]
+              },
+              {
+                "code": 18,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  -2
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "code": 18,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  -2
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "code": 50,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  -2
+                ]
+              },
+              {
+                "code": 1,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "code": 65,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  1
+                ]
+              },
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  2
+                ]
+              }
+            ]
+          },
+          "optimize": false
+        },
+        {
+          "artifact_sha256": "95cab017d688bc560b92ff2336eea3be5fd40219de0136f2ef184863d698c40e",
+          "artifact_status": "unchecked",
+          "observations": {
+            "scalar": [
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  -2
+                ]
+              },
+              {
+                "code": 65,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  0
+                ]
+              },
+              {
+                "code": 1,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  1
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -2,
+                  2
+                ]
+              },
+              {
+                "code": 50,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  -2
+                ]
+              },
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  0
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  1
+                ]
+              },
+              {
+                "code": 18,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  -2
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "code": 33,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    0,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "code": 18,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  -2
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "code": 50,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    2
+                  ]
+                },
+                "different": false,
+                "input": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "code": 17,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  -2
+                ]
+              },
+              {
+                "code": 1,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    -2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  -1
+                ]
+              },
+              {
+                "code": -1,
+                "decoded": {
+                  "status": "DivisionByZero",
+                  "value": null
+                },
+                "different": false,
+                "input": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "code": 65,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    2,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  1
+                ]
+              },
+              {
+                "code": 49,
+                "decoded": {
+                  "status": "Value",
+                  "value": [
+                    1,
+                    1
+                  ]
+                },
+                "different": false,
+                "input": [
+                  2,
+                  2
+                ]
+              }
+            ]
+          },
+          "optimize": true
+        }
+      ],
+      "ordinary_disposition": "published",
+      "route": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "00bb9a95ea81b861af43908c0d0dc1f3378e177639f4bc9092a5662049fb5fe6",
+              "kind": "public_refinement",
+              "obligation_hash": "b372be0f3b33e93060b33ce6ea5033adbc13c3e29b162821d316d1c4ca257e5f",
+              "public_contract_hash": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+              "verification_context_hash": "27f6c74b5a6f2f6f7c9dc72eefcd2ecd72365fa3d232c3b8a0df18719f1981a2"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "00bb9a95ea81b861af43908c0d0dc1f3378e177639f4bc9092a5662049fb5fe6",
+              "kind": "body_conformance",
+              "obligation_hash": "f54b95147d34a1cdbf4859c0b364887fa99ea6b85ebedd800163ad390471de40",
+              "verification_context_hash": "18489d08885a014a820f63304ea99cc90af86c50c7509d79c699d68f6d516577"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_a02beda43a992e1fff43eaaa1bd57e163522af18a993b0814b37ac3e2d518cbc",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "d": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "d": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_a02beda43a992e1fff43eaaa1bd57e163522af18a993b0814b37ac3e2d518cbc",
+            "impl_hash": "sha256:9560b7c4eaec007a0f4f46cd4151dc259e43e28d4876fa130e55f612c08b1a42",
+            "provided_contract_hash": "sha256:4df825b24c06608f981ad656404974eeb51c5196fc225358a3b05d1bb542afe1",
+            "public_contract_hash": "sha256:4df825b24c06608f981ad656404974eeb51c5196fc225358a3b05d1bb542afe1",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_a02beda43a992e1fff43eaaa1bd57e163522af18a993b0814b37ac3e2d518cbc"
+          }
+        ],
+        "ok": true,
+        "run_ids_field_returned": true,
+        "status": "VERIFIED",
+        "unsupported": [],
+        "wire_sha256": "cc6b3473fe8f794448dc89b19491158b5706a4a8df2bc00ae643fb69cc1b6b75"
+      },
+      "subject": {
+        "contract": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+        "implementation": "00bb9a95ea81b861af43908c0d0dc1f3378e177639f4bc9092a5662049fb5fe6",
+        "signature": "1e50395af800c10290a52f21e62fb1039bcb8cf337bb2d73eb144e37b9e3d673",
+        "source_sha256": "9f9eea2e018e9fac3b7a45bc771653e8abb6d57cd3f3ed492ee32dc9ec6f9219"
+      },
+      "wire": {
+        "bytes": 6616,
+        "independent": {
+          "interpreted_tuples": 25,
+          "mismatches": [],
+          "refinement": "verified"
+        },
+        "sha256": "cc6b3473fe8f794448dc89b19491158b5706a4a8df2bc00ae643fb69cc1b6b75"
+      }
+    },
+    "typed": {
+      "ordinary_disposition": "VerificationFailed",
+      "route": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "61d633b91f4ff4e39f5b4822352fd65349cf56ddae017e08a5a55881d80a1024",
+              "kind": "body_conformance",
+              "obligation_hash": "5e5523cc35e78ae0ce5131bb0bf9baeb8a23abc4a6c73a6e06d680f6d14c21f2",
+              "verification_context_hash": "cf649b25222a92afc12d9d529e58ec5c433b042d6ce4ab5e534c8bd7beb73c83"
+            },
+            "status": "UNSUPPORTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "61d633b91f4ff4e39f5b4822352fd65349cf56ddae017e08a5a55881d80a1024",
+              "kind": "public_refinement",
+              "obligation_hash": "fc394f837fdbcfdd3c2c8641da86162513fdd00950ed3d94b85d78de088a404d",
+              "public_contract_hash": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+              "verification_context_hash": "645ef51da518bdd5c67c5d48dedd518cd325c0af753f265402ca07e0506d887d"
+            },
+            "status": "UNSUPPORTED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+            "implementation_hash": "61d633b91f4ff4e39f5b4822352fd65349cf56ddae017e08a5a55881d80a1024",
+            "kind": "body_conformance",
+            "reason": "the verifier has no model for this callable signature and body"
+          },
+          {
+            "contract_hash": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+            "implementation_hash": "61d633b91f4ff4e39f5b4822352fd65349cf56ddae017e08a5a55881d80a1024",
+            "interface_hash": "fbb81db671d1383c8d42f91bc2ae87ebff87e4647ab5297eee2db7dbf213e104",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ],
+        "wire_sha256": null
+      },
+      "subject": {
+        "contract": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+        "implementation": "61d633b91f4ff4e39f5b4822352fd65349cf56ddae017e08a5a55881d80a1024",
+        "signature": "b06623cf15d371365babfa3500fbaecbb57af8076965e16b6d23925d5a50af24",
+        "source_sha256": "0b86a42b1feceae7daf6c10c4b351b321cc1eedfcbed64c1addd85551a7130d9"
+      }
+    },
+    "zero_as_value": {
+      "ordinary_disposition": "VerificationFailed",
+      "route": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "bce43ad55f0631ffad203f1f61a4f0aeb20fff86d00a559a7ec123c2e9fd8dca",
+              "kind": "public_refinement",
+              "obligation_hash": "9a67b77367bece44bd00588042f62d348d9bcbadf84c45a9191ba7ae5be09b67",
+              "public_contract_hash": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+              "verification_context_hash": "6e9babc0fdd02d8776d00940ea1cbf7e6f45540d08fc0d8c0b8e62346e1055e9"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "bce43ad55f0631ffad203f1f61a4f0aeb20fff86d00a559a7ec123c2e9fd8dca",
+              "kind": "body_conformance",
+              "obligation_hash": "a41477429013a67e0f231f99632ac860688ebd95790dd07f2d898ae9cd6c25c1",
+              "verification_context_hash": "6908753e2727fa3c246060f2a94e8b050b309b8b92b672fc332e3a4cb07a38be"
+            },
+            "status": "REJECTED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "d": 0,
+                  "n": 0
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 33
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_085cf6365d2e7c698730314c178606cabe96aaf205545cf03eb05321fe27ed02",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "d": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "d": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_085cf6365d2e7c698730314c178606cabe96aaf205545cf03eb05321fe27ed02",
+            "impl_hash": "sha256:df64fda7480ee51fcd058159bb00948fd27e9473e74ed3aed2da0d79ad43a6a6",
+            "provided_contract_hash": "sha256:4df825b24c06608f981ad656404974eeb51c5196fc225358a3b05d1bb542afe1",
+            "public_contract_hash": "sha256:4df825b24c06608f981ad656404974eeb51c5196fc225358a3b05d1bb542afe1",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_085cf6365d2e7c698730314c178606cabe96aaf205545cf03eb05321fe27ed02"
+          }
+        ],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "REJECTED",
+        "unsupported": [],
+        "wire_sha256": "f59699327ea881e9d8f41209e30e1bc253f41e7735936ff61dfb9cd6d98431ea"
+      },
+      "subject": {
+        "contract": "aeb44cc66af52c702510e1710e89400ae588658751e35a5d957b539d68b709d7",
+        "implementation": "bce43ad55f0631ffad203f1f61a4f0aeb20fff86d00a559a7ec123c2e9fd8dca",
+        "signature": "1e50395af800c10290a52f21e62fb1039bcb8cf337bb2d73eb144e37b9e3d673",
+        "source_sha256": "e35ee345717a48626f56eb975924e017b1a568ff8a933773e4cd159a9f34aafb"
+      },
+      "wire": {
+        "bytes": 6616,
+        "independent": {
+          "interpreted_tuples": 25,
+          "mismatches": [
+            [
+              -2,
+              0,
+              -1,
+              33
+            ],
+            [
+              -1,
+              0,
+              -1,
+              33
+            ],
+            [
+              0,
+              0,
+              -1,
+              33
+            ],
+            [
+              1,
+              0,
+              -1,
+              33
+            ],
+            [
+              2,
+              0,
+              -1,
+              33
+            ]
+          ],
+          "refinement": "verified"
+        },
+        "sha256": "f59699327ea881e9d8f41209e30e1bc253f41e7735936ff61dfb9cd6d98431ea"
+      }
+    }
+  },
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

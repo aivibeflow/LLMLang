@@ -69,7 +69,8 @@
         "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md",
         "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md",
         "r6": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md",
-        "r7": "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md"
+        "r7": "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md",
+        "r8": "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md"
       },
       "criteria": [
         {
@@ -90,7 +91,8 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -372,7 +374,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md",
-        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md"
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md"
       },
       "criteria": [
         {
@@ -388,7 +391,8 @@
           "test": "Independently prove that the LLMLang source refines the upstream specification for lookup, allocation, mappings, revocation, scheduling and IPC, then cover every remaining reachable operation, error and invariant.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         },
         {
@@ -396,7 +400,8 @@
           "test": "Check that the obligations are complete and nonvacuous. Discharge foreign premises or record the exact provider contracts and assumptions.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]
