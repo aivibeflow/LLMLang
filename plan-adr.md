@@ -3230,6 +3230,19 @@ replay against different source bytes. The evidence covers the prefix
 through the layout decision. The whole-body and native correspondence
 requirements remain open.
 
+The [ordinary scalar join comparison](draft/src/server/frame_validator/ordinary_join_comparison.rs)
+checks the exact no-error capacity and stride providers before changing
+their consumer shape. The capacity candidate evaluates both calls in
+the original order, then checks each result with its own return guard.
+The stride candidate rejects the negative sentinel while the offset is
+still signed. Both forms round-trip through named scalar text and the
+record codec and pass their O0 and O3 native boundary cases. Reordered
+or skipped calls, substituted operands and stale provider identities
+fail. Query `b07776cfb717a7957585458285e64d71dd8b27a9d03fa2bab2e443f512d664ea`
+applies to these fragments under the exact provider proofs. Widening
+the accepted offset and binding the subsequent signed reader remain
+separate steps for the full validator.
+
 The next [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
 binds query
 `f0c3c2d6c618ce4eeec42aa2ade899b9ec4bf373803f2dbe82fcaabc6331af87`
