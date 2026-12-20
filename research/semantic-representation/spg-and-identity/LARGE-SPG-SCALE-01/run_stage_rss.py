@@ -185,12 +185,12 @@ def result_record(path):
     return json.loads(records[0])
 
 
-def audit_record(path):
+def audit_record(output):
     prefix = "U135 package audit "
-    records = [line.removeprefix(prefix) for line in path.read_text().splitlines()
-               if line.startswith(prefix)]
+    lines = [line.removeprefix("test audit_saved_package ... ") for line in output.splitlines()]
+    records = [line.removeprefix(prefix) for line in lines if line.startswith(prefix)]
     if len(records) != 1:
-        raise ValueError(f"{path} must contain one package audit")
+        raise ValueError("test output must contain one package audit")
     return json.loads(records[0])
 
 
@@ -204,7 +204,7 @@ def summarize_attempt(args, record, paths, environment, scratch, deadline):
     if record["audit_result"] != SUCCESS:
         return
     record["timings"] = result_record(paths["timings.jsonl"])
-    record["package"] = audit_record(paths["audit.log"])
+    record["package"] = audit_record(paths["audit.log"].read_text())
     timings = record["timings"]
     if (timings["suite"], timings["n"], timings["seed"], timings["revision"]) != (
         record["suite"], record["n"], 0, REFERENCE,
@@ -310,6 +310,18 @@ def append(path, record):
     return complete
 
 
+def pair_status(sampled, control):
+    valid = all("invalid" not in record and "timings" in record and "package" in record
+                for record in (sampled, control))
+    match = valid and sampled["package"] == control["package"]
+    matching_stages = False
+    if match and "checked" in sampled:
+        checked = {stage["stage"] for stage in sampled["checked"]["parent"]["stages"]}
+        additional = {"authoring_commit"} if sampled["suite"] == "migration" else set()
+        matching_stages = checked == sampled["timings"]["stages_ns"].keys() and checked - additional == control["timings"]["stages_ns"].keys()
+    return {"pair_package_match": match, "pair_stage_match": matching_stages}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("library", "migration", "audit", "observer", "checker", "scratch", "out", "controls"):
@@ -345,16 +357,9 @@ def main():
                     if "campaign_stop" in record:
                         return
                     pair.append(record)
-                valid = all("invalid" not in record and "timings" in record and "package" in record for record in pair)
-                match = valid and pair[0]["package"] == pair[1]["package"]
                 sampled = next(record for record in pair if record["arm"] == "instrumented")
                 control = next(record for record in pair if record["arm"] == "control")
-                matching_stages = False
-                if match and "checked" in sampled:
-                    checked = {stage["stage"] for stage in sampled["checked"]["parent"]["stages"]}
-                    original = checked - ({"authoring_commit"} if suite == "migration" else set())
-                    matching_stages = checked == sampled["timings"]["stages_ns"].keys() and original == control["timings"]["stages_ns"].keys()
-                if not append(journal, {"pair_package_match": match, "pair_stage_match": matching_stages,
+                if not append(journal, {**pair_status(sampled, control),
                                         "round": round_number, "suite": suite, "n": size}):
                     return
 

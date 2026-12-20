@@ -78,9 +78,10 @@ def chart(groups, suite, output):
     chosen = [group for group in groups if group["suite"] == suite]
     rows = (len(stages) + 3) // 3
     figure, axes = plot.subplots(rows, 3, figsize=(11, rows * 2.8), layout="constrained", squeeze=False)
-    figure.suptitle(f"U135 {suite.capitalize()} RSS\nMedians and observed ranges across up to three checked pairs")
-    series = (("first_rss_kib", "First sample", "o", "#126780"),
-              ("maximum_sampled_rss_kib", "Observed maximum", "s", "#a04b0a"))
+    figure.suptitle(f"U135 {suite.capitalize()} RSS\nMedians and observed ranges across up to three checked pairs\n"
+                    "Circle = first sample    Square = observed maximum    Diamond = control HWM")
+    figure.supxlabel("Generated functions and sampled attempts")
+    series = (("first_rss_kib", "o", "#126780"), ("maximum_sampled_rss_kib", "s", "#a04b0a"))
     for index, panel in enumerate(axes.flat):
         if index > len(stages):
             panel.set_visible(False)
@@ -88,31 +89,22 @@ def chart(groups, suite, output):
         control = index == len(stages)
         panel.set_title("Control process high-water mark" if control else stages[index].replace("_", " ").capitalize())
         panel.set_ylabel("RSS (MiB)")
-        panel.set_xticks(range(len(chosen)), [f"{group['n']:,}" for group in chosen])
-        panel.set_xlabel("Generated functions")
+        counts = [group["checked_pairs"] if control else group["parent_stages"][index]["sampled_attempts"]
+                  for group in chosen]
+        panel.set_xticks(range(len(chosen)), [f"{group['n']:,}\n{count}/3" for group, count in zip(chosen, counts)])
         panel.grid(axis="y", alpha=0.2)
-        plotted = (("control_process_hwm_kib", "Process HWM", "D", "#4d4d4d"),) if control else series
-        for offset, (field, label, marker, color) in enumerate(plotted):
+        plotted = (("control_process_hwm_kib", "D", "#4d4d4d"),) if control else series
+        for offset, (field, marker, color) in enumerate(plotted):
             for position, group in enumerate(chosen):
                 item = group if control else group["parent_stages"][index]
                 values = item[field]
                 if values is None:
-                    if offset == 0:
-                        panel.text(position, 0.92, "No sample", transform=panel.get_xaxis_transform(),
-                                   ha="center", fontsize=8)
                     continue
                 point = values["median"] / 1024
                 error = [[point - values["min"] / 1024], [values["max"] / 1024 - point]]
                 panel.errorbar(position + (0 if control else (offset - 0.5) * 0.15), point,
-                               yerr=error, fmt=marker, color=color, capsize=2,
-                               label=label if position == 0 else None)
-                if offset == 0:
-                    count = group["checked_pairs"] if control else item["sampled_attempts"]
-                    panel.text(position, 0.92, f"{count}/3", transform=panel.get_xaxis_transform(),
-                               ha="center", fontsize=8)
+                               yerr=error, fmt=marker, color=color, capsize=2)
         panel.set_xlim(-0.45, len(chosen) - 0.55)
-        if panel.get_legend_handles_labels()[0]:
-            panel.legend(loc="lower right", fontsize=7)
     figure.savefig(output, dpi=150)
     plot.close(figure)
 

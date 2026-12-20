@@ -4,9 +4,9 @@
 
 Experiment **LARGE-SPG-SCALE-01** covers plan item 135 ("Test large SPGs") at base revision `9e34bcd4` on `implement/adr-073-075-bigspg`.
 
-The registry preserves the existing measurements as historical evidence and leaves stage-specific memory attribution open. The [stage RSS protocol](LARGE-SPG-SCALE-01/protocol.md) defines the pending read-only measurement and its limits.
+The registry preserves the historical measurements and leaves the broader stage-memory criterion open. The [stage RSS protocol](LARGE-SPG-SCALE-01/protocol.md) defines the read-only follow-up and its limits.
 
-Status: bounded measured observation on one machine. The study adopts no language semantics and changes no accepted decision; it fills the measurement gap plan item 135 records.
+Status: bounded measurements, each campaign on one host. The study supplies scale evidence for plan item 135.
 
 ## Problem and objective
 
@@ -90,7 +90,7 @@ processes through `/proc`. The separate [checker](LARGE-SPG-SCALE-01/check_stage
 reassigns raw reads by bracket and the [package audit](../../../draft/build/library/tests/large_spg_package_audit.rs)
 reads back the persisted fixture in its own process. The [roster runner](LARGE-SPG-SCALE-01/run_stage_rss.py)
 gates collection on checked controls, pairs the saved package identities, and retains raw journals.
-The protocol records the scope and budgets. No stage RSS measurements are included in this harness revision.
+The protocol records the scope and budgets. The harness was published at `17c5cb57…` before workload collection.
 
 ```sh
 # Use a fresh directory, the published harness revision, and its release test executables.
@@ -102,7 +102,81 @@ python3 -B "$harness/run_stage_rss.py" --harness-revision "$harness_revision" \
   --scratch "$work" --controls "$work/controls.json" --out "$work/campaign"
 ```
 
-## Measured results
+### Stage RSS observations on Linux x86-64
+
+On 2026-12-20, the registered protocol `d8022779…` ran three paired rounds
+at each of the six fixture sizes. The workload binaries used the locked
+implementation `a5f28110…` and harness `17c5cb57…`. The campaign driver was
+`82f2fe4c…`. The environment exposed five logical CPUs of an AMD EPYC 9V74,
+a 16 GiB memory limit, 4 KiB pages, and Linux 6.18.64. The build used
+Rust and Cargo 1.85.1. The verifier environment resolved Boogie 3.5.5.0
+with .NET 8.0.34, and Z3 4.13.3. The raw run headers carry executable
+digests and the exact commands and sampling intervals.
+
+All 36 fixture invocations and independent package audits succeeded. The
+audits agreed on table counts, selected VersionHash and entry identity
+within all 18 pairs. The runner initially expected the audit prefix at
+the beginning of its output line. Rust's test harness prefixed the line
+with the test name. The raw archive retains those initial parser failures;
+the replay reads the same successful audit lines, checks artifact digests,
+and recomputes read attribution and pair status. No measurement was repeated.
+
+The controls observed a 65,544 KiB increase during the first allocation
+and 8,192 KiB in the second. The helper increased by 49,160 KiB with a
+zero increase in its parent. The pulse created an independently observed
+16,384 KiB increase between two samples that missed it. The checker
+rejected both a reading carried forward from the earlier stage and a
+bracket crossing a stage boundary.
+
+| Suite and generated functions | Stage with highest median sampled RSS | Sampled maximum, median [observed range] (KiB) | Control process HWM, median [observed range] (KiB) |
+| --- | --- | ---: | ---: |
+| Library, 100 | Package load | 12,876 [12,556–13,188] | 12,916 [12,868–13,348] |
+| Library, 1,000 | Package load | 58,372 [58,332–58,488] | 58,040 [57,900–58,316] |
+| Library, 5,000 | Package load | 259,648 [259,164–259,656] | 259,652 [259,608–259,656] |
+| Migration, 100 | Migrated load | 30,904 [30,764–31,360] | 31,044 [30,888–31,788] |
+| Migration, 2,000 | Migration | 191,856 [191,496–191,952] | 191,444 [190,816–191,476] |
+| Migration, 5,000 | Migration | 445,544 [445,304–445,836] | 446,184 [445,828–446,900] |
+
+The table uses three observations per cell. Sampled maxima are lower
+bounds on process RSS as reported by Linux during the marked interval.
+The control high-water mark is a separate whole-process metric. Of the
+54 stage-and-size cells, 46 were sampled in all three attempts, one in
+two, four in one, and three in none. The unsampled cells were closure
+projection, VersionHash and package equality at library size 100. The
+[aggregate](LARGE-SPG-SCALE-01/stage-rss-data/stage-rss.json) includes
+every stage, sample counts, and the maximum gaps between observations.
+
+The environment returned `ENOENT` for `/proc/<pid>/task/<tid>/children`,
+including for a separate live-process check. The migration observations
+therefore have zero attributed Boogie or Z3 samples. The helper control
+used a known PID. Its result establishes isolation for attributed reads
+and leaves helper discovery in this environment unresolved. Study
+criterion `c1` remains open for those helpers and uncovered stages.
+The protocol separately limits the inference about allocations, other
+graph shapes, full rescans, stores and concurrent work.
+
+[Library](LARGE-SPG-SCALE-01/stage-rss-data/stage-rss-library.png) and
+[migration](LARGE-SPG-SCALE-01/stage-rss-data/stage-rss-migration.png)
+charts show the first sample and sampled maximum for each stage. Whiskers
+span observed min–max. The count below each size gives coverage out of
+three. A diamond in a separate panel shows the original control metric.
+
+Replay the committed [raw archive](LARGE-SPG-SCALE-01/stage-rss-data/campaign.tar.gz)
+and regenerate the aggregate and charts with Python 3.12 and Matplotlib 3.10.8.
+The raw archive contains the original campaign journal and compressed
+controls, fixture logs, package audits, marker journals and read brackets.
+
+```sh
+harness=research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01
+work=$(mktemp -d)
+tar -xzf "$harness/stage-rss-data/campaign.tar.gz" -C "$work"
+python3 -B "$harness/recheck_stage_rss.py" "$work/campaign/campaign.jsonl" --output "$work/rechecked.jsonl"
+python3 -B "$harness/summarize_stage_rss.py" "$work/rechecked.jsonl" \
+  --output "$work/stage-rss.json" --charts "$work"
+cmp "$work/stage-rss.json" "$harness/stage-rss-data/stage-rss.json"
+```
+
+## Historical whole-process measurements
 
 Single-run wall-clock observations, one run per point, release profile; times are milliseconds, RSS is the test process high-water mark. These are measured values; no value below is an estimate or interpolation.
 
