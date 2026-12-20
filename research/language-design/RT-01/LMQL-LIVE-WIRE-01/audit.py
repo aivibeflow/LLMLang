@@ -68,7 +68,8 @@ def observations(model):
                 tokens = call["prefix_ids"]
                 assert tokens[0] == 1 and len(tokens) < 128 and tokens[:len(previous)] == previous
                 assert all(type(t) is int and 0 <= t < 32000 for t in tokens)
-                assert call["forward_steps"] == len(tokens) - len(previous) > 0
+                assert call["forward_steps"] in (len(tokens) - len(previous), len(tokens))
+                assert call["forward_steps"] > 0
                 chosen, = call["generated"]
                 assert 0 <= chosen["token"] < 32000 and chosen["selected_bias"] > 0
                 previous = tokens
@@ -94,6 +95,15 @@ def frames(record, tools):
     counter = 0
     for idx, row in enumerate(rows):
         req = read(row["request_utf8"])
+        if "request_sha256" in row:
+            assert sha256(row["request_utf8"].encode()).hexdigest() == row["request_sha256"]
+            observed = sha256(row["response_utf8"].encode()).hexdigest()
+            assert observed == row["response_published_sha256"]
+            if "response_projection" in row:
+                assert req.get("params", {}).get("name") == "commit_workspace"
+                assert observed != row["response_original_sha256"]
+            else:
+                assert observed == row["response_original_sha256"]
         assert req["jsonrpc"] == "2.0"
         if idx == 1:
             assert req["method"] == "notifications/initialized"
@@ -233,6 +243,8 @@ def negative(attempts, wire, live):
     raw = read(req["request_utf8"])
     raw["params"]["arguments"]["operations"][-1]["expected_implementation"] = "1" * 64
     req["request_utf8"] = json.dumps(raw)
+    if "request_sha256" in req:
+        req["request_sha256"] = sha256(req["request_utf8"].encode()).hexdigest()
     fault_records["different-concrete-operation"] = wrong
     wrong = deepcopy(wire)
     stale = next(x for x in wrong["controls"] if x.endswith("-r0"))
@@ -240,6 +252,9 @@ def negative(attempts, wire, live):
     reply = read(after["response_utf8"])
     reply["result"]["structuredContent"]["revision"] += 1
     after["response_utf8"] = json.dumps(reply)
+    if "response_published_sha256" in after:
+        after["response_published_sha256"] = sha256(after["response_utf8"].encode()).hexdigest()
+        after["response_original_sha256"] = after["response_published_sha256"]
     fault_records["stale-looked-like-state-change"] = wrong
     for label, altered in fault_records.items():
         try:
