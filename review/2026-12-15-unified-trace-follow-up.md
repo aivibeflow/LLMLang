@@ -337,3 +337,48 @@ python3 -B draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py "$s
 The scoped trace leaves the full final U141 mapping, the active kernel
 caller proof and the clean Stage 2 acceptance test open. Hosted Mermaid
 rendering was not checked.
+
+## Canonical text, exact imports and release acceptance
+
+This independent source trace uses the published head
+[`9eb85a6383724bba6d75b2835dac22cc80939891`](https://github.com/aivibeflow/LLMLang/commit/9eb85a6383724bba6d75b2835dac22cc80939891).
+It compares the normal authoring, verify, commit and import routes with
+their existing controls. It does not rerun the native or release fixtures.
+
+```mermaid
+flowchart LR
+    Source["Normal named authoring"] --> Wire["Named text or remaining AST encoding"]
+    Wire --> Restore["Reconstruct exact body and identities"]
+    Restore --> Verify["Verify against resolved package inputs"]
+    Verify --> Commit["Commit rechecks the revision and selection"]
+    Import["Explicit import under publication lock"] --> Manifest["Reconstruct selected manifest and check replacement"]
+    Manifest --> Live["One live package directory"]
+    Commit --> Live
+```
+
+The two publication routes share physical persistence and exact identity
+checks. Commit verifies the workspace revision. Import checks recovered
+package contents and applicable replacement evidence and reports its own
+verification status.
+
+| Requirement | Path and existing test | Remaining evidence |
+| --- | --- | --- |
+| ADR-074 and U-FN-1 through U-FN-3, U-FN-6 and U-FN-9. U150 named text and independent restore. | The wire writer emits one named text field or one nested AST. The reader restores a logical AST, recomputes the semantic identities and checks byte-identical Protobuf re-encoding. The ordinary scalar fixture checks trivia, immutable local-rename refusal in an existing workspace, and independent catalogs whose display text and dumps differ despite matching BodyHash, ImplHash and VersionHash. Its cold run restores the original spelling on File and the renamed spelling on SQLite at both O0 and O3. The foreign wire tests keep the declaration and convention explicit. [Record codec](../draft/src/library/record.rs) · [Authoring and immutable insert](../draft/src/server/changes.rs) · [Scalar Git replay](../draft/build/server/tests/unified_ordinary_scalar_e2e.py) | The fixture does not cross both text variants with both stores or exercise replacement of one with the other. Those scenarios need an explicit display and cross-catalog conflict policy before they can decide acceptance. Record reconstruction for an admitted family leaves other authoring writers, archive gaps and active package regeneration open. |
+| ADR-074 U-FN-6 and U-FN-9. Ordinary Linux scoped syscall writer. | Ordinary authoring stages the admitted dependent read/write and descriptor/seek tails with no named text. It emits a returning `ScopedAbi` package call with seven ordered operands. The existing named adapter codec covers the three source arguments of read/write and restores the old dedicated `syscall_adapter` body. Library admission refuses that body as comparison-only. The ordinary dependent-comparison text accepts binding-only `Dependent` calls and also cannot reconstruct `ScopedAbi`. [Authoring](../draft/src/server/changes.rs) · [Ordinary projection](../draft/src/server/dependent_syscall.rs) · [Named adapter and comparison codecs](../draft/src/library/named_function_text.rs) · [Admission](../draft/src/library/canonical_ast/syscall_adapter.rs) · [Existing identity control](../draft/build/server/tests/active_linux_io_boundary_e2e.py) | A fresh Linux x86-64 read/write writer needs the persisted typed prototype and exact `builtin.syscall` requirement to reconstruct the existing ordinary body. A positive control must match the ordinary AST bytes, BodyHash and ImplHash after cold restore, while changed mode, count position, callee identity and target still fail their existing checks. Test the existing AST-only row's immutable reuse separately. The descriptor/seek roster and the dedicated comparison node do not establish that round trip. |
+| ADR-073 U-IMP-6 and U-IMP-7, mandatory upgrade gate, and ADR-075 U-VER-5, U-VER-6 and U-VER-8. Selected imports, stale verification and replay. | Full validation checks declared dependency pins through the current catalog. The build walks target-reached callers, selects slots in each declaring owner and compares the complete build-input receipt. Commit reruns `verify_revision` and its dependency gate. The balance fixture pins a replacement, keeps the consumer's VersionHash, changes its build inputs, refuses the old receipt and checks failed replacement leaves the compatible selection usable. [Full selection](../draft/src/server/unified_resolution.rs) · [Reached selection and publication reconstruction](../draft/src/server/publication.rs) · [Verify and commit](../draft/src/server/lib.rs) · [Cold rebind fixture](../draft/build/server/tests/unified_balance_rebind_e2e.py) | Existing proof reuse is scoped to the unchanged modular caller premises and the newly checked provider. This trace does not establish general cross-backend reuse, all lifecycle roots or active Darwin replay. |
+| ADR-075 atomic replacement and U067. Same-version live state. | Import enters the publication lock, rechecks the caller's `expected_current` and reconstructs the incoming manifest before activation. The ordinary optimistic comparison uses VersionHash and declared import pins. The identical-content reuse path compares carried tables. Transaction recovery distinguishes complete stored programs, and workspace drafts remember supersession. [Replacement and persistence](../draft/src/server/live_publication.rs) · [Comparison fields](../draft/src/server/publication_storage.rs) · [Concurrency and recovery tests](../draft/src/server/transaction_tests.rs) | Different carried display or verification-history bytes can share the public comparison tuple. The differing-version and differing-pin race tests do not establish the intended explicit-import contract for distinct stored predecessors sharing that tuple. This is a source and coverage boundary. No stale-overwrite outcome was reproduced. |
+| ADR-079 and ADR-073/075 release replay. | `--migrate-unified-copy` verifies historical scope and supplied ABI/linkage evidence, orders providers before consumers, maps identities and reverifies a staged copy before its journaled swap. Its CLI test and the separate-process replay are development evidence. The PR inventory identifies candidate inputs without a designated release pair. The public release listing and remote tags were empty when checked. [CLI](../draft/src/server/main.rs) · [Conversion](../draft/src/server/migration.rs) · [CLI fixture](../draft/build/server/tests/unified_migration_cli.rs) · [Inventory](../draft/adr/implementation-073-075-migration-inventory.md) · [Release-only decision](../draft/adr/079-release-only-package-migration.md) | Map both endpoints to explicit release records and run the supported conversion, exact dependency and ABI checks, current verification and rollback only then. An ordinary exact import or commit within one format needs no release designation. |
+
+[ADR-073](../draft/adr/073-unified-imports-and-foreign-calling-conventions.md#acceptance-tests)
+also describes a two-convention acceptance case. Its decision currently
+specifies the target's C convention and requires refusal of unsupported
+conventions. A second supported convention would require its own
+semantics and ABI evidence. The complete final trace must keep that
+conditional case separate from the current C and unsupported-convention
+tests.
+
+The traced routes leave the final U141 mapping open. Finishing it requires
+mapping each still-open normative route to its actual final implementation
+and exact evidence, including the remaining named writers, replay input
+matrix, target support and applicable release conversion. Mermaid
+rendering was not checked.
