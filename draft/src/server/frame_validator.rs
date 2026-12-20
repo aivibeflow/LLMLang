@@ -2,6 +2,8 @@
 
 mod memory;
 mod numeric;
+#[cfg(test)]
+pub(crate) mod header_proof;
 
 use super::{
     changes, frame_layout, native, obligations::ResolvedCall, unified_source, validation, Package,

@@ -3002,6 +3002,19 @@ queries verify the header and four operand offsets after successful
 capacity/layout checks, and find counterexamples when the exact
 layout or count guard is omitted.
 
+The [prefix certificate](draft/src/server/frame_validator/header_proof.rs)
+replays the active validator source, its typed body and the four current
+portable providers. It binds certificate query
+`eb03c6abfd05a86735903606102694f8525942717947a408fbc279b01e710a3e`
+to the extracted length guard, two capacity calls, 11 header reads and
+count calculation. The checker verifies all 1,276 consecutive surviving
+lengths using quotient bounds and independently generated layout ends.
+Exactly 256 lengths pass the layout bound. The test rejects missing or
+altered certificate rows, a changed guard, a changed provider, and proof
+replay against different source bytes. The evidence covers the prefix
+through the layout decision. The whole-body and native correspondence
+requirements remain open.
+
 The unified-conformance server's MCP authoring boundary replays the exact portable
 `(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
 publication for missing whole-body evidence. It reports the canonical
