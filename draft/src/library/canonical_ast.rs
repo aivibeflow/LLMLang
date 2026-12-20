@@ -24,6 +24,7 @@ pub mod errno_framing;
 pub mod borrowed_iterators;
 pub mod framing_index;
 pub mod frame_validator;
+pub mod frame_validator_archive;
 mod capacity_pair;
 mod stride_outcome;
 mod signed_opcode;
@@ -145,6 +146,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         darwin_stdio_acquisition::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_launcher::KIND {
         bootstrap_launcher::canonical_body(ast)?
+    } else if ast["body"]["kind"] == frame_validator_archive::KIND {
+        frame_validator_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {
         c_string::canonical_body(ast)?
     } else if ast["body"]["kind"] == "errno_framing" {

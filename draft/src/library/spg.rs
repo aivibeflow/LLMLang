@@ -662,6 +662,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_launcher::KIND {
                     return Err(invalid("functions: archived bootstrap launcher is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::frame_validator_archive::KIND {
+                    return Err(invalid("functions: archived frame validator is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "owned_c_string" {
                     return Err(invalid("functions: owned C-string conversion is available only for comparison"));
                 }
