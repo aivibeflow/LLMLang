@@ -10,7 +10,7 @@ MAIN="153976c60f209f761da543f3a8b7e3e3760287f9"
 PRIOR="e963c29017154c23a1f2b66e566d5404dc58b615"
 PINS={
 "legacy signature identity":{
- "path":"draft/src/library/signature.rs","start":"if let Some(result) = managed_region_type","anchor":"a managed result requires an identical owned region parameter"},
+ "path":"draft/src/library/signature.rs","start":"if result != &parameter[\"type\"]","anchor":"a managed result requires an identical owned region parameter"},
 "legacy typed provider compatibility":{
  "path":"draft/src/server/native_region.rs","start":"pub(super) fn check_provider","anchor":"managed reads require runtime domain compatibility"},
 "legacy managed backing carrier":{
@@ -44,10 +44,7 @@ def main():
         data=git("show",f"{BASE}:{item['path']}")
         marker=data.index(item["anchor"])
         starts=[m for m in (data.find(item["start"]),) if m>=0]
-        if label!="legacy signature identity":
-            assert starts and marker>starts[0]
-        else:
-            assert "let owned_parameter" in data[max(0,marker-800):marker] or "same" in data[max(0,marker-800):marker] or "as_array" in data[max(0,marker-800):marker]
+        assert starts and marker>starts[0]
         if label=="restricted provider proof does not replace state rows":
             method=data[starts[0]:data.index("pub(crate) fn attach",starts[0])]
             assert 'Some("structure_cleanup")' in method and 'Some("body_conformance")' in method
