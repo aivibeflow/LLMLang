@@ -67,10 +67,24 @@ struct Query {
 }
 
 #[derive(Clone, Serialize)]
-struct Survivor {
-    length: u64,
-    count: u64,
-    exact_layout_length: bool,
+pub(super) struct Survivor {
+    pub(super) length: u64,
+    pub(super) count: u64,
+    pub(super) exact_layout_length: bool,
+}
+
+#[derive(Clone, Copy, Serialize)]
+pub(super) struct AccessGeometry {
+    pub(super) header: u64,
+    pub(super) width: u64,
+    pub(super) max_count: u64,
+}
+
+impl Query {
+    fn geometry(&self) -> AccessGeometry {
+        AccessGeometry { header: self.count_header_bytes, width: self.count_divisor,
+            max_count: self.layout_count_upper }
+    }
 }
 
 #[derive(Clone, Serialize)]
@@ -103,7 +117,7 @@ struct RecordQuery {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
-struct SiteBounds {
+pub(super) struct SiteBounds {
     minimum_index: u64,
     maximum_index: u64,
     minimum_extent_minus_index: u64,
@@ -158,11 +172,11 @@ struct TailCertificate {
 }
 
 #[derive(Clone, Serialize)]
-struct LoopProgress {
+pub(super) struct LoopProgress {
     path: String,
     step_path: String,
     counter: u32,
-    bound: u32,
+    pub(super) bound: u32,
     guard: E,
     step: S,
 }
@@ -426,12 +440,7 @@ fn replay(query: &Query, witness: &Certificate) -> Result<()> {
     {
         return Err(reject());
     }
-    let exact_ends = (0..query.layout_count_upper)
-        .scan(query.count_header_bytes, |end, _| {
-            *end = end.checked_add(query.count_divisor)?;
-            Some(*end)
-        })
-        .collect::<Vec<_>>();
+    let exact_ends = exact_layout_ends(query.geometry());
     if exact_ends.len() as u64 != query.layout_count_upper
         || exact_ends.first() != Some(&query.capacity_lower)
         || exact_ends.last() != Some(&query.capacity_upper)
@@ -456,6 +465,16 @@ fn replay(query: &Query, witness: &Certificate) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Independently reconstruct every exact layout end by advancing one record.
+pub(super) fn exact_layout_ends(geometry: AccessGeometry) -> Vec<u64> {
+    (0..geometry.max_count)
+        .scan(geometry.header, |end, _| {
+            *end = end.checked_add(geometry.width)?;
+            Some(*end)
+        })
+        .collect()
 }
 
 /// Bind record-memory evidence to the checked loop state and the same prefix, providers and input.
@@ -488,18 +507,22 @@ fn record_query(
 
 /// Produce closed-form bounds for each classified record access.
 fn issue_records(prefix: &Query, query: &RecordQuery) -> Result<RecordCertificate> {
-    let n = prefix.layout_count_upper;
-    let width = prefix.count_divisor;
+    Ok(RecordCertificate {
+        query_hash: hash(&(RECORD_SCHEMA, query))?,
+        bounds: record_bounds(prefix.geometry(), &query.sites)?,
+    })
+}
+
+pub(super) fn record_bounds(geometry: AccessGeometry, sites: &[Access]) -> Result<Vec<SiteBounds>> {
+    let AccessGeometry { header, width, max_count: n } = geometry;
     let record_cases = (n * (n + 1) / 2) as usize;
-    let bounds = query
-        .sites
-        .iter()
+    sites.iter()
         .map(|site| {
             let (minimum_index, maximum_index, minimum_extent_minus_index, cases) = match site.index
             {
                 Index::Operand(slot) if (1..width).contains(&slot) => (
-                    prefix.count_header_bytes + slot,
-                    prefix.count_header_bytes + width * (n - 1) + slot,
+                    header + slot,
+                    header + width * (n - 1) + slot,
                     width - slot,
                     record_cases,
                 ),
@@ -514,11 +537,7 @@ fn issue_records(prefix: &Query, query: &RecordQuery) -> Result<RecordCertificat
                 cases,
             })
         })
-        .collect::<Result<_>>()?;
-    Ok(RecordCertificate {
-        query_hash: hash(&(RECORD_SCHEMA, query))?,
-        bounds,
-    })
+        .collect()
 }
 
 /// Replay bounds over all record positions admitted by the checked prefix and loop invariant.
@@ -532,20 +551,31 @@ fn replay_records(
     let reject = || validation("invalid validator record-access certificate");
     if query.prefix_query_hash != lengths.query_hash
         || witness.query_hash != hash(&(RECORD_SCHEMA, query))?
-        || query.sites.len() != 13
-        || witness.bounds.len() != query.sites.len()
     {
+        return Err(reject());
+    }
+    check_record_bounds(prefix.geometry(), &lengths.survivors, &query.record_loop,
+        &query.sites, &witness.bounds)
+}
+
+pub(super) fn check_record_bounds(
+    geometry: AccessGeometry,
+    lengths: &[Survivor],
+    record_loop: &str,
+    sites: &[Access],
+    bounds: &[SiteBounds],
+) -> Result<()> {
+    let reject = || validation("invalid validator record-access certificate");
+    if sites.len() != 13 || bounds.len() != sites.len() || geometry.width == 0 {
         return Err(reject());
     }
     let mut paths = BTreeSet::new();
     let mut operands = BTreeSet::new();
     let mut byte_reads = 0;
     let mut record_writes = 0;
-    for (site, expected) in query.sites.iter().zip(&witness.bounds) {
+    for (site, expected) in sites.iter().zip(bounds) {
         if !paths.insert(&site.path)
-            || !site
-                .path
-                .starts_with(&format!("{}/body/", query.record_loop))
+            || !site.path.starts_with(&format!("{record_loop}/body/"))
         {
             return Err(reject());
         }
@@ -555,13 +585,8 @@ fn replay_records(
                 if !operands.insert(slot) {
                     return Err(reject());
                 }
-                for layout in lengths
-                    .survivors
-                    .iter()
-                    .filter(|case| case.exact_layout_length)
-                {
-                    let offsets = (prefix.count_header_bytes..layout.length)
-                        .step_by(prefix.count_divisor as usize);
+                for layout in lengths.iter().filter(|case| case.exact_layout_length) {
+                    let offsets = (geometry.header..layout.length).step_by(geometry.width as usize);
                     for offset in offsets {
                         let index = offset.checked_add(slot).ok_or_else(reject)?;
                         observed.observe(index, layout.length)?;
@@ -577,11 +602,7 @@ fn replay_records(
             }
             (AccessKind::Write, Extent::Array(256), Index::Record) => {
                 record_writes += 1;
-                for layout in lengths
-                    .survivors
-                    .iter()
-                    .filter(|case| case.exact_layout_length)
-                {
+                for layout in lengths.iter().filter(|case| case.exact_layout_length) {
                     for record in 0..layout.count {
                         observed.observe(record, 256)?;
                     }
@@ -625,22 +646,25 @@ fn tail_query(
 
 /// Produce extrema for the active inner guard and the immutable post-layout record count.
 fn issue_tail(prefix: &Query, query: &TailQuery) -> Result<TailCertificate> {
-    let count = prefix.layout_count_upper;
-    Ok(TailCertificate {
-        query_hash: hash(&(TAIL_SCHEMA, query))?,
-        clearing: SiteBounds {
+    let (clearing, final_read) = closed_tail_bounds(prefix.layout_count_upper);
+    Ok(TailCertificate { query_hash: hash(&(TAIL_SCHEMA, query))?, clearing, final_read })
+}
+
+pub(super) fn closed_tail_bounds(count: u64) -> (SiteBounds, SiteBounds) {
+    (
+        SiteBounds {
             minimum_index: 0,
             maximum_index: count - 2,
             minimum_extent_minus_index: 256 - (count - 2),
             cases: (count * (count - 1) * (count + 1) / 6) as usize,
         },
-        final_read: SiteBounds {
+        SiteBounds {
             minimum_index: 0,
             maximum_index: count - 1,
             minimum_extent_minus_index: 256 - (count - 1),
             cases: count as usize,
         },
-    })
+    )
 }
 
 /// Check bounds whenever the two sites are reached. Include every state allowed by the
@@ -692,14 +716,19 @@ fn replay_tail(
         return Err(reject());
     };
 
+    let (clearing, final_read) = observed_tail_bounds(&lengths.survivors)?;
+    if clearing != witness.clearing || final_read != witness.final_read {
+        return Err(reject());
+    }
+    Ok(())
+}
+
+pub(super) fn observed_tail_bounds(lengths: &[Survivor]) -> Result<(SiteBounds, SiteBounds)> {
+    let reject = || validation("invalid validator clearing or final-access certificate");
     let mut clearing = SiteBounds::unobserved();
     let mut final_read = SiteBounds::unobserved();
-    for layout in lengths
-        .survivors
-        .iter()
-        .filter(|case| case.exact_layout_length)
-    {
-        // The state checker connects the precise `<` bound and unsigned cursor to the store.
+    for layout in lengths.iter().filter(|case| case.exact_layout_length) {
+        // At the clearing store the typed strict guard places the cursor below the current record.
         for record in 0..layout.count {
             for cursor in 0..record {
                 clearing.observe(cursor, 256)?;
@@ -707,14 +736,11 @@ fn replay_tail(
         }
         final_read.observe(layout.count.checked_sub(1).ok_or_else(reject)?, 256)?;
     }
-    if clearing != witness.clearing || final_read != witness.final_read {
-        return Err(reject());
-    }
-    Ok(())
+    Ok((clearing, final_read))
 }
 
 /// Recover the typed strict guard and the last unit update that reaches the loop backedge.
-fn loop_progress(wire: &serde_json::Value, path: &str) -> Result<LoopProgress> {
+pub(super) fn loop_progress(wire: &serde_json::Value, path: &str) -> Result<LoopProgress> {
     let reject = || validation("changed validator continuing-edge loop shape");
     let S::While {
         condition,

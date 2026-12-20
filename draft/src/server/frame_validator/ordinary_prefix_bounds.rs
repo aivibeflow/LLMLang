@@ -452,12 +452,22 @@ fn mutation_controls(
     assert!(derive(paths, facts, [32, 32, 8]).is_err());
 }
 
+pub(super) struct CheckedPrefix {
+    pub(super) query_hash: String,
+    pub(super) body_hash: String,
+    pub(super) layout: usize,
+    pub(super) record: usize,
+    pub(super) header_bytes: u64,
+    pub(super) record_bytes: u64,
+    pub(super) max_count: u64,
+}
+
 /// Bind the exact typed prefix, borrowed provider and checked arithmetic evidence.
 pub(super) fn check_controls(
     body: &ScalarBody,
     sites: &[DirectCall; 5],
     package: &Package,
-) -> Result<()> {
+) -> Result<CheckedPrefix> {
     let paths = inspect(body, sites)?;
     let body_hash = body.body_hash().map_err(validation)?;
     if body_hash != BODY_HASH {
@@ -471,11 +481,12 @@ pub(super) fn check_controls(
     let pairs = check_oracle(&paths, &bounds)?;
     assert_eq!(pairs, 32_896);
     mutation_controls(package, body, &paths, sites, &facts);
+    let max_count = u64::try_from(bounds.count[1]).map_err(validation)?;
     let evidence = hash(&(
         "llmlang-ordinary-validator-signed-prefix-bounds/v1",
         native::LINUX_X86_64,
         TARGET_WIDTHS,
-        body_hash,
+        &body_hash,
         paths.query_locations(),
         [
             "successful exact layout on the same input and count",
@@ -487,5 +498,10 @@ pub(super) fn check_controls(
         pairs,
     ))?;
     println!("Exact ordinary validator signed-prefix bounds {evidence}; {pairs} ordinal pairs, 256 reader bytes");
-    Ok(())
+    Ok(CheckedPrefix {
+        query_hash: evidence, body_hash, layout: paths.layout, record: paths.record,
+        header_bytes: u64::try_from(paths.header_bytes).map_err(validation)?,
+        record_bytes: u64::try_from(paths.record_bytes).map_err(validation)?,
+        max_count,
+    })
 }

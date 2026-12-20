@@ -45,7 +45,26 @@ pub enum Index {
 /// Recover the exact indexed occurrences. Bounds and reachability are separate evidence.
 pub fn checked_accesses(body: &ScalarBody) -> Result<Vec<Access>> {
     checked_calls(body)?;
-    let bindings = Bindings::from_body(body)?;
+    classified_accesses(body, RecordPrefix::CheckedJoin)
+}
+
+/// Classify the exact ordinary comparison subject. The caller must derive bounds
+/// and dominance separately for its new typed paths.
+pub fn checked_ordinary_accesses(body: &ScalarBody) -> Result<Vec<Access>> {
+    const ORDINARY_BODY: &str = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65";
+    if body.body_hash()? != ORDINARY_BODY {
+        return Err(invalid("ordinary validator accesses require their exact typed body"));
+    }
+    classified_accesses(body, RecordPrefix::Ordinary)
+}
+
+enum RecordPrefix {
+    CheckedJoin,
+    Ordinary,
+}
+
+fn classified_accesses(body: &ScalarBody, prefix: RecordPrefix) -> Result<Vec<Access>> {
+    let bindings = Bindings::from_body(body, prefix)?;
     let mut accesses = Vec::new();
     extract(
         &serde_json::to_value(&body.statements)?,
@@ -78,7 +97,7 @@ struct Bindings {
 }
 
 impl Bindings {
-    fn from_body(body: &ScalarBody) -> Result<Self> {
+    fn from_body(body: &ScalarBody, prefix: RecordPrefix) -> Result<Self> {
         let [Statement::Let {
             initializer: Expression::SliceLen { operand },
             ..
@@ -102,11 +121,21 @@ impl Bindings {
                 _ => None,
             })
             .ok_or_else(|| invalid("missing frame validator record loop bindings"))?;
-        let [Statement::Match { .. }, Statement::Let {
+        let offset_binding = match prefix {
+            RecordPrefix::CheckedJoin if matches!(records.first(), Some(Statement::Match { .. })) => records.get(1),
+            RecordPrefix::Ordinary if matches!(records.get(5), Some(Statement::Let {
+                initializer: Expression::IntegerConversion {
+                    source: ScalarType::I32, target: ScalarType::Usize, mode: ConversionMode::Proof, ..
+                }, ..
+            })) && matches!(records.get(6), Some(Statement::Let { id: signed, .. })
+                if records.get(..8).is_some_and(|prefix| super::super::signed_opcode::check_ordinary_prefix(prefix, *signed))) => records.get(5),
+            _ => None,
+        };
+        let Some(Statement::Let {
             id: offset,
             ty: BodyType::Scalar(ScalarType::Usize),
             ..
-        }, ..] = records.as_slice()
+        }) = offset_binding
         else {
             return Err(invalid("missing frame validator checked record offset"));
         };

@@ -7,6 +7,8 @@ mod ordinary_correspondence;
 mod ordinary_header_access;
 #[path = "ordinary_prefix_bounds.rs"]
 mod ordinary_prefix_bounds;
+#[path = "ordinary_record_access.rs"]
+mod ordinary_record_access;
 
 use super::{
     candidate_item, check_calls, check_calls_with_propagation, check_provider_abi, lower_providers,
@@ -365,7 +367,8 @@ pub(crate) fn check_controls(
     ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
     let reauthored = project(&guarded_ordinal)?;
     ordinary_header_access::check_controls(&reauthored, &sites, package)?;
-    ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
+    let prefix = ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
+    ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
     let reauthored_hash = reauthored.body_hash().map_err(validation)?;
     assert_ne!(reauthored_hash, original.body_hash().map_err(validation)?);
     let envelope = AstEnvelope {

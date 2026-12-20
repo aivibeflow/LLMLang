@@ -3356,8 +3356,21 @@ binds the typed paths, call occurrences and Linux widths. An independent
 running-sum replay checks all 32,896 count/ordinal pairs and all 256 byte
 results. Changed guards, conversion widths, borrow roles, call pins
 and provider facts fail the scoped checks. The result starts at the
-returning layout check and ends at opcode narrowing. Later record and
-state operations still require evidence for the new body.
+returning layout check and ends at opcode narrowing.
+
+The [ordinary record and tail check](draft/src/server/frame_validator/ordinary_record_access.rs)
+reuses the earlier arithmetic for the 13 remaining record accesses,
+one clearing write and one final read. It classifies the sites on the
+ordinary body's own typed paths and checks both strict loop guards and
+unit steps. Query
+`b21bc488a9293a802b174760c085d947d1882ee206789cc30f67cf861879d9da`
+binds the new prefix, loop paths and checked witnesses. The replay
+checks all 256 layout extents, including 2,796,160 clearing guard
+states. It rejects obsolete paths, an access moved before the signed
+read guards, a changed clearing site and an unconditional clearing
+loop. Bounds now cover 26 direct indexed sites on this ordinary body
+through the separate header and record checks. Opcode state semantics
+and ordinary admission still require evidence for the new body.
 
 For the earlier checked-block body `5fea4848…`, the
 [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
@@ -3901,6 +3914,17 @@ storage rejects the named comparison and the comparison AST without its
 text. The native provider and whole-caller verification remain open.
 [Formatter](draft/src/library/named_function_text/compound.rs)
 · [Named reconstruction](draft/src/library/named_function_text/byte_renderer.rs)
+
+The [typed Rust comparison](draft/src/server/startup_frame/renderer_typed_native.rs)
+emits the guarded renderer from that reconstructed tree with the Linux
+x86-64 checked arithmetic and slice operations. It checks all seven
+clone and 96 append sites against the two distinct archive-selected
+symbols and their exact signatures. In the same executable, the typed
+emission agrees with the guarded archive-derived witness for all 65,536
+one-record pairs and with the independent oracle for all 49 explicit
+cases at O0 and O3. Changed guards, vector roles and call-site
+requirements fail before execution. Active provider selection and
+ordinary publication of the renderer remain open.
 
 The [shared header projection](draft/src/library/canonical_ast/renderer_header.rs)
 now handles the ordered Boolean and arity tuple, using the existing

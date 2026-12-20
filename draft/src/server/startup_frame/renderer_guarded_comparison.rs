@@ -5,6 +5,10 @@ use crate::{validation, Result};
 use quote::ToTokens;
 use syn::{parse_quote, visit_mut::VisitMut, Arm, Block, Expr, ExprIndex, Lit, Pat, Stmt};
 
+#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#[path = "renderer_typed_native.rs"]
+mod typed_native;
+
 const COUNTED_BODY: &str = "977b3a5da5d89a6bdca1a5703bde71caa073bea11b4f47a48b3bb907b2e4fb0d";
 const EMPTY: &str = "stdlib::to_vec(b\"\")";
 
@@ -470,10 +474,32 @@ print(json.dumps(cases))
         );
     }
 
-    let emitted = framing_projection::lower_entry(OWNER, &package)?
-        .output
-        .source;
-    let mut rust = syn::parse_file(&emitted).map_err(validation)?;
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let providers = typed_native::Providers::archive(
+        &package,
+        &bootstrap,
+        [
+            &vectors.0["stdlib.to_vec"],
+            &vectors.0["stdlib.extend_from_slice"],
+        ],
+    )?;
+    // The archive selection supplies the actual &[u8] -> Vec<u8> clone
+    // and (&mut Vec<u8>, &[u8]) -> () append ABI for both witnesses.
+    typed_native::check_vector_controls(&providers)?;
+    assert!(typed_native::Providers::archive(
+        &package,
+        &bootstrap,
+        [
+            &vectors.0["stdlib.extend_from_slice"],
+            &vectors.0["stdlib.to_vec"],
+        ],
+    )
+    .is_err());
+    let mut wrong_guard = rebuilt.body.clone();
+    wrong_guard.statements.remove(1);
+    assert!(typed_native::emit(&wrong_guard, &providers).is_err());
+    let typed_renderer = typed_native::emit(&rebuilt.body, &providers)?;
+    let mut rust = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let Some(syn::Item::Fn(main)) = rust
         .items
         .iter_mut()
@@ -484,8 +510,7 @@ print(json.dumps(cases))
     main.sig.ident = parse_quote!(archived_main);
     let renderer = native::source_symbol(RENDERER);
     let validator = native::source_symbol(VALIDATOR);
-    let clone =
-        native::source_symbol("5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832");
+    let clone = providers.clone_symbol();
     let mut function = framing_projection::emitted(&rust, renderer.clone())?.clone();
     function.sig.ident = parse_quote!(guarded_renderer);
     let length: Stmt = parse_quote!(let length = <[_]>::len(&(input)[..]););
@@ -493,6 +518,7 @@ print(json.dumps(cases))
         without_remainders(counted_with_length(*function.block, length.clone())?)?;
     *function.block = guarded(native_candidate, length, parse_quote!(#clone(&(b"")[..])))?;
     rust.items.push(syn::Item::Fn(function));
+    rust.items.push(syn::Item::Fn(typed_renderer));
 
     let probes = cases.iter().map(|case| {
         let bytes = |value: &[u8]| syn::LitByteStr::new(value, proc_macro2::Span::call_site());
@@ -506,6 +532,7 @@ print(json.dumps(cases))
             let controls: &[(&[u8], bool, u8, &[u8])] = &[#(#probes),*];
             for &(frame, helper, arity, expected) in controls {
                 assert_eq!(guarded_renderer(frame, helper, arity), expected);
+                assert_eq!(typed_guarded_renderer(frame, helper, arity).as_deref(), Ok(expected));
                 if #validator(frame, arity) {
                     assert_eq!(#renderer(frame, helper, arity), expected);
                 }
@@ -514,6 +541,10 @@ print(json.dumps(cases))
                 for operand in 0_u8..=255 {
                     let frame = [b'L', b'S', b'W', 2, opcode, operand, operand, operand, operand];
                     let actual = guarded_renderer(&frame, false, 255);
+                    assert_eq!(
+                        typed_guarded_renderer(&frame, false, 255).as_deref(),
+                        Ok(actual.as_slice())
+                    );
                     if #validator(&frame, 255) {
                         assert_eq!(actual, #renderer(&frame, false, 255));
                     }
@@ -530,6 +561,7 @@ print(json.dumps(cases))
         let compiled = Command::new(&rustc)
             .args([
                 "--edition=2021",
+                "--target=x86_64-unknown-linux-gnu",
                 "-C",
                 "overflow-checks=yes",
                 "-C",
