@@ -144,8 +144,13 @@ The same replay recovers all three package VersionHashes, their imports,
 exports and O0/O3 build inputs. Native observations match the previous
 fixed-array checkpoint. Only the `syscalls` function dump and index
 change for the new text, with a separate regenerated `builtin` obligation
-dump and index. Cross-catalog replacement of distinct presentations
-under the same semantic version remains open.
+dump and index. The [presentation replacement check](draft/build/server/tests/active_linux_transfer_presentation_e2e.py)
+imports the two distinct archives under the same version and pins on
+File and SQLite. Implicit replacement conflicts. Passing the current
+publication inputs explicitly permits the AST-to-text-to-AST sequence.
+The prior workspace stays superseded even after the original presentation
+returns. The final display policy and concurrent exact-content comparison
+for equivalent versions remain open.
 
 The [guarded framing replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py)
 stores both shipped scan bodies with their original parameter and local
