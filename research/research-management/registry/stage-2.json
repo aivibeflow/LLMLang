@@ -133,7 +133,8 @@
         "r1": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
         "r2": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-SMT-QUERY.md",
         "r3": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
-        "r4": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md"
+        "r4": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md",
+        "r5": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md"
       },
       "criteria": [
         {
@@ -149,7 +150,9 @@
           "id": "c2",
           "test": "For each admitted certificate profile trace source terms through the encoder and parser. Replay valid proofs and malformed or mismatched controls with each required premise withheld, and identify unsupported translations.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r5"
+          ]
         },
         {
           "id": "c3",

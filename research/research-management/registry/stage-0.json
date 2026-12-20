@@ -181,7 +181,8 @@
         "r20": "research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md",
         "r21": "research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md",
         "r22": "research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md",
-        "r23": "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md"
+        "r23": "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md",
+        "r24": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md"
       },
       "criteria": [
         {
@@ -218,7 +219,8 @@
           "status": "open",
           "evidence": [
             "r22",
-            "r23"
+            "r23",
+            "r24"
           ]
         },
         {
@@ -227,7 +229,8 @@
           "status": "open",
           "evidence": [
             "r22",
-            "r23"
+            "r23",
+            "r24"
           ]
         }
       ]

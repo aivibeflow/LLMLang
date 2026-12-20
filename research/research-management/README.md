@@ -55,6 +55,7 @@ This direction groups related research studies without changing their RT identif
 - [Unbound cue recovery](RT-00/RT-00-UNBOUND-CUE-RECOVERY.md) reviews the exact unbound queue and adjudicates eight uniquely recovered references.
 - [Toolchain adjacency review](RT-00/RT-00-TOOLCHAIN-ADJACENCY.md) adjudicates 18 same-topic pairs and reconstructs separate preservation and cache-count claims.
 - [Unflagged RT-13 claim audit](RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md) rechecks source, claims and archived outputs in five reports without structural warnings.
+- [Independent Q3 review of four closures](RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md) recomputes evidence and explains the reopened provider-policy criterion.
 - [Scenario adjacency audit](RT-00/RT-00-SCENARIO-ADJACENCY.md) checks 83 exact scenario-bearing pairs from the frozen adjacency screen.
 - [Strong-cue queue closure](RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md) checks the final 32 priority pairs and publishes the exact unresolved denominators.
 - [Full corpus artifact roster](RT-00/RT-00-FULL-CORPUS-INVENTORY.md) verifies every file identity at a pinned tree and preserves historical manifest applicability. The [verification boundary audit](RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md) adjudicates 51 more pairs, replays the historical process fixture and distinguishes checked source correspondence from checker and acceptance gates.

@@ -1,0 +1,5 @@
+'ConstructionPremises.from_two_bounds' depends on axioms: [propext, Quot.sound]
+'ConstructionPremises.credit_lower_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConstructionPremises.debit_upper_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConstructionPremises.negation_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConstructionPremises.ordered_operands_needed' depends on axioms: [propext, Classical.choice, Quot.sound]

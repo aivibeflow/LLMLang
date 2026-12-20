@@ -3812,6 +3812,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 independent replay of external verification claims](research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md)
   - [RT-00 material claim census for the latest implementation reports](research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md)
   - [RT-00 — Claim audit of five unflagged compiler reports](research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md)
+  - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3958,6 +3959,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 SMT-LIB queries from the checked symbolic transition model](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-SMT-QUERY.md)
   - [Research Scenario 34 — Source-to-Query Semantic Correspondence](research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md)
   - [RT-00 source correspondence and archival verification boundaries](research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md)
+  - [RT-07 source premises of an Alethe state-construction certificate](research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4166,6 +4168,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Persistent discovery index generations in SQLite](research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md)
   - [RT-35 provider selection across contract edits and binding](research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md)
   - [RT-35 provider selection under two authoring orders and four target profiles](research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md)
+  - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
@@ -4379,6 +4382,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
+  - [Costs of fixed-order routes on one typed resource workload](research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md)
 - **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
 - **feature-audit-snapshot** (completed) — Reconcile the published feature audit with its evidence, interactions and unresolved questions.

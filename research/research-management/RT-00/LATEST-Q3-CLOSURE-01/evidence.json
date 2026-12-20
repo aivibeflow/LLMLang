@@ -1,0 +1,333 @@
+{
+  "frozen_rows": {
+    "bidirectional-translation": {
+      "registry_sha256": "7b8737dd87a97b5b3e7ee6961ff60631bc58848689f522f5fdbdf2ab1f1bfa7b",
+      "report_sha256": {
+        "r1": "8a09585e7e9b7888ef8a5e30917ea3016390e18567c3b855e5ed274908bd21a7",
+        "r2": "0fbfc0c40b9934daf76d65a2b4b4959e5bfe14cb0d78843fd7edd9419d845f44",
+        "r3": "366b2d5fa669be47cddebfc089be568d4514722bccd1ddf372f7a07da80ff287",
+        "r4": "b6b607858e240eb7be1a1b1b9044be68484539132e22926f30b1a80026275d6d"
+      }
+    },
+    "contract-clause-mutations": {
+      "registry_sha256": "97580f1fe73e067632bea4d73a178f85117c41c61166935b21f96cca90bde26a",
+      "report_sha256": {
+        "r1": "fee42e2b081708d474672f8242dbe724bf6cb19bf8e2226587f22221950c7c79",
+        "r2": "4e37b07d6b8a96a0782c5f1665da2da15fabe032049f41dc7123f4ae9478988e",
+        "r3": "2a69c0b382ef57115d08862146677e63ad06d62e2ba9f5345be9735018971318"
+      }
+    },
+    "fragment-composition": {
+      "registry_sha256": "4264f0c91f3ef28d44e779ee47e512bfd1b277e9185da35043db25fe98d0fe02",
+      "report_sha256": {
+        "r1": "600ccc9b9f63f02fd48d09a502c2ceca86a98fef11b0464be40b83e7a497eaf4",
+        "r2": "464827dd1506c6b8b42c83e8b51ccb2d96835795dc8b23ac44a9703e6fc1b2d5",
+        "r3": "3db6375bc50514773a9664a9d20f0d36c1a092477f49363d5d55a9ef0a8ca94a"
+      }
+    },
+    "provider-selection-races": {
+      "registry_sha256": "df69a5aa33c9c604dd58db49281b66b6022d655c0ab017b939ad631f81e61bc0",
+      "report_sha256": {
+        "r1": "797325f8d52250e12a08dd1479e54665aefdbe5dbbaf5a2d99045bf0cda6ab95",
+        "r2": "81fb77209e3e494512876cd433af61e5d5c0534e3622eeb881c50041296243e8",
+        "r3": "8f9957d2f6c6e5b34bb7505a1b64a5ed278612985920a9b1a1c7ed39ed286520",
+        "r4": "3f154176078300c782dfdb75d33c46fa47415a4f88fd13e5e305afcc35064c11"
+      }
+    }
+  },
+  "independent_checks": {
+    "bidirectional-translation": {
+      "controlled_same_word_mutations_per_replay": 2,
+      "exact_artifacts": 8,
+      "exact_source_stamps": 12,
+      "lifecycle_cases": 8192,
+      "older_cross_target_routes": 12,
+      "older_provenance_graphs": 48,
+      "older_serialized_ownership_cases": 1152,
+      "replays": 2,
+      "timing_samples": 160
+    },
+    "contract-clause-mutations": {
+      "authored": {
+        "altered": 66,
+        "scenario_rejected": 62
+      },
+      "damage_controls": 12,
+      "domain": 64,
+      "forms": 60,
+      "totals": {
+        "effect/admitted_refuted": 8,
+        "effect/exact_refused": 24,
+        "effect/forms_inapplicable": 48,
+        "effect/semantic_disagreements": 16,
+        "effect/trials": 24,
+        "insertion/admitted_refuted": 0,
+        "insertion/exact_refused": 7200,
+        "insertion/semantic_disagreements": 4608,
+        "insertion/trials": 7200,
+        "omission-empty/parse_refused": 120,
+        "omission-empty/trials": 120,
+        "omission-nonempty/admitted_refuted": 38,
+        "omission-nonempty/exact_refused": 120,
+        "omission-nonempty/semantic_disagreements": 78,
+        "omission-nonempty/trials": 120,
+        "polarity/admitted_refuted": 40,
+        "polarity/exact_refused": 120,
+        "polarity/semantic_disagreements": 80,
+        "polarity/trials": 120,
+        "quantifier/admitted_refuted": 40,
+        "quantifier/exact_refused": 80,
+        "quantifier/parse_refused": 40,
+        "quantifier/semantic_disagreements": 80,
+        "quantifier/trials": 120,
+        "role/admitted_refuted": 0,
+        "role/exact_refused": 80,
+        "role/parse_refused": 40,
+        "role/semantic_disagreements": 80,
+        "role/trials": 120,
+        "state/admitted_refuted": 4,
+        "state/exact_refused": 24,
+        "state/forms_inapplicable": 48,
+        "state/semantic_disagreements": 16,
+        "state/trials": 24,
+        "time/admitted_refuted": 24,
+        "time/exact_refused": 144,
+        "time/forms_inapplicable": 24,
+        "time/semantic_disagreements": 96,
+        "time/trials": 144
+      },
+      "trial_count": 7992
+    },
+    "fragment-composition": {
+      "finance": {
+        "assumed_symbols": [
+          "cf007_record",
+          "cf007_reset",
+          "cf007_risk",
+          "cf007_sample"
+        ],
+        "counts": {
+          "equivalent_fee": 434,
+          "fee_floor": 434,
+          "omit_fee_refund": 434,
+          "reference": 434,
+          "skip_risk": 434
+        },
+        "detailed_differences": {
+          "equivalent_fee": 0,
+          "fee_floor": 240,
+          "omit_fee_refund": 144,
+          "reference": 0,
+          "skip_risk": 288
+        },
+        "historical_differences": {
+          "equivalent_fee": 0,
+          "fee_floor": 160,
+          "omit_fee_refund": 144,
+          "reference": 0,
+          "skip_risk": 288
+        },
+        "raw_rows": 2170
+      },
+      "pipe": {
+        "assumed_symbols": [
+          "cf008_read",
+          "cf008_reset",
+          "cf008_sample",
+          "cf008_stage",
+          "cf008_write"
+        ],
+        "counts": {
+          "boundary": 1023,
+          "broken_pipe": 702,
+          "full_transfer": 63,
+          "no_progress": 702,
+          "positive_write": 1538,
+          "read": 454,
+          "unexpected_read_result": 1,
+          "unexpected_write_result": 1,
+          "write_eintr": 702
+        },
+        "detailed_differences": {
+          "positive_write": 836
+        },
+        "historical_differences": {},
+        "raw_rows": 5186
+      }
+    },
+    "provider-selection-races": {
+      "candidate_only_cases": 16,
+      "candidate_only_matches": 6,
+      "dispositions": {
+        "bind-first": {
+          "current_snapshot": [
+            [
+              44
+            ],
+            [
+              43
+            ],
+            [
+              42
+            ],
+            [
+              46
+            ]
+          ],
+          "first_change": [
+            [
+              44
+            ],
+            [
+              41
+            ],
+            [
+              42
+            ],
+            [
+              41
+            ]
+          ],
+          "initial": [
+            [
+              42
+            ],
+            [
+              41
+            ],
+            [
+              42
+            ],
+            [
+              41
+            ]
+          ],
+          "refreshed_change": [
+            [
+              44
+            ],
+            [
+              43
+            ],
+            [
+              42
+            ],
+            [
+              46
+            ]
+          ],
+          "retained_snapshot": [
+            [
+              42
+            ],
+            [
+              41
+            ],
+            [
+              42
+            ],
+            [
+              41
+            ]
+          ]
+        },
+        "edit-first": {
+          "current_snapshot": [
+            [
+              44
+            ],
+            [
+              43
+            ],
+            [
+              42
+            ],
+            [
+              46
+            ]
+          ],
+          "first_change": [
+            [
+              43,
+              42
+            ],
+            [
+              43
+            ],
+            [
+              42
+            ],
+            [
+              46
+            ]
+          ],
+          "initial": [
+            [
+              42
+            ],
+            [
+              41
+            ],
+            [
+              42
+            ],
+            [
+              41
+            ]
+          ],
+          "refreshed_change": [
+            [
+              44
+            ],
+            [
+              43
+            ],
+            [
+              42
+            ],
+            [
+              46
+            ]
+          ],
+          "retained_snapshot": [
+            [
+              42
+            ],
+            [
+              41
+            ],
+            [
+              42
+            ],
+            [
+              41
+            ]
+          ]
+        }
+      },
+      "historical_index_scenarios": 35,
+      "policies": [
+        "current workspace revision",
+        "retained immutable snapshot",
+        "candidate-only reference"
+      ],
+      "policy_binding_evidence": {
+        "candidate-only reference": "offline resolution model",
+        "current workspace revision": "actual authoring and publication",
+        "retained immutable snapshot": "query of existing snapshot"
+      },
+      "queries": 48,
+      "rejected_provider": 41,
+      "runtime_returns": [
+        42,
+        44
+      ],
+      "source_authoring_call_sites": [
+        "return actor.call(\"apply_change_set\", apply_request(",
+        "retained = client.call(\"commit_workspace\", scope(authored))",
+        "new = client.call(\"commit_workspace\", scope(second))"
+      ],
+      "stale_refusals": 10
+    }
+  }
+}
