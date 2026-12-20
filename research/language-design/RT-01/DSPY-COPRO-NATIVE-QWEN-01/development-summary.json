@@ -1,0 +1,82 @@
+{
+  "accepted": {
+    "Given a task brief, select the current revision and target pool, then compute and apply the final quota to that pool with the requested ordered effects.": 4,
+    "Produce the requested two-stage quota change.": 3
+  },
+  "actual_cost": {
+    "actual_calls": 9,
+    "bytes": 1255,
+    "cpu_ns": 264707027352,
+    "decode_ns": 32094126554,
+    "emitted_including_stop": 376,
+    "input_positions": 1557,
+    "matcher_ns": 9781566141,
+    "prefill_ns": 32601313744,
+    "wall_ns": 74637668494
+  },
+  "actual_proposal_cost": {
+    "actual_calls": 1,
+    "bytes": 228,
+    "cpu_ns": 36646073175,
+    "decode_ns": 5488505169,
+    "emitted_including_stop": 50,
+    "input_positions": 193,
+    "matcher_ns": 1479058198,
+    "prefill_ns": 3449074691,
+    "wall_ns": 10442838002
+  },
+  "candidate": "Given a task brief, select the current revision and target pool, then compute and apply the final quota to that pool with the requested ordered effects.",
+  "cost_compile_ns": {
+    "candidate": 386935615,
+    "edit": 1029256910
+  },
+  "cost_setup_ns": 6788300050,
+  "dev_arm_costs": {
+    "Given a task brief, select the current revision and target pool, then compute and apply the final quota to that pool with the requested ordered effects.": {
+      "actual_calls": 4,
+      "bytes": 493,
+      "cpu_ns": 135106642885,
+      "decode_ns": 16158177690,
+      "emitted_including_stop": 156,
+      "input_positions": 722,
+      "matcher_ns": 4120633096,
+      "prefill_ns": 17008559636,
+      "wall_ns": 37358551501
+    },
+    "Produce the requested two-stage quota change.": {
+      "actual_calls": 4,
+      "bytes": 534,
+      "cpu_ns": 92954311292,
+      "decode_ns": 10447443695,
+      "emitted_including_stop": 170,
+      "input_positions": 642,
+      "matcher_ns": 4181874847,
+      "prefill_ns": 12143679417,
+      "wall_ns": 26836278991
+    }
+  },
+  "ledger_mutations_refused": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "max_fit_with_eos": 40,
+  "phase": "development",
+  "qualified": true,
+  "receipt_sha256": "d91252a1d7c23d230e73a560be94baff5e011a284c5e991cf03aac9f076416fd",
+  "scores": [
+    {
+      "instruction": "Given a task brief, select the current revision and target pool, then compute and apply the final quota to that pool with the requested ordered effects.",
+      "prefix": "Edit:",
+      "score": 93.92
+    },
+    {
+      "instruction": "Produce the requested two-stage quota change.",
+      "prefix": "Edit:",
+      "score": 73.36
+    }
+  ],
+  "selected": "Given a task brief, select the current revision and target pool, then compute and apply the final quota to that pool with the requested ordered effects."
+}
