@@ -1,5 +1,8 @@
 //! Test-only reauthoring of the archived renderer on validated complete frames.
 
+#[path = "renderer_guarded_comparison.rs"]
+mod renderer_guarded_comparison;
+
 use crate::{bootstrap_calls, callable_source, dependency_upgrade, validation, Result};
 use llmlang_spg::canonical_ast::{
     AstEnvelope, LoopDirection, PackageCall, Statement, AST_ENCODING_VERSION,

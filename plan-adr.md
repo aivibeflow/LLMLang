@@ -3747,6 +3747,21 @@ The library continues to refuse raw remainder admission, and the
 candidate requires a durable named form and a whole-body safety proof
 before active publication.
 
+The [guarded renderer comparison](draft/src/server/startup_frame/renderer_guarded_comparison.rs)
+checks geometry before the first header read. It accepts complete frames
+of one through 256 records and returns an empty result when the geometry
+fails. The local guards also return an empty result before a wide
+allocation digit would exceed the hex table or a parameter byte would
+overflow. The test enumerates the ten input sites and twenty-three hex
+sites, compares 49 explicit output cases, and runs all 65,536 one-record
+opcode and byte combinations with each operand set to that byte, at O0
+and O3. Validator-admitted controls retain the reference bytes and the same selected vector requirements.
+The checked body has hash
+`18400befa664def4887f32158bb9fa020392c85ce1a53b5d4faf75ee945cc291`.
+The guards guarantee local bounds for the checked shape. A renderer can
+still return bytes for a semantically invalid frame, and the selected
+vector provider's allocation and return behavior remain conditional.
+
 The caller check also covers the detached pinned-renderer rewrite.
 All four archived render calls use the same immutable view and
 callee arity as their preceding validator calls. The paired path
