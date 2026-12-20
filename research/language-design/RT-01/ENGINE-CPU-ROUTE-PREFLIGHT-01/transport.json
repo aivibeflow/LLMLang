@@ -1,0 +1,7 @@
+{
+  "url": "https://public.ecr.aws/v2/q9t5s3a7/vllm-cpu-release-repo/manifests/v0.10.2",
+  "curl_exit": 56,
+  "direct_origin_status": null,
+  "proxy_connect_status": 403,
+  "manifest_bytes_obtained": 0
+}
