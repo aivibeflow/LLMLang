@@ -169,6 +169,28 @@ This candidate flow uses the same source facts and ABI operands for checking
 and native lowering. It leaves provider conformance open until there is
 separate evidence and authorization for the exact Linux call.
 
+### Typed local origin and address candidate
+
+The [test-only caller adapter](../../../draft/src/library/canonical_ast/fixed_abi_loan/caller.rs)
+uses the two adjacent allocations and calls from the complete parsed File-open
+body. It resolves the archived x86-64 Linux syscall wrappers and their raw
+builtin call edges independently of the lexical match. For each local it
+constructs the canonical `[U64; 18]` declaration and an exclusive operand
+with byte offset zero. The geometric check receives the exact syscall and
+raw requirement, plus an explicitly supplied disjoint ambient loan list.
+The proof probe checks this list as an input. It leaves derivation of the
+complete ambient list in the active caller open.
+
+The address plan emits one mutable borrow of the typed whole array. The
+separate syntax checker follows casts from `usize` through `*mut u8` and
+`*mut [u64; 18]` back to the same local binding. It rejects a shared pointer,
+a cast to a same-size array with a different element type, a different local,
+and a shifted base. Caller mutations also cover short storage, intervening
+aliases, unknown and overlapping ambient origins, and a stale raw requirement.
+These tests exercise the origin and geometry branch in the diagram above.
+The address check covers the candidate expression. Whole-caller executable
+correspondence, non-retention, and the provider's write frame remain open.
+
 ### Protected page boundary witness
 
 The same [native witness](../../../draft/src/server/stdio_open_probe.rs)

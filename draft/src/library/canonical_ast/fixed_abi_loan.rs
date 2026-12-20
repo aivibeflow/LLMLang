@@ -7,6 +7,9 @@ use super::syscall_adapter::{Integer, SyscallAdapter, Transfer, Word};
 use super::{ArgumentRole, BodyType, Expression, PackageCall, ScalarType, Statement};
 use crate::{invalid, Result};
 
+#[cfg(test)]
+mod caller;
+
 /// Origin identity belongs to a live allocation event in the caller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AllocationOrigin(pub u32);

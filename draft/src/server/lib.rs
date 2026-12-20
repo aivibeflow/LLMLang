@@ -219,6 +219,8 @@ mod raw_hello_archive_comparison;
 #[cfg(test)]
 mod raw_echo_archive_comparison;
 #[cfg(test)]
+mod raw_copy_archive_comparison;
+#[cfg(test)]
 mod argv_echo_archive_comparison;
 #[cfg(test)]
 mod libm_crc32c_archive;

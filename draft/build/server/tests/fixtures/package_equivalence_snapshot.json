@@ -3484,10 +3484,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "440d6dd342f4e1f2c8bb82d28382059f56b951a6138089ad1e07de6c3be038ce",
       "impl_hash": "b44a0492d2ac47d3f573fc38ee88ade78f5ffbb8c5c7f9070c11e08c9381e645",
       "package": "examples/0005-syscall-copy",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "237da9f710ffcd6d2c4663617d691c753acd320a7bf439ee1e5b6162cc2ea5be",

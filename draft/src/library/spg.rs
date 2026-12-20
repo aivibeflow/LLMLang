@@ -638,6 +638,9 @@ fn check_semantic_record(
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
                 function.validate()?;
+                if function.named_text.as_ref().is_some_and(|text| text.counted_renderer_signature().is_some()) {
+                    return Err(invalid("functions: counted renderer is available only for comparison"));
+                }
                 if let Some(signature) = function.named_text.as_ref().and_then(|text| text.scalar_signature.as_deref()) {
                     resolve_function_signature(manifest, &function.function_signature_hash, signature)?;
                 }
@@ -691,6 +694,9 @@ fn check_semantic_record(
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::raw_echo_archive::KIND {
                     return Err(invalid("functions: archived raw echo is available only for comparison"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::raw_copy_archive::KIND {
+                    return Err(invalid("functions: archived raw copy is available only for comparison"));
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::argv_echo_archive::KIND {
                     return Err(invalid("functions: archived argv echo is available only for comparison"));

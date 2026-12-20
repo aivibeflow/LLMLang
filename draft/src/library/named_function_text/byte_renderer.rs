@@ -1,0 +1,79 @@
+//! Named reconstruction of the counted renderer's typed comparison body.
+
+use super::{compound, NamedFunctionText, TEXT_VERSION};
+use crate::canonical_ast::{byte_renderer_source, AstEnvelope, PackageCall};
+use crate::{invalid, FunctionSignature, Result};
+
+impl NamedFunctionText {
+    /// Retain renderer source and the exact vector requirements for reconstruction.
+    /// Executable admission still requires provider and caller proof.
+    pub fn from_counted_renderer(
+        source: &str,
+        signature: &FunctionSignature,
+        requirements: [PackageCall; 2],
+    ) -> Result<(Self, AstEnvelope)> {
+        let text = Self {
+            version: TEXT_VERSION,
+            text: compound::render(&compound::parse(source)?)?,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: requirements.into(),
+            scalar_signature: Some(crate::function_signature_text(&signature.typed)?),
+            scalar_references: Vec::new(),
+            record_field_type: None,
+            record_constructor_type_hash: None,
+        };
+        text.check_signature(signature)?;
+        let body = text
+            .counted_renderer_body()?
+            .ok_or_else(|| invalid("invalid renderer prototype"))?;
+        Ok((text, body))
+    }
+
+    pub(crate) fn counted_renderer_signature(&self) -> Option<&str> {
+        if self.package_references.is_empty() {
+            return None;
+        }
+        self.scalar_signature
+            .as_deref()
+            .filter(|prototype| *prototype == byte_renderer_source::SIGNATURE)
+    }
+
+    /// Rebuild the complete typed body before the stored BodyHash is checked.
+    pub(super) fn counted_renderer_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(prototype) = self.counted_renderer_signature() else {
+            return Ok(None);
+        };
+        let requirements: &[PackageCall; 2] = self
+            .package_references
+            .as_slice()
+            .try_into()
+            .map_err(|_| invalid("renderer requires exactly two ordered vector references"))?;
+        if self.version != TEXT_VERSION
+            || self.text.len() > crate::MAX_RECORD
+            || self.primitive_reference.is_some()
+            || self.adapter_reference.is_some()
+            || self.vector_clone_trap.is_some()
+            || !self.scalar_references.is_empty()
+            || self.record_field_type.is_some()
+            || self.record_constructor_type_hash.is_some()
+        {
+            return Err(invalid("invalid counted renderer named metadata"));
+        }
+        let syntax = compound::parse(&self.text)?;
+        compound::check_canonical(&syntax, &self.text)?;
+        let signature = crate::parse_function_signature(
+            &crate::canonical_ast::file_acquisition::manifest(),
+            prototype,
+        )?;
+        let envelope = byte_renderer_source::project(
+            &signature,
+            &syntax,
+            requirements,
+            byte_renderer_source::SizeSpelling::Active,
+        )?;
+        envelope.validate()?;
+        Ok(Some(envelope))
+    }
+}

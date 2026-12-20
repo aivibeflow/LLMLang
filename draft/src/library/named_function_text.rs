@@ -55,6 +55,7 @@ pub use framing_scan::body as framing_scan_body;
 mod command_rewrite;
 mod command_dispatch;
 mod vector_concat;
+mod byte_renderer;
 mod decimal_write;
 mod decimal_text;
 mod owned_text;
@@ -2114,6 +2115,7 @@ impl NamedFunctionText {
         if let Some(body) = self.owned_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_write()? { return Ok(serde_json::to_value(body)?); }
+        if let Some(body) = self.counted_renderer_body()? { return Ok(serde_json::to_value(body)?); }
         if let Some((body, _)) = self.vector_concat()? {
             return Ok(serde_json::to_value(body)?);
         }

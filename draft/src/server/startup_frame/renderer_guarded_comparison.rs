@@ -248,6 +248,7 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
             BOOTSTRAP_SCALAR_FRAME_VALIDATOR as VALIDATOR,
         },
         named_function_text::NamedFunctionText,
+        semantic_identity::SemanticFunction,
     };
     use quote::quote;
     use serde::Deserialize;
@@ -309,19 +310,87 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
     )?;
     let candidate_id = candidate.body_hash().map_err(validation)?;
     assert_ne!(candidate_id, COUNTED_BODY);
-    let named = NamedFunctionText::render_frame_validator_candidate(&proposed).map_err(validation)?;
+    let named =
+        NamedFunctionText::render_frame_validator_candidate(&proposed).map_err(validation)?;
     let reparsed: Block = syn::parse_str(&named).map_err(validation)?;
     assert_eq!(
         NamedFunctionText::render_frame_validator_candidate(&reparsed).map_err(validation)?,
         named
     );
-    let restored = callable_source::project_with_imports(&package, signature, &named, &imports)?;
+    let restored =
+        callable_source::project_with_imports(&package, signature.clone(), &named, &imports)?;
     assert_eq!(restored, candidate);
     assert_eq!(restored.body_hash().map_err(validation)?, candidate_id);
     let encoded = serde_json::to_value(AstEnvelope {
         encoding_version: AST_ENCODING_VERSION,
         body: candidate.clone(),
     })?;
+    struct ActiveSizeSpelling;
+    impl VisitMut for ActiveSizeSpelling {
+        fn visit_type_path_mut(&mut self, path: &mut syn::TypePath) {
+            if path.qself.is_none() && path.path.is_ident("Usize") {
+                *path = parse_quote!(USize);
+            }
+            syn::visit_mut::visit_type_path_mut(self, path);
+        }
+    }
+    let mut current_source = proposed.clone();
+    ActiveSizeSpelling.visit_block_mut(&mut current_source);
+    let (text, rebuilt) = NamedFunctionText::from_counted_renderer(
+        &current_source.to_token_stream().to_string(),
+        &signature,
+        [
+            imports["stdlib.to_vec"].clone(),
+            imports["stdlib.extend_from_slice"].clone(),
+        ],
+    )
+    .map_err(validation)?;
+    assert_eq!(rebuilt.body, candidate);
+    let mut current = llmlang_spg::Package::empty(llmlang_spg::Manifest {
+        language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: Default::default(),
+    })
+    .as_unified_profile()
+    .map_err(validation)?;
+    let signature_hash = current
+        .stage_function_signature(&signature.typed)
+        .map_err(validation)?;
+    let mut function = SemanticFunction::new(
+        &signature_hash,
+        encoded.clone(),
+        row["provided_contract_hash"].as_str().unwrap(),
+        "x86_64",
+        "linux",
+    )
+    .map_err(validation)?;
+    function.named_text = Some(text);
+    let saved = function.to_row().map_err(validation)?;
+    let loaded = SemanticFunction::from_row(&function.impl_hash, &saved).map_err(validation)?;
+    assert_eq!(loaded.body_hash, candidate_id);
+    let mut stale = saved.clone();
+    stale["named_text"]["package_references"][0]["required_contract_hash"] =
+        serde_json::json!("ee".repeat(32));
+    assert!(SemanticFunction::from_row(&function.impl_hash, &stale).is_err());
+    let refusal = llmlang_spg::unified_record_proto_json(
+        &current.manifest,
+        "functions",
+        &function.impl_hash,
+        &saved,
+    )
+    .expect_err("the counted renderer must stay outside active storage");
+    assert_eq!(
+        refusal.to_string(),
+        "functions: counted renderer is available only for comparison"
+    );
+    function.named_text = None;
+    assert!(llmlang_spg::unified_record_proto_json(
+        &current.manifest,
+        "functions",
+        &function.impl_hash,
+        &function.to_row().map_err(validation)?,
+    )
+    .is_err());
     let mut sites = Vec::new();
     dependency_upgrade::sites(&encoded, "/canonical_body", &mut sites)?;
     let mut counts = BTreeMap::new();

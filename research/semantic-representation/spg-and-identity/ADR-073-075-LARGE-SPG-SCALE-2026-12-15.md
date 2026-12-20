@@ -117,8 +117,8 @@ All 36 fixture invocations and independent package audits succeeded. The
 audits agreed on table counts, selected VersionHash and entry identity
 within all 18 pairs. The runner initially expected the audit prefix at
 the beginning of its output line. Rust's test harness prefixed the line
-with the test name. The raw archive retains those initial parser failures;
-the replay reads the same successful audit lines, checks artifact digests,
+with the test name. The raw archive retains those initial parser failures.
+The replay reads the same successful audit lines, checks artifact digests,
 and recomputes read attribution and pair status. No measurement was repeated.
 
 The controls observed a 65,544 KiB increase during the first allocation
