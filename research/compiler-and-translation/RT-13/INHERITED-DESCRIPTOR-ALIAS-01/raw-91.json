@@ -1,0 +1,355 @@
+{
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "nodeSha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+  "python": "3.12.16",
+  "pythonSha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+  "rows": [
+    {
+      "case": "duplicate",
+      "events": [
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "seek2",
+          "slot": "A",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            99
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 3
+        },
+        {
+          "code": 0,
+          "op": "pread0",
+          "slot": "A",
+          "value": [
+            1,
+            97
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 3
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "A",
+          "value": null
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            100
+          ]
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "B",
+          "value": null
+        }
+      ],
+      "host_final": [
+        4,
+        4
+      ],
+      "profile": "linux-posix"
+    },
+    {
+      "case": "independent",
+      "events": [
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "seek2",
+          "slot": "A",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            97
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "pread0",
+          "slot": "A",
+          "value": [
+            1,
+            97
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 1
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "A",
+          "value": null
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            98
+          ]
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "B",
+          "value": null
+        }
+      ],
+      "host_final": [
+        2,
+        2
+      ],
+      "profile": "linux-posix"
+    },
+    {
+      "case": "duplicate",
+      "events": [
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "seek2",
+          "slot": "A",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            99
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 3
+        },
+        {
+          "code": 0,
+          "op": "pread0",
+          "slot": "A",
+          "value": [
+            1,
+            97
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 3
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "A",
+          "value": null
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            100
+          ]
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "B",
+          "value": null
+        }
+      ],
+      "host_final": [
+        4,
+        4
+      ],
+      "node": "v24.24.0",
+      "profile": "node-wasi-preview1",
+      "uv": "1.52.1",
+      "wasmSha256": "a1559a69f564fc236ee5217464c22f70ca465a10e2039c0826f55dd87fc408d8"
+    },
+    {
+      "case": "independent",
+      "events": [
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "seek2",
+          "slot": "A",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 0
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            97
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "A",
+          "value": 2
+        },
+        {
+          "code": 0,
+          "op": "pread0",
+          "slot": "A",
+          "value": [
+            1,
+            97
+          ]
+        },
+        {
+          "code": 0,
+          "op": "tell",
+          "slot": "B",
+          "value": 1
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "A",
+          "value": null
+        },
+        {
+          "code": 0,
+          "op": "read",
+          "slot": "B",
+          "value": [
+            1,
+            98
+          ]
+        },
+        {
+          "code": 0,
+          "op": "close",
+          "slot": "B",
+          "value": null
+        }
+      ],
+      "host_final": [
+        2,
+        2
+      ],
+      "node": "v24.24.0",
+      "profile": "node-wasi-preview1",
+      "uv": "1.52.1",
+      "wasmSha256": "a1559a69f564fc236ee5217464c22f70ca465a10e2039c0826f55dd87fc408d8"
+    }
+  ]
+}

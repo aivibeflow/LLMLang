@@ -1,0 +1,169 @@
+{
+  "cohorts": {
+    "37": {
+      "action-reordered": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "bind": {
+        "kind": "archived",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": true,
+          "status": true,
+          "toolchain": false
+        }
+      },
+      "complete": {
+        "kind": "archived",
+        "verdicts": {
+          "full": true,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "git-binding-only": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "same-tree-different-commit": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "set_entry_point": {
+        "kind": "archived",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": true,
+          "status": true,
+          "toolchain": false
+        }
+      },
+      "toolchain-entry-only": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": false
+        }
+      },
+      "verification-edge-missing": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": false,
+          "status": true,
+          "toolchain": false
+        }
+      }
+    },
+    "91": {
+      "action-reordered": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "bind": {
+        "kind": "archived",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": true,
+          "status": true,
+          "toolchain": false
+        }
+      },
+      "complete": {
+        "kind": "archived",
+        "verdicts": {
+          "full": true,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "git-binding-only": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "same-tree-different-commit": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": true
+        }
+      },
+      "set_entry_point": {
+        "kind": "archived",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": true,
+          "status": true,
+          "toolchain": false
+        }
+      },
+      "toolchain-entry-only": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": true,
+          "graph": true,
+          "status": true,
+          "toolchain": false
+        }
+      },
+      "verification-edge-missing": {
+        "kind": "synthetic",
+        "verdicts": {
+          "full": false,
+          "git": false,
+          "graph": false,
+          "status": true,
+          "toolchain": false
+        }
+      }
+    }
+  },
+  "study": "EXACT-SELECTION-EVIDENCE-01"
+}

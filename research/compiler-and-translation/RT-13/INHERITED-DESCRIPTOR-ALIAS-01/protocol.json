@@ -1,0 +1,76 @@
+{
+  "experiment": "RT13-INHERITED-DESCRIPTOR-ALIAS-01",
+  "study": "backend-effect-portability",
+  "criterion": "c2",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Do inherited duplicate descriptors preserve a shared cursor through a WASI Preview 1 adapter just as they do through Linux POSIX?",
+  "scope": "Actual Linux POSIX operations exposed by CPython and Node's WASI Preview 1 read, positional-read, seek, tell and close, reached through a minimal in-memory Wasm reactor; no LLMLang-generated program, compiler comparison, physical cross-architecture claim, or complete target-matrix inference.",
+  "input_ascii": "abcdef",
+  "profiles": [
+    "linux-posix",
+    "node-wasi-preview1"
+  ],
+  "cases": [
+    "duplicate",
+    "independent"
+  ],
+  "replays": [
+    37,
+    91
+  ],
+  "steps": [
+    [
+      "tell",
+      "A"
+    ],
+    [
+      "tell",
+      "B"
+    ],
+    [
+      "seek2",
+      "A"
+    ],
+    [
+      "tell",
+      "B"
+    ],
+    [
+      "read",
+      "B"
+    ],
+    [
+      "tell",
+      "A"
+    ],
+    [
+      "pread0",
+      "A"
+    ],
+    [
+      "tell",
+      "B"
+    ],
+    [
+      "close",
+      "A"
+    ],
+    [
+      "read",
+      "B"
+    ],
+    [
+      "close",
+      "B"
+    ]
+  ],
+  "preconditions": "An anonymous file is filled with the six bytes and both cursors start at zero. A duplicate is made by os.dup(A); the independent descriptor is a fresh open of the same inode through Linux /proc/self/fd. Cases use fresh anonymous files. WASI exposes the two inherited handles in guest slots 0 and 1. The harness ceases the WASI sequence on first refusal, preserving raw return values. No user file is involved.",
+  "decision": "The native duplicate must share the cursor, and native independent opens must not. Compare full normalized successful WASI traces against both native relations. Distinguish shared, independent, different, or unsupported/refused (with exact first failed step). A byte match without cursor/closure agreement is not parity. The parent probes backing cursor positions after completion; this observation is not required to classify guest cursor traces, but is reported separately. Two replays must have the identical complete observations; compare semantically, not timing.",
+  "independent_check": "A separate state-machine oracle uses only the frozen bytes and operation list. It recomputes snapshots after each successful action, compares native positive and topology negative controls, and checks that a stale-cursor or wrong-byte alteration cannot be accepted as matching the native duplicate. It does not call the runner or Node.",
+  "budget": "4 profiles/case combinations per fresh replay, 2 replays, up to 11 calls each; a process timeout of 10s per WASI case. No performance claim or timing comparison.",
+  "closure": "Scoped adapter evidence only; criterion c2 remains open pending maintained LLMLang and full target matrix.",
+  "fixtures": [
+    "run.py",
+    "audit.py"
+  ]
+}

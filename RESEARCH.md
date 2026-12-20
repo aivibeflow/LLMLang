@@ -3808,6 +3808,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 residual RT-07 evidence relationships](research/research-management/RT-00/RT-00-RT07-ADJACENCY.md)
   - [RT-00 residual public interface and typed identity relationships](research/research-management/RT-00/RT-00-RT05-ADJACENCY.md)
   - [Recovery of the first historical E link scan](research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md)
+  - [RT-00 residual public interface and package relationships](research/research-management/RT-00/RT-00-RT12-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4045,6 +4046,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 ordinary portable premise lifecycle](research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md)
   - [RT-32 — Rotating one premise for an exact two-edge caller](research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md)
   - [Required C-string and callback leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md)
+  - [RT-36 — Exact premise impact across multiple consumers](research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -4351,6 +4353,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Floating-point environment scope across hosted Linux targets](research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md)
   - [Positioned I/O across two independent descriptors](research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md)
   - [RT-13 inherited pipe EOF and descriptor release across Linux and WASI](research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md)
+  - [RT-13 inherited descriptor alias semantics across Linux and WASI](research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4637,6 +4640,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [On-demand bound receiver effects after ordinary caller repair](research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md)
   - [Ordinary caller migration with single omitted operations](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md)
   - [Branch-local bound caller migration with two exact targets](research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md)
+  - [RT-20 — Exact selection evidence for a verified caller migration](research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
@@ -4657,6 +4661,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.
   - [Bounded scoped retrieval and exact function binding](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md)
   - [Scoped function retrieval across local catalog sizes](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
+  - [RT-35 — Does changing the archive change active-catalog relevance?](research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md)
 - **function-catalog-scale** (completed) — Measure retrieval quality and index maintenance costs across catalog sizes and held-out query families.
   - [Scoped function retrieval across local catalog sizes](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
 - **synthesis-aspect-coverage** (partial) — Establish which aspect results apply to an integrated language candidate.

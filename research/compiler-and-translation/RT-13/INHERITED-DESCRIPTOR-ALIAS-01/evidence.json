@@ -1,0 +1,42 @@
+{
+  "mutations_rejected": 2,
+  "replays_equal": true,
+  "rows": [
+    {
+      "case": "duplicate",
+      "classification": "shared",
+      "hostFinal": [
+        4,
+        4
+      ],
+      "profile": "linux-posix"
+    },
+    {
+      "case": "independent",
+      "classification": "independent",
+      "hostFinal": [
+        2,
+        2
+      ],
+      "profile": "linux-posix"
+    },
+    {
+      "case": "duplicate",
+      "classification": "shared",
+      "hostFinal": [
+        4,
+        4
+      ],
+      "profile": "node-wasi-preview1"
+    },
+    {
+      "case": "independent",
+      "classification": "independent",
+      "hostFinal": [
+        2,
+        2
+      ],
+      "profile": "node-wasi-preview1"
+    }
+  ]
+}

@@ -54,7 +54,8 @@
         "r46": "research/research-management/RT-00/RT-00-RT13-ADJACENCY.md",
         "r47": "research/research-management/RT-00/RT-00-RT07-ADJACENCY.md",
         "r48": "research/research-management/RT-00/RT-00-RT05-ADJACENCY.md",
-        "r49": "research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md"
+        "r49": "research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md",
+        "r50": "research/research-management/RT-00/RT-00-RT12-ADJACENCY.md"
       },
       "criteria": [
         {
@@ -122,7 +123,8 @@
             "r46",
             "r47",
             "r48",
-            "r49"
+            "r49",
+            "r50"
           ]
         }
       ]
