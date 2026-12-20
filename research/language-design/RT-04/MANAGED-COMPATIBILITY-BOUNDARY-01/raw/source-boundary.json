@@ -1,0 +1,61 @@
+{
+  "anchors": {
+    "emission discharges cleanup rows only": {
+      "anchored_fragment": "if row[\"kind\"] != \"structure_cleanup\"",
+      "line": 133,
+      "path": "draft/src/server/native/cleanup_verification.rs",
+      "source_sha256": "82664ec197147a681a46a03b8cd0db07bb138cfcaece2a36adc887c70c0272e1"
+    },
+    "exact leaf native proof boundary": {
+      "anchored_fragment": "exact field operations require an admitted state and cleanup model",
+      "line": 462,
+      "path": "draft/src/server/native_exact_body.rs",
+      "source_sha256": "3558fd3ddfbef3339e0b02bbd98b76b092cdb7f10a2fcbabfab436adf01ec88a"
+    },
+    "implicit cleanup plan condition": {
+      "anchored_fragment": "if (cleanup_scope.contains(hash) && !prefix_proofs.contains_key(hash)) || !checks.is_empty()",
+      "line": 1805,
+      "path": "draft/src/server/lib.rs",
+      "source_sha256": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead"
+    },
+    "legacy managed backing carrier": {
+      "anchored_fragment": "local managed admission requires copyable records without attached state contracts",
+      "line": 170,
+      "path": "draft/src/server/native_region.rs",
+      "source_sha256": "ae3a5fd923415d13dfd51d3e023d726e6e2ca066bc279d40958caeff56201d0a"
+    },
+    "legacy signature identity": {
+      "anchored_fragment": "a managed result requires an identical owned region parameter",
+      "line": 640,
+      "path": "draft/src/library/signature.rs",
+      "source_sha256": "654b8ae7bc2cbef5bd31a49f59d5115037608384a908e044436bcc1a939b1658"
+    },
+    "legacy typed provider compatibility": {
+      "anchored_fragment": "managed reads require runtime domain compatibility",
+      "line": 510,
+      "path": "draft/src/server/native_region.rs",
+      "source_sha256": "ae3a5fd923415d13dfd51d3e023d726e6e2ca066bc279d40958caeff56201d0a"
+    },
+    "ordinary composed constructor has no input parameters": {
+      "anchored_fragment": "!signature[\"parameters\"].as_array().is_some_and(Vec::is_empty)",
+      "line": 355,
+      "path": "draft/src/server/state_verification.rs",
+      "source_sha256": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c"
+    },
+    "ordinary composed receiver mutates through explicit borrow": {
+      "anchored_fragment": "receiver_type(&receiver[\"type\"])",
+      "line": 424,
+      "path": "draft/src/server/state_verification.rs",
+      "source_sha256": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c"
+    },
+    "restricted provider proof does not replace state rows": {
+      "anchored_fragment": "Some(\"public_refinement\")",
+      "line": 29,
+      "path": "draft/src/server/native/provider_cleanup.rs",
+      "source_sha256": "05b5ddac51f5f2225a5b1194e9616106e84177eb6394b1899d1b7af59398ebfe"
+    }
+  },
+  "base": "3057e584ee90167d2aa3ad9b9bd0ea0306dc16b8",
+  "prior_matrix_reachable": "e963c29017154c23a1f2b66e566d5404dc58b615",
+  "same_draft_tree_as_main": "153976c60f209f761da543f3a8b7e3e3760287f9"
+}
