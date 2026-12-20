@@ -39,6 +39,10 @@ def gate(native,item):
     assert val in FAMILIES[op]['values'] and rev in [item['revision'],item['stale']]
     initial=native.tokenize(prefix.encode(),add_bos=False,special=True)
     assert initial==tok.encode(prefix.encode(),parse_special=True)
+    underlying=list(initial)
+    bos=tok.bos_token_id
+    assert bos is None or bos>=0
+    if bos is not None and initial[:1]!=[bos]: initial=[bos]+initial
     assert len(initial)+S['generation_tokens']<S['context']
     rendered_tokens=0
     for word in rendered:
@@ -55,7 +59,7 @@ def gate(native,item):
         matcher=LLMatcher(ll,LLMatcher.grammar_from_regex(regex),log_level=0)
         t=tok.encode(target.encode(),parse_special=False)
         assert matcher.consume_tokens(t) and matcher.is_accepting() and not matcher.is_error()
-    return {'prefix':prefix,'prefix_token_ids':initial,'known_positive':answer,
+    return {'prefix':prefix,'prefix_token_ids':initial,'tokenizer_text_ids':underlying,'guidance_bos_id':bos,'known_positive':answer,
             'legal_terminal_count':len(rendered),'max_terminal_tokens_with_stop':rendered_tokens+1,
             'grammar_positive_segments':len(segments)}
 
