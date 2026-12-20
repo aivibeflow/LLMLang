@@ -5644,6 +5644,15 @@ the approved kernel premise for the shared file position and on the
 returning-path Rust semantics. Native artifact equivalence, termination
 and ordinary caller publication still need their own checks.
 
+The [staged-row replay](draft/src/server/file_seek_native/staged.rs)
+round-trips the candidate in a temporary graph and rederives its named
+text, typed body, signature, File cleanup and exact `lseek` provider.
+It requires the single compatibility obligation under its rederived
+key. A changed row, missing signature or source, substituted reference,
+and missing, re-keyed, stale or duplicated obligation each fail the
+same check. The native witness passes on O0 and O3. Normal storage
+still rejects the candidate.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
