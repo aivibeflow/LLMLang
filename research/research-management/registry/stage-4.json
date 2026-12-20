@@ -7,7 +7,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md",
-        "r2": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md"
+        "r2": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md",
+        "r3": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-control-blocked.md"
       },
       "criteria": [
         {
@@ -16,7 +17,8 @@
           "status": "open",
           "evidence": [
             "r1",
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]

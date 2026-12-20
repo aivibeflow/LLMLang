@@ -1,0 +1,436 @@
+{
+  "protocol": "d8022779e8649387e1790dddb062dd1e2df56d93",
+  "page_size": 4096,
+  "sizes_mib": {
+    "earlier": 64,
+    "later": 8,
+    "helper": 48,
+    "pulse": 16
+  },
+  "markers": [
+    {
+      "stage": "earlier",
+      "start_ns": 50848913700091,
+      "end_ns": 50849037771183
+    },
+    {
+      "stage": "later",
+      "start_ns": 50849037835549,
+      "end_ns": 50849041017500
+    },
+    {
+      "stage": "helper",
+      "start_ns": 50849041061706,
+      "end_ns": 50849140194335
+    },
+    {
+      "stage": "pulse",
+      "start_ns": 50849140258962,
+      "end_ns": 50849146159421
+    }
+  ],
+  "readings": {
+    "earlier_baseline": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50848913787727,
+      "after_ns": 50848913819104,
+      "rss_kib": 15428
+    },
+    "earlier_held": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849034220402,
+      "after_ns": 50849034253251,
+      "rss_kib": 80972
+    },
+    "later_baseline": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849037936019,
+      "after_ns": 50849037959995,
+      "rss_kib": 15440
+    },
+    "later_held": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849040458726,
+      "after_ns": 50849040481299,
+      "rss_kib": 23632
+    },
+    "parent_baseline": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849093089112,
+      "after_ns": 50849093113879,
+      "rss_kib": 15476
+    },
+    "helper_baseline": {
+      "kind": "reading",
+      "role": "control-helper",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543162,
+        "parent_pid": 543161,
+        "start_ticks": 5084904
+      },
+      "ancestry": [
+        {
+          "pid": 543161,
+          "parent_pid": 543160,
+          "start_ticks": 5084883
+        }
+      ],
+      "before_ns": 50849093180769,
+      "after_ns": 50849093195561,
+      "rss_kib": 15432
+    },
+    "parent_held": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849122482206,
+      "after_ns": 50849122578710,
+      "rss_kib": 15476
+    },
+    "helper_held": {
+      "kind": "reading",
+      "role": "control-helper",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543162,
+        "parent_pid": 543161,
+        "start_ticks": 5084904
+      },
+      "ancestry": [
+        {
+          "pid": 543161,
+          "parent_pid": 543160,
+          "start_ticks": 5084883
+        }
+      ],
+      "before_ns": 50849122668354,
+      "after_ns": 50849122682875,
+      "rss_kib": 64592
+    },
+    "pulse_before": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849140361159,
+      "after_ns": 50849140387008,
+      "rss_kib": 15492
+    },
+    "pulse_after": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "control",
+      "exe": null,
+      "process": {
+        "pid": 543161,
+        "parent_pid": 543160,
+        "start_ticks": 5084883
+      },
+      "ancestry": [],
+      "before_ns": 50849146069522,
+      "after_ns": 50849146089833,
+      "rss_kib": 15492
+    }
+  },
+  "independent": {
+    "helper": {
+      "pid": 543162,
+      "before_ns": 50849122718208,
+      "after_ns": 50849122769435,
+      "rss_kib": 64592
+    },
+    "pulse": {
+      "pid": 543161,
+      "before_ns": 50849145168677,
+      "after_ns": 50849145254596,
+      "rss_kib": 31876
+    }
+  },
+  "events": {
+    "earlier_touch": 50849031184955,
+    "earlier_release": 50849037597454,
+    "later_touch": 50849040251005,
+    "later_release": 50849040954145,
+    "helper_touch": 50849122057346,
+    "helper_release": 50849124396378,
+    "pulse_touch": 50849145094040,
+    "pulse_release": 50849145967845
+  },
+  "helper_discovery": {
+    "mode": "proc-stat",
+    "revision": "47367616e4207f134737f23616bcd06d8aefc708",
+    "caps": {
+      "entries": 1024,
+      "pids": 768,
+      "edges": 16,
+      "candidates": 16,
+      "elapsed_ns": 12000000
+    },
+    "role": {
+      "role": "control-helper",
+      "role_match": "executable",
+      "exe": [
+        27,
+        9223372036854863413
+      ]
+    },
+    "baseline": [
+      {
+        "deadline_ns": 50849329683245,
+        "sweep": {
+          "kind": "discovery_sweep",
+          "start_ns": 50849329764336,
+          "end_ns": 50849341488421,
+          "entries": 820,
+          "pids": 768,
+          "indexed": 768,
+          "candidates": 0,
+          "reads": 0,
+          "limited": "pid_limit",
+          "omissions": {}
+        },
+        "readings": []
+      },
+      {
+        "deadline_ns": 50849349683245,
+        "sweep": {
+          "kind": "discovery_sweep",
+          "start_ns": 50849349770776,
+          "end_ns": 50849355865856,
+          "entries": 820,
+          "pids": 768,
+          "indexed": 768,
+          "candidates": 0,
+          "reads": 0,
+          "limited": "pid_limit",
+          "omissions": {}
+        },
+        "readings": []
+      },
+      {
+        "deadline_ns": 50849359683245,
+        "sweep": {
+          "kind": "discovery_sweep",
+          "start_ns": 50849359772028,
+          "end_ns": 50849365964353,
+          "entries": 820,
+          "pids": 768,
+          "indexed": 768,
+          "candidates": 0,
+          "reads": 0,
+          "limited": "pid_limit",
+          "omissions": {}
+        },
+        "readings": []
+      }
+    ],
+    "held": [
+      {
+        "deadline_ns": 50849387063388,
+        "sweep": {
+          "kind": "discovery_sweep",
+          "start_ns": 50849387143367,
+          "end_ns": 50849394341585,
+          "entries": 820,
+          "pids": 768,
+          "indexed": 768,
+          "candidates": 0,
+          "reads": 0,
+          "limited": "pid_limit",
+          "omissions": {}
+        },
+        "readings": []
+      },
+      {
+        "deadline_ns": 50849397063388,
+        "sweep": {
+          "kind": "discovery_sweep",
+          "start_ns": 50849397143808,
+          "end_ns": 50849403191558,
+          "entries": 820,
+          "pids": 768,
+          "indexed": 768,
+          "candidates": 0,
+          "reads": 0,
+          "limited": "pid_limit",
+          "omissions": {}
+        },
+        "readings": []
+      },
+      {
+        "deadline_ns": 50849407063388,
+        "sweep": {
+          "kind": "discovery_sweep",
+          "start_ns": 50849407148495,
+          "end_ns": 50849412933752,
+          "entries": 820,
+          "pids": 768,
+          "indexed": 768,
+          "candidates": 0,
+          "reads": 0,
+          "limited": "pid_limit",
+          "omissions": {}
+        },
+        "readings": []
+      }
+    ],
+    "root": {
+      "pid": 543163,
+      "parent_pid": 543160,
+      "start_ticks": 5084918
+    },
+    "middle": {
+      "pid": 543165,
+      "parent_pid": 543163,
+      "start_ticks": 5084923
+    },
+    "leaf": {
+      "pid": 543166,
+      "parent_pid": 543165,
+      "start_ticks": 5084927
+    },
+    "start_ns": 50849329353107,
+    "parent_baseline": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "direct-child",
+      "exe": [
+        27,
+        9223372036854863413
+      ],
+      "process": {
+        "pid": 543163,
+        "parent_pid": 543160,
+        "start_ticks": 5084918
+      },
+      "ancestry": [],
+      "before_ns": 50849329634252,
+      "after_ns": 50849329655614,
+      "rss_kib": 15472
+    },
+    "touch_ns": 50849386477663,
+    "parent_held": {
+      "kind": "reading",
+      "role": "test",
+      "role_match": "direct-child",
+      "exe": [
+        27,
+        9223372036854863413
+      ],
+      "process": {
+        "pid": 543163,
+        "parent_pid": 543160,
+        "start_ticks": 5084918
+      },
+      "ancestry": [],
+      "before_ns": 50849386991991,
+      "after_ns": 50849387021786,
+      "rss_kib": 15476
+    },
+    "live": {
+      "pid": 543166,
+      "before_ns": 50849412965990,
+      "after_ns": 50849413080972,
+      "rss_kib": 64588
+    },
+    "release_ns": 50849416136294,
+    "decoy": {
+      "same_executable": true,
+      "same_role": true,
+      "outside_test_root": true,
+      "alive_through_sweeps": true,
+      "retained": false
+    },
+    "end_ns": 50849439754079,
+    "synthetic_caps": {
+      "namespace_limit": {
+        "kind": "discovery_sweep",
+        "start_ns": 1,
+        "end_ns": 1,
+        "entries": 769,
+        "pids": 768,
+        "indexed": 768,
+        "candidates": 0,
+        "reads": 0,
+        "limited": "pid_limit",
+        "omissions": {}
+      },
+      "inaccessible_ancestor": {
+        "kind": "discovery_sweep",
+        "start_ns": 1,
+        "end_ns": 1,
+        "entries": 3,
+        "pids": 3,
+        "indexed": 2,
+        "candidates": 0,
+        "reads": 0,
+        "limited": null,
+        "omissions": {
+          "unreadable_stat": 1,
+          "missing_ancestor": 1
+        }
+      }
+    }
+  }
+}
