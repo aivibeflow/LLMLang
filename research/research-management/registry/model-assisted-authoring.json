@@ -148,10 +148,12 @@
     {
       "id": "outlines-typed-schemas",
       "goal": "Check whether typed Outlines constraints and a handwritten schema admit the same edits.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md",
-        "r2": "research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md"
+        "r2": "research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md",
+        "r3": "research/language-design/RT-01/OUTLINES-QWEN-LIVE-STAGED-01/REPORT.md",
+        "r4": "research/language-design/RT-01/OUTLINES-QWEN-LIVE-EDGEID-02/REPORT.md"
       },
       "criteria": [
         {
@@ -165,9 +167,11 @@
         {
           "id": "c2",
           "test": "Test both schema sources with a real tokenizer on held-out staged edits. Compare independent parsing, binding and scope checks, ordered effects and cost per accepted edit.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r2"
+            "r2",
+            "r3",
+            "r4"
           ]
         }
       ]

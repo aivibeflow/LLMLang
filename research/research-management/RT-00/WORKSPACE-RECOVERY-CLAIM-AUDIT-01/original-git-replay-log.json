@@ -1,0 +1,29 @@
+{
+  "job": 137362120310,
+  "run": 45072410771,
+  "checkout": "2fd35b54a8d7101ee59bc2aff31b16b98e2be9ed",
+  "archived_test_blob": "52e8f8ece4e6086ee328c66a008504f179b53aab",
+  "pinned_current_test_blob": "52e8f8ece4e6086ee328c66a008504f179b53aab",
+  "lines": [
+    "2026-11-22T21:29:57.6362068Z [command]/usr/bin/git checkout --progress --force 2fd35b54a8d7101ee59bc2aff31b16b98e2be9ed",
+    "2026-11-22T21:30:16.3544647Z da8be57afb73a2370a5a891405b5e5624562f07a5c041f9e827e75320dc61114  /tmp/git-v2.52.0.tar.gz",
+    "2026-11-22T21:31:58.3099431Z \u001b[36;1m  sha256sum research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_git_replay.py\u001b[0m",
+    "2026-11-22T21:31:58.3293477Z git version 2.52.0",
+    "2026-11-22T21:31:58.3317188Z 12752b90605a57bdc0921b70de87ccf4ede5c6aeadf047f834d178ae02e367c0  research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_git_replay.py",
+    "2026-11-22T21:31:58.3374347Z \u001b[36;1mpython -B -m unittest -v tests.test_rt24_git_replay tests.test_rt24_merge_tree_gate 2>&1 | tee \"$GITHUB_WORKSPACE/artifacts/rt24-git-replay/rt24-git-replay.log\"\u001b[0m",
+    "2026-11-22T21:31:58.5620957Z test_clean_replays_can_drop_an_exact_provider_version (tests.test_rt24_git_replay.GitReplayExperiment.test_clean_replays_can_drop_an_exact_provider_version) ... ok",
+    "2026-11-22T21:31:58.6438648Z test_closure_and_parent_checks_do_not_prove_patch_correspondence (tests.test_rt24_git_replay.GitReplayExperiment.test_closure_and_parent_checks_do_not_prove_patch_correspondence) ... ok",
+    "2026-11-22T21:31:58.7473565Z test_preserved_provider_closes_both_replays (tests.test_rt24_git_replay.GitReplayExperiment.test_preserved_provider_closes_both_replays) ... ok",
+    "2026-11-22T21:31:58.8182581Z test_unrelated_parent_is_rejected_even_for_a_valid_tree (tests.test_rt24_git_replay.GitReplayExperiment.test_unrelated_parent_is_rejected_even_for_a_valid_tree) ... ok",
+    "2026-11-22T21:31:58.8873360Z test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target) ... ok",
+    "2026-11-22T21:31:58.9422068Z test_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree) ... ok",
+    "2026-11-22T21:31:58.9667811Z test_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison) ... ok",
+    "2026-11-22T21:31:59.0313147Z test_explicitly_retaining_the_old_version_reconstructs_the_exact_call (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_explicitly_retaining_the_old_version_reconstructs_the_exact_call) ... ok",
+    "2026-11-22T21:31:59.0760282Z test_inventory_disagreement_cannot_be_interpreted_as_deletion (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_inventory_disagreement_cannot_be_interpreted_as_deletion) ... ok",
+    "2026-11-22T21:31:59.1368999Z test_source_comparison_detects_an_omission_shared_by_index_and_payload_audit (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_source_comparison_detects_an_omission_shared_by_index_and_payload_audit) ... ok",
+    "2026-11-22T21:31:59.2007466Z test_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges) ... ok",
+    "2026-11-22T21:31:59.2008711Z Ran 11 tests in 0.762s",
+    "2026-11-22T21:31:59.2009216Z OK",
+    "2026-11-22T21:32:00.3848783Z git version 2.52.0"
+  ]
+}

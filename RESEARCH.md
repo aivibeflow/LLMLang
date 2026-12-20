@@ -3750,9 +3750,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Guidance qualification telemetry amendment](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/qualification-amendment.md)
   - [RT-01 — Matched whole and staged Guidance edits after 1.5B qualification](research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/REPORT.md)
   - [Evaluation interruption and exact retry](research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/evaluation-interruption.md)
-- **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
+- **outlines-typed-schemas** (completed) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
+  - [RT-01 — Native Outlines schema-origin development qualification](research/language-design/RT-01/OUTLINES-QWEN-LIVE-STAGED-01/REPORT.md)
+  - [RT-01 — Live native Outlines comparison of typed and handwritten staged schemas](research/language-design/RT-01/OUTLINES-QWEN-LIVE-EDGEID-02/REPORT.md)
 - **xgrammar-conformance** (completed) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
@@ -3867,6 +3869,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit for RT-20 caller migration](research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md)
   - [RT-00 claim audit across the RT-28 migration partition](research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md)
   - [RT-00 claim audit: RT-35 function discovery and binding](research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: ordinary values, cleanup and resource accounting](research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: exact workspace recovery and Git identity](research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4655,6 +4659,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary workspace permissions across restart](research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md)
   - [Authenticated Git receipt recovery after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md)
   - [RT-19 dirty worktree import after a persistent restart](research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md)
+  - [Same-version worktree arbitration after Toolchain restart](research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)

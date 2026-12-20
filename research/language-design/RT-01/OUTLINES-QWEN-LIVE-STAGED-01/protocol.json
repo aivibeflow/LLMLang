@@ -1,0 +1,37 @@
+{
+  "study": "outlines-typed-schemas",
+  "criterion": "c2",
+  "experiment": "OUTLINES-QWEN-LIVE-STAGED-01",
+  "base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Does the schema declaration origin change actual constrained model generation for staged graph edits, their independently checked scope/binding/effect order, or measured cost per independently accepted edit?",
+  "producer": "Exact official Qwen2.5-Coder-1.5B-Instruct-GGUF, Q4_K_M published revision f86cb2c1fa58255f8052cc32aeede1b7482d4361; source-built CPU llama-cpp-python 0.3.19, local, no API. Native valid ordinary vocabulary plus exact model IM-end token 151645; other native stops and native control/empty tokens excluded equally by both arms. Greedy argmax restricted to actual token IDs exposed by separately built Outlines Index for each arm. KV fully reset each call. Same model, prompt, limits; alternate arm order by case index.",
+  "runtime": {
+    "context": 2048,
+    "cap": 144,
+    "threads": 4,
+    "seed": 42,
+    "selected_eos": 151645,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "tokenizer": {
+      "vocab_size": 151936,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "nonordinary": 526
+    }
+  },
+  "arms": [
+    "Released Outlines JsonSchema(Pydantic Proposal), real core regex/Index",
+    "Released Outlines JsonSchema(separately handwritten JSON Schema), separately compiled real core regex/Index."
+  ],
+  "qualification": "Four published fresh development graph cases. Before actual generation, both production-tokenized known valid replies fit including native EOS, each grammar must refuse extra field and admit well-formed wrong prior binding, wrong updated edge, and reversed order; the independent graph judge must refuse all three while the latter preserves final values. Require at least two jointly accepted actual pairs with complete native stop, else stop without held-out design. No budget changes, output rewriting, cross-cohort reuse, or offline stand-in.",
+  "heldout": "After publishing positive exact raw/summary freeze, create eight new staged graph tasks in four two-case descriptive families, then publish exact roster before data. Two calls per case (one per arm, no retry), full exact matching steps. One diagnostic capped/malformed/semantic refusal still counts as actual consumed inference, never accepted. Comparisons descriptive; exact artifact/regex and negative observations retained.",
+  "metric": "Per pair grammar recognition, independent reader/semantic status and graph differences, native IDs, raw bytes, actual selected argmax and unrestricted argmax per position, matcher/index timings nested in full inference, forward times, process CPU, cold setup/index compile separately and per independently accepted edit. Validation plus ledger mutation rejection and exact native token path replay independent of further inference.",
+  "exclusions": "One local hashed model and finite staged rewire semantics; no production Toolchain publication, external API or billed use, natural model prevalence claim, fairness or population equivalence."
+}

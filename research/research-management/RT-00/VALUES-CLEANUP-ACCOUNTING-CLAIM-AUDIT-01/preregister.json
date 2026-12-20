@@ -1,0 +1,134 @@
+{
+  "study": "corpus-claim-evidence",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "experiment": "VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT-01",
+  "baseline": "696c0a627d794b880b86c4d693e190baf183d789",
+  "cohort": [
+    {
+      "path": "research/language-design/RT-03/RT-03-FOUR-RESOURCE-PROFILES-2026-11-25.md",
+      "blob": "91098fb8833164116cc6b73f26ab3a0d93cddec6"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
+      "blob": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
+      "blob": "6f885e79bc0fad9d13b0bb6f93cf2acc9f8c7c2c"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md",
+      "blob": "615412e13d15b4cc270ad17b7f1719de1c6d8c83"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
+      "blob": "3e2ad902d2ca09fdd86642b150e08be6cc87cfc0"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md",
+      "blob": "cc48a39651d1c7f5c6396f87604a85066c935ba5"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PROFILE-FAILURE-CANCELLATION.md",
+      "blob": "24e59a945f2009948ef4f18703a9fee4276bb1e2"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-120-SQLITE-CLEANUP-DEPENDENCIES.md",
+      "blob": "ee706167bb79929c3bc53f6246372ea9399f937b"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-121-SQLITE-LOCAL-CLOSE-RECOVERY.md",
+      "blob": "704a521cd264f7a898fcbaea23f3be11ef230d74"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-122-CLOSE-EVIDENCE-FRESHNESS.md",
+      "blob": "b4620872745affbac122f4aefcc9b23779c25f9a"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-123-CLOSE-CALL-BOUNDARY.md",
+      "blob": "b39031ccff3cc8c910ec9c97b4d1c1d466d94aa0"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CLEANUP-OBSERVATION-IDENTITY-2026-11-25.md",
+      "blob": "c0518c05fe596e6540ffb7edb464a1ef99d4a2c6"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-EQUALITY-KEY-LAWS-2026-11-25.md",
+      "blob": "b76ad270bf2476a12a849a0faa925de5c6fc7921"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-EUCLIDEAN-DIVISION-ADAPTER-2026-11-25.md",
+      "blob": "d82bdcf93894bd56fe7bc476ae09a0ee2db5777a"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-LENGTH-REFINEMENT-AND-DEPENDENT-ZIP-2026-11-25.md",
+      "blob": "3d81500c6f41561e19437a82df4818fa7e86945a"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PRIMITIVE-ALGEBRAIC-ENCODINGS-2026-11-25.md",
+      "blob": "e4f732d00fb9f859de95de66c244949a62c229b7"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md",
+      "blob": "77925b436f5fd016158883784b88db0fa7317c2e"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-DELEGATED-QUOTA-RECLAMATION-2026-11-25.md",
+      "blob": "8c0ed9cafbe827dac8046dfac140e83d267cde8e"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
+      "blob": "d5244843299ccb463a25fcdd850b53608b9d20d2"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LIMIT-HANDLER-SETTLEMENT-2026-11-25.md",
+      "blob": "b5c4555412e9f3514c42d7cd5131c22e4af77dd1"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-FILE-BUDGET-SETTLEMENT-2026-11-24.md",
+      "blob": "05d762fb91a37f2807ebdef3505f4d925ed62ee3"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-SOCKET-BYTE-SETTLEMENT-2026-11-24.md",
+      "blob": "0e0d4285d75e99fcb1948c1f32abe48df4ac0912"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
+      "blob": "18a46db992380f8211621faebb33156078587594"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
+      "blob": "58d8b15e2d0e5093d8cc071f7325de6a6227ca24"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
+      "blob": "580461fb9b05e2f5bd13cd661186940fea3b7071"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md",
+      "blob": "a47b73eee7669feda5f316ec13c016e12a62e0be"
+    }
+  ],
+  "selection": "Named grouped stratum for ordinary finite values, local resource cleanup and logical read settlement. The already-audited 15 RT-25 direct reports are excluded wholesale. Exclude earlier independently reviewed parsed-cleanup panic, static-owned providers, and previously audited runtime/graph slices. Chapter names include negative and candidate profiles irrespective of structural warnings.",
+  "rule": "Register evidence class, exact report/blob, local passage, independently recalculated outcome or explicit source-only / open scope, falsifier and affected plan/ADR. Fresh native probes use no network and must be kept separate from exact archived producer replays and proposed semantics.",
+  "native": [
+    {
+      "subject": "SQLite ordinary C statement lifetime: in-memory database, PREPARE and FINALIZE, sqlite3_close on no statement and on one/two outstanding statements, retry only after finalization, sqlite3_close_v2 on outstanding statements followed by documented finalization of the statements (never access the closed connection again).",
+      "oracle": "Expected SQLITE_OK/SQLITE_BUSY outcomes from ordinary documented library contract. Count matched aliases only once. No concurrent teardown, invalid-pointer use, file/reopen effects or recovery claims."
+    },
+    {
+      "subject": "Ordinary local pipe read and byte settlement: prefill deterministic payload and close write end before reading. Cross lengths 0/1/3/9 and positive independent read requests 1/2/4/16. Read until EOF, compare per-call positive returned length to min(request, remaining), actual byte concatenation and total. Zero count is excluded as no EOF evidence.",
+      "oracle": "Exact independent integer prefix recurrence and pre-known payload. No claim about cancellation, scheduler locks or kernel/physical accounting."
+    }
+  ],
+  "controls": [
+    "wrong report coordinate",
+    "duplicate or omitted native case",
+    "status or byte-count corruption",
+    "archive promotion"
+  ],
+  "leftovers": "All other exact direct-report paths remain outside this named stratum; record them in a separate list, distinguishing already-audited RT25 and previously reviewed references."
+}
