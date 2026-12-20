@@ -11,6 +11,7 @@ use crate::{
     Package, Result,
 };
 use llmlang_spg::canonical_ast::{
+    frame_validator::vir_prefix::header::{project_layout, LAYOUT},
     BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, DirectCall,
     DirectCallSignature, Expression as E, LoopDirection, ScalarBody, ScalarCallSignature,
     ScalarType::{self, Usize, I32, U8},
@@ -221,18 +222,11 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Paths> {
     // On this returning path the subtraction succeeded and division is by
     // positive record width. The count is no larger than the guarded length.
     let layout = count + 1;
-    let layout_call = shared_call(
-        &sites[2],
-        &shared,
-        binding(0),
-        conversion(Usize, I32, count_id),
-    )?;
     if **count_base != binding(length)
+        || layout != LAYOUT
         || layout >= record
-        || !rejects(
-            &body.statements[layout],
-            comparison(Comparison::NotEqual, layout_call, integer(I32, 1)),
-        )
+        || project_layout(&body.statements[layout], 0, count_id)
+            .is_none_or(|decision| decision.reference != sites[2])
         || !body.statements[layout + 1..record]
             .iter()
             .all(|statement| matches!(statement, S::Let { .. }))

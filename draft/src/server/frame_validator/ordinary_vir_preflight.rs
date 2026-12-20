@@ -6,9 +6,9 @@ use llmlang_spg::{
     canonical_ast::{
         frame_validator::{vir_prefix, SIGNATURE},
         validator_calls_source::ResolvedCall as SourceCall,
-        AstEnvelope, BodyType, DirectCall, DirectCallSignature, ScalarCallSignature, ScalarType,
-        ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ,
-        ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT,
+        AstEnvelope, BodyType, DirectCall, DirectCallSignature, Expression, ScalarCallSignature,
+        ScalarType, Statement, ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
+        ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::ordinary_validator::{
         decode_candidate, encode_candidate, CandidateScope, OWNER, TARGET,
@@ -66,9 +66,21 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
     let function = decode_candidate(scope, &wire, resolve).map_err(validation)?;
     let body: AstEnvelope = serde_json::from_value(function.canonical_body)?;
     let header = vir_prefix::header::project_header(&body.body).map_err(validation)?;
-    if header.layout_reference != sites[2] {
+    if header.layout.reference != sites[2] {
         return Err(validation(
             "ordinary header layout decision uses a different selected provider",
+        ));
+    }
+    if !matches!(
+        body.body.statements.get(vir_prefix::header::FIRST_STATE),
+        Some(Statement::Let {
+            ty: BodyType::Array { element, length: 256 },
+            initializer: Expression::ArrayLiteral { length: 256, .. },
+            ..
+        }) if **element == BodyType::Scalar(ScalarType::U8)
+    ) {
+        return Err(validation(
+            "ordinary validator state boundary changed shape",
         ));
     }
     let capacity = header.capacity;
@@ -87,7 +99,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         "call_sites": call_site_diagnostics(&sites),
         "providers": provider_diagnostics(package, &providers),
         "vir_prefix": {
-            "schema_version": 3,
+            "schema_version": 4,
             "status": "STRUCTURAL_PROJECTION",
             "extent": capacity.extent,
             "input": { "borrow_role": "shared", "element": "U8" },
@@ -110,9 +122,13 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
                 },
                 "arity_binding": header.arity_binding,
                 "count": header.count,
-                "residual_layout_reference": header.layout_reference,
             },
-            "first_unprojected_statement": format!("/body/statements/{}", vir_prefix::header::LAYOUT),
+            "layout": {
+                "after_header_guard": header.header_rejection,
+                "decision": header.layout,
+            },
+            "first_unprojected_statement": format!("/body/statements/{}", vir_prefix::header::FIRST_STATE),
+            "residual_kind": "fixed_array_state_initialization",
         }
     }))
 }
@@ -191,12 +207,12 @@ pub(in crate::frame_validator) fn check_controls(
     assert_eq!(diagnostic["vir_prefix"]["extent"]["reject_above"], i32::MAX);
     assert_eq!(
         diagnostic["vir_prefix"]["first_unprojected_statement"],
-        "/body/statements/15"
+        "/body/statements/16"
     );
     let prefix = &diagnostic["vir_prefix"];
     let calls = prefix["capacity_calls"].as_array().unwrap();
     assert_eq!(calls.len(), 2);
-    assert_eq!(prefix["schema_version"], 3);
+    assert_eq!(prefix["schema_version"], 4);
     for (index, call) in calls.iter().enumerate() {
         assert_eq!(call["statement"], 3 + index);
         assert_eq!(call["reference"]["impl_hash"], ACTIVE_BOOTSTRAP_CAPACITY);
@@ -219,10 +235,40 @@ pub(in crate::frame_validator) fn check_controls(
     let reads = header["reads"].as_array().unwrap();
     assert_eq!(reads.len(), 11);
     assert_eq!(header["entry_guards"].as_array().unwrap().len(), 3);
+    let layout = &prefix["layout"]["decision"];
     assert_eq!(
-        header["residual_layout_reference"]["impl_hash"],
+        layout["reference"]["impl_hash"],
         ACTIVE_BOOTSTRAP_FRAME_LAYOUT
     );
+    assert_eq!(
+        layout["reference"]["required_contract_hash"],
+        BOOTSTRAP_LENGTH_CONTRACT
+    );
+    assert_eq!(
+        layout["signature"]["argument_roles"],
+        json!(["shared", "value"])
+    );
+    assert_eq!(
+        layout["arguments"][0]["binding"],
+        prefix["extent"]["argument"]
+    );
+    assert_eq!(
+        layout["arguments"][1]["binding"],
+        header["count"]["result_binding"]
+    );
+    assert_eq!(layout["arguments"][1]["source"], "usize");
+    assert_eq!(layout["arguments"][1]["target"], "i32");
+    assert_eq!(layout["arguments"][1]["mode"], "proof");
+    assert_eq!(layout["call_path"], "/body/statements/15/condition/left");
+    assert_eq!(layout["rejection"]["comparison"], "not_equal");
+    assert_eq!(layout["rejection"]["expected_result"], 1);
+    assert_eq!(
+        layout["rejection"]["on_true_return"],
+        "/body/statements/15/then_branch/0"
+    );
+    assert_eq!(layout["rejection"]["returns"], false);
+    assert_eq!(layout["rejection"]["fallthrough"]["value"], false);
+    assert_eq!(prefix["residual_kind"], "fixed_array_state_initialization");
     assert_eq!(
         header["count"]["length_binding"],
         prefix["extent"]["length_binding"]

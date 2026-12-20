@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v4";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v5";
 const PROJECTION_GAP: &str =
     "the unified AST lowering does not support the slice_len node in this increment";
 
@@ -107,7 +107,7 @@ pub(super) fn check_staged(
                 package, providers
             ))
         || authoring_subject["vir_prefix"]["status"] != "STRUCTURAL_PROJECTION"
-        || authoring_subject["vir_prefix"]["schema_version"] != 3
+        || authoring_subject["vir_prefix"]["schema_version"] != 4
     {
         return Err(validation(
             "ordinary validator authoring gate changed and requires fresh policy review",

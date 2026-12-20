@@ -3640,6 +3640,15 @@ layout residual under record digest
 `e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f`.
 Both refuse the proposal with the original workspace and graph intact.
 
+The structural projection now includes the layout decision. It records
+the same shared slice, the record count's proof conversion from `USize`
+to `I32`, and the early `false` return on a layout result other than `1`.
+The existing conditional layout check consumes the same projected call
+and preserves its query identity. Blocked receipt
+`52e25d21adbdda1b6c8b16657546bb338d0f24f736b9d3f250cc8ed84e930c9e`
+records the first fixed-array state declaration at `/body/statements/16`
+as the next residual. Whole-body verification and publication remain open.
+
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
 current typed paths. Query

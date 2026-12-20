@@ -17,6 +17,7 @@ const REJECTION: usize = 12;
 const ARITY: usize = 13;
 const COUNT: usize = 14;
 pub const LAYOUT: usize = 15;
+pub const FIRST_STATE: usize = LAYOUT + 1;
 
 #[derive(Debug, Serialize)]
 pub struct HeaderPrefix {
@@ -26,7 +27,7 @@ pub struct HeaderPrefix {
     pub header_rejection: Branch,
     pub arity_binding: u32,
     pub count: Count,
-    pub layout_reference: DirectCall,
+    pub layout: LayoutDecision,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -54,7 +55,43 @@ pub struct Count {
     pub checked_divide: u64,
 }
 
-/// Inspect the exact header above the first layout decision. This records
+/// The typed operands of the exact layout call, in source order.
+#[derive(Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum LayoutArgument {
+    SharedInput {
+        binding: u32,
+    },
+    CountConversion {
+        binding: u32,
+        source: ScalarType,
+        target: ScalarType,
+        mode: ConversionMode,
+    },
+}
+
+#[derive(Debug, Serialize)]
+pub struct LayoutRejection {
+    pub condition: String,
+    pub comparison: Comparison,
+    pub expected_result: i32,
+    pub on_true_return: String,
+    pub returns: bool,
+    pub fallthrough: Branch,
+}
+
+/// Exact layout call structure. Call behavior and conversion safety belong
+/// to the independent provider and caller proofs.
+#[derive(Debug, Serialize)]
+pub struct LayoutDecision {
+    pub call_path: String,
+    pub reference: DirectCall,
+    pub signature: DirectCallSignature,
+    pub arguments: [LayoutArgument; 2],
+    pub rejection: LayoutRejection,
+}
+
+/// Inspect the exact header and its first layout decision. This records
 /// possible read occurrences and the source conditions on their evaluation.
 pub fn project_header(body: &ScalarBody) -> Result<HeaderPrefix> {
     use ScalarType::{Bool, Usize, U8};
@@ -141,7 +178,7 @@ pub fn project_header(body: &ScalarBody) -> Result<HeaderPrefix> {
         left: Box::new(left),
         right: Box::new(integer(Usize, divisor)),
     };
-    let layout_reference = layout_call(layout, input, count_id).ok_or_else(fail)?;
+    let layout = project_layout(layout, input, count_id).ok_or_else(fail)?;
     if *rejection != header_test
         || *count_expression
             != checked(
@@ -204,7 +241,7 @@ pub fn project_header(body: &ScalarBody) -> Result<HeaderPrefix> {
             checked_subtract: 4,
             checked_divide: 5,
         },
-        layout_reference,
+        layout,
     })
 }
 
@@ -219,8 +256,8 @@ fn typed_let(statement: &S, scalar: ScalarType) -> Result<(u32, &E)> {
     }
 }
 
-/// Check the layout decision's boundary and dependency. It remains residual.
-fn layout_call(statement: &S, input: u32, count: u32) -> Option<DirectCall> {
+/// Project the layout decision for the expected input and count bindings.
+pub fn project_layout(statement: &S, input: u32, count: u32) -> Option<LayoutDecision> {
     use ScalarType::{Usize, I32, U8};
     let E::Compare {
         operator: Comparison::NotEqual,
@@ -233,7 +270,7 @@ fn layout_call(statement: &S, input: u32, count: u32) -> Option<DirectCall> {
     let E::DirectCall {
         reference,
         signature:
-            DirectCallSignature::Borrowed {
+            signature @ DirectCallSignature::Borrowed {
                 parameters,
                 argument_roles,
                 result,
@@ -269,7 +306,32 @@ fn layout_call(statement: &S, input: u32, count: u32) -> Option<DirectCall> {
     {
         return None;
     }
-    Some(reference.clone())
+    let condition = path(LAYOUT, "condition");
+    Some(LayoutDecision {
+        call_path: path(LAYOUT, "condition/left"),
+        reference: reference.clone(),
+        signature: signature.clone(),
+        arguments: [
+            LayoutArgument::SharedInput { binding: input },
+            LayoutArgument::CountConversion {
+                binding: count,
+                source: Usize,
+                target: I32,
+                mode: ConversionMode::Proof,
+            },
+        ],
+        rejection: LayoutRejection {
+            condition: condition.clone(),
+            comparison: Comparison::NotEqual,
+            expected_result: 1,
+            on_true_return: path(LAYOUT, "then_branch/0"),
+            returns: false,
+            fallthrough: Branch {
+                condition,
+                value: false,
+            },
+        },
+    })
 }
 
 /// Walk the already matched expressions in language evaluation order.

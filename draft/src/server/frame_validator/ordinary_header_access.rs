@@ -49,7 +49,7 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
     };
     if minimum.reference != sites[0]
         || maximum.reference != sites[1]
-        || projected.layout_reference != sites[2]
+        || projected.layout.reference != sites[2]
     {
         return Err(validation("ordinary header uses different selected providers"));
     }
@@ -246,6 +246,50 @@ fn mutation_controls(
     };
     reference.required_contract_hash = "f".repeat(64);
     assert!(project_header(&wrong_layout).is_err());
+
+    fn layout_arguments(body: &mut ScalarBody) -> (&mut DirectCallSignature, &mut [E]) {
+        let S::If {
+            condition: E::Compare { left, .. },
+            ..
+        } = &mut body.statements[LAYOUT]
+        else {
+            panic!("expected layout decision");
+        };
+        let E::DirectCall { signature, arguments, .. } = left.as_mut() else {
+            panic!("expected the ordered borrowed layout call");
+        };
+        (signature, arguments)
+    }
+
+    let mut wrong_role = body.clone();
+    let (signature, _) = layout_arguments(&mut wrong_role);
+    let DirectCallSignature::Borrowed { argument_roles, .. } = signature else {
+        panic!("expected the shared layout input role");
+    };
+    argument_roles.swap(0, 1);
+    assert!(project_header(&wrong_role).is_err());
+
+    let mut wrong_order = body.clone();
+    layout_arguments(&mut wrong_order).1.swap(0, 1);
+    assert!(project_header(&wrong_order).is_err());
+
+    let mut wrong_length = body.clone();
+    let (_, arguments) = layout_arguments(&mut wrong_length);
+    let E::IntegerConversion { operand, .. } = &mut arguments[1] else {
+        panic!("expected a typed count conversion");
+    };
+    let saved = operand.clone();
+    **operand = E::Binding { id: header.length };
+    assert!(project_header(&wrong_length).is_err());
+
+    let E::IntegerConversion { operand, mode, .. } =
+        &mut layout_arguments(&mut wrong_length).1[1]
+    else {
+        panic!("expected a typed count conversion");
+    };
+    *operand = saved;
+    *mode = llmlang_spg::canonical_ast::ConversionMode::Runtime;
+    assert!(project_header(&wrong_length).is_err());
 
     // Retain the independent exact extent oracle even though the earlier
     // structural check now rejects this changed index.
