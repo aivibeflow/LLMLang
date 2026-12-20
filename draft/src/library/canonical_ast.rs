@@ -26,6 +26,7 @@ pub mod libc_io_archive;
 pub mod libc_descriptor_archive;
 pub mod libc_pthread_archive;
 pub mod raw_hello_archive;
+pub mod raw_echo_archive;
 pub mod argv_echo_archive;
 #[cfg(test)]
 mod fixed_abi_loan;
@@ -38,6 +39,7 @@ pub mod framing_stdout;
 pub mod framing_read_file;
 pub mod frame_validator;
 pub mod frame_validator_archive;
+pub mod byte_vector_source;
 pub mod renderer_header;
 pub mod shared_byte_match;
 mod capacity_pair;
@@ -182,6 +184,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         libc_pthread_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == raw_hello_archive::KIND {
         raw_hello_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == raw_echo_archive::KIND {
+        raw_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == argv_echo_archive::KIND {
         argv_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {

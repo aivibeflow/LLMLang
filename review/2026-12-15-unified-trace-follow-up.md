@@ -163,3 +163,26 @@ changed transitive context at the same VersionHash and the final U142
 audit remain open. [Graph validation](../draft/src/library/graph.rs)
 · [Archive controls](../draft/src/server/libc_pthread_archive_comparison.rs)
 · [Dispatcher check](../draft/src/server/bootstrap_scoped_command_projector.rs)
+
+## Shared renderer projections and archived raw echo
+
+An independent source trace followed ADR-074 U-FN-1, U-FN-2 and U-FN-9
+from the [typed header](../draft/src/library/canonical_ast/renderer_header.rs),
+[ordered byte match](../draft/src/library/canonical_ast/shared_byte_match.rs)
+and [vector operand projection](../draft/src/library/canonical_ast/byte_vector_source.rs)
+into the [server authoring adapter](../draft/src/server/callable_source.rs).
+The header evaluates the helper and arity operands once in source order
+on the non-read branch. Match checks each byte pattern before its guard
+and preserves the early empty return on a miss. Vector lowering retains
+exact interface and signature requirements, argument roles and complete
+array views. Focused checks compare normalized bodies and reject changed
+patterns, mutability and pins. The full guarded comparison body reproduces
+its BodyHash through named rendering and reparsing. Ordinary recovery of
+the complete renderer from its persisted publication remains open.
+
+The [raw echo archive comparison](../draft/src/server/raw_echo_archive_comparison.rs)
+replays the original source and compiled Linux body under the exact
+historical dependencies. The [record guard](../draft/src/library/spg.rs)
+refuses this comparison form at storage and before insertion in either
+the [local or linked graph](../draft/src/library/graph.rs). The focused
+test exercises all three paths. The final U141 and U142 reviews remain open.

@@ -548,10 +548,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c8f95a13b27c521c5db17cdedce586f5fbceffa0a391cd601b00d0d302bb2627",
       "impl_hash": "2041ac164feb55abbaff921fd3b427acab01797bf8b0b1d3ad0114a0e1844465",
       "package": "examples/0004-syscall-echo",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "aa99e2b7b018fcf5d187e40e616b6f98961157e4aa0f5757b36236a843254eb4",

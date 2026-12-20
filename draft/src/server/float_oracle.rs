@@ -5578,6 +5578,8 @@ mod published_rows_tests {
                     .expect("published hosted stdout entry under its archived Linux pins"),
                 "examples/0002-echo" => crate::argv_echo_archive_comparison::compare(&package)
                     .expect("archived raw argument echo through the owned stdout closure"),
+                "examples/0004-syscall-echo" => crate::raw_echo_archive_comparison::compare(&package)
+                    .expect("archived Linux raw echo and its exact read, write and diagnostic closure"),
                 "examples/0009-syscall-hello-world" => crate::raw_hello_archive_comparison::compare(&package)
                     .expect("archived Linux raw hello entry and write closure"),
                 "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)

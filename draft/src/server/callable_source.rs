@@ -505,6 +505,27 @@ struct Lower<'a> {
     callable_effects: bool,
 }
 
+impl canonical::byte_vector_source::Context for Lower<'_> {
+    type Error = super::ServerError;
+
+    fn binding_name(&self, path: &syn::ExprPath) -> Result<String> {
+        self.binding_path(path)
+    }
+
+    fn binding(&self, name: &str) -> Option<(&BodyType, bool)> {
+        self.slot(name).map(|slot| (&slot.ty, slot.mutable))
+    }
+
+    fn expression(&mut self, value: &Expr) -> Result<(AuthoredExpression, BodyType)> {
+        self.expr(value)
+    }
+
+    fn byte_array(&mut self, value: &ExprArray) -> Result<AuthoredExpression> {
+        self.array_literal(value, Some(&BodyType::Scalar(ScalarType::U8)))
+            .map(|(value, _)| value)
+    }
+}
+
 impl Lower<'_> {
     fn slot(&self, name: &str) -> Option<&Slot> {
         self.slots.iter().rev().find_map(|scope| scope.get(name))
@@ -755,22 +776,9 @@ impl Lower<'_> {
                         }
                         let (mut value, _) = self.expr(expr)?;
                         if self.bootstrap_comparison {
-                            if let AuthoredExpression::PackageCall { reference, arguments, .. } = &mut value {
-                                if let [AuthoredExpression::Name(_), fragment] = arguments.as_mut_slice() {
-                                    if reference.qualified_interface == "stdlib.extend_from_slice"
-                                        && matches!(fragment, AuthoredExpression::ArrayLiteral { elements } if elements.len() == 3)
-                                    {
-                                        // Evaluate the fragment once before lending its full extent to the append.
-                                        let name = format!("$frame_fragment_{position}");
-                                        let view = full_local_byte_array_view(name.clone(), 3);
-                                        statements.push(AuthoredStatement::Let {
-                                            name,
-                                            ty: BodyType::Array { element: Box::new(BodyType::Scalar(ScalarType::U8)), length: 3 },
-                                            initializer: std::mem::replace(fragment, view),
-                                        });
-                                    }
-                                }
-                            }
+                            statements.extend(canonical::byte_vector_source::materialize_discarded_fragment(
+                                &mut value, position,
+                            ));
                         }
                         statements.push(AuthoredStatement::Discard(value));
                     }
@@ -2295,93 +2303,14 @@ impl Lower<'_> {
     fn byte_vector_call(
         &mut self, call: &ExprCall, reference: &canonical::PackageCall,
     ) -> Result<(AuthoredExpression, BodyType)> {
-        let signature = canonical::PackageCallSignature::byte_vector(reference).map_err(validation)?;
-        let canonical::PackageCallSignature::Specialized { parameters, argument_roles, result, .. } =
-            &signature else { return Err(validation("missing byte vector specialization")) };
-        if call.args.len() != parameters.len() {
-            return Err(diagnostic(call.span(), "byte vector argument count mismatch"));
-        }
-        let mut arguments = Vec::new();
-        for ((argument, parameter), role) in call.args.iter().zip(parameters).zip(argument_roles) {
-            let argument = unparenthesized(argument);
-            if self.bootstrap_comparison && *role == ArgumentRole::Value
-                && reference.qualified_interface == "stdlib.push_value"
-                && matches!(argument, Expr::Lit(literal) if literal.attrs.is_empty())
-            {
-                let (value, ty) = self.expr(argument)?;
-                if ty != *parameter {
-                    return Err(diagnostic(argument.span(), "expected a U8 value for push_value"));
-                }
-                arguments.push(value);
-                continue;
-            }
-            if *role == ArgumentRole::Shared {
-                if let Some(bytes) = shared_byte_string(argument) {
-                    arguments.push(AuthoredExpression::ByteString(bytes));
-                    continue;
-                }
-                if let Expr::Reference(view) = argument {
-                    if self.bootstrap_comparison && reference.qualified_interface == "stdlib.extend_from_slice"
-                        && view.attrs.is_empty() && view.mutability.is_none()
-                    {
-                        if let Expr::Array(array) = unparenthesized(&view.expr) {
-                            if !matches!(array.elems.len(), 3 | 5) {
-                                return Err(diagnostic(argument.span(), "expected a complete three- or five-byte frame fragment"));
-                            }
-                            let (expression, _) = self.array_literal(array, Some(&BodyType::Scalar(ScalarType::U8)))?;
-                            arguments.push(expression);
-                            continue;
-                        }
-                        if let Expr::Path(path) = unparenthesized(&view.expr) {
-                            let name = self.binding_path(path)?;
-                            if let Some(BodyType::Array { element, length }) =
-                                self.slot(&name).map(|slot| &slot.ty)
-                            {
-                                if **element != BodyType::Scalar(ScalarType::U8) {
-                                    return Err(diagnostic(argument.span(), "expected a fixed byte array"));
-                                }
-                                // The local supplies the full extent without evaluating a source bound.
-                                arguments.push(full_local_byte_array_view(name, *length));
-                                continue;
-                            }
-                        }
-                    }
-                }
-            }
-            if self.bootstrap_comparison && *role == ArgumentRole::Shared
-                && reference.qualified_interface == "stdlib.extend_from_slice"
-                && matches!(argument, Expr::Reference(view)
-                    if view.attrs.is_empty() && view.mutability.is_none()
-                    && matches!(unparenthesized(&view.expr), Expr::Index(index)
-                        if matches!(unparenthesized(&index.expr), Expr::Path(_))
-                        && matches!(unparenthesized(&index.index), Expr::Range(range)
-                            if range.end.is_some()
-                                || range.start.as_ref().is_some_and(|start| matches!(unparenthesized(start), Expr::Path(_))))))
-            {
-                let (view, ty) = self.expr(argument)?;
-                if ty != *parameter {
-                    return Err(diagnostic(argument.span(), "expected a shared byte range"));
-                }
-                arguments.push(view);
-                continue;
-            }
-            let Expr::Path(path) = argument else {
-                return Err(diagnostic(argument.span(), format!(
-                    "{} requires a binding or complete shared byte string", reference.qualified_interface)));
-            };
-            let name = self.binding_path(path)?;
-            let slot = self.slot(&name).ok_or_else(|| diagnostic(argument.span(), "unbound byte vector input"))?;
-            if !role_compatible(parameter, &slot.ty, *role)
-                || (*role == ArgumentRole::Shared && slot.ty != *parameter)
-                || (*role == ArgumentRole::Exclusive && (!slot.mutable
-                    || !matches!(slot.ty, BodyType::Owner { borrow: OwnerBorrow::Owned, .. })))
-            {
-                return Err(diagnostic(argument.span(), "expected a shared byte slice or mutable owned vector"));
-            }
-            arguments.push(AuthoredExpression::Name(name));
-        }
-        let result = result.clone();
-        Ok((AuthoredExpression::PackageCall { reference: reference.clone(), signature, arguments }, result))
+        use canonical::byte_vector_source::{project, ProjectionError};
+        project(
+            call, reference, self.bootstrap_comparison, unparenthesized, shared_byte_string, self,
+        ).map_err(|error| match error {
+            ProjectionError::Model(error) => validation(error),
+            ProjectionError::Source { span, message } => diagnostic(span, message),
+            ProjectionError::Context(error) => error,
+        })
     }
 
     /// One resolved interface call: the same-package qualified call
@@ -3421,16 +3350,6 @@ fn bootstrap_i32_return_literal(expression: &Expr) -> Option<String> {
 /// to the shared argument role. Preserve all other range boundaries.
 fn full_shared_view(expr: &Expr) -> Option<&Expr> {
     complete_slice_view(expr, false)
-}
-
-/// Lend a fixed local byte array without evaluating a source range bound.
-fn full_local_byte_array_view(name: String, length: u64) -> AuthoredExpression {
-    let bound = |value| Box::new(AuthoredExpression::Integer { ty: ScalarType::Usize, value });
-    AuthoredExpression::RangeSlice {
-        base: Box::new(AuthoredExpression::Name(name)),
-        start: bound("0".into()),
-        end: Some(bound(length.to_string())),
-    }
 }
 
 fn complete_slice_view(expr: &Expr, exclusive: bool) -> Option<&Expr> {

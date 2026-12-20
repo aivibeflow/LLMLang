@@ -643,7 +643,7 @@ fn comparison_only(signature: &str, body: &Value, refusal: &str) -> Result<()> {
     require_archive_refusal(signature, body, refusal)
 }
 
-/// Check that a recognized libc comparison body cannot enter unified storage or either graph.
+/// Check that a recognized archive comparison body cannot enter unified storage or either graph.
 pub(super) fn require_archive_refusal(signature: &str, body: &Value, refusal: &str) -> Result<()> {
     let mut package = Package::empty(llmlang_spg::Manifest {
         language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
@@ -672,7 +672,7 @@ pub(super) fn require_archive_refusal(signature: &str, body: &Value, refusal: &s
         llmlang_spg::Graph::from_linked_package(&package, Some(OWNER)).map(|_| ()),
     ] {
         if !result.is_err_and(|error| error.to_string().contains(refusal)) {
-            return Err(validation("archived libc comparison reached storage or graph admission"));
+            return Err(validation("archived comparison reached storage or graph admission"));
         }
     }
     Ok(())
