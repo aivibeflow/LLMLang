@@ -120,6 +120,13 @@ pub(super) fn check_staged(
             != json!(ordinary_vir_preflight::provider_diagnostics(
                 package, providers
             ))
+        || authoring_subject["whole_body_boundary"]["projection"] != json!({
+            "status": "REFUSED",
+            "code": projection.code,
+            "message": projection.message,
+            "source": llmlang_spg::canonical_ast::verification_ir::ENTRY_LENGTH_SOURCE,
+        })
+        || authoring_subject["whole_body_boundary"]["storage"]["status"] != "REFUSED"
         || authoring_subject["vir_prefix"]["status"] != "STRUCTURAL_PROJECTION"
         || authoring_subject["vir_prefix"]["schema_version"] != 5
     {

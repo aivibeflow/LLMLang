@@ -3810,6 +3810,52 @@ conditional query is
 Ordinary whole-body admission still requires complete VIR and VCG
 correspondence over the remaining transitions.
 
+The [ordinary MCP boundary replay](draft/build/server/tests/bootstrap_ordinary_validator_boundary_e2e.py)
+reopens the exact Linux named candidate and probes the ordinary
+reference lowering and publication record codec. Full-body projection
+refuses `slice_len(input)` at `/body/statements/0/initializer`. The
+publication codec separately classifies borrowed direct calls and byte
+sequence comparisons as comparison-only. The local entry-length term
+and header obligations still apply to their own claims. Whole-body
+projection and storage admission require separate evidence.
+
+The next verification obligation is to carry the original shared U8
+parameter and its `USize` length into the whole-body VIR and connect
+that term to all subsequent control edges. Closure requires ordered
+short-circuit reads, the exact borrowed layout and reader calls,
+initialization and mutation of both fixed arrays, preservation and
+decrease for both loops, ordered dispatch including declined guards,
+and the final Boolean outcome. Use the existing named correspondence,
+control, and native receipts on the same body and provider selection.
+Publication requires the complete chain of obligations and correspondence.
+
+The portable re-pinned body `5fea4848…` still returns the whole-body
+verification refusal. The named Linux candidate has ImplHash
+`5534422dc4fc447b61e081b87a6bd5ca230683d5b72977663e695602c36a616a`,
+BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
+`e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f`.
+The [whole-body comparison test](draft/src/server/callable_source.rs)
+replayed seven accepted and eleven rejected frames at O0 and O3 under
+the exact four providers. It retained blocked receipt
+`9d3b9e60bf5ea0201065c537b85f38a2c499c95f28032e086b7a38bf3bca7a07`.
+
+Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
+agreed on all five proposals. The checked portable source and the Linux
+named source both returned the whole-body refusal. The stale signed
+reader pin, changed ordinal guard and portable submission of the
+Linux candidate also refused. Each attempt preserved the workspace
+revision and raw tables. Subsequent verification and commit selected
+the original 26 rows, and O0/O3 builds retained the original export
+closure and generated-source digest.
+
+Use the retained first-block and [validator-provider](draft/build/server/tests/bootstrap_first_block_validator_leaves_e2e.py)
+archives to reproduce the ordinary MCP replay.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_ordinary_validator_boundary_e2e.py \
+  "$daemon" "$first_block" --leaves "$validator_leaves"
+```
+
 For the earlier checked-block body `5fea4848…`, the
 [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
 binds query

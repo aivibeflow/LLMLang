@@ -47,8 +47,8 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         &ordinary_call_inventory::expected_sites(),
     )?;
     let resolve = |reference: &_| resolve(package, &providers, reference);
-    let signature_hash = package
-        .clone()
+    let mut fixture = package.clone();
+    let signature_hash = fixture
         .stage_function_signature(&signature.typed)
         .map_err(validation)?;
     let (_, wire) =
@@ -57,6 +57,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
     // matches every call against the resolved declarations and exact pins.
     let function = decode_candidate(scope, &wire, resolve).map_err(validation)?;
     let sites = ordinary_call_inventory::reopened_calls(&function.canonical_body)?;
+    let admission = whole_body_boundary(&fixture, &function)?;
     let body: AstEnvelope = serde_json::from_value(function.canonical_body)?;
     let header = vir_prefix::header::project_header(&body.body).map_err(validation)?;
     if header.layout.reference != sites[2] {
@@ -112,6 +113,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         "canonical_record_digest": record_digest,
         "call_sites": call_site_diagnostics(&sites),
         "providers": provider_diagnostics(package, &providers),
+        "whole_body_boundary": admission,
         "vir_prefix": {
             "schema_version": 5,
             "status": "STRUCTURAL_PROJECTION",
@@ -155,6 +157,35 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
             "residual_kind": "fixed_array_state_initialization",
         }
     }))
+}
+
+/// Probe the ordinary projection and record codec in an isolated fixture.
+fn whole_body_boundary(
+    fixture: &Package,
+    function: &llmlang_spg::semantic_identity::SemanticFunction,
+) -> Result<Value> {
+    let row = function.to_row().map_err(validation)?;
+    let projection = match crate::unified_source::reference_ir(fixture, &row) {
+        Err(error) => {
+            let source = (error.code == "ValidationFailed"
+                && error.message == "the unified AST lowering does not support the slice_len node in this increment")
+                .then_some(llmlang_spg::canonical_ast::verification_ir::ENTRY_LENGTH_SOURCE);
+            json!({
+                "status": "REFUSED",
+                "code": error.code,
+                "message": error.message,
+                "source": source,
+            })
+        }
+        Ok(_) => json!({"status": "PROJECTED"}),
+    };
+    let storage = match llmlang_spg::unified_record_proto_json(
+        &fixture.manifest, "functions", &function.impl_hash, &row,
+    ) {
+        Err(error) => json!({"status": "REFUSED", "message": error.to_string()}),
+        Ok(_) => json!({"status": "ENCODED"}),
+    };
+    Ok(json!({"projection": projection, "storage": storage}))
 }
 
 /// Identify the canonical named record used for the structural diagnostic.
