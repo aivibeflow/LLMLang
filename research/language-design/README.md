@@ -3,6 +3,9 @@
 - [Owned provider rebinding](RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact receiver invariants, retained call pins and new provider-induced ordered state changes.
 - [Pinned Toolchain Agent Workflow](RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
 - [T11 Sealed Expiry Preflight](RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
+- [CPU serving route preflight](RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+- [Pinned role trial](RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
+- [T12 sealed recovery preflight](RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
 - [T10 sealed basket preflight](RT-01/RT-01-T10-SEALED-BASKET.md) exercises ten ordered-basket changes against independently specified pricing, stock and replay behavior.
 - [T09 sealed journal preflight](RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten retry and rollover variants against an independent journal and an exact historical pricing and stock route.
 - [T08 sealed order preflight](RT-01/RT-01-T08-SEALED-ORDER.md) checks ten changed lifecycle policies over fresh and mixed terminal histories against an independent stock and exact quote model.

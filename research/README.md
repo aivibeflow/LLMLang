@@ -94,6 +94,18 @@ The [authored structural caller replay](toolchain-and-collaboration/RT-24/RT-24-
 
 The [X64 ExecSpec cold-input preflight](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact generated release inputs and records the selected cold-session boundary.
 
+The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+
+The [pinned role trial](language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
+
+The [reproducible linked edit](toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md) checks original Rust deliverables and split debugging identities after a consumed contract edit.
+
+The [T12 sealed recovery preflight](language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
+
+The [ordinary caller omission study](toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md) checks exact graph, selected export and entry identities under controlled omitted operations.
+
+The [ordinary state-certificate revision study](formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md) checks exact evidence and typed query relationships across independent runs and workspace revisions.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

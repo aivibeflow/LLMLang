@@ -1,0 +1,302 @@
+{
+  "controls": {
+    "lowering": {
+      "body": "violates",
+      "changed": 3893,
+      "domain_inclusion_control": [
+        [
+          "add",
+          -128
+        ]
+      ],
+      "failure_prefix_control": {
+        "initial": 127,
+        "offered": [
+          [
+            "emit",
+            1
+          ]
+        ],
+        "offered_observation": [
+          "Ok",
+          127,
+          [
+            [
+              1,
+              127
+            ]
+          ]
+        ],
+        "original": [
+          [
+            "emit",
+            1
+          ],
+          [
+            "add",
+            1
+          ],
+          [
+            "add",
+            -1
+          ]
+        ],
+        "original_observation": [
+          "Overflow",
+          null,
+          [
+            [
+              1,
+              127
+            ]
+          ]
+        ]
+      },
+      "legal_unfused_output": [
+        [
+          "add",
+          1
+        ],
+        [
+          "add",
+          2
+        ]
+      ],
+      "observations": 102400,
+      "programs": 400,
+      "trace_permutation_control": {
+        "initial": 4,
+        "original": [
+          "Ok",
+          4,
+          [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        ],
+        "reordered": [
+          "Ok",
+          4,
+          [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    "pricing": {
+      "body": "conforms",
+      "direct": 80002,
+      "quote": 80040,
+      "tie": {
+        "gross": 1200,
+        "member": true
+      }
+    }
+  },
+  "roles": {
+    "T56": {
+      "author": {
+        "fields": 13,
+        "fields_correct": 2,
+        "full_rules": 0,
+        "observed": {
+          "P1": {
+            "domain": false,
+            "effects": true,
+            "helper": false
+          },
+          "P2": {
+            "member cap": false,
+            "member divisor": false,
+            "offer": false,
+            "store threshold": true
+          },
+          "P3": {
+            "positive tie": false,
+            "strict win": false,
+            "zero label": false
+          },
+          "P4": {
+            "cross call tie": false,
+            "gross": false,
+            "net": false
+          }
+        },
+        "rules": 4,
+        "uncertain_fields": 6
+      },
+      "body_answer": {
+        "faulty body": "rebate",
+        "public verdict": "unsure"
+      },
+      "body_joint_correct": false,
+      "body_verdict_correct": false,
+      "faulty_body_correct": false,
+      "native_forwards": 665,
+      "peak_prefix": 207,
+      "selected_tokens": 34
+    },
+    "T57": {
+      "auditor": {
+        "clauses": 4,
+        "clean": 4,
+        "clean_abstentions": 4,
+        "correct_clean": 0,
+        "correct_defect_type": 0,
+        "defect_abstentions": 0,
+        "defective": 0,
+        "detected_defects": 0,
+        "false_alarms": 0,
+        "missed_defects": 0,
+        "observed": {
+          "C1": "unsure",
+          "C2": "unsure",
+          "C3": "unsure",
+          "C4": "unsure"
+        }
+      },
+      "body_answer": {
+        "faulty body": "rebate",
+        "public verdict": "unsure"
+      },
+      "body_joint_correct": false,
+      "body_verdict_correct": false,
+      "faulty_body_correct": false,
+      "native_forwards": 778,
+      "peak_prefix": 207,
+      "selected_tokens": 12
+    },
+    "T60": {
+      "author": {
+        "fields": 13,
+        "fields_correct": 4,
+        "full_rules": 0,
+        "observed": {
+          "R1": {
+            "emit tags": false,
+            "max length": false,
+            "min operand": false
+          },
+          "R2": {
+            "failure prefix": true,
+            "overflow": false,
+            "trace": false
+          },
+          "R3": {
+            "effects": false,
+            "length": true,
+            "termination": true,
+            "zero add": false
+          },
+          "R4": {
+            "comparison": false,
+            "encoding": true,
+            "initial": false
+          }
+        },
+        "rules": 4,
+        "uncertain_fields": 5
+      },
+      "body_answer": {
+        "faulty body": "unsure",
+        "public verdict": "unsure"
+      },
+      "body_joint_correct": false,
+      "body_verdict_correct": false,
+      "faulty_body_correct": false,
+      "native_forwards": 569,
+      "peak_prefix": 151,
+      "selected_tokens": 32
+    },
+    "T61": {
+      "auditor": {
+        "clauses": 5,
+        "clean": 1,
+        "clean_abstentions": 1,
+        "correct_clean": 0,
+        "correct_defect_type": 0,
+        "defect_abstentions": 4,
+        "defective": 4,
+        "detected_defects": 0,
+        "false_alarms": 0,
+        "missed_defects": 4,
+        "observed": {
+          "C1": "unsure",
+          "C2": "unsure",
+          "C3": "unsure",
+          "C4": "unsure",
+          "C5": "unsure"
+        }
+      },
+      "body_answer": {
+        "faulty body": "unsure",
+        "public verdict": "unsure"
+      },
+      "body_joint_correct": false,
+      "body_verdict_correct": false,
+      "faulty_body_correct": false,
+      "native_forwards": 707,
+      "peak_prefix": 151,
+      "selected_tokens": 14
+    }
+  },
+  "timing": {
+    "37": {
+      "T56": {
+        "cpu_ns": 14584569114,
+        "native_forward_ns": 12752417904,
+        "wall_ns": 14634121933
+      },
+      "T57": {
+        "cpu_ns": 16463421809,
+        "native_forward_ns": 14849774814,
+        "wall_ns": 16473001551
+      },
+      "T60": {
+        "cpu_ns": 12276212297,
+        "native_forward_ns": 10754593155,
+        "wall_ns": 12287785364
+      },
+      "T61": {
+        "cpu_ns": 14459038234,
+        "native_forward_ns": 13157929043,
+        "wall_ns": 14501219535
+      }
+    },
+    "91": {
+      "T56": {
+        "cpu_ns": 14984569730,
+        "native_forward_ns": 12962190845,
+        "wall_ns": 15104263191
+      },
+      "T57": {
+        "cpu_ns": 16139575447,
+        "native_forward_ns": 14753776397,
+        "wall_ns": 16255429741
+      },
+      "T60": {
+        "cpu_ns": 12734979216,
+        "native_forward_ns": 11102974815,
+        "wall_ns": 12852014846
+      },
+      "T61": {
+        "cpu_ns": 14482419370,
+        "native_forward_ns": 13297430715,
+        "wall_ns": 14575425752
+      }
+    }
+  }
+}

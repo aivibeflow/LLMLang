@@ -1,0 +1,5 @@
+{
+  "observed": "The fresh B-only draft and edited B had byte-identical current selected typed query and source witness, while verification-context and obligation IDs differed. The edit retained A in the authored package.",
+  "followup": "Author fresh B with the same unselected A implementation and both structure bindings, without prior proof history. Compare the exact current B role against edited B and retain the B-only fresh scope as a separate positive discriminator.",
+  "falsifier": "A matched authored roster still changes the selected scope or solver result, or the B-only ID discrepancy is hidden by only comparing the solver query."
+}

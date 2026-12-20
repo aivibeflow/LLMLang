@@ -1,0 +1,25 @@
+{
+  "author": {
+    "T56": [
+      {"id":"P1","rule":"P1","fields":{"helper":["independent","quote reachable","unsure"],"domain":["full","reduced","unsure"],"effects":["none","allowed","unsure"]}},
+      {"id":"P2","rule":"P2","fields":{"store threshold":["999","1000","1001","unsure"],"member divisor":["10","12","15","unsure"],"member cap":["100","250","500","unsure"],"offer":["larger","smaller","both","unsure"]}},
+      {"id":"P3","rule":"P3","fields":{"zero label":["None","Store","Member","unsure"],"strict win":["winner","either","unsure"],"positive tie":["Store only","Member only","either","unsure"]}},
+      {"id":"P4","rule":"P4","fields":{"gross":["unit times count","unit plus count","unsure"],"net":["gross minus rebate","gross plus rebate","unsure"],"cross call tie":["free","fixed","unsure"]}}
+    ],
+    "T60": [
+      {"id":"R1","rule":"R1","fields":{"min operand":["-128","-127","-126","unsure"],"max length":["5","6","7","unsure"],"emit tags":["0 or 1","1 or 2","unsure"]}},
+      {"id":"R2","rule":"R2","fields":{"overflow":["stop","wrap","ignore","unsure"],"trace":["ordered with repeats","unordered","unique","unsure"],"failure prefix":["retain","discard","unsure"]}},
+      {"id":"R3","rule":"R3","fields":{"effects":["none","allowed","unsure"],"length":["no longer","exact same","unlimited","unsure"],"zero add":["forbidden","allowed","unsure"],"termination":["deterministic","optional","unsure"]}},
+      {"id":"R4","rule":"R4","fields":{"initial":["every","one","unsure"],"comparison":["complete observation","only values","only success","unsure"],"encoding":["any matching","fixed rewrite","unsure"]}}
+    ]
+  },
+  "auditor": {
+    "T57": [{"id":"C1","rule":"P1"},{"id":"C2","rule":"P2"},{"id":"C3","rule":"P3"},{"id":"C4","rule":"P4"}],
+    "T61": [{"id":"C1","rule":"R1"},{"id":"C2","rule":"R3"},{"id":"C3","rule":"R4"},{"id":"C4","rule":"R2"},{"id":"C5","rule":"R4"}]
+  },
+  "body": {
+    "pricing":{"rules":["P3"],"source":[4,11],"fields":{"public verdict":["conforms","violates","unsure"],"faulty body":["none","rebate","unsure"]}},
+    "lowering":{"rules":["R4"],"source":[29,35],"fields":{"public verdict":["conforms","violates","unsure"],"faulty body":["none","lower","unsure"]}}
+  },
+  "audit_disposition":["aligned","too weak","too strict","unsure"]
+}

@@ -335,7 +335,8 @@
         "r1": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
         "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md",
-        "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md"
+        "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md",
+        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md"
       },
       "criteria": [
         {
@@ -353,7 +354,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -438,7 +440,8 @@
         "r73": "research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md",
         "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md",
         "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
-        "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md"
+        "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
+        "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md"
       },
       "criteria": [
         {
@@ -528,7 +531,8 @@
             "r73",
             "r74",
             "r75",
-            "r76"
+            "r76",
+            "r77"
           ]
         },
         {
@@ -547,7 +551,8 @@
             "r73",
             "r74",
             "r75",
-            "r76"
+            "r76",
+            "r77"
           ]
         }
       ]
@@ -791,7 +796,8 @@
         "r9": "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md",
         "r10": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
         "r11": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
-        "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md"
+        "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
+        "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md"
       },
       "criteria": [
         {
@@ -838,7 +844,8 @@
           "evidence": [
             "r7",
             "r11",
-            "r12"
+            "r12",
+            "r13"
           ]
         }
       ]

@@ -1,0 +1,6 @@
+{
+  "phase": "Amendment before successful acquisition",
+  "observation": "Both initial seed runs reached the pinned checkpoint's 256-position assertion within the T56 subprocess. Both returned empty categorical evidence, and no role submission or score was inspected.",
+  "adjustment": "Keep the exact frozen roles, rule and clause rosters, judge and original model. Narrow the body views to the complete rebate logic and adjacent-add logic respectively. Use short typed field headers. Before inference on each window check all possible allowed completions fit within 250 native tokenizer positions. Both published seed runs use this identical corrected protocol.",
+  "interpretation": "The author and auditor body judgement covers the shown behavior windows and does not infer whole-program review from a source excerpt."
+}

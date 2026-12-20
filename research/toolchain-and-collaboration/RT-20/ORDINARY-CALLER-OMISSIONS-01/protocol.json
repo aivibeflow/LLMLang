@@ -1,0 +1,42 @@
+{
+  "id": "ORDINARY-CALLER-OMISSIONS-01",
+  "criterion": "verified-caller-migration/c4",
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources": {
+    "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/run.py": "a024eba3063f5438a34c19a1b6a3b82bc1ff116c",
+    "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json": "19ad75f31a423876c330d2198bfdffa26e4fd7d9",
+    "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/run.py": "e0807167dd6923ac316d04e5d595902796fd713a",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0"
+  },
+  "question": "Which single-action omissions are observable in ordinary typed direct-caller migration before mutation and publication, and which leave a valid package with a different selected interface or entry point from the complete authoring intent?",
+  "two_body_cohorts": [
+    37,
+    91
+  ],
+  "canonical_inputs": "Use the exact earlier base 37 or 91 and requested provider 38 or 92 from pinned canonicalBody records. No new function source templates are authored.",
+  "action_order": [
+    "set_version",
+    "put_contract",
+    "put_function_provider",
+    "put_function_caller",
+    "put_interface",
+    "bind",
+    "set_entry_point"
+  ],
+  "scope": "For each exact authored cohort establish one verified published base, then repeat complete candidate and all seven single-action omission cases in isolated fresh catalogs opened from that base. Observe normal HTTP Toolchain apply, explicit verification, and commit decisions, with exact stale revision control for every accepted edit. Record Git only as separately authorized fixture publication following a successful native commit, using independent Git object observations. Every case archives existing original and new typed graph/selection identities separately from author-intent equality.",
+  "hypotheses": [
+    "Leaving out a producer referenced by a later operation refuses before catalog state mutation.",
+    "Leaving out a version change can differ at publication even when all typed calls verify, because the old version already names the published base.",
+    "Selection omissions can leave structurally valid ordinary artifacts that differ in retained entry point or public binding. Check whether each omission actually does so; no requirement is supplied to the normal tool to approve an exact Git tree or to invoke a CIP checker."
+  ],
+  "falsifiers": [
+    "A refusal writes a saved revision, receipt, changed source selection, artifact, or Git generation when that operation is expected to refuse before mutation.",
+    "Complete candidate refuses, or its reported typed edge and provisionally selected identities disagree with exact exported Git objects and canonical bodies.",
+    "An omitted action report claims an approved complete plan or a coordinated Git commit without any maintained input representing it."
+  ],
+  "oracle": "Derive expected constant results from the two pinned JSON body pairs. Reconstruct exact selected main provider and required contract from ordinary call graph and independent Git package, function, interface, binding and verification rows. Compare SQLite state with API revision and actual Git state. Compare full reference and every published omission on the scoped binding and entry projections without treating proof status as approval.",
+  "limit": "One direct typed call shape, one supported persistence path, one authorized requester. Full plan-aware mutation, policy authorization and native exact Git publication remain open."
+}

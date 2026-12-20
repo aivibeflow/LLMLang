@@ -114,7 +114,12 @@ def public_release(directory):
     directory.mkdir(parents=True, exist_ok=True)
     context = ssl.create_default_context()
     def read(path, headers=None):
-        with urlopen(Request(PUBLIC_ORIGIN + path, headers=headers or {}), context=context, timeout=20) as response:
+        forwarded = dict(headers or {})
+        authorization = forwarded.pop("Authorization", None)
+        request = Request(PUBLIC_ORIGIN + path, headers=forwarded)
+        if authorization is not None:
+            request.add_unredirected_header("Authorization", authorization)
+        with urlopen(request, context=context, timeout=20) as response:
             data = response.read(1 << 20)
             assert len(data) < (1 << 20)
             return data, response.headers

@@ -1012,7 +1012,8 @@
         "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md",
         "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md",
         "r5": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md",
-        "r6": "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md"
+        "r6": "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md",
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md"
       },
       "criteria": [
         {
@@ -1048,7 +1049,8 @@
           "test": "Compare cache reuse and parallel execution with fresh isolated runs under stale-context and race controls. Report coverage, disagreements, false admissions, costs and evidence levels against independent expectations.",
           "status": "open",
           "evidence": [
-            "r4"
+            "r4",
+            "r7"
           ]
         }
       ]

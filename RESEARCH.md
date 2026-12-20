@@ -3757,6 +3757,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
+  - [RT-01 — CPU route preflight for matched SGLang and vLLM serving](research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md)
 - **corpus-reconciliation** (partial) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
   - [RT-00 changed-role inventory queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md)
   - [RT-00 verification archive routes and receipt boundaries](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md)
@@ -4207,6 +4208,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 parallel reuse of raw SMT models across typed revision changes](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md)
   - [RT-33 typed workspace recovery after a native solver resource limit](research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md)
   - [RT-33 — Typed verification under an ordinary MCP cancellation notice](research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md)
+  - [Ordinary checked state evidence across an optimistic revision cut](research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
@@ -4230,6 +4232,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Downstream Rust consumers of unequal incremental archives](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md)
   - [RT-11 rustc metadata views after a consumed contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md)
   - [Native invalidation after a consumed Rust crate changes](research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md)
+  - [Exact linked delivery across a consumed crate edit](research/toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4479,6 +4482,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
   - [RT-01 — Public contract-only role transport and evaluator preflight](research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md)
   - [Score T58 and T59 against a transactional ledger reference](research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md)
+  - [RT-01 pinned local author and auditor work on frozen pricing and lowering](research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)
@@ -4556,6 +4560,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T09 sealed preflight for five journal changes](research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md)
   - [T10 sealed preflight for five basket changes](research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md)
   - [T11 sealed preflight for logical expiry changes](research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md)
+  - [T12 sealed preflight for durable recovery changes](research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4611,6 +4616,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-20 — Migrate a bound receiver after a provider starts blocking](research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md)
   - [Verified caller revisions at the ordinary Toolchain commit boundary](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md)
   - [On-demand bound receiver effects after ordinary caller repair](research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md)
+  - [Ordinary caller migration with single omitted operations](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
