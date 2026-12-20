@@ -41,17 +41,17 @@ def prefix(case):
 
 
 @sgl.function
-def independent(state, text, tail, schema):
-    state += text
-    state += tail
-    state += sgl.gen("final", max_tokens=CAP, temperature=0.0, json_schema=schema)
+def independent(s, text, tail, schema):
+    s += text
+    s += tail
+    s += sgl.gen("final", max_tokens=CAP, temperature=0.0, json_schema=schema)
 
 
 @sgl.function
-def forked(state, text, tails, schema):
-    state += text
-    assert state.text() == text
-    branches = state.fork(len(tails))
+def forked(s, text, tails, schema):
+    s += text
+    assert s.text() == text
+    branches = s.fork(len(tails))
     for branch, tail in zip(branches, tails, strict=True):
         branch += tail
         branch += sgl.gen("final", max_tokens=CAP, temperature=0.0, json_schema=schema)
@@ -160,7 +160,7 @@ def measure(active, backend, roster, certified, seed, development):
         case_id = case["id"]
         outcomes = {}
         text = prefix(case)
-        tails = [cue + "\n" + FINAL for cue in (CUES[:1] if development else CUES)]
+        tails = [cue + "\n" + FINAL for cue in CUES]
         prompts = [text + tail for tail in tails]
         arms = [("independent", "schema"), ("fork", "schema")] if development else ARMS[index:] + ARMS[:index]
         if seed == 91:
@@ -206,6 +206,8 @@ def main():
     root = Path(sgl.__file__).parent
     assert all(fingerprint(root / path) == identity for path, identity in manifest["frontend"].items())
     assert lc.__version__ == "0.3.19"
+    libs = Path(lc.__file__).parent / "lib"
+    assert all(fingerprint(libs / name) == identity for name, identity in manifest["native_library"].items())
     if not args.development:
         gate = json.loads(args.gate.read_bytes())
         assert gate["development"] and gate["positive"]
@@ -215,7 +217,7 @@ def main():
     vocab = lc.llama_model_get_vocab(model._model.model)
     grammar = lc.LlamaGrammar.from_json_schema(SCHEMA, verbose=False)
     cases = [P["development"]] if args.development else P["heldout"]
-    cues = CUES[:1] if args.development else CUES
+    cues = CUES
     certified = {case["id"]: [fit(model, vocab, grammar, case["id"], prefix(case) + cue + "\n" + FINAL)
                               for cue in cues] for case in cases}
     controls = {case["id"]: oracle.controls(case["id"]) for case in cases}
