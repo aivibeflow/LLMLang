@@ -13,7 +13,7 @@ REGISTERED="fc19903ebe88c67ea114fd501403d6ee9ecb60e3"
 def main():
     p=json.loads((HERE/"protocol.json").read_bytes())
     e=json.loads(Path(sys.argv[1]).read_bytes())
-    runtime=json.loads((HERE/"runtime.json").read_bytes())
+    runtime=json.loads((Path(sys.argv[2]) if len(sys.argv)>2 else HERE/"runtime.json").read_bytes())
     assert e["registration"]==REGISTERED
     assert runtime["eos_id"]==2 and runtime["model_sha256"]==p["model"]["sha256"]
     assert runtime["server_source"]==p["runner"]["commit"]
