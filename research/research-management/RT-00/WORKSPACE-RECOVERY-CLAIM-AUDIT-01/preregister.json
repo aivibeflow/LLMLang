@@ -1,0 +1,111 @@
+{
+  "study": "corpus-claim-evidence",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "experiment": "WORKSPACE-RECOVERY-CLAIM-AUDIT-01",
+  "baseline": "696c0a627d794b880b86c4d693e190baf183d789",
+  "cohort": [
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md",
+      "blob": "83bcd9848a8534a6058e09b864d2443df80d5fd2"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md",
+      "blob": "40abfcf846111ff6e6edf7b63f9dc7306f08448b"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-EXTERNAL-RECEIPT-RECOVERY-2026-11-25.md",
+      "blob": "fe9620daf0b629606d142dc9c0a39b6141e4ab0e"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-MULTIREF-TRANSACTION-RECOVERY-2026-11-25.md",
+      "blob": "2dd9ad124833cfbb25fe55dd9aac817c8856255a"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-MUTABLE-LOG-RECOVERY-2026-11-25.md",
+      "blob": "e9d6b6ac39c2bc101ec11b289288c3f38565c6a2"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md",
+      "blob": "0790386a77fe81be708305c824854d1ef6291407"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md",
+      "blob": "ee9a05458bb9fdffde691494807be3f2899aafc6"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md",
+      "blob": "d86aaae5183ac8fc9178743e1000b259af777608"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md",
+      "blob": "ee94ce5d88718e46c8b8966f80747cce330e96f3"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-CALL-IDENTITY-RECONCILIATION-2026-11-25.md",
+      "blob": "4d14453f0615cd667de8d551c0fd8415806326a9"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md",
+      "blob": "660d290df3e6dbe3ef541b1a9f54f0d1608e10d4"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md",
+      "blob": "13fd6fcefbea5494476a528b4926c62cc4b4b23d"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-CONSUMER-FORK-IDENTITY-2026-11-25.md",
+      "blob": "6602abdad73c60ff2f8a9cb95a1d541f3c851a94"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-EXACT-TREE-ACCEPTANCE-2026-11-25.md",
+      "blob": "da4a38729b46bafa6160907ee43079b8ab4a0b31"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-CLEAN-CLONE-CLI-2026-11-25.md",
+      "blob": "1cae2572526ea24d9968275c62d112b910de01e1"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-COMMIT-TREE-SEMANTIC-ROOT-MAPPING-2026-11-25.md",
+      "blob": "fce1a550e4f9c29d41efb7c5ebec29f5949a8561"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+      "blob": "61d05214a4d419d82dcb3da12712e9647d7107aa"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md",
+      "blob": "587555d9628d3d71fb5002d87c66f236878e68fe"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md",
+      "blob": "02681aa4f5ecf4c1a1e932f1d1a6c8f464c788fe"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-PARTIAL-SPARSE-RECONSTRUCTION-2026-11-25.md",
+      "blob": "a1951f245ec28730f39ecbb9126ae7c6f4ea227b"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md",
+      "blob": "a01918b6ef16ae74a5f78a2b99a411d0be025aad"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-TEXTUAL-SPG-CLEAN-CLONE-2026-11-25.md",
+      "blob": "b9ebadbafd0e000788975136ca000d365a6befc9"
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-TREE-BOUND-CIP-PUBLICATION.md",
+      "blob": "5a57efec74a68fa2895ad9450c6459b091fdc6a6"
+    }
+  ],
+  "selection": "Fixed named cross-topic stratum: attempt authority, pending recovery, exact Git/semantic projections, immutable identity and clean restart. Neither only warned reports nor all RT-19/20/24 reports are implied. Comparison uses distinct cross-topic claims; prior RT-20 ordinary call migration audits and prior merged-tree scenario replays are excluded from new observations.",
+  "rule": "For each material group bind exact baseline blob and passage, proposed or measured evidence class, outcome, limitation, falsifier and affected design or registry. Compare archive rows with cross-lane identity equations or exact oracles without rerunning the producer code; independently recalculate stage counts where raw observations exist. Fresh replay only from exact public inputs when the selected environment permits it; label unavailable archived routes open, and refuse claims not supported by raw archive scope. Do not construct exploit, modify permissions or examine organizer data.",
+  "controls": [
+    "Wrong source coordinate or receipt identity",
+    "Missing or duplicated scenario",
+    "Inconsistent split vs joint generation",
+    "Unsupported archived-to-fresh claim"
+  ]
+}
