@@ -22,6 +22,8 @@ SCHEMA = "llmlang-syscall-consumer-projection/v1"
 REVIEWED = "428b73d0c2b46799997cb7db8a3c866121fea9415be396cab50bbe92391ac2c0"
 REVIEWED_IDENTITIES = "fa3138c5eb777f8606cc59af32f21b6660677c2fac0a377d5eeac8dfbc05376e"
 REVIEWED_CLOSURE = "f9c52490f326c0907f88d359b000abee719abc903ea7aa1140338f936b0bcacf"
+LSEEK_IMPLEMENTATION = "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263"
+LSEEK_RULE = "b22cda916723b411f8b67158826d5bd7b80df85ef8bd942450c1e14acb122fc4"
 
 
 def digest(value, *, domain=None):
@@ -48,6 +50,10 @@ def canonical_identity(function, projection):
     if "kind" in projection:
         raise ValueError("the projection cannot override the adapter kind")
     envelope = {"encoding_version": 1, "body": {"kind": "syscall_adapter", **projection}}
+    return semantic_identity(function, envelope)
+
+
+def semantic_identity(function, envelope):
     body_hash = digest(envelope, domain="llmlang-semantic-ast/v1")
     implementation = {
         "function_signature_hash": function["functionSignatureHash"],
@@ -198,7 +204,8 @@ def check_version(version, projection):
         raise ValueError(f"candidate syscall VersionHash mismatch, expected {expected}")
 
 
-def call_obligation(manifest, caller, caller_contract, callee, callee_contract, binding, interface):
+def call_obligation(manifest, caller, caller_contract, callee, callee_contract, binding, interface,
+                    *, provider_inputs_hash=None):
     """Reconstruct the two ADR-029 hashes, including the selected binding's own scope."""
     context = {
         "language_version": manifest["language_version"],
@@ -211,6 +218,8 @@ def call_obligation(manifest, caller, caller_contract, callee, callee_contract, 
             "interface": interface,
         },
     }
+    if provider_inputs_hash is not None:
+        context["binding"]["provider_inputs_hash"] = provider_inputs_hash
     row = {
         "kind": "call_compatibility", "caller_impl_hash": caller, "callee_impl_hash": callee,
         "caller_required_contract_hash": interface["required_contract_hash"],
@@ -488,15 +497,142 @@ def check_descriptor_review(packet, report, registry, manifest, signatures):
     return catalog["wrappers"]
 
 
+def lseek_review(report):
+    """Derive a separate registry candidate from the checked historical lseek row."""
+    syscall_package = PACKAGES / "syscalls"
+    manifest = read(syscall_package / "manifest.json")
+    registry = load_registry()
+    entry = registry["wrappers"][LSEEK_IMPLEMENTATION]
+    historical = next(row for row in read(syscall_package / "functions.json")
+                      if row["implHash"] == LSEEK_IMPLEMENTATION)
+    old_signature = "(fd: U32, offset: I64, whence: U32) -> AbiResult"
+    old_rule = next(row for row in read(syscall_package / "contract_rules.json")
+                    if row["ruleHash"] == LSEEK_RULE)
+    if (entry["state"], entry["syscall"], entry["number"], entry["effects"]) != (
+        "recorded", "lseek", 8, ["change_file_offset"]
+    ) or entry["outcome"] != {
+        "kind": "value_range", "min_success": -(1 << 63), "max_success": (1 << 63) - 1,
+        "meaning": "file_offset", "can_fail": True,
+    } or registry["assumptions"] != ["native_linux_x86_64", "no_return_interposition"]:
+        raise ValueError("wrong historical lseek Linux scope, outcome range or shared file-offset effect")
+    if old_rule["predicate"]["syscallBoundary"]["implementationHash"] != LSEEK_IMPLEMENTATION:
+        raise ValueError("historical lseek rule selects a different wrapper")
+    signatures = unique((row["functionSignatureHash"], row["functionSignatureContent"])
+                        for row in read(syscall_package / "function_signatures.json"))
+    if (signatures[historical["functionSignatureHash"]], historical["canonicalBody"], historical["arch"],
+            historical["os"]) != (old_signature, "{\n    builtin::syscall(8, fd, offset, whence)\n}",
+                                  "x86_64", "linux"):
+        raise ValueError("wrong historical lseek source, prototype or target")
+    contract = function_contract(manifest, [])
+    if contract != historical["providedContractHash"] or contract != entry["provided_contract_hash"]:
+        raise ValueError("wrong historical lseek provided contract")
+
+    builtin_manifest = read(PACKAGES / "builtin" / "manifest.json")
+    if builtin_manifest["dependencies"] != {}:
+        raise ValueError("archived builtin has unexpected dependencies")
+    primitive = read(ROOT / "draft/src/server/primitive_contracts.json")["contracts"][entry["primitive_implementation_hash"]]
+    if (primitive["primitive"], primitive["provided_contract_hash"]) != ("builtin__syscall", contract):
+        raise ValueError("wrong primitive registration for lseek")
+    primitive = dict(primitive, result="I64")
+    reference = "sha256:" + digest({
+        "schema": "llmlang-linux-syscall-i64/v1", "primitive": "builtin__syscall", "entry": primitive,
+    }, domain="llmlang-primitive-contract/v1")
+    raw_parameters = ["number", *(f"arg{i}" for i in range(6))]
+    raw_signature = f"({', '.join(f'{name}: USize' for name in raw_parameters)}) -> I64"
+    raw_signature_hash = active_signature_hash(builtin_manifest, raw_signature)
+    raw = {"encoding_version": 1, "body": {
+        "parameters": ["usize"] * 7, "result": "i64", "statements": [{"kind": "return", "value": {
+            "kind": "primitive_call", "reference": reference, "result": "i64",
+            "arguments": [{"kind": "binding", "id": i} for i in range(7)],
+        }}],
+    }}
+    builtin = semantic_identity(dict(historical, functionSignatureHash=raw_signature_hash), raw)
+    version = report["provider_version"]
+    if builtin["impl_hash"] != report["selected_implementations"]["builtin.syscall"]:
+        raise ValueError("active lseek primitive differs from the checked provider closure")
+    interface = {
+        "name": "builtin.syscall", "version_hash": version,
+        "interface_hash": interface_hash("builtin.syscall", contract, raw_signature_hash),
+        "required_contract_hash": contract,
+    }
+    call = {"package_slot": "builtin", "qualified_interface": interface["name"],
+            "required_interface_hash": interface["interface_hash"], "required_contract_hash": contract,
+            "function_signature_hash": raw_signature_hash}
+    projection = {
+        "call": call, "number_operand": 8, "transfer": {"kind": "return"},
+        "words": [{"kind": "integer", "parameter": i, "source": ty}
+                  for i, ty in enumerate(("u32", "i64", "u32"))] + [{"kind": "zero"}] * 3,
+    }
+    if report["rows"][LSEEK_IMPLEMENTATION]["projection"] != projection:
+        raise ValueError("lseek projection differs from the precise descriptor, signed offset, whence or padding")
+    legacy = report["canonical_identities"][LSEEK_IMPLEMENTATION]
+    original_edge, = (row for row in read(syscall_package / "verification_obligations.json")
+                      if row["callerImplHash"] == LSEEK_IMPLEMENTATION and row["kind"] == "call_compatibility")
+    replayed_edge, = (row for row in report["provider_closure"]["obligations"].values()
+                      if row["caller_impl_hash"] == legacy["impl_hash"])
+
+    signature = old_signature.removesuffix("AbiResult") + "I64"
+    signature_hash = active_signature_hash(manifest, signature)
+    function = dict(historical, functionSignatureHash=signature_hash)
+    comparison = canonical_identity(function, projection)
+    literal = lambda value: {"kind": "integer", "ty": "usize", "value": value}
+    ordinary = {"encoding_version": 1, "body": {
+        "parameters": ["u32", "i64", "u32"], "result": "i64", "statements": [{"kind": "return", "value": {
+            "kind": "package_call", "reference": call,
+            "signature": {"abi_operands": [{"kind": kind} for kind in (
+                "word", "zero_extend_u32", "word", "zero_extend_u32", "word", "word", "word",
+            )], "result": "i64"},
+            "arguments": [literal("8"), *({"kind": "binding", "id": i} for i in range(3)),
+                          literal("0"), literal("0"), literal("0")],
+        }}],
+    }}
+    ordinary_identity = semantic_identity(function, ordinary)
+    imports = {}
+    provider_inputs = digest(["llmlang-dependent-provider-inputs/v1", version, imports])
+    active_edge = call_obligation(manifest, ordinary_identity["impl_hash"], contract, builtin["impl_hash"],
+                                  contract, historical, interface, provider_inputs_hash=provider_inputs)
+    catalog = dict(registry, legacy_builtin_implementations={}, wrappers={
+        comparison["impl_hash"]: dict(entry, primitive_implementation_hash=builtin["impl_hash"]),
+    })
+    return {
+        "schema": "llmlang-linux-lseek-review/v1", "status": "candidate", "target": "linux-x86_64",
+        "historical": {"snapshot_id": report["package_snapshot"], "catalog": report["historical_catalog"],
+                       "source_implementation": LSEEK_IMPLEMENTATION, "signature": old_signature,
+                       "signature_hash": historical["functionSignatureHash"], "rule": old_rule,
+                       "primitive_obligation": original_edge, "replayed_primitive_obligation": replayed_edge},
+        "wrapper": {"signature": signature, "signature_hash": signature_hash, "provided_contract_hash": contract,
+                    "interface_hash": interface_hash("syscalls.lseek", contract, signature_hash),
+                    "comparison": {**comparison, "canonical_ast": {"encoding_version": 1,
+                                                                  "body": {"kind": "syscall_adapter", **projection}}},
+                    "ordinary": {**ordinary_identity, "canonical_ast": ordinary, "primitive_obligation": active_edge}},
+        "builtin": {**builtin, "version_hash": version, "imports": imports, "provider_inputs_hash": provider_inputs,
+                    "signature": raw_signature, "signature_hash": raw_signature_hash, "binding": interface,
+                    "primitive_reference": reference},
+        "candidate_catalog": {"status": "candidate", "digest": digest(catalog),
+                              "contract_rules": boundary_rows(manifest, catalog)},
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("--transfer-review", type=Path)
+    lseek = parser.add_mutually_exclusive_group()
+    lseek.add_argument("--lseek-review", type=Path, help="validate an exact lseek candidate packet")
+    lseek.add_argument("--write-lseek-review", type=Path, help="write the exact candidate packet to a new path")
     args = parser.parse_args()
     try:
         report = read(args.report)
         check(report)
         if args.transfer_review:
             check_transfer_review(read(args.transfer_review), report)
-    except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
+        if args.lseek_review or args.write_lseek_review:
+            candidate = lseek_review(report)
+            if args.lseek_review and read(args.lseek_review) != candidate:
+                raise ValueError("lseek candidate differs from checked scope, rule, ABI or provider closure")
+            if args.write_lseek_review:
+                with args.write_lseek_review.open("x", encoding="utf-8") as output:
+                    output.write(json.dumps(candidate, ensure_ascii=False, indent=4, sort_keys=True) + "\n")
+            print(f"Checked exact Linux lseek candidate catalog {candidate['candidate_catalog']['digest']}.")
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, StopIteration) as exc:
         parser.exit(1, f"Invalid syscall projection evidence — {exc}\n")
