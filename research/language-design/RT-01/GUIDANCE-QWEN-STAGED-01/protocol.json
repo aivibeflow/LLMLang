@@ -6,7 +6,7 @@
   "question": "Can a pinned local instruction-tuned model qualify both actual Guidance arms, and does splitting dependent generation change correct edits or cost after qualification?",
   "inputs": "Public developer qualification cases only at registration. No future evaluation inputs are authored or requested before qualification. The controlled comparison uses an explicitly scalar graph edit with approved operation and current revision, including independent operation/value/dependent-key and preserved-state verification.",
   "arms": {
-    "whole": "One Guidance select over the sorted legal terminal strings; each includes one legal operation-key/value mapping and either current or stale revision.",
+    "whole": "One Guidance select over the legal terminal strings in declared catalog order; each includes one legal operation-key/value mapping and either current or stale revision.",
     "staged": "Use Guidance select for operation, append the required key and literal separators, then Guidance select for value and revision using the retained exact Guidance interpreter state. Same legal terminal set. Both roles use identical raw ChatML prefix and cold native KV per route. No repair attempts in this experiment."
   },
   "gates": [
