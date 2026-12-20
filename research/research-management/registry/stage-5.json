@@ -164,11 +164,12 @@
     {
       "id": "firmware-target-replay",
       "goal": "Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md",
         "r2": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md",
-        "r3": "research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md"
+        "r3": "research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md",
+        "r4": "research/runtime-and-systems/RT-37/RT-37-ESP32-DMA-SDK-LINK.md"
       },
       "criteria": [
         {
@@ -190,10 +191,11 @@
         {
           "id": "c3",
           "test": "Supply a reproducible DMA case for each applicable board with the channel, buffer contents, transfer count, cache policy, calibration inputs and expected completion and readback observations. Include a control for premature buffer reuse.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

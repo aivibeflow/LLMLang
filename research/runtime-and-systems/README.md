@@ -31,6 +31,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-38 PC99 two-node startup](RT-38/RT-38-X64-PC99-SMP-STARTUP.md) matches the observed AP boot and lock instructions against the exact linked image.
 - [RT-38 PC99 proof launcher preflight](RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md) checks explicit target and environment selection for the pinned session launcher.
 - [RT-38 PC99 syscall return flags](RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md) checks exact saved and restored architectural state against independently decoded observations.
+- [PC99 singleton queue replay](RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md) checks the exact ready queue bank and selected TCB in each upstream image. Multiple ready threads and LLMLang source correspondence remain open.
 
 ## Studies
 
@@ -49,6 +50,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-37 DMA replay](RT-37/RT-37-MCU-DMA-REPLAY.md) supplies three board cases, checks buffer ownership on the host and verifies placement in both STM32 target ELFs.
 - [RT-37 cross-MCU pilot](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md) checks separate STM32 and ESP32 firmware paths against one independent C trace.
 - [RT-37 same-ELF calibration replay](RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md) checks the exact STM32 firmware gates and untouched buffers before DMA.
+- [RT-37 exact ESP32 DMA application link](RT-37/RT-37-ESP32-DMA-SDK-LINK.md) verifies the full SDK image and the 72-byte internal DRAM buffer under a reproducibly restored environment.
 - [RT-26 cancelled offload delivery](RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md) observes the native worker and waiter separately while the test provider holds a byte reservation.
 - [RT-37 MCU target manifests](RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md) pins STM32F103, STM32F407 and ESP32 research profiles and checks their ABI objects.
 - [RT-26 task-switch accounting](RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) separates runtime dispatch and suspension from logical owner and kernel switches.

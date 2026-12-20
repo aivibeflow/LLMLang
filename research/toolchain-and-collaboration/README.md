@@ -12,6 +12,7 @@
 
 - [RT-20 action review at publication](RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md) checks defensive refusal and ordinary Toolchain integration limits.
 - [RT-20 guarded caller split](RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md) checks independently derived call obligations for ordinary branch-specific migration.
+- [Projected-state caller replay](RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md) observes a rejected stale enclosing write cap, a newly checked state contract and unresolved call compatibility evidence.
 
 - [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
 - [RT-24 ordinary worktree mapping boundary](RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md) distinguishes exact package reimport from reauthoring and external Git alias edits.

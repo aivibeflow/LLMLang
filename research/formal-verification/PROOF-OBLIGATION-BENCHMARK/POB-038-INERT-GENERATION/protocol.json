@@ -1,0 +1,13 @@
+{
+  "experiment": "POB-038-INERT-GENERATION",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "benchmark": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-038.json",
+  "scope": "Check flag 0/1, handle and current generations 0..2, liveness 0/1. Only check=1 is admitted. The toy slot's value is its current generation and -1 marks absence. The inputs and outputs are inert integers, with no address or external resource.",
+  "bodies": "Reference nested guard; alternative compares the injective pair coordinate 3*live+generation; liveness-only mutation; extra value-only mutation with the exact correct admission guard but always returns 0 when admitted.",
+  "obligations": "O1 says admission iff live and equal generation; O2 says packed absence or current value matches the same exact rule. Full claims publish for both originals. Test both mutations under unchanged full claims. Liveness-only has a distinct truthful phase claim; value-only has a distinct truthful O1-only claim, so both can be tested through separately verified normal ABI exports without using a refused package.",
+  "predictions": "Per original variant, eighteen admitted and eighteen outside rows. Under both obligations reference and alternative pass the full finite domain. Liveness-only gives six in-domain false live admissions; value-only preserves admission but disagrees with two positive values. Ordinary strong negative publications refuse. Native all four bodies after truthful publication, 144 observations; exact capture and independent decode of submitted Boogie.",
+  "falsifiers": "Incorrect admitted or absent value, wrong scope, falsely accepted strong mutation, false membership in the generation pair on this domain, or mismatched ordinary source/goal/compiled finite outcome.",
+  "limits": "No pointer dereference, races, wrapping generations, runtime-allocated handles, ownership enforcement or trusted resource. Existing runtime dispatch generation is a separate mechanism. Do not infer a resource-authority result from the scalar checks."
+}

@@ -3900,6 +3900,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-036 — Strict binary64 special values through ordinary verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md)
   - [POB-030 majority and agreement for three exact voters](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md)
   - [POB-037 — Prepared and atomically published state after process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md)
+  - [POB-038 — The inert generation guard and its returned value](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4075,6 +4076,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Migration coverage of the eight managed required CI instances](research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md)
   - [RT-33 evidence strength of the mandatory independent libc I/O leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md)
   - [RT-33 managed verifier discovery on the retained independent libc route](research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md)
+  - [RT-33 mandatory I/O movable-fiber errno leaf](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
@@ -4111,6 +4113,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 checked nonnegative combinations of bound rational inequalities](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
   - [RT-33 exact guard binding for two ordered array writes](research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md)
+  - [RT-33 — Ordinary first-byte verification with arrays and bit-vectors](research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md)
 - **smt-32-37-integration** (partial) — Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)
@@ -4193,10 +4196,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
-- **firmware-target-replay** (partial) — Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.
+- **firmware-target-replay** (completed) — Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.
   - [RT-37 GPIO, timer and UART pilot across three MCU profiles](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md)
   - [RT-37 DMA replay cases for three MCU boards](research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md)
   - [RT-37 calibration applicability for the exact STM32 DMA images in Renode](research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md)
+  - [Exact ESP32 SDK link and DMA buffer placement](research/runtime-and-systems/RT-37/RT-37-ESP32-DMA-SDK-LINK.md)
 - **direct-and-normalized-lowering** (completed) — Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.
   - [RT-09 — Native comparison of direct SPG lowering and ordered IR](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md)
 - **bidirectional-translation** (completed) — Identify which importer and exporter guarantees survive a round trip through another language.
@@ -4215,6 +4219,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 32-bit atomic handoff on native Linux and shared-memory Wasm](research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md)
   - [RT-13 shared-slot atomic handoff on AArch64 Linux](research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md)
   - [RT-13 shared-slot atomic handoff on RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md)
+  - [RT-13 cooperative cancellation and fallible cleanup on native and hosted Wasm](research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4258,6 +4263,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
   - [RT-38 — Queue-head decision after ready-priority selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md)
   - [RT-38 — Compose ready priority and queue-head selection](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md)
+  - [RT-38 actual singleton queue and TCB state during PC99 Yield](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
@@ -4425,6 +4431,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-20. Exact completion across SQLite, Git and filesystem export](research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md)
   - [RT-20 — Planned action coverage at the Git publication boundary](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md)
   - [RT-20 — Exact native caller split across a runtime guard](research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md)
+  - [RT-20 — Migrate an exact caller with a projected state update](research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.

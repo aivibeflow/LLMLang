@@ -728,7 +728,8 @@
         "r5": "research/toolchain-and-collaboration/RT-20/RT-20-EXACT-TREE-ACCEPTANCE-2026-11-25.md",
         "r6": "research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md",
         "r7": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md",
-        "r8": "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md"
+        "r8": "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md",
+        "r9": "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md"
       },
       "criteria": [
         {
@@ -762,7 +763,8 @@
           "test": "Independently recompute contract and hash propagation, including dynamic targets. Require applicable compatibility evidence at each call site and map every output and edge change to executed actions and satisfied prerequisites.",
           "status": "open",
           "evidence": [
-            "r8"
+            "r8",
+            "r9"
           ]
         },
         {

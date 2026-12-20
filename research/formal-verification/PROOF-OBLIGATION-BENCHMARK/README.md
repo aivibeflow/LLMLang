@@ -11,6 +11,7 @@ The [POB-025 index replay](POB025-GUARDED-INDEX.md) checks admitted slice access
 The [POB-036 strict F64 replay](POB-036-STRICT-F64.md) compares identity, two bitcasts and arithmetic on seven special values.
 
 The [POB-037 commit marker](POB-037-COMMIT-MARKER.md) compares committed and prepared observations across exact SQLite restart cuts.
+The [POB-038 inert-generation replay](POB-038-INERT-GENERATION.md) compares full and weakened contracts against all 36 pairs of numeric descriptor states.
 
 The [POB-030 quorum replay](POB030-QUORUM-AGREEMENT.md) compares exact majority and agreement scope across all 64 three-voter mask pairs.
 

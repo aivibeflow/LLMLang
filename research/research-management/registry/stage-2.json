@@ -648,7 +648,8 @@
         "r6": "research/formal-verification/RT-33/RT-33-VCG-SCALAR-COLD-IMPORT.md",
         "r7": "research/formal-verification/RT-33/RT-33-VCG-MANAGED-CI-COVERAGE.md",
         "r8": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md",
-        "r9": "research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md"
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md"
       },
       "criteria": [
         {
@@ -684,7 +685,8 @@
           "test": "Independently review coverage and evidence strength against the mandatory legacy workloads.",
           "status": "open",
           "evidence": [
-            "r8"
+            "r8",
+            "r10"
           ]
         },
         {
@@ -895,7 +897,8 @@
         "r3": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-INTERVALS.md",
         "r4": "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md",
         "r5": "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md",
-        "r6": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md"
+        "r6": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md",
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md"
       },
       "criteria": [
         {
@@ -928,13 +931,17 @@
           "id": "c3",
           "test": "Define coverage and independently check procedures, models, proof rules and refusal cases for the remaining Boolean, numeric, equality, array, datatype, sequence and quantified profiles.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         },
         {
           "id": "c4",
           "test": "Validate shared equalities and consistency of combined models. Prevent unsupported or undecided combinations from satisfying a required obligation.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         }
       ]
     },

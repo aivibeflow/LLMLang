@@ -63,6 +63,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Exact DIMACS and LRAT resource boundaries](RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md) check three pairs of otherwise valid traces at and just above the profile limits.
 - [Restricted verifier discovery on independent libc](RT-33/RT-33-VCG-INDEPENDENT-IO-DISCOVERY.md) compares publication, scoped assumptions and native behavior for one retained leaf across paired tool discovery environments.
 - [Mandatory independent libc I/O](RT-33/RT-33-VCG-MANDATORY-INDEPENDENT-IO.md) replays one retained verification workload and separates executable observations from proof assumptions.
+- [Mandatory movable errno replay](RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md) checks the retained optimized and unoptimized execution and locates the dependency on checked libc under restricted discovery.
 - [Native typed LRAT trace](RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md) checks the complete compact typed path at O0 and O3 with an independent interpreter and a separate Lean theorem.
 - [F64 native bridge](RT-33/RT-33-F64-NATIVE-BRIDGE.md) verifies the typed F64 path through an unsigned C ABI and compares every selected raw value at O0 and O3.
 - [Shipped scalar verdict reuse](RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md) checks generation, procedure reuse and fresh proof search across spelling, body and verifier-image changes.
@@ -92,6 +93,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Two-Boolean DPLL reference](RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md) checks exhaustive tiny formulas and node limits against a truth-table oracle and separate local step lemmas.
 - [Typed SMT command profile](RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md) matches two scoped command round trips with pinned solvers and an independent finite oracle.
 - [Compiled affine checker](RT-33/RT-33-SMT-AFFINE-NATIVE.md) checks the exact typed fixture against native and kernel execution.
+- [First-byte combination replay](RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md) checks independent finite outcomes and the exact mixed-sort query and keeps unsupported evidence unresolved.
 - [Zip Boolean certificate](RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md) checks the exact ordinary source, valuation evidence and cold import recheck.
 - [Alethe writer limit](RT-33/RT-33-ALETHE-WRITER-LIMIT.md) checks exact certificate sizes, portable evidence and cold solver fallback.
 - [Affine checker clean rollback](RT-33/RT-33-SMT-AFFINE-ROLLBACK.md) checks selected build inputs, incompatible module refusal and exact independent proof replay.
