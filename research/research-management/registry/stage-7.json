@@ -297,7 +297,8 @@
         "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md",
         "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md",
         "r10": "research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md",
-        "r11": "research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md"
+        "r11": "research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md",
+        "r12": "research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -322,7 +323,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         },
         {
@@ -334,7 +336,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]

@@ -1,0 +1,14 @@
+{
+ "criterion":"contract-corpus-routing/c3",
+ "experiment":"POB006-LOCAL-ABSTRACT-OWNER-01",
+ "baseline":"848245533bd2979ae7fc65f5af3157510a13f7b8",
+ "server_build_revision":"f19868791f96dbc7644676b61c80bc19450e851b",
+ "draft_tree":"42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea",
+ "server_sha256":"9d43db56c7d7cab26b16f5c63183799f74292b3e02b3c7014c6de099c548bc13",
+ "z3_sha256":"1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+ "boogie_launcher_sha256":"fd0bf1524a9509324035bd625f7753274cd7d3886a70dab6ef1d76c3e379d8e2",
+ "scope":"New named user-package Token, pure unprivileged in-memory abstraction only. No FFI, handles, kernel/device effects, files or unsafe code, no original native/process rerun. Both independently specified normal and early failure branch require exactly one retirement of the acquired distinct abstract owner before return; return code alone cannot distinguish them. The original O1 additionally relates the whole fixed resource and event roster. The diagnostic role is ordinary structure_cleanup (stock generator's declared analysis subject), never a hand-specified fake lifecycle proof.",
+ "positives":"Scalar no-record preserving both return outcomes should verify/commit with actual Boogie request. Same owner body without a cleanup declaration is a structure-typing control: it cannot have a structure_cleanup subject. It may be unsupported as a separate scalar/constructor shape; that outcome must not be confused with the cleanup-specific diagnostic.",
+ "paired_controls":"Identical normal/early branching Token initializer and the exact same behavioral result contract. Only the matching named associated cleanup body changes from live=0 to live=1; no lifecycle claim is recorded as proven based on comparison arithmetic. Each should author, bind ordinary cleanup declaration and exact disposer separately, report unsupported structure_cleanup from the ordinary behavioral planner, and refuse required commit. Track adjacent return-proof roles and direct backend wires separately. No program/native execution. Capture actual zero/no answer with known healthy tools, preserve missing or changed role as falsification rather than silence.",
+ "stop":"No substitute for real source cleanup generated theorem. Never say runtime verified. If stock source is identical and exact new bounded case does not receive the necessary role proof, no original POB-006 replay or workaround. Retain independent hypothetical pre/post condition only; report smallest stock implementation prerequisite and leave O1/c3 open."
+}

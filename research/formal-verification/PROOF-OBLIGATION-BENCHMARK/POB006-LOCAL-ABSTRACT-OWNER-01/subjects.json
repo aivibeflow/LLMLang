@@ -1,0 +1,11 @@
+{
+ "package":"pob006_token",
+ "edition":"2.5.8.1.1",
+ "impl_name":"exercise",
+ "signature":"(failure: I64) -> I64",
+ "rules":[{"kind":"requires","predicate":"0 <= failure <= 1"},{"kind":"ensures","predicate":"result == 7"}],
+ "scalar":"{ if failure == 1i64 { return 7i64; } return 7i64; }",
+ "owner":"{ let token = record::pob006_token::Token { live: 1i64 }; if failure == 1i64 { return 7i64; } return 7i64; }",
+ "retire":"{ self.live = 0i64; }",
+ "keep_live":"{ self.live = 1i64; }"
+}

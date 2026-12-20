@@ -1,0 +1,60 @@
+{
+  "actual_model_forward_calls": 0,
+  "grammar_shape_controls": {
+    "arbitrary-printable-punctuation": {
+      "native_accepts": true,
+      "status": "as-preregistered",
+      "token_positions": 16
+    },
+    "empty-body-value": {
+      "native_accepts": false,
+      "status": "as-preregistered",
+      "token_positions": 5
+    },
+    "missing-case-value": {
+      "native_accepts": false,
+      "status": "as-preregistered",
+      "token_positions": 14
+    },
+    "multiple-arbitrary-cases": {
+      "native_accepts": true,
+      "status": "as-preregistered",
+      "token_positions": 14
+    },
+    "only-body": {
+      "native_accepts": false,
+      "status": "as-preregistered",
+      "token_positions": 2
+    },
+    "only-case": {
+      "native_accepts": false,
+      "status": "as-preregistered",
+      "token_positions": 11
+    },
+    "truncated-case": {
+      "native_accepts": false,
+      "status": "as-preregistered",
+      "token_positions": 13
+    },
+    "wrong-allowed-id-and-wrong-value": {
+      "native_accepts": true,
+      "status": "as-preregistered",
+      "token_positions": 18
+    },
+    "wrong-author-value-and-unknown-case": {
+      "native_accepts": true,
+      "status": "as-preregistered",
+      "token_positions": 21
+    },
+    "wrong-numeric-policy": {
+      "native_accepts": true,
+      "status": "as-preregistered",
+      "token_positions": 25
+    }
+  },
+  "known_answer_tokens_including_stop": {
+    "balance-release-refusal-marker": 65,
+    "balance-release-success-marker": 98,
+    "echo-release-tilde-separator": 89
+  }
+}

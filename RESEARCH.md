@@ -3994,6 +3994,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Fresh ordinary Toolchain run for the three open c3 obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md)
   - [POB-028 O1 — ordinary detached-record result and frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md)
   - [POB-025 — isolate the ordinary typed record-result signature gate](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md)
+  - [POB-006 — ordinary cleanup subject for one user-defined abstract owner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4547,6 +4548,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 actual source-readback placement in a bounded edit workflow](research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md)
   - [RT-01 public calculator: text authoring route qualification](research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md)
   - [RT-01 context for ordinary two-unit changes on existing CLI projects](research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md)
+  - [RT-01 neutral record grammar before public release edits](research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)

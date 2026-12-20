@@ -363,7 +363,8 @@
         "r57": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md",
         "r58": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md",
         "r59": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md",
-        "r60": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md"
+        "r60": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md",
+        "r61": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md"
       },
       "criteria": [
         {
@@ -448,7 +449,8 @@
             "r57",
             "r58",
             "r59",
-            "r60"
+            "r60",
+            "r61"
           ]
         },
         {
