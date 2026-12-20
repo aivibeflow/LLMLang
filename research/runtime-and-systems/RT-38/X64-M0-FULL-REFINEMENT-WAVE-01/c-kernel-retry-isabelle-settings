@@ -1,0 +1,3 @@
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+export PATH="/workspace/scratch/x64-m0-full-refinement-wave/python-venv/bin:/workspace/scratch/x64-m0-full-refinement-wave/native-tools/usr/bin:$PATH"

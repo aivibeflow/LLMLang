@@ -1,8 +1,9 @@
 # RT-38 strict release-pinned PC99 replay checkpoint
 
 **Criterion** `x64-m0-upstream-refinement/c3` remains open. The complete
-strict replay has completed AInvs, BaseRefine, and Refine.
-The bounded Poly/ML recovery finished Refine and continued to ExecSpec. [Protocol at
+strict replay has completed through Refine, standalone ExecSpec,
+Simpl-VCG and CParser. C input generation has passed and CKernel
+is building. [Protocol at
 1413dd321938d2116d93df7d56411e91563ae61e](https://github.com/aivibeflow/LLMLang/blob/1413dd321938d2116d93df7d56411e91563ae61e/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
 
 The exact seL4 17.0.0 l4v and kernel trees were used on a disposable
@@ -155,3 +156,38 @@ transition into `ArchCSpace_R`. These counters sample one interval
 and give no overall proof or garbage collection time estimate.
 [Raw Poly/ML counters](refine-polyml-counters-with-dir.csv) ·
 [Read-only sampler](sample-polyml-stats.sh)
+
+
+## Executable specification and C input completed
+
+The same heap-capped run finished standalone `ExecSpec` in
+616 seconds, `Simpl-VCG` in 167 seconds, and `CParser` after generating
+the three StrictC grammar files with MLton. The third launcher passed
+11 of 16 tests before `c-kernel` stopped in C prerequisite generation.
+The host did not have xmllint, and `isabelle env` selected a Python
+interpreter outside the task virtual environment that lacked Jinja2.
+The launcher cancelled or blocked the four downstream proof
+regression tests. No new cgroup OOM event was recorded.
+[Third attempt receipt](attempt-03/receipt.json) ·
+[Third attempt JUnit](attempt-03/junit.xml) ·
+[StrictC generated inputs](cparser-generated-digests.log)
+
+The fourth launcher kept the same strict and heap settings. Task-local
+xmllint and the restored interpreter path passed the actual upstream
+syscall XML schema control under `isabelle env`. The launcher read
+back the hashes of the six local heaps from preceding successful
+builds and passed the `c-kernel` target without waiting for another
+proof rebuild.
+[Tool correction and control](c-kernel-remedy.log) ·
+[Inherited heap check](c-kernel-retry-inherited-heaps.log)
+
+The generated PC99 C translation unit is byte-identical to the raw
+preprocessor output. Its 800,158-byte normalization has the prior
+CSpec input audit's exact SHA-256. This normalization substitutes only
+the two sandbox roots in preprocessor line markers. The upstream UMM
+type file now exists and its raw length and digest are retained.
+`CKernel` is building at this checkpoint. CSpec, CBaseRefine, CRefine
+and theorem-object coverage remain pending.
+[C input and UMM identities](c-input-coverage.json) ·
+[Generated inputs](generated-c-inputs-checkpoint.log) ·
+[Live progress checkpoint](replay.log)

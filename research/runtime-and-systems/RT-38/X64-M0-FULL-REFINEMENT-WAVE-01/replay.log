@@ -9,13 +9,13 @@ effective_parallel_proofs=<0>
 effective_system_heaps=<false>
 c2d91d89b375cf69e2be7b17660816cd61f0ab313a0e87a0b312a982baebb962  /workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle/etc/preferences
 effective_ml_options=<--minheap 500 --maxheap 12200>
-remaining_proof_budget_seconds=13940
+remaining_proof_budget_seconds=2596
 Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''
 Running 16 test(s)...
 
 
     command: isabelle/bin/isabelle build -d . -vb Word_Lib
-Started at Sun Dec 20 11:05:47 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:14:53 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -39,13 +39,13 @@ Session HOL/HOL-Analysis (main timing)
 Session HOL/HOL-Eisbach
 Session Lib/Word_Lib (lib)
 
-Finished at Sun Dec 20 11:05:58 GMT 2026
+Finished at Sun Dec 20 14:15:03 GMT 2026
 0:00:10 elapsed time
-  Finished isabelle                  passed    (0:00:13 real, 0:00:28 cpu,  1.52GB)
+  Finished isabelle                  passed    (0:00:13 real, 0:00:31 cpu,  1.41GB)
 
 
     command: ../isabelle/bin/isabelle build -v -d .. Lib [lib]
-Started at Sun Dec 20 11:06:00 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:15:05 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -74,9 +74,9 @@ Session Lib/Word_Lib (lib)
 Session Lib/Basics (lib)
 Session Lib/Lib (lib)
 
-Finished at Sun Dec 20 11:06:11 GMT 2026
-0:00:10 elapsed time
-  Finished Lib                       passed    (0:00:13 real, 0:00:27 cpu,  1.56GB)
+Finished at Sun Dec 20 14:15:15 GMT 2026
+0:00:09 elapsed time
+  Finished Lib                       passed    (0:00:12 real, 0:00:28 cpu,  1.41GB)
 
 
     command: make c-config [spec]
@@ -84,7 +84,7 @@ cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L
 make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
 make[1]: Nothing to be done for 'config'.
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
-  Finished kernel-config             passed    (0:00:00 real, 0:00:00 cpu,  0.05GB)
+  Finished kernel-config             passed    (0:00:00 real, 0:00:00 cpu,  0.04GB)
 
 
     command: make design-spec [spec]
@@ -96,7 +96,7 @@ cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v m
 make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
 make[1]: Nothing to be done for 'design'.
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
-  Finished haskell-translator        passed    (0:00:01 real, 0:00:00 cpu,  0.04GB)
+  Finished haskell-translator        passed    (0:00:01 real, 0:00:00 cpu,  0.05GB)
 
 
     command: make ASpec-files [spec]
@@ -121,7 +121,7 @@ make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/
 make[1]: Nothing to be done for 'design'.
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
 /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" ASpec
-Started at Sun Dec 20 11:06:17 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:15:22 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -152,9 +152,9 @@ Session Lib/Lib (lib)
 Session Specifications/ExecSpec
 Session Specifications/ASpec
 
-Finished at Sun Dec 20 11:06:28 GMT 2026
+Finished at Sun Dec 20 14:15:33 GMT 2026
 0:00:10 elapsed time
-  Finished ASpec                     passed    (0:00:14 real, 0:00:29 cpu,  1.53GB)
+  Finished ASpec                     passed    (0:00:15 real, 0:00:31 cpu,  1.46GB)
 
 
     command: make AInvs [proof]
@@ -177,7 +177,7 @@ git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.
 perl -p -i -e "s/\n//" abstract/document/gitrev.tex
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
 /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" AInvs
-Started at Sun Dec 20 11:06:32 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:15:37 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -209,9 +209,9 @@ Session Specifications/ExecSpec
 Session Specifications/ASpec
 Session Proofs/AInvs
 
-Finished at Sun Dec 20 11:06:44 GMT 2026
-0:00:11 elapsed time
-  Finished AInvs                     passed    (0:00:15 real, 0:00:30 cpu,  1.52GB)
+Finished at Sun Dec 20 14:15:50 GMT 2026
+0:00:12 elapsed time
+  Finished AInvs                     passed    (0:00:17 real, 0:00:33 cpu,  1.47GB)
 
 
     command: make BaseRefine [proof]
@@ -234,7 +234,7 @@ git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.
 perl -p -i -e "s/\n//" abstract/document/gitrev.tex
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
 /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" BaseRefine
-Started at Sun Dec 20 11:06:48 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:15:56 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -268,9 +268,9 @@ Session Proofs/AInvs
 Session Lib/CorresK
 Session Proofs/BaseRefine
 
-Finished at Sun Dec 20 11:07:00 GMT 2026
+Finished at Sun Dec 20 14:16:08 GMT 2026
 0:00:11 elapsed time
-  Finished BaseRefine                passed    (0:00:16 real, 0:00:30 cpu,  1.55GB)
+  Finished BaseRefine                passed    (0:00:18 real, 0:00:34 cpu,  1.24GB)
 
 
     command: make Refine [proof]
@@ -293,7 +293,7 @@ git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.
 perl -p -i -e "s/\n//" abstract/document/gitrev.tex
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
 /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" Refine
-Started at Sun Dec 20 11:07:04 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:16:14 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -327,829 +327,10 @@ Session Proofs/AInvs
 Session Lib/CorresK
 Session Proofs/BaseRefine
 Session Proofs/Refine
-Building Refine ...
-Refine: theory Lib.AddUpdSimps
-Refine: theory Lib.Corres_Cases
-Refine: theory Lib.AddUpdSimps 100% (0.473s cumulated time)
-Refine: theory Lib.Corres_Method
-Refine: theory Lib.Corres_Cases 100% (2.452s cumulated time)
-Refine: theory Lib.CorresK_Method
-Refine: theory Lib.Corres_Method 100% (7.106s cumulated time)
-Refine: theory Refine.Move_R
-Refine: theory Lib.CorresK_Method 100% (10.134s cumulated time)
-Refine: theory Refine.ArchMove_R
-Refine: theory Refine.Move_R 100% (2.313s cumulated time)
-Refine: theory CorresK.CorresK_Lemmas
-Refine: theory Refine.ArchMove_R 100% (10.592s cumulated time)
-Refine: theory Refine.LevityCatch
-Refine: theory CorresK.CorresK_Lemmas 100% (8.334s cumulated time)
-Refine: theory Refine.InvariantsPre_H
-Refine: theory Refine.LevityCatch 100% (6.521s cumulated time)
-Refine: theory Refine.ArchInvsDefs_H
-Refine: theory Refine.InvariantsPre_H 100% (132.179s cumulated time)
-Refine: theory Refine.Invariants_H
-Refine: theory Refine.ArchInvsDefs_H 100% (30.904s cumulated time)
-Refine: theory Refine.ArchInvsLemmas_H
-Refine: theory Refine.Invariants_H 100% (168.664s cumulated time)
-Refine: theory Refine.InvariantUpdates_H
-Refine: theory Refine.ArchInvsLemmas_H 100% (112.403s cumulated time)
-Refine: command ".." running for 21.009s (line 90 of theory "Refine.InvariantUpdates_H")
-Refine: theory Refine.ArchInvariantUpdates_H
-Refine: theory Refine.InvariantUpdates_H 100% (49.184s cumulated time)
-Refine: theory Refine.StateRelationPre
-Refine: theory Refine.ArchStateRelation
-Refine: theory Refine.ArchInvariantUpdates_H 100% (9.070s cumulated time)
-Refine: theory Refine.StateRelationPre 100% (0.165s cumulated time)
-Refine: theory Refine.StateRelation
-Refine: theory Refine.ArchStateRelation 100% (16.126s cumulated time)
-Refine: theory Refine.ArchStateRelationLemmas
-Refine: theory Refine.StateRelation 100% (5.611s cumulated time)
-Refine: theory Refine.Corres
-Refine: theory Refine.ArchStateRelationLemmas 100% (12.056s cumulated time)
-Refine: theory Refine.Bits_R
-Refine: theory Refine.Corres 100% (1.634s cumulated time)
-Refine: theory Refine.ArchBits_R
-Refine: theory Refine.Bits_R 100% (58.805s cumulated time)
-Refine: theory Refine.EmptyFail
-Refine: theory Refine.ArchBits_R 100% (17.430s cumulated time)
-Refine: theory Refine.ArchEmptyFail
-Refine: theory Refine.EmptyFail 100% (4.444s cumulated time)
-Refine: command "context" running for 20.225s (line 11 of theory "Refine.ArchEmptyFail")
-Refine: command "context" running for 22.226s (line 11 of theory "Refine.ArchEmptyFail")
-Refine: command "context" running for 24.228s (line 11 of theory "Refine.ArchEmptyFail")
-Refine: command "context" running for 26.229s (line 11 of theory "Refine.ArchEmptyFail")
-Refine: theory Refine.Invocations_R
-Refine: theory Refine.ArchEmptyFail 100% (27.445s cumulated time)
-Refine: theory Refine.Machine_R
-Refine: theory Refine.ArchMachine_R
-Refine: theory Refine.Machine_R 100% (0.190s cumulated time)
-Refine: theory Refine.Invocations_R 100% (3.586s cumulated time)
-Refine: theory Refine.KHeap_R
-Refine: theory Refine.ArchMachine_R 100% (10.937s cumulated time)
-Refine: theory Refine.ArchKHeap_R
-Refine: theory Refine.KHeap_R 100% (29.741s cumulated time)
-Refine: theory Refine.Init_R
-Refine: theory Refine.ArchInit_R
-Refine: theory Refine.ArchKHeap_R 100% (110.641s cumulated time)
-Refine: theory Refine.Init_R 100% (0.545s cumulated time)
-Refine: theory Refine.SubMonad_R
-Refine: theory Refine.ArchInit_R 100% (9.031s cumulated time)
-Refine: theory Refine.ArchAcc_R
-Refine: theory Refine.ArchArchAcc_R
-Refine: theory Refine.SubMonad_R 100% (3.363s cumulated time)
-Refine: theory Refine.ArchAcc_R 100% (0.608s cumulated time)
-Refine: theory Refine.CSpace_I
-Refine: theory Refine.ArchArchAcc_R 100% (75.993s cumulated time)
-Refine: theory Refine.ArchCSpace_I
-Refine: theory Refine.CSpace_I 100% (23.302s cumulated time)
-Refine: theory Refine.CSpace1_R
-Refine: theory Refine.ArchCSpace_I 100% (72.576s cumulated time)
-Refine: command "by" running for 21.340s (line 5397 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 23.382s (line 5397 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 20.861s (line 5450 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 22.864s (line 5450 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 21.611s (line 5488 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 23.627s (line 5488 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 20.646s (line 5491 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 22.648s (line 5491 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 21.439s (line 5543 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 23.441s (line 5543 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 25.443s (line 5543 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 27.444s (line 5543 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 29.446s (line 5543 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 20.733s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 22.733s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 24.738s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 26.740s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 28.741s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 30.743s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 32.753s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 34.764s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 36.766s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 38.767s (line 5559 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 21.782s (line 5576 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 23.784s (line 5576 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 25.786s (line 5576 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 27.792s (line 5576 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 29.794s (line 5576 of theory "Refine.CSpace1_R")
-Refine: command "by" running for 31.813s (line 5576 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 21.712s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 23.762s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 25.863s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 27.925s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 29.957s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 32.008s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 34.032s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 36.059s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 38.114s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 40.137s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 42.163s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 44.192s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 46.218s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 48.261s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 50.287s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 52.292s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 54.298s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 56.299s (line 5666 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 21.819s (line 5861 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 23.821s (line 5861 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 25.823s (line 5861 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 27.824s (line 5861 of theory "Refine.CSpace1_R")
-Refine: command "apply" running for 29.825s (line 5861 of theory "Refine.CSpace1_R")
-Refine: theory Refine.ArchCSpace1_R
-Refine: theory Refine.CSpace1_R 100% (1528.656s cumulated time)
-Refine: command "by" running for 20.110s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 22.112s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 24.113s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 26.114s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 28.115s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 30.117s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 32.118s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 34.119s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 36.120s (line 966 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 21.621s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 23.624s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 25.624s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 27.625s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 29.626s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 31.627s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 33.629s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 35.632s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 37.633s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 39.634s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 41.635s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 43.636s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 45.636s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 47.638s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 49.639s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 51.640s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 53.641s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 55.642s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 57.647s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 59.652s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 61.653s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 63.655s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 65.656s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 67.657s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 69.658s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 71.660s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "apply" running for 73.661s (line 997 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 20.364s (line 1292 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 22.369s (line 1292 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 20.637s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 22.644s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 24.645s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 26.646s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 28.647s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 30.648s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 32.649s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 34.650s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 36.661s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 38.673s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 40.693s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 42.709s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 44.731s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 46.758s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 48.788s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 50.821s (line 1313 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 20.339s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 22.340s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 24.341s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 26.343s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 28.344s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 30.346s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 32.348s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 34.349s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 36.352s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 38.356s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 40.357s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 42.358s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 44.359s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 46.373s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 48.396s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 50.403s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 52.407s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 54.411s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 56.422s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 58.424s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 60.432s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 62.433s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 64.439s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 66.440s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 68.441s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 70.443s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 72.444s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 74.444s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 76.445s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 78.448s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 80.453s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 82.458s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 84.461s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 86.467s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 88.470s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 90.471s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 92.472s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 94.474s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 96.479s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 98.481s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 100.482s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 102.485s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 104.487s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 106.490s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 108.492s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 110.494s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 112.496s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 114.497s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 116.498s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 118.499s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 120.500s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 122.501s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 124.502s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 126.503s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 128.504s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 130.505s (line 1344 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 20.851s (line 1364 of theory "Refine.ArchCSpace1_R")
-Refine: command "by" running for 22.853s (line 1364 of theory "Refine.ArchCSpace1_R")
-Refine: theory Refine.CSpace_R
-Refine: theory Refine.ArchCSpace1_R 100% (578.134s cumulated time)
-Refine: command "by" running for 20.491s (line 69 of theory "Refine.CSpace_R")
-Refine: command "by" running for 22.499s (line 69 of theory "Refine.CSpace_R")
-Refine: command "by" running for 24.504s (line 69 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 20.989s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 23.014s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 25.015s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 27.016s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 29.025s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 31.029s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 33.031s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 35.032s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 37.033s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 39.035s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 41.036s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 43.037s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 45.039s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 47.040s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 49.041s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 51.042s (line 1099 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 21.244s (line 1111 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 23.245s (line 1111 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 25.247s (line 1111 of theory "Refine.CSpace_R")
-Refine: command "apply" running for 27.247s (line 1111 of theory "Refine.CSpace_R")
-Refine: theory Refine.ArchCSpace_R
-Refine: theory Refine.CSpace_R 100% (532.898s cumulated time)
-Refine: command "context" running for 21.703s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 23.705s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 25.706s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 27.708s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 29.710s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 31.713s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 33.714s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 35.718s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 37.728s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 39.734s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 41.743s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 43.757s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 45.786s (line 284 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 21.652s (line 329 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 23.658s (line 329 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 25.661s (line 329 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 27.662s (line 329 of theory "Refine.ArchCSpace_R")
-Refine: command "context" running for 29.663s (line 329 of theory "Refine.ArchCSpace_R")
-Refine: command "by" running for 20.181s (line 776 of theory "Refine.ArchCSpace_R")
-Refine: theory Refine.TcbAcc_R
-Refine: theory Refine.ArchCSpace_R 100% (291.946s cumulated time)
-Refine: command "crunch" running for 21.202s (line 1859 of theory "Refine.TcbAcc_R")
-Refine: command "crunch" running for 23.205s (line 1859 of theory "Refine.TcbAcc_R")
-Refine: command "crunch" running for 25.206s (line 1859 of theory "Refine.TcbAcc_R")
-Refine: command "by" running for 21.684s (line 2810 of theory "Refine.TcbAcc_R")
-Refine: theory Refine.ArchTcbAcc_R
-Refine: theory Refine.TcbAcc_R 100% (478.188s cumulated time)
-Refine: theory Refine.VSpace_R
-Refine: theory Refine.ArchTcbAcc_R 100% (60.688s cumulated time)
-Refine: theory Refine.ArchVSpace_R
-Refine: theory Refine.VSpace_R 100% (2.484s cumulated time)
-Refine: command "apply" running for 21.289s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 23.292s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 25.294s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 27.295s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 29.297s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 31.301s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 33.302s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 35.304s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 37.305s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 39.309s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 41.310s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 43.312s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 45.315s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 47.321s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 49.322s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 51.323s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 53.325s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 55.329s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 57.330s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 59.331s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 61.333s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 63.334s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 65.336s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 67.337s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 69.339s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 71.340s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 73.342s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 75.343s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 77.345s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 79.346s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 81.348s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 83.349s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: command "apply" running for 85.351s (line 2469 of theory "Refine.ArchVSpace_R")
-Refine: theory Refine.Retype_R
-Refine: theory Refine.ArchVSpace_R 100% (232.925s cumulated time)
-Refine: theory Refine.ArchRetype_R
-Refine: theory Refine.Retype_R 100% (71.027s cumulated time)
-Refine: theory Refine.Detype_R
-Refine: theory Refine.ArchRetype_R 100% (127.237s cumulated time)
-Refine: theory Refine.ArchDetype_R
-Refine: theory Refine.Detype_R 100% (159.478s cumulated time)
-Refine: command "by" running for 21.467s (line 367 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 23.470s (line 367 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 25.470s (line 367 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 27.474s (line 367 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 29.478s (line 367 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 31.479s (line 367 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 21.749s (line 373 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 23.763s (line 373 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 25.763s (line 373 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 27.764s (line 373 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 20.682s (line 379 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 22.687s (line 379 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 24.688s (line 379 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 26.689s (line 379 of theory "Refine.ArchDetype_R")
-Refine: command "by" running for 28.691s (line 379 of theory "Refine.ArchDetype_R")
-Refine: theory Refine.Schedule_R
-Refine: theory Refine.ArchDetype_R 100% (223.872s cumulated time)
-Refine: theory Refine.ArchSchedule_R
-Refine: theory Refine.Schedule_R 100% (160.514s cumulated time)
-Refine: theory Refine.IpcCancel_R
-Refine: theory Refine.ArchSchedule_R 100% (63.723s cumulated time)
-Refine: theory Refine.ArchIpcCancel_R
-Refine: theory Refine.IpcCancel_R 100% (106.025s cumulated time)
-Refine: theory Refine.InterruptAcc_R
-Refine: theory Refine.ArchIpcCancel_R 100% (16.251s cumulated time)
-Refine: theory Refine.Finalise_R
-Refine: theory Refine.InterruptAcc_R 100% (12.894s cumulated time)
-Refine: command "apply" running for 21.412s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 23.416s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 25.420s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 27.422s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 29.424s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 31.427s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 33.430s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 35.433s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 37.435s (line 1610 of theory "Refine.Finalise_R")
-Refine: command "apply" running for 39.438s (line 1610 of theory "Refine.Finalise_R")
-Refine: theory Refine.ArchFinalise_R
-Refine: theory Refine.Finalise_R 100% (492.117s cumulated time)
-Refine: command "by" running for 20.403s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 22.405s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 24.406s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 26.408s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 28.409s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 30.410s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 32.411s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 34.413s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 36.414s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 38.415s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 40.417s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 42.418s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 44.420s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 46.421s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 48.422s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 50.424s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 52.426s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 54.427s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 56.428s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 58.430s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 60.431s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 62.432s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 64.434s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 66.435s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 68.436s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 70.437s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 72.438s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 74.440s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 76.441s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 78.442s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 80.444s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 82.445s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 84.446s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 86.447s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: command "by" running for 88.448s (line 1184 of theory "Refine.ArchFinalise_R")
-Refine: theory Refine.Ipc_R
-Refine: theory Refine.ArchFinalise_R 100% (265.346s cumulated time)
-Refine: command "apply" running for 21.095s (line 3969 of theory "Refine.Ipc_R")
-Refine: command "apply" running for 23.099s (line 3969 of theory "Refine.Ipc_R")
-Refine: command "apply" running for 25.103s (line 3969 of theory "Refine.Ipc_R")
-Refine: command "apply" running for 27.105s (line 3969 of theory "Refine.Ipc_R")
-Refine: command "apply" running for 29.107s (line 3969 of theory "Refine.Ipc_R")
-Refine: command "apply" running for 31.110s (line 3969 of theory "Refine.Ipc_R")
-Refine: command "apply" running for 33.112s (line 3969 of theory "Refine.Ipc_R")
-Refine: theory Refine.ArchIpc_R
-Refine: theory Refine.Ipc_R 100% (339.274s cumulated time)
-Refine: theory Refine.CNodeInv_R
-Refine: theory Refine.ArchIpc_R 100% (29.089s cumulated time)
-Refine: command "apply" running for 21.159s (line 8746 of theory "Refine.CNodeInv_R")
-Refine: theory Refine.ArchCNodeInv_R
-Refine: theory Refine.CNodeInv_R 100% (517.755s cumulated time)
-Refine: theory Refine.Tcb_R
-Refine: theory Refine.ArchCNodeInv_R 100% (121.353s cumulated time)
-Refine: command "apply" running for 21.168s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 23.171s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 25.172s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 27.173s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 29.174s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 31.178s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 33.179s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 35.180s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 37.181s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 39.182s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 41.184s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 43.187s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 45.188s (line 1431 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 20.346s (line 1460 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 22.354s (line 1460 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 24.359s (line 1460 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 26.366s (line 1460 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 28.369s (line 1460 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 30.371s (line 1460 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 21.208s (line 1986 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 23.221s (line 1986 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 21.387s (line 2004 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 20.669s (line 2120 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 20.553s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 22.574s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 24.577s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 26.579s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 28.580s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 30.581s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 32.582s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 34.583s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 36.585s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 38.587s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 40.589s (line 2218 of theory "Refine.Tcb_R")
-Refine: command "apply" running for 42.590s (line 2218 of theory "Refine.Tcb_R")
-Refine: theory Refine.ArchTcb_R
-Refine: theory Refine.Tcb_R 100% (403.355s cumulated time)
-Refine: command "apply" running for 21.064s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 23.067s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 25.067s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 27.068s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 29.069s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 31.090s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 33.102s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 35.105s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 37.112s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 39.114s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 41.115s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 43.115s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 45.117s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 47.118s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 49.119s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 51.122s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 53.192s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 55.259s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 57.268s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 59.271s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 61.284s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 63.302s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 65.324s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 67.343s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "apply" running for 69.353s (line 61 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 21.501s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 23.502s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 25.503s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 27.504s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 29.505s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 31.508s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 33.509s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 35.510s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 37.511s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 39.512s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 41.513s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 43.513s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 45.514s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 47.515s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 49.516s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 51.517s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 53.519s (line 62 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 20.557s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 22.559s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 24.559s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 26.561s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 28.562s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 30.563s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 32.564s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 34.565s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 36.569s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 38.574s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 40.578s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 42.581s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 44.582s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 46.583s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 48.584s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 50.584s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 52.585s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 54.586s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 56.587s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 58.588s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "by" running for 60.588s (line 63 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 21.697s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 23.700s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 25.701s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 27.702s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 29.724s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 31.761s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 33.773s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 35.776s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 37.779s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 39.783s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 41.784s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 43.785s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 45.786s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 47.786s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 49.787s (line 199 of theory "Refine.ArchTcb_R")
-Refine: command "context" running for 51.788s (line 199 of theory "Refine.ArchTcb_R")
-Refine: theory Refine.Interrupt_R
-Refine: theory Refine.ArchTcb_R 100% (264.043s cumulated time)
-Refine: command "context" running for 21.234s (line 49 of theory "Refine.Interrupt_R")
-Refine: command "context" running for 23.239s (line 49 of theory "Refine.Interrupt_R")
-Refine: theory Refine.ArchInterrupt_R
-Refine: theory Refine.Interrupt_R 100% (73.529s cumulated time)
-Refine: command "apply" running for 21.417s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 23.424s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 25.451s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 27.474s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 29.484s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 31.489s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 33.495s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 35.497s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 37.503s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 39.505s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 41.507s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 43.509s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 45.557s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 47.611s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 49.639s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 51.653s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 53.668s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 55.680s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: command "apply" running for 57.688s (line 112 of theory "Refine.ArchInterrupt_R")
-Refine: theory Refine.Untyped_R
-Refine: theory Refine.ArchInterrupt_R 100% (148.692s cumulated time)
-Refine: command "apply" running for 21.036s (line 5032 of theory "Refine.Untyped_R")
-Refine: command "apply" running for 23.042s (line 5032 of theory "Refine.Untyped_R")
-Refine: command "apply" running for 25.043s (line 5032 of theory "Refine.Untyped_R")
-Refine: command "apply" running for 27.044s (line 5032 of theory "Refine.Untyped_R")
-Refine: command "apply" running for 29.047s (line 5032 of theory "Refine.Untyped_R")
-Refine: command "apply" running for 31.048s (line 5032 of theory "Refine.Untyped_R")
-Refine: theory Refine.ArchUntyped_R
-Refine: theory Refine.Untyped_R 100% (379.356s cumulated time)
-Refine: theory Refine.Arch_R
-Refine: theory Refine.ArchUntyped_R 100% (60.041s cumulated time)
-Refine: theory Refine.ArchArch_R
-Refine: theory Refine.Arch_R 100% (4.202s cumulated time)
-Refine: command "crunch" running for 21.253s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 23.255s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 25.256s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 27.258s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 29.274s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 31.283s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 33.285s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 35.285s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 37.286s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 39.287s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 41.288s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 43.289s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 45.290s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 47.291s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 49.292s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 51.292s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 53.293s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 55.294s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 57.295s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 59.296s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 61.297s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 63.299s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 65.305s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 67.306s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 69.307s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 71.308s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 73.310s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 75.311s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 77.312s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 79.334s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 81.344s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 83.346s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 85.361s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 87.371s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 89.371s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 91.372s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 93.373s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 95.374s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 97.375s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 99.375s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 101.376s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 103.377s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 105.378s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 107.379s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 109.380s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 111.381s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 113.382s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "crunch" running for 115.383s (line 387 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 21.835s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 23.837s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 25.838s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 27.838s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 29.839s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 31.841s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 33.842s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 35.843s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 37.844s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 39.845s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 41.846s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 43.846s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 45.847s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 47.848s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 49.849s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 51.849s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 53.850s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 55.852s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 57.853s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 59.854s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 61.855s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 63.856s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 65.857s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 67.858s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 69.858s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 71.858s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 73.859s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 75.860s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 77.862s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 79.863s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 81.864s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 83.865s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 85.866s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 87.867s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 89.871s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 91.873s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 93.874s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 95.876s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 97.879s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 99.880s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 101.881s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 103.883s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 105.885s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 107.888s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 109.889s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 111.890s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 113.891s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 115.892s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 117.892s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 119.895s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 121.896s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 123.897s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 125.899s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 127.903s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 129.904s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 131.905s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 133.906s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 135.911s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 137.912s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 139.913s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 141.914s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 143.915s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 145.916s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 147.917s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 149.920s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 151.922s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 153.926s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 155.927s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 157.929s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 159.930s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 161.932s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 163.935s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 165.936s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 167.937s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 169.938s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 171.939s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 173.942s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 175.942s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 177.943s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 179.944s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 181.951s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 183.955s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 185.956s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 187.957s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 189.966s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 191.971s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 193.972s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 195.973s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 197.974s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 199.975s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 201.976s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 203.976s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 205.977s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 207.978s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 209.979s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 211.980s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 213.980s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 215.983s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 217.983s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 219.984s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 221.985s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 223.986s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 225.986s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 227.987s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 229.989s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 231.991s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 233.992s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 235.993s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 237.994s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 239.995s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 241.996s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 243.996s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 246.001s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 248.008s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 250.009s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 252.010s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 254.010s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 256.012s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 258.013s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 260.014s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 262.016s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 264.017s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 266.018s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 268.033s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 270.044s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 272.045s (line 1136 of theory "Refine.ArchArch_R")
-Refine: command "apply" running for 274.047s (line 1136 of theory "Refine.ArchArch_R")
-Refine: theory Refine.Syscall_R
-Refine: theory Refine.ArchArch_R 100% (718.954s cumulated time)
-Refine: command "crunch" running for 21.144s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 23.146s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 25.147s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 27.148s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 29.149s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 31.150s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 33.150s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 35.152s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 37.154s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 39.156s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 41.156s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 43.157s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 45.158s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 47.160s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 49.162s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 51.163s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 53.163s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 55.164s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 57.165s (line 899 of theory "Refine.Syscall_R")
-Refine: command "crunch" running for 59.166s (line 899 of theory "Refine.Syscall_R")
-Refine: theory Refine.ArchSyscall_R
-Refine: theory Refine.Syscall_R 100% (166.651s cumulated time)
-Refine: theory Refine.ADT_H
-Refine: theory Refine.ArchSyscall_R 100% (20.296s cumulated time)
-Refine: theory Refine.ArchADT_H
-Refine: theory Refine.ADT_H 100% (10.218s cumulated time)
-Refine: theory Refine.IncKernelInit
-Refine: theory Refine.KernelInit_R
-Refine: theory Refine.ArchADT_H 100% (37.087s cumulated time)
-Refine: theory Refine.IncKernelInit 100% (0.108s cumulated time)
-Refine: theory Refine.Refine
-Refine: theory Refine.KernelInit_R 100% (2.207s cumulated time)
-Refine: theory Refine.ArchRefine
-Refine: theory Refine.Refine 100% (31.928s cumulated time)
-Refine: theory Refine.EmptyFail_H
-Refine: theory Refine.ArchRefine 100% (19.028s cumulated time)
-Refine: command "by" running for 21.671s (line 239 of theory "Refine.EmptyFail_H")
-Refine: command "by" running for 23.672s (line 239 of theory "Refine.EmptyFail_H")
-Refine: command "by" running for 25.673s (line 239 of theory "Refine.EmptyFail_H")
-Refine: command "by" running for 27.673s (line 239 of theory "Refine.EmptyFail_H")
-Refine: command "by" running for 29.674s (line 239 of theory "Refine.EmptyFail_H")
-Refine: command "by" running for 31.675s (line 239 of theory "Refine.EmptyFail_H")
-Refine: theory Refine.ArchEmptyFail_H
-Refine: theory Refine.EmptyFail_H 100% (50.466s cumulated time)
-Refine: theory Refine.RAB_FN
-Refine: theory Refine.ArchEmptyFail_H 100% (46.844s cumulated time)
-Refine: theory Refine.RefineToplevel_R
-Refine: theory Refine.RAB_FN 100% (19.537s cumulated time)
-Refine: theory Refine.RefineToplevel_R 100% (5.262s cumulated time)
-Skipping theories "RefineToplevel_R" (undefined REFINE_QUICK_AND_DIRTY)
-Skipping theories "RefineToplevel_R" (undefined SKIP_REFINE_PROOFS)
-Timing Refine (1 threads, 9926.392s elapsed time, 9936.788s cpu time, 584.149s GC time, factor 1.00)
-Finished Refine (2:46:24 elapsed time, 2:46:33 cpu time, factor 1.00)
 
-Finished at Sun Dec 20 13:53:49 GMT 2026
-2:46:45 elapsed time, 2:46:33 cpu time, factor 1.00
-  Finished Refine                    passed    (2:46:49 real, 2:55:27 cpu, 15.62GB)
+Finished at Sun Dec 20 14:16:28 GMT 2026
+0:00:13 elapsed time
+  Finished Refine                    passed    (0:00:19 real, 0:00:38 cpu,  1.38GB)
 
 
     command: make ExecSpec [spec]
@@ -1162,7 +343,7 @@ make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/
 make[1]: Nothing to be done for 'design'.
 make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
 /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" ExecSpec
-Started at Sun Dec 20 13:53:53 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+Started at Sun Dec 20 14:16:32 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
@@ -1191,141 +372,306 @@ Session Lib/Word_Lib (lib)
 Session Lib/Basics (lib)
 Session Lib/Lib (lib)
 Session Specifications/ExecSpec
-Building ExecSpec ...
-ExecSpec: theory Lib.Find_Names
-ExecSpec: theory ML_Utils.TermPatternAntiquote
-ExecSpec: theory Eisbach_Tools.Local_Method
-ExecSpec: theory Eisbach_Tools.Rule_By_Method
-ExecSpec: theory Eisbach_Tools.Simp_No_Conditional
-ExecSpec: theory Eisbach_Tools.Subgoal_Methods
-ExecSpec: theory Eisbach_Tools.Eisbach_Methods
-ExecSpec: theory Eisbach_Tools.Subgoal_Methods 100% (0.393s cumulated time)
-ExecSpec: theory Eisbach_Tools.Rule_By_Method 100% (0.636s cumulated time)
-ExecSpec: theory Eisbach_Tools.Local_Method 100% (0.377s cumulated time)
-ExecSpec: theory Lib.Find_Names 100% (0.168s cumulated time)
-ExecSpec: theory ML_Utils.TermPatternAntiquote 100% (0.104s cumulated time)
-ExecSpec: theory Eisbach_Tools.Simp_No_Conditional 100% (0.123s cumulated time)
-ExecSpec: theory HOL-Library.Monad_Syntax
-ExecSpec: theory Monads.Less_Monad_Syntax
-ExecSpec: theory Lib.Value_Type
-ExecSpec: theory Eisbach_Tools.Eisbach_Methods 100% (1.771s cumulated time)
-ExecSpec: theory HOL-Library.Monad_Syntax 100% (0.184s cumulated time)
-ExecSpec: theory Monads.Less_Monad_Syntax 100% (0.076s cumulated time)
-ExecSpec: theory Lib.Clear_Named_Theorems
-ExecSpec: theory Lib.DataMap
-ExecSpec: theory Lib.Defs
-ExecSpec: theory Lib.Eval_Bool
-ExecSpec: theory Lib.Extract_Conjunct
-ExecSpec: theory Lib.Insulin
-ExecSpec: theory Lib.List_Lib
-ExecSpec: theory Lib.Locale_Abbrev
-ExecSpec: theory Lib.ML_Goal
-ExecSpec: theory Lib.Match_Abbreviation
-ExecSpec: theory Lib.Named_Eta
-ExecSpec: theory Lib.Qualify
-ExecSpec: theory Lib.Repeat_Attribute
-ExecSpec: theory Lib.Requalify
-ExecSpec: theory ExecSpec.Setup_Locale
-ExecSpec: theory Lib.ShowTypes
-ExecSpec: theory Lib.Time_Methods_Cmd
-ExecSpec: theory Lib.Try_Attribute
-ExecSpec: theory Lib.Qualify 100% (0.093s cumulated time)
-ExecSpec: theory Lib.Requalify 100% (0.082s cumulated time)
-ExecSpec: theory ExecSpec.Setup_Locale 100% (0.061s cumulated time)
-ExecSpec: theory Lib.Match_Abbreviation 100% (0.143s cumulated time)
-ExecSpec: theory Lib.Extract_Conjunct 100% (0.201s cumulated time)
-ExecSpec: theory Lib.ML_Goal 100% (0.071s cumulated time)
-ExecSpec: theory Lib.Eval_Bool 100% (0.271s cumulated time)
-ExecSpec: theory Lib.Repeat_Attribute 100% (0.057s cumulated time)
-ExecSpec: theory Lib.Insulin 100% (0.113s cumulated time)
-ExecSpec: theory Lib.ShowTypes 100% (0.065s cumulated time)
-ExecSpec: theory Lib.Locale_Abbrev 100% (0.047s cumulated time)
-ExecSpec: theory Lib.Value_Type 100% (0.104s cumulated time)
-ExecSpec: theory Lib.Named_Eta 100% (0.055s cumulated time)
-ExecSpec: theory Lib.Clear_Named_Theorems 100% (0.053s cumulated time)
-ExecSpec: theory Lib.Defs 100% (0.077s cumulated time)
-ExecSpec: theory Lib.List_Lib 100% (0.387s cumulated time)
-ExecSpec: theory Lib.DataMap 100% (0.104s cumulated time)
-ExecSpec: theory Lib.Value_Abbreviation
-ExecSpec: theory ML_Utils.ML_Utils
-ExecSpec: theory Eisbach_Tools.Apply_Trace
-ExecSpec: theory Eisbach_Tools.Apply_Debug
-ExecSpec: theory Eisbach_Tools.Apply_Trace_Cmd
-ExecSpec: theory Eisbach_Tools.Trace_Schematic_Insts
-ExecSpec: theory Lib.NICTATools
-ExecSpec: theory Lib.Value_Abbreviation 100% (0.382s cumulated time)
-ExecSpec: theory Eisbach_Tools.Apply_Trace 100% (0.113s cumulated time)
-ExecSpec: theory Eisbach_Tools.Apply_Trace_Cmd 100% (0.268s cumulated time)
-ExecSpec: theory Eisbach_Tools.Apply_Debug 100% (0.449s cumulated time)
-ExecSpec: theory Lib.Time_Methods_Cmd 100% (0.070s cumulated time)
-ExecSpec: theory Lib.Try_Attribute 100% (0.072s cumulated time)
-ExecSpec: theory Eisbach_Tools.Trace_Schematic_Insts 100% (0.268s cumulated time)
-ExecSpec: theory Monads.Datatype_Schematic
-ExecSpec: theory Monads.Fun_Pred_Syntax
-ExecSpec: theory Lib.NICTATools 100% (1.421s cumulated time)
-ExecSpec: theory Monads.Datatype_Schematic 100% (0.852s cumulated time)
-ExecSpec: theory Lib.None_Top_Bot
-ExecSpec: theory Monads.Monad_Lib
-ExecSpec: theory Monads.Nondet_Monad
-ExecSpec: theory Monads.Fun_Pred_Syntax 100% (0.258s cumulated time)
-ExecSpec: theory Lib.None_Top_Bot 100% (0.451s cumulated time)
-ExecSpec: theory Monads.Monad_Lib 100% (0.144s cumulated time)
-ExecSpec: theory Monads.Nondet_Det
-ExecSpec: theory Monads.Nondet_Lemmas
-ExecSpec: theory Monads.Nondet_Monad 100% (1.610s cumulated time)
-ExecSpec: theory Monads.Nondet_Det 100% (0.497s cumulated time)
-ExecSpec: theory Monads.Nondet_In_Monad
-ExecSpec: theory Monads.Reader_Option_Monad
-ExecSpec: theory Monads.Nondet_Lemmas 100% (1.141s cumulated time)
-ExecSpec: theory Monads.Nondet_In_Monad 100% (0.490s cumulated time)
-ExecSpec: theory Monads.Strengthen
-ExecSpec: theory Monads.WPFix
-ExecSpec: theory Monads.Strengthen 100% (0.624s cumulated time)
-ExecSpec: theory Monads.Reader_Option_Monad 100% (1.895s cumulated time)
-ExecSpec: theory Monads.WP_Pre
-ExecSpec: theory Monads.WP
-ExecSpec: theory Monads.WPC
-ExecSpec: theory Monads.WPSimp
-ExecSpec: theory Monads.WP_Pre 100% (0.341s cumulated time)
-ExecSpec: theory Monads.WPFix 100% (0.819s cumulated time)
-ExecSpec: theory Monads.WP 100% (0.452s cumulated time)
-ExecSpec: theory Monads.WPC 100% (0.360s cumulated time)
-ExecSpec: theory Monads.Nondet_Empty_Fail
-ExecSpec: theory Monads.Nondet_Sat
-ExecSpec: theory Monads.WPSimp 100% (1.307s cumulated time)
-ExecSpec: theory Monads.Nondet_Empty_Fail 100% (1.124s cumulated time)
-ExecSpec: theory Monads.Nondet_VCG
-ExecSpec: theory Monads.Nondet_Sat 100% (0.711s cumulated time)
-ExecSpec: theory Lib.CutMon
-ExecSpec: theory Lib.Injection_Handler
-ExecSpec: theory Lib.Oblivious
-ExecSpec: theory Monads.Nondet_VCG 100% (8.489s cumulated time)
-ExecSpec: theory Lib.CutMon 100% (0.329s cumulated time)
-ExecSpec: theory Lib.Injection_Handler 100% (0.125s cumulated time)
-ExecSpec: theory Monads.Nondet_MonadEq
-ExecSpec: theory Monads.Nondet_MonadEq_Lemmas
-ExecSpec: theory Monads.Nondet_More_VCG
-ExecSpec: theory Monads.Nondet_MonadEq 100% (0.371s cumulated time)
-ExecSpec: theory Lib.Oblivious 100% (1.288s cumulated time)
-ExecSpec: theory Monads.Nondet_MonadEq_Lemmas 100% (0.836s cumulated time)
-ExecSpec: theory Monads.Nondet_No_Fail
-ExecSpec: theory Monads.Nondet_Monad_Equations
-ExecSpec: theory Monads.Nondet_No_Fail 100% (0.698s cumulated time)
-ExecSpec: theory Monads.Nondet_More_VCG 100% (2.412s cumulated time)
-ExecSpec: theory Lib.Monad_Lists
-ExecSpec: theory Monads.Nondet_Monad_Equations 100% (7.222s cumulated time)
-ExecSpec: theory Lib.Monad_Commute
-ExecSpec: theory Lib.Monad_Lists 100% (2.320s cumulated time)
-ExecSpec: theory Monads.Nondet_Total
-ExecSpec: theory Lib.Monad_Commute 100% (4.829s cumulated time)
-ExecSpec: theory Monads.Nondet_While_Loop_Rules
-ExecSpec: theory Monads.Nondet_Total 100% (13.586s cumulated time)
-ExecSpec: theory Monads.Nondet_No_Throw
-ExecSpec: theory Monads.Nondet_While_Loop_Rules 100% (6.590s cumulated time)
-ExecSpec: theory Monads.Nondet_While_Loop_Rules_Completeness
-ExecSpec: theory Monads.Nondet_No_Throw 100% (1.037s cumulated time)
-ExecSpec: theory Monads.WPEx
-ExecSpec: theory Monads.Nondet_While_Loop_Rules_Completeness 100% (8.860s cumulated time)
-ExecSpec: theory Monads.Reader_Option_VCG
-ExecSpec: theory Monads.WPEx 100% (0.390s cumulated time)
-ExecSpec: theory Monads.Nondet_Reader_Option
+
+Finished at Sun Dec 20 14:16:41 GMT 2026
+0:00:09 elapsed time
+  Finished ExecSpec                  passed    (0:00:13 real, 0:00:28 cpu,  1.24GB)
+
+
+    command: make CParser [tools/c-parser]
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser/standalone-parser/../../../isabelle/bin/isabelle build -d ../.. -b -v CParser
+Started at Sun Dec 20 14:16:45 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+
+Finished at Sun Dec 20 14:16:56 GMT 2026
+0:00:10 elapsed time
+  Finished CParser                   passed    (0:00:14 real, 0:00:28 cpu,  1.51GB)
+
+
+    command: make c-kernel [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make c-kernel
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../tools/c-parser && make c-parser-deps
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+make[2]: Nothing to be done for 'c-parser-deps'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make cspec
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd build/X64 && ninja kernel_all_pp_wrapper
+[1/23] Generate invocation header gen_headers/arch/api/invocation.h
+[2/23] Generate invocation header gen_headers/api/invocation.h
+[3/23] Generate invocation header gen_headers/arch/api/sel4_invocation.h
+[4/23] Generate syscall invocations
+[5/23] Creating C input file for preprocessor
+[6/23] Creating C input file for preprocessor
+[7/23] Building C object CMakeFiles/kernel_bf_gen_target_1_pbf_temp_lib.dir/kernel_bf_gen_target_1_pbf_temp.c.obj
+[8/23] Generating generated/plat_mode/machine/hardware.bf.pbf
+[9/23] Building C object CMakeFiles/kernel_all_pp_prune_wrapper_temp_lib.dir/kernel_all_pp_prune_wrapper_temp.c.obj
+[10/23] Generating kernel_all_pp_prune.c
+[11/23] Generating from generated/plat_mode/machine/hardware.bf.pbf
+[12/23] Creating C input file for preprocessor
+[13/23] Building C object CMakeFiles/kernel_bf_gen_target_11_pbf_temp_lib.dir/kernel_bf_gen_target_11_pbf_temp.c.obj
+[14/23] Generating generated/arch/object/structures.bf.pbf
+[15/23] Generating from generated/arch/object/structures.bf.pbf
+[16/23] Creating C input file for preprocessor
+[17/23] Building C object CMakeFiles/kernel_bf_gen_target_111_pbf_temp_lib.dir/kernel_bf_gen_target_111_pbf_temp.c.obj
+[18/23] Generating generated/sel4/shared_types.bf.pbf
+[19/23] Generating from generated/sel4/shared_types.bf.pbf
+[20/23] Creating C input file for preprocessor
+[21/23] Building C object CMakeFiles/kernel_i_wrapper_temp_lib.dir/kernel_all_copy.c.obj
+[22/23] Generating kernel_all.i
+[23/23] Generating kernel_all_pp.c
+cp -a build/X64/kernel_all_pp.c build/X64/kernel_all.c_pp
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/mk_umm_types.py --root /workspace/scratch/x64-m0-full-refinement-wave/l4v build/X64/kernel_all.c_pp build/X64/umm_types.txt
+
+Generating umm_types data file...
+
+Started at Sun Dec 20 14:17:00 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Session Unsorted/UmmTypes
+Building UmmTypes ...
+UmmTypes: theory UmmTypes.UmmTypesFile
+UmmTypes: theory UmmTypes.UmmTypesFile 100% (4.149s cumulated time)
+Timing UmmTypes (1 threads, 4.259s elapsed time, 4.148s cpu time, 0.282s GC time, factor 0.97)
+Finished UmmTypes (0:00:16 elapsed time, 0:00:15 cpu time, factor 0.98)
+
+Finished at Sun Dec 20 14:17:28 GMT 2026
+0:00:27 elapsed time, 0:00:15 cpu time, factor 0.57
+cd build/X64 && ninja kernel_theories
+[1/6] Generating from generated/sel4/shared_types.bf.pbf
+[2/6] Generating from generated/plat_mode/machine/hardware.bf.pbf
+[3/6] Generating from generated/plat_mode/machine/hardware.bf.pbf
+[4/6] Generating from generated/arch/object/structures.bf.pbf
+[5/6] Generating from generated/sel4/shared_types.bf.pbf
+[6/6] Generating from generated/arch/object/structures.bf.pbf
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+  Finished c-kernel                  passed    (0:00:32 real, 0:00:48 cpu,  2.41GB)
+
+
+    command: make CKernel [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make c-kernel
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../tools/c-parser && make c-parser-deps
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+make[2]: Nothing to be done for 'c-parser-deps'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make cspec
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd build/X64 && ninja kernel_theories
+ninja: no work to do.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" CKernel
+Started at Sun Dec 20 14:17:34 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Session Lib/CLib (lib)
+Session Tools/AsmRefine
+Session Specifications/CKernel
+Building CKernel ...
+CKernel: theory Lib.Find_Names
+CKernel: theory ML_Utils.TermPatternAntiquote
+CKernel: theory Eisbach_Tools.Local_Method
+CKernel: theory Eisbach_Tools.Rule_By_Method
+CKernel: theory Eisbach_Tools.Simp_No_Conditional
+CKernel: theory Eisbach_Tools.Subgoal_Methods
+CKernel: theory ML_Utils.TermPatternAntiquote 100% (0.166s cumulated time)
+CKernel: theory Eisbach_Tools.Simp_No_Conditional 100% (0.086s cumulated time)
+CKernel: theory Eisbach_Tools.Rule_By_Method 100% (0.985s cumulated time)
+CKernel: theory Eisbach_Tools.Local_Method 100% (0.495s cumulated time)
+CKernel: theory Lib.Find_Names 100% (0.145s cumulated time)
+CKernel: theory Eisbach_Tools.Eisbach_Methods
+CKernel: theory Eisbach_Tools.Subgoal_Methods 100% (0.412s cumulated time)
+CKernel: theory HOL-Library.Monad_Syntax
+CKernel: theory Monads.Less_Monad_Syntax
+CKernel: theory Lib.Value_Type
+CKernel: theory Lib.Clear_Named_Theorems
+CKernel: theory Lib.Defs
+CKernel: theory Lib.Eval_Bool
+CKernel: theory Lib.Extract_Conjunct
+CKernel: theory Lib.Insulin
+CKernel: theory HOL-Library.Monad_Syntax 100% (0.179s cumulated time)
+CKernel: theory Monads.Less_Monad_Syntax 100% (0.087s cumulated time)
+CKernel: theory Eisbach_Tools.Eisbach_Methods 100% (2.520s cumulated time)
+CKernel: theory Lib.Extract_Conjunct 100% (0.296s cumulated time)
+CKernel: theory Lib.Eval_Bool 100% (0.233s cumulated time)
+CKernel: theory Lib.Value_Type 100% (0.114s cumulated time)
+CKernel: theory Lib.Clear_Named_Theorems 100% (0.057s cumulated time)
+CKernel: theory Lib.Defs 100% (0.083s cumulated time)
+CKernel: theory Lib.Locale_Abbrev
+CKernel: theory Lib.ML_Goal
+CKernel: theory Lib.Match_Abbreviation
+CKernel: theory Lib.Named_Eta
+CKernel: theory Lib.Qualify
+CKernel: theory Lib.Repeat_Attribute
+CKernel: theory Lib.Requalify
+CKernel: theory ExecSpec.Setup_Locale
+CKernel: theory Lib.ShowTypes
+CKernel: theory Lib.Time_Methods_Cmd
+CKernel: theory Lib.Try_Attribute
+CKernel: theory Lib.Value_Abbreviation
+CKernel: theory Eisbach_Tools.Apply_Trace
+CKernel: theory Eisbach_Tools.Apply_Debug
+CKernel: theory Eisbach_Tools.Apply_Trace 100% (0.128s cumulated time)
+CKernel: theory Lib.Value_Abbreviation 100% (0.484s cumulated time)
+CKernel: theory Lib.Match_Abbreviation 100% (0.177s cumulated time)
+CKernel: theory Lib.ML_Goal 100% (0.061s cumulated time)
+CKernel: theory Lib.Time_Methods_Cmd 100% (0.089s cumulated time)
+CKernel: theory Lib.Try_Attribute 100% (0.092s cumulated time)
+CKernel: theory Lib.Repeat_Attribute 100% (0.070s cumulated time)
+CKernel: theory Lib.Insulin 100% (0.140s cumulated time)
+CKernel: theory Lib.ShowTypes 100% (0.076s cumulated time)
+CKernel: theory Lib.Locale_Abbrev 100% (0.055s cumulated time)
+CKernel: theory Lib.Named_Eta 100% (0.065s cumulated time)
+CKernel: theory Lib.Qualify 100% (0.131s cumulated time)
+CKernel: theory Lib.Requalify 100% (0.093s cumulated time)
+CKernel: theory ExecSpec.Setup_Locale 100% (0.062s cumulated time)
+CKernel: theory Eisbach_Tools.Apply_Trace_Cmd
+CKernel: theory Eisbach_Tools.Trace_Schematic_Insts
+CKernel: theory Lib.NICTATools
+CKernel: theory Eisbach_Tools.Trace_Schematic_Insts 100% (0.460s cumulated time)
+CKernel: theory Eisbach_Tools.Apply_Debug 100% (0.558s cumulated time)
+CKernel: theory Eisbach_Tools.Apply_Trace_Cmd 100% (0.396s cumulated time)
+CKernel: theory Monads.Datatype_Schematic
+CKernel: theory Lib.NICTATools 100% (2.134s cumulated time)
+CKernel: theory Monads.Fun_Pred_Syntax
+CKernel: theory Lib.None_Top_Bot
+CKernel: theory Monads.Monad_Lib
+CKernel: theory Monads.Nondet_Monad
+CKernel: theory Monads.Fun_Pred_Syntax 100% (0.242s cumulated time)
+CKernel: theory Monads.Monad_Lib 100% (0.227s cumulated time)
+CKernel: theory Monads.Datatype_Schematic 100% (0.935s cumulated time)
+CKernel: theory Lib.None_Top_Bot 100% (0.520s cumulated time)
+CKernel: theory Monads.Nondet_Lemmas
+CKernel: theory Monads.Nondet_Monad 100% (2.142s cumulated time)
+CKernel: theory Monads.Nondet_In_Monad
+CKernel: theory Monads.Reader_Option_Monad
+CKernel: theory Monads.Nondet_Lemmas 100% (1.584s cumulated time)
+CKernel: theory Monads.Nondet_In_Monad 100% (0.563s cumulated time)
+CKernel: theory Monads.Strengthen
+CKernel: theory Monads.Reader_Option_Monad 100% (2.734s cumulated time)
+CKernel: theory Monads.WPFix
+CKernel: theory Monads.WP_Pre
+CKernel: theory Monads.WP
+CKernel: theory Monads.WP_Pre 100% (0.389s cumulated time)
+CKernel: theory Monads.Strengthen 100% (1.946s cumulated time)
+CKernel: theory Monads.WPFix 100% (1.032s cumulated time)
+CKernel: theory Monads.WPC
+CKernel: theory Monads.WPSimp
+CKernel: theory Monads.WP 100% (0.471s cumulated time)
+CKernel: theory Monads.WPC 100% (0.406s cumulated time)
+CKernel: theory Monads.Nondet_Empty_Fail
+CKernel: theory Monads.Nondet_VCG
+CKernel: theory Monads.WPSimp 100% (1.542s cumulated time)
+CKernel: theory Monads.Nondet_Empty_Fail 100% (1.167s cumulated time)
+CKernel: theory Monads.Nondet_No_Fail
+CKernel: theory Monads.Nondet_VCG 100% (10.420s cumulated time)
+CKernel: theory Monads.Reader_Option_VCG
+CKernel: theory Monads.Nondet_No_Fail 100% (0.763s cumulated time)
+CKernel: theory Monads.Nondet_Reader_Option
+CKernel: theory CLib.CTranslationNICTA
+CKernel: theory Monads.Reader_Option_VCG 100% (1.951s cumulated time)
+CKernel: theory Monads.Nondet_Reader_Option 100% (0.999s cumulated time)
+CKernel: theory AsmRefine.ArchSetup
+CKernel: theory ExecSpec.Kernel_Config
+CKernel: theory Lib.More_Numeral_Type
+CKernel: theory ExecSpec.Kernel_Config 100% (0.370s cumulated time)
+CKernel: theory CLib.CTranslationNICTA 100% (0.501s cumulated time)
+CKernel: theory AsmRefine.ArchSetup 100% (0.080s cumulated time)
+CKernel: theory Lib.Sorted_Addrs
+CKernel: theory Lib.More_Numeral_Type 100% (2.777s cumulated time)
+CKernel: theory Lib.Lib
+CKernel: theory Lib.Sorted_Addrs 100% (2.328s cumulated time)
