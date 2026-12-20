@@ -168,9 +168,11 @@ def measure(client, state, tag, layout):
         subject=programs["static_probe" if number==1 else "static_probe_next"]
         runtime=programs["runtime_probe" if number==1 else "runtime_probe_next"]
         proof=info["managed_region_checks"]
-        assert proof and all(row["status"]=="VERIFIED" and row["implementation_hash"]==subject
-                             and row["contract_hash"]==ids["static"] and row["struct_impl_hash"]==ids["record"]
-                             and row["role_mapping"]==mapping for row in proof), proof
+        subjects={subject, *[v["static_impl"] for v in versions]}
+        assert {row["implementation_hash"] for row in proof}==subjects, proof
+        assert all(row["status"]=="VERIFIED" and row["contract_hash"]==ids["static"]
+                   and row["struct_impl_hash"]==ids["record"] and row["role_mapping"]==mapping for row in proof), proof
+        assert len(proof)==3*len(subjects), proof
         assert {p["phase"] for p in proof}=={"admission","publication"}
         assert not any(p["implementation_hash"]==runtime for p in proof)
         pub=call("commit_workspace",scope(change))
@@ -185,6 +187,7 @@ def measure(client, state, tag, layout):
         assert execution.returncode==0 and not execution.stdout and not execution.stderr
         versions.append({"static_impl":subject,"runtime_impl":runtime,"snapshot":pub["snapshot_id"],
                          "artifact_sha256":digest(native["artifact"]),"outcome":execution.returncode,
+                         "retained_static_subjects":sorted(subjects),
                          "build_verification_status":native.get("verification_status"),"static_proof_count":len(proof),
                          "package_path":pub["package_path"]})
 
