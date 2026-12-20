@@ -246,6 +246,113 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
     Ok(pairs)
 }
 
+/// Check archived native correspondence for the complete scalar renderer.
+#[test]
+fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
+    use super::{
+        bootstrap_prefix::PINNED_RENDERER,
+        bootstrap_projector_equivalence::{historical_body, DETACHED_REWRITE, DETACHED_REWRITE_PROBE},
+        native_projection::PACKAGES,
+        Server,
+    };
+    use quote::quote;
+    use std::path::Path;
+    use syn::{parse_quote, File, Item};
+
+    const RENDERER: &str = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3";
+    const RUN_FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
+    let owner = bootstrap_tokens::OWNER;
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?
+        .0
+        .package();
+    let mut bootstrap = framing_projection::lower_entry_with_probe(
+        owner,
+        &package,
+        Some((DETACHED_REWRITE_PROBE, DETACHED_REWRITE)),
+    )?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let symbol = native::source_symbol(RENDERER);
+    let expected: syn::Signature =
+        parse_quote!(fn #symbol(input: &[u8], helper: bool, callee_arity: u8) -> Vec<u8>);
+    let stored: syn::Block = syn::parse_str(
+        package.tables["functions"][RENDERER]["canonical_body"]
+            .as_str()
+            .ok_or_else(|| validation("missing archived scalar renderer source"))?,
+    )
+    .map_err(validation)?;
+    let check = |bootstrap: &Bootstrap, file: &File| -> Result<()> {
+        check_private(
+            &package,
+            bootstrap,
+            owner,
+            RENDERER,
+            "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec",
+            2,
+            2,
+        )?;
+        if !direct(bootstrap, RUN_FRAME, RENDERER)
+            || !direct(bootstrap, PINNED_RENDERER, RENDERER)
+            || !reachable(bootstrap, RENDERER)
+            || !native::slice_len_is_intrinsic(
+                &package.manifest.language_version,
+                &bootstrap.bindings.interfaces[RENDERER],
+            )
+        {
+            return Err(validation("changed archived scalar renderer call graph"));
+        }
+        byte_vectors(bootstrap, RENDERER)?;
+        let item = framing_projection::emitted(file, symbol.clone())?;
+        if !item.attrs.is_empty()
+            || !matches!(item.vis, syn::Visibility::Inherited)
+            || item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string()
+        {
+            return Err(validation("changed archived scalar renderer signature"));
+        }
+        let restored = historical_body(item, &[])?;
+        if restored.to_token_stream().to_string() != stored.to_token_stream().to_string() {
+            return Err(validation("archived scalar renderer emission differs from stored source"));
+        }
+        Ok(())
+    };
+    check(&bootstrap, &file)?;
+
+    for (before, after) in [
+        (quote!(offset += 5), quote!(offset += 4)),
+        (quote!(&(header)[..]), quote!(&(header)[..1])),
+    ] {
+        let mut changed = file.clone();
+        let item = changed
+            .items
+            .iter_mut()
+            .find_map(|item| match item {
+                Item::Fn(function) if function.sig.ident == symbol => Some(function),
+                _ => None,
+            })
+            .expect("emitted scalar renderer");
+        let body = item.block.to_token_stream().to_string();
+        let altered = body.replacen(&before.to_string(), &after.to_string(), 1);
+        assert_ne!(altered, body, "{before}");
+        item.block = Box::new(syn::parse_str(&altered).map_err(validation)?);
+        assert!(check(&bootstrap, &changed).is_err(), "{before}");
+    }
+
+    let callers = bootstrap
+        .output
+        .calls
+        .remove(PINNED_RENDERER)
+        .expect("archived pinned caller");
+    assert!(check(&bootstrap, &file).is_err());
+    bootstrap.output.calls.insert(PINNED_RENDERER.into(), callers);
+    bootstrap
+        .output
+        .calls
+        .get_mut(RENDERER)
+        .expect("renderer call edges")
+        .retain(|edge| edge.callee_impl_hash != EXTEND);
+    assert!(check(&bootstrap, &file).is_err());
+    Ok(())
+}
+
 #[test]
 fn exact_byte_calls_preserve_the_target_roles_and_argument_order() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};

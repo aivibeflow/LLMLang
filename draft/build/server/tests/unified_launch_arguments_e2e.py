@@ -24,6 +24,7 @@ LAUNCHER = "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4"
 RUN_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
 VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
 RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
+PINNED_RENDERER_CALLER = "71620684a07e5aabc463499b09c4048c1665ab6b8ad08e82ab0d4312a60bf2e0"
 EMPTY_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 STDLIB_VERSION = "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
 
@@ -379,6 +380,49 @@ def check_validator_frame_bounds(source):
                              for name, premise, goal, outcome in cases]))
 
 
+def check_renderer_guarded_callers(rows):
+    """Bind the conditional frame premise to the exact four renderer call sites."""
+    def call(pin, operands):
+        return f'call("{pin}","{EMPTY_CONTRACT}",{operands})'
+
+    def validate(frame, arity):
+        return "!" + call(VALIDATOR, f"{frame},{arity}")
+
+    def render(frame, helper, arity):
+        return call(RENDERER, f"{frame},{helper},{arity}")
+
+    def body(pin):
+        return re.sub(r"\s+", "", rows[pin]["canonicalBody"])
+
+    call_edges = re.compile(r'\bcall\("([0-9a-f]{64})","([0-9a-f]{64})",(\w+)')
+    launcher = body(RUN_FRAME)
+    assert call_edges.findall(launcher) == [(pin, EMPTY_CONTRACT, view) for pin, view in (
+        (VALIDATOR, "helper_body"), (VALIDATOR, "caller_body"),
+        (RENDERER, "helper_body"), (RENDERER, "caller_body"),
+        (VALIDATOR, "bytes"), (RENDERER, "bytes"),
+    )]
+    helper_check = validate("helper_body", "no_callee")
+    caller_check = validate("caller_body", "callee_arity")
+    assert "letno_callee=255_u8;" in launcher
+    assert "letcallee_arity=helper_body[3];if" + helper_check + "||" + caller_check + "{return1;}" + (
+        "letmutmodule=" + render("helper_body", "true", "no_callee")
+        + ";letcaller=" + render("caller_body", "false", "callee_arity") + ";"
+    ) in launcher, "helper or caller body has a changed validation/rendering edge"
+    assert "}else{if" + validate("bytes", "no_callee") + "{return1;}" + (
+        render("bytes", "false", "no_callee") + "};"
+    ) in launcher, "single-frame path has a changed validation/rendering edge"
+
+    detached = body(PINNED_RENDERER_CALLER)
+    assert call_edges.findall(detached) == [
+        (VALIDATOR, EMPTY_CONTRACT, "frame"), (RENDERER, EMPTY_CONTRACT, "frame"),
+    ]
+    assert detached.startswith(
+        "{letno_callee=255_u8;if" + validate("frame", "no_callee")
+        + '{returnstdlib::to_vec(b"");}letsource='
+        + render("frame", "false", "no_callee") + ";"
+    ), "detached renderer rewrite has a changed validation/rendering edge"
+
+
 def check_renderer_call_bounds(rows):
     """Separate caller-established frame safety from the renderer's empty contract."""
     validator = "".join(rows[VALIDATOR]["canonicalBody"].split())
@@ -390,15 +434,26 @@ def check_renderer_call_bounds(rows):
     assert "letmutoffset:Usize=4;letmutindex:Usize=0;" in renderer
     assert "whileoffset<length{" in renderer and "letlast=index-1;" in renderer
     assert "offset+=5;index+=1;" in renderer
+    assert "input[3]>2" in validator and "b'p'iffirst<(arityasUsize)&&unary_padding" in validator
+    assert "letparameter=[b'p',b'0'+first]" in renderer
     assert rows[RENDERER]["providedContractHash"] == EMPTY_CONTRACT
 
-    caller = rows[RUN_FRAME]["canonicalBody"]
-    calls = re.findall(r'call\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"\s*,\s*(\w+)', caller)
-    assert calls == [(pin, EMPTY_CONTRACT, view) for pin, view in (
-        (VALIDATOR, "helper_body"), (VALIDATOR, "caller_body"),
-        (RENDERER, "helper_body"), (RENDERER, "caller_body"),
-        (VALIDATOR, "bytes"), (RENDERER, "bytes"),
-    )]
+    check_renderer_guarded_callers(rows)
+    for pin, before, after in (
+        (RUN_FRAME, "|| ! call", "&& ! call"),
+        (RUN_FRAME, "caller_body , false , callee_arity", "caller_body , false , no_callee"),
+        (PINNED_RENDERER_CALLER, "frame, false, no_callee", "frame, true, no_callee"),
+    ):
+        source = rows[pin]["canonicalBody"]
+        altered = source.replace(before, after, 1)
+        assert altered != source, before
+        changed = {**rows, pin: {**rows[pin], "canonicalBody": altered}}
+        try:
+            check_renderer_guarded_callers(changed)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"accepted changed renderer edge in {pin}: {after}")
     # This frame is long enough but its wide allocation has capacity 4096.
     # It reaches the renderer's high hex digit if validation is bypassed.
     invalid = b"LSW\x00A\x10\x00\x00\x00c\x00\x00\x00\x00"
@@ -412,6 +467,7 @@ def check_renderer_call_bounds(rows):
 (declare-const slot Int)
 (declare-const first Int)
 (declare-const second Int)
+(declare-const arity Int)
 (define-fun length () Int (+ 4 (* 5 count)))
 (define-fun offset () Int (+ 4 (* 5 index)))
 (define-fun capacity () Int (+ (* 256 first) second))
@@ -435,6 +491,12 @@ def check_renderer_call_bounds(rows):
          "(= (+ cursor 1) (+ 4 (* 5 (+ index 1))))", "sat"),
         ("renderer-digits-after-wide-capacity-guard", "(<= 1 capacity 1285)",
          "(<= 0 (div capacity 256) 15)", "unsat"),
+        ("renderer-narrow-capacity-digits", "(<= 0 first 255)",
+         "(<= 0 (div (+ first 1) 256) 15)", "unsat"),
+        ("renderer-parameter-byte-after-arity-check", "(and (<= 0 first) (<= 0 arity 2) (< first arity))",
+         "(<= 48 (+ 48 first) 49)", "unsat"),
+        ("renderer-parameter-byte-without-arity-check", "(= first 255)",
+         "(<= (+ 48 first) 255)", "sat"),
         ("renderer-digits-without-wide-capacity-guard", "(and (= first 16) (= second 0))",
          "(<= 0 (div capacity 256) 15)", "sat"),
         ("direct-empty-renderer-input", "(= count 0)", "(<= 0 (- count 1) 255)", "sat"),

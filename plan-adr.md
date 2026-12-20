@@ -2986,6 +2986,28 @@ BodyHash `719388ae866ca3ad6b6f1762fa4d3eb865b6c4d0b87b4a3bbeac0b1bc9d77953`.
 The inventory still requires the independently derived full
 historical comparison, so U018 remains 600 out of 684 matches.
 
+The [archived native correspondence test](draft/src/server/bootstrap_direct.rs)
+checks the complete emitted renderer against stored source after
+inverting the supported vector and slice-length call wrappers. It
+checks the archived signature and the two exact callers and vector
+requirements. Changed stride, shortened clone view and missing
+caller or append edges are negative controls. This preserves
+source-to-emission evidence alongside the source-derived candidate
+BodyHash. An independent typed reference remains necessary for a
+whole-body U018 match.
+
+The caller check also covers the detached pinned-renderer rewrite.
+All four archived render calls use the same immutable view and
+callee arity as their preceding validator calls. The paired path
+requires both validation results before either render. Three
+mutations change that requirement, the paired caller arity, or
+the detached helper mode. Additional conditional Z3 queries check
+the narrow allocation hex digit and the byte produced by
+`b'0' + first` after the validator's arity guard. Dropping that
+guard permits a byte overflow. The queries assume validator success
+and do not supply a proof of validator success or a renderer
+publication contract.
+
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
   shipped_renderer_header_keeps_ordered_tuple_observations
