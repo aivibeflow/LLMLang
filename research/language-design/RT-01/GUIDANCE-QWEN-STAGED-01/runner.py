@@ -79,11 +79,11 @@ def attempt(native,item,arm,qualified):
         start=time.monotonic_ns()
         try: return original(ctx,batch)
         finally: native_decodes.append({'stage':phase,'positions':int(batch.n_tokens),'wall_ns':time.monotonic_ns()-start})
-    def observed_logits(ids,*args,**kwargs):
-        row={'stage':phase,'token_ids':list(ids)}
+    def observed_logits(token_ids,*args,**kwargs):
+        row={'stage':phase,'token_ids':list(token_ids)}
         start=time.monotonic_ns()
         try:
-            answer=logits(ids,*args,**kwargs)
+            answer=logits(token_ids,*args,**kwargs)
             row['cached']=int(answer['n_cached'])
             return answer
         finally:
