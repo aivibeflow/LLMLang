@@ -1,0 +1,53 @@
+{
+  "base_observations": 6912,
+  "cases": 768,
+  "handler_by_missing_primitive": {
+    "can_update": {
+      "preceding_settlement": 96,
+      "preceding_write": 0,
+      "refused": 480,
+      "unused_identical": 288
+    },
+    "has_grant": {
+      "preceding_settlement": 0,
+      "preceding_write": 0,
+      "refused": 768,
+      "unused_identical": 0
+    },
+    "is_cancelled": {
+      "preceding_settlement": 0,
+      "preceding_write": 0,
+      "refused": 768,
+      "unused_identical": 0
+    },
+    "request_cancel": {
+      "preceding_settlement": 768,
+      "preceding_write": 288,
+      "refused": 768,
+      "unused_identical": 0
+    },
+    "settle": {
+      "preceding_settlement": 0,
+      "preceding_write": 288,
+      "refused": 768,
+      "unused_identical": 0
+    },
+    "update": {
+      "preceding_settlement": 84,
+      "preceding_write": 0,
+      "refused": 372,
+      "unused_identical": 396
+    }
+  },
+  "handler_omission_checks": 4608,
+  "local_gate_controls": {
+    "cross-profile refusals": 576,
+    "cross-profile refusals despite equal complete schedule views": 288,
+    "retired generation refusals": 192,
+    "same-profile repeats": 192
+  },
+  "local_matched_publications": 192,
+  "parsed_type_control": "AssertionError",
+  "publication_case_count": 48,
+  "unchanged_other_profile_observations_on_omission": 13824
+}

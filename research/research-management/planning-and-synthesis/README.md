@@ -1,5 +1,7 @@
 # Planning and synthesis
 
+- [Same-workload aspect comparison](SAME-WORKLOAD-ASPECT-COMPOSITION.md) checks four parsed profiles on 768 inputs and separates matched observations from handler coverage and profile-bound evidence admission.
+
 [Direction index](../README.md) · [Research index](../../README.md)
 
 | Research question | Study |

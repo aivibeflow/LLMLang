@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [Exact-layout owned receiver replay](RT-04/RT-04-EXACT-OWNED-RECEIVER.md) checks a private explicit receiver across host and network layouts, native observations and refusal of an invariant loss in an unread field.
+
 - [RT-04 owned receiver and provider composition](RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md) compares normal invariant and native ownership outcomes, including refusals of their combination.
 - [RT-04 synchronized provider composition](RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md) checks publication, in-edit exclusion, explicit inheritance and foreign callables.
 - [RT-04 managed receiver handoff](RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md) checks invariant-preserving ownership handoff under two layouts and two provider revisions.

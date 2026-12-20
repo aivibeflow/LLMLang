@@ -7,7 +7,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
-        "r2": "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md"
+        "r2": "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md",
+        "r3": "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md"
       },
       "criteria": [
         {
@@ -23,7 +24,8 @@
           "test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]

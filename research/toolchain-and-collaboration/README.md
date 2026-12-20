@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [Ordinary rustc incremental replay](RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md) observes three of four code generation objects reused after a consumed contract edit and isolates the remaining clean-build mismatch to distribution metadata.
+
 - [Ordinary git prepare recovery](RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md) checks four structural transitions prepared without commit and catalog refusal of each divergent sibling in the opposite warm scope.
 
 - [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.

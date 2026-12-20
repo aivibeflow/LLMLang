@@ -141,7 +141,8 @@
         "r5": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md",
         "r6": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md",
         "r7": "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md",
-        "r8": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md"
+        "r8": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md",
+        "r9": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md"
       },
       "criteria": [
         {
@@ -160,7 +161,8 @@
           "evidence": [
             "r5",
             "r6",
-            "r8"
+            "r8",
+            "r9"
           ]
         },
         {
@@ -874,7 +876,8 @@
       "goal": "Implement and verify propositional search, certificate and model production, and incremental solving.",
       "status": "partial",
       "reports": {
-        "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md"
+        "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md",
+        "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md"
       },
       "criteria": [
         {
@@ -882,20 +885,25 @@
           "test": "Implement reference DPLL and conflict-driven search. Check soundness, completeness and termination for the finite reference profile without a cutoff and preserve explicit resource-limit outcomes.",
           "status": "open",
           "evidence": [
-            "r1"
+            "r1",
+            "r2"
           ]
         },
         {
           "id": "c2",
           "test": "Verify learning, backtracking and optimizations. Independently check produced models and refutations.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         },
         {
           "id": "c3",
           "test": "Compare incremental assumptions, scoped learned clauses and interruption recovery with fresh solving.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

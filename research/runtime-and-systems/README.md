@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [Ordinary executor credit boundary](RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md) compares exact five-byte provider settlement with actual movable-child admission before and after cancellation acknowledgement.
+
 - [Pc99 repeated cross-core stall replay](RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md) records two blocking rounds separated by a successful resume on the exact two-core ELF and an omitted-second-call control.
 
 - [RT-26 native delegated metric settlement](RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md) compares exact callback and worker observations with logical, transport and memory measures.

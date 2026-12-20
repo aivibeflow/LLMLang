@@ -1,5 +1,7 @@
 # Research management and audits
 
+- [Language-design adjacency review](RT-00/RT-00-LANGUAGE-ADJACENCY.md) binds 24 residual references to original and current source and independently recomputes exact T41 read and T51 receipt claims.
+
 - [Typed caller and publication compatibility](planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md) compares exact structural pin retention and supporting evidence across four synthesis profiles.
 
 - [Recent implementation claim census](RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md) checks 30 claim groups in a pinned five-report delta, including reports without structural warnings.

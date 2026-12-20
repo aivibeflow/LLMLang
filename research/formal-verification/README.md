@@ -1,5 +1,9 @@
 # Formal verification and evidence
 
+- [Ordinary certificate profile inventory and first-event replay](RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md) distinguishes two admitted certificate formats and checks cold replay of the same proof against separate exact first-event obligations.
+
+- [Ordinary boolean boundary replay](RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md) checks 776 finite queries and independent witnesses, existing external solver scopes and ordinary timeout recovery while native conflict-driven search remains open.
+
 - [Ordinary provider premise lifecycle](RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md) separates unchanged local verification from fresh proof context admission across provider revisions and checks missing, conflicting and stale inputs.
 
 - [Residual obligation audit](PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md) reclassifies five of eight gaps in the bounded roster and preserves the process-only cleanup and unsupported typed index routes.

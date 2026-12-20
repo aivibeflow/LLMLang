@@ -3790,6 +3790,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 current research text affected by historical citation gaps](research/research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md)
   - [RT-00 GitHub Actions artifact citation provenance](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md)
   - [RT-00 exact bytes of cited GitHub Actions archives](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md)
+  - [RT-00 language-design evidence in the residual adjacency queue](research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4030,6 +4031,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 — Source binding of an ordinary iterator-zip certificate](research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md)
   - [RT-07 — Provenance of the pinned Logos verdict's native axioms](research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md)
   - [Equal proof bytes at distinct nested construction sites](research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md)
+  - [RT-07 — Maintained certificate profiles and ordinary first-event evidence](research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4143,6 +4145,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — The Alethe certificate writer cutoff in ordinary publication](research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md)
 - **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
+  - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
@@ -4172,6 +4175,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Exact local reuse after an ordinary consumed-contract check](research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md)
   - [RT-11 — Invalidation of a C consumer of an emitted Toolchain header](research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md)
   - [RT-11 — Native build verification after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md)
+  - [Ordinary incremental rustc after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4225,6 +4229,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 — A managed invariant through owned receiver handoff](research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md)
   - [RT-04 nominal managed receiver handoff and caller re-admission](research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md)
   - [RT-04 — Static invariants across owned receiver providers](research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md)
+  - [RT-04 — Exact-layout invariant at a private by-value receiver](research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4238,6 +4243,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 native task migration and delegated metric settlement](research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md)
   - [RT-26 cancelled delegated receive and delivery accounting](research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md)
   - [RT-26 — Timed completion, cancellation and a live pipe across movable cleanup](research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md)
+  - [Ordinary movable-child admission under the five-byte workload](research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4518,6 +4524,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **synthesis-aspect-coverage** (partial) — Establish which aspect results apply to an integrated language candidate.
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Exact publication for a two-order actor scope](research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md)
+  - [Scope of combined aspect evidence on one parsed workload](research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md)
 - **synthesis-vector-compatibility** (partial) — Normalize candidate vectors and assess interactions beyond the first feature audit.
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)
   - [Compatibility audit for exact publication across four source profiles](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md)

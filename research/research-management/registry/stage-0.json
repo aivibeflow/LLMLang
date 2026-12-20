@@ -47,7 +47,8 @@
         "r39": "research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md",
         "r40": "research/research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md",
         "r41": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md",
-        "r42": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md"
+        "r42": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md",
+        "r43": "research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md"
       },
       "criteria": [
         {
@@ -108,7 +109,8 @@
             "r39",
             "r40",
             "r41",
-            "r42"
+            "r42",
+            "r43"
           ]
         }
       ]
