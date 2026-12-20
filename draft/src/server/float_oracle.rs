@@ -5588,6 +5588,8 @@ mod published_rows_tests {
                     .expect("archived pipe readiness, byte transfer and ordered close under the original pins"),
                 "examples/0007-syscall-child" => crate::child_process_archive_comparison::compare(&package)
                     .expect("archived child process and wait status under the original pins"),
+                "examples/0008-syscall-tcp-echo" => crate::tcp_echo_archive_comparison::compare(&package)
+                    .expect("archived TCP loopback transfer and descriptor release under the original pins"),
                 "examples/0009-syscall-hello-world" => crate::raw_hello_archive_comparison::compare(&package)
                     .expect("archived Linux raw hello entry and write closure"),
                 "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)

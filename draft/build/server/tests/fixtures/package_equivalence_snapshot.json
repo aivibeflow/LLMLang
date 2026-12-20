@@ -3718,10 +3718,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "38facbfd163cde42d585ec9406d48b4a7f35715a0be5adc3ad1a88d45847f790",
       "impl_hash": "c18a9169736826c65952e16d8f51e736e923c51c0f61ccc54ea9d59633c13be0",
       "package": "examples/0008-syscall-tcp-echo",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "aaddbaf03fd228e68a9035a11bba357b8df983b03de89a9e4e19f0cb65d53ee4",
