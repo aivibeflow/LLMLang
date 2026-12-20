@@ -1,0 +1,13 @@
+{
+  "added_native_inference_calls": 0,
+  "dummy_candidate_proposals": 1,
+  "dummy_development_replays": 6,
+  "package": "3.5.1",
+  "package_winner": "Use the current revision. Change only the requested arithmetic; keep everything else.",
+  "registered_winner": "original",
+  "scores": {
+    "Propose the requested edit.": 0.0,
+    "Use the current revision. Change only the requested arithmetic; keep everything else.": 0.0
+  },
+  "scores_tied": true
+}

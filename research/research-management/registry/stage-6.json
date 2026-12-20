@@ -149,7 +149,7 @@
     {
       "id": "backend-mode-alternatives",
       "goal": "Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
@@ -160,7 +160,8 @@
         "r7": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md",
         "r8": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md",
         "r9": "research/compiler-and-translation/RT-13/RT-13-SEPARATE-AOT-AARCH64.md",
-        "r10": "research/compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md"
+        "r10": "research/compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md",
+        "r11": "research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -182,7 +183,7 @@
         {
           "id": "c3",
           "test": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",
@@ -192,7 +193,8 @@
             "r7",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         }
       ]

@@ -204,7 +204,8 @@
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md",
-        "r3": "research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md"
+        "r3": "research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md",
+        "r4": "research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -221,7 +222,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

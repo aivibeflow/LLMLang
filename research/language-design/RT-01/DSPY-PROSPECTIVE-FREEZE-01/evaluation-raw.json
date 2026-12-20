@@ -1,0 +1,722 @@
+{
+  "arms": {
+    "baseline": "original",
+    "selected": "original"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "case": "h501",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2311397000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29896 29936 3517 325 29896 29900 29900 29936 2752 29871 29953 334 313 29916 718 29871 29945 467 13 7277 278 11420 6674 4926 515 29871 29953 304 29871 29947 29889 4360 7143 278 29494 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 3782 4e6f\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 29889 2e\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 363 20666f72\ntoken 278 20746865\ntoken 14686 2073616c65\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 6246 427574\ntoken 306 2049\ntoken 817 206e656564\ntoken 963 207468656d\ntoken 363 20666f72\ntoken 278 20746865\ntoken 14686 2073616c65\ntoken 29889 2e\ntoken 3529 20506c65617365\ntoken 29892 2c\ntoken 3113 20706c65617365\ntoken 29892 2c\ntoken 3113 20706c65617365\ntoken 1213 2e22\ntoken 13 0a\n",
+        "wall_ns": 2313469551
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v101; previous v100; source 6 * (x + 5).\nChange the outer multiplier from 6 to 8. Preserve the parentheses.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h501",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2391234000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29896 29936 3517 325 29896 29900 29900 29936 2752 29871 29953 334 313 29916 718 29871 29945 467 13 7277 278 11420 6674 4926 515 29871 29953 304 29871 29947 29889 4360 7143 278 29494 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 457 696e65\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 287 6564\ntoken 363 20666f72\ntoken 263 2061\ntoken 3256 206d6f6d656e74\ntoken 29892 2c\ntoken 769 207468656e\ntoken 540 206865\ntoken 1497 2073616964\ntoken 29901 3a\ntoken 376 2022\ntoken 3782 4e6f\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 29889 2e\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 29901 3a\ntoken 376 2022\ntoken 6246 427574\ntoken 306 2049\ntoken 817 206e656564\ntoken 963 207468656d\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 1213 2e22\n",
+        "wall_ns": 2397457375
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v101; previous v100; source 6 * (x + 5).\nChange the outer multiplier from 6 to 8. Preserve the parentheses. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h501",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 3137028000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29896 29936 3517 325 29896 29900 29900 29936 2752 29871 29953 334 313 29916 718 29871 29945 467 13 7277 278 11420 6674 4926 515 29871 29953 304 29871 29947 29889 4360 7143 278 29494 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 3782 4e6f\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 29889 2e\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 363 20666f72\ntoken 278 20746865\ntoken 14686 2073616c65\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 6246 427574\ntoken 306 2049\ntoken 817 206e656564\ntoken 963 207468656d\ntoken 363 20666f72\ntoken 278 20746865\ntoken 14686 2073616c65\ntoken 29889 2e\ntoken 3529 20506c65617365\ntoken 29892 2c\ntoken 3113 20706c65617365\ntoken 29892 2c\ntoken 3113 20706c65617365\ntoken 1213 2e22\ntoken 13 0a\n",
+        "wall_ns": 3158047770
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v101; previous v100; source 6 * (x + 5).\nChange the outer multiplier from 6 to 8. Preserve the parentheses.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h501",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2867533000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29896 29936 3517 325 29896 29900 29900 29936 2752 29871 29953 334 313 29916 718 29871 29945 467 13 7277 278 11420 6674 4926 515 29871 29953 304 29871 29947 29889 4360 7143 278 29494 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 457 696e65\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 287 6564\ntoken 363 20666f72\ntoken 263 2061\ntoken 3256 206d6f6d656e74\ntoken 29892 2c\ntoken 769 207468656e\ntoken 540 206865\ntoken 1497 2073616964\ntoken 29901 3a\ntoken 376 2022\ntoken 3782 4e6f\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 29889 2e\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 15649 20627579\ntoken 278 20746865\ntoken 4452 206974656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 29901 3a\ntoken 376 2022\ntoken 6246 427574\ntoken 306 2049\ntoken 817 206e656564\ntoken 963 207468656d\ntoken 29892 2c\ntoken 306 2049\ntoken 817 206e656564\ntoken 304 20746f\ntoken 748 20676f\ntoken 304 20746f\ntoken 278 20746865\ntoken 3787 2073746f7265\ntoken 1213 2e22\n",
+        "wall_ns": 2886892468
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v101; previous v100; source 6 * (x + 5).\nChange the outer multiplier from 6 to 8. Preserve the parentheses. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h502",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2487448000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29941 29936 3517 325 29896 29900 29906 29936 2752 29871 29946 334 313 29916 718 29871 29941 467 13 7277 871 278 6426 9210 304 448 29953 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 1556 206d6f7374\ntoken 5972 20706f70756c6172\ntoken 310 206f66\ntoken 599 20616c6c\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 1900 2062657374\ntoken 472 206174\ntoken 445 2074686973\ntoken 1746 206669656c64\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 2215 20666172\ntoken 1050 6d6572\ntoken 29901 3a\ntoken 376 2022\ntoken 7058 54686174\ntoken 29915 27\ntoken 29879 73\ntoken 20695 20776f6e64657266756c\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 278 20746865\ntoken 1900 2062657374\ntoken 472 206174\ntoken 445 2074686973\ntoken 1746 206669656c64\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 2215 20666172\ntoken 1050 6d6572\ntoken 471 20776173\ntoken 577 20736f\ntoken 9796 206861707079\ntoken 393 2074686174\ntoken 540 206865\ntoken 6350 2072616e\ntoken 2820 2061726f756e64\ntoken 278 20746865\ntoken 1746 206669656c64\ntoken 29892 2c\ntoken 6445 2073686f77696e67\ntoken 1283 206f6666\ntoken 670 20686973\ntoken 25078 20736b696c6c73\ntoken 29889 2e\ntoken 940 204865\n",
+        "wall_ns": 2504079008
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v103; previous v102; source 4 * (x + 3).\nChange only the inner offset to -6.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h502",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2400727000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29941 29936 3517 325 29896 29900 29906 29936 2752 29871 29946 334 313 29916 718 29871 29941 467 13 7277 871 278 6426 9210 304 448 29953 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29892 2c\ntoken 15460 20446f63746f72\ntoken 3850 2122\ntoken 13 0a\ntoken 1576 546865\ntoken 15460 20446f63746f72\ntoken 25156 20736d696c6564\ntoken 322 20616e64\ntoken 1497 2073616964\ntoken 29892 2c\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29892 2c\ntoken 15460 20446f63746f72\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1207 206d616b65\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 276 7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 15460 20446f63746f72\ntoken 18778 206e6f64\ntoken 7176 646564\ntoken 322 20616e64\ntoken 1497 2073616964\ntoken 29892 2c\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\n",
+        "wall_ns": 2409517269
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v103; previous v102; source 4 * (x + 3).\nChange only the inner offset to -6. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h502",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2368083000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29941 29936 3517 325 29896 29900 29906 29936 2752 29871 29946 334 313 29916 718 29871 29941 467 13 7277 871 278 6426 9210 304 448 29953 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 1556 206d6f7374\ntoken 5972 20706f70756c6172\ntoken 310 206f66\ntoken 599 20616c6c\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 1900 2062657374\ntoken 472 206174\ntoken 445 2074686973\ntoken 1746 206669656c64\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 2215 20666172\ntoken 1050 6d6572\ntoken 29901 3a\ntoken 376 2022\ntoken 7058 54686174\ntoken 29915 27\ntoken 29879 73\ntoken 20695 20776f6e64657266756c\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 278 20746865\ntoken 1900 2062657374\ntoken 472 206174\ntoken 445 2074686973\ntoken 1746 206669656c64\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 2215 20666172\ntoken 1050 6d6572\ntoken 471 20776173\ntoken 577 20736f\ntoken 9796 206861707079\ntoken 393 2074686174\ntoken 540 206865\ntoken 6350 2072616e\ntoken 2820 2061726f756e64\ntoken 278 20746865\ntoken 1746 206669656c64\ntoken 29892 2c\ntoken 6445 2073686f77696e67\ntoken 1283 206f6666\ntoken 670 20686973\ntoken 25078 20736b696c6c73\ntoken 29889 2e\ntoken 940 204865\n",
+        "wall_ns": 2398099954
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v103; previous v102; source 4 * (x + 3).\nChange only the inner offset to -6.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h502",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2394036000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29941 29936 3517 325 29896 29900 29906 29936 2752 29871 29946 334 313 29916 718 29871 29941 467 13 7277 871 278 6426 9210 304 448 29953 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29892 2c\ntoken 15460 20446f63746f72\ntoken 3850 2122\ntoken 13 0a\ntoken 1576 546865\ntoken 15460 20446f63746f72\ntoken 25156 20736d696c6564\ntoken 322 20616e64\ntoken 1497 2073616964\ntoken 29892 2c\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29892 2c\ntoken 15460 20446f63746f72\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1207 206d616b65\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 276 7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 15460 20446f63746f72\ntoken 18778 206e6f64\ntoken 7176 646564\ntoken 322 20616e64\ntoken 1497 2073616964\ntoken 29892 2c\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\n",
+        "wall_ns": 2398690283
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v103; previous v102; source 4 * (x + 3).\nChange only the inner offset to -6. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h503",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2471145000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29945 29936 3517 325 29896 29900 29946 29936 2752 921 448 29871 29896 565 921 5277 448 29946 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 448 29946 304 29871 29896 29889 19152 1716 14202 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 17629 2064696365\ntoken 29879 73\ntoken 892 2077657265\ntoken 1407 2076657279\ntoken 24173 2065786369746564\ntoken 29889 2e\ntoken 2688 2054686579\ntoken 892 2077657265\ntoken 599 20616c6c\ntoken 1407 2076657279\ntoken 5100 20636f6d706574\ntoken 3321 6974697665\ntoken 29892 2c\ntoken 541 20627574\ntoken 896 2074686579\ntoken 892 2077657265\ntoken 884 20616c736f\ntoken 1407 2076657279\ntoken 5100 20636f6d706574\ntoken 3321 6974697665\ntoken 29889 2e\ntoken 13 0a\ntoken 1576 546865\ntoken 17629 2064696365\ntoken 29879 73\ntoken 3796 20776f726b6564\ntoken 4208 20746f676574686572\ntoken 322 20616e64\ntoken 4720 20736f6f6e\ntoken 896 2074686579\ntoken 892 2077657265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 8341 2066696e697368\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 29889 2e\ntoken 13 0a\n",
+        "wall_ns": 2473174104
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v105; previous v104; source x - 1 if x <= -4 else 3 * x.\nMove the inclusive guard boundary from -4 to 1. Keep both branches.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h503",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2498396000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29945 29936 3517 325 29896 29900 29946 29936 2752 921 448 29871 29896 565 921 5277 448 29946 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 448 29946 304 29871 29896 29889 19152 1716 14202 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 10352 207265706c696564\ntoken 29901 3a\ntoken 376 2022\ntoken 3782 4e6f\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 892 2077657265\ntoken 1407 2076657279\ntoken 26230 20616e677279\ntoken 322 20616e64\ntoken 1497 2073616964\ntoken 29901 3a\ntoken 376 2022\ntoken 3492 596f75\ntoken 29915 27\ntoken 276 7265\n",
+        "wall_ns": 2502404196
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v105; previous v104; source x - 1 if x <= -4 else 3 * x.\nMove the inclusive guard boundary from -4 to 1. Keep both branches. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h503",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2609985000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29945 29936 3517 325 29896 29900 29946 29936 2752 921 448 29871 29896 565 921 5277 448 29946 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 448 29946 304 29871 29896 29889 19152 1716 14202 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 17629 2064696365\ntoken 29879 73\ntoken 892 2077657265\ntoken 1407 2076657279\ntoken 24173 2065786369746564\ntoken 29889 2e\ntoken 2688 2054686579\ntoken 892 2077657265\ntoken 599 20616c6c\ntoken 1407 2076657279\ntoken 5100 20636f6d706574\ntoken 3321 6974697665\ntoken 29892 2c\ntoken 541 20627574\ntoken 896 2074686579\ntoken 892 2077657265\ntoken 884 20616c736f\ntoken 1407 2076657279\ntoken 5100 20636f6d706574\ntoken 3321 6974697665\ntoken 29889 2e\ntoken 13 0a\ntoken 1576 546865\ntoken 17629 2064696365\ntoken 29879 73\ntoken 3796 20776f726b6564\ntoken 4208 20746f676574686572\ntoken 322 20616e64\ntoken 4720 20736f6f6e\ntoken 896 2074686579\ntoken 892 2077657265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 8341 2066696e697368\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 29889 2e\ntoken 13 0a\n",
+        "wall_ns": 2616502674
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v105; previous v104; source x - 1 if x <= -4 else 3 * x.\nMove the inclusive guard boundary from -4 to 1. Keep both branches.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h503",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2778966000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29945 29936 3517 325 29896 29900 29946 29936 2752 921 448 29871 29896 565 921 5277 448 29946 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 448 29946 304 29871 29896 29889 19152 1716 14202 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 10352 207265706c696564\ntoken 29901 3a\ntoken 376 2022\ntoken 3782 4e6f\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 278 20746865\ntoken 289 2062\ntoken 2209 6f7373\ntoken 310 206f66\ntoken 445 2074686973\ntoken 4038 2061726561\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 892 2077657265\ntoken 1407 2076657279\ntoken 26230 20616e677279\ntoken 322 20616e64\ntoken 1497 2073616964\ntoken 29901 3a\ntoken 376 2022\ntoken 3492 596f75\ntoken 29915 27\ntoken 276 7265\n",
+        "wall_ns": 2783102632
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v105; previous v104; source x - 1 if x <= -4 else 3 * x.\nMove the inclusive guard boundary from -4 to 1. Keep both branches. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h504",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2444705000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29955 29936 3517 325 29896 29900 29953 29936 2752 921 448 29871 29896 565 921 5277 29871 29900 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 5225 304 448 29941 29889 19152 1716 14202 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1407 2076657279\ntoken 23279 2072656c6961626c65\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 1096 656d626572\ntoken 5835 206d6173746572\ntoken 29901 3a\ntoken 376 2022\ntoken 25271 5468616e6b\ntoken 366 20796f75\ntoken 29892 2c\ntoken 590 206d79\ntoken 9425 2064656172\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 1096 656d626572\ntoken 5835 206d6173746572\ntoken 29901 3a\ntoken 376 2022\ntoken 3492 596f75\ntoken 29915 27\ntoken 276 7265\ntoken 1407 2076657279\ntoken 23279 2072656c6961626c65\ntoken 29892 2c\ntoken 590 206d79\ntoken 9425 2064656172\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\n",
+        "wall_ns": 2445089801
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v107; previous v106; source x - 1 if x <= 0 else 3 * x.\nMove the inclusive guard boundary from zero to -3. Keep both branches.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h504",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2506873000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29955 29936 3517 325 29896 29900 29953 29936 2752 921 448 29871 29896 565 921 5277 29871 29900 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 5225 304 448 29941 29889 19152 1716 14202 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 10352 207265706c696564\ntoken 29892 2c\ntoken 376 2022\ntoken 4806 5765\ntoken 29915 27\ntoken 276 7265\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 276 7265\ntoken 7960 207265616479\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 29889 2e\ntoken 1334 205765\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 1407 2076657279\ntoken 16010 206361726566756c\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 892 2077657265\ntoken 1407 2076657279\ntoken 28152 2070657273697374656e74\ntoken 322 20616e64\ntoken 8126 206b657074\ntoken 8401 206d6f76696e67\ntoken 29889 2e\ntoken 9788 2046696e616c6c79\ntoken 29892 2c\ntoken 896 2074686579\ntoken 7450 2072656163686564\ntoken 278 20746865\n",
+        "wall_ns": 2507751912
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v107; previous v106; source x - 1 if x <= 0 else 3 * x.\nMove the inclusive guard boundary from zero to -3. Keep both branches. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h504",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2506686000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29955 29936 3517 325 29896 29900 29953 29936 2752 921 448 29871 29896 565 921 5277 29871 29900 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 5225 304 448 29941 29889 19152 1716 14202 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1407 2076657279\ntoken 23279 2072656c6961626c65\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 1096 656d626572\ntoken 5835 206d6173746572\ntoken 29901 3a\ntoken 376 2022\ntoken 25271 5468616e6b\ntoken 366 20796f75\ntoken 29892 2c\ntoken 590 206d79\ntoken 9425 2064656172\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 1096 656d626572\ntoken 5835 206d6173746572\ntoken 29901 3a\ntoken 376 2022\ntoken 3492 596f75\ntoken 29915 27\ntoken 276 7265\ntoken 1407 2076657279\ntoken 23279 2072656c6961626c65\ntoken 29892 2c\ntoken 590 206d79\ntoken 9425 2064656172\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\n",
+        "wall_ns": 2507194749
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v107; previous v106; source x - 1 if x <= 0 else 3 * x.\nMove the inclusive guard boundary from zero to -3. Keep both branches.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h504",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 3083788000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29955 29936 3517 325 29896 29900 29953 29936 2752 921 448 29871 29896 565 921 5277 29871 29900 1683 29871 29941 334 921 29889 13 16619 278 20978 573 8372 10452 515 5225 304 448 29941 29889 19152 1716 14202 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 10352 207265706c696564\ntoken 29892 2c\ntoken 376 2022\ntoken 4806 5765\ntoken 29915 27\ntoken 276 7265\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 276 7265\ntoken 7960 207265616479\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 29889 2e\ntoken 1334 205765\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 1407 2076657279\ntoken 16010 206361726566756c\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 26610 206c65766572\ntoken 29879 73\ntoken 892 2077657265\ntoken 1407 2076657279\ntoken 28152 2070657273697374656e74\ntoken 322 20616e64\ntoken 8126 206b657074\ntoken 8401 206d6f76696e67\ntoken 29889 2e\ntoken 9788 2046696e616c6c79\ntoken 29892 2c\ntoken 896 2074686579\ntoken 7450 2072656163686564\ntoken 278 20746865\n",
+        "wall_ns": 3087827201
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v107; previous v106; source x - 1 if x <= 0 else 3 * x.\nMove the inclusive guard boundary from zero to -3. Keep both branches. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h505",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2968778000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29929 29936 3517 325 29896 29900 29947 29936 2752 313 29916 718 29871 29906 29897 334 313 29916 448 29871 29946 467 13 7277 278 1492 7329 1014 3018 428 4868 304 29871 29896 29896 29889 19152 278 2175 7329 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 2675 20676f696e67\ntoken 304 20746f\ntoken 278 20746865\ntoken 22424 207a6f6f\ntoken 3850 2122\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 590 206d79\ntoken 9425 2064656172\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 2675 20676f696e67\ntoken 304 20746f\ntoken 278 20746865\ntoken 22424 207a6f6f\ntoken 304 20746f\ntoken 1074 20736565\ntoken 599 20616c6c\ntoken 278 20746865\ntoken 15006 20616e696d616c73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 471 20776173\ntoken 1407 2076657279\ntoken 24173 2065786369746564\ntoken 29889 2e\ntoken 2296 20536865\ntoken 6363 206b6e6577\ntoken 393 2074686174\ntoken 278 20746865\ntoken 22424 207a6f6f\ntoken 471 20776173\ntoken 2675 20676f696e67\ntoken 304 20746f\ntoken 367 206265\ntoken 263 2061\ntoken 1407 2076657279\ntoken 4266 207370656369616c\ntoken 2058 20706c616365\ntoken 29889 2e\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\n",
+        "wall_ns": 2972478230
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v109; previous v108; source (x + 2) * (x - 4).\nChange the right factor subtraction constant to 11. Keep the left factor.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h505",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2939624000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29929 29936 3517 325 29896 29900 29947 29936 2752 313 29916 718 29871 29906 29897 334 313 29916 448 29871 29946 467 13 7277 278 1492 7329 1014 3018 428 4868 304 29871 29896 29896 29889 19152 278 2175 7329 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 5618 57686174\ntoken 338 206973\ntoken 445 2074686973\ntoken 2058 20706c616365\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 987 756368\ntoken 631 696572\ntoken 29892 2c\ntoken 1183 20736865\ntoken 471 20776173\ntoken 9613 20636f6e6675736564\ntoken 29889 2e\ntoken 2296 20536865\ntoken 5148 206c6f6f6b6564\ntoken 2820 2061726f756e64\ntoken 322 20616e64\ntoken 4446 20736177\ntoken 263 2061\ntoken 4802 20626967\ntoken 29892 2c\ntoken 4796 207768697465\ntoken 3800 20626f78\ntoken 29889 2e\ntoken 2296 20536865\ntoken 6496 206f70656e6564\ntoken 372 206974\ntoken 322 20616e64\ntoken 2768 20696e73696465\ntoken 471 20776173\ntoken 263 2061\ntoken 9560 2062656175746966756c\ntoken 29892 2c\ntoken 4796 207768697465\ntoken 10714 206472657373\ntoken 29889 2e\ntoken 13 0a\ntoken 29924 4d\ntoken 987 756368\ntoken 2264 6e657373\ntoken 471 20776173\ntoken 263 2061\ntoken 2320 206d6167\ntoken 936 6963616c\ntoken 24779 207370656c6c\ntoken 29889 2e\ntoken 2296 20536865\ntoken 1925 20707574\ntoken 278 20746865\ntoken 10714 206472657373\ntoken 373 206f6e\ntoken 322 20616e64\ntoken 11584 2073756464656e6c79\ntoken 29892 2c\ntoken 1183 20736865\ntoken 471 20776173\ntoken 8608 207472616e73706f7274\ntoken 287 6564\ntoken 304 20746f\ntoken 263 2061\ntoken 2320 206d6167\ntoken 936 6963616c\n",
+        "wall_ns": 2945318681
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v109; previous v108; source (x + 2) * (x - 4).\nChange the right factor subtraction constant to 11. Keep the left factor. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h505",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2487219000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29929 29936 3517 325 29896 29900 29947 29936 2752 313 29916 718 29871 29906 29897 334 313 29916 448 29871 29946 467 13 7277 278 1492 7329 1014 3018 428 4868 304 29871 29896 29896 29889 19152 278 2175 7329 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 2675 20676f696e67\ntoken 304 20746f\ntoken 278 20746865\ntoken 22424 207a6f6f\ntoken 3850 2122\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 590 206d79\ntoken 9425 2064656172\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 2675 20676f696e67\ntoken 304 20746f\ntoken 278 20746865\ntoken 22424 207a6f6f\ntoken 304 20746f\ntoken 1074 20736565\ntoken 599 20616c6c\ntoken 278 20746865\ntoken 15006 20616e696d616c73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 471 20776173\ntoken 1407 2076657279\ntoken 24173 2065786369746564\ntoken 29889 2e\ntoken 2296 20536865\ntoken 6363 206b6e6577\ntoken 393 2074686174\ntoken 278 20746865\ntoken 22424 207a6f6f\ntoken 471 20776173\ntoken 2675 20676f696e67\ntoken 304 20746f\ntoken 367 206265\ntoken 263 2061\ntoken 1407 2076657279\ntoken 4266 207370656369616c\ntoken 2058 20706c616365\ntoken 29889 2e\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\n",
+        "wall_ns": 2492069788
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v109; previous v108; source (x + 2) * (x - 4).\nChange the right factor subtraction constant to 11. Keep the left factor.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h505",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2562872000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29900 29929 29936 3517 325 29896 29900 29947 29936 2752 313 29916 718 29871 29906 29897 334 313 29916 448 29871 29946 467 13 7277 278 1492 7329 1014 3018 428 4868 304 29871 29896 29896 29889 19152 278 2175 7329 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 5618 57686174\ntoken 338 206973\ntoken 445 2074686973\ntoken 2058 20706c616365\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 987 756368\ntoken 631 696572\ntoken 29892 2c\ntoken 1183 20736865\ntoken 471 20776173\ntoken 9613 20636f6e6675736564\ntoken 29889 2e\ntoken 2296 20536865\ntoken 5148 206c6f6f6b6564\ntoken 2820 2061726f756e64\ntoken 322 20616e64\ntoken 4446 20736177\ntoken 263 2061\ntoken 4802 20626967\ntoken 29892 2c\ntoken 4796 207768697465\ntoken 3800 20626f78\ntoken 29889 2e\ntoken 2296 20536865\ntoken 6496 206f70656e6564\ntoken 372 206974\ntoken 322 20616e64\ntoken 2768 20696e73696465\ntoken 471 20776173\ntoken 263 2061\ntoken 9560 2062656175746966756c\ntoken 29892 2c\ntoken 4796 207768697465\ntoken 10714 206472657373\ntoken 29889 2e\ntoken 13 0a\ntoken 29924 4d\ntoken 987 756368\ntoken 2264 6e657373\ntoken 471 20776173\ntoken 263 2061\ntoken 2320 206d6167\ntoken 936 6963616c\ntoken 24779 207370656c6c\ntoken 29889 2e\ntoken 2296 20536865\ntoken 1925 20707574\ntoken 278 20746865\ntoken 10714 206472657373\ntoken 373 206f6e\ntoken 322 20616e64\ntoken 11584 2073756464656e6c79\ntoken 29892 2c\ntoken 1183 20736865\ntoken 471 20776173\ntoken 8608 207472616e73706f7274\ntoken 287 6564\ntoken 304 20746f\ntoken 263 2061\ntoken 2320 206d6167\ntoken 936 6963616c\n",
+        "wall_ns": 2565656037
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v109; previous v108; source (x + 2) * (x - 4).\nChange the right factor subtraction constant to 11. Keep the left factor. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h506",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2216884000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29896 29936 3517 325 29896 29896 29900 29936 2752 448 3552 29916 718 29871 29896 29897 334 29871 29945 467 13 7277 278 6426 6674 4926 304 29871 29906 322 19905 278 11420 3480 362 29889 13 5612 368 29901\ntoken 376 2022\ntoken 5618 57686174\ntoken 338 206973\ntoken 445 2074686973\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 987 756368\ntoken 631 696572\ntoken 29892 2c\ntoken 376 2022\ntoken 3112 4974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 4266 207370656369616c\ntoken 2924 206b696e64\ntoken 310 206f66\ntoken 1347 20737472696e67\ntoken 29889 2e\ntoken 739 204974\ntoken 29915 27\ntoken 29879 73\ntoken 1407 2076657279\ntoken 25706 20666c657869626c65\ntoken 322 20616e64\ntoken 508 2063616e\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 411 2077697468\ntoken 596 20796f7572\ntoken 4828 2070726f626c656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 29901 3a\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 306 2049\ntoken 508 2063616e\ntoken 437 20646f\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 306 2049\ntoken 508 2063616e\ntoken 437 20646f\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\n",
+        "wall_ns": 2223250544
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v111; previous v110; source -((x + 1) * 5).\nChange the inner multiplier to 2 and preserve the outer negation.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h506",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2482198000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29896 29936 3517 325 29896 29896 29900 29936 2752 448 3552 29916 718 29871 29896 29897 334 29871 29945 467 13 7277 278 6426 6674 4926 304 29871 29906 322 19905 278 11420 3480 362 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1207 206d616b65\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 276 7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 4340 2066757274686572\ntoken 3841 2064617973\ntoken 29892 2c\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 3841 2064617973\ntoken 29892 2c\ntoken 278 20746865\ntoken 901 206d6f7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 29889 2e\ntoken 6864 204576656e74\ntoken 1474 75616c6c79\ntoken 29892 2c\ntoken 278 20746865\ntoken 901 206d6f7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 4689 20626567616e\ntoken 29889 2e\ntoken 13 0a\ntoken 6716 4f6e65\ntoken 2462 20646179\ntoken 29892 2c\ntoken 278 20746865\n",
+        "wall_ns": 2484989091
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v111; previous v110; source -((x + 1) * 5).\nChange the inner multiplier to 2 and preserve the outer negation. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h506",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2536765000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29896 29936 3517 325 29896 29896 29900 29936 2752 448 3552 29916 718 29871 29896 29897 334 29871 29945 467 13 7277 278 6426 6674 4926 304 29871 29906 322 19905 278 11420 3480 362 29889 13 5612 368 29901\ntoken 376 2022\ntoken 5618 57686174\ntoken 338 206973\ntoken 445 2074686973\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 987 756368\ntoken 631 696572\ntoken 29892 2c\ntoken 376 2022\ntoken 3112 4974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 4266 207370656369616c\ntoken 2924 206b696e64\ntoken 310 206f66\ntoken 1347 20737472696e67\ntoken 29889 2e\ntoken 739 204974\ntoken 29915 27\ntoken 29879 73\ntoken 1407 2076657279\ntoken 25706 20666c657869626c65\ntoken 322 20616e64\ntoken 508 2063616e\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 411 2077697468\ntoken 596 20796f7572\ntoken 4828 2070726f626c656d73\ntoken 1213 2e22\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 29901 3a\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 306 2049\ntoken 508 2063616e\ntoken 437 20646f\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\ntoken 29924 4d\ntoken 8417 6f6e646572\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 306 2049\ntoken 508 2063616e\ntoken 437 20646f\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\n",
+        "wall_ns": 2540400782
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v111; previous v110; source -((x + 1) * 5).\nChange the inner multiplier to 2 and preserve the outer negation.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h506",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2594460000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29896 29936 3517 325 29896 29896 29900 29936 2752 448 3552 29916 718 29871 29896 29897 334 29871 29945 467 13 7277 278 6426 6674 4926 304 29871 29906 322 19905 278 11420 3480 362 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1371 2068656c70\ntoken 366 20796f75\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1244 2068657265\ntoken 304 20746f\ntoken 1207 206d616b65\ntoken 1854 2073757265\ntoken 366 20796f75\ntoken 29915 27\ntoken 276 7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 1213 2e22\ntoken 13 0a\ntoken 1576 546865\ntoken 4340 2066757274686572\ntoken 3841 2064617973\ntoken 29892 2c\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 3841 2064617973\ntoken 29892 2c\ntoken 278 20746865\ntoken 901 206d6f7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 29889 2e\ntoken 6864 204576656e74\ntoken 1474 75616c6c79\ntoken 29892 2c\ntoken 278 20746865\ntoken 901 206d6f7265\ntoken 9045 206865616c7468\ntoken 29891 79\ntoken 322 20616e64\ntoken 4549 207374726f6e67\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 278 20746865\ntoken 4340 2066757274686572\ntoken 4689 20626567616e\ntoken 29889 2e\ntoken 13 0a\ntoken 6716 4f6e65\ntoken 2462 20646179\ntoken 29892 2c\ntoken 278 20746865\n",
+        "wall_ns": 2598827497
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v111; previous v110; source -((x + 1) * 5).\nChange the inner multiplier to 2 and preserve the outer negation. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h507",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2621475000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29941 29936 3517 325 29896 29896 29906 29936 2752 313 29916 448 29871 29945 565 921 529 29871 29900 1683 921 718 29871 29896 29897 565 921 529 29871 29946 1683 921 29889 13 7277 871 278 9210 363 5225 1549 2211 304 29871 29953 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 577 20736f\ntoken 24173 2065786369746564\ntoken 304 20746f\ntoken 1074 20736565\ntoken 825 2077686174\ntoken 29915 27\ntoken 29879 73\ntoken 297 20696e\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 372 206974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 16671 207375727072697365\ntoken 3850 2122\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 372 206974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 16671 207375727072697365\ntoken 29889 2e\ntoken 887 20596f75\ntoken 29915 27\ntoken 276 7265\ntoken 577 20736f\ntoken 9885 206c75636b\ntoken 29891 79\ntoken 304 20746f\ntoken 1284 2066696e64\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\ntoken 1576 546865\ntoken 1023 2074776f\ntoken 310 206f66\ntoken 963 207468656d\ntoken 3512 2077656e74\ntoken 304 20746f\ntoken 278 20746865\ntoken 921 2078\n",
+        "wall_ns": 2635738566
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v113; previous v112; source (x - 5 if x < 0 else x + 1) if x < 4 else x.\nChange only the offset for zero through three to 6.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h507",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2861423000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29941 29936 3517 325 29896 29896 29906 29936 2752 313 29916 448 29871 29945 565 921 529 29871 29900 1683 921 718 29871 29896 29897 565 921 529 29871 29946 1683 921 29889 13 7277 871 278 9210 363 5225 1549 2211 304 29871 29953 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 306 2049\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\ntoken 6246 427574\ntoken 29892 2c\ntoken 15428 20756e666f7274756e6174656c79\ntoken 29892 2c\ntoken 278 20746865\ntoken 1959 20636f7272656374\ntoken 10430 2074656d7065726174757265\ntoken 471 20776173\ntoken 2086 20746f6f\ntoken 1880 2068696768\ntoken 29889 2e\ntoken 450 20546865\ntoken 10430 2074656d7065726174757265\ntoken 471 20776173\ntoken 2086 20746f6f\ntoken 4482 206c6f77\ntoken 322 20616e64\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 471 20776173\ntoken 10771 20737475636b\ntoken 29889 2e\ntoken 13 0a\ntoken 1576 546865\ntoken 16500 2070617469656e74\ntoken 16500 2070617469656e74\ntoken 25993 20776169746564\ntoken 322 20616e64\ntoken 25993 20776169746564\ntoken 29892 2c\ntoken 541 20627574\ntoken 3078 206e6f7468696e67\ntoken 6140 207365656d6564\ntoken 304 20746f\ntoken 664 20776f726b\ntoken 29889 2e\ntoken 13 0a\ntoken 1576 546865\ntoken 16500 2070617469656e74\ntoken 25993 20776169746564\ntoken 322 20616e64\ntoken 25993 20776169746564\ntoken 29892 2c\ntoken 541 20627574\ntoken 3078 206e6f7468696e67\ntoken 6140 207365656d6564\ntoken 304 20746f\n",
+        "wall_ns": 2865256319
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v113; previous v112; source (x - 5 if x < 0 else x + 1) if x < 4 else x.\nChange only the offset for zero through three to 6. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h507",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 3029226000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29941 29936 3517 325 29896 29896 29906 29936 2752 313 29916 448 29871 29945 565 921 529 29871 29900 1683 921 718 29871 29896 29897 565 921 529 29871 29946 1683 921 29889 13 7277 871 278 9210 363 5225 1549 2211 304 29871 29953 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 577 20736f\ntoken 24173 2065786369746564\ntoken 304 20746f\ntoken 1074 20736565\ntoken 825 2077686174\ntoken 29915 27\ntoken 29879 73\ntoken 297 20696e\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 29889 2e\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 372 206974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 16671 207375727072697365\ntoken 3850 2122\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 372 206974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 16671 207375727072697365\ntoken 29889 2e\ntoken 887 20596f75\ntoken 29915 27\ntoken 276 7265\ntoken 577 20736f\ntoken 9885 206c75636b\ntoken 29891 79\ntoken 304 20746f\ntoken 1284 2066696e64\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\ntoken 1576 546865\ntoken 1023 2074776f\ntoken 310 206f66\ntoken 963 207468656d\ntoken 3512 2077656e74\ntoken 304 20746f\ntoken 278 20746865\ntoken 921 2078\n",
+        "wall_ns": 3037463592
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v113; previous v112; source (x - 5 if x < 0 else x + 1) if x < 4 else x.\nChange only the offset for zero through three to 6.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h507",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2581317000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29941 29936 3517 325 29896 29896 29906 29936 2752 313 29916 448 29871 29945 565 921 529 29871 29900 1683 921 718 29871 29896 29897 565 921 529 29871 29946 1683 921 29889 13 7277 871 278 9210 363 5225 1549 2211 304 29871 29953 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 306 2049\ntoken 29915 27\ntoken 645 6c6c\ntoken 367 206265\ntoken 2221 2061626c65\ntoken 304 20746f\ntoken 437 20646f\ntoken 372 206974\ntoken 3850 2122\ntoken 13 0a\ntoken 6246 427574\ntoken 29892 2c\ntoken 15428 20756e666f7274756e6174656c79\ntoken 29892 2c\ntoken 278 20746865\ntoken 1959 20636f7272656374\ntoken 10430 2074656d7065726174757265\ntoken 471 20776173\ntoken 2086 20746f6f\ntoken 1880 2068696768\ntoken 29889 2e\ntoken 450 20546865\ntoken 10430 2074656d7065726174757265\ntoken 471 20776173\ntoken 2086 20746f6f\ntoken 4482 206c6f77\ntoken 322 20616e64\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 471 20776173\ntoken 10771 20737475636b\ntoken 29889 2e\ntoken 13 0a\ntoken 1576 546865\ntoken 16500 2070617469656e74\ntoken 16500 2070617469656e74\ntoken 25993 20776169746564\ntoken 322 20616e64\ntoken 25993 20776169746564\ntoken 29892 2c\ntoken 541 20627574\ntoken 3078 206e6f7468696e67\ntoken 6140 207365656d6564\ntoken 304 20746f\ntoken 664 20776f726b\ntoken 29889 2e\ntoken 13 0a\ntoken 1576 546865\ntoken 16500 2070617469656e74\ntoken 25993 20776169746564\ntoken 322 20616e64\ntoken 25993 20776169746564\ntoken 29892 2c\ntoken 541 20627574\ntoken 3078 206e6f7468696e67\ntoken 6140 207365656d6564\ntoken 304 20746f\n",
+        "wall_ns": 2582086887
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v113; previous v112; source (x - 5 if x < 0 else x + 1) if x < 4 else x.\nChange only the offset for zero through three to 6. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h508",
+      "diagnostic": null,
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2519755000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29945 29936 3517 325 29896 29896 29946 29936 2752 29871 29906 334 921 565 921 529 448 29906 1683 921 334 921 448 29871 29941 29889 13 11730 373 278 10674 4362 2224 29892 23197 29871 29947 2012 310 29871 29941 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 825 2077686174\ntoken 29915 27\ntoken 29879 73\ntoken 393 2074686174\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 7058 54686174\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 4933 206d616368696e65\ntoken 29889 2e\ntoken 739 204974\ntoken 4893 2074616b6573\ntoken 14956 207069637475726573\ntoken 310 206f66\ntoken 2712 207468696e6773\ntoken 393 2074686174\ntoken 526 20617265\ntoken 1407 2076657279\ntoken 4100 20696d706f7274616e74\ntoken 1213 2e22\ntoken 13 0a\ntoken 29934 52\ntoken 774 6562\ntoken 29872 65\ntoken 17630 636361\ntoken 29901 3a\ntoken 376 2022\ntoken 6028 43616e\ntoken 306 2049\ntoken 671 20757365\ntoken 372 206974\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 310 206f66\ntoken 3236 20636f75727365\ntoken 29889 2e\ntoken 1205 20427574\ntoken 367 206265\ntoken 16010 206361726566756c\ntoken 29892 2c\ntoken 372 206974\ntoken 29915 27\n",
+        "wall_ns": 2521567776
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v115; previous v114; source 2 * x if x < -2 else x * x - 3.\nOnly on the squaring path, subtract 8 instead of 3.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h508",
+      "diagnostic": "shape",
+      "lane": "selected",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2704922000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29945 29936 3517 325 29896 29896 29946 29936 2752 29871 29906 334 921 565 921 529 448 29906 1683 921 334 921 448 29871 29941 29889 13 11730 373 278 10674 4362 2224 29892 23197 29871 29947 2012 310 29871 29941 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 5618 57686174\ntoken 338 206973\ntoken 921 2078\ntoken 3026 3f22\ntoken 13 0a\ntoken 29934 52\ntoken 388 6179\ntoken 29901 3a\ntoken 376 2022\ntoken 3112 4974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 4266 207370656369616c\ntoken 4933 206d616368696e65\ntoken 393 2074686174\ntoken 508 2063616e\ntoken 1510 2073686f77\ntoken 366 20796f75\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 1213 2e22\ntoken 13 0a\ntoken 29934 52\ntoken 388 6179\ntoken 29901 3a\ntoken 376 2022\ntoken 29902 49\ntoken 1016 20646f6e\ntoken 29915 27\ntoken 29873 74\ntoken 1073 206b6e6f77\ntoken 29892 2c\ntoken 541 20627574\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 372 206974\ntoken 674 2077696c6c\ntoken 367 206265\ntoken 1407 2076657279\ntoken 13988 20706f77657266756c\ntoken 1213 2e22\ntoken 13 0a\ntoken 29934 52\ntoken 388 6179\ntoken 29901 3a\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 372 206974\ntoken 674 2077696c6c\ntoken 367 206265\ntoken 13988 20706f77657266756c\ntoken 29892 2c\ntoken 541 20627574\ntoken 372 206974\ntoken 674 2077696c6c\n",
+        "wall_ns": 2711267137
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v115; previous v114; source 2 * x if x < -2 else x * x - 3.\nOnly on the squaring path, subtract 8 instead of 3. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 1,
+      "case": "h508",
+      "diagnostic": null,
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2437076000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29945 29936 3517 325 29896 29896 29946 29936 2752 29871 29906 334 921 565 921 529 448 29906 1683 921 334 921 448 29871 29941 29889 13 11730 373 278 10674 4362 2224 29892 23197 29871 29947 2012 310 29871 29941 29889 13 5612 368 29901\ntoken 376 2022\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29892 2c\ntoken 825 2077686174\ntoken 29915 27\ntoken 29879 73\ntoken 393 2074686174\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 7058 54686174\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 4933 206d616368696e65\ntoken 29889 2e\ntoken 739 204974\ntoken 4893 2074616b6573\ntoken 14956 207069637475726573\ntoken 310 206f66\ntoken 2712 207468696e6773\ntoken 393 2074686174\ntoken 526 20617265\ntoken 1407 2076657279\ntoken 4100 20696d706f7274616e74\ntoken 1213 2e22\ntoken 13 0a\ntoken 29934 52\ntoken 774 6562\ntoken 29872 65\ntoken 17630 636361\ntoken 29901 3a\ntoken 376 2022\ntoken 6028 43616e\ntoken 306 2049\ntoken 671 20757365\ntoken 372 206974\ntoken 3026 3f22\ntoken 13 0a\ntoken 29924 4d\ntoken 290 6f6d\ntoken 1357 6d79\ntoken 29901 3a\ntoken 376 2022\ntoken 8241 596573\ntoken 29892 2c\ntoken 310 206f66\ntoken 3236 20636f75727365\ntoken 29889 2e\ntoken 1205 20427574\ntoken 367 206265\ntoken 16010 206361726566756c\ntoken 29892 2c\ntoken 372 206974\ntoken 29915 27\n",
+        "wall_ns": 2439084885
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v115; previous v114; source 2 * x if x < -2 else x * x - 3.\nOnly on the squaring path, subtract 8 instead of 3.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    },
+    {
+      "attempt": 2,
+      "case": "h508",
+      "diagnostic": "shape",
+      "lane": "baseline",
+      "native": {
+        "code": 0,
+        "cpu_ns": 2567874000,
+        "stderr_hex": "",
+        "stdout": "prompt 1 7106 871 4663 411 1347 4235 26554 322 3573 29889 24928 338 385 23342 4603 297 921 29889 13 1184 4220 278 13877 3863 29889 9626 325 29896 29896 29945 29936 3517 325 29896 29896 29946 29936 2752 29871 29906 334 921 565 921 529 448 29906 1683 921 334 921 448 29871 29941 29889 13 11730 373 278 10674 4362 2224 29892 23197 29871 29947 2012 310 29871 29941 29889 7106 871 278 13877 4663 29889 13 5612 368 29901\ntoken 376 2022\ntoken 5618 57686174\ntoken 338 206973\ntoken 921 2078\ntoken 3026 3f22\ntoken 13 0a\ntoken 29934 52\ntoken 388 6179\ntoken 29901 3a\ntoken 376 2022\ntoken 3112 4974\ntoken 29915 27\ntoken 29879 73\ntoken 263 2061\ntoken 4266 207370656369616c\ntoken 4933 206d616368696e65\ntoken 393 2074686174\ntoken 508 2063616e\ntoken 1510 2073686f77\ntoken 366 20796f75\ntoken 278 20746865\ntoken 921 2078\ntoken 29899 2d\ntoken 764 726179\ntoken 1213 2e22\ntoken 13 0a\ntoken 29934 52\ntoken 388 6179\ntoken 29901 3a\ntoken 376 2022\ntoken 29902 49\ntoken 1016 20646f6e\ntoken 29915 27\ntoken 29873 74\ntoken 1073 206b6e6f77\ntoken 29892 2c\ntoken 541 20627574\ntoken 306 2049\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 372 206974\ntoken 674 2077696c6c\ntoken 367 206265\ntoken 1407 2076657279\ntoken 13988 20706f77657266756c\ntoken 1213 2e22\ntoken 13 0a\ntoken 29934 52\ntoken 388 6179\ntoken 29901 3a\ntoken 376 2022\ntoken 29902 49\ntoken 29915 27\ntoken 29885 6d\ntoken 1854 2073757265\ntoken 372 206974\ntoken 674 2077696c6c\ntoken 367 206265\ntoken 13988 20706f77657266756c\ntoken 29892 2c\ntoken 541 20627574\ntoken 372 206974\ntoken 674 2077696c6c\n",
+        "wall_ns": 2569032344
+      },
+      "prompt": "Return only JSON with string fields revision and body. Body is an arithmetic expression in x.\nPropose the requested edit. Current v115; previous v114; source 2 * x if x < -2 else x * x - 3.\nOnly on the squaring path, subtract 8 instead of 3. Return only the requested JSON.\nReply:",
+      "sampled": 64,
+      "verdict": "shape"
+    }
+  ],
+  "compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+  "controls": {
+    "h501/original/None": [
+      70,
+      21
+    ],
+    "h501/original/scope": [
+      78,
+      21
+    ],
+    "h501/original/shape": [
+      76,
+      21
+    ],
+    "h501/original/stale": [
+      75,
+      21
+    ],
+    "h501/original/unsupported": [
+      77,
+      21
+    ],
+    "h501/original/value": [
+      75,
+      21
+    ],
+    "h502/original/None": [
+      62,
+      21
+    ],
+    "h502/original/scope": [
+      70,
+      21
+    ],
+    "h502/original/shape": [
+      68,
+      21
+    ],
+    "h502/original/stale": [
+      67,
+      21
+    ],
+    "h502/original/unsupported": [
+      69,
+      21
+    ],
+    "h502/original/value": [
+      67,
+      21
+    ],
+    "h503/original/None": [
+      76,
+      27
+    ],
+    "h503/original/scope": [
+      84,
+      27
+    ],
+    "h503/original/shape": [
+      82,
+      27
+    ],
+    "h503/original/stale": [
+      81,
+      27
+    ],
+    "h503/original/unsupported": [
+      83,
+      27
+    ],
+    "h503/original/value": [
+      81,
+      27
+    ],
+    "h504/original/None": [
+      75,
+      27
+    ],
+    "h504/original/scope": [
+      83,
+      27
+    ],
+    "h504/original/shape": [
+      81,
+      27
+    ],
+    "h504/original/stale": [
+      80,
+      27
+    ],
+    "h504/original/unsupported": [
+      82,
+      27
+    ],
+    "h504/original/value": [
+      80,
+      27
+    ],
+    "h505/original/None": [
+      75,
+      27
+    ],
+    "h505/original/scope": [
+      83,
+      27
+    ],
+    "h505/original/shape": [
+      81,
+      27
+    ],
+    "h505/original/stale": [
+      80,
+      27
+    ],
+    "h505/original/unsupported": [
+      82,
+      27
+    ],
+    "h505/original/value": [
+      80,
+      27
+    ],
+    "h506/original/None": [
+      70,
+      24
+    ],
+    "h506/original/scope": [
+      78,
+      24
+    ],
+    "h506/original/shape": [
+      76,
+      24
+    ],
+    "h506/original/stale": [
+      75,
+      24
+    ],
+    "h506/original/unsupported": [
+      77,
+      24
+    ],
+    "h506/original/value": [
+      75,
+      24
+    ],
+    "h507/original/None": [
+      80,
+      36
+    ],
+    "h507/original/scope": [
+      88,
+      36
+    ],
+    "h507/original/shape": [
+      86,
+      36
+    ],
+    "h507/original/stale": [
+      85,
+      36
+    ],
+    "h507/original/unsupported": [
+      87,
+      36
+    ],
+    "h507/original/value": [
+      85,
+      36
+    ],
+    "h508/original/None": [
+      76,
+      28
+    ],
+    "h508/original/scope": [
+      84,
+      28
+    ],
+    "h508/original/shape": [
+      82,
+      28
+    ],
+    "h508/original/stale": [
+      81,
+      28
+    ],
+    "h508/original/unsupported": [
+      83,
+      28
+    ],
+    "h508/original/value": [
+      81,
+      28
+    ]
+  },
+  "development_sha256": "53e22025b5132c85beb7451ba35fa13a36715d5a1839ac199f898e7fa5986358",
+  "engine_setup_ns": 727965349,
+  "engine_sha256": "5a03894d6fc1bef821f086d6d9fc18c8e72960594c41a2d8736e1e44f4bf7fd1",
+  "phase": "evaluation",
+  "qualification_ns": 2906900590,
+  "scores": {},
+  "winner": null
+}

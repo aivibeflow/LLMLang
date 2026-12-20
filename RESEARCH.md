@@ -3754,6 +3754,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
   - [RT-01 — Development-only instruction selection with a pinned local model](research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md)
+  - [RT-01 — Prospective development freeze for DSPy instruction selection](research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md)
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
@@ -3809,6 +3810,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 residual public interface and typed identity relationships](research/research-management/RT-00/RT-00-RT05-ADJACENCY.md)
   - [Recovery of the first historical E link scan](research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md)
   - [RT-00 residual public interface and package relationships](research/research-management/RT-00/RT-00-RT12-ADJACENCY.md)
+  - [RT-00 mechanical review of the full residual adjacency queue](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md)
+  - [RT-00 cross-study semantic review of residual adjacency cues](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3962,6 +3965,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-025 direct typed records and maintained copy-address proof](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md)
   - [POB-006 cleanup through emitted Rust control flow](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md)
   - [POB-025 source-derived model for direct ByteSlice indexing](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md)
+  - [Proof Obligation Benchmark — exact remaining ordinary route blockers](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4358,7 +4362,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
-- **backend-mode-alternatives** (partial) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
+- **backend-mode-alternatives** (completed) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
   - [RT-13 source-origin maintenance across Debug, Release and JIT modes](research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md)
@@ -4369,6 +4373,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 Cranelift JIT on the matched AArch64 guest](research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md)
   - [RT-13 separate GNU Debug and Rust Release on AArch64](research/compiler-and-translation/RT-13/RT-13-SEPARATE-AOT-AARCH64.md)
   - [Independent completion review of the matched backend modes](research/compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md)
+  - [RT-13 fresh six-mode backend requalification](research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/REPORT.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
 - **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.

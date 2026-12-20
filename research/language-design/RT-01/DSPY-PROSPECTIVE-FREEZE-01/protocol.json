@@ -1,0 +1,34 @@
+{
+  "id": "DSPY-PROSPECTIVE-FREEZE-01",
+  "study": "dspy-instruction-optimization",
+  "criterion": "c2",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "For a fixed small local model, does choosing one of two instructions on development data improve first or repaired results on four newly declared scalar-edit families?",
+  "selection": {
+    "original": "Propose the requested edit.",
+    "alternative": "Use the current revision. Change only the requested arithmetic; keep everything else.",
+    "rule": "Maximum accepted development replies, then minimum generated positions including stop, then original on tie; fixed single-round two-candidate search, no tuning after freeze."
+  },
+  "model": {
+    "reference": "TinyStories 15M 86717a2ce87aacdaff365418dff45bad4f968c17",
+    "model_sha": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "tokenizer_sha": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "engine_sha": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "context": 256,
+    "limit": 64,
+    "timeout_seconds": 45,
+    "compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+  },
+  "run_order": [
+    "Publish exact development inputs, runner and oracle before inference, with no evaluation tasks in branch or runner context.",
+    "Run all development calls, recompute from raw pieces and commit frozen ranking. Optionally verify ranking with pinned released DSPy COPRO using recorded responses and fixed candidates, clearly marking replay rather than model calls.",
+    "Only after the first reachable freeze, write four fresh disjoint held-out families with previously undeclared fixture details, then publish them before evaluation. Each evaluation family has two cases. Both arms see the same input except instruction. Alternate arm order; one generic categorical diagnostic and one retry after a refusal; no replacements after measurement."
+  ],
+  "budget_control": "Use the actual tokenizer profile to first check every initial and potential repair prompt has room for a faithful completion plus stop, that encode(prompt + completion) has exact prompt-token prefix, and that the oracle accepts the completion and refuses stale, duplicate and wrong-value variants. Each phase must pass before scored inference.",
+  "measurement": "Retain all actual calls, token IDs and token bytes, parser and scope decisions, wall and child CPU, setup/qualification work separately. Report selection plus evaluation and baseline totals, first versus repaired, paired per-family uncertainty (exact four-block bootstrap as sensitivity only), all discordances, rates and undef if no accepts. An identical selected prompt is a selection result and not an instruction efficacy comparison.",
+  "bounds": "No generalization to stronger models. Fixed public synthetic arithmetic edits and strict structural scope. No ordinary Toolchain publication. The producer may only receive formatted prompt strings, no evaluator artifact or tools.",
+  "falsifiers": [
+    "A held-out fixture or reply influences the frozen selection; any actual call is omitted, or a malformed/stale/out-of-scope edit passes.",
+    "Positive controls exceed context or completion budget; foreign inputs, tool drift or missing evidence cannot count as met."
+  ]
+}
