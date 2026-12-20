@@ -604,6 +604,12 @@ mod tests {
         assert_ne!(source, changed_source);
         assert!(derive(&server, &owner, &candidate, &signature, &changed_source).is_err());
         let row = candidate.to_row().map_err(validation)?;
+        let local_package = owner.package();
+        assert_eq!(
+            crate::unified_source::reference_ir(&local_package, &row)?,
+            json!({"package_call": plan.operation.lseek})
+        );
+        assert!(!crate::unified_source::is_total_row(&local_package, &row)?);
         assert!(llmlang_spg::unified_record_proto_json(
             &owner.manifest,
             "functions",

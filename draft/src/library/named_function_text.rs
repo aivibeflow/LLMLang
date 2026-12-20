@@ -30,6 +30,7 @@ mod file_write_all;
 mod stdio_entry;
 mod file_release;
 mod file_close;
+mod file_seek;
 mod c_string;
 pub use file_close::file_close_signature;
 mod owned;
@@ -2075,6 +2076,9 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.file_close_body()? {
+            return Ok(body);
+        }
+        if let Some(body) = self.file_seek_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_release_body()? {

@@ -334,6 +334,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             .map_err(validation)?;
         return Ok(json!({"package_call": operation.call}));
     }
+    if let Some(seek) = llmlang_spg::canonical_ast::file_seek_active::requirement(&row["canonical_body"])
+        .map_err(validation)?
+    {
+        return Ok(json!({"package_call": seek}));
+    }
     if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
         let operation = llmlang_spg::canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])
             .map_err(validation)?;
@@ -509,7 +514,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
-        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry"))
     {
         return Ok(false);
     }

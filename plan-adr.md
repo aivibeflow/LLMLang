@@ -5533,6 +5533,15 @@ cleanup of the owned descriptor while stdin remains open. The check
 rejects a changed source origin and a substituted emitted receiver.
 The fixture also confirms that the SPG still refuses this caller form.
 
+The [named comparison codec](draft/src/library/named_function_text/file_seek.rs)
+reconstructs that BodyHash from the canonical function text and exact
+File, SeekFrom and IoError prototype. It retains one `syscalls.lseek`
+package reference for inspection. Missing or altered references, stale
+nominal metadata and a changed error case fail the comparison. Ordinary
+calls with a different prototype keep their existing decoding path.
+Both the named round-trip test and the native O0/O3 replay pass with
+the existing storage refusal in force.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
