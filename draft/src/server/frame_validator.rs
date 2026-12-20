@@ -12,6 +12,8 @@ pub(crate) mod call_opcode_proof;
 pub(crate) mod header_proof;
 #[cfg(test)]
 pub(crate) mod kind_proof;
+#[cfg(test)]
+pub(crate) mod wide_allocation_proof;
 
 use super::{
     changes, frame_layout, native, obligations::ResolvedCall, unified_source, validation, Package,

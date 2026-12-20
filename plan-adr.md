@@ -3279,6 +3279,18 @@ result or assignment order, re-keyed provider evidence and a changed
 guard. The finite partition also includes observations that surrounding
 invariants may exclude.
 
+The [wide-allocation check](draft/src/server/frame_validator/wide_allocation_proof.rs)
+binds query `f824de0e3d02caa05a1641c22bf7ad3bd0beabc7a0a096523f5fb5edd545ecd9`
+to the exact typed `A` arm and the selected validator providers. It
+checks 256 profile bytes, 4,096 guard combinations and all 65,536
+operand pairs against independent big-endian decoding. The arm
+accepts capacities 1 through 1,285 and rejects larger and zero
+capacities. It also proves the archived renderer's high hexadecimal
+index is at most five when the renderer reads the same operands from
+that validated record. Changed capacity bounds, operand order, guard
+and byte selection exercise rejection. The record correspondence and
+the rest of both functions remain separate evidence requirements.
+
 The [selected-helper native comparison](draft/src/server/frame_validator/active_native_comparison.rs)
 derives the actual Rust and resolved call edges of the four current
 helper providers through ordinary native lowering. Query
@@ -3651,6 +3663,45 @@ The unified archive gate continues to refuse these comparison
 remainders. High digits, source bounds and whole-renderer admission
 remain separate proof requirements.
 
+The [current renderer identity check](draft/src/server/startup_frame/renderer_identity.rs)
+replays the exact archived source with canonical `USize` spelling.
+The archive projector reproduces the original typed body and matches
+three clone and 96 append occurrences against the retained typed
+requirements. The same source still fails the ordinary counted-loop
+rule, and unified storage refuses the comparison remainder.
+
+The opt-in test restores the real compiler and stdlib VersionHash
+`c7c297008525df5dd9bcaa18549fa2e3b7cc8992ad6883f7fd55057684b6de63`
+and checks `to_vec` binding `2586a405…` and `extend_from_slice`
+binding `9293088e…` with the existing sequence verifier. Both
+provider body conformance and public refinement must
+verify for the same selected package inputs. A stale publication,
+missing interface and changed source each fail exact replay. The
+result covers provider identity and ordered vector operations. The
+same test passes on the separate builtin, stdlib and compiler
+publications. The renderer still needs durable named text and its
+own frame-safety evidence before publication.
+
+The [counted renderer comparison](draft/src/server/startup_frame/renderer_counted_comparison.rs)
+rewrites the exact archived outer loop to count complete records with
+a unit step and derive `offset = 4 + 5 * index`. The inner byte loop
+retains its existing measure. The candidate BodyHash is
+`6d4d8767559e548d6ee85ef794df3f785b3b72d87d339bd3bf295bb2e6bceda2`.
+The geometry test checks all 32,896 count and index pairs, each
+five-byte record window, the exit offset and the final index's high
+hexadecimal digit.
+
+The test uses the selected archived validator to partition the input
+corpus and compares the typed archive and candidate with independent
+output for every admitted frame. The validator rejects all 595 original
+renderer rows, admits eight of 563 wide-profile variants with
+independently confirmed reference bytes, and admits seven of 19
+validator controls. All 15 admitted frames agree on output. The 1,162
+rejected observations remain outside the interpretation comparison.
+The library still refuses unified storage of the remainder operations.
+The comparison establishes the cursor rewrite under the validated
+frame and exact vector-provider assumptions.
+
 The caller check also covers the detached pinned-renderer rewrite.
 All four archived render calls use the same immutable view and
 callee arity as their preceding validator calls. The paired path
@@ -3681,6 +3732,12 @@ cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib 
   archived_scalar_renderer_preserves_body_and_exact_calls -- --nocapture
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
   archived_renderer_candidate_matches_independent_frame_corpus -- --nocapture
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  startup_frame::renderer_counted_comparison -- --nocapture
+LLMLANG_ACTIVE_RENDERER_PACKAGES=/path/to/capture/packages \
+  cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+    startup_frame::renderer_identity::active_frame_renderer_vector_links_use_verified_current_publications \
+    -- --exact --ignored --nocapture
 ```
 
 ```sh

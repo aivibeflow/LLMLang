@@ -291,7 +291,7 @@ fn prove_scoped_transfer(
 
 /// Admit the exact U8 instance through the proof of the selected generic
 /// provider and its identical public contract. No scalar proof is inferred.
-fn prove_bootstrap_vector_provider(
+pub(super) fn prove_bootstrap_vector_provider(
     server: &Server, owner: &Program, call: &PackageCall, provider: &Program,
     implementation: &str, public: &str, evidence: &mut Value,
 ) -> Result<()> {

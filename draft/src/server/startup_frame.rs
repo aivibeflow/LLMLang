@@ -17,6 +17,10 @@ use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
 mod dispatch_calls;
 mod receive_proof;
+#[cfg(test)]
+mod renderer_identity;
+#[cfg(test)]
+mod renderer_counted_comparison;
 
 const RECEIVE_CAPACITY: u64 = 1285;
 

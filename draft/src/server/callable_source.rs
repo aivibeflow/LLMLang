@@ -5272,6 +5272,7 @@ mod tests {
         crate::frame_validator::kind_proof::check_controls(&active, &validator, &package).unwrap();
         crate::frame_validator::call_opcode_proof::check_controls(&active, &validator, &package).unwrap();
         crate::frame_validator::binary_opcode_proof::check_controls(&active, &validator, &package).unwrap();
+        crate::frame_validator::wide_allocation_proof::check_controls(&active, &validator, &package).unwrap();
         assert_eq!(project_validator(&render_for_text_round_trip(&active)).unwrap(), complete);
         let named_syntax = syn::parse_str(&active).unwrap();
         let render = llmlang_spg::named_function_text::NamedFunctionText::render_frame_validator_candidate;
