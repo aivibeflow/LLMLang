@@ -3703,6 +3703,15 @@ search. Under the well-formed 64-bit slice premise, the conversion at
 The refusal binds the typed obligation to the exact named record,
 signature, contract and language registry. The legacy sequence query and
 the ordinary whole-body admission gate retain their distinct scopes.
+The [entry sequence term](draft/src/library/canonical_ast/verification_ir.rs)
+now derives that same length from the validated typed initializer and
+its resolved signature. It binds the original shared U8 parameter
+ordinal and the destination USize binding on Linux x86-64, then the
+local checker replays the term against the source. Tests distinguish
+two entry parameters of different lengths and reject a substituted
+loan, a changed width or target, mismatching signature, exclusive
+loan, reused destination or a suffix. This term preserves the
+existing conditional obligation encoding.
 The [call inventory](draft/src/server/frame_validator/ordinary_call_inventory.rs)
 walks the reopened canonical AST and checks all five paths and pins
 before the authoring refusal reports them. The isolated receipt then

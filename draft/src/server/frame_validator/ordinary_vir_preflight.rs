@@ -76,7 +76,10 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
             "ordinary validator state boundary changed shape",
         ));
     }
-    let extent_vc = vir_prefix::extent::generate(&header.capacity.extent);
+    let length = llmlang_spg::canonical_ast::verification_ir::project_entry_slice_length(
+        &body, signature, TARGET,
+    ).map_err(validation)?;
+    let extent_vc = vir_prefix::extent::generate(&header.capacity.extent, length);
     let checked_extent = vir_prefix::extent::check(&body.body, &extent_vc).map_err(validation)?;
     let record_digest = record_digest(&wire)?;
     let extent_obligation = hash(&(
@@ -124,7 +127,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
                 "checked_interval": checked_extent,
             },
             "input": { "borrow_role": "shared", "element": "U8" },
-            "length_source": "/body/statements/0/initializer",
+            "length_source": llmlang_spg::canonical_ast::verification_ir::ENTRY_LENGTH_SOURCE,
             "rejection": {
                 "guard": "/body/statements/1/condition",
                 "branch": "/body/statements/1/then_branch/0",

@@ -2,22 +2,15 @@
 
 use super::{project, SharedSliceExtent};
 use crate::{
-    canonical_ast::{BorrowRole, Comparison, ConversionMode, ScalarBody, ScalarType},
+    canonical_ast::{
+        verification_ir::EntrySliceLength, Comparison, ConversionMode, ScalarBody, ScalarType,
+    },
     invalid, Result,
 };
 use serde::Serialize;
 
 pub const RULE: &str = "slice_extent_false_guard_i32_inclusion/v1";
 pub const PREMISE: &str = "well_formed_shared_u8_slice_with_64_bit_usize_extent";
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-struct SliceLength {
-    shared_argument: u32,
-    element: ScalarType,
-    borrow: BorrowRole,
-    binding: u32,
-    usize_bits: u8,
-}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 struct Fallthrough {
@@ -38,21 +31,15 @@ struct Narrowing {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct NarrowingVc {
-    length: SliceLength,
+    length: EntrySliceLength,
     fallthrough: Fallthrough,
     narrowing: Narrowing,
 }
 
 /// Generate the guarded, value-preserving narrowing obligation.
-pub fn generate(extent: &SharedSliceExtent) -> NarrowingVc {
+pub fn generate(extent: &SharedSliceExtent, length: EntrySliceLength) -> NarrowingVc {
     NarrowingVc {
-        length: SliceLength {
-            shared_argument: extent.argument,
-            element: ScalarType::U8,
-            borrow: BorrowRole::Shared,
-            binding: extent.length_binding,
-            usize_bits: extent.slice_index_bits,
-        },
+        length,
         fallthrough: Fallthrough {
             operand: extent.length_binding,
             comparison: Comparison::Greater,
@@ -86,21 +73,20 @@ pub fn check(body: &ScalarBody, obligation: &NarrowingVc) -> Result<CheckedNarro
         fallthrough,
         narrowing,
     } = obligation;
-    if length.shared_argument != extent.argument
-        || length.element != ScalarType::U8
-        || length.borrow != BorrowRole::Shared
-        || length.binding != extent.length_binding
-        || length.usize_bits != 64
+    length.replay(body)?;
+    if length.argument() != extent.argument
+        || length.result_binding() != extent.length_binding
+        || length.word_bits() != extent.slice_index_bits
         || extent.slice_index_bits != 64
         || extent.signed_result_bits != 32
         || extent.length_binding < 2
         || extent.narrowed_binding < 2
         || extent.length_binding == extent.narrowed_binding
-        || fallthrough.operand != length.binding
+        || fallthrough.operand != length.result_binding()
         || fallthrough.comparison != Comparison::Greater
         || fallthrough.guard_result
         || fallthrough.limit != extent.reject_above
-        || narrowing.operand != length.binding
+        || narrowing.operand != length.result_binding()
         || narrowing.binding != extent.narrowed_binding
         || narrowing.source != ScalarType::Usize
         || narrowing.target != ScalarType::I32
@@ -128,7 +114,7 @@ fn check_interval(limit: u32) -> Result<CheckedNarrowing> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canonical_ast::{BodyType, Expression as E, Statement as S};
+    use crate::canonical_ast::{BodyType, BorrowRole, Expression as E, Statement as S};
 
     #[test]
     fn binds_no_solver_extent_obligation_to_source_and_polarity() -> Result<()> {
@@ -179,7 +165,10 @@ mod tests {
                 },
             ],
         };
-        let vc = generate(&project(&body)?);
+        let vc = generate(
+            &project(&body)?,
+            crate::canonical_ast::verification_ir::project_body(&body)?,
+        );
         let checked = check(&body, &vc)?;
         for length in [
             0,
@@ -195,23 +184,13 @@ mod tests {
             );
         }
         assert!(check_interval(i32::MAX as u32 + 1).is_err());
-        let mut wrong_slice = vc.clone();
-        wrong_slice.length.shared_argument = 1;
-        let mut wrong_width = vc.clone();
-        wrong_width.length.usize_bits = 32;
         let mut wrong_polarity = vc.clone();
         wrong_polarity.fallthrough.guard_result = true;
         let mut wrong_limit = vc.clone();
         wrong_limit.fallthrough.limit += 1;
         let mut wrong_operand = vc.clone();
         wrong_operand.narrowing.operand = 1;
-        for changed in [
-            wrong_slice,
-            wrong_width,
-            wrong_polarity,
-            wrong_limit,
-            wrong_operand,
-        ] {
+        for changed in [wrong_polarity, wrong_limit, wrong_operand] {
             assert!(check(&body, &changed).is_err());
         }
         let mut wrong_source = body.clone();

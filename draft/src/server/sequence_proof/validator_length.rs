@@ -159,7 +159,18 @@ pub(crate) fn check_controls(body: &ScalarBody, package: &Package) -> Result<Che
             "validator length proof requires the exact candidate subject",
         ));
     }
-    extent::check(body, &extent::generate(&extent)).map_err(validation)?;
+    let signature = llmlang_spg::parse_function_signature(
+        &package.manifest, llmlang_spg::canonical_ast::frame_validator::SIGNATURE,
+    ).map_err(validation)?;
+    let envelope = llmlang_spg::canonical_ast::AstEnvelope {
+        encoding_version: llmlang_spg::canonical_ast::AST_ENCODING_VERSION,
+        body: body.clone(),
+    };
+    let length = llmlang_spg::canonical_ast::verification_ir::project_entry_slice_length(
+        &envelope, &signature, native::LINUX_X86_64,
+    ).map_err(validation)?;
+    let obligation = extent::generate(&extent, length);
+    extent::check(body, &obligation).map_err(validation)?;
     independent_oracle(body, &extent);
     reject_wrong_shapes(body);
     let query = hash(&(

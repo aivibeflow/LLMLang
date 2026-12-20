@@ -77,6 +77,7 @@ pub mod bootstrap_run_frame;
 pub mod stdio_entry;
 pub mod file_release;
 pub mod dependent_call;
+pub mod verification_ir;
 pub mod fixed_integer_comparison;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
