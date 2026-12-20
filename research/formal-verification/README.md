@@ -89,6 +89,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Guarded-index linked ELF identity](RT-33/RT-33-POB025-CDYLIB-IDENTITY.md) identifies which loaded data changes across ordinary O0 builds.
 - [Sequence provider pin reuse](RT-33/RT-33-SEQUENCE-PIN-REUSE.md) checks ordinary rebinding and exact independent fresh verification for the changed provider.
 - [returned-field replay](RT-33/RT-33-VCG-RETURNED-FIELD.md) follows exact body and public roles and checks all 65,536 native inputs for the same returned-field relation.
+- [Vector-tail frame replay](RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md) checks generic append and a concrete caller against independent length, prefix and nominal tail observations and preserves the unsupported generic caller boundary.
 - [portable provider closure replay](RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md) separates a verified local caller from target-wise admission and refusal for a delegated provider.
 - [Two-Boolean DPLL reference](RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md) checks exhaustive tiny formulas and node limits against a truth-table oracle and separate local step lemmas.
 - [Typed SMT command profile](RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md) matches two scoped command round trips with pinned solvers and an independent finite oracle.

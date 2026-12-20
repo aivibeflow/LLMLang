@@ -419,7 +419,8 @@
         "r4": "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md",
         "r5": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md",
         "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md",
-        "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md"
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md",
+        "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md"
       },
       "criteria": [
         {
@@ -447,7 +448,8 @@
           "status": "open",
           "evidence": [
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         },
         {
@@ -456,7 +458,8 @@
           "status": "open",
           "evidence": [
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -29,8 +30,10 @@ def git(*args):
 
 def cohort():
     """Select redirects with exact GitHub Actions artifact coordinates."""
-    revision = PROTOCOL["citation_ledger_commit"]
-    ledger = json.loads(git("show", f"{revision}:{CITATION_LEDGER}"))
+    revision = PROTOCOL["published_citation_ledger_commit"]
+    data = git("show", f"{revision}:{CITATION_LEDGER}")
+    assert sha256(data).hexdigest() == PROTOCOL["citation_ledger_sha256"]
+    ledger = json.loads(data)
     assert ledger["revision"] == PIN
     selected = {}
     for row in ledger["current_gaps"]:

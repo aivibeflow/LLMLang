@@ -61,7 +61,10 @@ depends on the relevant job, archived content and research checks.
 
 Use Git and Python 3.12.14 to replay the [observations](CITATION-ACTIONS-ARTIFACTS-01/observations.json)
 with the [checker](CITATION-ACTIONS-ARTIFACTS-01/check.py). The acquisitions
-used GitHub CLI 2.46.0. Both hash seeds produced identical output.
+used GitHub CLI 2.46.0. Both hash seeds produced identical output. The
+protocol retains the executor commit used for the observation and the
+published commit carrying the same citation ledger bytes. Reproduction
+resolves the published commit and checks the ledger SHA-256.
 
 ```sh
 study=research/research-management/RT-00/CITATION-ACTIONS-ARTIFACTS-01

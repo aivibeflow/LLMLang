@@ -1,0 +1,44 @@
+{
+  "experiment": "CURRENT-ROUTE-CENSUS-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "published_baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "candidate_pob040_revision": "32123db4c09c543eb70807d9beea0a6db70d97cb",
+  "candidate_byte_pins": {
+    "POB-040-LOGICAL-WORK.md": "e7d45048dd85e998f56ca825da0f4cc92552816f3f168ed4b2df1341e231221c",
+    "POB-040-LOGICAL-WORK/evidence-37.json": "f8198bfb4ca3aa2c57dc2c0c8628c16d7f83f1df3673b745804c286ff98355fd"
+  },
+  "question": "Which of the exact 40 finite POB families have ordinary Toolchain proof-route evidence at the publication pin, what strong scopes remain unproved, and which feasible missing family has the largest outstanding roster?",
+  "counting": {
+    "published_ordinary": "A verified, rejected, unsupported or explicitly assumed ordinary Toolchain role can anchor one exact case only when a pinned case report and machine receipt identify the authored body or projection and relevant gate outcome. This count is not a count of proved cases.",
+    "ordinary_strength": "Record the component actually proved and the strongest observation still missing. Separate an admitted full finite callable result from a projection, conditional proof, native-only trace, or exact unsupported role.",
+    "local_only": "An exact detached, fixture or storage run proves no ordinary route. Classify existing exact nonordinary POB-033 separately.",
+    "candidate": "Pin but segregate the exact POB-040 experiment as an unpublished supplement at the main baseline, even if it becomes published while checking. Do not alter the published counts.",
+    "uncovered": "The finite benchmark smoke or nearby historical evidence alone stays outside the exact audited ordinary route count.",
+    "next_family": "Count cases with no ordinary route by a preregistered nonoverlapping family. Prioritize the largest family with a concrete non-offensive ordinary incremental test. Flag any security-sensitive profile as excluded from proposing an execution."
+  },
+  "late_evidence": {
+    "006": ["POB006-NATIVE-OWNERSHIP-CLEANUP.md", "POB006-NATIVE-OWNERS-01/evidence.json"],
+    "008": ["POB008-SEQUENTIAL-FIFO.md", "POB008-SEQUENTIAL-FIFO-01/evidence.json"],
+    "023": ["POB-023-BOUNDED-COUNTDOWN-TRACE.md", "POB023-BOUNDED-TRACE-01/raw-37.json"],
+    "025": ["POB025-GUARDED-INDEX.md", "POB025-GUARDED-INDEX-01/evidence-37.json"],
+    "026": ["POB026-CONDITIONAL-ARITHMETIC.md", "POB026-CONDITIONAL-ARITHMETIC-01/evidence.json"],
+    "028": ["POB-028-MANAGED-FRAME/README.md", "POB-028-MANAGED-FRAME/results.json"],
+    "030": ["POB030-QUORUM-AGREEMENT.md", "POB030-QUORUM-AGREEMENT-01/seed37.json"],
+    "033": ["POB033-JOURNAL-RECOVERY.md", "POB033-JOURNAL-RECOVERY-01/evidence.json"],
+    "036": ["POB-036-STRICT-F64.md", "POB-036-STRICT-F64/evidence-37.json"],
+    "037": ["POB-037-COMMIT-MARKER.md", "POB-037-COMMIT-MARKER/evidence-37.json"],
+    "038": ["POB-038-INERT-GENERATION.md", "POB-038-INERT-GENERATION/evidence-37.json"],
+    "039": ["POB-039-FINITE-JOINT-DISTRIBUTION.md", "POB039-FINITE-JOINT-DISTRIBUTION-01/raw-37.json"],
+    "040": ["POB-040-LOGICAL-WORK.md", "POB-040-LOGICAL-WORK/evidence-37.json"]
+  },
+  "gap_families": {
+    "aggregate traversal and structural order": ["001", "002", "003", "004", "005"],
+    "concurrency and temporal behavior": ["020", "031", "032", "035"],
+    "conditional algebra and local resources": ["027", "029", "040"],
+    "staged persistence": ["033"],
+    "security-related observation and authority": ["011", "022", "034"]
+  },
+  "independent_check": "Replay the prior frozen index before joining. Verify all case bytes and revisions. Independently read decisive statuses, unsupported roles, observed outcomes or exact counts from each new archived ordinary machine receipt. Validate every report and raw path at its declared commit.",
+  "falsifiers": "A missing or duplicated manifest row, stale pinned case bytes, a fixture counted as an ordinary proof, an inapplicable status supporting a strong scope, an uncovered family denominator mismatch, or claims that a complement solely reflects a search over every experiment ever written."
+}

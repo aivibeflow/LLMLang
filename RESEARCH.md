@@ -3787,6 +3787,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 historical run attribution for the link audit and QF_LIA profile](research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md)
   - [RT-00 exact destinations missing from the OCI and Alive2 copies](research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md)
   - [RT-00 external citation backlog at the integrated research checkpoint](research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md)
+  - [RT-00 current research text affected by historical citation gaps](research/research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md)
+  - [RT-00 GitHub Actions artifact citation provenance](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3903,6 +3905,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-037 — Prepared and atomically published state after process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md)
   - [POB-038 — The inert generation guard and its returned value](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md)
   - [POB-040 — Measured logical work and ordinary bounded proof projections](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md)
+  - [Proof Obligation Benchmark — exact ordinary-route census](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4045,6 +4048,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Separating the proof roles in the mandatory scalar authoring fixture](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md)
   - [Typed modular obligations for two dependent pinned calls](research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md)
   - [RT-33 — Result conformance, refinement and preservation in a returned record](research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md)
+  - [RT-33 — Generic vector-tail frame obligations and an exact consuming call](research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4176,6 +4180,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 — Snapshot mapping recovery across common lineage histories](research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md)
   - [RT-24 Ordinary Toolchain and Git snapshot-mapping boundary](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md)
   - [RT-24 — Recover an exact Toolchain package from tracked Git bytes](research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md)
+  - [RT-24 divergent ordinary package recovery](research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)

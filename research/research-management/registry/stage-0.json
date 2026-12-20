@@ -44,7 +44,9 @@
         "r36": "research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md",
         "r37": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md",
         "r38": "research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md",
-        "r39": "research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md"
+        "r39": "research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md",
+        "r40": "research/research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md",
+        "r41": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md"
       },
       "criteria": [
         {
@@ -102,7 +104,9 @@
             "r35",
             "r37",
             "r38",
-            "r39"
+            "r39",
+            "r40",
+            "r41"
           ]
         }
       ]

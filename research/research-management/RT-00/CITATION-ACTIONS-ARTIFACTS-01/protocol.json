@@ -20,5 +20,7 @@
       "falsifier": "A changed association is accepted or the affected current source set cannot be independently reconstructed."
     }
   ],
-  "limits": "The cohort uses historical redirect disposition and the exact current listed routes. Artifact bodies are not downloaded or executed. Freshly built files, retained workflow metadata, archived receipts and authorized external evidence are separate follow-ups."
+  "limits": "The cohort uses historical redirect disposition and the exact current listed routes. Artifact bodies are not downloaded or executed. Freshly built files, retained workflow metadata, archived receipts and authorized external evidence are separate follow-ups.",
+  "published_citation_ledger_commit": "234559b906f53f35719b2fd9ce6c39fc13f433c4",
+  "citation_ledger_sha256": "a829051ce38e439ee82c892c6e3f8b89ebe7ac54c4fa4eb4461fedc3f04af5e7"
 }

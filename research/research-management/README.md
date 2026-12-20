@@ -82,6 +82,8 @@ This direction groups related research studies without changing their RT identif
 - [RT-13 symbolic checked-add replay](RT-00/RT-00-C-RT13-SYMBOLIC-CHECKED-ADD-REPLAY-2026-11-25.md) — reproduces the proof ledger and checks additional concrete preservation controls.
 - [RT-13 CPC binding replay](RT-00/RT-00-C-RT13-CPC-BINDING-REPLAY-2026-11-25.md) — reproduces both Logos certificate bindings and separates declaration order, sort and admissible commands.
 - [External citation backlog](RT-00/RT-00-CURRENT-CITATION-BACKLOG.md) binds 59 new targets to affected text, records four transport failures and checks references to five historical source replacements.
+- [Historical citation reconciliation](RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md) maps all 1,308 current rendered request URLs to four dated observations and preserves affected sources after moves or edits.
+- [Actions artifact provenance review](RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md) checks the exact run association and current metadata for all 31 cited artifact redirects in the defined cohort.
 - [Cross-study timing provenance and units](RT-00/RT-00-C-TIMING-PROVENANCE-2026-11-25.md) checks six archived timing fixtures against their runners.
 - [RT-13 replay metadata audit](RT-00/RT-00-C-RT13-REPLAY-METADATA-2026-11-25.md) — checks the pinned replay routes and distinguishes inherited tool records from observed execution.
 - [Exact evidence identity delta](RT-00/RT-00-C-EVIDENCE-IDENTITY-DELTA-2026-11-25.md) — verifies the tracked source identities and embedded source records of 67 new ledgers.
