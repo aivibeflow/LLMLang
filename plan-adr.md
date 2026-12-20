@@ -137,8 +137,8 @@ prototype and `builtin.syscall` reference. `read`, `write`, `open`, `close`,
 The seven raw operands retain the exact buffer count and role, C-string
 address conversion, or descriptor and signed offset as appropriate. The
 normal writer checks reconstruction against the ordinary authoring AST.
-The codec re-encodes existing AST rows without changing their bytes, and
-exact reauthoring of existing read/write rows preserves them in File and
+The codec re-encodes existing AST rows without changing their bytes.
+Exact reauthoring preserves all seven existing AST rows in File and
 SQLite. Fresh authoring and clean Git restoration in both backends
 preserve all seven semantic identities through the
 [Linux I/O regenerator](tools/bootstrap/regenerate_linux_io.py).
@@ -3161,9 +3161,9 @@ leaves the hosted compiler closure and clean Stage 2 acceptance open.
 The retained compiler's O0 and O3 builds reach 25 implementations,
 including the selected clone, append and trap providers. The four
 portable validator providers still need publication in the owner. A
-fresh O0 build under the fixed-array server replays the same component receipt
-and generated source. Ordinary authoring still requires the local
-validator providers, renderer projection and exact frame I/O prototypes.
+fresh O0 build under the fixed-array server replays the same component
+receipt and generated source. This 22-row snapshot predates the four
+portable validator leaves and the cold frame prototype replay below.
 
 The [validator provider publication test](draft/build/server/tests/bootstrap_first_block_validator_leaves_e2e.py)
 extends that owner to 26 rows. Publication
@@ -3727,9 +3727,20 @@ writes and confirms that both loops appear in the independently walked
 control inventory. It rejects a changed initial element, guard, or
 increment. Conditional identity
 `08950657ffa95cf5e6698a1da0fe55bc7a339fe82eba5f2559e9f0f34a287fa5`
-applies to the named Linux subject and its selected providers. The
-ordinary whole-body admission still requires complete VIR and VCG
-correspondence, including the remaining dispatch transitions.
+applies to the named Linux subject and its selected providers.
+
+The [loop-open comparison](draft/src/library/canonical_ast/frame_validator/dispatch/loop_open.rs)
+joins the exact `w` arm to the closing memo, record store and outer
+increment. With a true arm guard and the checked pre-state, the new
+block starts at the next record, ends at the checked target and closes
+with `e`. It writes zero to the current kind slot and preserves the
+other kind slots and the mutable array. The separately executed AST
+controls cover both supported endpoints, six declined guards, a
+changed effect and a count bound of 257. The linked Linux comparison
+binds this conditional step in query
+`5bb5a8aa92d787a43fc299b76b7e7889f56e9c283e437ead5a5057195099d2b4`.
+Ordinary whole-body admission still requires complete VIR and VCG
+correspondence over the remaining transitions.
 
 For the earlier checked-block body `5fea4848…`, the
 [record-access certificate](draft/src/server/frame_validator/header_proof.rs)

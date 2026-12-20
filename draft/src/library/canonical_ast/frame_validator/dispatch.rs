@@ -1,4 +1,6 @@
 //! Check the archived opcode rules against the exact typed validator.
+pub mod loop_open;
+
 use super::super::{stride_outcome::false_return, Place};
 use super::{
     binding as b, checked_calls, integer, BodyType, CheckedArithmetic as Math,
@@ -620,10 +622,15 @@ struct PrefixPositions {
 pub fn checked_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
     checked_calls(body)?;
     check_dispatch(body, BODY_HASH, PrefixPositions { header: 4, offset: 1, opcode: 4 })
+        .map(|(dispatch, _)| dispatch)
 }
 
 /// Replay the archived rule table on the exact ordinary comparison body's typed paths.
 pub fn checked_ordinary_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
+    checked_ordinary(body).map(|(dispatch, _)| dispatch)
+}
+
+fn checked_ordinary(body: &ScalarBody) -> Result<(DispatchFact, loop_open::LoopOpen)> {
     let expected = super::ORDINARY_BODY_HASH;
     if body.body_hash()? != expected {
         return Err(invalid("ordinary validator dispatch requires its exact typed body"));
@@ -631,7 +638,11 @@ pub fn checked_ordinary_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
     check_dispatch(body, expected, PrefixPositions { header: 7, offset: 5, opcode: 8 })
 }
 
-fn check_dispatch(body: &ScalarBody, body_hash: &'static str, positions: PrefixPositions) -> Result<DispatchFact> {
+fn check_dispatch(
+    body: &ScalarBody,
+    body_hash: &'static str,
+    positions: PrefixPositions,
+) -> Result<(DispatchFact, loop_open::LoopOpen)> {
     let error = || invalid("frame validator header, opcode dispatch, or closing result differs");
     let header = body.statements.get(positions.header..).and_then(check_header).ok_or_else(error)?;
     let (outer, records, measure) = body
@@ -746,7 +757,30 @@ fn check_dispatch(body: &ScalarBody, body_hash: &'static str, positions: PrefixP
         return Err(error());
     }
 
-    Ok(DispatchFact {
+    let loop_path = arms
+        .iter()
+        .find(|arm| arm.opcodes == "w")
+        .ok_or_else(error)?
+        .path
+        .clone();
+    let loop_open = loop_open::LoopOpen {
+        path: loop_path,
+        opcode: record.opcode,
+        selected,
+        loops: header.loops,
+        unary: record.unary,
+        target: record.first,
+        index: state.index,
+        count: state.count,
+        start: state.start,
+        end: state.end,
+        closer: state.closer,
+        saw_exit: state.saw_exit,
+        chosen,
+        kinds: state.kinds,
+        mutable: state.mutable,
+    };
+    Ok((DispatchFact {
         status: "CHECKED_TYPED_DISPATCH",
         body_hash,
         header_rejection: format!("/body/statements/{}", positions.header + 5),
@@ -755,5 +789,5 @@ fn check_dispatch(body: &ScalarBody, body_hash: &'static str, positions: PrefixP
         final_return: format!("/body/statements/{}", body.statements.len() - 1),
         arms,
         scope: "conditional on the exact frame provider results, checked numeric and memory bounds, and block-state invariants; native admission and execution correspondence are separate",
-    })
+    }, loop_open))
 }

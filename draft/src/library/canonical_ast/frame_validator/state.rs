@@ -10,25 +10,25 @@ use serde::Serialize;
 use serde_json::Value;
 
 #[derive(Serialize)]
-struct Paths {
+pub(super) struct Paths {
     initialization: Vec<String>,
-    closing_memo: String,
+    pub(super) closing_memo: String,
     closer_guard: String,
     branch_open: String,
-    loop_open: String,
+    pub(super) loop_open: String,
     clear_loop: String,
     reset_end: String,
     reset_closer: String,
-    record_write: String,
-    outer_increment: String,
+    pub(super) record_write: String,
+    pub(super) outer_increment: String,
 }
 
 /// State and progress facts scoped to typed AST transitions under the count bounds.
 #[derive(Serialize)]
 pub struct StateFact {
     status: &'static str,
-    body_hash: &'static str,
-    paths: Paths,
+    pub(super) body_hash: &'static str,
+    pub(super) paths: Paths,
     invariant: &'static str,
     clearing_invariant: &'static str,
     outer_variant: &'static str,
