@@ -3240,6 +3240,18 @@ Re-keyed changes to the arm or provider evidence and omitted witness
 rows fail replay. The scope is the selected arm's behavior under the
 declared observations.
 
+The [binary-opcode check](draft/src/server/frame_validator/binary_opcode_proof.rs)
+replays the typed `+-*` and `<=` arms under the same provider
+identities and the existing frame and prior-kind premises. Query
+`01f492f3ba6624829b394d6504fd0ce58586eeb828cc5aabd92ec193c1f18dcc`
+covers all 256 opcode bytes and 32 combinations of selection, guard
+profile, trailing-zero and integer-kind observations. The independent
+transition table checks 8,184 unchanged states, six integer selections
+and two Boolean selections. Replay rejects a missing case, a changed
+result or assignment order, re-keyed provider evidence and a changed
+guard. The finite partition also includes observations that surrounding
+invariants may exclude.
+
 The [selected-helper native comparison](draft/src/server/frame_validator/active_native_comparison.rs)
 derives the actual Rust and resolved call edges of the four current
 helper providers through ordinary native lowering. Query
