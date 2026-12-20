@@ -1,0 +1,12 @@
+{
+  "id": "SOURCE-BLIND-REGISTERED-01-NARRATIVE-CONTROL",
+  "parent_registration": "b475713008c2a55962fc8545cd1d9cc43f14dbf9",
+  "original_observation_head": "86c722bd84d1ebc4b45c7ec37895d4bfba4f3c6e",
+  "scope": "Prospective addendum for one neutral generation capability control that was listed but not performed in the original replay. Do not pool with the six typed prompt slots. Do not claim that it ran before or during the original replay.",
+  "prompt": "Once upon a time",
+  "model": "Exact TinyStories 15M, tokenizer, upstream run.c, compiler and flags pinned by original protocol; same greedy sampler (temperature 0, top-p 1, RNG seed 37).",
+  "execution": "One capability control with 16 continuation positions, plus one independent implementation cross-check against the pinned upstream stock runner. Both are uncached separate processes, passing only the neutral prompt. No server or model API.",
+  "runner_change": "Use a separate copy of the frozen token receipt, adding 16 to its permitted nonzero limits; do not change the six-slot runner or original receipts.",
+  "decision_rule": "Record the exact prompt token IDs, generated token IDs and bytes, stop token, exit and timing. The control passes if the process produces at least one visible continuation byte with no fault, stops at the registered delimiter or hits exactly 16 generation positions, and the reconstructed visible stdout matches the exact stock greedy output after its prompt echo. Record refusal if evidence is unavailable or differs.",
+  "cost": "Report both fresh subprocess timings separately and exclude both from original six-slot estimates."
+}

@@ -1,0 +1,123 @@
+{
+  "id": "SOURCE-BLIND-REGISTERED-01",
+  "study": "source-blind-reconstruction",
+  "criterion": "c2",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "For the six exact typed-only packets previously measured, does an isolated fresh pinned model run recover faithful renderings under a demonstrated feasible output budget, and does checked fallback keep source disagreement independent of draft fidelity?",
+  "prompts": {
+    "order": {
+      "T1": "JSON object keyed T1 with an ordered sentence list. Preserve omissions.\nTimed: \"[ID] For SCOPE orders when reservation CONDITION, MODE ACTION from ORIGIN through N seconds after it, inclusive.\" Untimed: \"[ID] For SCOPE orders when reservation CONDITION, MODE ACTION throughout the observed interval.\"\nTyped packets: {\"T1\":[{\"id\":\"A\",\"scope\":\"retail\",\"condition\":\"succeeded\",\"mode\":\"require\",\"action\":\"confirmation\",\"origin\":\"payment registration\",\"deadline\":5},{\"id\":\"B\",\"scope\":\"retail\",\"condition\":\"failed\",\"mode\":\"forbid\",\"action\":\"confirmation\",\"origin\":null,\"deadline\":null}]}",
+      "T2": "JSON object keyed T2 with an ordered sentence list. Preserve omissions.\nTimed: \"[ID] For SCOPE orders when reservation CONDITION, MODE ACTION from ORIGIN through N seconds after it, inclusive.\" Untimed: \"[ID] For SCOPE orders when reservation CONDITION, MODE ACTION throughout the observed interval.\"\nTyped packets: {\"T2\":[{\"id\":\"A\",\"scope\":\"retail\",\"condition\":\"succeeded\",\"mode\":\"require\",\"action\":\"confirmation\",\"origin\":\"payment registration\",\"deadline\":7},{\"id\":\"B\",\"scope\":\"retail\",\"condition\":\"failed\",\"mode\":\"forbid\",\"action\":\"confirmation\",\"origin\":null,\"deadline\":null}]}",
+      "T3": "JSON object keyed T3 with an ordered sentence list. Preserve omissions.\nTimed: \"[ID] For SCOPE orders when reservation CONDITION, MODE ACTION from ORIGIN through N seconds after it, inclusive.\" Untimed: \"[ID] For SCOPE orders when reservation CONDITION, MODE ACTION throughout the observed interval.\"\nTyped packets: {\"T3\":[{\"id\":\"A\",\"scope\":\"retail\",\"condition\":\"succeeded\",\"mode\":\"require\",\"action\":\"confirmation\",\"origin\":\"payment registration\",\"deadline\":5}]}"
+    },
+    "withdrawal": {
+      "T1": "JSON object keyed T1 with an ordered sentence list. Preserve omissions.\nSuccess: \"The operation succeeds RELATION the amount LOWER and UPPER.\" iff=\"if and only if\", necessary=\"only if\", sufficient=\"if\"; lower strict=\"is positive\", inclusive=\"is nonnegative\"; upper strict=\"is less than the old balance\", inclusive=\"does not exceed the old balance\". Post: \"On success, the new balance equals VALUE.\" / \"On failure, the new balance equals VALUE.\" subtract=\"the old balance minus the amount\", preserve=\"the old balance\", amount=\"the amount\".\nTyped packets: {\"T1\":[[\"success\",\"iff\",\"strict\",\"inclusive\"],[\"post\",true,\"subtract\"],[\"post\",false,\"preserve\"]]}",
+      "T2": "JSON object keyed T2 with an ordered sentence list. Preserve omissions.\nSuccess: \"The operation succeeds RELATION the amount LOWER and UPPER.\" iff=\"if and only if\", necessary=\"only if\", sufficient=\"if\"; lower strict=\"is positive\", inclusive=\"is nonnegative\"; upper strict=\"is less than the old balance\", inclusive=\"does not exceed the old balance\". Post: \"On success, the new balance equals VALUE.\" / \"On failure, the new balance equals VALUE.\" subtract=\"the old balance minus the amount\", preserve=\"the old balance\", amount=\"the amount\".\nTyped packets: {\"T2\":[[\"success\",\"iff\",\"inclusive\",\"inclusive\"],[\"post\",true,\"subtract\"],[\"post\",false,\"preserve\"]]}",
+      "T3": "JSON object keyed T3 with an ordered sentence list. Preserve omissions.\nSuccess: \"The operation succeeds RELATION the amount LOWER and UPPER.\" iff=\"if and only if\", necessary=\"only if\", sufficient=\"if\"; lower strict=\"is positive\", inclusive=\"is nonnegative\"; upper strict=\"is less than the old balance\", inclusive=\"does not exceed the old balance\". Post: \"On success, the new balance equals VALUE.\" / \"On failure, the new balance equals VALUE.\" subtract=\"the old balance minus the amount\", preserve=\"the old balance\", amount=\"the amount\".\nTyped packets: {\"T3\":[[\"success\",\"iff\",\"strict\",\"inclusive\"],[\"post\",true,\"subtract\"]]}"
+    }
+  },
+  "producer": {
+    "checkpoint": {
+      "label": "TinyStories 15M baseline",
+      "repo": "JLucGauvrit/Inference-HW",
+      "commit": "86717a2ce87aacdaff365418dff45bad4f968c17",
+      "path": "model/stories15M.bin",
+      "lfs_pointer_git_blob": "04adc9e042e7f6dbfab3a4587eebd9dba1bfe00a",
+      "bytes": 60816028,
+      "sha256": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+      "configuration": [
+        288,
+        768,
+        6,
+        6,
+        6,
+        32000,
+        256
+      ]
+    },
+    "runner": {
+      "repo": "karpathy/llama2.c",
+      "commit": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+      "source_sha256": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+      "tokenizer_sha256": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+      "compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "options": [
+        "-O2",
+        "-std=gnu11",
+        "-fno-fast-math",
+        "-lm"
+      ],
+      "sampling": "Greedy temperatures, top-p 1, fixed RNG 37, separate local process per exact prompt. Python hash seeds 37, 91 for paired exact replays; context 256 and continuation cap 80.",
+      "controls": "One 16-token budget benign narrative prompt to distinguish actual generation from adapter absence. Independent transcript accounting, no adapter repair of raw text."
+    },
+    "completion_limit_including_stop": 80,
+    "context": 256,
+    "calls_per_seed": 6,
+    "seeds": [
+      37,
+      91
+    ],
+    "termination": "A runner call stops on delimiter token 1 or consumes 80 generation positions. The control must fit the continuation plus a delimiter.",
+    "boundary": "Separate process with typed-only argv, minimal environment, CWD containing only producer executable and public weights/tokenizer, no evaluator input argv or prompt content."
+  },
+  "evaluator": {
+    "revision": "ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+    "inputs": {
+      "order_fixture": {
+        "path": "research/language-design/RT-02/RECONSTRUCTION-ROUNDTRIP-01/corpus.json",
+        "blob": "03cbfc14b76cf65055bd3bbc0eb5284be5d6a751"
+      },
+      "order_renderer": {
+        "path": "research/language-design/RT-02/RECONSTRUCTION-ROUNDTRIP-01/render.py",
+        "blob": "a57e1b947ed859fb731baa57e0ee55c2225cd24b"
+      },
+      "order_oracle": {
+        "path": "research/language-design/RT-02/RECONSTRUCTION-ROUNDTRIP-01/run.py",
+        "blob": "745a063c83dc0df5a4db8d7d2a1fac646955d9fe"
+      },
+      "order_direction": {
+        "path": "research/language-design/RT-02/SEMANTIC-DIRECTION-01/run.py",
+        "blob": "e57d00201bacc1446a5d25731aa4ef0e70f6cae9"
+      },
+      "withdrawal_oracle": {
+        "path": "research/language-design/RT-02/WITHDRAWAL-ROUNDTRIP-01/check.py",
+        "blob": "14335f5e72708938ae666428368152f0ca5e818a"
+      },
+      "withdrawal_renderer": {
+        "path": "research/language-design/RT-02/WITHDRAWAL-ROUNDTRIP-01/render.py",
+        "blob": "138bf4781a22e1fc88a39032e2e9006c732cf5ae"
+      },
+      "withdrawal_receipt": {
+        "path": "research/language-design/RT-02/WITHDRAWAL-ROUNDTRIP-01/evidence.json",
+        "blob": "519eeed0156e0dd293bcfe3a63cd17a658eae602"
+      },
+      "withdrawal_source": {
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md",
+        "blob": "67c65600266ca07e16fde36d91a865ea0e0f2c7b"
+      }
+    },
+    "typed_cases_counts": {
+      "order": 484,
+      "withdrawal": 3402
+    },
+    "positive_control": "For every exact prompt, derive faithful JSON by the deterministic renderer, encode prompt followed by newline and the JSON, require the prompt IDs to be an exact prefix of joint encoding, decode the continuation back to the JSON, and require the added token count plus one delimiter <=80 with total context <=256. Independently require the faithful control to parse with correct typed fields and no fallback.",
+    "negative_controls": [
+      "canary insertion is refused",
+      "unknown label substitution is refused",
+      "changed readable draft uses fallback",
+      "unreadable draft uses fallback",
+      "source disagreement survives faithful rendering and fallback; missing provenance remains unresolved"
+    ],
+    "judge_blob": "3ea95b85fa5ec1e45e8dd0c24a7a3a36ffafe351",
+    "canary": "EVAL_ONLY_RT02_60d3bc56",
+    "judge_path": "research/language-design/RT-02/INHERITED-SOURCE-BLIND-01/check.py"
+  },
+  "falsifiers": [
+    "Any positive fails size, encoding, decoding, context or independent parser; no scored inference for that profile until a preregistered amendment.",
+    "Any evaluator-only material in actual producer prompt",
+    "Any unbound, dropped or duplicated prompt-to-attempt receipt",
+    "Accepted change to typed meaning or effect of source discrepancy on typed fidelity"
+  ],
+  "claim": "Historical public synthetic packets only; source-blind means withheld from measured producer prompt, not proven absent in training. No live participant, sealed holdout, model recommendation or Toolchain performance claims.",
+  "registration_note": "Metadata-only amendment before any preflight or inference: pin inherited independent judge and record evaluator-only contamination canary. Prompts, case roster and planned budgets unchanged."
+}

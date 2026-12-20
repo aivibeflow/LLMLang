@@ -3873,11 +3873,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **requirement-clause-provenance** (completed) — Trace formal clauses to frozen requirements and clarifications for order confirmation and CF-006 withdrawal.
   - [RT-02 — Clause reconstruction and semantic mutation on a finite order contract](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
-- **source-blind-reconstruction** (partial) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
+- **source-blind-reconstruction** (completed) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
   - [RT-02 — Compare independent checks and fallback for reconstruction drafts](research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md)
   - [Source-blind live drafting on order and withdrawal clauses](research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md)
   - [RT-02 — Pinned local source-blind reconstruction](research/language-design/RT-02/RT-02-PINNED-SOURCE-BLIND.md)
+  - [RT-02 — Preregistered source-blind reconstruction replay](research/language-design/RT-02/RT-02-SOURCE-BLIND-PREREGISTERED.md)
 - **review-view-discrimination** (completed) — Determine which discrepancies the prompt, formal clauses, reconstructed text and text augmented with scenarios and provenance expose on identical cases.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
