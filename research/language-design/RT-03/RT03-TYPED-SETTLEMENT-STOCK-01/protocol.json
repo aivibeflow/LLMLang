@@ -1,0 +1,28 @@
+{
+  "study": "source-paths-and-cleanup",
+  "criterion": "c3",
+  "experiment": "RT03-TYPED-SETTLEMENT-STOCK-01",
+  "baseline": "0bbc76a77fbe5ed0aae50bbfc78520784130edfa",
+  "question": "Can the stock ordinary Toolchain publish and execute a compact typed owner and distinct borrowed input across release, retention and task cancellation?",
+  "fixture": "One nominal noncopy Owner carries a real local pipe read descriptor. One disjoint scalar loan carries 7. C is an instrumented release and descriptor observer. The LLMLang body controls the owner and the task. The synthetic status -7 is identical in consuming and retaining arms; pipe close and presence are actual host observations.",
+  "roster": {
+    "consume": {"events": [10,20,37,40,41,70,90], "expected": "publish, build and execute"},
+    "retain": {"events": [10,20,37,40,42,71,50,51,90], "expected": "publish, build and execute"},
+    "expired": {"events": null, "expected": "refuse a borrow whose referent leaves scope, with E0597 if Rust is the first lifetime gate"},
+    "moved": {"events": null, "expected": "refuse a second use of the released owner, with E0382 if Rust is the first move gate"},
+    "cancel": {"events": [10,20,30,50,51,80,90], "expected": "observe request from peer, one real consuming guard cleanup, readiness after cleanup, and no worker result"},
+    "typed_offload": {"events": null, "expected": "refuse this non-scalar typed provider or its typed capture before build output"},
+    "budget": {"events": null, "expected": "ordinary verify_workspace rejects termination_budget at request validation"}
+  },
+  "event_key": {
+    "10": "pipe read end acquired", "20": "live distinct loan read as 7",
+    "30": "peer about to request cancellation", "37": "explicit provider sees borrowed value 7",
+    "40": "synthetic same release status -7", "41": "consuming attempt leaves descriptor closed",
+    "42": "retaining attempt leaves descriptor open", "50": "guard recovery calls native close",
+    "51": "observer finds descriptor closed after recovery", "70": "no returned owner and descriptor closed",
+    "71": "returned exact owner still holds open descriptor", "80": "peer observes completion ready and descriptor closed",
+    "90": "entry observes the expected terminal outcome"
+  },
+  "budgets": {"mcp_seconds": 90, "process_seconds": 10, "seeds": [37], "target": "linux-x86_64", "optimize": false},
+  "decision_rule": "An admitted runtime row needs a real stock MCP application, commit, build, and natural process result with the exact independent event sequence. If an expected positive stops earlier, preserve the raw gate and preregister any repaired fixture before rerunning. Do not infer earlier rejection from native diagnostics, or claim execution from authoring or build refusal. Keep c3 open for a composed parsed workload with cross-call unwinding, divergent cleanup and real analyzer budget exhaustion."
+}
