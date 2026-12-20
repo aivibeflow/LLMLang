@@ -163,6 +163,8 @@ Measure at least:
 
 Report task-level results, confidence/uncertainty, corpus construction, model/index versions, and failure cases. A high Recall@K is not sufficient if false-compatible selection or silent ambiguity remains unsafe.
 
+The [active-catalog ranking control](RT-35-CORPUS-LOCAL-RANKING.md) compares a filtered shared FTS5 collection and a dedicated collection on identical active rows. It measures rank stability under archive changes, not relevance quality, production authorization, or binding.
+
 ## 10. Open research questions
 
 1. What is the canonical semantic description schema, and which fields are authoritative versus descriptive metadata?
