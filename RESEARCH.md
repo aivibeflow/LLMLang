@@ -4549,6 +4549,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 public calculator: text authoring route qualification](research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md)
   - [RT-01 context for ordinary two-unit changes on existing CLI projects](research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md)
   - [RT-01 neutral record grammar before public release edits](research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md)
+  - [RT-01 neutral-record stock dev gate: first recovered run](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md)
+  - [RT-01 explicit exit for the two ordinary dev controls](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
