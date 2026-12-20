@@ -54,7 +54,7 @@ Run on Linux x86-64 with readable `/proc/self/fd`, CPython 3.12.16, rustc 1.85.1
 ```sh
 study=research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-01
 out=$(mktemp -d)
-python3 -B "$study/run.py" --rustc "$RT33_RUSTC" > "$out/raw.json"
+python3 -B "$study/run.py" --rustc "$SYNTH_RUSTC" > "$out/raw.json"
 python3 -B "$study/audit.py" "$study/protocol.json" "$out/raw.json" |
   cmp "$study/evidence.json" -
 python3 -B "$study/audit.py" "$study/protocol.json" "$study/raw.json" |
