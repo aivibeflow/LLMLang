@@ -23,7 +23,7 @@ mod opcode_match;
 #[cfg(test)]
 mod validator_identity_tests;
 #[cfg(test)]
-mod validator_native_comparison;
+pub(crate) mod validator_native_comparison;
 #[cfg(test)]
 mod validator_native_harness;
 
@@ -1398,9 +1398,8 @@ impl Lower<'_> {
         }, BodyType::Scalar(I32))))
     }
 
-    /// Admit the historical I32 offset cast only on the fallthrough from
-    /// an immediately preceding negative-offset return in the same block.
-    /// The same immutable binding is read by the test and the conversion.
+    /// Project the signed offset on the fallthrough from an immediately
+    /// preceding negative-offset return that reads the same immutable binding.
     fn bootstrap_guarded_offset(
         &self, cast: &syn::ExprCast, previous: Option<&Stmt>,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
@@ -1420,11 +1419,15 @@ impl Lower<'_> {
         else { return Ok(None) };
         let [Stmt::Expr(Expr::Return(ret), Some(_))] = guard.then_branch.stmts.as_slice()
         else { return Ok(None) };
+        let returns_failure = match (&self.result, ret.expr.as_deref().map(unparenthesized)) {
+            (BodyType::Scalar(I32), Some(value)) => bootstrap_i32_return_literal(value).as_deref() == Some("-1"),
+            (BodyType::Scalar(ScalarType::Bool), Some(Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }))) => {
+                attrs.is_empty() && !value.value
+            }
+            _ => false,
+        };
         if !attrs.is_empty() || zero.suffix() != "i32" || zero.base10_digits() != "0"
-            || !ret.attrs.is_empty()
-            || ret.expr.as_deref().and_then(|expr| bootstrap_i32_return_literal(unparenthesized(expr)))
-                .as_deref() != Some("-1")
-            || self.result != BodyType::Scalar(I32)
+            || !ret.attrs.is_empty() || !returns_failure
         {
             return Ok(None);
         }
@@ -5209,6 +5212,9 @@ mod tests {
             &package,
             &validator_native_comparison::emit_validator(&complete).unwrap(),
             &cases,
+        ).unwrap();
+        crate::frame_validator::active_native_comparison::ordinary_body_comparison::check_controls(
+            &active, &validator, &package, &cases,
         ).unwrap();
         assert_projected_frame_validation(&complete, &cases);
         validator_native_harness::check_native_validator(&complete, &active, &cases).unwrap();

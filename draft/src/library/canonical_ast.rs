@@ -28,6 +28,7 @@ pub mod libc_pthread_archive;
 pub mod raw_hello_archive;
 pub mod raw_echo_archive;
 pub mod raw_copy_archive;
+pub mod calculator_archive;
 pub mod argv_echo_archive;
 #[cfg(test)]
 mod fixed_abi_loan;
@@ -191,6 +192,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         raw_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == raw_copy_archive::KIND {
         raw_copy_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == calculator_archive::KIND {
+        calculator_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == argv_echo_archive::KIND {
         argv_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {
@@ -7127,7 +7130,8 @@ fn validate_block(
                 } = initializer {
                     if let Expression::Binding { id: signed } = operand.as_ref() {
                         if next.signed_read_results.contains(signed) && *result == BodyType::boolean()
-                            && index.checked_sub(4).is_some_and(|start| signed_opcode::check_prefix(&items[start..index], *signed))
+                            && (index.checked_sub(4).is_some_and(|start| signed_opcode::check_prefix(&items[start..index], *signed))
+                                || index.checked_sub(8).is_some_and(|start| signed_opcode::check_ordinary_prefix(&items[start..index], *signed)))
                         {
                             next.checked_opcode_narrowing = Some(*signed);
                         }

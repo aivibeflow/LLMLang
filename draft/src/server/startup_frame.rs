@@ -19,6 +19,8 @@ mod dispatch_calls;
 mod receive_proof;
 mod window_proof;
 #[cfg(test)]
+mod launcher_receive;
+#[cfg(test)]
 mod renderer_identity;
 #[cfg(test)]
 mod renderer_counted_comparison;
@@ -201,6 +203,16 @@ fn check_send(statements: &[Stmt]) -> Result<()> {
 }
 
 fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
+    receive_loop_with_limit(statements, RECEIVE_CAPACITY, |limit, capacity| {
+        parse_quote!(let #limit: USize = #capacity;)
+    })
+}
+
+fn receive_loop_with_limit(
+    statements: &[Stmt],
+    capacity: u64,
+    expected_limit: impl FnOnce(&Ident, &syn::LitInt) -> Stmt,
+) -> Result<[String; 2]> {
     let [stdin, buffer, limit, used, read, view, ..] = statements else {
         return Err(validation("incomplete frame receive body"));
     };
@@ -211,7 +223,7 @@ fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
     let used_name = local_name(used)?;
     let view_name = local_name(view)?;
     let capacity = syn::LitInt::new(
-        &RECEIVE_CAPACITY.to_string(),
+        &capacity.to_string(),
         proc_macro2::Span::call_site(),
     );
     // The owner can only be exclusively borrowed by read. Full capacity
@@ -224,7 +236,7 @@ fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
     ) || !same_statement(
         buffer,
         parse_quote!(let mut #buffer_name = [0_u8; #capacity];),
-    ) || !same_statement(limit, parse_quote!(let #limit_name: USize = #capacity;))
+    ) || !same_statement(limit, expected_limit(limit_name, &capacity))
         || !same_statement(used, parse_quote!(let mut #used_name: USize = 0;))
         || !same_statement(
             view,

@@ -1,5 +1,8 @@
 //! Test-only comparison in the native context of the active validator's exact providers.
 
+#[path = "ordinary_body_comparison.rs"]
+pub(crate) mod ordinary_body_comparison;
+
 use super::{resolve_providers, Result};
 use crate::{
     callable_source::project_named_byte_body, hash, native, obligations::ResolvedCall, validation,
@@ -278,6 +281,14 @@ fn source_reference(
 
 /// Recover call order, arity, and propagation without relying on the relinker.
 fn check_calls(item: &ItemFn, symbols: &[Ident; 4]) -> Result<()> {
+    check_calls_with_propagation(item, symbols, [false, false, true, false, true])
+}
+
+fn check_calls_with_propagation(
+    item: &ItemFn,
+    symbols: &[Ident; 4],
+    propagation: [bool; 5],
+) -> Result<()> {
     struct Calls<'a> {
         symbols: &'a [Ident; 4],
         calls: Vec<(usize, usize, bool)>,
@@ -325,16 +336,11 @@ fn check_calls(item: &ItemFn, symbols: &[Ident; 4]) -> Result<()> {
         unresolved: false,
     };
     calls.visit_item_fn_mut(&mut item.clone());
-    if calls.unresolved
-        || calls.calls
-            != [
-                (0, 2, false),
-                (0, 2, false),
-                (1, 2, true),
-                (2, 1, false),
-                (3, 2, true),
-            ]
-    {
+    let expected = [(0, 2), (0, 2), (1, 2), (2, 1), (3, 2)]
+        .into_iter()
+        .zip(propagation)
+        .map(|((position, arity), propagated)| (position, arity, propagated));
+    if calls.unresolved || !calls.calls.into_iter().eq(expected) {
         return Err(validation(
             "native validator comparison changed ordered helper calls or checked outcomes",
         ));

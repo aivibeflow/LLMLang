@@ -3808,10 +3808,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d2e616d4a9498c3c163e31522af7ec8a67c8fad4af2de45a7a431e326260d7c8",
       "impl_hash": "c67c12d4d41919eb66ed538af38658638b2921b2b07ff54bcf3a315bb3101cda",
       "package": "examples/0003-calculator",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "f5c873ae957c90faa9d5a3bed9842c54bde9c544bfef951a4967e0da9b599951",

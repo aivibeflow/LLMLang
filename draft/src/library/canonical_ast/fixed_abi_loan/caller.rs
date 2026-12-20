@@ -5,16 +5,21 @@
 //! completeness and returning, non-retaining provider semantics remain premises.
 
 use super::{
-    check_metadata_output, AllocationOrigin, CallerSite, CheckedOperand, FixedOperand,
-    LocalAllocation,
+    address::{ArrayAddress, Geometry},
+    check_metadata_output, AllocationOrigin, CallerSite, CheckedOperand, LocalAllocation,
 };
 use crate::canonical_ast::{
-    syscall_adapter::SyscallAdapter, ArgumentRole, BodyType, Expression, PackageCall, ScalarType,
-    Statement,
+    syscall_adapter::SyscallAdapter, BodyType, Expression, PackageCall, ScalarType, Statement,
 };
 use crate::{invalid, Result};
 use quote::ToTokens;
-use syn::{parse_quote, Expr, Ident, Lit, Pat, Stmt, Type};
+use syn::{parse_quote, Expr, Lit, Pat, Stmt};
+
+const TARGET: (&str, &str) = ("x86_64", "linux");
+const METADATA_GEOMETRY: Geometry = Geometry {
+    bytes: 144,
+    alignment: 8,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Site {
@@ -38,7 +43,7 @@ impl Site {
 
 #[derive(Debug)]
 struct Candidate {
-    local: Ident,
+    address: ArrayAddress,
     declaration: Statement,
     geometry: CheckedOperand,
     raw_requirement: PackageCall,
@@ -112,6 +117,18 @@ fn derive(
     {
         return Err(bad());
     }
+    let call_block = match (site, value) {
+        (Site::Stat, Expr::Unsafe(branch)) => &branch.block,
+        (Site::Fstat, Expr::Cast(cast)) => match cast.expr.as_ref() {
+            Expr::Unsafe(branch) => &branch.block,
+            _ => return Err(bad()),
+        },
+        _ => return Err(bad()),
+    };
+    let [Stmt::Expr(Expr::Call(call), None)] = call_block.stmts.as_slice() else {
+        return Err(bad());
+    };
+    let output = call.args.iter().nth(1).ok_or_else(bad)?;
 
     // The local index is relative to this one-allocation fragment. Its origin
     // distinguishes the two statically selected call occurrences in File.open.
@@ -135,97 +152,29 @@ fn derive(
             ],
         },
     };
-    let origin = site.origin();
+    let allocation = LocalAllocation {
+        declaration: &declaration,
+        origin: site.origin(),
+        mutable: array.mutability.is_some(),
+    };
+    let address = ArrayAddress::project(TARGET, METADATA_GEOMETRY, allocation, output, |name| {
+        (name == array_name).then_some(id)
+    })?;
     let geometry = check_metadata_output(CallerSite {
-        arch: "x86_64",
-        os: "linux",
+        arch: TARGET.0,
+        os: TARGET.1,
         resolved_syscall_requirement: raw_requirement,
         adapter,
-        allocation: LocalAllocation {
-            declaration: &declaration,
-            origin,
-            mutable: true,
-        },
-        output: FixedOperand {
-            expression: &Expression::Binding { id },
-            role: ArgumentRole::Exclusive,
-            origin,
-            offset_bytes: 0,
-        },
+        allocation,
+        output: address.operand(),
         other_live_loans: ambient_loans,
     })?;
     Ok(Candidate {
-        local: array_name.clone(),
+        address,
         declaration,
         geometry,
         raw_requirement: raw_requirement.clone(),
     })
-}
-
-impl Candidate {
-    /// Produce operand 1 without copying the array or changing its base address.
-    fn lower_address(&self) -> Expr {
-        let binding = &self.local;
-        let len = syn::LitInt::new(&self.geometry.count.to_string(), binding.span());
-        parse_quote!(((&mut #binding) as *mut [u64; #len]) as *mut u8 as usize)
-    }
-
-    /// Independently check the emitted address grammar back to the allocation.
-    fn check_address(&self, address: &Expr) -> Result<()> {
-        fn unparenthesized(mut expression: &Expr) -> &Expr {
-            while let Expr::Paren(paren) = expression {
-                if !paren.attrs.is_empty() {
-                    break;
-                }
-                expression = &paren.expr;
-            }
-            expression
-        }
-        fn cast(expression: &Expr) -> Option<(&Type, &Expr)> {
-            let Expr::Cast(cast) = unparenthesized(expression) else {
-                return None;
-            };
-            cast.attrs.is_empty().then_some((&cast.ty, &cast.expr))
-        }
-        fn pointer(ty: &Type) -> Option<&Type> {
-            let Type::Ptr(pointer) = ty else { return None };
-            pointer.mutability.is_some().then_some(&pointer.elem)
-        }
-        fn named(ty: &Type, name: &str) -> bool {
-            matches!(ty, Type::Path(path) if path.qself.is_none() && path.path.is_ident(name))
-        }
-        let bad = || {
-            invalid(
-                "metadata address must preserve the aligned whole-array base and exclusive access",
-            )
-        };
-        let (address_ty, bytes) = cast(address).ok_or_else(bad)?;
-        let (bytes_ty, array) = cast(bytes).ok_or_else(bad)?;
-        let (array_ty, borrow) = cast(array).ok_or_else(bad)?;
-        let Some(Type::Array(array_ty)) = pointer(array_ty) else {
-            return Err(bad());
-        };
-        let (Expr::Reference(borrow), Expr::Lit(extent)) = (unparenthesized(borrow), &array_ty.len)
-        else {
-            return Err(bad());
-        };
-        let Lit::Int(length) = &extent.lit else {
-            return Err(bad());
-        };
-        if !named(address_ty, "usize")
-            || !pointer(bytes_ty).is_some_and(|ty| named(ty, "u8"))
-            || !named(&array_ty.elem, "u64")
-            || !extent.attrs.is_empty()
-            || length.to_string() != self.geometry.count.to_string()
-            || !borrow.attrs.is_empty()
-            || borrow.mutability.is_none()
-            || !matches!(unparenthesized(&borrow.expr), Expr::Path(path) if path.attrs.is_empty()
-                && path.qself.is_none() && path.path.is_ident(&self.local))
-        {
-            return Err(bad());
-        }
-        Ok(())
-    }
 }
 
 #[cfg(test)]
@@ -397,6 +346,13 @@ mod tests {
             let candidate = derive(*site, statements, &adapter, &requirement, Some(&ambient))?;
             assert_eq!(candidate.raw_requirement, requirement);
             assert_eq!(
+                candidate.address.geometry,
+                Geometry {
+                    bytes: candidate.geometry.capacity_bytes,
+                    alignment: candidate.geometry.natural_alignment_bytes,
+                }
+            );
+            assert_eq!(
                 (
                     candidate.geometry.syscall,
                     candidate.geometry.parameter,
@@ -452,7 +408,9 @@ mod tests {
             let mut stale = requirement.clone();
             stale.required_contract_hash = "ff".repeat(32);
             assert!(derive(*site, statements, &adapter, &stale, Some(&ambient)).is_err());
-            candidate.check_address(&candidate.lower_address())?;
+            candidate
+                .address
+                .check_lowered(&candidate.address.lower()?)?;
             for bad in [
                 parse_quote!(((&mut other) as *mut [u64; 18]) as *mut u8 as usize),
                 parse_quote!(((&metadata) as *const [u64; 18]) as *const u8 as usize),
@@ -461,7 +419,7 @@ mod tests {
                     ((&mut metadata) as *mut [u64; 18] as *mut u8).wrapping_add(8) as usize
                 ),
             ] {
-                assert!(candidate.check_address(&bad).is_err());
+                assert!(candidate.address.check_lowered(&bad).is_err());
             }
         }
         Ok(())

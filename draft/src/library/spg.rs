@@ -698,6 +698,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::raw_copy_archive::KIND {
                     return Err(invalid("functions: archived raw copy is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::calculator_archive::KIND {
+                    return Err(invalid("functions: archived calculator is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::argv_echo_archive::KIND {
                     return Err(invalid("functions: archived argv echo is available only for comparison"));
                 }

@@ -8,6 +8,8 @@ use super::{ArgumentRole, BodyType, Expression, PackageCall, ScalarType, Stateme
 use crate::{invalid, Result};
 
 #[cfg(test)]
+mod address;
+#[cfg(test)]
 mod caller;
 
 /// Origin identity belongs to a live allocation event in the caller.

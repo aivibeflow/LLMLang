@@ -39,17 +39,24 @@ fn provider(
         return Err(validation("unexpected validator provider contract"));
     }
     use ScalarType::I32;
+    let observes_error = matches!(signature, DirectCallSignature::Checked { .. });
     match (reference.impl_hash.as_str(), signature) {
-        (ACTIVE_BOOTSTRAP_CAPACITY, DirectCallSignature::Checked { checked_scalar })
-            if checked_scalar.parameters == [I32, I32] && checked_scalar.result == I32 =>
-        {
-            Ok(("capacity", true))
+        (
+            ACTIVE_BOOTSTRAP_CAPACITY,
+            DirectCallSignature::Checked {
+                checked_scalar: scalar,
+            }
+            | DirectCallSignature::Scalar(scalar),
+        ) if scalar.parameters == [I32, I32] && scalar.result == I32 => {
+            Ok(("capacity", observes_error))
         }
-        (ACTIVE_BOOTSTRAP_STRIDE, DirectCallSignature::Checked { checked_scalar })
-            if checked_scalar.parameters == [I32] && checked_scalar.result == I32 =>
-        {
-            Ok(("stride", true))
-        }
+        (
+            ACTIVE_BOOTSTRAP_STRIDE,
+            DirectCallSignature::Checked {
+                checked_scalar: scalar,
+            }
+            | DirectCallSignature::Scalar(scalar),
+        ) if scalar.parameters == [I32] && scalar.result == I32 => Ok(("stride", observes_error)),
         (
             implementation @ (ACTIVE_BOOTSTRAP_FRAME_LAYOUT | ACTIVE_BOOTSTRAP_SIGNED_READ),
             DirectCallSignature::Borrowed {
@@ -356,7 +363,7 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
 }
 
 /// Emit checked Rust for an exact validator body in the native comparison harness.
-pub(super) fn emit_validator(body: &canonical::ScalarBody) -> Result<String> {
+pub(crate) fn emit_validator(body: &canonical::ScalarBody) -> Result<String> {
     body.validate().map_err(validation)?;
     if !matches!(body.parameters.as_slice(),
         [BodyType::Sequence { element, role: BorrowRole::Shared }, BodyType::Scalar(ScalarType::U8)]

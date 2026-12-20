@@ -1650,6 +1650,10 @@ pub(crate) mod canonical_ast_tests {
                 let value = number_of(&expression(operand, bindings, calls));
                 json!(i32::try_from(value).expect("fixture index fits I32"))
             }
+            Expression::IntegerConversion { source: U8, target: I32, mode: Proof, operand } => {
+                let value = number_of(&expression(operand, bindings, calls));
+                json!(i32::from(u8::try_from(value).expect("fixture reader source fits U8")))
+            }
             Expression::IntegerConversion { source: I32, target: Usize, mode: Proof, operand } => {
                 let value = number_of(&expression(operand, bindings, calls));
                 let value = i32::try_from(value).expect("fixture stride payload fits I32");
@@ -1674,6 +1678,17 @@ pub(crate) mod canonical_ast_tests {
                     }
                 }
                 result
+            }
+            Expression::DirectCall {
+                reference, signature: llmlang_spg::canonical_ast::DirectCallSignature::Scalar(_),
+                arguments,
+            } => {
+                let (body, arity) = calls.resolve(&reference.impl_hash).expect("exact scalar fixture provider");
+                assert_eq!(arguments.len(), arity);
+                let inputs = arguments.iter().enumerate()
+                    .map(|(index, argument)| (index as u32, expression(argument, bindings, calls)))
+                    .collect();
+                run_with_calls(body, inputs, calls).0.expect("fixture scalar provider returns a value")
             }
             Expression::DirectCall {
                 reference, signature: llmlang_spg::canonical_ast::DirectCallSignature::Checked { .. },

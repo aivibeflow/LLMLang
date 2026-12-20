@@ -26,7 +26,7 @@ pub(super) fn check(
         "read_query_hash": provider.evidence["query_hash"],
         "read_result_domain": provider.result_domain,
         "capacity": RECEIVE_CAPACITY,
-        "arithmetic": check_induction()?,
+        "arithmetic": check_induction(RECEIVE_CAPACITY)?,
     });
     evidence["query_hash"] = json!(hash(&(
         "llmlang-frame-receive-bounds/v1",
@@ -37,8 +37,8 @@ pub(super) fn check(
 }
 
 /// Check the bounds of the loan, successful addition and shared EOF prefix.
-fn check_induction() -> Result<Value> {
-    let capacity = i128::from(RECEIVE_CAPACITY);
+pub(super) fn check_induction(limit: u64) -> Result<Value> {
+    let capacity = i128::from(limit);
     let le = |coefficients, upper| Inequality {
         coefficients,
         upper,
@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn widened_arithmetic_checks_every_loan_and_successful_advance() {
-        assert!(check_induction().is_ok());
+        assert!(check_induction(RECEIVE_CAPACITY).is_ok());
         let capacity = RECEIVE_CAPACITY;
         for used in 0..capacity {
             let remaining = capacity - used;

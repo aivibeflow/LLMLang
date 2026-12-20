@@ -191,11 +191,17 @@ impl Lower<'_> {
             S::If { condition: AuthoredExpression::Compare { operator: Comparison::Less, left, right }, then_branch, else_branch }]
             = statements else { return Ok(None); };
         let name = self.binding_path(source)?;
+        let known_offset = match arguments.as_slice() {
+            [_, AuthoredExpression::IntegerConversion {
+                source: ScalarType::Usize, target: I32, mode: ConversionMode::Proof, ..
+            }] => true,
+            [_, AuthoredExpression::Name(offset)] => self.slot(offset)
+                .is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(I32)),
+            _ => false,
+        };
         if *selected != name || reference.impl_hash != canonical::ACTIVE_BOOTSTRAP_SIGNED_READ
             || reference.required_contract_hash != canonical::BOOTSTRAP_LENGTH_CONTRACT
-            || !matches!(arguments.as_slice(), [_, AuthoredExpression::IntegerConversion {
-                source: ScalarType::Usize, target: I32, mode: ConversionMode::Proof, ..
-            }])
+            || !known_offset
             || !matches!(left.as_ref(), AuthoredExpression::Name(tested) if *tested == name)
             || !matches!(right.as_ref(), AuthoredExpression::Integer { ty: I32, value } if value == "0")
             || !matches!(then_branch.as_slice(), [S::Return(AuthoredExpression::Bool(false))])

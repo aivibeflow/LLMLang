@@ -191,6 +191,14 @@ These tests exercise the origin and geometry branch in the diagram above.
 The address check covers the candidate expression. Whole-caller executable
 correspondence, non-retention, and the provider's write frame remain open.
 
+The [shared address projection](../../../draft/src/library/canonical_ast/fixed_abi_loan/address.rs)
+now supplies the operand and base address to the metadata candidate. It
+works with initialized whole arrays of `U8`, `U16`, `U32` and `U64` under
+the Linux x86-64 layout. Tests preserve the natural size and alignment of
+each element type, refuse insufficient geometry or changed target, and
+reject a shared borrow or a nonzero offset. The original `stat` and
+`fstat` controls run through the shared projection.
+
 ### Protected page boundary witness
 
 The same [native witness](../../../draft/src/server/stdio_open_probe.rs)
