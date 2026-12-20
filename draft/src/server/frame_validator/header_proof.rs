@@ -26,6 +26,7 @@ use syn::Block;
 
 const SCHEMA: &str = "llmlang-frame-validator-header-prefix/v1";
 const RECORD_SCHEMA: &str = "llmlang-frame-validator-record-access/v1";
+const TAIL_SCHEMA: &str = "llmlang-frame-validator-clearing-and-final-access/v1";
 
 #[derive(Serialize)]
 struct Provider {
@@ -83,6 +84,8 @@ pub(crate) struct HeaderEvidence {
     certificate: Certificate,
     record_query: RecordQuery,
     record_certificate: RecordCertificate,
+    tail_query: TailQuery,
+    tail_certificate: TailCertificate,
 }
 
 #[derive(Clone, Serialize)]
@@ -103,10 +106,51 @@ struct SiteBounds {
     cases: usize,
 }
 
+impl SiteBounds {
+    fn unobserved() -> Self {
+        Self {
+            minimum_index: u64::MAX,
+            maximum_index: 0,
+            minimum_extent_minus_index: u64::MAX,
+            cases: 0,
+        }
+    }
+
+    fn observe(&mut self, index: u64, extent: u64) -> Result<()> {
+        let remaining = extent
+            .checked_sub(index)
+            .filter(|left| *left > 0)
+            .ok_or_else(|| validation("validator access is outside its checked extent"))?;
+        self.minimum_index = self.minimum_index.min(index);
+        self.maximum_index = self.maximum_index.max(index);
+        self.minimum_extent_minus_index = self.minimum_extent_minus_index.min(remaining);
+        self.cases += 1;
+        Ok(())
+    }
+}
+
 #[derive(Clone, Serialize)]
 struct RecordCertificate {
     query_hash: String,
     bounds: Vec<SiteBounds>,
+}
+
+#[derive(Clone, Serialize)]
+struct TailQuery {
+    prefix_query_hash: String,
+    record_query_hash: String,
+    state_fact_hash: String,
+    clearing_loop: String,
+    final_return: String,
+    clearing_write: Access,
+    final_read: Access,
+}
+
+#[derive(Clone, Serialize)]
+struct TailCertificate {
+    query_hash: String,
+    clearing: SiteBounds,
+    final_read: SiteBounds,
 }
 
 fn integer(value: &E, ty: ScalarType) -> Option<u64> {
@@ -381,26 +425,27 @@ fn replay(query: &Query, witness: &Certificate) -> Result<()> {
 /// Bind record-memory evidence to the checked loop state and the same prefix, providers and input.
 fn record_query(
     body: &ScalarBody,
-    accesses: Vec<Access>,
-    paths: MemoryPathFacts,
+    accesses: &[Access],
+    paths: &MemoryPathFacts,
     prefix_query_hash: String,
 ) -> Result<RecordQuery> {
     let state = checked_state(body).map_err(validation)?;
     let sites = accesses
-        .into_iter()
+        .iter()
         .filter(|site| {
             matches!(
                 site.index,
                 Index::Operand(_) | Index::OperandByte | Index::Record
             )
         })
+        .cloned()
         .collect();
     Ok(RecordQuery {
         prefix_query_hash,
         state_fact_hash: hash(&("llmlang-validator-state-fact/v1", state))?,
-        record_loop: paths.record_loop,
-        stride_match: paths.stride_match,
-        negative_reader_rejection: paths.negative_reader_rejection,
+        record_loop: paths.record_loop.clone(),
+        stride_match: paths.stride_match.clone(),
+        negative_reader_rejection: paths.negative_reader_rejection.clone(),
         sites,
     })
 }
@@ -468,24 +513,7 @@ fn replay_records(
         {
             return Err(reject());
         }
-        let mut observed = SiteBounds {
-            minimum_index: u64::MAX,
-            maximum_index: 0,
-            minimum_extent_minus_index: u64::MAX,
-            cases: 0,
-        };
-        let mut observe = |index: u64, extent: u64| -> Result<()> {
-            let remaining = extent
-                .checked_sub(index)
-                .filter(|left| *left > 0)
-                .ok_or_else(reject)?;
-            observed.minimum_index = observed.minimum_index.min(index);
-            observed.maximum_index = observed.maximum_index.max(index);
-            observed.minimum_extent_minus_index =
-                observed.minimum_extent_minus_index.min(remaining);
-            observed.cases += 1;
-            Ok(())
-        };
+        let mut observed = SiteBounds::unobserved();
         match (site.kind, site.extent, site.index) {
             (AccessKind::Read, Extent::Input, Index::Operand(slot)) => {
                 if !operands.insert(slot) {
@@ -500,7 +528,7 @@ fn replay_records(
                         .step_by(prefix.count_divisor as usize);
                     for offset in offsets {
                         let index = offset.checked_add(slot).ok_or_else(reject)?;
-                        observe(index, layout.length)?;
+                        observed.observe(index, layout.length)?;
                     }
                 }
             }
@@ -508,7 +536,7 @@ fn replay_records(
                 byte_reads += 1;
                 // The value comes from an unsigned byte in the same input, widened to USize.
                 for byte in u8::MIN..=u8::MAX {
-                    observe(u64::from(byte), 256)?;
+                    observed.observe(u64::from(byte), 256)?;
                 }
             }
             (AccessKind::Write, Extent::Array(256), Index::Record) => {
@@ -519,7 +547,7 @@ fn replay_records(
                     .filter(|case| case.exact_layout_length)
                 {
                     for record in 0..layout.count {
-                        observe(record, 256)?;
+                        observed.observe(record, 256)?;
                     }
                 }
             }
@@ -535,7 +563,121 @@ fn replay_records(
     Ok(())
 }
 
-/// Certify prefix bounds and record-access bounds for the exact portable validator.
+/// Bind the two remaining direct accesses to the same checked loop, state and prefix.
+fn tail_query(
+    accesses: &[Access],
+    paths: &MemoryPathFacts,
+    records: &RecordQuery,
+) -> Result<TailQuery> {
+    let sites: Vec<_> = accesses
+        .iter()
+        .filter(|site| matches!(site.index, Index::ClearCursor | Index::LastRecord))
+        .collect();
+    let [clearing_write, final_read] = sites.as_slice() else {
+        return Err(validation("missing validator clearing or final access"));
+    };
+    Ok(TailQuery {
+        prefix_query_hash: records.prefix_query_hash.clone(),
+        record_query_hash: hash(&(RECORD_SCHEMA, records))?,
+        state_fact_hash: records.state_fact_hash.clone(),
+        clearing_loop: paths.clearing_loop.clone(),
+        final_return: paths.final_return.clone(),
+        clearing_write: (**clearing_write).clone(),
+        final_read: (**final_read).clone(),
+    })
+}
+
+/// Produce extrema for the active inner guard and the immutable post-layout record count.
+fn issue_tail(prefix: &Query, query: &TailQuery) -> Result<TailCertificate> {
+    let count = prefix.layout_count_upper;
+    Ok(TailCertificate {
+        query_hash: hash(&(TAIL_SCHEMA, query))?,
+        clearing: SiteBounds {
+            minimum_index: 0,
+            maximum_index: count - 2,
+            minimum_extent_minus_index: 256 - (count - 2),
+            cases: (count * (count - 1) * (count + 1) / 6) as usize,
+        },
+        final_read: SiteBounds {
+            minimum_index: 0,
+            maximum_index: count - 1,
+            minimum_extent_minus_index: 256 - (count - 1),
+            cases: count as usize,
+        },
+    })
+}
+
+/// Check bounds whenever the two sites are reached. Include every state allowed by the
+/// guards without assuming that all such states occur or that execution reaches the return.
+fn replay_tail(
+    prefix: &Query,
+    lengths: &Certificate,
+    records: &RecordQuery,
+    query: &TailQuery,
+    witness: &TailCertificate,
+) -> Result<()> {
+    replay(prefix, lengths)?;
+    let reject = || validation("invalid validator clearing or final-access certificate");
+    if query.prefix_query_hash != lengths.query_hash
+        || query.prefix_query_hash != records.prefix_query_hash
+        || query.record_query_hash != hash(&(RECORD_SCHEMA, records))?
+        || query.state_fact_hash != records.state_fact_hash
+        || witness.query_hash != hash(&(TAIL_SCHEMA, query))?
+        || !query
+            .clearing_loop
+            .starts_with(&format!("{}/body/", records.record_loop))
+        || !query
+            .clearing_write
+            .path
+            .starts_with(&format!("{}/body/", query.clearing_loop))
+        || !query
+            .final_read
+            .path
+            .starts_with(&format!("{}/value/", query.final_return))
+    {
+        return Err(reject());
+    }
+    let Access {
+        kind: AccessKind::Write,
+        extent: Extent::Array(256),
+        index: Index::ClearCursor,
+        ..
+    } = &query.clearing_write
+    else {
+        return Err(reject());
+    };
+    let Access {
+        kind: AccessKind::Read,
+        extent: Extent::Array(256),
+        index: Index::LastRecord,
+        ..
+    } = &query.final_read
+    else {
+        return Err(reject());
+    };
+
+    let mut clearing = SiteBounds::unobserved();
+    let mut final_read = SiteBounds::unobserved();
+    for layout in lengths
+        .survivors
+        .iter()
+        .filter(|case| case.exact_layout_length)
+    {
+        // The state checker connects the precise `<` bound and unsigned cursor to the store.
+        for record in 0..layout.count {
+            for cursor in 0..record {
+                clearing.observe(cursor, 256)?;
+            }
+        }
+        final_read.observe(layout.count.checked_sub(1).ok_or_else(reject)?, 256)?;
+    }
+    if clearing != witness.clearing || final_read != witness.final_read {
+        return Err(reject());
+    }
+    Ok(())
+}
+
+/// Certify the direct indexed memory bounds of the exact portable validator.
 pub(crate) fn check(
     source: &str,
     signature: &FunctionSignature,
@@ -543,15 +685,26 @@ pub(crate) fn check(
 ) -> Result<HeaderEvidence> {
     let (query, body, accesses, paths) = derive(source, signature, package)?;
     let certificate = issue(&query)?;
-    let record_query = record_query(&body, accesses, paths, certificate.query_hash.clone())?;
+    let record_query = record_query(&body, &accesses, &paths, certificate.query_hash.clone())?;
     let record_certificate = issue_records(&query, &record_query)?;
     replay_records(&query, &certificate, &record_query, &record_certificate)?;
+    let tail_query = tail_query(&accesses, &paths, &record_query)?;
+    let tail_certificate = issue_tail(&query, &tail_query)?;
+    replay_tail(
+        &query,
+        &certificate,
+        &record_query,
+        &tail_query,
+        &tail_certificate,
+    )?;
     Ok(HeaderEvidence {
-        scope: "CHECKED_VALIDATOR_HEADER_AND_RECORD_ACCESS_BOUNDS",
+        scope: "CHECKED_VALIDATOR_DIRECT_INDEXED_MEMORY_BOUNDS",
         query,
         certificate,
         record_query,
         record_certificate,
+        tail_query,
+        tail_certificate,
     })
 }
 
@@ -595,6 +748,9 @@ pub(crate) fn check_controls(
         ("kinds[first]", "kinds[count]"),
         ("mutable[index] = true", "mutable[count] = true"),
         ("kinds[index] = kind", "kinds[count] = kind"),
+        ("while block_start < index", "while block_start <= index"),
+        ("kinds[block_start] = 0", "kinds[index] = 0"),
+        ("kinds[count - 1]", "kinds[count]"),
     ] {
         let mutated = source.replacen(original, changed, 1);
         assert_ne!(mutated, source, "missing mutation marker {original}");
@@ -619,13 +775,26 @@ pub(crate) fn check_controls(
     assert_ne!(formatted.source_hash, evidence.query.source_hash);
     assert!(replay(&formatted, &evidence.certificate).is_err());
     let formatted_prefix = issue(&formatted)?;
-    let formatted_records =
-        record_query(&body, accesses, paths, formatted_prefix.query_hash.clone())?;
+    let formatted_records = record_query(
+        &body,
+        &accesses,
+        &paths,
+        formatted_prefix.query_hash.clone(),
+    )?;
     assert!(replay_records(
         &formatted,
         &formatted_prefix,
         &formatted_records,
         &evidence.record_certificate
+    )
+    .is_err());
+    let formatted_tail = tail_query(&accesses, &paths, &formatted_records)?;
+    assert!(replay_tail(
+        &formatted,
+        &formatted_prefix,
+        &formatted_records,
+        &formatted_tail,
+        &evidence.tail_certificate,
     )
     .is_err());
 
@@ -681,10 +850,73 @@ pub(crate) fn check_controls(
         .unwrap();
     record_store.extent = Extent::Array(255);
     assert!(replay(&too_short, &issue_records(&evidence.query, &too_short)?).is_err());
+    let tail = &evidence.tail_query;
+    let tail_certificate = &evidence.tail_certificate;
+    let replay = |tail: &TailQuery, certificate: &TailCertificate| {
+        replay_tail(
+            &evidence.query,
+            &evidence.certificate,
+            query,
+            tail,
+            certificate,
+        )
+    };
+    let direct_paths: BTreeSet<_> = evidence
+        .query
+        .header_reads
+        .iter()
+        .chain(&query.sites)
+        .chain([&tail.clearing_write, &tail.final_read])
+        .map(|site| &site.path)
+        .collect();
+    assert_eq!(direct_paths.len(), 26);
+    assert_eq!(
+        tail_certificate.clearing,
+        SiteBounds {
+            minimum_index: 0,
+            maximum_index: 254,
+            minimum_extent_minus_index: 2,
+            cases: 2_796_160
+        }
+    );
+    assert_eq!(
+        tail_certificate.final_read,
+        SiteBounds {
+            minimum_index: 0,
+            maximum_index: 255,
+            minimum_extent_minus_index: 1,
+            cases: 256
+        }
+    );
+    let mut stale_state = tail.clone();
+    stale_state.state_fact_hash = "ff".repeat(32);
+    assert!(replay(&stale_state, &issue_tail(&evidence.query, &stale_state)?).is_err());
+    let mut wrong_branch = tail.clone();
+    wrong_branch.clearing_write.path = tail.final_read.path.clone();
+    assert!(replay(&wrong_branch, &issue_tail(&evidence.query, &wrong_branch)?).is_err());
+    let mut wrong_extent = tail.clone();
+    wrong_extent.final_read.extent = Extent::Array(255);
+    assert!(replay(&wrong_extent, &issue_tail(&evidence.query, &wrong_extent)?).is_err());
+    let mut changed_bounds = tail_certificate.clone();
+    changed_bounds.clearing.maximum_index += 1;
+    assert!(replay(tail, &changed_bounds).is_err());
+
+    assert_eq!(
+        evidence.certificate.query_hash,
+        "eb03c6abfd05a86735903606102694f8525942717947a408fbc279b01e710a3e"
+    );
+    assert_eq!(
+        records.query_hash,
+        "f0c3c2d6c618ce4eeec42aa2ade899b9ec4bf373803f2dbe82fcaabc6331af87"
+    );
     println!(
         "Exact validator prefix proof {}",
         evidence.certificate.query_hash
     );
     println!("Exact validator record-access proof {}", records.query_hash);
+    println!(
+        "Exact validator clearing and final-access proof {}",
+        tail_certificate.query_hash
+    );
     Ok(())
 }

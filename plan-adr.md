@@ -3044,7 +3044,18 @@ for the indexed local reads. It verifies four input operand reads,
 seven byte-indexed local reads and two current-record stores. Mutations
 change a path, index, extent or witness bound, or remove or repeat a
 site. The proof is scoped to those accesses through the loop. Clearing,
-final reads, opcode semantics and native correspondence remain open.
+final reads, opcode semantics and native correspondence are separate
+obligations.
+
+The clearing and final-access certificate adds query
+`872cf8e9f2002276d7107716b06edfc58d473f375116336335ea678452df1ff6`.
+It keeps the exact prefix and record-access queries and checks the typed
+paths for the clearing write and final read. Replay covers 2,796,160
+loop-guard states and all 256 final indices when the final read is
+reached. The clearing indices are at most 254 and the final indices
+are at most 255. Together the three certificates cover all 26 classified
+direct indexed sites. Prior-kind semantics, complete loop behavior and
+native correspondence still need evidence.
 
 The unified-conformance server's MCP authoring boundary replays the exact portable
 `(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
