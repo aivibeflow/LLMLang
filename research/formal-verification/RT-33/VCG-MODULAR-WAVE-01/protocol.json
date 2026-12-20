@@ -6,7 +6,7 @@
   "serverTree": "13334cefbc0292e144faf2ac0044bab31259426c",
   "libraryTree": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
   "cargoLockBlob": "afa57b127593dbc905698fa6986099fac0578f43",
-  "toolchain": {"platform": "Linux x86_64", "rustc": "1.85.1 (4eb161250 2025-03-15)", "cargo": "1.85.1", "python": "3.12.14", "z3": "4.13.3", "z3Sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c", "serverBuild": "cargo +1.85.1 build --offline --locked --manifest-path draft/build/server/Cargo.toml --bin llmlang-server", "cargoProfileDevDebug": "0"},
+  "toolchain": {"platform": "Linux x86_64", "rustc": "1.85.1 (4eb161250 2025-03-15)", "cargo": "1.85.1", "python": "3.12.14", "z3": "4.13.3", "z3Sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c", "serverSha256": "c12f24db383b374e709439d19190e3d2f9179380987c5e51e81626584d05630c", "serverBuild": "cargo +1.85.1 build --offline --locked --manifest-path draft/build/server/Cargo.toml --bin llmlang-server", "cargoProfileDevDebug": "0"},
   "question": "Can the ordinary native state generator distinguish a locally conforming replacement provider from a redirected caller write at the enclosing invariant, and can the ordinary iterator generator distinguish a stagnant cursor from a strictly increasing but semantically incorrect cursor? Where does exact scalar recursion stop?",
   "arms": {
     "call_reference": {"provider": "provider_reference", "caller": "caller_reference", "ownerCapFailures": [], "publish": true},
@@ -25,7 +25,7 @@
     "path": ["left", "base"],
     "fields": ["lower", "upper", "reserve"],
     "ruleSemantics": ["leaf write: upper <= 2", "leaf exit: lower <= upper", "owner write: left.base.lower <= 1", "owner exit: reserve after equals reserve before"],
-    "expected": "Both providers prove their two leaf write controls and leaf exit. The caller emits two leaf write rules at each of two nested provider steps and the final direct caller write (one leaf cap and one owner cap per write), three pre-call invariant observations, one provider exit order, one caller exit order and one caller exit frame. Every row binds its required scope, exact provider and ordered footprint where applicable. Reference verifies and publishes. Both mutations require refusal for the named cap rows only. Reserve is unchanged for every compared transition.",
+    "expected": "Both providers prove their two leaf write controls and leaf exit. The caller emits two write rules at each of two nested provider steps and the final direct caller write (one leaf cap and one owner cap per write), three pre-call invariant observations, one provider exit order, one caller exit order and one caller exit frame. Every row binds its required scope, exact provider and ordered footprint where applicable. Reference verifies and publishes. Both mutations require refusal for the named cap rows only. Reserve is unchanged for every compared transition.",
     "independentInputs": "lower and upper in [-1,0,1,2,3], and reserve in [-1,0,1]. Apply exact entry invariants, run the three literal writes, and derive each ordered event footprint and violating role. Compare preview, rerun reference verification warm before commit, and cold matched arms in independent catalogs."
   },
   "loopProtocol": {
