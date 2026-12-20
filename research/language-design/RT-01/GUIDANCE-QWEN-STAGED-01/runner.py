@@ -149,6 +149,8 @@ def main():
     lib_dir=Path(mod._lib._name).parent
     observed={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(lib_dir.glob('*.so'))}
     assert observed==pins['library_sha256']
+    ll=__import__('llguidance._lib',fromlist=['LLMatcher'])
+    assert hashlib.sha256(Path(ll.__file__).read_bytes()).hexdigest()==pins['llguidance_sha256']
     phase=args.phase
     if phase=='evaluation':
         q=args.qualification.read_bytes()
