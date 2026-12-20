@@ -39,6 +39,7 @@ mod bootstrap_guard_projector;
 mod bootstrap_command_lowering;
 mod launch_arguments;
 mod startup_frame;
+mod file_seek_diagnostic;
 mod linear_certificate;
 mod frame_layout;
 mod frame_validator;
@@ -848,6 +849,7 @@ impl Server {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
             let error = native_resource::stdio_shape::with_close_selection(self, current, error);
+            let error = file_seek_diagnostic::with_provider(self, current, error);
             startup_frame::with_io_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;

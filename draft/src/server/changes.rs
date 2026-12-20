@@ -1748,6 +1748,13 @@ fn put_unified_function(
                 .map_err(crate::validation)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
+        if owner == "stdlib" && super::file_seek_diagnostic::covers(&parsed.typed, source) {
+            let requirement = pinned_package_requirement(package, "syscalls", "syscalls.lseek")?;
+            let import = pinned_native_import(package, "syscalls")?;
+            return Err(super::file_seek_diagnostic::refusal(
+                package, parsed, source, provided, (arch, os), requirement, import,
+            )?);
+        }
         super::structural_result::check_payloads(package, &parsed.typed)?;
         if (arch, os) == native::LINUX_X86_64 && source.contains("acquire")
             && super::native_resource::movable_stdio_result(package, &parsed.typed)?

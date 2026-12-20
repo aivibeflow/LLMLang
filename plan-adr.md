@@ -5381,6 +5381,20 @@ keeps its VersionHash while its import record and build receipts bind
 the new syscalls publication. Active `stdlib.io.seek` still requires
 its own caller and ownership evidence.
 
+The [seek preflight](draft/build/server/tests/unified_file_seek_diagnostic_e2e.py)
+restores the active packages, stages the retained seek types and interface,
+and submits the complete File caller. The [diagnostic](draft/src/server/file_seek_diagnostic.rs)
+checks the caller's absolute offset limit, signed origins, unchanged
+descriptor and ordered result mapping against the named archive. It also
+replays the exact active lseek compatibility obligation, primitive Rust
+call and private File cleanup layout. Both cold stores agree on the
+conditional provider evidence and the pending caller query
+`5927b297d5f6f4b6fcd4b60e1d34643d1ab4909723eb52979c831d27ee1946e0`.
+The authoring refusal preserves the workspace and requires checked
+correspondence between the caller source, emitted Rust and ownership
+on each returning path. A stale import produces a provider refusal
+before deriving a caller query.
+
 #### Archived Darwin seek comparison (018)
 
 The AArch64 macOS [seek comparison](draft/src/server/stdio_transfer_projection/seek/darwin.rs)
