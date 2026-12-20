@@ -17,6 +17,8 @@ pub(crate) mod mutable_opcode_proof;
 #[cfg(test)]
 pub(crate) mod ordinary_join_comparison;
 #[cfg(test)]
+pub(crate) mod signed_reader_comparison;
+#[cfg(test)]
 pub(crate) mod wide_allocation_proof;
 
 use super::{

@@ -222,6 +222,8 @@ mod argv_echo_archive_comparison;
 mod libm_crc32c_archive;
 #[cfg(test)]
 mod libm_extrq_archive;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+mod libm_f16c_archive;
 #[cfg(test)]
 mod borrowed_iterator_comparison;
 mod suffix_proof;

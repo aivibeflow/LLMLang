@@ -1829,6 +1829,20 @@ selected Linux x86-64 entries.
 | `libm.simd_crc32c_u32` | `5c4fbf28748276d0580f1efa32078e405f514bac39ba4ec5a2cd8a0aca114476` |
 | `libm.simd_extrq_u64` | `0c18560b7ffed25a87c714e7ee0267137f93fa7cb2652d0ca122bcbaa5b34229` |
 
+## Archived F16C execution paths (018)
+
+The [F16C native comparison](draft/src/server/libm_f16c_archive.rs)
+checks the complete archived square-root, narrowing and widening sources
+and their emitted Rust. It authenticates the feature check, conversion
+templates, baseline calls, the local rounding environment and the original
+call obligations. At O0 and O3 the natural and test-forced baseline routes
+agree with the independent oracle on all 65,536 binary16 inputs for each
+of square root and widening, and on 190,484 chosen F32 inputs for
+narrowing. A separate control checks restoration of the caller's MXCSR
+for representative finite cases. The inventory leaves all three bodies
+open pending an exact typed representation of the F16C instruction and
+rounding mode.
+
 ## Archived F80 square-root helpers (018)
 
 Each comparison preserves the complete archived body, all 67 ordered
@@ -3262,6 +3276,16 @@ fail. Query `b07776cfb717a7957585458285e64d71dd8b27a9d03fa2bab2e443f512d664ea`
 applies to these fragments under the exact provider proofs. Widening
 the accepted offset and binding the subsequent signed reader remain
 separate steps for the full validator.
+
+The [signed reader comparison](draft/src/server/frame_validator/signed_reader_comparison.rs)
+passes the guarded I32 stride result to the exact signed reader. A
+separate widening is checked against the four operand positions in the
+archived body. The test replays the exact layout, stride and reader prerequisites, checks
+all 32,896 admitted count and index pairs, and compares the reader at
+signed endpoints and the byte boundaries 0, 127, 128 and 255. Controls
+refuse a changed call operand, sentinel, window or stride. The full
+Boolean validator still requires the converted U8 result and the
+verified native admission of that borrowed call.
 
 The next [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
 binds query

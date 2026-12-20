@@ -5274,6 +5274,7 @@ mod tests {
         crate::frame_validator::binary_opcode_proof::check_controls(&active, &validator, &package).unwrap();
         crate::frame_validator::mutable_opcode_proof::check_controls(&active, &validator, &package).unwrap();
         crate::frame_validator::ordinary_join_comparison::check_controls(&active, &validator, &package).unwrap();
+        crate::frame_validator::signed_reader_comparison::check_controls(&active, &validator, &package).unwrap();
         crate::frame_validator::wide_allocation_proof::check_controls(&active, &validator, &package).unwrap();
         assert_eq!(project_validator(&render_for_text_round_trip(&active)).unwrap(), complete);
         let named_syntax = syn::parse_str(&active).unwrap();
