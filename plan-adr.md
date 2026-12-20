@@ -2961,8 +2961,15 @@ is bound or used. The comparison checks the three operator strings
 and the fallback over all 256 byte values. It checks both clone
 references in the projected body and observes their input bytes
 with the independent interpreter.
-The inventory now reaches the inline three-byte array in the final
-append. The full comparison count remains 600 out of 684 bodies.
+The final append materializes the inline three-byte array once
+as a fresh local, in source element order. It passes the exact
+shared range `0..3` to the existing provider. The fixture compares
+its AST with an explicit local and rejects mutable, non-byte and
+wrong-provider variants. The archived five-byte inline form
+keeps its existing AST.
+The full renderer now reaches counted-loop measure validation.
+Its inventory row remains open, with 600 complete comparisons
+out of 684 executable bodies overall.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

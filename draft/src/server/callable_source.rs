@@ -714,7 +714,25 @@ impl Lower<'_> {
                             _ => return Err(diagnostic(expr.span(),
                                 "only calls, awaits and closures are admitted as discarded statements")),
                         }
-                        let (value, _) = self.expr(expr)?;
+                        let (mut value, _) = self.expr(expr)?;
+                        if self.bootstrap_comparison {
+                            if let AuthoredExpression::PackageCall { reference, arguments, .. } = &mut value {
+                                if let [AuthoredExpression::Name(_), fragment] = arguments.as_mut_slice() {
+                                    if reference.qualified_interface == "stdlib.extend_from_slice"
+                                        && matches!(fragment, AuthoredExpression::ArrayLiteral { elements } if elements.len() == 3)
+                                    {
+                                        // Evaluate the fragment once before lending its full extent to the append.
+                                        let name = format!("$frame_fragment_{position}");
+                                        let view = full_local_byte_array_view(name.clone(), 3);
+                                        statements.push(AuthoredStatement::Let {
+                                            name,
+                                            ty: BodyType::Array { element: Box::new(BodyType::Scalar(ScalarType::U8)), length: 3 },
+                                            initializer: std::mem::replace(fragment, view),
+                                        });
+                                    }
+                                }
+                            }
+                        }
                         statements.push(AuthoredStatement::Discard(value));
                     }
                 },
@@ -2268,8 +2286,8 @@ impl Lower<'_> {
                         && view.attrs.is_empty() && view.mutability.is_none()
                     {
                         if let Expr::Array(array) = unparenthesized(&view.expr) {
-                            if array.elems.len() != 5 {
-                                return Err(diagnostic(argument.span(), "expected a complete five-byte frame fragment"));
+                            if !matches!(array.elems.len(), 3 | 5) {
+                                return Err(diagnostic(argument.span(), "expected a complete three- or five-byte frame fragment"));
                             }
                             let (expression, _) = self.array_literal(array, Some(&BodyType::Scalar(ScalarType::U8)))?;
                             arguments.push(expression);
@@ -2284,14 +2302,7 @@ impl Lower<'_> {
                                     return Err(diagnostic(argument.span(), "expected a fixed byte array"));
                                 }
                                 // The local supplies the full extent without evaluating a source bound.
-                                let bound = |value| Box::new(AuthoredExpression::Integer {
-                                    ty: ScalarType::Usize, value,
-                                });
-                                arguments.push(AuthoredExpression::RangeSlice {
-                                    base: Box::new(AuthoredExpression::Name(name)),
-                                    start: bound("0".into()),
-                                    end: Some(bound(length.to_string())),
-                                });
+                                arguments.push(full_local_byte_array_view(name, *length));
                                 continue;
                             }
                         }
@@ -3329,6 +3340,16 @@ fn bootstrap_i32_return_literal(expression: &Expr) -> Option<String> {
 /// to the shared argument role. Preserve all other range boundaries.
 fn full_shared_view(expr: &Expr) -> Option<&Expr> {
     complete_slice_view(expr, false)
+}
+
+/// Lend a fixed local byte array without evaluating a source range bound.
+fn full_local_byte_array_view(name: String, length: u64) -> AuthoredExpression {
+    let bound = |value| Box::new(AuthoredExpression::Integer { ty: ScalarType::Usize, value });
+    AuthoredExpression::RangeSlice {
+        base: Box::new(AuthoredExpression::Name(name)),
+        start: bound("0".into()),
+        end: Some(bound(length.to_string())),
+    }
 }
 
 fn complete_slice_view(expr: &Expr, exclusive: bool) -> Option<&Expr> {
@@ -4704,6 +4725,19 @@ mod tests {
             assert_eq!(project(&source.replace("&left", &format!("&left[0..{extent}]"))).unwrap(), body);
             assert_ne!(project(&source.replace("&left", "&left[0..1]")).unwrap().body_hash().unwrap(),
                        body.body_hash().unwrap());
+            if extent == 3 {
+                let inline = source.replace(&format!("let left = [{elements}];"), "")
+                    .replace("&left", &format!("&[{elements}]"));
+                assert_eq!(project(&inline).unwrap(), body);
+                for wrong in [
+                    inline.replace("&[", "&mut ["),
+                    inline.replace(elements, "b'v', b'0', 4_u16"),
+                    inline.replace("stdlib::extend_from_slice(output,", "stdlib::to_vec("),
+                ] {
+                    assert_ne!(inline, wrong);
+                    assert!(project(&wrong).is_err(), "{wrong}");
+                }
+            }
             let Statement::Discard { value: call } = &body.statements[2]
             else { panic!("expected an append operation"); };
             assert!(matches!(call, Expression::PackageCall { reference, arguments, .. }
