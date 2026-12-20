@@ -1,5 +1,8 @@
 //! Compare the archived renderer and check its exact active vector dependencies.
 
+#[path = "renderer_safety_comparison.rs"]
+mod renderer_safety_comparison;
+
 use crate::{
     bootstrap_calls, callable_source, changes, dependency_upgrade, native,
     native_projection::PACKAGES, obligations, publication, unified_resolution::RequiredPins,
@@ -404,6 +407,7 @@ fn active_frame_renderer_identity_requires_exact_source_and_vector_metadata() ->
 #[test]
 #[ignore = "requires LLMLANG_ACTIVE_RENDERER_PACKAGES containing the regenerated unified packages"]
 fn active_frame_renderer_vector_links_use_verified_current_publications() -> Result<()> {
+    use llmlang_spg::semantic_identity::SemanticFunction;
     use std::path::PathBuf;
 
     let packages = PathBuf::from(std::env::var_os("LLMLANG_ACTIVE_RENDERER_PACKAGES").expect(
@@ -458,8 +462,8 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
     assert_eq!(append["call"], serde_json::to_value(&links[1].call)?);
     assert_eq!(append["proof"], links[1].proof);
     assert!(super::dispatch_calls::replay_append(&server, owner, &Value::Null).is_err());
-    for (link, reference) in links.into_iter().zip(&renderer.references) {
-        let binding = link.call.binding.expect("exact selected binding");
+    for (link, reference) in links.iter().zip(&renderer.references) {
+        let binding = link.call.binding.as_ref().expect("exact selected binding");
         assert_eq!(binding.interface.version_hash, version);
         assert_eq!(
             binding.interface.interface_hash,
@@ -481,6 +485,58 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
             assert_eq!(check["contract_hash"], link.call.required_contract_hash);
         }
     }
+    // The archived identity test above retains the historical loop. Reconstruct the
+    // distinct guarded body with the same two exact, now verified active requirements.
+    let (named, guarded) = super::renderer_counted_comparison::rebuild_guarded_candidate(
+        archive()?,
+        &signature,
+        renderer.references.clone(),
+    )?;
+    let references = [&renderer.references[0], &renderer.references[1]];
+    let receipts = [&links[0].call, &links[1].call];
+    let safety = renderer_safety_comparison::check(&guarded.body, references, receipts)?;
+    assert_eq!(safety["status"], "CHECKED_LOCAL_SAFETY_UNDER_VECTOR_PREMISES");
+    assert_eq!(
+        safety["sites"].as_array().expect("typed safety sites").len(),
+        255
+    );
+    let query_hash = safety["query_hash"].as_str().expect("renderer safety query hash");
+    llmlang_spg::check_hash(query_hash).map_err(validation)?;
+    renderer_safety_comparison::check_negative_controls(&guarded.body, references)?;
+    renderer_safety_comparison::check_receipt_controls(&guarded.body, references, receipts);
+
+    let mut comparison = SemanticFunction::new(
+        SIGNATURE_HASH,
+        serde_json::to_value(&guarded)?,
+        BOOTSTRAP_LENGTH_CONTRACT,
+        native::LINUX_X86_64.0,
+        native::LINUX_X86_64.1,
+    )
+    .map_err(validation)?;
+    comparison.named_text = Some(named);
+    let refusal = llmlang_spg::unified_record_proto_json(
+        &owner.manifest,
+        "functions",
+        &comparison.impl_hash,
+        &comparison.to_row().map_err(validation)?,
+    )
+    .expect_err("active renderer safety preflight must preserve the comparison-only storage gate");
+    assert_eq!(
+        refusal.to_string(),
+        "functions: counted renderer is available only for comparison"
+    );
+
+    println!(
+        "guarded_renderer_active_vector_safety {}",
+        json!({
+            "preflight": safety,
+            "active_stdlib_version": version,
+            "active_stdlib_inputs": stdlib_inputs,
+            "provider_proofs": [&links[0].proof, &links[1].proof],
+            "storage_refusal": refusal.to_string(),
+        })
+    );
+
     let mut stale = owner.clone();
     let mut imports =
         unified_imports::from_rows(&stale.tables["imports"], false).map_err(validation)?;

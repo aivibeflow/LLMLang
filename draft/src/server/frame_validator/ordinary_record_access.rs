@@ -10,6 +10,7 @@ use crate::{
 };
 use llmlang_spg::canonical_ast::{
     frame_validator::{
+        dispatch::{checked_dispatch, checked_ordinary_dispatch},
         memory::{checked_accesses, checked_ordinary_accesses, Access, AccessKind, Extent, Index},
         state::{checked_ordinary_state, checked_state},
     },
@@ -278,5 +279,46 @@ pub(super) fn check_controls(
         state,
     ))?;
     println!("Exact ordinary validator block state {state_query}; 256 supported counts");
+    check_dispatch_controls(original, ordinary, &state_query)
+}
+
+/// Compare the ordinary typed paths with the checked rule table.
+fn check_dispatch_controls(
+    original: &ScalarBody,
+    ordinary: &ScalarBody,
+    state_query: &str,
+) -> Result<()> {
+    let previous = checked_dispatch(original).map_err(validation)?;
+    let current = checked_ordinary_dispatch(ordinary).map_err(validation)?;
+    let fail = || validation("ordinary validator dispatch differs from the checked rule table");
+    if previous.body_hash == current.body_hash
+        || previous.header_rejection == current.header_rejection
+        || previous.arms.len() != current.arms.len()
+        || !previous.arms.iter().zip(&current.arms).all(|(old, new)| {
+            old.opcodes == new.opcodes && old.path != new.path
+        })
+    {
+        return Err(fail());
+    }
+    assert!(checked_dispatch(ordinary).is_err());
+    assert!(checked_ordinary_dispatch(original).is_err());
+
+    let mut changed = json!({"body": ordinary});
+    let first_arm = &current.arms.first().ok_or_else(fail)?.path;
+    let condition = changed.pointer_mut(&format!("{first_arm}/condition")).ok_or_else(fail)?;
+    *condition = json!({"kind": "bool", "value": true});
+    let changed: ScalarBody = serde_json::from_value(changed["body"].take())?;
+    assert!(checked_ordinary_dispatch(&changed).is_err());
+
+    let query = hash(&(
+        "llmlang-ordinary-validator-dispatch/v1",
+        native::LINUX_X86_64,
+        state_query,
+        &current,
+    ))?;
+    println!(
+        "Exact ordinary validator dispatch {query}; {} ordered rule arms",
+        current.arms.len()
+    );
     Ok(())
 }

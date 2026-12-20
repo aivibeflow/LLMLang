@@ -192,7 +192,7 @@ struct Header {
 }
 
 fn check_header(statements: &[S]) -> Option<Header> {
-    let [_, _, _, _, wide, storage, loops, reads, guards, reject, arity, ..] = statements else {
+    let [wide, storage, loops, reads, guards, reject, arity, ..] = statements else {
         return None;
     };
     let input = |position| at(0, size(position));
@@ -251,13 +251,13 @@ struct Record {
     right: u32,
 }
 
-fn check_record(records: &[S], state: &State) -> Option<Record> {
-    let [_, S::Let { id: offset, .. }, _, _, S::Let { id: opcode, .. }, first, second, third, last_zero, trailing, unary, left_choice, left, right_choice, right, ..] =
+fn check_record(records: &[S], state: &State, offset: u32, opcode: u32) -> Option<Record> {
+    let [first, second, third, last_zero, trailing, unary, left_choice, left, right_choice, right, ..] =
         records
     else {
         return None;
     };
-    let operand = |slot| at(0, advance(*offset, slot));
+    let operand = |slot| at(0, advance(offset, slot));
     let widening = |slot| E::IntegerConversion {
         source: ScalarType::U8,
         target: ScalarType::Usize,
@@ -294,7 +294,7 @@ fn check_record(records: &[S], state: &State) -> Option<Record> {
         &b(guarded_read(right_choice, second)?),
     )?;
     Some(Record {
-        opcode: *opcode,
+        opcode,
         first,
         second,
         third,
@@ -610,11 +610,30 @@ fn check_output(rule: &Rule, body: &[S], value: &E, h: &Header, s: &State, r: &R
     }
 }
 
+struct PrefixPositions {
+    header: usize,
+    offset: usize,
+    opcode: usize,
+}
+
 /// Check the complete ordered dispatch against the independent archived rule table.
 pub fn checked_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
     checked_calls(body)?;
+    check_dispatch(body, BODY_HASH, PrefixPositions { header: 4, offset: 1, opcode: 4 })
+}
+
+/// Replay the archived rule table on the exact ordinary comparison body's typed paths.
+pub fn checked_ordinary_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
+    let expected = super::ORDINARY_BODY_HASH;
+    if body.body_hash()? != expected {
+        return Err(invalid("ordinary validator dispatch requires its exact typed body"));
+    }
+    check_dispatch(body, expected, PrefixPositions { header: 7, offset: 5, opcode: 8 })
+}
+
+fn check_dispatch(body: &ScalarBody, body_hash: &'static str, positions: PrefixPositions) -> Result<DispatchFact> {
     let error = || invalid("frame validator header, opcode dispatch, or closing result differs");
-    let header = check_header(&body.statements).ok_or_else(error)?;
+    let header = body.statements.get(positions.header..).and_then(check_header).ok_or_else(error)?;
     let (outer, records, measure) = body
         .statements
         .iter()
@@ -643,7 +662,14 @@ pub fn checked_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
             .ok_or_else(error)?,
         count,
     };
-    let record = check_record(records, &state).ok_or_else(error)?;
+    let Some(S::Let { id: offset, .. }) = records.get(positions.offset) else {
+        return Err(error());
+    };
+    let Some(S::Let { id: opcode, .. }) = records.get(positions.opcode) else {
+        return Err(error());
+    };
+    let record = check_record(records.get(positions.opcode + 1..).ok_or_else(error)?, &state, *offset, *opcode)
+        .ok_or_else(error)?;
     let [.., result, S::Block {
         statements: dispatch,
     }, kind, _, store, _] = records.as_slice()
@@ -722,8 +748,8 @@ pub fn checked_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
 
     Ok(DispatchFact {
         status: "CHECKED_TYPED_DISPATCH",
-        body_hash: BODY_HASH,
-        header_rejection: "/body/statements/9".into(),
+        body_hash,
+        header_rejection: format!("/body/statements/{}", positions.header + 5),
         fallback: format!("{dispatch_path}/statements/{}", branches.len() + 1),
         dispatch: dispatch_path,
         final_return: format!("/body/statements/{}", body.statements.len() - 1),

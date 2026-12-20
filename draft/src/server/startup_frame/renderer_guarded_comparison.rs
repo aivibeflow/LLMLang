@@ -234,6 +234,53 @@ fn renderer_guards_cover_exact_geometry_and_operands() {
     assert_eq!((1_u8..=4).last().unwrap().checked_add(1), Some(5));
 }
 
+pub(in crate::startup_frame) fn rebuild_guarded_candidate(
+    source: Block,
+    signature: &llmlang_spg::FunctionSignature,
+    requirements: [llmlang_spg::canonical_ast::PackageCall; 2],
+) -> Result<(
+    llmlang_spg::named_function_text::NamedFunctionText,
+    llmlang_spg::canonical_ast::AstEnvelope,
+)> {
+    let substrate = without_remainders(counted(source)?)?;
+    checked_access_inventory(&substrate)?;
+    let length = parse_quote!(let length = slice::len(input););
+    let empty = syn::parse_str(EMPTY).map_err(validation)?;
+    let guarded = guarded(substrate, length, empty)?;
+    rebuild_guarded_named(&guarded, signature, requirements)
+}
+
+fn rebuild_guarded_named(
+    guarded: &Block,
+    signature: &llmlang_spg::FunctionSignature,
+    requirements: [llmlang_spg::canonical_ast::PackageCall; 2],
+) -> Result<(
+    llmlang_spg::named_function_text::NamedFunctionText,
+    llmlang_spg::canonical_ast::AstEnvelope,
+)> {
+    use llmlang_spg::named_function_text::NamedFunctionText;
+    use syn::TypePath;
+
+    struct ActiveSizeSpelling;
+    impl VisitMut for ActiveSizeSpelling {
+        fn visit_type_path_mut(&mut self, path: &mut TypePath) {
+            if path.qself.is_none() && path.path.is_ident("Usize") {
+                *path = parse_quote!(USize);
+            }
+            syn::visit_mut::visit_type_path_mut(self, path);
+        }
+    }
+
+    let mut source = guarded.clone();
+    ActiveSizeSpelling.visit_block_mut(&mut source);
+    NamedFunctionText::from_counted_renderer(
+        &source.to_token_stream().to_string(),
+        signature,
+        requirements,
+    )
+    .map_err(validation)
+}
+
 #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
 #[test]
 fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()> {
@@ -329,26 +376,14 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
         encoding_version: AST_ENCODING_VERSION,
         body: candidate.clone(),
     })?;
-    struct ActiveSizeSpelling;
-    impl VisitMut for ActiveSizeSpelling {
-        fn visit_type_path_mut(&mut self, path: &mut syn::TypePath) {
-            if path.qself.is_none() && path.path.is_ident("Usize") {
-                *path = parse_quote!(USize);
-            }
-            syn::visit_mut::visit_type_path_mut(self, path);
-        }
-    }
-    let mut current_source = proposed.clone();
-    ActiveSizeSpelling.visit_block_mut(&mut current_source);
-    let (text, rebuilt) = NamedFunctionText::from_counted_renderer(
-        &current_source.to_token_stream().to_string(),
+    let (text, rebuilt) = rebuild_guarded_named(
+        &proposed,
         &signature,
         [
             imports["stdlib.to_vec"].clone(),
             imports["stdlib.extend_from_slice"].clone(),
         ],
-    )
-    .map_err(validation)?;
+    )?;
     assert_eq!(rebuilt.body, candidate);
     let mut current = llmlang_spg::Package::empty(llmlang_spg::Manifest {
         language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),

@@ -3384,6 +3384,16 @@ covers block-state bounds and progress between continuing records.
 Opcode outcomes, native runtime effects and complete verification
 remain separate.
 
+The [ordinary dispatch correspondence](draft/src/library/canonical_ast/frame_validator/dispatch.rs)
+checks the 25 ordered arms against the independent archived rule table
+using the new header and record paths. Query
+`4d1235cc1b283cdf910451e11110c55aedde9bed980c6ff6dda2a573a4d6626a`
+links the exact ordinary body and its block-state query. The replay
+checks the typed guards, local updates, selection order and final return.
+An altered dispatch guard and cross-use of the old and new subjects
+are rejected. The result is structural correspondence under the
+checked prefix, bounds and state premises.
+
 For the earlier checked-block body `5fea4848…`, the
 [record-access certificate](draft/src/server/frame_validator/header_proof.rs)
 binds query
@@ -3935,8 +3945,21 @@ symbols and their exact signatures. In the same executable, the typed
 emission agrees with the guarded archive-derived witness for all 65,536
 one-record pairs and with the independent oracle for all 49 explicit
 cases at O0 and O3. Changed guards, vector roles and call-site
-requirements fail before execution. Active provider selection and
-ordinary publication of the renderer remain open.
+requirements fail before execution. Provider selection in the ordinary
+publication path remains open.
+
+The [active vector safety replay](draft/src/server/startup_frame/renderer_safety_comparison.rs)
+checks the guarded body with the selected clone and append implementations
+from stdlib `c7c29700…` and their independently replayed body conformance
+and public refinements. Query
+`a162367ce601542e0ddafcd66a235100259ad865d5ea622db53ac8773af59d9d`
+covers 255 sites, including 33 indexed reads, 69 checked arithmetic
+operations, 14 lossless conversions and all 103 vector calls. It checks
+the two counted loops and the complete views they reach. Weakened
+geometry or arithmetic guards and stale, swapped or absent receipts
+are rejected. The query checks local safety under the selected vector
+premises. Allocation and return effects and ordinary publication
+remain separate.
 
 The [shared header projection](draft/src/library/canonical_ast/renderer_header.rs)
 now handles the ordered Boolean and arity tuple, using the existing
