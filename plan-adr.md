@@ -1160,7 +1160,7 @@ do not block regeneration of current development packages.
 | 137 | Update the RFC, ARCHITECTURE-DECISIONS, SPG documentation, table descriptions, hash formulas, glossary, publication, dependency resolution, verification and migration documentation. | Documentation matches the implemented semantics. | DONE | The RFC, ADR index, glossary, 17 table descriptions, identity inputs and operator guides separate conformance from adoption. They document owner resolution, scoped verification, recovery and release eligibility. [RFC.md](draft/RFC.md) [ARCHITECTURE-DECISIONS.md](draft/ARCHITECTURE-DECISIONS.md) [GLOSSARY.md](draft/GLOSSARY.md) [library guide](draft/build/library/README.md) [server guide](draft/docs/server.md) [bootstrap guide](tools/bootstrap/README.md) | 129–136 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 138 | Document release migration and rollback, and the separate agent procedure for minor format changes. Include prerequisites, commands, identity mapping and tests. | An agent can distinguish a release pair from either mixed direction and two development versions, then update active packages without invoking an old development toolchain. | DONE | The guide separates all four release and development combinations. It documents prerequisites, evidence, replay, identity mapping and rollback. The guide separates ordinary cases from the solver-backed proof and determinism checks. [server.md](draft/docs/server.md) [tests.rs](draft/src/server/migration/tests.rs) `migration_records_a_proved_call_and_refuses_a_counterexample` | 137 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 139 | Run current unit, integration, MCP, cross-target, verification and replay controls in Required CI. Include migration and rollback for applicable release cases. | Current packages pass without an old development build. Record release results separately from fixture tests and rehearsals. | PARTIAL | The [server workflow](.github/workflows/llmlang-server.yml) exercises HTTP MCP with the file and SQLite stores, exact build replay and proof reuse. Required CI also covers the migration proof and counterexample. Full adoption still lacks both target lifecycles and clean bootstrap. Solver and process workflows are separate. [ci-required.yml](.github/workflows/ci-required.yml) [llmlang-linux-syscalls.yml](.github/workflows/llmlang-linux-syscalls.yml) | 129–138 | RFC, ADR index, glossary, migration documentation, Required CI |
-| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 50591360040](https://github.com/aivibeflow/LLMLang/actions/runs/50591360040) passed for `9978d334` against main `6cde2554`. The exact synthetic merge was `62cf96ef`. [Required CI 50593737723](https://github.com/aivibeflow/LLMLang/actions/runs/50593737723) also passed for `06602bc2` with the same main and synthetic merge `95d28ad7`. [Required CI 50602015812](https://github.com/aivibeflow/LLMLang/actions/runs/50602015812) passed for `e128ecbe` against main `153976c6` and synthetic merge `0df0a4d0`. [Required CI 50615368732](https://github.com/aivibeflow/LLMLang/actions/runs/50615368732) passed for `e0b201b4`. The `61cad84b` local replay passed 625 server tests and 339 library tests, with 24 server tests outside the default selection. [CI 50616147933](https://github.com/aivibeflow/LLMLang/actions/runs/50616147933/job/156184438762) reproduced a layout test failure when the server rejected the test state directory under umask `0022`. At `e436ecd1` the full local Linux test run under that umask passed all 625 selected tests and the exact syscall and transfer-report comparisons. The ABI matrix [passed the three socket layout scenarios](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369/job/156189493423). [Required CI 50617823369](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369) passed for `e436ecd1` against main `153976c6` and synthetic merge `7dda96e5`. [Required CI 50619504058](https://github.com/aivibeflow/LLMLang/actions/runs/50619504058) passed for `c6b37ffb` against the same main and synthetic merge `e488cbd7`. The exact `c6b37ffb` local run passed 628 server tests and 342 library tests. [Required CI 50621118839](https://github.com/aivibeflow/LLMLang/actions/runs/50621118839) passed for `21b1d66c` against that main and synthetic merge `f632a751`. The corresponding local run passed 629 server tests, 343 library tests and the exact Linux syscall report checks. [Required CI 50623026536](https://github.com/aivibeflow/LLMLang/actions/runs/50623026536) passed for `3356e575` against main `153976c6` and synthetic merge `190651ed`. Its local full check had 629 server and 343 library passes. Each final candidate requires its own exact Required CI result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
+| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 50591360040](https://github.com/aivibeflow/LLMLang/actions/runs/50591360040) passed for `9978d334` against main `6cde2554`. The exact synthetic merge was `62cf96ef`. [Required CI 50593737723](https://github.com/aivibeflow/LLMLang/actions/runs/50593737723) also passed for `06602bc2` with the same main and synthetic merge `95d28ad7`. [Required CI 50602015812](https://github.com/aivibeflow/LLMLang/actions/runs/50602015812) passed for `e128ecbe` against main `153976c6` and synthetic merge `0df0a4d0`. [Required CI 50615368732](https://github.com/aivibeflow/LLMLang/actions/runs/50615368732) passed for `e0b201b4`. The `61cad84b` local replay passed 625 server tests and 339 library tests, with 24 server tests outside the default selection. [CI 50616147933](https://github.com/aivibeflow/LLMLang/actions/runs/50616147933/job/156184438762) reproduced a layout test failure when the server rejected the test state directory under umask `0022`. At `e436ecd1` the full local Linux test run under that umask passed all 625 selected tests and the exact syscall and transfer-report comparisons. The ABI matrix [passed the three socket layout scenarios](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369/job/156189493423). [Required CI 50617823369](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369) passed for `e436ecd1` against main `153976c6` and synthetic merge `7dda96e5`. [Required CI 50619504058](https://github.com/aivibeflow/LLMLang/actions/runs/50619504058) passed for `c6b37ffb` against the same main and synthetic merge `e488cbd7`. The exact `c6b37ffb` local run passed 628 server tests and 342 library tests. [Required CI 50621118839](https://github.com/aivibeflow/LLMLang/actions/runs/50621118839) passed for `21b1d66c` against that main and synthetic merge `f632a751`. The corresponding local run passed 629 server tests, 343 library tests and the exact Linux syscall report checks. [Required CI 50623026536](https://github.com/aivibeflow/LLMLang/actions/runs/50623026536) passed for `3356e575` against main `153976c6` and synthetic merge `190651ed`. Its local full check had 629 server and 343 library passes. [Required CI 50624905725](https://github.com/aivibeflow/LLMLang/actions/runs/50624905725) passed for `2d4288b4` against main `153976c6` and synthetic merge `72359976`. Its local check passed 629 server and 350 library tests. Each final candidate requires its own exact Required CI result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 141 | Conduct an independent semantic audit of the ADR-073/074/075 implementation. Use a separate auditing agent. Map every normative requirement and acceptance criterion to specific production code and a test. | A complete `ADR requirement → implementation → test → evidence` traceability table is saved. | PARTIAL | The original review maps 295 statements at 9e34bcd4. A [focused source trace](review/2026-12-15-unified-trace-follow-up.md#scoped-bootstrap-dispatcher-and-file-seek-replay) checks the ordinary File seek and compact dispatcher paths. The follow-up rechecks all nine P1 findings and selected changed rules. An independent spot check through `a3d86989` rechecked the renderer link guard, archive-only comparison routes, validator prefix certificate and the File.seek and run_frame preflights. The review at `9978d334` also checked HTTP parser lifetimes and the three newest archive comparison forms. A [scoped review of the Linux layout and private frame comparisons](review/2026-12-15-unified-trace-follow-up.md#linux-socket-layout-and-private-frame-comparisons) checks the ordinary socket path and comparison evidence labels. The full final mapping remains open. [follow-up](review/2026-12-15-unified-trace-follow-up.md) [2026-12-15-adr-073-075-semantic-audit.md](review/2026-12-15-adr-073-075-semantic-audit.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 142 | Conduct an independent security and integrity audit covering identity validation, immutable objects, authorization, duplicate diagnostics, native artifact resolution, concurrent publication and verification admission. | No significant security or integrity findings remain open. | PARTIAL | The independent baseline report and follow-up cover recovery and catalog checks. The [later focused review](review/2026-12-15-unified-trace-follow-up.md#http-parser-lifetime-and-archived-comparison-admission) checks request-local parser state and refusal of archive-only forms. A [focused cleanup and graph recheck](review/2026-12-15-unified-trace-follow-up.md#cleanup-premise-and-archived-graph-recheck) records separate seek and close premises. Final independent confirmation and the documented process isolation boundary remain open. [2026-12-15-adr-073-075-security-audit.md](review/2026-12-15-adr-073-075-security-audit.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 143 | Address all independent audit findings. Rerun the relevant checks and update the traceability table. Do not mark requirements complete on the strength of library primitives alone. | Every mandatory requirement has a production implementation and confirmed tests. | PARTIAL | The follow-up records corrections to publication and dependency checks. Generic bodies, non-scalar verification and full target coverage remain unresolved. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) | 141,142 | independent audit, traceability, remediation, rebase, final report and review |
@@ -3128,6 +3128,18 @@ combined stdlib and replays all four calls at O0 and O3 in both cold
 stores. Its exports and VersionHash `f70491ea…` are unchanged. Its
 selected stdlib input and affected proof contexts are refreshed.
 
+The [projected host test](draft/build/server/tests/bootstrap_projected_host_stdio_e2e.py)
+reconstructs the exact archived `run_frame` and checks all 13 prepared
+replacements. The detached adapter uses the four current companion
+symbols and propagates each outer `LlmlangError` while preserving the
+inner frame statuses. Candidate `eb1dc5543fdc5bae5348eaf99af97abec570d9c08c4d1b8973152ed6473c3d42`
+passes binary I/O, scripted error and reverse drop-order checks in cold
+File and SQLite stores at O0 and O3. Both stores reject the previous
+stdlib input under the same companion VersionHash. Controls change the
+same-type acquisitions and independently omit error propagation at each
+call. The detached validator and renderer are test callbacks. Ordinary
+frame verification and the launcher's outer-error exit status remain open.
+
 The authoring refusal now reports replayed evidence for the four
 dependencies. It resolves the exact staged stdlib publication, checks
 its Linux bindings against the requested interfaces and contracts, and
@@ -3488,6 +3500,35 @@ observations
 and `df6eeba609f057b744755d430f641fcfc02bc27b513fda9906a6df99aa31397a`
 bind the fixture input, linker settings and exact Linux ELF artifact.
 The ordinary authoring and storage gates still refuse this candidate.
+
+The [blocked verification receipt](draft/src/server/frame_validator/ordinary_verification_receipt.rs)
+reopens the exact named record around native assembly and compares the
+body, signature, contract, target and provider scope. Receipt
+`01d021427cd253770298643c6ea2f587cea6d35483e96fa1edc2dd978d4be2fd`
+records `slice_len` at `/body/statements/0/initializer` as the first
+unsupported projection in the current Verification IR route. The
+authoring route still requires portable scope. Rehashed mismatches in
+the receipt do not pass the checked staging and assembly correspondence.
+
+The [shared-slice prefix check](draft/src/server/sequence_proof/validator_length.rs)
+projects the first three statements from the same typed body. It models
+the length with `seq.len` of the exact shared byte parameter and uses
+the Linux `USize` representation limit in query
+`c514c3b9fd380c382a3a2f9f257f78827d6ed6e5b448541afc02f11c340b6ab5`.
+The solver checks that a length
+which passes the early return fits `I32` before the proof conversion.
+The typed execution oracle counts the bytes independently on 40 short
+inputs. A query against another slice yields a counterexample. The
+[header composition](draft/src/server/frame_validator/ordinary_header_access.rs)
+links that result to the actual capacity provider's two guarded calls.
+Query `dae41532c813a2bced98a84ea8d93c525e607fd119b04a5736303cdcf3ed6413`
+checks `9 <= length <= 1284` on fallthrough and all 11 direct reads of
+the same slice before the layout check. Substituting `length + 1` or
+dropping the lower guard produces a counterexample. These checks emit
+no production Verification IR or whole-body proof. The blocked receipt
+rekeys to `9899384058fc307bc87c1a8e7e6844435526d1b94ae54eb809255b576a486cdb`
+with the composed evidence and reports the same earliest unsupported
+production projection.
 
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
@@ -6765,6 +6806,21 @@ binds the named bytes to the previous conditional loop and exact
 provider facts. Changed source, signature, receipt and errno-frame
 claims fail after rekeying. The ordinary storage refusal and the
 previous loop, Rust and obligation identities hold in the same run.
+
+The [staged call plan](draft/src/server/read_exact_staged_plan.rs)
+binds the prospective local call edge to the actual reader's exact
+contract and the named suffix loan under cold replay query
+`50e95d63637fb99aab99680717c45fda7849311aa7d14d5d939d648ba46a5b73`.
+Eleven checked linear obligations
+cover cursor initialization, a nonempty suffix, positive progress within
+the original extent, and successful completion at the endpoint. The
+nominal result closes the loan before a retry or return. The equal cursor
+on interruption is a scalar fact. Call loans and typed outcomes leave
+the preservation of an earlier prefix on negative raw results open.
+This plan has no stored ordinary caller implementation or proof receipt.
+The [Linux transfer review](draft/reports/implementation-073-075-linux-transfer-review.md#open-read_exact-prefix-frame-on-returning-errors)
+traces the separate per-copy destination bounds and identifies the
+missing outside-loan frame for the range of allowed descriptor kinds.
 
 #### Archived Darwin read_exact comparison (018)
 

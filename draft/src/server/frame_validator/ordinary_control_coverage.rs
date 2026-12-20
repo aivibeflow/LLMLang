@@ -158,6 +158,12 @@ fn reject_mutations(wire: &Value, calls: &[DirectCall; 5]) -> Result<()> {
     Ok(())
 }
 
+pub(super) struct CheckedControl {
+    pub body: String,
+    pub query: String,
+    pub layout_source_totality: String,
+}
+
 pub(super) fn check(
     body: &ScalarBody,
     prefix: &CheckedPrefix,
@@ -165,7 +171,7 @@ pub(super) fn check(
     sites: &[DirectCall; 5],
     package: &Package,
     providers: &[crate::obligations::ResolvedCall; 4],
-) -> Result<()> {
+) -> Result<CheckedControl> {
     let body_hash = body.body_hash().map_err(validation)?;
     let final_path = format!("/body/statements/{}", body.statements.len() - 1);
     let state = serde_json::to_value(checked_ordinary_state(body).map_err(validation)?)?;
@@ -217,6 +223,7 @@ pub(super) fn check(
             })
         })
         .collect::<Vec<_>>();
+    let layout_source_totality = queries.layout_source_totality.to_owned();
     let identity = hash(&(
         "llmlang-ordinary-validator-conditional-control-coverage/v2",
         native::LINUX_X86_64,
@@ -239,5 +246,5 @@ pub(super) fn check(
         "Exact ordinary validator conditional control coverage {identity}; {} rejecting exits, one final Bool, {} loops",
         inventory.rejecting_returns.len(), inventory.loops.len()
     );
-    Ok(())
+    Ok(CheckedControl { body: body_hash, query: identity, layout_source_totality })
 }

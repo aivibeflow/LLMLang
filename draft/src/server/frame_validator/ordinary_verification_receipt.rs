@@ -1,0 +1,196 @@
+//! Rebind candidate evidence across named staging and actual native assembly.
+//! Checked comparison evidence does not fulfill the production proof gate.
+
+use super::{
+    ordinary_control_coverage::CheckedControl, ordinary_named_record::CheckedRecord,
+    ordinary_named_replay::resolve, ordinary_native_assembly::CheckedAssembly,
+};
+use crate::{frame_validator, hash, native, unified_source, validation, Package, Result};
+use llmlang_spg::{
+    canonical_ast::frame_validator::ORDINARY_BODY_HASH,
+    named_function_text::ordinary_validator::{decode_candidate, CandidateScope, OWNER},
+    FunctionSignature,
+};
+use serde_json::{json, Value};
+
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v1";
+const PROJECTION_GAP: &str =
+    "the unified AST lowering does not support the slice_len node in this increment";
+
+pub(super) struct CheckedStage(Value);
+
+pub(super) fn check_staged(
+    staged: &CheckedRecord,
+    signature: &FunctionSignature,
+    package: &Package,
+    providers: &[crate::obligations::ResolvedCall; 4],
+) -> Result<CheckedStage> {
+    let target = native::LINUX_X86_64;
+    let scope = CandidateScope {
+        owner: OWNER,
+        manifest: &package.manifest,
+        target,
+    };
+    let function = decode_candidate(scope, staged.bytes(), |reference| {
+        resolve(package, providers, reference)
+    })
+    .map_err(validation)?;
+    let row = function.to_row().map_err(validation)?;
+    let text = &function
+        .named_text
+        .as_ref()
+        .ok_or_else(|| validation("staged validator lacks exact named text"))?
+        .text;
+
+    let mut fixture = package.clone();
+    let staged_signature = fixture
+        .stage_function_signature(&signature.typed)
+        .map_err(validation)?;
+    if staged_signature != function.function_signature_hash {
+        return Err(validation(
+            "staged validator signature does not match the proof subject",
+        ));
+    }
+
+    // The named record fits the candidate codec. Its production proof route
+    // must still recognize the actual body before any solver can verify it.
+    let projection = match unified_source::reference_ir(&fixture, &row) {
+        Ok(_) => {
+            return Err(validation(
+                "ordinary validator proof projection changed and requires fresh policy review",
+            ))
+        }
+        Err(error) => error,
+    };
+    if projection.code != "ValidationFailed" || projection.message != PROJECTION_GAP {
+        return Err(validation(format!(
+            "unexpected ordinary validator proof projection outcome: {}",
+            projection.message
+        )));
+    }
+    let authoring = frame_validator::require_whole_body_verification(
+        package,
+        signature,
+        text,
+        &function.provided_contract_hash,
+        target,
+    )
+    .expect_err("scoped ordinary validator staging remains outside the production authoring gate");
+    if authoring.message != "the frame validator requires portable scope" {
+        return Err(validation(
+            "ordinary validator authoring gate changed and requires fresh policy review",
+        ));
+    }
+
+    Ok(CheckedStage(json!({
+        "owner": OWNER,
+        "target": target,
+        "language_version": package.manifest.language_version,
+        "registry": package.manifest.language_component_registry_digest,
+        "implementation": function.impl_hash,
+        "signature": function.function_signature_hash,
+        "body": function.body_hash,
+        "provided_contract": function.provided_contract_hash,
+        "named_source": hash(text)?,
+        "canonical_record": hash(&staged.bytes())?,
+        "production_policy": {
+            "authoring": authoring.message,
+            "proof_status": "MISSING_WHOLE_BODY_PROOF",
+            "first_unsupported_path": "/body/statements/0/initializer",
+            "proof_projection": projection.message,
+        },
+    })))
+}
+
+fn attach(stage: &Value, control: &CheckedControl, native: &CheckedAssembly) -> Result<Value> {
+    if stage["implementation"] != native.implementation
+        || stage["signature"] != native.signature
+        || stage["body"] != ORDINARY_BODY_HASH
+        || stage["body"] != control.body
+        || stage["body"] != native.body
+        || stage["named_source"] != native.named_source
+    {
+        return Err(validation(
+            "ordinary validator staging, control and native subjects differ",
+        ));
+    }
+    Ok(json!({
+        "stage": stage,
+        "conditional_source": {
+            "control_query": control.query,
+            "layout_normal_return_query": control.layout_source_totality,
+        },
+        "native_assembly": {
+            "assembly_query": native.query,
+            "provider_rust_query": native.provider_rust,
+            "rust_input": native.rust_input,
+        },
+        "status": "BLOCKED",
+    }))
+}
+
+fn seal(subject: Value) -> Result<Value> {
+    Ok(json!({
+        "subject_digest": hash(&(DOMAIN, &subject))?,
+        "subject": subject,
+    }))
+}
+
+fn replay(raw: &[u8], live_subject: &Value) -> Result<()> {
+    let claimed = llmlang_spg::decode_object(raw).map_err(validation)?;
+    if claimed != seal(live_subject.clone())?
+        || llmlang_spg::encode_object(&claimed).map_err(validation)? != raw
+    {
+        return Err(validation(
+            "ordinary validator evidence receipt is stale or changed",
+        ));
+    }
+    Ok(())
+}
+
+pub(super) fn check(
+    stage: &CheckedStage,
+    staged: &CheckedRecord,
+    signature: &FunctionSignature,
+    control: &CheckedControl,
+    native: &CheckedAssembly,
+    package: &Package,
+    providers: &[crate::obligations::ResolvedCall; 4],
+) -> Result<()> {
+    let receipt = seal(attach(&stage.0, control, native)?)?;
+    let raw = llmlang_spg::encode_object(&receipt).map_err(validation)?;
+
+    // Reopen the staged wire and check its actual assembly subject again.
+    // An intact cache digest alone cannot authorize a claim.
+    let current = check_staged(staged, signature, package, providers)?;
+    let current = attach(&current.0, control, native)?;
+    replay(&raw, &current)?;
+    for (path, replacement) in [
+        ("/status", "VERIFIED"),
+        ("/stage/owner", "stdlib"),
+        ("/stage/canonical_record", "another stored row"),
+        ("/stage/production_policy/proof_status", "VERIFIED"),
+        (
+            "/conditional_source/layout_normal_return_query",
+            "stale layout proof",
+        ),
+        ("/native_assembly/rust_input", "changed Rust output"),
+        (
+            "/native_assembly/provider_rust_query",
+            "stale selected provider facts",
+        ),
+    ] {
+        let mut changed = current.clone();
+        *changed
+            .pointer_mut(path)
+            .expect("exact ordinary receipt control path") = json!(replacement);
+        let forged = seal(changed)?;
+        let wire = llmlang_spg::encode_object(&forged).map_err(validation)?;
+        assert!(replay(&wire, &current).is_err());
+    }
+    println!(
+        "Blocked ordinary validator verification receipt {}",
+        receipt["subject_digest"]
+    );
+    Ok(())
+}

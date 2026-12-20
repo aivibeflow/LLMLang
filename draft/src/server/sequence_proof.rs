@@ -4,6 +4,9 @@
 //! outcomes, including calls with external effects. Byte update conditions
 //! use an array term for the initial slice and symbolic indexed stores.
 
+#[cfg(test)]
+pub(crate) mod validator_length;
+
 use super::z3_solver::{Outcome, Solver};
 use super::{
     primitive_contracts::Boundaries, proof_receipts::{digest, ProofReceipts},

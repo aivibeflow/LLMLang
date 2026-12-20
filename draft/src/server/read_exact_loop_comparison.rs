@@ -8,6 +8,8 @@ mod native_comparison;
 mod obligation_comparison;
 #[path = "read_exact_return_layout.rs"]
 mod return_layout;
+#[path = "read_exact_staged_plan.rs"]
+mod staged_plan;
 
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
@@ -562,7 +564,7 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     )?;
     println!(
         "Exact ordinary read_exact named replay {}",
-        named["query_hash"]
+        named.evidence()["query_hash"]
     );
     let rust = native_comparison::check(&server, owner, &evidence, &query, &operation, &proof)?;
     let native_query = rust.evidence()["query_hash"]
@@ -578,5 +580,10 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         .as_str()
         .expect("candidate obligation query");
     println!("Exact ordinary read_exact candidate obligations {obligation_query}");
+    let plan = staged_plan::check(&server, owner, &reader, &named, &query, &layout, &rust)?;
+    println!(
+        "Exact ordinary read_exact staged plan {}",
+        plan["query_hash"]
+    );
     Ok(())
 }

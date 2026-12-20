@@ -1,9 +1,11 @@
 """Restore the independent shipped first-block components together."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import shutil
 from tempfile import TemporaryDirectory
 
 from bootstrap_spg_framing_e2e import field_bytes
@@ -1040,9 +1042,40 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
     for name, version in versions.items():
         print(f"{name}: {len(records[name])} function rows, VersionHash {version}", flush=True)
     exercise_utf8_transfer(server, work / "standalone-utf8")
+    return paths
 
 
-def exercise(server, stage0, work, *, linux_io=None):
+def retain_first_block(output, packages, paths, receipts):
+    """Retain the exact Git inputs after both cold execution paths pass."""
+    if output.exists():
+        raise ValueError(f"output already exists: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, prefix=".first-block-") as directory:
+        stored = Path(directory) / "verified"
+        publications = {}
+        for package, path in zip(packages, paths, strict=True):
+            name = package["package_name"]
+            archive = stored / "packages" / name / "@unified"
+            shutil.copytree(path, archive)
+            publications[name] = {
+                "version_hash": package["version_hash"],
+                "imports": package["imports"],
+                "archive_files": {str(file.relative_to(archive)): sha256(file.read_bytes()).hexdigest()
+                                  for file in archive.rglob("*") if file.is_file()},
+                "build_inputs": {f"O{level}": receipts[name, level]
+                                 for level in LEVELS if (name, level) in receipts},
+            }
+        evidence = {
+            "schema": "llmlang-first-block-regeneration/v1",
+            "target": {"arch": "x86_64", "os": "linux"},
+            "publications": publications,
+        }
+        (stored / "replay.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n",
+                                            encoding="utf-8")
+        stored.rename(output)
+
+
+def exercise(server, stage0, work, *, linux_io=None, output=None):
     """Author the first-block closure and verify it independently in both stores."""
     # The assembled publication can take longer than the default daemon shutdown budget.
     with session(server, work / "author", "file", shutdown_timeout=60) as client:
@@ -1061,7 +1094,9 @@ def exercise(server, stage0, work, *, linux_io=None):
         dependencies = (base["syscalls"],) if linux_io else ()
         packages = (builtin, *dependencies, stdlib, compiler, framing)
         records, receipts = capture_replay(client, packages)
-    replay_first_block(server, stage0, work, packages, records, receipts, io_receipt)
+    paths = replay_first_block(server, stage0, work, packages, records, receipts, io_receipt)
+    if output is not None:
+        retain_first_block(output, packages, paths, receipts)
 
 
 if __name__ == "__main__":
@@ -1069,7 +1104,9 @@ if __name__ == "__main__":
     parser.add_argument("server", type=Path)
     parser.add_argument("stage0", type=Path)
     parser.add_argument("--linux-io", type=Path, help="output of the reviewed Linux I/O regeneration")
+    parser.add_argument("--output", type=Path, help="retain the verified Git packages and receipts")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-first-block-") as directory:
         exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(directory),
-                 linux_io=args.linux_io.resolve(strict=True) if args.linux_io else None)
+                 linux_io=args.linux_io.resolve(strict=True) if args.linux_io else None,
+                 output=args.output.resolve() if args.output else None)

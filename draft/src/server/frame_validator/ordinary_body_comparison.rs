@@ -21,6 +21,8 @@ mod ordinary_numeric;
 mod ordinary_prefix_bounds;
 #[path = "ordinary_record_access.rs"]
 mod ordinary_record_access;
+#[path = "ordinary_verification_receipt.rs"]
+mod ordinary_verification_receipt;
 
 use super::{
     candidate_item, check_calls, check_calls_with_propagation, lower_providers,
@@ -378,12 +380,13 @@ pub(crate) fn check_controls(
     let guarded_ordinal = syn::parse_str(&guarded_named).map_err(validation)?;
     let correspondence = ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
     let reauthored = project(&guarded_ordinal)?;
-    let header = ordinary_header_access::check_controls(&reauthored, &sites, package)?;
+    let length = crate::sequence_proof::validator_length::check_controls(&reauthored, package)?;
+    let header = ordinary_header_access::check_controls(&reauthored, &sites, package, &length)?;
     let prefix = ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
     let record = ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
     let numeric = ordinary_numeric::check_controls(&original, &reauthored, &header, &prefix)?;
     let layout_totality = ordinary_layout_totality::check(package, &providers)?;
-    ordinary_control_coverage::check(
+    let control = ordinary_control_coverage::check(
         &reauthored,
         &prefix,
         ordinary_control_coverage::Queries {
@@ -407,10 +410,12 @@ pub(crate) fn check_controls(
         body: reauthored.clone(),
     };
     ordinary_named_replay::check(&guarded_named, signature, &envelope, package, &providers)?;
-    ordinary_named_record::check(&guarded_named, signature, &envelope, package, &providers)?;
-    ordinary_native_assembly::check(
+    let staged = ordinary_named_record::check(&guarded_named, signature, &envelope, package, &providers)?;
+    let staged_subject = ordinary_verification_receipt::check_staged(&staged, signature, package, &providers)?;
+    let assembled = ordinary_native_assembly::check(
         package, signature, &envelope, &guarded_named, &sites, &providers, cases,
     )?;
+    ordinary_verification_receipt::check(&staged_subject, &staged, signature, &control, &assembled, package, &providers)?;
     assert!(
         NamedFunctionText::from_typed_compound(&guarded_named, signature, &envelope)
             .map_err(validation)?

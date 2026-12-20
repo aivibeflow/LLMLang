@@ -60,6 +60,15 @@ impl Replay<'_> {
     }
 }
 
+/// Replay evidence issued only after the exact cold named checks.
+pub(super) struct CheckedNamed(Value);
+
+impl CheckedNamed {
+    pub(super) fn evidence(&self) -> &Value {
+        &self.0
+    }
+}
+
 /// Author and cold-replay a comparison-only named receipt over the checked current Linux closure.
 pub(super) fn check(
     owner: &Program,
@@ -69,7 +78,7 @@ pub(super) fn check(
     source: &Value,
     source_query: &str,
     layout: &Value,
-) -> Result<Value> {
+) -> Result<CheckedNamed> {
     let fail =
         || validation("read_exact named replay changed its checked source, reader or layout");
     let authored = super::checked_authored_source(owner)?;
@@ -180,5 +189,5 @@ pub(super) fn check(
         forged[field] = value;
         reject(forged)?;
     }
-    Ok(issued)
+    Ok(CheckedNamed(issued))
 }

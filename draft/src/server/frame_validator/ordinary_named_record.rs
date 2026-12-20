@@ -11,13 +11,21 @@ use llmlang_spg::{
     FunctionSignature,
 };
 
+pub(super) struct CheckedRecord(Vec<u8>);
+
+impl CheckedRecord {
+    pub(super) fn bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
 pub(super) fn check(
     text: &str,
     signature: &FunctionSignature,
     expected: &AstEnvelope,
     package: &Package,
     providers: &[crate::obligations::ResolvedCall; 4],
-) -> Result<()> {
+) -> Result<CheckedRecord> {
     let scope = CandidateScope {
         owner: OWNER,
         manifest: &package.manifest,
@@ -113,5 +121,5 @@ pub(super) fn check(
         "Exact Linux ordinary validator named Protobuf comparison {}",
         hash(&wire)?
     );
-    Ok(())
+    Ok(CheckedRecord(wire))
 }

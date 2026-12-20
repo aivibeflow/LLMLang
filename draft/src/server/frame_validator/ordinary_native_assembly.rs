@@ -105,6 +105,16 @@ fn check_abi(candidate: &ItemFn, symbol: &Ident) -> Result<()> {
     Ok(())
 }
 
+pub(super) struct CheckedAssembly {
+    pub implementation: String,
+    pub signature: String,
+    pub body: String,
+    pub named_source: String,
+    pub query: String,
+    pub provider_rust: String,
+    pub rust_input: String,
+}
+
 pub(super) fn check(
     package: &Package,
     signature: &FunctionSignature,
@@ -113,7 +123,7 @@ pub(super) fn check(
     sites: &[DirectCall; 5],
     providers: &[ResolvedCall; 4],
     cases: &[(Vec<u8>, u8, bool)],
-) -> Result<()> {
+) -> Result<CheckedAssembly> {
     let mut fixture = package.clone();
     let signature_hash = fixture
         .stage_function_signature(&signature.typed)
@@ -221,6 +231,7 @@ pub(super) fn check(
     check_calls_with_propagation(item, &symbols, [true; 5])?;
     let provider_query =
         provider_native_correspondence::check(&output.source, &symbols, package, providers)?;
+    let rust_input = hash(&output.source)?;
     let assembly = hash(&(
         "llmlang-ordinary-validator-scoped-assembly/v1",
         native::LINUX_X86_64,
@@ -234,9 +245,9 @@ pub(super) fn check(
         sites,
         &output.calls,
         &output.exports,
-        provider_query,
+        &provider_query,
         item.to_token_stream().to_string(),
-        hash(&output.source)?,
+        &rust_input,
     ))?;
     println!("Exact Linux ordinary validator assembly {assembly}");
 
@@ -310,5 +321,13 @@ pub(super) fn check(
             println!("Linked Linux validator observation {receipt} with optimization {optimize}");
         }
     }
-    Ok(())
+    Ok(CheckedAssembly {
+        implementation,
+        signature: signature_hash,
+        body: function.body_hash,
+        named_source: hash(&text)?,
+        query: assembly,
+        provider_rust: provider_query,
+        rust_input,
+    })
 }

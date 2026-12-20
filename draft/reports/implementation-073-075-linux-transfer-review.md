@@ -227,3 +227,67 @@ cmp /tmp/linux-transfer-review.pretty.json draft/reports/implementation-073-075-
 Record codec, exact pin and Linux controls are in
 [active_linux_io_boundary_e2e.py](../build/server/tests/active_linux_io_boundary_e2e.py)
 and [unified_named_syscall_e2e.py](../build/server/tests/unified_named_syscall_e2e.py).
+
+## Open read_exact prefix frame on returning errors
+
+This follow-up concerns the exact Linux x86-64 read selected by the current
+`read_exact` candidate. The approved catalog above supplies the writable
+request precondition, the signed result domain and a successful frame for
+in-bounds bytes of the passed destination. It supplies no negative-result
+frame. The [adapter replay](../src/server/dependent_syscall.rs) carries those
+facts through the selected syscall. The [stdlib replay](../src/server/read_prefix.rs)
+checks the same destination and length, short-circuits InvalidAccess and
+EmptyRequest before entering the syscall, and maps raw `-4` to Interrupted.
+The [staged candidate](../src/server/read_exact_staged_plan.rs) proves that
+the exclusive loan covers `dst[p..L]` at cursor `p` and retries Interrupted
+at the same numeric cursor. An exclusive loan identifies the permitted
+operand and its lifetime. Raw writes and retention require provider
+correspondence.
+
+For prefix preservation on a returned error, the additional fact is
+`dst'[0..p] = dst[0..p]`. A sufficient transferable premise would preserve
+caller-owned bytes outside the exact supplied writable range. It can leave
+all bytes inside that range unspecified on an error and allow distinct
+effects on descriptor state. An induction over the complete loop would
+need outside-loan preservation on successful and zero returns as well.
+The current successful suffix fact concerns indices within the loan.
+
+At the upstream revision cited by the approved packet,
+`adc218676eef25575469234709c2d87185ca223a`, the
+[x86-64 table selects `sys_read` for syscall 0](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L12).
+The [syscall body reaches `ksys_read`](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/read_write.c#L701-L723).
+[`vfs_read`](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/read_write.c#L549-L578)
+checks the range, caps the count, and dispatches through the selected
+file operations. The [synchronous iterator path](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/read_write.c#L478-L492)
+starts at the supplied pointer with that count. The
+[UBUF iterator](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/linux/iov_iter.h#L21-L35)
+[limits each step](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/linux/iov_iter.h#L290-L302)
+to the remaining extent and advances by the copied count. Its
+[user-copy step](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/lib/iov_iter.c#L16-L28)
+uses the [per-copy raw access rule](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/linux/uaccess.h#L49-L71),
+which confines that copy's stores even on a partial return. The
+[pipe example](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/pipe.c#L305-L335)
+passes a bounded iterator to its copy and can report EFAULT after an
+incomplete copy. Its [interruptible wait](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/pipe.c#L384-L391)
+has a separate internal restart result. These source observations cover
+the named sites. Reachability of a particular error under LLMLang's valid
+loan still needs a proof. The raw copy's residual and a syscall's returned
+result describe different boundaries.
+
+```mermaid
+flowchart LR
+  L["Exact live suffix and count"] --> S["Selected copy sites"]
+  S --> C["Per-copy destination bound"]
+  C -. "Requires complete effect trace" .-> F["Outside-loan preservation on all selected returns"]
+```
+
+An all-return frame would require coverage of the selected file kinds,
+legacy `read` and `read_iter` targets, reachable indirect callbacks,
+architecture copy and fault paths, and any deferred or device-mediated
+writes. The proof would also need the actual same allocation,
+noninterfering concurrent and signal-handler writes, and the absence of
+retained foreign access after return. One pipe path cannot resolve the
+ordinary interface's unrestricted descriptor set. The bounded
+[RT-10 interruption observation](../../research/runtime-and-systems/RT-10/RT-10-POSIX-READ-INTERRUPTION.md)
+and the scoped [CF-008 assumptions](../../research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md)
+are separate evidence. This source review leaves the broader frame open.
