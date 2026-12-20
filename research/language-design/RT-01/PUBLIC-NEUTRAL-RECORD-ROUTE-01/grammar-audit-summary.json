@@ -1,0 +1,14 @@
+{
+  "confirmed_no_inference": true,
+  "dev_changed_case_counts": [
+    4,
+    2
+  ],
+  "expected_accepted": 5,
+  "expected_refused": 5,
+  "known_answer_tokens_including_stop": {
+    "balance-release-refusal-marker": 65,
+    "balance-release-success-marker": 98,
+    "echo-release-tilde-separator": 89
+  }
+}
