@@ -1,19 +1,42 @@
-//! In-memory fstat operand projection for refusal diagnostics and native comparison.
+//! In-memory stat and fstat operand projection for refusal diagnostics and native comparison.
 //! Kernel conformance and callable publication require separate evidence.
 use crate::{native, validation, Result};
 use llmlang_spg::structure_layout::ExactLayout;
 use serde_json::{json, Value};
 use syn::{ext::IdentExt, Ident};
 
-pub(crate) const FSTAT_NUMBER: u16 = 5;
 pub(crate) const ARRAY_ELEMENTS: u64 = 18;
 const OUTPUT_ARGUMENT: usize = 1;
 const LINUX_X86_64_REGISTERS: [&str; 6] = ["rdi", "rsi", "rdx", "r10", "r8", "r9"];
 
-/// The descriptor and output array occupy distinct raw words; no operand
-/// carries an extent. The length belongs to the local storage geometry.
+#[derive(Clone, Copy)]
+pub(crate) enum MetadataInput {
+    Descriptor,
+    Pathname,
+}
+
+impl MetadataInput {
+    pub(crate) fn from_number(number: u16) -> Option<Self> {
+        match number {
+            4 => Some(Self::Pathname),
+            5 => Some(Self::Descriptor),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn syscall_number(self) -> u16 {
+        match self {
+            Self::Pathname => 4,
+            Self::Descriptor => 5,
+        }
+    }
+}
+
+/// The input and output array occupy distinct raw words. The output extent
+/// belongs to local storage geometry.
 enum NativeWord<'source> {
     ZeroExtendedU32(&'source Ident),
+    SharedCString(&'source Ident),
     WholeExclusiveU64Array(ArrayPlace<'source>),
     Zero,
 }
@@ -26,11 +49,15 @@ enum ArrayPlace<'source> {
 }
 
 fn arguments<'source>(
-    descriptor: &'source Ident,
+    kind: MetadataInput,
+    input: &'source Ident,
     place: ArrayPlace<'source>,
 ) -> [NativeWord<'source>; 6] {
     [
-        NativeWord::ZeroExtendedU32(descriptor),
+        match kind {
+            MetadataInput::Descriptor => NativeWord::ZeroExtendedU32(input),
+            MetadataInput::Pathname => NativeWord::SharedCString(input),
+        },
         NativeWord::WholeExclusiveU64Array(place),
         NativeWord::Zero,
         NativeWord::Zero,
@@ -46,6 +73,7 @@ fn render(words: [NativeWord<'_>; 6]) -> [syn::Expr; 6] {
 
     words.map(|word| match word {
         NativeWord::ZeroExtendedU32(value) => parse_quote!(#value as usize),
+        NativeWord::SharedCString(value) => parse_quote!(#value.as_ptr() as usize),
         NativeWord::WholeExclusiveU64Array(place) => {
             let (borrow, span) = match place {
                 ArrayPlace::Local(local) => (parse_quote!(&mut #local), local.span()),
@@ -59,16 +87,21 @@ fn render(words: [NativeWord<'_>; 6]) -> [syn::Expr; 6] {
     })
 }
 
-/// Render the six raw arguments from the witness's U32 and &mut [u64; 18].
+/// Render the six raw arguments from the witness's typed input and &mut [u64; 18].
 /// The existing native wrapper receives the first two and supplies its own
 /// syscall number and four padding words.
 #[cfg(test)]
-pub(crate) fn comparison_words(fd: &Ident, array: &Ident) -> [syn::Expr; 6] {
-    render(arguments(fd, ArrayPlace::Borrowed(array)))
+pub(crate) fn comparison_words(
+    kind: MetadataInput,
+    input: &Ident,
+    array: &Ident,
+) -> [syn::Expr; 6] {
+    render(arguments(kind, input, ArrayPlace::Borrowed(array)))
 }
 
 pub(crate) struct FixedOutputAddressPlan<'source, 'layout> {
-    descriptor: &'source Ident,
+    kind: MetadataInput,
+    input: &'source Ident,
     local: &'source Ident,
     layout: &'layout ExactLayout,
     type_hash: String,
@@ -79,23 +112,26 @@ pub(crate) struct FixedOutputAddressPlan<'source, 'layout> {
 impl<'source, 'layout> FixedOutputAddressPlan<'source, 'layout> {
     /// Construct after the enclosing source matcher and staged type check
     /// have established the exact lexical operands and layout identity.
-    pub(crate) fn from_fstat_array(
-        descriptor: &'source Ident,
+    pub(crate) fn from_metadata_array(
+        kind: MetadataInput,
+        input: &'source Ident,
         local: &'source Ident,
         layout: &'layout ExactLayout,
     ) -> Result<Self> {
-        let (_, stride, alignment) = llmlang_spg::c_scalar_type("U64")
-            .ok_or_else(|| validation("fstat diagnostic requires native U64 array geometry"))?;
+        let (_, stride, alignment) = llmlang_spg::c_scalar_type("U64").ok_or_else(|| {
+            validation("fixed metadata diagnostic requires native U64 array geometry")
+        })?;
         let capacity = stride
             .checked_mul(ARRAY_ELEMENTS)
-            .ok_or_else(|| validation("fstat diagnostic array extent overflow"))?;
+            .ok_or_else(|| validation("fixed metadata diagnostic array extent overflow"))?;
         if capacity != layout.geometry().size || alignment != layout.geometry().alignment {
             return Err(validation(
-                "fstat preflight array and target layout have different geometry",
+                "fixed metadata array and target layout have different geometry",
             ));
         }
         Ok(Self {
-            descriptor,
+            kind,
+            input,
             local,
             layout,
             type_hash: layout.type_hash().map_err(validation)?,
@@ -105,18 +141,23 @@ impl<'source, 'layout> FixedOutputAddressPlan<'source, 'layout> {
     }
 
     pub(crate) fn refusal_report(&self) -> Value {
-        let [NativeWord::ZeroExtendedU32(descriptor), NativeWord::WholeExclusiveU64Array(ArrayPlace::Local(local)), ..] =
-            arguments(self.descriptor, ArrayPlace::Local(self.local))
+        let [input, NativeWord::WholeExclusiveU64Array(ArrayPlace::Local(local)), ..] =
+            arguments(self.kind, self.input, ArrayPlace::Local(self.local))
         else {
-            unreachable!("fixed fstat operand ordering");
+            unreachable!("fixed metadata operand ordering");
         };
-        debug_assert_ne!(descriptor.unraw(), local.unraw());
+        let (binding, pathname) = match input {
+            NativeWord::ZeroExtendedU32(binding) => (binding, false),
+            NativeWord::SharedCString(binding) => (binding, true),
+            _ => unreachable!("fixed metadata input ordering"),
+        };
+        debug_assert_ne!(binding.unraw(), local.unraw());
         let target = native::LINUX_X86_64;
-        json!({
+        let mut report = json!({
             "status": "REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE",
             "scope": "AUTHORED_LEXICAL_LAYOUT_DIAGNOSTIC",
             "target": {"arch": target.0, "os": target.1},
-            "syscall_number": FSTAT_NUMBER,
+            "syscall_number": self.kind.syscall_number(),
             "layout_candidate": {
                 "type_hash": self.type_hash,
                 "layout_hash": self.layout.layout_hash(),
@@ -133,13 +174,27 @@ impl<'source, 'layout> FixedOutputAddressPlan<'source, 'layout> {
                 "natural_alignment_bytes": self.natural_alignment_bytes,
                 "offset_bytes": 0,
             },
-        })
+        });
+        if pathname {
+            report["input"] = json!({
+                "raw_argument": 0,
+                "register": LINUX_X86_64_REGISTERS[0],
+                "operand": "SHARED_C_STRING_PARAMETER",
+                "lookup": "PATHNAME",
+                "separation": "DISTINCT_FRESH_OUTPUT_LOCAL",
+            });
+        }
+        report
     }
 
     /// Render the checked lexical owned-local plan for comparison.
     #[cfg(test)]
     fn render_arguments(&self) -> [syn::Expr; 6] {
-        render(arguments(self.descriptor, ArrayPlace::Local(self.local)))
+        render(arguments(
+            self.kind,
+            self.input,
+            ArrayPlace::Local(self.local),
+        ))
     }
 }
 
@@ -259,7 +314,12 @@ mod tests {
         let layout = layout("U64", 18)?;
         let fd = parse_quote!(fd);
         let metadata = parse_quote!(metadata);
-        let plan = FixedOutputAddressPlan::from_fstat_array(&fd, &metadata, &layout)?;
+        let plan = FixedOutputAddressPlan::from_metadata_array(
+            MetadataInput::Descriptor,
+            &fd,
+            &metadata,
+            &layout,
+        )?;
         let words = plan.render_arguments();
         assert!(matches_native_words(&words, false));
         for (slot, mutation) in [
@@ -300,7 +360,11 @@ mod tests {
 
     #[test]
     fn fixed_output_reborrows_the_comparison_array_base() {
-        let words = comparison_words(&parse_quote!(fd), &parse_quote!(metadata));
+        let words = comparison_words(
+            MetadataInput::Descriptor,
+            &parse_quote!(fd),
+            &parse_quote!(metadata),
+        );
         assert!(matches_native_words(&words, true));
         assert!(!matches_native_words(&words, false));
         let mut changed = words;
@@ -309,12 +373,41 @@ mod tests {
     }
 
     #[test]
+    fn pathname_word_is_the_shared_c_string_base() {
+        let path = parse_quote!(path);
+        let metadata = parse_quote!(metadata);
+        let mut words = comparison_words(MetadataInput::Pathname, &path, &metadata);
+        let Expr::Cast(cast) = &words[0] else {
+            panic!("expected pathname address cast");
+        };
+        let Expr::MethodCall(address) = cast.expr.as_ref() else {
+            panic!("expected shared C-string address");
+        };
+        assert!(
+            matches!(&*address.receiver, Expr::Path(receiver) if receiver.path.is_ident("path"))
+        );
+        assert_eq!(address.method, "as_ptr");
+        assert!(address.args.is_empty());
+        assert!(matches!(&*cast.ty, Type::Path(ty) if ty.path.is_ident("usize")));
+        // Verify the output and padding independently with the existing
+        // descriptor-specific oracle after substituting the first word.
+        words[0] = parse_quote!(fd as usize);
+        assert!(matches_native_words(&words, true));
+    }
+
+    #[test]
     fn fixed_output_refuses_incompatible_extent_or_alignment() -> Result<()> {
         let fd = parse_quote!(fd);
         let metadata = parse_quote!(metadata);
         for (element, count) in [("U64", 17), ("U32", 36)] {
             let invalid = layout(element, count)?;
-            assert!(FixedOutputAddressPlan::from_fstat_array(&fd, &metadata, &invalid).is_err());
+            assert!(FixedOutputAddressPlan::from_metadata_array(
+                MetadataInput::Descriptor,
+                &fd,
+                &metadata,
+                &invalid
+            )
+            .is_err());
         }
         Ok(())
     }

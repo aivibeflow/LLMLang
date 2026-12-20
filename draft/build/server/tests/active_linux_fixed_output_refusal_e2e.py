@@ -1,4 +1,4 @@
-"""Check exact Linux fstat output diagnostics without publishing an ABI binding."""
+"""Check exact Linux stat and fstat output diagnostics without publishing an ABI binding."""
 
 import argparse
 from pathlib import Path
@@ -12,6 +12,8 @@ from unified_size_spelling_e2e import apply
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 SOURCE = "{ let mut metadata = [0u64; 18]; builtin::syscall(5, fd, &mut metadata) }"
+PATH_SOURCE = "{ let mut metadata = [0u64; 18]; builtin::syscall(4, path, &mut metadata) }"
+PATH_SIGNATURE = "(path: CString) -> I64"
 
 
 def attempt(client, workspace, label, source, *, target=TARGET, signature="(fd: U32) -> I64",
@@ -34,6 +36,9 @@ def exercise(server, path, backend):
         absent = attempt(client, workspace, "missing-layout", SOURCE)
         assert absent["message"] == "fstat preflight requires the exact staged unbound stat layout"
         assert "verification" not in absent
+        absent_path = attempt(client, workspace, "missing-path-layout", PATH_SOURCE, signature=PATH_SIGNATURE)
+        assert absent_path["message"] == "stat preflight requires the exact staged unbound stat layout"
+        assert "verification" not in absent_path
         workspace = apply(client, workspace, "stat-layout", [
             declaration(),
             {"op": "put_structure_layout", "id": "layout", "structure": local("stat"),
@@ -57,6 +62,31 @@ def exercise(server, path, backend):
                        "element_count": 18, "capacity_bytes": 144,
                        "natural_alignment_bytes": 8, "offset_bytes": 0},
         }, report
+        path_error = attempt(client, workspace, "exact-path-output", PATH_SOURCE, signature=PATH_SIGNATURE)
+        assert path_error["message"] == exact["message"], path_error
+        path_report = path_error["verification"]["fixed_output_operand"]
+        assert path_report == {
+            **report,
+            "syscall_number": 4,
+            "input": {
+                "raw_argument": 0, "register": "rdi", "operand": "SHARED_C_STRING_PARAMETER",
+                "lookup": "PATHNAME", "separation": "DISTINCT_FRESH_OUTPUT_LOCAL",
+            },
+        }, path_report
+        for label, mutation in [
+            ("path-shadow", PATH_SOURCE.replace("metadata", "r#path")),
+            ("path-substitution", PATH_SOURCE.replace("4, path", "4, other")),
+            ("path-slot-swap", PATH_SOURCE.replace("path, &mut metadata", "&mut metadata, path")),
+            ("path-count", PATH_SOURCE.replace("&mut metadata", "&mut metadata, 144")),
+            ("path-shared-output", PATH_SOURCE.replace("&mut metadata", "&metadata")),
+        ]:
+            error = attempt(client, workspace, label, mutation, signature=PATH_SIGNATURE)
+            assert "whole mutable U64 array reborrow and no count word" in error["message"], error
+            assert "verification" not in error
+        descriptor_as_path = attempt(client, workspace, "path-descriptor-signature", PATH_SOURCE,
+                                     signature="(path: U32) -> I64")
+        assert "single CString input" in descriptor_as_path["message"]
+        assert "verification" not in descriptor_as_path
         for label, mutation in [
             ("short-array", SOURCE.replace("; 18", "; 17")),
             ("shared-loan", SOURCE.replace("&mut metadata", "&metadata")),
@@ -82,7 +112,7 @@ def exercise(server, path, backend):
             assert dynamic["message"] == "operation requires an exact builtin version pin", dynamic
             assert "verification" not in dynamic
         assert client.call("inspect_spg", {})["packages"] == []
-    return report
+    return report, path_report
 
 
 if __name__ == "__main__":

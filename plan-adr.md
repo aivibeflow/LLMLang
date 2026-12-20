@@ -7865,6 +7865,15 @@ same renderer for a reborrow of its full mutable array. The existing
 two-argument native wrapper supplies syscall number 5 and the four
 zero words. Production authoring still refuses the proposal.
 
+The same preflight checks exact `stat` proposals with one typed `CString`
+input. The shared path address occupies RDI and the fresh exclusive
+output stays in RSI. The [cold refusal test](draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py)
+checks that both stores report this separation and leave the workspace
+untouched for the exact proposal and for shadowed, swapped, shared and
+count-bearing controls. The comparison retains the distinction between
+path lookup and the held descriptor. Active provider and whole-caller
+obligations remain open.
+
 Rebuilding the server with fixed-array refusal branches in C ABI
 lowering changes the runtime-source identity consumed by primitive
 reports. The current Linux read replay records primitive assumption

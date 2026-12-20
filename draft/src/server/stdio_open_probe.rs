@@ -239,8 +239,12 @@ fn check_wrapper(
 /// Generate the same host metadata checks for archival and restamped wrappers.
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2::TokenStream {
-    let [descriptor, address, ..] =
-        native::fixed_output_address::comparison_words(&parse_quote!(fd), &parse_quote!(metadata));
+    use native::fixed_output_address::{comparison_words, MetadataInput};
+
+    let [descriptor, fd_output, ..] =
+        comparison_words(MetadataInput::Descriptor, &parse_quote!(fd), &parse_quote!(metadata));
+    let [pathname, path_output, ..] =
+        comparison_words(MetadataInput::Pathname, &parse_quote!(path), &parse_quote!(metadata));
     quote! {
         fn check_metadata_writes() {
             use std::{fs, os::{fd::AsRawFd, unix::fs::{symlink, MetadataExt}}};
@@ -250,13 +254,13 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
             type Metadata = [u64; WORDS];
             const _: () = assert!(core::mem::size_of::<Metadata>() == #STAT_BYTES);
             const _: () = assert!(core::mem::align_of::<Metadata>() == #STAT_ALIGNMENT);
-            fn invoke<R>(call: unsafe fn(usize, usize) -> R, input: usize, words: &mut [u64]) -> R {
+            fn invoke_stat<R>(call: unsafe fn(usize, usize) -> R, path: &core::ffi::CStr, words: &mut [u64]) -> R {
                 let metadata: &mut Metadata = words.try_into().unwrap();
-                unsafe { call(input, metadata.as_mut_ptr() as usize) }
+                unsafe { call(#pathname, #path_output) }
             }
             fn invoke_fstat<R>(call: unsafe fn(usize, usize) -> R, fd: u32, words: &mut [u64]) -> R {
                 let metadata: &mut Metadata = words.try_into().unwrap();
-                unsafe { call(#descriptor, #address) }
+                unsafe { call(#descriptor, #fd_output) }
             }
             fn check_copy_boundary<R: From<i8> + PartialEq + core::fmt::Debug>(
                 call: unsafe fn(usize, usize) -> R,
@@ -300,14 +304,14 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
             let file = fs::File::open("regular").unwrap();
             let expected_mode = file.metadata().unwrap().mode();
             // Bracket the aligned metadata buffer with a guard word on each side.
-            assert_eq!(invoke(#stat, c"lookup".as_ptr() as usize, &mut by_path[1..=WORDS]), 0);
+            assert_eq!(invoke_stat(#stat, c"lookup", &mut by_path[1..=WORDS]), 0);
             assert_eq!(invoke_fstat(#fstat, file.as_raw_fd() as u32, &mut by_descriptor[1..=WORDS]), 0);
             for words in [by_path, by_descriptor] {
                 assert_eq!((words[0], words[WORDS + 1]), (CANARY, CANARY));
                 assert_eq!(words[1 + MODE_WORD] as u32, expected_mode);
             }
             let mut rejected = [CANARY; WORDS + 2];
-            assert_eq!(invoke(#stat, c"missing".as_ptr() as usize, &mut rejected[1..=WORDS]), -2);
+            assert_eq!(invoke_stat(#stat, c"missing", &mut rejected[1..=WORDS]), -2);
             assert_eq!(rejected, [CANARY; WORDS + 2]);
             assert_eq!(invoke_fstat(#fstat, u32::MAX, &mut rejected[1..=WORDS]), -9);
             assert_eq!(rejected, [CANARY; WORDS + 2]);
@@ -318,7 +322,7 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
             symlink("directory", "lookup").unwrap();
             let directory_mode = fs::metadata("directory").unwrap().mode();
             assert_ne!(expected_mode & 0o170000, directory_mode & 0o170000);
-            assert_eq!(invoke(#stat, c"lookup".as_ptr() as usize, &mut rejected[1..=WORDS]), 0);
+            assert_eq!(invoke_stat(#stat, c"lookup", &mut rejected[1..=WORDS]), 0);
             assert_eq!(rejected[1 + MODE_WORD] as u32, directory_mode);
             assert_eq!(invoke_fstat(#fstat, file.as_raw_fd() as u32, &mut rejected[1..=WORDS]), 0);
             assert_eq!(rejected[1 + MODE_WORD] as u32, expected_mode);
