@@ -3,12 +3,6 @@
   "applicability_commit": "153976c60f209f761da543f3a8b7e3e3760287f9",
   "frozen_cue_commit": "c85c8a892d035670601ee456259013083dc5a555",
   "draft_1090_crosscheck_revision": "b617cd30bd2c407cb17679585d8855d7b9f540eb",
-  "origin_prior_report": {
-    "blob": "2faee22aefd4e53ea273f27fcec26378766c0867",
-    "path": "research/research-management/RT-00/RT07-ADJACENCY-01/evidence.json",
-    "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
-    "sha256": "c009a6e9611cd1e50c7d2957e53547ba94db94457c2e947ada387c37b92233ea"
-  },
   "archived_receipt_blobs": {
     "replay": "5a9c5d5d9a78b2d7bed4c4c7dbb438a48d608d5a",
     "scale": "11461fc42c7ba30710b1cf3434d8bc1417a67158"
@@ -519,5 +513,15 @@
     647,
     648,
     649
-  ]
+  ],
+  "prior_queue": {
+    "path": "research/research-management/RT-00/RT05-ADJACENCY-01/evidence.json",
+    "revision": "153976c60f209f761da543f3a8b7e3e3760287f9"
+  },
+  "predecessor_of_prior_queue": {
+    "blob": "2faee22aefd4e53ea273f27fcec26378766c0867",
+    "path": "research/research-management/RT-00/RT07-ADJACENCY-01/evidence.json",
+    "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+    "sha256": "c009a6e9611cd1e50c7d2957e53547ba94db94457c2e947ada387c37b92233ea"
+  }
 }
