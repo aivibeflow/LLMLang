@@ -1,0 +1,158 @@
+{
+  "build_verification_events": 0,
+  "cells": 12,
+  "compiler_invocations": 12,
+  "complete_deliverable_ids": {
+    "artifact": [
+      "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4",
+      3550272
+    ],
+    "header": [
+      "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd",
+      162
+    ]
+  },
+  "costs": {
+    "clean_consumed": {
+      "build_ns": {
+        "max_ns": 410837293,
+        "median_ns": 385161103.0,
+        "min_ns": 359484913,
+        "samples_ns": [
+          410837293,
+          359484913
+        ]
+      },
+      "rustc_ns": {
+        "max_ns": 388693153,
+        "median_ns": 367066120.5,
+        "min_ns": 345439088,
+        "samples_ns": [
+          388693153,
+          345439088
+        ]
+      }
+    },
+    "clean_unconsumed": {
+      "build_ns": {
+        "max_ns": 532925178,
+        "median_ns": 476324657.0,
+        "min_ns": 419724136,
+        "samples_ns": [
+          419724136,
+          532925178
+        ]
+      },
+      "rustc_ns": {
+        "max_ns": 510570250,
+        "median_ns": 447296222.0,
+        "min_ns": 384022194,
+        "samples_ns": [
+          384022194,
+          510570250
+        ]
+      }
+    },
+    "warm_baseline": {
+      "build_ns": {
+        "max_ns": 774668527,
+        "median_ns": 590363616.0,
+        "min_ns": 406058705,
+        "samples_ns": [
+          774668527,
+          406058705
+        ]
+      },
+      "rustc_ns": {
+        "max_ns": 753360164,
+        "median_ns": 569036958.0,
+        "min_ns": 384713752,
+        "samples_ns": [
+          753360164,
+          384713752
+        ]
+      }
+    },
+    "warm_consumed": {
+      "build_ns": {
+        "max_ns": 648774520,
+        "median_ns": 496875700.5,
+        "min_ns": 344976881,
+        "samples_ns": [
+          648774520,
+          344976881
+        ]
+      },
+      "rustc_ns": {
+        "max_ns": 621583505,
+        "median_ns": 474270208.5,
+        "min_ns": 326956912,
+        "samples_ns": [
+          621583505,
+          326956912
+        ]
+      }
+    },
+    "warm_exact_repeat": {
+      "build_ns": {
+        "max_ns": 493911889,
+        "median_ns": 465837191.0,
+        "min_ns": 437762493,
+        "samples_ns": [
+          437762493,
+          493911889
+        ]
+      },
+      "rustc_ns": {
+        "max_ns": 470781802,
+        "median_ns": 445092187.5,
+        "min_ns": 419402573,
+        "samples_ns": [
+          419402573,
+          470781802
+        ]
+      }
+    },
+    "warm_unconsumed": {
+      "build_ns": {
+        "max_ns": 475380334,
+        "median_ns": 470739572.0,
+        "min_ns": 466098810,
+        "samples_ns": [
+          475380334,
+          466098810
+        ]
+      },
+      "rustc_ns": {
+        "max_ns": 446044320,
+        "median_ns": 442173313.0,
+        "min_ns": 438302306,
+        "samples_ns": [
+          446044320,
+          438302306
+        ]
+      }
+    }
+  },
+  "exact_repeat_rebuilds": 2,
+  "fresh_comparisons": 4,
+  "native_action_admissions_observed": 0,
+  "negative_controls": 4,
+  "reference_predictions": {
+    "clean_consumed": "no incumbent",
+    "clean_unconsumed": "no incumbent",
+    "warm_baseline": "no incumbent",
+    "warm_consumed": "invalidate consumed action",
+    "warm_exact_repeat": "exact request and incumbent deliverables",
+    "warm_unconsumed": "same projected action; different snapshot"
+  },
+  "translations": {
+    "clean_consumed": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233",
+    "clean_unconsumed": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233",
+    "warm_baseline": "d5eab289308c3c068a7d33ae9ed1d164ea3d77f100effd3b89d9a59a859db283",
+    "warm_consumed": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233",
+    "warm_exact_repeat": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233",
+    "warm_unconsumed": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+  },
+  "unconsumed_rebuilds": 2
+}
