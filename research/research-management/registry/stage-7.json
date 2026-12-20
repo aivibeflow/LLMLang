@@ -295,7 +295,8 @@
         "r6": "research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md",
         "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md",
         "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md",
-        "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md"
+        "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md",
+        "r10": "research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -318,7 +319,8 @@
           "evidence": [
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         },
         {
@@ -328,7 +330,8 @@
           "evidence": [
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
