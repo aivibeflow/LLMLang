@@ -101,7 +101,11 @@ def author(client, variant, scratch):
     records = json.loads((path / "functions.json").read_bytes())
     stored = {k: next(record["canonicalBody"] for record in records if record["implHash"] == oid)
               for k, oid in names.items()}
+    record_implementation = edited["identities"]["frame"]
     intended = {public: BODIES[source]["canonicalBody"] for public, source in selected.items()}
+    intended["make"] = intended["make"].replace(
+        "record::rt13_alias_portability::Frame", f"Record_{record_implementation}"
+    )
     # No literals contain whitespace. Preserve the exact lexical token sequence,
     # including compound punctuation, across the server's body printer.
     token = re.compile(r"::|!=|==|[A-Za-z0-9_]+|[^\s]")
@@ -111,7 +115,8 @@ def author(client, variant, scratch):
     metadata = json.loads((path / "package.json").read_bytes())
     assert metadata["snapshot_id"] == published["snapshot_id"]
     return {**prefixed, "stage": "published", "snapshot": published["snapshot_id"],
-            "version": published["version"], "source_roles": selected, "stored_bodies": stored}, path
+            "version": published["version"], "source_roles": selected, "stored_bodies": stored,
+            "record_implementation": record_implementation}, path
 
 
 def object_type(binary):

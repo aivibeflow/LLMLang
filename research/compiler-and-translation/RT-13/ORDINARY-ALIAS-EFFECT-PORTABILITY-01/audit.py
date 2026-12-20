@@ -68,9 +68,15 @@ def classify(data):
         if disposition["stage"] == "published":
             sources = {"make": "make", "direct": "direct", "aliased": "aliased" if variant == "positive" else variant}
             token = re.compile(r"::|!=|==|[A-Za-z0-9_]+|[^\s]")
+            intended = {public: bodies[source]["canonicalBody"] for public, source in sources.items()}
+            implementation = disposition["record_implementation"]
+            need(re.fullmatch(r"[0-9a-f]{64}", implementation), "wrong bound record")
+            intended["make"] = intended["make"].replace(
+                "record::rt13_alias_portability::Frame", f"Record_{implementation}"
+            )
             need(disposition["source_roles"] == sources and {
                 public: token.findall(body) for public, body in disposition["stored_bodies"].items()
-            } == {public: token.findall(bodies[source]["canonicalBody"]) for public, source in sources.items()},
+            } == {public: token.findall(body) for public, body in intended.items()},
                  "wrong saved source tokens")
             need(len(set(disposition["implementations"].values())) == 3, "unexpected implementation roster")
         else:
