@@ -1,10 +1,34 @@
 {
-  "dispose": {"signature": "safe (self: @EXCLUSIVE@) -> Unit", "canonicalBody": "{ if self.fd >= 0i32 { let _status = settlement::recover(self.fd); } }"},
-  "release": {"signature": "(owner: @OWNER@, input: @SHARED@, retain: I32) -> Option<@OWNER@>", "canonicalBody": "{ let mut owner = owner; let status = settlement::attempt(owner.fd, retain, *input as I32); if status != -7i32 { return Some(owner); } if retain == 1i32 { Some(owner) } else { owner.fd = -1i32; None } }"},
-  "consume": {"signature": "() -> ExitStatus", "canonicalBody": "{ let fd = settlement::acquire(0i32); if fd < 0i32 { return 1; } let owner = record::settlement::Owner { fd: fd }; @LOAN@ if *loan == 7i64 { settlement::event(20i32); } let outcome = settlement::release(owner, loan, @RETAIN@i32); @AFTER@ match outcome { Some(returned) if @RETAIN@i32 == 1i32 && settlement::alive(returned.fd) == 1i32 => { settlement::event(71i32); }, None if @RETAIN@i32 == 0i32 && settlement::alive(fd) == 0i32 => { settlement::event(70i32); }, _ => return 2, } if settlement::closed(0i32) != 1i32 { return 3; } settlement::event(90i32); settlement::dump(0i32); 0 }"},
-  "worker": {"signature": "async () -> I64", "canonicalBody": "{ let fd = settlement::acquire(0i32); if fd < 0i32 { return -10i64; } let owner = record::settlement::Owner { fd: fd }; let separate = 7i64; let loan = &separate; if *loan == 7i64 { settlement::event(20i32); } while settlement::ready(0i32) == 1i32 { builtin::task_yield().await; } if settlement::release(owner, loan, 0i32).is_none() { 19i64 } else { -19i64 } }"},
-  "peer": {"signature": "async (control: TaskCancelRef) -> I64", "canonicalBody": "{ let completion = match builtin::task_completion(control) { Some(completion) => completion, None => return -1i64, }; while settlement::ready(0i32) == 0i32 { builtin::task_yield().await; } if builtin::task_completion_is_ready(&completion) { return -2i64; } settlement::event(30i32); if !builtin::task_cancel(control) { return -3i64; } builtin::task_completion_wait(&completion).await; if !builtin::task_completion_is_ready(&completion) || settlement::closed(0i32) != 1i32 { return -4i64; } settlement::event(80i32); 17i64 }"},
-  "cancel_main": {"signature": "() -> ExitStatus", "canonicalBody": "{ let control = builtin::task_cancel_new(); let observer = builtin::task_cancel_new(); match builtin::task_run_cancellable_pair_i64(&control, settlement::worker(), &observer, settlement::peer(&control)) { Some(pair) if pair.first.is_none() && pair.second == Some(17i64) => { settlement::event(90i32); settlement::dump(0i32); 0 }, _ => 4, } }"},
-  "typed_provider": {"signature": "(owner: @OWNER@, input: @SHARED@) -> I64", "canonicalBody": "{ if settlement::release(owner, input, 0i32).is_none() { 7i64 } else { -1i64 } }"},
-  "typed_offload": {"signature": "async (owner: @OWNER@, input: @SHARED@) -> I64", "canonicalBody": "{ match builtin::task_offload_i64(move || settlement::typed_provider(owner, input)).await { Some(receipt) => receipt.value, None => -2i64 } }"}
+  "dispose": {
+    "signature": "safe (self: @EXCLUSIVE@) -> Unit",
+    "canonicalBody": "{ if self.fd >= 0i32 { let _status = settlement::recover(self.fd); } }"
+  },
+  "release": {
+    "signature": "(owner: @OWNER@, input: @SHARED@, retain: I32) -> Result<I32,@OWNER@>",
+    "canonicalBody": "{ let mut owner = owner; let status = settlement::attempt(owner.fd, retain, *input as I32); if status != -7i32 { return Err(owner); } if retain == 1i32 { Err(owner) } else { owner.fd = -1i32; Ok(status) } }"
+  },
+  "consume": {
+    "signature": "() -> ExitStatus",
+    "canonicalBody": "{ let fd = settlement::acquire(0i32); if fd < 0i32 { return 1; } let owner = record::settlement::Owner { fd: fd }; @LOAN@ if *loan == 7i64 { settlement::event(20i32); } let outcome = settlement::release(owner, loan, @RETAIN@i32); @AFTER@ match outcome { Err(returned) if @RETAIN@i32 == 1i32 && settlement::alive(returned.fd) == 1i32 => { settlement::event(71i32); }, Ok(-7i32) if @RETAIN@i32 == 0i32 && settlement::alive(fd) == 0i32 => { settlement::event(70i32); }, _ => return 2, } if settlement::closed(0i32) != 1i32 { return 3; } settlement::event(90i32); settlement::dump(0i32); 0 }"
+  },
+  "worker": {
+    "signature": "async () -> I64",
+    "canonicalBody": "{ let fd = settlement::acquire(0i32); if fd < 0i32 { return -10i64; } let owner = record::settlement::Owner { fd: fd }; let separate = 7i64; let loan = &separate; if *loan == 7i64 { settlement::event(20i32); } while settlement::ready(0i32) == 1i32 { builtin::task_yield().await; } if settlement::release(owner, loan, 0i32).is_ok() { 19i64 } else { -19i64 } }"
+  },
+  "peer": {
+    "signature": "async (control: TaskCancelRef) -> I64",
+    "canonicalBody": "{ let completion = match builtin::task_completion(control) { Some(completion) => completion, None => return -1i64, }; while settlement::ready(0i32) == 0i32 { builtin::task_yield().await; } if builtin::task_completion_is_ready(&completion) { return -2i64; } settlement::event(30i32); if !builtin::task_cancel(control) { return -3i64; } builtin::task_completion_wait(&completion).await; if !builtin::task_completion_is_ready(&completion) || settlement::closed(0i32) != 1i32 { return -4i64; } settlement::event(80i32); 17i64 }"
+  },
+  "cancel_main": {
+    "signature": "() -> ExitStatus",
+    "canonicalBody": "{ let control = builtin::task_cancel_new(); let observer = builtin::task_cancel_new(); match builtin::task_run_cancellable_pair_i64(&control, settlement::worker(), &observer, settlement::peer(&control)) { Some(pair) if pair.first.is_none() && pair.second == Some(17i64) => { settlement::event(90i32); settlement::dump(0i32); 0 }, _ => 4, } }"
+  },
+  "typed_provider": {
+    "signature": "(owner: @OWNER@, input: @SHARED@) -> I64",
+    "canonicalBody": "{ if settlement::release(owner, input, 0i32).is_ok() { 7i64 } else { -1i64 } }"
+  },
+  "typed_offload": {
+    "signature": "async (owner: @OWNER@, input: @SHARED@) -> I64",
+    "canonicalBody": "{ match builtin::task_offload_i64(move || settlement::typed_provider(owner, input)).await { Some(receipt) => receipt.value, None => -2i64 } }"
+  }
 }
