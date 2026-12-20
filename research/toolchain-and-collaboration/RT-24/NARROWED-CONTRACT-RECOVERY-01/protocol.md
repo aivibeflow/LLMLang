@@ -18,7 +18,8 @@ guarantee narrows from [42,43] in provider version 1 to exactly 43 in
 version 2. Version 2 does not carry the retired public contract.
 Publish provider 1 and a caller 1 that calls its exact provider
 implementation with the old required public Contract. The old
-caller advertises [42,43]. The seed Git parent tracks the complete
+caller advertises the distinct interval [40,43], which keeps the old
+required Contract out of its local declarations. The seed Git parent tracks the complete
 provider 1 and caller 1 package directories, on clean HEAD/index/tree.
 Prepublish provider 2 in the Toolchain catalog and retain its exact
 bytes. The Git parent still tracks only provider 1 and caller 1.
