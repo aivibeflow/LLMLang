@@ -1,11 +1,9 @@
-//! Restore the ordinary Linux read/write wrapper from exact named text.
+//! Restore closed ordinary Linux syscall wrappers from exact named text.
 
 use super::{NamedFunctionText, TEXT_VERSION};
 use crate::{
     canonical_ast::{
-        dependent_call, file_acquisition, syscall_adapter::SyscallTail, AbiOperand, AstEnvelope,
-        BodyType, BorrowRole, Expression, PackageCall, PackageCallSignature, ScalarBody,
-        ScalarType, Statement, AST_ENCODING_VERSION,
+        file_acquisition, scoped_syscall, syscall_adapter::SyscallTail, AstEnvelope, PackageCall,
     },
     function_signature_text, invalid,
     primitive::SYSCALL_I64_SIGNATURE,
@@ -14,8 +12,8 @@ use crate::{
 };
 
 impl NamedFunctionText {
-    /// Render the exact returning read/write call and restore its ordinary ABI operands.
-    pub fn from_ordinary_byte_transfer(
+    /// Render the exact returning syscall and restore its ordinary ABI operands.
+    pub fn from_ordinary_scoped_syscall(
         tail: &SyscallTail,
         signature: &FunctionSignature,
         reference: PackageCall,
@@ -23,7 +21,7 @@ impl NamedFunctionText {
         let body = project(tail, signature, &reference)?;
         let text = Self {
             version: TEXT_VERSION,
-            text: tail.render_byte_transfer()?,
+            text: render(tail),
             primitive_reference: None,
             adapter_reference: Some(reference),
             vector_clone_trap: None,
@@ -38,7 +36,7 @@ impl NamedFunctionText {
 
     /// Recognize the prototype-bearing ordinary form. The comparison form
     /// stores the adapter reference without an exact caller prototype.
-    pub fn is_ordinary_byte_transfer(&self) -> bool {
+    pub fn is_ordinary_scoped_syscall(&self) -> bool {
         self.adapter_reference.is_some() && self.scalar_signature.is_some()
     }
 }
@@ -49,7 +47,11 @@ fn project(
     signature: &FunctionSignature,
     reference: &PackageCall,
 ) -> Result<AstEnvelope> {
-    tail.check_byte_transfer_signature(&signature.typed)?;
+    if tail.main != "builtin::syscall" || tail.fallback.is_some() {
+        return Err(invalid(
+            "named ordinary syscall requires the exact returning builtin tail",
+        ));
+    }
     reference.validate()?;
     if reference.package_slot != "builtin"
         || reference.qualified_interface != "builtin.syscall"
@@ -61,7 +63,7 @@ fn project(
             )?
     {
         return Err(invalid(
-            "named byte transfer requires the exact builtin.syscall reference",
+            "named syscall requires the exact builtin.syscall reference",
         ));
     }
     crate::resolve_function_signature(
@@ -69,57 +71,18 @@ fn project(
         &reference.function_signature_hash,
         SYSCALL_I64_SIGNATURE,
     )?;
-    let prototype = dependent_call::scoped_abi_prototype(signature)?
-        .ok_or_else(|| invalid("missing named byte-transfer prototype"))?;
-    let role = if tail.number == 0 {
-        BorrowRole::Exclusive
-    } else {
-        BorrowRole::Shared
-    };
-    let word = |value: u16| Expression::Integer {
-        ty: ScalarType::Usize,
-        value: value.to_string(),
-    };
-    let body = AstEnvelope {
-        encoding_version: AST_ENCODING_VERSION,
-        body: ScalarBody {
-            callable_form: Default::default(),
-            callable_kind: Default::default(),
-            parameters: prototype.parameters,
-            result: BodyType::Scalar(prototype.result),
-            statements: vec![Statement::Return {
-                value: Expression::PackageCall {
-                    reference: reference.clone(),
-                    signature: PackageCallSignature::ScopedAbi {
-                        abi_operands: [
-                            AbiOperand::Word,
-                            AbiOperand::ZeroExtendU32,
-                            AbiOperand::BufferAddress {
-                                extent_operand: 3,
-                                role,
-                            },
-                            AbiOperand::Word,
-                            AbiOperand::Word,
-                            AbiOperand::Word,
-                            AbiOperand::Word,
-                        ],
-                        result: prototype.result,
-                    },
-                    arguments: vec![
-                        word(tail.number),
-                        Expression::Binding { id: 0 },
-                        Expression::Binding { id: 1 },
-                        Expression::Binding { id: 2 },
-                        word(0),
-                        word(0),
-                        word(0),
-                    ],
-                },
-            }],
-        },
-    };
-    body.validate()?;
-    Ok(body)
+    let operands = scoped_syscall::project_operands(tail, signature)?;
+    scoped_syscall::ordinary_body(signature, reference, &operands)
+}
+
+fn render(tail: &SyscallTail) -> String {
+    let arguments = tail
+        .args
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!("{{ builtin::syscall({}, {arguments}) }}", tail.number)
 }
 
 /// Recover the named body from its exact caller prototype and package reference.
@@ -133,23 +96,24 @@ pub(super) fn wire_body(text: &NamedFunctionText) -> Result<AstEnvelope> {
         || text.record_field_type.is_some()
         || text.record_constructor_type_hash.is_some()
     {
-        return Err(invalid("invalid named ordinary byte-transfer metadata"));
+        return Err(invalid("invalid named ordinary syscall metadata"));
     }
     let prototype = text
         .scalar_signature
         .as_deref()
-        .ok_or_else(|| invalid("missing named byte-transfer prototype"))?;
+        .ok_or_else(|| invalid("missing named syscall prototype"))?;
     let signature = crate::parse_function_signature(&file_acquisition::manifest(), prototype)?;
     let reference = text
         .adapter_reference
         .as_ref()
-        .ok_or_else(|| invalid("missing named byte-transfer reference"))?;
+        .ok_or_else(|| invalid("missing named syscall reference"))?;
     let tail = syn::parse_str::<SyscallTail>(&text.text)
-        .map_err(|error| invalid(format!("invalid named ordinary byte transfer: {error}")))?;
-    if tail.render_byte_transfer()? != text.text {
-        return Err(invalid("noncanonical named ordinary byte transfer"));
+        .map_err(|error| invalid(format!("invalid named ordinary syscall: {error}")))?;
+    let body = project(&tail, &signature, reference)?;
+    if render(&tail) != text.text {
+        return Err(invalid("noncanonical named ordinary syscall"));
     }
-    project(&tail, &signature, reference)
+    Ok(body)
 }
 
 /// Require the ordinary wrapper's exact target columns and caller signature hash.
@@ -157,19 +121,19 @@ pub(crate) fn check_function_scope(function: &SemanticFunction) -> Result<()> {
     let Some(named) = function
         .named_text
         .as_ref()
-        .filter(|text| text.is_ordinary_byte_transfer())
+        .filter(|text| text.is_ordinary_scoped_syscall())
     else {
         return Ok(());
     };
     if (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux") {
         return Err(invalid(
-            "named ordinary byte transfer requires Linux x86-64 scope",
+            "named ordinary syscall requires Linux x86-64 scope",
         ));
     }
     let prototype = named
         .scalar_signature
         .as_deref()
-        .ok_or_else(|| invalid("missing named byte-transfer prototype"))?;
+        .ok_or_else(|| invalid("missing named syscall prototype"))?;
     crate::resolve_function_signature(
         &file_acquisition::manifest(),
         &function.function_signature_hash,

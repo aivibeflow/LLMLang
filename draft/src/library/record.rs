@@ -844,7 +844,7 @@ mod unified_function_wire_tests {
             let tail: SyscallTail = syn::parse_str(&format!(
                 "{{ /* source trivia */ builtin::syscall({number}, fd, data, count) }}"
             )).unwrap();
-            let (named, body) = NamedFunctionText::from_ordinary_byte_transfer(
+            let (named, body) = NamedFunctionText::from_ordinary_scoped_syscall(
                 &tail, &signature, reference.clone()
             ).unwrap();
             let ast = serde_json::to_value(body).unwrap();
@@ -891,6 +891,100 @@ mod unified_function_wire_tests {
             wrong.arch = Some("aarch64".into());
             wrong.os = Some("macos".into());
             wrong.impl_hash = Some(implementation_hash(&signature_hash, &function.body_hash, contract, "aarch64", "macos").unwrap());
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+        }
+    }
+
+    #[test]
+    fn named_descriptor_syscalls_keep_the_exact_published_abi_bodies() {
+        use crate::{
+            canonical_ast::{file_acquisition, syscall_adapter::SyscallTail, PackageCall},
+            named_function_text::NamedFunctionText,
+            semantic_identity::interface_hash,
+        };
+        let manifest = file_acquisition::manifest();
+        let mut package = crate::Package::empty(manifest.clone());
+        let primitive = crate::parse_function_signature(&manifest, crate::primitive::SYSCALL_I64_SIGNATURE).unwrap();
+        let function_signature_hash = package.stage_function_signature(&primitive.typed).unwrap();
+        let contract = crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
+        let reference = PackageCall {
+            package_slot: "builtin".into(),
+            qualified_interface: "builtin.syscall".into(),
+            required_interface_hash: interface_hash("builtin.syscall", contract, &function_signature_hash).unwrap(),
+            function_signature_hash,
+            required_contract_hash: contract.into(),
+        };
+        // Read from the earlier selected syscalls publication with AST-only
+        // records. Whole-body and implementation pins cover operand order,
+        // promotions, CString address use, signed offsets and padding.
+        let cases = [
+            (
+                2,
+                "(path: CString, flags: I32, mode: U16) -> I64",
+                "path, flags, mode",
+                "61b08210ec5d69f1a8fdaec13e4944727df5bdc9152349cc6076fda30d52e04c",
+                "263e4dabc59b40bf192a659fea94e0190ed4a7192fb6bf1e86ba845beae6beb9",
+            ),
+            (
+                3,
+                "(fd: U32) -> I64",
+                "fd",
+                "3ee3f904faed75fed6ed3003924cccec4c8e09e639bc173a4669ab6fbd96abea",
+                "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+            ),
+            (
+                8,
+                "(fd: U32, offset: I64, whence: U32) -> I64",
+                "fd, offset, whence",
+                "59f85c80ec89074f4f1fc83ecef8f890a4285d5714a0f8d659c68f3c45e6a5fc",
+                "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f",
+            ),
+            (
+                72,
+                "(fd: U32, cmd: U32, arg: U64) -> I64",
+                "fd, cmd, arg",
+                "e697ed75dd9f955767aaf3e3f7acbdb003d0027ef74f48fc07edbf787cf5525d",
+                "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+            ),
+            (
+                257,
+                "(dfd: I32, path: CString, flags: I32, mode: U16) -> I64",
+                "dfd, path, flags, mode",
+                "71bafece990e821a413aef39718faf9e09b4e7fde41664b1fc6b7d71466f6d79",
+                "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+            ),
+        ];
+        for (number, prototype, args, body_hash, impl_hash) in cases {
+            let signature = crate::parse_function_signature(&manifest, prototype).unwrap();
+            let signature_hash = package.stage_function_signature(&signature.typed).unwrap();
+            let tail: SyscallTail = syn::parse_str(&format!(
+                "{{ /* trivia */ builtin::syscall({number}, {args}) }}"
+            )).unwrap();
+            let (named, body) = NamedFunctionText::from_ordinary_scoped_syscall(
+                &tail, &signature, reference.clone(),
+            ).unwrap();
+            let ast = serde_json::to_value(body).unwrap();
+            let mut function = new_function(&signature_hash, &ast, contract, "x86_64", "linux");
+            assert_eq!(function.body_hash, body_hash);
+            assert_eq!(function.impl_hash, impl_hash);
+            let old = function.to_row().unwrap();
+            let old_bytes = encode_unified_function_row(impl_hash, &old).unwrap();
+            function.named_text = Some(named);
+            let row = function.to_row().unwrap();
+            let bytes = encode_unified_function_row(impl_hash, &row).unwrap();
+            let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+            assert!(record.canonical_body.is_none());
+            assert_eq!(decode_unified_function_row(&bytes).unwrap(), (impl_hash.into(), row));
+            assert_eq!(decode_unified_function_row(&old_bytes).unwrap(), (impl_hash.into(), old));
+
+            let mut wrong = record.clone();
+            wrong.canonical_text.as_mut().unwrap().text = Some(format!("{{ builtin::syscall(5, {args}) }}"));
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+
+            let mut wrong = record;
+            wrong.canonical_text.as_mut().unwrap().text = Some(
+                format!("{{ builtin::syscall({number}, {args}); builtin::trap() }}"),
+            );
             assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
         }
     }

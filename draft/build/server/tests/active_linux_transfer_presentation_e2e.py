@@ -70,7 +70,7 @@ def main():
     assert old["archive_files"]["functions.dump"] != new["archive_files"]["functions.dump"]
     implementations = []
     for name in ("read", "write"):
-        implementation = named["named_transfer_records"][name]["implementation_hash"]
+        implementation = named["syscall_implementations"][name]["implementation_hash"]
         assert all(receipt["syscall_implementations"][name]["implementation_hash"] == implementation
                    for receipt in (archived, named))
         implementations.append(implementation)

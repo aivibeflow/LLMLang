@@ -2077,7 +2077,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
-        if self.is_ordinary_byte_transfer() {
+        if self.is_ordinary_scoped_syscall() {
             return Ok(serde_json::to_value(ordinary_syscall::wire_body(self)?)?);
         }
         if ordinary_validator::recognizes(self) {
@@ -2215,9 +2215,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
-        if self.is_ordinary_byte_transfer() {
+        if self.is_ordinary_scoped_syscall() {
             if self.scalar_signature.as_deref() != Some(crate::function_signature_text(&signature.typed)?.as_str()) {
-                return Err(invalid("named ordinary byte transfer disagrees with its exact signature"));
+                return Err(invalid("named ordinary syscall disagrees with its exact signature"));
             }
             return Ok(());
         }

@@ -156,30 +156,33 @@ def author_syscalls(client, builtin, review, seek_review):
     return publish(client, staged), identities
 
 
-def check_named_transfers(client, implementations):
-    """Check decoded named text and the original seven-word ordinary call."""
+def check_named_syscalls(client, implementations):
+    """Check decoded named text and the original seven-word ordinary calls."""
     functions = client.call("inspect_spg", {"package_name": "syscalls", "mode": "raw"})["tables"]["functions"]
     checked = {}
-    for name, role in (("read", "exclusive"), ("write", "shared")):
+    transfers = {"read": "exclusive", "write": "shared"}
+    for name, (number, args) in (OPERANDS | {"lseek": (8, "fd, offset, whence")}).items():
         implementation = implementations[name]["implementation_hash"]
-        number, args = OPERANDS[name]
         row = functions[implementation]
         source = f"{{ builtin::syscall({number}, {args}) }}"
         require(row.get("canonicalTextVersion") == 1 and row.get("canonicalBody") == source,
-                f"{name}: expected the exact versioned named transfer text")
+                f"{name}: expected the exact versioned named syscall text")
         semantic = row["semanticBody"]
         statement, = semantic["body"]["statements"]
         call = statement["value"]
+        parameter_count = len(args.split(", "))
         words = [{"kind": "integer", "ty": "usize", "value": str(number)},
-                 *({"kind": "binding", "id": index} for index in range(3)),
-                 *({"kind": "integer", "ty": "usize", "value": "0"} for _ in range(3))]
+                 *({"kind": "binding", "id": index} for index in range(parameter_count)),
+                 *({"kind": "integer", "ty": "usize", "value": "0"} for _ in range(6 - parameter_count))]
         require(statement["kind"] == "return" and call["kind"] == "package_call"
-                and call["arguments"] == words and row["adapterReference"] == call["reference"]
-                and call["signature"]["abi_operands"][2] == {
-                    "kind": "buffer_address", "extent_operand": 3, "role": role,
-                }, f"{name}: named transfer changed the ordinary call")
+                and call["arguments"] == words and row["adapterReference"] == call["reference"],
+                f"{name}: named syscall changed the ordinary call")
+        if name in transfers:
+            require(call["signature"]["abi_operands"][2] == {
+                "kind": "buffer_address", "extent_operand": 3, "role": transfers[name],
+            }, f"{name}: named transfer changed the buffer role and count")
         require(row["bodyHash"] == digest("llmlang-semantic-ast/v1", semantic),
-                f"{name}: named transfer changed the body identity")
+                f"{name}: named syscall changed the body identity")
         checked[name] = {"implementation_hash": implementation, "body_hash": row["bodyHash"]}
     return checked
 
@@ -425,7 +428,7 @@ def author(server, state, store, archives, review, seek_review, *, include_file_
         stdlib = author_stdio(client, syscalls, review)
         publications = {}
         result = {"publications": publications, "syscall_implementations": implementations}
-        result["named_transfer_records"] = check_named_transfers(client, implementations)
+        result["named_syscall_records"] = check_named_syscalls(client, implementations)
         if include_file_seek:
             stdlib, implementation, query_hash = author_file_seek(client, seek_review)
             require(stdlib["imports"] == {"syscalls:native_package": syscalls["version_hash"]},
@@ -471,8 +474,8 @@ def replay(server, state, store, paths, receipt):
             require(all(restored[key] == publication[key] for key in ("version_hash", "imports")),
                     f"{name}: cold import changed publication inputs")
             if name == "syscalls":
-                require(check_named_transfers(client, receipt["syscall_implementations"])
-                        == receipt["named_transfer_records"], "cold named transfer records changed")
+                require(check_named_syscalls(client, receipt["syscall_implementations"])
+                        == receipt["named_syscall_records"], "cold named syscall records changed")
             for level, recorded in publication["build_inputs"].items():
                 built = build(client, publication, level == "O3", recorded)
                 require(built["build_inputs"] == recorded, f"{name}: cold {level} receipt changed")

@@ -13,6 +13,7 @@ pub mod decimal_text;
 pub mod owned_text;
 pub mod utf8_transfer;
 pub mod syscall_adapter;
+pub mod scoped_syscall;
 pub mod file_acquisition;
 pub(crate) mod file_close;
 pub mod darwin_file_close;

@@ -133,9 +133,9 @@ pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> boo
                     _ => text.byte_copy_body().is_ok_and(|body| body.is_some()),
                 })
         });
-    let named_transfer = candidate["named_text"]["adapter_reference"].is_object()
+    let named_syscall = candidate["named_text"]["adapter_reference"].is_object()
         && candidate["named_text"]["scalar_signature"].is_string();
-    if !(primitive || store || named_byte || named_transfer) {
+    if !(primitive || store || named_byte || named_syscall) {
         return false;
     }
     let mut ast_row = candidate.clone();
