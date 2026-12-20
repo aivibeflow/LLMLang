@@ -4,11 +4,6 @@
     "Pure": "73dc4a27653c1ead6f4f9b42b073f32129a59131644b637f8a594d16f00f0ea1"
   },
   "isabelle_reported_plan": [
-    "AInvs",
-    "ASpec",
-    "Basics",
-    "Eisbach_Tools",
-    "ExecSpec",
     "FOL",
     "HOL",
     "HOL-Algebra",
@@ -20,16 +15,13 @@
     "HOL-Eisbach",
     "HOL-Library",
     "HOL-Real_Asymp",
-    "Lib",
-    "ML_Utils",
-    "Monads",
     "Pure",
     "Tools",
     "Word_Lib"
   ],
   "launcher_exit": null,
   "raw_sha256": {
-    "replay.log": "912a631a1792631c5753dc7a36ede65db5d13d75c52ce17992f75a3f90aab008",
+    "replay.log": "0ea95719d6370ac253f55fea090e50320356d3f21fc65b4e6badfcee0c03770c",
     "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
     "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
     "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
@@ -39,18 +31,15 @@
   "regression": {
     "AInvs": {
       "junit": null,
-      "live": null,
-      "started": true
+      "live": null
     },
     "ASpec": {
       "junit": null,
-      "live": "passed",
-      "started": true
+      "live": null
     },
     "ASpec-files": {
       "junit": null,
-      "live": "passed",
-      "started": true
+      "live": null
     },
     "BaseRefine": {
       "junit": null,
@@ -82,7 +71,7 @@
     },
     "Lib": {
       "junit": null,
-      "live": "passed",
+      "live": null,
       "started": true
     },
     "Refine": {
@@ -95,8 +84,7 @@
     },
     "haskell-translator": {
       "junit": null,
-      "live": "passed",
-      "started": true
+      "live": null
     },
     "isabelle": {
       "junit": null,
@@ -105,8 +93,7 @@
     },
     "kernel-config": {
       "junit": null,
-      "live": "passed",
-      "started": true
+      "live": null
     }
   },
   "regression_commands": {
@@ -263,21 +250,11 @@
     }
   },
   "regression_completion_order": [
-    "isabelle",
-    "Lib",
-    "kernel-config",
-    "haskell-translator",
-    "ASpec-files",
-    "ASpec"
+    "isabelle"
   ],
   "regression_execution_order": [
     "isabelle",
-    "Lib",
-    "kernel-config",
-    "haskell-translator",
-    "ASpec-files",
-    "ASpec",
-    "AInvs"
+    "Lib"
   ],
   "selector_order": [
     "isabelle",
@@ -300,73 +277,16 @@
   "sessions": {
     "AInvs": {
       "build_finishes": [],
-      "build_starts": [
-        1202
-      ],
-      "completed_theories": [
-        "AInvs.ArchBCorres_AI",
-        "AInvs.ArchCrunchSetup_AI",
-        "AInvs.ArchLevityCatch_AI",
-        "AInvs.BCorres_AI",
-        "AInvs.Include_AI",
-        "AInvs.InvariantsPre_AI",
-        "AInvs.LevityCatch_AI",
-        "AInvs.Rights_AI",
-        "AInvs.TcbFlags_AI"
-      ],
-      "disposition": "started without observed finish",
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "ASpec": {
-      "build_finishes": [
-        1144
-      ],
-      "build_starts": [
-        919
-      ],
-      "completed_theories": [
-        "ASpec.ArchCSpace_A",
-        "ASpec.ArchDecode_A",
-        "ASpec.ArchFault_A",
-        "ASpec.ArchInterrupt_A",
-        "ASpec.ArchInvocation_A",
-        "ASpec.ArchIpcCancel_A",
-        "ASpec.ArchRetype_A",
-        "ASpec.ArchTcb_A",
-        "ASpec.ArchVMAttributes_A",
-        "ASpec.ArchVSpaceAcc_A",
-        "ASpec.ArchVSpace_A",
-        "ASpec.Arch_A",
-        "ASpec.Arch_Structs_A",
-        "ASpec.CSpaceAcc_A",
-        "ASpec.CSpace_A",
-        "ASpec.CapRights_A",
-        "ASpec.Decode_A",
-        "ASpec.Deterministic_A",
-        "ASpec.ExceptionTypes_A",
-        "ASpec.Exceptions_A",
-        "ASpec.FPU_A",
-        "ASpec.Glossary_Doc",
-        "ASpec.Hypervisor_A",
-        "ASpec.Init_A",
-        "ASpec.Interrupt_A",
-        "ASpec.Intro_Doc",
-        "ASpec.InvocationLabels_A",
-        "ASpec.Invocations_A",
-        "ASpec.IpcCancel_A",
-        "ASpec.Ipc_A",
-        "ASpec.KHeap_A",
-        "ASpec.Machine_A",
-        "ASpec.MiscMachine_A",
-        "ASpec.Retype_A",
-        "ASpec.Schedule_A",
-        "ASpec.Structures_A",
-        "ASpec.Syscall_A",
-        "ASpec.TcbAcc_A",
-        "ASpec.Tcb_A",
-        "ASpec.VMRights_A"
-      ],
-      "disposition": "finished session marker",
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "AsmRefine": {
@@ -393,10 +313,8 @@
     "Basics": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "Basics.CLib"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "CBaseRefine": {
@@ -451,43 +369,15 @@
     "Eisbach_Tools": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "Eisbach_Tools.Apply_Debug",
-        "Eisbach_Tools.Apply_Trace",
-        "Eisbach_Tools.Apply_Trace_Cmd",
-        "Eisbach_Tools.Conjuncts",
-        "Eisbach_Tools.Eisbach_Methods",
-        "Eisbach_Tools.Local_Method",
-        "Eisbach_Tools.ProvePart",
-        "Eisbach_Tools.Rule_By_Method",
-        "Eisbach_Tools.Simp_No_Conditional",
-        "Eisbach_Tools.Subgoal_Methods",
-        "Eisbach_Tools.Trace_Schematic_Insts"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "ExecSpec": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "ExecSpec.ArchInvocationLabels_H",
-        "ExecSpec.ArchLabelFuns_H",
-        "ExecSpec.Arch_Kernel_Config_Lemmas",
-        "ExecSpec.Arch_Structs_B",
-        "ExecSpec.Event_H",
-        "ExecSpec.InvocationLabels_H",
-        "ExecSpec.Kernel_Config",
-        "ExecSpec.Kernel_Config_Lemmas",
-        "ExecSpec.MachineExports",
-        "ExecSpec.MachineMonad",
-        "ExecSpec.MachineOps",
-        "ExecSpec.MachineTypes",
-        "ExecSpec.Platform",
-        "ExecSpec.Setup_Locale",
-        "ExecSpec.Structs_B"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "HOL": {
@@ -500,28 +390,15 @@
     "HOL-Eisbach": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "HOL-Eisbach.Eisbach",
-        "HOL-Eisbach.Eisbach_Tools"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "HOL-Library": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "HOL-Library.Cardinality",
-        "HOL-Library.Monad_Syntax",
-        "HOL-Library.Numeral_Type",
-        "HOL-Library.Phantom_Type",
-        "HOL-Library.Prefix_Order",
-        "HOL-Library.Signed_Division",
-        "HOL-Library.Sublist",
-        "HOL-Library.Type_Length",
-        "HOL-Library.Word"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "HOL-Statespace": {
@@ -532,149 +409,24 @@
       "failure_markers": []
     },
     "Lib": {
-      "build_finishes": [
-        463
-      ],
-      "build_starts": [
-        210
-      ],
-      "completed_theories": [
-        "Lib.AddUpdSimps",
-        "Lib.BCorres_UL",
-        "Lib.Bisim_UL",
-        "Lib.Clear_Named_Theorems",
-        "Lib.CorresK_Method",
-        "Lib.CorresWhile",
-        "Lib.Corres_Adjust_Preconds",
-        "Lib.Corres_Cases",
-        "Lib.Corres_Method",
-        "Lib.Corres_UL",
-        "Lib.Crunch",
-        "Lib.Crunch_Instances_NonDet",
-        "Lib.Crunch_Instances_Trace",
-        "Lib.CutMon",
-        "Lib.DataMap",
-        "Lib.Defs",
-        "Lib.DetWPLib",
-        "Lib.Distinct_Cmd",
-        "Lib.EquivValid",
-        "Lib.Eval_Bool",
-        "Lib.ExtraCorres",
-        "Lib.Extract_Conjunct",
-        "Lib.FP_Eval",
-        "Lib.FastMap",
-        "Lib.Find_Names",
-        "Lib.GenericLib",
-        "Lib.GenericTag",
-        "Lib.Guess_ExI",
-        "Lib.HaskellLemmaBucket",
-        "Lib.HaskellLib_H",
-        "Lib.Heap_List",
-        "Lib.Injection_Handler",
-        "Lib.Insulin",
-        "Lib.LemmaBucket",
-        "Lib.LexordList",
-        "Lib.Lib",
-        "Lib.ListLibLemmas",
-        "Lib.List_Lib",
-        "Lib.Locale_Abbrev",
-        "Lib.ML_Goal",
-        "Lib.ML_Goal_Test",
-        "Lib.Match_Abbreviation",
-        "Lib.Monad_Commute",
-        "Lib.Monad_Lists",
-        "Lib.MonadicRewrite",
-        "Lib.More_Numeral_Type",
-        "Lib.NICTATools",
-        "Lib.Named_Eta",
-        "Lib.NonDetMonadLemmaBucket",
-        "Lib.None_Top_Bot",
-        "Lib.Oblivious",
-        "Lib.Qualify",
-        "Lib.RCorres",
-        "Lib.RangeMap",
-        "Lib.Repeat_Attribute",
-        "Lib.Requalify",
-        "Lib.Rules_Tac",
-        "Lib.ShowTypes",
-        "Lib.SimpStrategy",
-        "Lib.Simulation",
-        "Lib.Solves_Tac",
-        "Lib.Sorted_Addrs",
-        "Lib.SpecValid_R",
-        "Lib.SplitRule",
-        "Lib.StateMonad",
-        "Lib.SubMonadLib",
-        "Lib.Time_Methods_Cmd",
-        "Lib.Try_Attribute",
-        "Lib.Value_Abbreviation",
-        "Lib.Value_Type"
-      ],
-      "disposition": "finished session marker",
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "ML_Utils": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "ML_Utils.MkTermAntiquote",
-        "ML_Utils.TermPatternAntiquote"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "Monads": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [
-        "Monads.Datatype_Schematic",
-        "Monads.Eisbach_WP",
-        "Monads.Fun_Pred_Syntax",
-        "Monads.Less_Monad_Syntax",
-        "Monads.Monad_Lib",
-        "Monads.Nondet_Det",
-        "Monads.Nondet_Empty_Fail",
-        "Monads.Nondet_In_Monad",
-        "Monads.Nondet_Lemmas",
-        "Monads.Nondet_Monad",
-        "Monads.Nondet_MonadEq",
-        "Monads.Nondet_MonadEq_Lemmas",
-        "Monads.Nondet_Monad_Equations",
-        "Monads.Nondet_More_VCG",
-        "Monads.Nondet_No_Fail",
-        "Monads.Nondet_No_Throw",
-        "Monads.Nondet_Reader_Option",
-        "Monads.Nondet_Sat",
-        "Monads.Nondet_Strengthen_Setup",
-        "Monads.Nondet_Total",
-        "Monads.Nondet_VCG",
-        "Monads.Nondet_While_Loop_Rules",
-        "Monads.Nondet_While_Loop_Rules_Completeness",
-        "Monads.Reader_Option_Monad",
-        "Monads.Reader_Option_VCG",
-        "Monads.Strengthen",
-        "Monads.Trace_Empty_Fail",
-        "Monads.Trace_In_Monad",
-        "Monads.Trace_Lemmas",
-        "Monads.Trace_Monad",
-        "Monads.Trace_Monad_Equations",
-        "Monads.Trace_More_RG",
-        "Monads.Trace_More_VCG",
-        "Monads.Trace_No_Fail",
-        "Monads.Trace_No_Trace",
-        "Monads.Trace_Prefix_Closed",
-        "Monads.Trace_RG",
-        "Monads.Trace_VCG",
-        "Monads.WP",
-        "Monads.WPBang",
-        "Monads.WPC",
-        "Monads.WPEx",
-        "Monads.WPFix",
-        "Monads.WPI",
-        "Monads.WPSimp",
-        "Monads.WP_Pre"
-      ],
-      "disposition": "theories processed through another session",
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     },
     "Refine": {
@@ -692,72 +444,10 @@
       "failure_markers": []
     },
     "Word_Lib": {
-      "build_finishes": [
-        174
-      ],
-      "build_starts": [
-        38
-      ],
-      "completed_theories": [
-        "Word_Lib.Aligned",
-        "Word_Lib.Bin_sign",
-        "Word_Lib.Bit_Comprehension",
-        "Word_Lib.Bit_Comprehension_Int",
-        "Word_Lib.Bit_Shifts_Infix_Syntax",
-        "Word_Lib.Bitwise",
-        "Word_Lib.Bitwise_Signed",
-        "Word_Lib.Boolean_Inequalities",
-        "Word_Lib.Distinct_Prop",
-        "Word_Lib.Enumeration",
-        "Word_Lib.Enumeration_Word",
-        "Word_Lib.Even_More_List",
-        "Word_Lib.Examples",
-        "Word_Lib.Generic_set_bit",
-        "Word_Lib.Guide",
-        "Word_Lib.Hex_Words",
-        "Word_Lib.Least_significant_bit",
-        "Word_Lib.Legacy_Aliases",
-        "Word_Lib.Machine_Word_32",
-        "Word_Lib.Machine_Word_32_Basics",
-        "Word_Lib.Machine_Word_64",
-        "Word_Lib.Machine_Word_64_Basics",
-        "Word_Lib.Many_More",
-        "Word_Lib.More_Arithmetic",
-        "Word_Lib.More_Bit_Ring",
-        "Word_Lib.More_Divides",
-        "Word_Lib.More_Int",
-        "Word_Lib.More_Misc",
-        "Word_Lib.More_Sublist",
-        "Word_Lib.More_Word",
-        "Word_Lib.More_Word_Operations",
-        "Word_Lib.Most_significant_bit",
-        "Word_Lib.Next_and_Prev",
-        "Word_Lib.Norm_Words",
-        "Word_Lib.Reversed_Bit_Lists",
-        "Word_Lib.Rsplit",
-        "Word_Lib.Sgn_Abs",
-        "Word_Lib.Signed_Division_Word",
-        "Word_Lib.Signed_Words",
-        "Word_Lib.Singleton_Bit_Shifts",
-        "Word_Lib.Strict_part_mono",
-        "Word_Lib.Syntax_Bundles",
-        "Word_Lib.Type_Syntax",
-        "Word_Lib.Typedef_Morphisms",
-        "Word_Lib.WordSetup",
-        "Word_Lib.Word_16",
-        "Word_Lib.Word_32",
-        "Word_Lib.Word_64",
-        "Word_Lib.Word_8",
-        "Word_Lib.Word_EqI",
-        "Word_Lib.Word_Lemmas",
-        "Word_Lib.Word_Lemmas_64_Internal",
-        "Word_Lib.Word_Lemmas_Internal",
-        "Word_Lib.Word_Lemmas_Prefix",
-        "Word_Lib.Word_Lib_Sumo",
-        "Word_Lib.Word_Names",
-        "Word_Lib.Word_Syntax"
-      ],
-      "disposition": "finished session marker",
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
       "failure_markers": []
     }
   },

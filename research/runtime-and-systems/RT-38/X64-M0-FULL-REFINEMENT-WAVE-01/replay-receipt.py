@@ -96,7 +96,7 @@ def regression_observations(order, log, junit_text):
                 assert (live[name] == "passed") == (final[name]["status"] == "passed"), name
         assert list(final) == order
     rows = {name: {"live": live.get(name), "junit": final.get(name)} for name in order}
-    return rows, list(live)
+    return rows, [name for name in live if live[name] != "SKIPPED"]
 
 def recompute(path):
     def read(name):

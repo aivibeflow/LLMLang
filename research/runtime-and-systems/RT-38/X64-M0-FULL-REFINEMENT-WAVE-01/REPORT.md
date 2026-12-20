@@ -60,3 +60,24 @@ is available at this checkpoint. The next measurement is the verdict
 of the strict upstream launcher and its selected sessions. If the
 launcher succeeds, inspect the exact top-level theorem objects in
 the replay heaps.
+
+## First attempt stopped at the memory limit
+
+The two-thread attempt finished six of the 16 regression steps.
+`AInvs` ran for 480 seconds before the 16 GiB cgroup killed its
+Poly/ML process. Make reported error 137 and the fail-fast launcher
+exited 1. The cgroup recorded one OOM event and one OOM kill.
+JUnit records `AInvs` as failed and the nine remaining tests as
+cancelled or blocked by failed dependencies. The `AInvs` theory
+milestones are partial processing evidence. No AInvs heap was
+produced. [First attempt receipt](attempt-01/receipt.json) ·
+[Raw proof log](attempt-01/replay.log) · [JUnit](attempt-01/junit.xml) ·
+[Memory events](attempt-01/memory-events-after.txt)
+
+A retry is running under the same overall wall-time budget and on
+the same pinned sources and strict proof options. It uses one
+Isabelle thread, serial proof scheduling, and a 2 GiB Java heap.
+Only the Word_Lib and ASpec heaps built in the first attempt are
+available for reuse. Both match the recorded digests.
+[Retry settings](retry-effective-options.log) ·
+[Heap readback](retry-inherited-heaps.log) · [Retry launcher](run-retry.sh)
