@@ -14,6 +14,11 @@
 **Updated:** YYYY-MM-DD  
 **Normative boundary:** Exploratory only; no `draft/` rule accepted
 
+**Protocol and inputs** — Full published commit SHA, files and frozen
+controls. Record the independent check of publication before observation.
+Identify amendments, failed runs and which trials were repeated. Distinguish
+unverifiable chronology from a verified prospective trial.
+
 ## Problem and hypotheses
 
 State the answerable question and scope. H1/H2: falsifiable claims, not conclusions.
@@ -33,6 +38,19 @@ Recompute every summary from the archived data. Check values, units,
 denominators, sign and range against the prose and chart. Record the exact
 revision used for historical reproduction separately from the revisions
 reviewed for current applicability.
+
+For live comparisons record each matched task, model and tokenizer identity,
+budget, reachable positive control and raw response, including failed or
+excluded attempts. Separate development and held-out data. Link the frozen
+selection and independently recompute its identity. Report uncertainty by
+independent task, all retries and total costs in the observed units.
+Keep unmeasured costs explicit. Distinguish automated review from documented
+human observations.
+
+Identify the independent evaluator and its shared dependencies. Link the
+raw inputs and demonstrate detection of changed verdicts, omitted or
+duplicated rows and incorrect subject bindings. Give the exact clean-checkout
+reproduction command and next test for every unresolved criterion.
 
 ## Prior art and alternatives
 

@@ -17,33 +17,60 @@ stage only your files and fetch again before publishing. Integrate concurrent
 changes and rerun the affected checks. Never force-push or discard someone
 else's work. Keep updates local to your study.
 
+Do not create plan snapshots, replay old checklists or audit the history of
+checkbox counts. Work on the scientific question. Review the live registry
+for lost criteria and keep experimental inputs reproducible independently
+of the evolving plan, registry, indexes and branch history.
+
 1. Give each study a stable ID, a question, scope, independently checkable
    completion criteria and a falsifying outcome **before** measuring it.
    Preserve these when moving or splitting a task. Keep the original ID and
    explicitly track any remaining obligation. Reuse a parent study for a
    follow-up only when its criteria cover the new question.
+   Publish the protocol, fixtures, budgets, controls and decision rule in a
+   separate, reachable commit before collecting observations. Record its full
+   SHA and input paths. Verify it on the shared branch. Preserve the commit
+   when integrating parallel work. A local-only SHA or a protocol first
+   published with results cannot establish prior registration. Disclose any
+   protocol change and repeat the affected cases after publishing it.
 2. For each criterion record the result, exact supporting report or section,
    input versions, independent check and remaining limitations. Separate
    observations, negative findings, unavailable evidence and decisions.
    A passing parser, mock, emulator, finite proof or historical replay only
    covers the tested scope. Keep missing integration, live evaluation or
    broader coverage visible as open work with a concrete next test.
+   Freeze a selection on development data before any held-out evaluation.
+   Keep held-out answers outside the producer context. Prove one accepted
+   control fits each actual prompt, grammar, token and time budget. Account
+   for malformed responses, refusals, missing attempts and retries. Compare
+   matched cases with paired uncertainty at the independent task level.
+   State denominators, total cost including failures and unavailable units.
+   Attribute human observations only to documented human participation.
 3. Recompute numerical claims from raw evidence, including denominators,
    direction, units and extrema. Check prose, tables and figures against the
    same data. Pin all inputs of historical replays. Check current applicability
    separately after changes to the architecture, source or assumptions.
+   Recompute verdicts from raw attempts using a separate oracle. Bind the
+   actual request, response, revision, inputs and tool result. Check the
+   exact roster and order where relevant. Test omission, duplicate, stale
+   and wrong-subject evidence as well as a changed verdict with identical
+   inputs. Comparing two copies of a producer summary cannot establish
+   correctness. Exercise the documented command in a clean checkout.
 4. Publish the report in its research direction. Link it from the study,
    the research index and [RESEARCH.md](RESEARCH.md). Keep the machine-readable
    study record, checklist and report synchronized. Preserve evidence for
    partial results. Leave the checkbox open while any required check remains.
    A negative answer can complete a question if the planned test was performed.
+   Reopen unsupported criteria, retaining prior reports and specifying the
+   smallest discriminating rerun. Record the independent check, evidence
+   and remaining limits in the report when changing a criterion to met.
+   Never close a criterion solely by relabeling intermediate results.
 5. Run `python3 -B tools/check_research_registry.py --write-index` after
    updating the JSON. Keep manual text outside the generated block. Stage
    new reports and run `python3 -B tools/check_research_registry.py --base
    "$(git rev-parse origin/main)"` against the PR base. After integrating
    parallel changes, regenerate from both sets of records. Run the study's
-   own reproduction and
-   applicable repository checks. Describe blocked checks and what remains.
+   own reproduction and applicable repository checks. Describe blocked checks and what remains.
    Review the evidence behind each verdict separately from document structure.
    Count checklist rows only as tracking data. Report work added, reopened
    and completed separately, including the scope and revision of any totals.
