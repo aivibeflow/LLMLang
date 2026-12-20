@@ -6,8 +6,8 @@ from dataclasses import asdict, dataclass
 import os
 import re
 
-AMENDMENT = "f342682f6afb8a8f84a28a97fc9e5b262611ce33"
-CAPS = {"entries": 1024, "pids": 256, "edges": 16, "candidates": 16, "elapsed_ns": 4_000_000}
+AMENDMENT = "47367616e4207f134737f23616bcd06d8aefc708"
+CAPS = {"entries": 1024, "pids": 768, "edges": 16, "candidates": 16, "elapsed_ns": 12_000_000}
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW
 RSS = re.compile(rb"^VmRSS:[ \t]+(\d+) kB$", re.MULTILINE)
 
@@ -35,7 +35,20 @@ def read_at(directory, name, count=-1):
 
 
 def identity_at(directory, expected_pid):
-    row = read_at(directory, "stat", 4096)
+    return parse_identity(read_at(directory, "stat", 4096), expected_pid)
+
+
+def index_identity(directory, name):
+    # This stat-only lookup proposes an identity. Observation opens and
+    # retains the candidate and every ancestor individually.
+    fd = os.open(name + "/stat", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=directory)
+    try:
+        return parse_identity(os.read(fd, 4096), int(name))
+    finally:
+        os.close(fd)
+
+
+def parse_identity(row, expected_pid):
     beginning = row.index(b" (")
     end = row.rindex(b") ")
     pid = int(row[:beginning])
@@ -117,8 +130,7 @@ class Discovery:
                     reason = "duplicate_pid"
                     break
                 try:
-                    with open_directory(entry.name, self.directory) as directory:
-                        index[pid] = identity_at(directory, pid)
+                    index[pid] = index_identity(self.directory, entry.name)
                 except (OSError, ValueError):
                     counts["unreadable_stat"] += 1
         if self.clock() >= deadline and reason is None:

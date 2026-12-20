@@ -8,8 +8,14 @@ import json
 from pathlib import Path
 
 PROTOCOL = "d8022779e8649387e1790dddb062dd1e2df56d93"
-AMENDMENT = "f342682f6afb8a8f84a28a97fc9e5b262611ce33"
-CAPS = {"entries": 1024, "pids": 256, "edges": 16, "candidates": 16, "elapsed_ns": 4_000_000}
+FIRST_DISCOVERY_AMENDMENT = "f342682f6afb8a8f84a28a97fc9e5b262611ce33"
+AMENDMENT = "47367616e4207f134737f23616bcd06d8aefc708"
+CAPS = {"entries": 1024, "pids": 768, "edges": 16, "candidates": 16, "elapsed_ns": 12_000_000}
+CAPS_BY_REVISION = {
+    FIRST_DISCOVERY_AMENDMENT: {"entries": 1024, "pids": 256, "edges": 16,
+                                "candidates": 16, "elapsed_ns": 4_000_000},
+    AMENDMENT: CAPS,
+}
 ENUMERATION_STOPS = {"entry_limit", "pid_limit", "duplicate_pid", "enumeration_time",
                      "namespace_unreadable", "root_mismatch"}
 OMISSIONS = {"unreadable_stat", "missing_ancestor", "cycle", "depth_limit", "root_mismatch",
@@ -120,10 +126,13 @@ def reading_identity(record, root, run):
 
 
 def valid_discovery_mode(mode):
-    return mode == {"mode": "proc-stat", "revision": AMENDMENT, "caps": CAPS}
+    revision = mode.get("revision")
+    return revision in CAPS_BY_REVISION and mode == {
+        "mode": "proc-stat", "revision": revision, "caps": CAPS_BY_REVISION[revision],
+    }
 
 
-def check_sweep(sweep, prior_end, finished):
+def check_sweep(sweep, prior_end, finished, limits=CAPS):
     exact_keys = {"kind", "start_ns", "end_ns", "entries", "pids", "indexed", "candidates",
                   "reads", "limited", "omissions"}
     require(sweep.keys() == exact_keys, "unexpected discovery sweep fields")
@@ -134,8 +143,8 @@ def check_sweep(sweep, prior_end, finished):
         integer(sweep[name], "sweep " + name)
         for name in ("entries", "pids", "indexed", "candidates", "reads")
     )
-    require(0 <= reads <= candidates <= indexed <= pids <= entries <= CAPS["entries"] and
-            pids <= CAPS["pids"] and candidates <= CAPS["candidates"], "discovery caps exceeded")
+    require(0 <= reads <= candidates <= indexed <= pids <= entries <= limits["entries"] and
+            pids <= limits["pids"] and candidates <= limits["candidates"], "discovery caps exceeded")
     limited = sweep["limited"]
     require(limited is None or limited in ENUMERATION_STOPS | {"candidate_time", "candidate_limit"},
             "unknown discovery limit")
@@ -143,7 +152,7 @@ def check_sweep(sweep, prior_end, finished):
         require(not candidates and not reads, "samples from incomplete process enumeration")
     if limited in {"pid_limit", "entry_limit", "candidate_limit"}:
         counter = {"pid_limit": "pids", "entry_limit": "entries", "candidate_limit": "candidates"}[limited]
-        require(sweep[counter] == CAPS[counter], "inconsistent discovery cap report")
+        require(sweep[counter] == limits[counter], "inconsistent discovery cap report")
     require(sweep["omissions"].keys() <= OMISSIONS, "unknown or identifying discovery omission")
     require(all(integer(value, "omission count") > 0 for value in sweep["omissions"].values()),
             "empty omission count")
@@ -152,14 +161,14 @@ def check_sweep(sweep, prior_end, finished):
     return end
 
 
-def check_discovery_read(record, root, sweep, role):
+def check_discovery_read(record, root, sweep, role, limits=CAPS):
     evidence = record["discovery"]
     require(evidence.keys() == {"sweep_start_ns", "before", "after"}, "invalid discovery evidence fields")
     require(evidence["sweep_start_ns"] == sweep["start_ns"], "sample bound to a different sweep")
     require(all(record[key] == role[key] for key in ("role", "role_match", "exe")),
             "wrong role attached to discovery reading")
     chain = [process(record["process"]), *[process(item) for item in record["ancestry"]]]
-    require(2 <= len(chain) <= CAPS["edges"] + 1 and chain[-1] == root,
+    require(2 <= len(chain) <= limits["edges"] + 1 and chain[-1] == root,
             "discovery chain has wrong depth or root identity")
     require(len(set(item[0] for item in chain)) == len(chain), "discovery chain contains a cycle")
     require(all(child[1] == parent[0] for child, parent in zip(chain, chain[1:])),
@@ -174,7 +183,7 @@ def check_discovery_read(record, root, sweep, role):
         integer(phase["end_ns"], "phase end")
     before, after = evidence["before"], evidence["after"]
     start = sweep["start_ns"]
-    end = min(sweep["end_ns"], start + CAPS["elapsed_ns"])
+    end = min(sweep["end_ns"], start + limits["elapsed_ns"])
     require(start <= before["start_ns"] <= before["end_ns"] <= record["before_ns"]
             <= record["after_ns"] <= after["start_ns"] <= after["end_ns"] <= end,
             "discovery read did not complete inside its sweep")
@@ -222,7 +231,7 @@ def recompute(markers, records, roster):
             require(mode is not None, "fallback data in historical observation")
             if sweep:
                 require(sweep_reads == sweep["reads"], "discovery sweep reading count differs")
-            check_sweep(record, sweep["end_ns"] if sweep else 0, finished)
+            check_sweep(record, sweep["end_ns"] if sweep else 0, finished, mode["caps"])
             sweep = record
             sweep_reads = 0
             discovery_counts["sweeps"] += 1
@@ -254,7 +263,7 @@ def recompute(markers, records, roster):
             require("discovery" not in record, "unexpected discovery evidence")
         else:
             require(sweep is not None, "helper reading without a discovery sweep")
-            check_discovery_read(record, root, sweep, configured_role(record, run["tools"]))
+            check_discovery_read(record, root, sweep, configured_role(record, run["tools"]), mode["caps"])
             sweep_reads += 1
         before, after = record["before_ns"], record["after_ns"]
         require(last_read <= before <= after <= finished, "unordered brackets")
@@ -296,19 +305,19 @@ def recompute(markers, records, roster):
     return result
 
 
-def check_discovery_caps(data):
+def check_discovery_caps(data, limits=CAPS):
     require(data.keys() == {"namespace_limit", "inaccessible_ancestor"}, "missing discovery cap controls")
     limit, missing = data["namespace_limit"], data["inaccessible_ancestor"]
     for sweep in (limit, missing):
-        check_sweep(sweep, 0, sweep["end_ns"])
+        check_sweep(sweep, 0, sweep["end_ns"], limits)
         require(not sweep["reads"] and not sweep["candidates"], "bounded control attributed a helper")
-    require(limit["limited"] == "pid_limit" and limit["pids"] == CAPS["pids"],
+    require(limit["limited"] == "pid_limit" and limit["pids"] == limits["pids"],
             "namespace limit control did not reach registered cap")
     require(missing["limited"] is None and missing["omissions"].get("unreadable_stat") == 1 and
             missing["omissions"].get("missing_ancestor"), "missing ancestor control did not fail closed")
 
 
-def discovery_negative_claims(reading, root, sweep, role, markers):
+def discovery_negative_claims(reading, root, sweep, role, markers, limits=CAPS):
     def chain(before, node, field, value):
         mutation = deepcopy(reading)
         edited = mutation["discovery"][before]["chain"]
@@ -334,7 +343,7 @@ def discovery_negative_claims(reading, root, sweep, role, markers):
     }
     for name, mutation in mutations.items():
         try:
-            check_discovery_read(mutation, root, sweep, role)
+            check_discovery_read(mutation, root, sweep, role, limits)
             validate_claim(mutation, crossing_markers if name == "crossing_bracket" else markers,
                            "discovery_control")
         except ValueError:
@@ -372,7 +381,8 @@ def check_discovery_controls(data):
     root, middle, leaf = (process(data[key]) for key in ("root", "middle", "leaf"))
     require(len({root[0], middle[0], leaf[0]}) == 3 and leaf[1] == middle[0] and middle[1] == root[0],
             "discovery control did not use the declared two-edge chain")
-    check_discovery_caps(data["synthetic_caps"])
+    limits = data["caps"]
+    check_discovery_caps(data["synthetic_caps"], limits)
     role = data["role"]
     require(role.keys() == {"role", "role_match", "exe"} and
             role["role"] == "control-helper" and role["role_match"] == "executable" and
@@ -398,10 +408,10 @@ def check_discovery_controls(data):
                 delta = deadline - previous_deadline
                 require(delta > 0 and delta % 10_000_000 == 0, "wrong control discovery deadline spacing")
             previous_deadline = deadline
-            prior_end = check_sweep(sweep, prior_end, latest)
+            prior_end = check_sweep(sweep, prior_end, latest, limits)
             require(len(readings) == sweep["reads"], "control sweep reading count")
             for reading in readings:
-                check_discovery_read(reading, root, sweep, role)
+                check_discovery_read(reading, root, sweep, role, limits)
                 require(process(reading["process"]) == leaf and
                         [process(ancestor) for ancestor in reading["ancestry"]] == [middle, root],
                         "control discovered a process other than the exact helper")
@@ -424,7 +434,7 @@ def check_discovery_controls(data):
 
     base_reading, _ = helper_phase("baseline", start, touch)
     held_reading, held_sweep = helper_phase("held", touch, release)
-    negative_claims = discovery_negative_claims(held_reading, root, held_sweep, role, marker)
+    negative_claims = discovery_negative_claims(held_reading, root, held_sweep, role, marker, limits)
     baseline = base_reading["rss_kib"]
     helper_growth = held_reading["rss_kib"] - baseline
     parent_growth = parent("parent_held", touch, release) - parent("parent_baseline", start, touch)
@@ -434,7 +444,7 @@ def check_discovery_controls(data):
             "independent live read outside the held helper")
     require(helper_growth >= 40 * 1024 and parent_growth < 8 * 1024 and
             abs(live_rss - baseline - helper_growth) <= 4 * 1024, "discovered helper isolation failed")
-    return {"mode": "proc-stat", "revision": AMENDMENT, "caps": CAPS,
+    return {"mode": "proc-stat", "revision": data["revision"], "caps": limits,
             "helper_growth_kib": helper_growth, "parent_growth_kib": parent_growth,
             "live_helper_growth_kib": live_rss - baseline, "off_tree_decoy_excluded": True,
             "baseline_sweeps": len(data["baseline"]), "held_sweeps": len(data["held"]),
