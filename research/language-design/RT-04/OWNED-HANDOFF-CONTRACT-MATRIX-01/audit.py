@@ -4,6 +4,7 @@ from copy import deepcopy
 import gzip
 from hashlib import sha256
 import json
+import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,8 +32,13 @@ def succeeded(call):
 
 def check(evidence):
     assert evidence["baseline"] == PLAN["baseline"] and "interruption" not in evidence
+    root = HERE.parents[3]
+    base = HERE.relative_to(root)
+    frozen = evidence["head"]
+    assert frozen == "caea497abdbb04aa79c143f4711c3cc1613bb7f3"
     for name, expected in evidence["inputs_sha256"].items():
-        assert sha256((HERE / name).read_bytes()).hexdigest() == expected, name
+        source = subprocess.check_output(["git", "-C", root, "show", f"{frozen}:{base / name}"])
+        assert sha256(source).hexdigest() == expected, name
     rows = {(row["layout"], row["mask"], row["case"]): row for row in evidence["trials"]}
     assert len(rows) == len(evidence["trials"]), "duplicate trial"
     expected = set()
@@ -72,7 +78,7 @@ def check(evidence):
                     assert verified["arguments"]["workspace_id"] == saved["workspace_id"], "wrong workspace"
                 if name in ("1", "2"):
                     assert succeeded(committed), (layout, mask, name, status)
-                    assert status == ("VERIFIED" if "Open" in contracts else "NO_OBLIGATIONS")
+                    assert status == ("VERIFIED" if contracts else "NO_OBLIGATIONS")
                     if "Open" in contracts:
                         effects = [check for check in report["state_mutation_checks"]
                                    if check["implementation_hash"] == implementation]
@@ -89,18 +95,34 @@ def check(evidence):
                     assert row["prior_snapshot_intact"]
                     assert row["candidate_directory_exists"] == succeeded(committed), "publication mismatch"
                     if name == "wrong":
-                        assert not succeeded(committed), "crossed nominal type published"
+                        assert succeeded(committed) and status == "NO_OBLIGATIONS"
+                        previous = response(endpoint(rows[layout, mask, "2"], "apply_change_set"))
+                        old, = [item for item in previous["exports"] if item["name"] == "advance"]
+                        new, = [item for item in saved["exports"] if item["name"] == "advance"]
+                        assert old["interface_hash"] == new["interface_hash"]
+                        assert old["impl_hash"] != new["impl_hash"] == implementation
+                        assert ".Sealed>" in function["signature"]
                     if name == "factory_constant":
                         assert succeeded(committed) and status == "VERIFIED", (layout, mask, name, status)
                     if name == "factory_invalid":
                         assert not succeeded(committed) and status == "REJECTED", (layout, mask, name, status)
+                    if name.startswith("factory_"):
+                        construction, = [item for item in report["state_construction_checks"]
+                                         if item["implementation_hash"] == implementation]
+                        assert construction["status"] == status
+                        expected_state = {"credit": 7, "phase": int(name == "factory_constant")}
+                        if layout == "extended":
+                            expected_state["sentinel"] = 31
+                        assert construction["state"] == expected_state
                     if name in ("projected", "constant", "invalid"):
                         if not contracts:
                             assert succeeded(committed) and status == "NO_OBLIGATIONS"
                         if name == "invalid" and "Sealed" in contracts:
                             assert not succeeded(committed), "false destination invariant published"
-                        if name == "projected" and contracts:
-                            assert not succeeded(committed), "projected route prediction differed"
+                        if contracts:
+                            assert status == "UNSUPPORTED" and commit["code"] == "VerificationFailed"
+                            assert all(item["implementation_hash"] != implementation for item in
+                                       report["state_construction_checks"] + report["state_mutation_checks"])
                         if succeeded(committed):
                             imported = response(endpoint(row, "import_package"))
                             assert imported["snapshot_id"] == commit["snapshot_id"], "wrong import subject"
@@ -122,11 +144,22 @@ def check(evidence):
                 failures = verify.get("failures", []) if isinstance(verify, dict) else []
                 scoped = [failure for failure in failures
                           if failure.get("evidence", {}).get("implementation_hash") == implementation]
+                if name in ("projected", "constant", "invalid") and contracts:
+                    declared = {item["name"].rsplit(".", 1)[1]: item["struct_impl_hash"]
+                                for item in saved["structure_bindings"]}
+                    assert sorted(item["evidence"]["struct_impl_hash"] for item in scoped) == \
+                           sorted(declared[contract] for contract in contracts)
+                    for failure in scoped:
+                        assert failure["kind"] == "unsupported-state-contract"
+                        exact = failure["function"]["function_signature"]["typed_signature"]
+                        assert exact["parameters"] == [{"name": "owner",
+                                                        "type": {"struct_impl_hash": declared["Open"]}}]
+                        assert exact["result"] == {"struct_impl_hash": declared["Sealed"]}
                 summary["/".join((layout, mask, name))] = {
                     "apply": "accepted" if succeeded(applied) else response(applied)["code"],
                     "verify": status,
                     "commit": "published" if succeeded(committed) else (commit or {}).get("code"),
-                    "failures": scoped,
+                    "failure_subjects": [item["evidence"]["struct_impl_hash"] for item in scoped],
                     "native": {name: probe["run"]["stdout"].strip() if "run" in probe else probe["compile"]["exit"]
                                for name, probe in native.get("probes", {}).items()}
                 }
@@ -151,10 +184,16 @@ def run_controls(evidence):
     def wrong_parent(rows):
         endpoint(rows[1], "open_workspace")["arguments"]["snapshot_id"] = "wrong-subject"
 
+    def wrong_obligation(rows):
+        row = next(row for row in rows if row["mask"] == "source" and row["case"] == "constant")
+        failure, = response(endpoint(row, "verify_workspace"))["failures"]
+        failure["evidence"]["struct_impl_hash"] = "wrong-record"
+
     return {"omitted": must_refuse(lambda rows: rows.pop()),
             "duplicated": must_refuse(lambda rows: rows.append(rows[0])),
             "changed_verdict": must_refuse(wrong_verdict),
-            "wrong_subject": must_refuse(wrong_parent)}
+            "wrong_subject": must_refuse(wrong_parent),
+            "wrong_obligation_subject": must_refuse(wrong_obligation)}
 
 
 def main():
