@@ -6,7 +6,11 @@ use super::{
     ordinary_record_access::CheckedRecordQueries,
 };
 use crate::{
-    frame_validator::{checked_provider_facts, resolve_providers},
+    frame_validator::{
+        checked_provider_facts,
+        ordinary_call_inventory::{collect, sites_match, Inventory, CALL_PATHS},
+        resolve_providers,
+    },
     hash, native, validation, Package, Result,
 };
 use llmlang_spg::canonical_ast::{
@@ -36,14 +40,6 @@ const EARLY_REJECTS: [&str; 13] = [
     "/body/statements/23/body/22/statements/25/then_branch/2/then_branch/0",
     "/body/statements/23/body/22/statements/26/then_branch/0",
 ];
-const CALL_PATHS: [&str; 5] = [
-    "/body/statements/3/initializer",
-    "/body/statements/4/initializer",
-    "/body/statements/15/condition/left",
-    "/body/statements/23/body/3/initializer",
-    "/body/statements/23/body/6/initializer",
-];
-
 #[derive(Serialize)]
 pub(super) struct Queries<'a> {
     pub correspondence: &'a str,
@@ -54,69 +50,6 @@ pub(super) struct Queries<'a> {
     pub dispatch: &'a str,
     pub numeric: &'a str,
     pub layout_source_totality: &'a str,
-}
-
-#[derive(Debug, Default, Serialize)]
-struct Inventory {
-    rejecting_returns: Vec<String>,
-    value_returns: Vec<String>,
-    loops: Vec<String>,
-    calls: Vec<(String, DirectCall)>,
-}
-
-fn collect(node: &Value, path: &str, inventory: &mut Inventory) -> Result<()> {
-    match node {
-        Value::Array(items) => {
-            for (index, node) in items.iter().enumerate() {
-                collect(node, &format!("{path}/{index}"), inventory)?;
-            }
-        }
-        Value::Object(fields) => {
-            match node["kind"].as_str() {
-                Some("return") => {
-                    if node["value"] == json!({"kind": "bool", "value": false}) {
-                        inventory.rejecting_returns.push(path.into());
-                    } else {
-                        inventory.value_returns.push(path.into());
-                    }
-                }
-                Some("while") => inventory.loops.push(path.into()),
-                Some("direct_call") => {
-                    inventory.calls.push((
-                        path.into(),
-                        serde_json::from_value(node["reference"].clone())?,
-                    ));
-                }
-                Some(
-                    "break" | "continue" | "for" | "loop" | "trap" | "await" | "callback_call"
-                    | "interface_call",
-                ) => {
-                    return Err(validation(
-                        "unsupported edge in ordinary validator control coverage",
-                    ));
-                }
-                _ => {}
-            }
-            for (key, node) in fields {
-                collect(node, &format!("{path}/{key}"), inventory)?;
-            }
-        }
-        _ => {}
-    }
-    Ok(())
-}
-
-/// Recover the five ordered calls from the reopened ordinary validator body.
-pub(super) fn reopened_calls(wire: &Value) -> Result<[DirectCall; 5]> {
-    let mut inventory = Inventory::default();
-    collect(wire, "", &mut inventory)?;
-    inventory
-        .calls
-        .into_iter()
-        .map(|(_, call)| call)
-        .collect::<Vec<_>>()
-        .try_into()
-        .map_err(|_| validation("reopened ordinary validator requires five calls"))
 }
 
 /// Independently classify control edges and call occurrences from the typed
@@ -130,16 +63,7 @@ fn inspect(wire: &Value, expected_calls: &[DirectCall; 5]) -> Result<Inventory> 
     if inventory.rejecting_returns != expected_rejects
         || inventory.value_returns != [FINAL_RETURN]
         || inventory.loops != [RECORD_LOOP, CLEARING_LOOP]
-        || inventory
-            .calls
-            .iter()
-            .map(|(path, _)| path.as_str())
-            .ne(CALL_PATHS)
-        || inventory
-            .calls
-            .iter()
-            .map(|(_, call)| call)
-            .ne(expected_calls)
+        || !sites_match(&inventory, expected_calls)
         || wire
             .pointer(&format!("{FINAL_RETURN}/value/kind"))
             .and_then(Value::as_str)

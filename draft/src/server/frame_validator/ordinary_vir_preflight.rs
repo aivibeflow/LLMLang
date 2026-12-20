@@ -1,14 +1,13 @@
 //! Report the exact ordinary validator's typed length and capacity prefix on an authoring refusal.
 
-use super::{require_whole_body_verification, resolve_providers};
+use super::{ordinary_call_inventory, require_whole_body_verification, resolve_providers};
 use crate::{hash, invalid, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{
         frame_validator::{vir_prefix, SIGNATURE},
         validator_calls_source::ResolvedCall as SourceCall,
         AstEnvelope, BodyType, DirectCall, DirectCallSignature, Expression, ScalarCallSignature,
-        ScalarType, Statement, ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
-        ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT,
+        ScalarType, Statement, BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::ordinary_validator::{
         decode_candidate, encode_candidate, CandidateScope, OWNER, TARGET,
@@ -42,18 +41,11 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         manifest: &package.manifest,
         target: TARGET,
     };
-    let sites = [
-        ACTIVE_BOOTSTRAP_CAPACITY,
-        ACTIVE_BOOTSTRAP_CAPACITY,
-        ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
-        ACTIVE_BOOTSTRAP_STRIDE,
-        ACTIVE_BOOTSTRAP_SIGNED_READ,
-    ]
-    .map(|implementation| DirectCall {
-        impl_hash: implementation.into(),
-        required_contract_hash: BOOTSTRAP_LENGTH_CONTRACT.into(),
-    });
-    let providers = resolve_providers(package, BOOTSTRAP_LENGTH_CONTRACT, &sites)?;
+    let providers = resolve_providers(
+        package,
+        BOOTSTRAP_LENGTH_CONTRACT,
+        &ordinary_call_inventory::expected_sites(),
+    )?;
     let resolve = |reference: &_| resolve(package, &providers, reference);
     let signature_hash = package
         .clone()
@@ -64,6 +56,7 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
     // The independent reader checks the whole normalized body identity and
     // matches every call against the resolved declarations and exact pins.
     let function = decode_candidate(scope, &wire, resolve).map_err(validation)?;
+    let sites = ordinary_call_inventory::reopened_calls(&function.canonical_body)?;
     let body: AstEnvelope = serde_json::from_value(function.canonical_body)?;
     let header = vir_prefix::header::project_header(&body.body).map_err(validation)?;
     if header.layout.reference != sites[2] {
@@ -83,6 +76,24 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
             "ordinary validator state boundary changed shape",
         ));
     }
+    let extent_vc = vir_prefix::extent::generate(&header.capacity.extent);
+    let checked_extent = vir_prefix::extent::check(&body.body, &extent_vc).map_err(validation)?;
+    let record_digest = record_digest(&wire)?;
+    let extent_obligation = hash(&(
+        "llmlang-ordinary-validator-shared-extent-obligation/v1",
+        vir_prefix::extent::RULE,
+        vir_prefix::extent::PREMISE,
+        OWNER,
+        TARGET,
+        &package.manifest.language_version,
+        &package.manifest.language_component_registry_digest,
+        &function.impl_hash,
+        &function.body_hash,
+        &function.function_signature_hash,
+        &function.provided_contract_hash,
+        &record_digest,
+        &extent_vc,
+    ))?;
     let capacity = header.capacity;
     Ok(json!({
         "status": "REQUIRES_WHOLE_BODY_VERIFICATION",
@@ -95,13 +106,23 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
         "implementation_hash": function.impl_hash,
         "body_hash": function.body_hash,
         "provided_contract_hash": function.provided_contract_hash,
-        "canonical_record_digest": record_digest(&wire)?,
+        "canonical_record_digest": record_digest,
         "call_sites": call_site_diagnostics(&sites),
         "providers": provider_diagnostics(package, &providers),
         "vir_prefix": {
-            "schema_version": 4,
+            "schema_version": 5,
             "status": "STRUCTURAL_PROJECTION",
             "extent": capacity.extent,
+            "extent_obligation": {
+                "status": "CHECKED_CONDITIONAL",
+                "check_rule": vir_prefix::extent::RULE,
+                "query_digest": extent_obligation,
+                "claim": "value_preserving_proof_conversion",
+                "premise": vir_prefix::extent::PREMISE,
+                "source": "/body/statements/2/initializer",
+                "canonical_obligation": extent_vc,
+                "checked_interval": checked_extent,
+            },
             "input": { "borrow_role": "shared", "element": "U8" },
             "length_source": "/body/statements/0/initializer",
             "rejection": {
@@ -180,7 +201,11 @@ pub(in crate::frame_validator) fn check_controls(
     source: &str,
 ) {
     use llmlang_spg::{
-        canonical_ast::frame_validator::ORDINARY_BODY_HASH, semantic_identity::SemanticFunction,
+        canonical_ast::{
+            frame_validator::ORDINARY_BODY_HASH, ACTIVE_BOOTSTRAP_CAPACITY,
+            ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
+        },
+        semantic_identity::SemanticFunction,
     };
     let refusal = |package, owner, source, provided, target| {
         require_source_verification(owner, package, signature, source, provided, target)
@@ -212,7 +237,24 @@ pub(in crate::frame_validator) fn check_controls(
     let prefix = &diagnostic["vir_prefix"];
     let calls = prefix["capacity_calls"].as_array().unwrap();
     assert_eq!(calls.len(), 2);
-    assert_eq!(prefix["schema_version"], 4);
+    assert_eq!(prefix["schema_version"], 5);
+    assert_eq!(prefix["extent_obligation"]["status"], "CHECKED_CONDITIONAL");
+    assert_eq!(
+        prefix["extent_obligation"]["checked_interval"]["minimum"],
+        0
+    );
+    assert_eq!(
+        prefix["extent_obligation"]["checked_interval"]["maximum"],
+        i32::MAX
+    );
+    assert_eq!(
+        prefix["extent_obligation"]["canonical_obligation"]["length"]["shared_argument"],
+        0
+    );
+    assert_eq!(
+        prefix["extent_obligation"]["canonical_obligation"]["fallthrough"]["guard_result"],
+        false
+    );
     for (index, call) in calls.iter().enumerate() {
         assert_eq!(call["statement"], 3 + index);
         assert_eq!(call["reference"]["impl_hash"], ACTIVE_BOOTSTRAP_CAPACITY);

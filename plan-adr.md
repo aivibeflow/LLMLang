@@ -3662,10 +3662,33 @@ status, changing the earlier guard, or changing the target refused the
 proposal without a layout diagnostic. The original workspace and raw
 graph survived all four proposals in each store.
 
+The [typed initial extent obligation](draft/src/library/canonical_ast/frame_validator/vir_prefix/extent.rs)
+checks the same immutable shared U8 length on the false edge of
+`length > I32::MAX`. The local checker replays the source bindings and
+guard polarity, then checks endpoint inclusion independently of solver
+search. Under the well-formed 64-bit slice premise, the conversion at
+`/body/statements/2/initializer` preserves the value in `[0, 2147483647]`.
+The refusal binds the typed obligation to the exact named record,
+signature, contract and language registry. The legacy sequence query and
+the ordinary whole-body admission gate retain their distinct scopes.
+The [call inventory](draft/src/server/frame_validator/ordinary_call_inventory.rs)
+walks the reopened canonical AST and checks all five paths and pins
+before the authoring refusal reports them. The isolated receipt then
+matches those references to its four selected providers. The dependency
+inventory does not need the legacy scalar evaluator, whose full-body
+projection still refuses the initial `slice_len`.
+Cold File and SQLite replays agree on extent obligation
+`515f0e91e4d492a935f698eb78ac28100365fb3ffad03c65ad9917302240a97d`
+for the restored 26-row owner. Both retain the atomic refusal and leave
+the current workspace and raw graph intact.
+Blocked verification receipt
+`9d3b9e60bf5ea0201065c537b85f38a2c499c95f28032e086b7a38bf3bca7a07`
+binds this local extent obligation to the existing whole-body refusal.
+
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
 current typed paths. Query
-`99b05b0cf56334c9f5ef98285122688431fd97fd8c2bc7403f4796b2d126f4c4`
+`0f40db45921da8c3784c7eaec8fec2c13c83cd486fdb1692429bc710ad1a4564`
 links the checked header, signed prefix and block-state facts to the
 existing interval checker. It uses the guarded ordinal for narrowing
 and the original signed stride for the reader. The Linux representations

@@ -1,8 +1,9 @@
 //! Typed structural projection of the ordinary validator's length and capacity checks.
 //!
-//! The enclosing caller owns subject identity. This projection creates no
-//! verification obligations and conveys no whole-body proof.
+//! The enclosing caller owns subject identity. Structural projections and local
+//! extent obligations convey no whole-body proof.
 
+pub mod extent;
 pub mod header;
 
 use super::super::{

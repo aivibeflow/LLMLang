@@ -2,7 +2,7 @@
 
 use crate::{hash, native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
-    frame_validator::{vir_prefix::{project, SharedSliceExtent}, ORDINARY_BODY_HASH},
+    frame_validator::{vir_prefix::{extent, project, SharedSliceExtent}, ORDINARY_BODY_HASH},
     BodyType, BorrowRole, Comparison, Expression as E, ScalarBody, ScalarType, Statement as S,
 };
 use serde_json::json;
@@ -159,6 +159,7 @@ pub(crate) fn check_controls(body: &ScalarBody, package: &Package) -> Result<Che
             "validator length proof requires the exact candidate subject",
         ));
     }
+    extent::check(body, &extent::generate(&extent)).map_err(validation)?;
     independent_oracle(body, &extent);
     reject_wrong_shapes(body);
     let query = hash(&(

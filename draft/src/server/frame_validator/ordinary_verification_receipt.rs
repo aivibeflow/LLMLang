@@ -2,13 +2,13 @@
 //! Checked comparison evidence does not fulfill the production proof gate.
 
 use super::{
-    ordinary_control_coverage::{reopened_calls, CheckedControl},
+    ordinary_control_coverage::CheckedControl,
     ordinary_named_record::CheckedRecord,
     ordinary_named_replay::resolve,
     ordinary_native_assembly::CheckedAssembly,
 };
 use crate::{
-    frame_validator::{self, ordinary_vir_preflight},
+    frame_validator::{self, ordinary_call_inventory::reopened_calls, ordinary_vir_preflight},
     hash, native, unified_source, validation, Package, Result,
 };
 use llmlang_spg::{
@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v5";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v6";
 const PROJECTION_GAP: &str =
     "the unified AST lowering does not support the slice_len node in this increment";
 
@@ -87,8 +87,22 @@ pub(super) fn check_staged(
     })?;
     let authoring_subject = &diagnostic["frame_validator"];
     let diagnostic_record = ordinary_vir_preflight::record_digest(staged.bytes())?;
-    let sites = reopened_calls(&function.canonical_body["body"])?;
-    if authoring.code != "InvalidArguments"
+    let sites = reopened_calls(&function.canonical_body)?;
+    if &frame_validator::resolve_providers(package, &function.provided_contract_hash, &sites)?
+        != providers
+    {
+        return Err(validation(
+            "ordinary validator call inventory disagrees with its selected providers",
+        ));
+    }
+    let extent = &authoring_subject["vir_prefix"]["extent_obligation"];
+    let extent_query = extent["query_digest"]
+        .as_str()
+        .ok_or_else(|| validation("missing ordinary validator extent obligation identity"))?;
+    llmlang_spg::check_hash(extent_query).map_err(validation)?;
+    if extent["status"] != "CHECKED_CONDITIONAL"
+        || extent["check_rule"] != llmlang_spg::canonical_ast::frame_validator::vir_prefix::extent::RULE
+        || authoring.code != "InvalidArguments"
         || authoring_subject["status"] != "REQUIRES_WHOLE_BODY_VERIFICATION"
         || authoring_subject["owner"] != OWNER
         || authoring_subject["target"] != json!({"arch": target.0, "os": target.1})
@@ -107,7 +121,7 @@ pub(super) fn check_staged(
                 package, providers
             ))
         || authoring_subject["vir_prefix"]["status"] != "STRUCTURAL_PROJECTION"
-        || authoring_subject["vir_prefix"]["schema_version"] != 4
+        || authoring_subject["vir_prefix"]["schema_version"] != 5
     {
         return Err(validation(
             "ordinary validator authoring gate changed and requires fresh policy review",
@@ -126,6 +140,7 @@ pub(super) fn check_staged(
         "named_source": hash(text)?,
         "canonical_record": hash(&staged.bytes())?,
         "diagnostic_record": diagnostic_record,
+        "checked_extent_obligation": extent_query,
         "production_policy": {
             "authoring": authoring.message,
             "proof_status": "MISSING_WHOLE_BODY_PROOF",
@@ -205,6 +220,7 @@ pub(super) fn check(
         ("/stage/owner", "stdlib"),
         ("/stage/canonical_record", "another stored row"),
         ("/stage/diagnostic_record", "another diagnostic wire record"),
+        ("/stage/checked_extent_obligation", "another typed extent obligation"),
         ("/stage/production_policy/proof_status", "VERIFIED"),
         (
             "/conditional_source/layout_normal_return_query",

@@ -2,6 +2,7 @@
 
 mod memory;
 mod numeric;
+mod ordinary_call_inventory;
 mod ordinary_vir_preflight;
 
 pub(super) use ordinary_vir_preflight::require_source_verification;
@@ -112,20 +113,7 @@ pub(super) fn resolve_providers(
     }
     changes::check_exact_function_contract(package, &empty)?;
 
-    let implementations = [
-        ACTIVE_BOOTSTRAP_CAPACITY,
-        ACTIVE_BOOTSTRAP_CAPACITY,
-        ACTIVE_BOOTSTRAP_FRAME_LAYOUT,
-        ACTIVE_BOOTSTRAP_STRIDE,
-        ACTIVE_BOOTSTRAP_SIGNED_READ,
-    ];
-    if sites
-        .iter()
-        .zip(implementations)
-        .any(|(site, implementation)| {
-            site.impl_hash != implementation || site.required_contract_hash != empty
-        })
-    {
+    if *sites != ordinary_call_inventory::expected_sites() {
         return Err(validation(
             "frame validator requires exact ordered provider pins and contracts",
         ));
