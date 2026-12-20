@@ -41,6 +41,8 @@ mod bootstrap_scoped_command_projector;
 mod launch_arguments;
 mod startup_frame;
 mod file_seek_diagnostic;
+mod bootstrap_read_tail;
+mod bootstrap_write_tail;
 mod bootstrap_stdio_forward;
 mod file_seek_native;
 mod linear_certificate;
@@ -446,7 +448,7 @@ struct Workspace {
 struct FileResourceChecks {
     closes: BTreeMap<String, Value>,
     seeks: BTreeMap<String, Value>,
-    stdin_forwards: BTreeMap<String, Value>,
+    stdio_forwards: BTreeMap<String, Value>,
 }
 
 struct RevisionVerification {
@@ -908,7 +910,6 @@ impl Server {
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
             let error = native_resource::stdio_shape::with_close_selection(self, current, error);
             let error = file_seek_diagnostic::with_provider(self, current, error);
-            let error = bootstrap_stdio_forward::with_provider(self, current, error);
             startup_frame::with_io_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
@@ -1149,8 +1150,9 @@ impl Server {
         if let Some(entry) = &program.selection.entry_point {
             let function = program.tables["functions"].get(entry)
                 .ok_or_else(|| validation("entry point must select a local implementation"))?;
-            if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&function["canonical_body"]) {
-                return Err(validation("bootstrap stdin requires an ordinary library binding"));
+            if let Some(operation) = llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&function["canonical_body"]) {
+                let name = operation.interface().rsplit('.').next().unwrap_or("stdio acquisition");
+                return Err(validation(format!("bootstrap {name} requires an ordinary library binding")));
             }
             let signature = program.package().function_signature(function).map_err(validation)?;
             if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
@@ -1435,13 +1437,16 @@ impl Server {
             {
                 return Err(validation("File write_all requires its exact Linux contract and ordinary binding"));
             }
-            if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&function["canonical_body"])
-                && (name != "bootstrap_scalar_stdio.stdin" || program.name != bootstrap_stdio_forward::OWNER
+            if let Some(operation) = llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&function["canonical_body"]) {
+                if operation.public_interface() != Some(name)
+                    || program.name != bootstrap_stdio_forward::OWNER
                     || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
-                    || program.native_export(interface_hash).is_some())
-            {
-                return Err(validation("bootstrap stdin requires its exact Linux contract and ordinary binding"));
+                    || program.native_export(interface_hash).is_some()
+                {
+                    let name = operation.interface().rsplit('.').next().unwrap_or("stdio acquisition");
+                    return Err(validation(format!("bootstrap {name} requires its exact Linux contract and ordinary binding")));
+                }
             }
             if function["canonical_body"]["body"]["kind"] == "stdio_entry"
                 && (name != main || program.selection.entry_point.as_deref() != Some(implementation)
@@ -1643,7 +1648,7 @@ impl Server {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
                 Some("file_release" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
-                || llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"])).peekable();
+                || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()).peekable();
         if resources.peek().is_none() {
             return Ok(FileResourceChecks::default());
         }
@@ -1664,14 +1669,14 @@ impl Server {
             {
                 return Err(validation("File seek publication requires its checked assembled operation"));
             }
-            if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"])
-                && !output.stdin_forwards.contains_key(implementation)
+            if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
+                && !output.stdio_forwards.contains_key(implementation)
             {
-                return Err(validation("bootstrap stdin publication requires assembled caller and selected cleanup evidence"));
+                return Err(validation("bootstrap stdio acquisition publication requires assembled caller and selected cleanup evidence"));
             }
         }
         Ok(FileResourceChecks { closes: output.file_closes, seeks: output.file_seeks,
-            stdin_forwards: output.stdin_forwards })
+            stdio_forwards: output.stdio_forwards })
     }
 
     /// Require the jointly checked Linux output before committing or importing a selected size query.
@@ -1787,12 +1792,12 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
-                    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"])
+                    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
                         && members.reaches(implementation)
                     {
                         let plan = bootstrap_stdio_forward::Plan::replay_staged(self, owner, implementation, row)?;
-                        if catalog.stdin_forwards.insert(implementation.clone(), plan).is_some() {
-                            return Err(validation("ambiguous bootstrap stdin forward owner"));
+                        if catalog.stdio_forwards.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous bootstrap stdio forward owner"));
                         }
                     }
                     if row["canonical_body"]["body"]["kind"] == "stdio_entry" && members.reaches(implementation) {
@@ -2251,12 +2256,17 @@ impl Server {
         let mut rows = obligations::rows(package, &calls)?;
         let mut seeks = Vec::new();
         for (implementation, row) in &program.tables["functions"] {
-            if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+            if let Some(operation) = llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]) {
                 let plan = bootstrap_stdio_forward::Plan::derive(self, program, implementation, row)?;
-                plan.stdin_proof()?;
+                use llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation;
+                match operation {
+                    Operation::Read => { plan.read_proof()?; }
+                    Operation::WriteAll => { plan.write_proof()?; }
+                    Operation::Stdin | Operation::Stdout => { plan.acquisition_proof()?; }
+                }
                 let (key, obligation) = plan.obligation(&local.manifest)?;
                 if rows.insert(key, obligation).is_some() {
-                    return Err(validation("duplicated exact bootstrap stdin caller obligation"));
+                    return Err(validation("duplicated exact bootstrap stdio caller obligation"));
                 }
             }
             if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
@@ -3714,10 +3724,10 @@ impl Server {
                 stdio_entries.insert(id.clone(), plan.evidence);
             }
         }
-        let stdin_forwards = program.tables["functions"].values().any(|row| {
-            llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"])
+        let stdio_forwards = program.tables["functions"].values().any(|row| {
+            llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
         });
-        if acquisitions || closes || seeks || reads || writes || stdin_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
+        if acquisitions || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
@@ -3733,12 +3743,27 @@ impl Server {
                     if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
                         ids.retain(|id| !id.as_str().is_some_and(|id| {
                             checked.closes.contains_key(id) || checked.seeks.contains_key(id)
-                                || checked.stdin_forwards.contains_key(id)
+                                || checked.stdio_forwards.contains_key(id)
                         }));
                     }
-                    if stdin_forwards {
-                        report["report"]["bootstrap_stdin_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["bootstrap_stdin"] = json!(checked.stdin_forwards);
+                    if stdio_forwards {
+                        use llmlang_spg::canonical_ast::bootstrap_stdio_forward::{ordinary, Operation};
+                        for (operation, source, field) in [
+                            (Operation::Stdin, "bootstrap_stdin_native_source", "bootstrap_stdin"),
+                            (Operation::Stdout, "bootstrap_stdout_native_source", "bootstrap_stdout"),
+                            (Operation::Read, "bootstrap_read_native_source", "bootstrap_read"),
+                            (Operation::WriteAll, "bootstrap_write_all_native_source", "bootstrap_write_all"),
+                        ] {
+                            let proofs: BTreeMap<_, _> = checked.stdio_forwards.iter().filter(|(implementation, _)| {
+                                program.tables["functions"].get(*implementation).is_some_and(|row| {
+                                    ordinary(&row["canonical_body"]) == Some(operation)
+                                })
+                            }).collect();
+                            if !proofs.is_empty() {
+                                report["report"][source] = json!("CHECKED_CONDITIONAL");
+                                report["report"][field] = json!(proofs);
+                            }
+                        }
                         if report["report"]["status"] == "NO_OBLIGATIONS" {
                             report["report"]["status"] = json!("ASSUMPTIONS_RECORDED");
                         }

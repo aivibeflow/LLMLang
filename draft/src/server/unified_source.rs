@@ -319,7 +319,7 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
-    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
         let forward = llmlang_spg::canonical_ast::bootstrap_stdio_forward::Forward::from_body(&row["canonical_body"])
             .map_err(validation)?;
         return Ok(json!({"package_call": forward.call}));
@@ -527,7 +527,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     {
         return Ok(false);
     }
-    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
         return Ok(false);
     }
     Ok(decode_row(package, row)?.body.callable_form

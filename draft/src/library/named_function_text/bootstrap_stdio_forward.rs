@@ -10,11 +10,33 @@ use crate::{
 use quote::ToTokens;
 use serde_json::Value;
 
-fn explicit_stdin_return() -> String {
-    let block: syn::Block = syn::parse_quote!({
-        return stdlib::io::stdin();
-    });
-    block.to_token_stream().to_string()
+fn explicit_acquisition_return(operation: Operation) -> Result<String> {
+    let block: syn::Block = match operation {
+        Operation::Stdin => syn::parse_quote!({
+            return stdlib::io::stdin();
+        }),
+        Operation::Stdout => syn::parse_quote!({
+            return stdlib::io::stdout();
+        }),
+        Operation::Read | Operation::WriteAll => {
+            return Err(invalid("expected an ordinary bootstrap acquisition"))
+        }
+    };
+    Ok(block.to_token_stream().to_string())
+}
+
+// The stored explicit return distinguishes ordinary borrowed tails from older comparisons.
+fn ordinary_borrowed_text(operation: Operation) -> Option<String> {
+    let block: syn::Block = match operation {
+        Operation::Read => syn::parse_quote!({
+            return stdlib::io::read(file, dst);
+        }),
+        Operation::WriteAll => syn::parse_quote!({
+            return stdlib::io::write_all(file, src);
+        }),
+        Operation::Stdin | Operation::Stdout => return None,
+    };
+    Some(block.to_token_stream().to_string())
 }
 
 impl NamedFunctionText {
@@ -24,8 +46,10 @@ impl NamedFunctionText {
         call: PackageCall,
     ) -> Result<(Self, Value)> {
         let forward = Forward::project(source, signature, call)?;
-        if forward.operation == Operation::Stdin {
-            return Err(invalid("stdin comparison uses only its comparison AST"));
+        if forward.operation.acquisition_descriptor().is_some() {
+            return Err(invalid(
+                "bootstrap acquisition comparison uses only its comparison AST",
+            ));
         }
         Ok((Self::forward_text(&forward)?, forward.canonical_body()?))
     }
@@ -45,21 +69,51 @@ impl NamedFunctionText {
         })
     }
 
-    /// Normalize either ordinary stdin return spelling to the same named tail and typed body.
-    pub fn from_bootstrap_stdin(
+    /// Normalize either acquisition return spelling to the same named tail and typed body.
+    pub fn from_bootstrap_acquisition(
         source: &str,
         signature: &FunctionSignature,
         call: PackageCall,
     ) -> Result<(Self, Value)> {
+        let operation = Operation::from_interface(&call.qualified_interface)
+            .ok_or_else(|| invalid("unknown ordinary bootstrap acquisition"))?;
+        if operation.acquisition_descriptor().is_none() {
+            return Err(invalid("expected an ordinary bootstrap acquisition"));
+        }
         let exact: syn::Block =
-            syn::parse_str(source).map_err(|_| invalid("invalid stdin source"))?;
-        let normalized = if exact.to_token_stream().to_string() == explicit_stdin_return() {
-            Operation::Stdin.canonical_source()
+            syn::parse_str(source).map_err(|_| invalid("invalid bootstrap acquisition source"))?;
+        let normalized =
+            if exact.to_token_stream().to_string() == explicit_acquisition_return(operation)? {
+                operation.canonical_source()
+            } else {
+                source.to_owned()
+            };
+        let forward = Forward::project(&normalized, signature, call)?;
+        Ok((Self::forward_text(&forward)?, forward.ordinary_body()?))
+    }
+
+    /// Recover the exact two-borrow tail while preserving comparison text identity.
+    pub fn from_bootstrap_borrowed(
+        source: &str,
+        signature: &FunctionSignature,
+        call: PackageCall,
+    ) -> Result<(Self, Value)> {
+        let operation = Operation::from_interface(&call.qualified_interface)
+            .ok_or_else(|| invalid("unknown ordinary bootstrap interface"))?;
+        let stored = ordinary_borrowed_text(operation)
+            .ok_or_else(|| invalid("expected an ordinary borrowed bootstrap interface"))?;
+        let source: syn::Block =
+            syn::parse_str(source).map_err(|_| invalid("invalid bootstrap borrowed source"))?;
+        let source = source.to_token_stream().to_string();
+        let normalized = if source == stored {
+            operation.canonical_source()
         } else {
-            source.to_owned()
+            source
         };
         let forward = Forward::project(&normalized, signature, call)?;
-        Ok((Self::forward_text(&forward)?, forward.stdin_body()?))
+        let mut named = Self::forward_text(&forward)?;
+        named.text = stored;
+        Ok((named, forward.ordinary_body()?))
     }
 
     pub(super) fn bootstrap_stdio_forward_body(&self) -> Result<Option<Value>> {
@@ -76,6 +130,8 @@ impl NamedFunctionText {
         else {
             return Ok(None);
         };
+        let ordinary_borrowed =
+            ordinary_borrowed_text(operation).as_deref() == Some(self.text.as_str());
         if self.version != TEXT_VERSION
             || self.primitive_reference.is_some()
             || self.adapter_reference.is_some()
@@ -83,7 +139,7 @@ impl NamedFunctionText {
             || !self.scalar_references.is_empty()
             || self.record_field_type.is_some()
             || self.record_constructor_type_hash.is_some()
-            || self.text != operation.canonical_source()
+            || (!ordinary_borrowed && self.text != operation.canonical_source())
         {
             return Err(invalid("invalid named bootstrap stdio forward envelope"));
         }
@@ -94,8 +150,8 @@ impl NamedFunctionText {
         )?;
         let source = operation.canonical_source();
         let forward = Forward::project(&source, &signature, call.clone())?;
-        if operation == Operation::Stdin {
-            forward.stdin_body().map(Some)
+        if ordinary_borrowed || operation.acquisition_descriptor().is_some() {
+            forward.ordinary_body().map(Some)
         } else {
             forward.canonical_body().map(Some)
         }
@@ -162,14 +218,14 @@ fn active_bootstrap_stdio_named_comparison_preserves_selected_result_and_operand
         assert!(refusal
             .to_string()
             .contains("active bootstrap stdio forward is available only for comparison"));
-        let text = if operation == Operation::Stdin {
-            let (ordinary, lowered) = NamedFunctionText::from_bootstrap_stdin(
+        let text = if operation.acquisition_descriptor().is_some() {
+            let (ordinary, lowered) = NamedFunctionText::from_bootstrap_acquisition(
                 &operation.canonical_source(),
                 &signature,
                 forward.call.clone(),
             )?;
-            let (explicit, explicit_ast) = NamedFunctionText::from_bootstrap_stdin(
-                "{ return stdlib::io::stdin(); }",
+            let (explicit, explicit_ast) = NamedFunctionText::from_bootstrap_acquisition(
+                &explicit_acquisition_return(operation)?,
                 &signature,
                 forward.call.clone(),
             )?;
@@ -177,9 +233,10 @@ fn active_bootstrap_stdio_named_comparison_preserves_selected_result_and_operand
             assert_eq!(lowered, explicit_ast);
             assert_eq!(ordinary.version, TEXT_VERSION);
             assert_ne!(lowered, ast);
-            assert!(crate::canonical_ast::bootstrap_stdio_forward::is_stdin(
-                &lowered
-            ));
+            assert_eq!(
+                crate::canonical_ast::bootstrap_stdio_forward::ordinary(&lowered),
+                Some(operation)
+            );
             assert_eq!(ordinary.project(EMPTY)?, lowered);
             assert!(NamedFunctionText::from_bootstrap_stdio_forward(
                 &operation.canonical_source(),
@@ -207,7 +264,7 @@ fn active_bootstrap_stdio_named_comparison_preserves_selected_result_and_operand
             assert!(make_row(ordinary.clone(), ast.clone()).is_err());
             ordinary
         } else {
-            assert!(NamedFunctionText::from_bootstrap_stdin(
+            assert!(NamedFunctionText::from_bootstrap_acquisition(
                 &operation.canonical_source(),
                 &signature,
                 forward.call.clone(),
@@ -220,6 +277,45 @@ fn active_bootstrap_stdio_named_comparison_preserves_selected_result_and_operand
             )?;
             assert_eq!(comparison, ast);
             assert_eq!(text.project(EMPTY)?, ast);
+            if let Some(stored) = ordinary_borrowed_text(operation) {
+                let (tail, typed) = NamedFunctionText::from_bootstrap_borrowed(
+                    &operation.canonical_source(),
+                    &signature,
+                    forward.call.clone(),
+                )?;
+                let (explicit, explicit_ast) = NamedFunctionText::from_bootstrap_borrowed(
+                    &stored,
+                    &signature,
+                    forward.call.clone(),
+                )?;
+                assert_eq!(explicit.project(EMPTY)?, explicit_ast);
+                assert_eq!(tail.project(EMPTY)?, typed);
+                assert_eq!(tail.text, explicit.text);
+                assert_eq!(typed, explicit_ast);
+                assert_ne!(typed, ast);
+                assert_ne!(tail.text, text.text);
+                let mutations = match operation {
+                    Operation::Read => [
+                        "{ stdlib::io::read(dst, file) }",
+                        "{ stdlib::io::read(file, &mut dst[1..]) }",
+                        "{ Ok(stdlib::io::read(file, dst)?) }",
+                    ],
+                    Operation::WriteAll => [
+                        "{ stdlib::io::write_all(src, file) }",
+                        "{ stdlib::io::write_all(file, &src[1..]) }",
+                        "{ Ok(stdlib::io::write_all(file, src)?) }",
+                    ],
+                    _ => unreachable!("only borrowed operands"),
+                };
+                for bad in mutations {
+                    assert!(NamedFunctionText::from_bootstrap_borrowed(
+                        bad,
+                        &signature,
+                        forward.call.clone()
+                    )
+                    .is_err());
+                }
+            }
             text
         };
         assert!(NamedFunctionText::from_bootstrap_stdio_forward(

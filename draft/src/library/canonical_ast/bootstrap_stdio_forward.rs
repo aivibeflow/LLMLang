@@ -7,16 +7,25 @@ use syn::{parse_quote, Block};
 
 pub(crate) const KIND: &str = "bootstrap_stdio_forward_candidate";
 const STDIN_KIND: &str = "bootstrap_stdin_forward";
+const STDOUT_KIND: &str = "bootstrap_stdout_forward";
+const READ_KIND: &str = "bootstrap_read_forward";
+const WRITE_ALL_KIND: &str = "bootstrap_write_all_forward";
 
-/// Recognize the only ordinary forwarding operation currently admitted.
-pub fn is_stdin(ast: &Value) -> bool {
-    ast["body"]["kind"] == STDIN_KIND
+/// Read the admitted ordinary kind without interpreting comparison envelopes.
+pub fn ordinary(ast: &Value) -> Option<Operation> {
+    match ast["body"]["kind"].as_str()? {
+        STDIN_KIND => Some(Operation::Stdin),
+        STDOUT_KIND => Some(Operation::Stdout),
+        READ_KIND => Some(Operation::Read),
+        WRITE_ALL_KIND => Some(Operation::WriteAll),
+        _ => None,
+    }
 }
 
 pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
     let forward = Forward::from_body(ast)?;
-    if is_stdin(ast) {
-        forward.stdin_body()
+    if ordinary(ast).is_some() {
+        forward.ordinary_body()
     } else {
         forward.canonical_body()
     }
@@ -24,7 +33,7 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
 pub const IO_ERROR: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
 pub const READ_OUTCOME: &str = "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47";
 pub const EMPTY: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
-const READ_PREFIX: &str = "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907";
+pub const READ_PREFIX: &str = "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Operation {
@@ -35,6 +44,24 @@ pub enum Operation {
 }
 
 impl Operation {
+    /// The stdlib provider's exact standard descriptor for an ordinary acquisition forward.
+    pub fn acquisition_descriptor(self) -> Option<u32> {
+        match self {
+            Self::Stdin => Some(0),
+            Self::Stdout => Some(1),
+            Self::Read | Self::WriteAll => None,
+        }
+    }
+
+    pub fn public_interface(self) -> Option<&'static str> {
+        match self {
+            Self::Stdin => Some("bootstrap_scalar_stdio.stdin"),
+            Self::Stdout => Some("bootstrap_scalar_stdio.stdout"),
+            Self::Read => Some("bootstrap_scalar_stdio.read"),
+            Self::WriteAll => Some("bootstrap_scalar_stdio.write_all"),
+        }
+    }
+
     pub fn interface(self) -> &'static str {
         match self {
             Self::Stdin => "stdlib.io.stdin",
@@ -199,13 +226,17 @@ impl Forward {
         }}))
     }
 
-    /// Check stdin structural publication; the server separately replays actual owners and native proofs.
-    pub(crate) fn check_stdin_archive(
+    /// Check structural publication before the server replays provider and native evidence.
+    pub(crate) fn check_ordinary_archive(
         package: &crate::Package,
         implementation: &str,
         row: &Value,
     ) -> Result<()> {
         let forward = Self::from_body(&row["canonical_body"])?;
+        let name = forward
+            .operation
+            .public_interface()
+            .ok_or_else(|| invalid("invalid ordinary bootstrap stdio export"))?;
         let pinned = package.tables["imports"].values().any(|import| {
             import["library"] == "stdlib"
                 && import["type"] == "native_package"
@@ -219,7 +250,7 @@ impl Forward {
                     .as_str()
                     .and_then(|id| package.tables["interfaces"].get(id))
                     .is_some_and(|interface| {
-                        interface["name"] == "bootstrap_scalar_stdio.stdin"
+                        interface["name"] == name
                             && interface["function_signature_hash"]
                                 == forward.call.function_signature_hash
                             && interface["public_contract_hash"] == EMPTY
@@ -232,25 +263,26 @@ impl Forward {
             });
         if !pinned
             || !entry
-            || !edges
-                .next()
-                .is_some_and(|edge| edge["caller_required_contract_hash"] == EMPTY)
+            || !edges.next().is_some_and(|edge| {
+                edge["caller_required_contract_hash"] == forward.call.required_contract_hash
+            })
             || edges.next().is_some()
         {
-            return Err(invalid("ordinary bootstrap stdin requires its exact export, import and one stored obligation"));
+            return Err(invalid("ordinary bootstrap forward requires its exact export, import and one stored obligation"));
         }
         Ok(())
     }
 
-    /// Encode stdin's owned-result tail with its own ordinary body kind.
-    pub fn stdin_body(&self) -> Result<Value> {
-        if self.operation != Operation::Stdin {
-            return Err(invalid(
-                "ordinary bootstrap stdio forwarding only admits stdin",
-            ));
-        }
+    /// Encode each admitted tail with its exact ordinary body kind.
+    pub fn ordinary_body(&self) -> Result<Value> {
+        let kind = match self.operation {
+            Operation::Stdin => STDIN_KIND,
+            Operation::Stdout => STDOUT_KIND,
+            Operation::Read => READ_KIND,
+            Operation::WriteAll => WRITE_ALL_KIND,
+        };
         let mut body = self.canonical_body()?;
-        body["body"]["kind"] = json!(STDIN_KIND);
+        body["body"]["kind"] = json!(kind);
         Ok(body)
     }
 
@@ -268,8 +300,8 @@ impl Forward {
                 .into(),
             transfer_error: serde_json::from_value(body["transfer_error"].clone())?,
         };
-        let expected = if is_stdin(ast) {
-            result.stdin_body()?
+        let expected = if ordinary(ast).is_some() {
+            result.ordinary_body()?
         } else {
             result.canonical_body()?
         };

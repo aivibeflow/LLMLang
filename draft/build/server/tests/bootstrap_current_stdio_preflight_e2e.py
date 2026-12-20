@@ -1,11 +1,10 @@
-"""Cold-replay ordinary bootstrap stdin and refuse the remaining stdio forwarding candidates."""
+"""Cold-replay all four ordinary bootstrap stdio forwards."""
 
 import argparse
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -27,7 +26,7 @@ from unified_size_spelling_e2e import apply
 
 OWNER = "bootstrap_scalar_stdio"
 NAMES = ("stdin", "stdout", "read", "write_all")
-EXPORT = f"{OWNER}.stdin"
+OPERANDS = {"stdin": "", "stdout": "", "read": "file, dst", "write_all": "file, src"}
 
 
 def archive_sources():
@@ -67,105 +66,152 @@ def check_backend(client, root, receipt, sources):
         assert client.call("inspect_spg", inspection)["tables"] == raw
         return error
 
-    queries = {}
-    for name, source in sources.items():
-        if name == "stdin":
-            continue
+    ordinary = {}
+    public = []
+    for name in NAMES:
         interface = interfaces[f"stdlib.io.{name}"]
-        signature_hash = interface["functionSignatureHash"]
-        signature = tables["function_signatures"][signature_hash]["functionSignatureContent"]
-        required = interface["publicContractHash"]
-        assert (required != EMPTY) == (name == "read")
-        selected, = (
-            binding for binding in publication["build_inputs"]["O0"]["bindings"]
-            if binding["interface_hash"] == interface["interfaceHash"]
-        )
-        implementation = selected["impl_hash"]
+        signature = tables["function_signatures"][interface["functionSignatureHash"]]["functionSignatureContent"]
         operation = {"op": "put_function", "id": name, "signature": signature,
-                     "canonical_body": source, "provided_contract": EMPTY, **TARGET}
-        error = refuse(f"exact-{name}-forward", operation)
-        assert "requires linked caller assembly and ownership evidence" in error["message"], error
-        report = error["verification"]["bootstrap_stdio_forward"]
-        assert report["status"] == "REQUIRES_LINKED_NATIVE_CALLER", report
-        evidence = report["provider"]
-        assert evidence["status"] == "CHECKED_PROVIDER_AND_RUST_COMPARISON", evidence
-        assert evidence["stdlib"]["version_hash"] == publication["version_hash"], evidence
-        assert evidence["call_site"] == "/canonical_body/body/call", evidence
-        assert evidence["call"]["callee_impl_hash"] == implementation, evidence
-        assert evidence["call"]["required_contract_hash"] == required, evidence
-        assert f"llmlang_source_{implementation}" in evidence["comparison_rust"], evidence
-        obligation = evidence["obligation_candidate"]
-        assert obligation["kind"] == "call_compatibility", obligation
-        assert obligation["caller_impl_hash"] == report["candidate"]["impl_hash"], obligation
-        assert obligation["callee_impl_hash"] == implementation, obligation
-        assert obligation["caller_required_contract_hash"] == required, obligation
-        queries[name] = evidence["query_hash"]
-
-        wrong_target = refuse(f"wrong-{name}-target", {**operation, "arch": "aarch64"})
-        assert "requires its exact Linux scope" in wrong_target["message"], wrong_target
+                     "canonical_body": sources[name], "provided_contract": EMPTY, **TARGET}
+        ordinary[name] = operation
+        refuse(f"{name}-wrong-target", {**operation, "arch": "aarch64"})
+        args = OPERANDS[name]
+        refuse(f"{name}-rewrap-result", {**operation, "canonical_body": f"{{ Ok(stdlib::io::{name}({args})?) }}"})
         if name == "read":
-            changed = re.sub(r"\bdst\b", "file", source)
-            assert changed != source
-            wrong_operand = refuse("wrong-read-operand", {**operation, "canonical_body": changed})
-            assert not wrong_operand.get("verification", {}).get("bootstrap_stdio_forward")
-    assert len(set(queries.values())) == len(NAMES) - 1, queries
-
-    interface = interfaces["stdlib.io.stdin"]
-    signature = tables["function_signatures"][interface["functionSignatureHash"]]["functionSignatureContent"]
-    stdin = {"op": "put_function", "id": "stdin", "signature": signature,
-             "canonical_body": sources["stdin"], "provided_contract": EMPTY, **TARGET}
-    refuse("stdin-wrong-target", {**stdin, "arch": "aarch64"})
-    refuse("stdin-rewrap-result", {**stdin, "canonical_body": "{ Ok(stdlib::io::stdin()?) }"})
-    staged = apply(client, workspace, "ordinary-bootstrap-stdin", [stdin])
-    implementation = staged["identities"]["stdin"]
+            for label, changed in (
+                ("swapped", "dst, file"), ("shared", "file, &dst"),
+                ("suffix", "file, &mut dst[1..]"),
+            ):
+                refuse(f"read-{label}", {**operation, "canonical_body": f"{{ stdlib::io::read({changed}) }}"})
+        if name == "write_all":
+            for label, changed in (
+                ("swapped", "src, file"), ("mutable-reborrow", "file, &mut src"),
+                ("suffix", "file, &src[1..]"),
+            ):
+                refuse(f"write-all-{label}", {**operation, "canonical_body": f"{{ stdlib::io::write_all({changed}) }}"})
+    staged = apply(client, workspace, "ordinary-bootstrap-stdio", list(ordinary.values()))
+    implementations = staged["identities"]
+    assert set(implementations) == set(NAMES)
     unbound = client.call("commit_workspace", scope(staged), succeeds=False)
     assert "package must select an export or entry point" in unbound["message"], unbound
-    entry = apply(client, staged, "stdin-entry-point", [{
-        "op": "set_entry_point", "implementation": implementation, "expected_implementation": None,
+    for name, implementation in implementations.items():
+        entry = apply(client, staged, f"{name}-entry-point", [{
+            "op": "set_entry_point", "implementation": implementation, "expected_implementation": None,
+        }], succeeds=False)
+        assert f"bootstrap {name} requires an ordinary library binding" in entry["message"], entry
+        api = f"{name}_api"
+        public.extend([{
+            "op": "put_interface", "id": api, "name": f"{OWNER}.{name}",
+            "signature": ordinary[name]["signature"], "public_contract": EMPTY,
+        }, {"op": "bind", "interface": local(api), "implementation": implementation,
+            "expected_implementation": None, **TARGET}])
+    selected = apply(client, staged, "bind-ordinary-bootstrap-stdio", public)
+    before_rebind = client.call("inspect_workspace", address)
+    stdout_api = selected["identities"]["stdout_api"]
+    swapped = apply(client, selected, "stdout-cannot-bind-stdin-provider", [{
+        "op": "bind", "interface": stdout_api, "implementation": implementations["stdin"],
+        "expected_implementation": implementations["stdout"], **TARGET,
     }], succeeds=False)
-    assert "bootstrap stdin requires an ordinary library binding" in entry["message"], entry
-    selected = apply(client, staged, "bind-ordinary-bootstrap-stdin", [{
-        "op": "put_interface", "id": "api", "name": EXPORT, "signature": signature, "public_contract": EMPTY,
-    }, {"op": "bind", "interface": local("api"), "implementation": implementation, "expected_implementation": None, **TARGET}])
-    tail_row = client.call("inspect_spg", inspection)["tables"]["functions"][implementation]
-    selected = apply(client, selected, "same-stdin-explicit-return", [
-        {**stdin, "canonical_body": "{ return stdlib::io::stdin(); }"},
+    assert "requires its exact Linux contract and ordinary binding" in swapped["message"], swapped
+    assert client.call("inspect_workspace", address) == before_rebind
+    tails = client.call("inspect_spg", inspection)["tables"]["functions"]
+    selected = apply(client, selected, "same-stdio-explicit-returns", [
+        {**operation, "canonical_body": f"{{ return stdlib::io::{name}({args}); }}"}
+        for name, operation in ordinary.items()
+        for args in (OPERANDS[name],)
     ])
-    assert selected["identities"]["stdin"] == implementation, selected
+    assert selected["identities"] == implementations, selected
     functions = client.call("inspect_spg", inspection)["tables"]["functions"]
-    assert set(functions) == {implementation}, functions
-    returned = functions[implementation]
-    for name in ("implHash", "bodyHash", "canonicalTextVersion", "canonicalBody", "semanticBody"):
-        assert returned[name] == tail_row[name], (name, returned, tail_row)
-    assert returned == tail_row, (returned, tail_row)
+    assert set(functions) == set(implementations.values()), functions
+    assert functions == tails, (functions, tails)
     verified = verify(client, selected)
     verified_report = verified["report"]["report"]
-    assert verified_report["bootstrap_stdin_native_source"] == "CHECKED_CONDITIONAL", verified_report
-    proven = verified_report["bootstrap_stdin"][implementation]
-    ownership = proven["ownership"]
-    assert ownership["scope"] == "normal_returns" and ownership["record_impl_hash"] == records["File"], ownership
-    assert [(entry["channel"], entry["ownership"]["returned_owner"]) for entry in ownership["returns"]] == [
-        ("outer_error", False), ("typed_io_error", False), ("owned_file", True),
-    ], ownership
-    assert all(entry["ownership"]["wrapper_cleanup_attempts"] == 0 for entry in ownership["returns"]), ownership
-    assert proven["native"]["status"] == "CHECKED_ASSEMBLED_TAIL", proven
-    provider, = (entry["impl_hash"] for entry in publication["build_inputs"]["O0"]["bindings"]
-                 if entry["interface_hash"] == interface["interfaceHash"])
-    assert ownership["provider"] == provider and proven["native"]["caller_edge"]["callee_impl_hash"] == provider, proven
-    assert proven["native"]["caller_edge"]["required_contract_hash"] == EMPTY, proven
-    checks = verified["dependency_upgrade"]["checks"]
-    checked, = (check for check in checks if check["caller_impl_hash"] == implementation)
-    assert checked["call_site"] == "/canonical_body/body/call", checked
-    assert checked["implementation_proof"]["ownership_query_hash"] == ownership["query_hash"], checked
+    proofs = {}
+    for name, implementation in implementations.items():
+        assert verified_report[f"bootstrap_{name}_native_source"] == "CHECKED_CONDITIONAL", verified_report
+        proven = verified_report[f"bootstrap_{name}"][implementation]
+        if name == "read":
+            interface = interfaces["stdlib.io.read"]
+            provider, = (entry["impl_hash"] for entry in publication["build_inputs"]["O0"]["bindings"]
+                         if entry["interface_hash"] == interface["interfaceHash"])
+            borrow = proven["borrowed_transfer"]
+            assert borrow["provider"] == provider and borrow["file_record"] == records["File"], borrow
+            assert borrow["result"] == "unchanged_nested_result" and borrow["errno_frame"] == "unproved", borrow
+            assert borrow["required_contract_hash"] == interface["publicContractHash"] != EMPTY, borrow
+            assert borrow["operands"] == [{"parameter": 0, "loan": "exclusive_file"},
+                                          {"parameter": 1, "loan": "entire_exclusive_slice"}], borrow
+            assert proven["native"]["caller_edge"]["callee_impl_hash"] == provider, proven
+            assert proven["native"]["caller_edge"]["required_contract_hash"] == borrow["required_contract_hash"], proven
+            assert proven["native"]["status"] == "CHECKED_ASSEMBLED_TAIL", proven
+            checked, = (check for check in verified["dependency_upgrade"]["checks"]
+                        if check["caller_impl_hash"] == implementation)
+            assert checked["call_site"] == "/canonical_body/body/call", checked
+            assert checked["implementation_proof"]["read_query_hash"] == borrow["query_hash"], checked
+            assert checked["refinement_proof"] == "identical_selected_read_prefix", checked
+            proofs[name] = {"implementation": implementation, "provider": provider,
+                            "reader_edge": borrow["reader_edge"]["callee_impl_hash"],
+                            "primitive_edge": borrow["primitive_edge"]["callee_impl_hash"],
+                            "read_query_hash": borrow["query_hash"],
+                            "assembly_query_hash": proven["native"]["query_hash"]}
+            continue
+        if name == "write_all":
+            interface = interfaces["stdlib.io.write_all"]
+            provider, = (entry["impl_hash"] for entry in publication["build_inputs"]["O0"]["bindings"]
+                         if entry["interface_hash"] == interface["interfaceHash"])
+            borrow = proven["borrowed_transfer"]
+            assert borrow["provider"] == provider and borrow["file_record"] == records["File"], borrow
+            assert borrow["transfer_error_record"] == records["TransferError"], borrow
+            assert borrow["operands"] == [{"parameter": 0, "loan": "exclusive_file"},
+                                          {"parameter": 1, "loan": "entire_shared_slice"}], borrow
+            assert borrow["returns"] == ["outer_error", "typed_transfer_error", "unit_success"], borrow
+            assert borrow["result"] == "unchanged_nested_result", borrow
+            assert borrow["borrowed_owner"] == "retained_by_caller", borrow
+            assert borrow["wrapper_cleanup_attempts"] == 0 and borrow["termination"] == "unproved", borrow
+            assert borrow["required_contract_hash"] == interface["publicContractHash"] == EMPTY, borrow
+            assert borrow["loop_edge"].get("binding") is None, borrow
+            assert proven["native"]["caller_edge"]["callee_impl_hash"] == provider, proven
+            assert proven["native"]["caller_edge"]["required_contract_hash"] == EMPTY, proven
+            assert proven["native"]["status"] == "CHECKED_ASSEMBLED_TAIL", proven
+            checked, = (check for check in verified["dependency_upgrade"]["checks"]
+                        if check["caller_impl_hash"] == implementation)
+            assert checked["call_site"] == "/canonical_body/body/call", checked
+            assert checked["refinement_proof"] == "identical_empty_contract", checked
+            assert checked["implementation_proof"]["write_query_hash"] == borrow["query_hash"], checked
+            proofs[name] = {
+                "implementation": implementation, "provider": provider, "cleanup": borrow["cleanup"],
+                "loop_edge": borrow["loop_edge"]["callee_impl_hash"],
+                "writer_edge": borrow["writer_edge"]["callee_impl_hash"],
+                "primitive_edge": borrow["primitive_edge"]["callee_impl_hash"],
+                "write_query_hash": borrow["query_hash"], "assembly_query_hash": proven["native"]["query_hash"],
+            }
+            continue
+        ownership = proven["ownership"]
+        assert ownership["scope"] == "normal_returns" and ownership["record_impl_hash"] == records["File"], ownership
+        assert [(entry["channel"], entry["ownership"]["returned_owner"]) for entry in ownership["returns"]] == [
+            ("outer_error", False), ("typed_io_error", False), ("owned_file", True),
+        ], ownership
+        assert all(entry["ownership"]["wrapper_cleanup_attempts"] == 0 for entry in ownership["returns"]), ownership
+        if name == "stdout":
+            assert (ownership["standard_descriptor"], ownership["requested_access"]) == (1, 1), ownership
+        assert proven["native"]["status"] == "CHECKED_ASSEMBLED_TAIL", proven
+        interface = interfaces[f"stdlib.io.{name}"]
+        provider, = (entry["impl_hash"] for entry in publication["build_inputs"]["O0"]["bindings"]
+                     if entry["interface_hash"] == interface["interfaceHash"])
+        assert ownership["provider"] == provider and proven["native"]["caller_edge"]["callee_impl_hash"] == provider, proven
+        assert proven["native"]["caller_edge"]["required_contract_hash"] == EMPTY, proven
+        checked, = (check for check in verified["dependency_upgrade"]["checks"]
+                    if check["caller_impl_hash"] == implementation)
+        assert checked["call_site"] == "/canonical_body/body/call", checked
+        assert checked["implementation_proof"]["ownership_query_hash"] == ownership["query_hash"], checked
+        proofs[name] = {"implementation": implementation, "provider": provider,
+                        "cleanup": ownership["selected_cleanup"], "ownership_query_hash": ownership["query_hash"],
+                        "assembly_query_hash": proven["native"]["query_hash"]}
+    assert proofs["stdin"]["provider"] != proofs["stdout"]["provider"]
+    assert proofs["stdin"]["cleanup"] == proofs["stdout"]["cleanup"]
     result = publish(client, selected)
     assert result["imports"] == {"stdlib:native_package": publication["version_hash"]}, result
-    return queries, result, {
-        "implementation": implementation,
-        "provider": provider,
-        "cleanup": ownership["selected_cleanup"],
-        "ownership_query_hash": ownership["query_hash"],
-        "assembly_query_hash": proven["native"]["query_hash"],
-    }
+    assert proofs["write_all"]["cleanup"] == proofs["stdout"]["cleanup"]
+    return result, proofs
 
 
 def build_input(client, package, level, expected=None):
@@ -176,21 +222,22 @@ def build_input(client, package, level, expected=None):
     return client.call("build_package", arguments)
 
 
-def observe(work, level, artifact, implementation):
+def observe(work, level, artifact, name, implementation):
     symbol = f"llmlang_source_{implementation}"
-    assert artifact["exports"] == {EXPORT: symbol}, artifact
-    source = work / f"stdin_o{level}.rs"
+    assert artifact["exports"][f"{OWNER}.{name}"] == symbol, artifact
+    descriptor = 0 if name == "stdin" else 1
+    source = work / f"{name}_o{level}.rs"
     source.write_text(f"""
-use llmlang_native::{symbol} as stdin;
+use llmlang_native::{symbol} as acquire;
 extern "C" {{ fn fcntl(fd: i32, command: i32, ...) -> i32; }}
 fn flags(fd: i32) -> i32 {{ unsafe {{ fcntl(fd, 1) }} }}
 fn main() {{
-    let original = flags(0);
+    let original = flags({descriptor});
     assert!(original >= 0);
-    if std::env::args().nth(1).as_deref() == Some("write-only") {{
-        assert!(matches!(stdin(), Ok(Err(_))));
+    if std::env::args().nth(1).as_deref() == Some("incompatible-mode") {{
+        assert!(matches!(acquire(), Ok(Err(_))));
     }} else {{
-        let owned = stdin().unwrap().ok().expect("owned stdin");
+        let owned = acquire().unwrap().ok().expect("owned standard stream");
         let duplicate = owned.__llmlang_resource_get() as i32;
         assert!(duplicate > 2);
         assert_eq!(flags(duplicate), 1);
@@ -198,15 +245,81 @@ fn main() {{
         assert_eq!(flags(duplicate), -1);
         assert_eq!(std::io::Error::last_os_error().raw_os_error(), Some(9));
     }}
-    assert_eq!(flags(0), original);
+    assert_eq!(flags({descriptor}), original);
 }}
 """, encoding="utf-8")
     executable = source.with_suffix("")
     compile_rust(work, level, source, executable, "--extern", f"llmlang_native={artifact['artifact']}")
-    with open(os.devnull, "rb") as input_stream:
-        subprocess.run([executable], stdin=input_stream, check=True, timeout=15)
-    with open(os.devnull, "wb") as input_stream:
-        subprocess.run([executable, "write-only"], stdin=input_stream, check=True, timeout=15)
+    for valid in (True, False):
+        reads = (name == "stdin") == valid
+        with open(os.devnull, "rb" if reads else "wb") as stream:
+            arguments = [executable] if valid else [executable, "incompatible-mode"]
+            subprocess.run(arguments, **{name: stream}, check=True, timeout=15)
+
+
+def observe_read(work, level, artifact, reader, stdin):
+    """Check real successful prefix, empty input and EOF on the linked wrapper."""
+    symbol = f"llmlang_source_{reader}"
+    acquire = f"llmlang_source_{stdin}"
+    assert artifact["exports"][f"{OWNER}.read"] == symbol, artifact
+    source = work / f"read_o{level}.rs"
+    source.write_text(f"""
+use llmlang_native::{{{symbol} as read, {acquire} as acquire}};
+fn main() {{
+    let mut file = acquire().unwrap().ok().expect("owned stdin");
+    let mut buffer = [0xa5; 5];
+    assert_eq!(format!("{{:?}}", read(&mut file, &mut []).unwrap().unwrap()), "EmptyRequest");
+    assert_eq!(format!("{{:?}}", read(&mut file, &mut buffer).unwrap().unwrap()), "Bytes(2)");
+    assert_eq!(buffer, [b'x', b'y', 0xa5, 0xa5, 0xa5]);
+    assert_eq!(format!("{{:?}}", read(&mut file, &mut buffer).unwrap().unwrap()), "Eof");
+    assert_eq!(buffer, [b'x', b'y', 0xa5, 0xa5, 0xa5]);
+}}
+""", encoding="utf-8")
+    executable = source.with_suffix("")
+    compile_rust(work, level, source, executable, "--extern", f"llmlang_native={artifact['artifact']}")
+    subprocess.run([executable], input=b"xy", check=True, timeout=15)
+
+
+def observe_write_all(work, level, artifact, writer, stdin, stdout):
+    """Observe the exact shared bytes and borrowed owner on returning Linux paths."""
+    symbol = f"llmlang_source_{writer}"
+    source = work / f"write_all_o{level}.rs"
+    assert artifact["exports"][f"{OWNER}.write_all"] == symbol, artifact
+    source.write_text(f"""
+use llmlang_native::{{
+    {symbol} as write_all, llmlang_source_{stdin} as acquire_input,
+    llmlang_source_{stdout} as acquire_output,
+}};
+extern "C" {{ fn fcntl(fd: i32, command: i32, ...) -> i32; }}
+fn flags(fd: i32) -> i32 {{ unsafe {{ fcntl(fd, 1) }} }}
+fn main() {{
+    let mut input = acquire_input().unwrap().ok().expect("owned stdin");
+    let mut output = acquire_output().unwrap().ok().expect("owned stdout");
+    let input_fd = input.__llmlang_resource_get() as i32;
+    let output_fd = output.__llmlang_resource_get() as i32;
+    let bytes = [0, 255, b'x', b'y', 0];
+    assert!(matches!(write_all(&mut output, &[]), Ok(Ok(()))));
+    assert!(matches!(write_all(&mut output, &bytes), Ok(Ok(()))));
+    assert_eq!(bytes, [0, 255, b'x', b'y', 0]);
+    let error = write_all(&mut input, &bytes).unwrap().err().expect("read-only File failure");
+    assert_eq!(error.transferred, 0);
+    assert_eq!(format!("{{:?}}", error.cause), "InvalidAccess");
+    assert_eq!(input.__llmlang_resource_get() as i32, input_fd);
+    assert_eq!(output.__llmlang_resource_get() as i32, output_fd);
+    assert_eq!(flags(input_fd), 1);
+    assert_eq!(flags(output_fd), 1);
+    drop(input);
+    drop(output);
+    assert_eq!(flags(input_fd), -1);
+    assert_eq!(flags(output_fd), -1);
+    assert!(flags(0) >= 0 && flags(1) >= 0);
+}}
+""", encoding="utf-8")
+    executable = source.with_suffix("")
+    compile_rust(work, level, source, executable, "--extern", f"llmlang_native={artifact['artifact']}")
+    observed = subprocess.run([executable], input=b"", capture_output=True, check=True, timeout=15)
+    assert observed.stdout == bytes([0, 255, ord("x"), ord("y"), 0]), observed
+    assert not observed.stderr, observed
 
 
 def stored_frames(path, table, rows):
@@ -231,7 +344,7 @@ def replace_unified_table(package, table, records):
     (package / f"{table}.index.pb").write_bytes(b"".join(entries))
 
 
-def reject_changed_stdin_obligation(client, work, path, tables, implementation):
+def reject_changed_forward_obligation(client, work, path, tables, implementation):
     """Keep the semantic publication and change only its stored caller evidence."""
     obligations = "verification_obligations"
     runs = "verification_runs"
@@ -257,11 +370,11 @@ def reject_changed_stdin_obligation(client, work, path, tables, implementation):
     assert all(package["name"] != OWNER for package in before), before
     for label, records, message in (
         ("removed", original_records,
-         "ordinary bootstrap stdin requires its exact export, import and one stored obligation"),
+         "ordinary bootstrap forward requires its exact export, import and one stored obligation"),
         ("rekeyed", {**original_records, new_key: new_record},
          "call obligations disagree with the resolved source"),
     ):
-        modified = work / f"stdin-obligation-{label}"
+        modified = work / f"forward-obligation-{label}"
         shutil.copytree(path, modified)
         replace_unified_table(modified, obligations, [records[key] for key in sorted(records)])
         replace_unified_table(modified, runs, [surviving_runs[key] for key in sorted(surviving_runs)])
@@ -288,29 +401,43 @@ def main():
             directory = Path(work) / f"witness-{backend}"
             directory.mkdir()
             with session(args.server.resolve(), Path(work) / backend, backend) as client:
-                comparisons, package, proof = check_backend(client, root, receipt, sources)
+                package, proofs = check_backend(client, root, receipt, sources)
                 receipts = {level: build_input(client, package, level)["build_inputs"] for level in (0, 3)}
                 path = clean_git_package(directory / "git", package)
                 tables = client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
             with session(args.server.resolve(), Path(work) / f"cold-{backend}", backend) as client:
                 import_receipt(client, root, receipt)
-                reject_changed_stdin_obligation(client, directory, path, tables, proof["implementation"])
+                for name, proof in proofs.items():
+                    controls = directory / name
+                    controls.mkdir()
+                    reject_changed_forward_obligation(client, controls, path, tables, proof["implementation"])
                 imported = client.call("import_package", {"path": str(path)})
                 assert imported["version_hash"] == package["version_hash"], imported
                 for level, expected in receipts.items():
                     artifact = build_input(client, package, level, expected)
                     bindings = {entry["impl_hash"] for entry in artifact["build_inputs"]["bindings"]}
-                    assert {proof["implementation"], proof["provider"], proof["cleanup"]} <= bindings, artifact
-                    observe(directory, level, artifact, proof["implementation"])
+                    assert set(artifact["exports"]) == {f"{OWNER}.{name}" for name in NAMES}
+                    for name, proof in proofs.items():
+                        assert {proof["implementation"], proof["provider"]} <= bindings, artifact
+                        if name == "read":
+                            assert {proof["reader_edge"], proof["primitive_edge"]} <= bindings, artifact
+                            observe_read(directory, level, artifact, proof["implementation"], proofs["stdin"]["implementation"])
+                        elif name == "write_all":
+                            assert {proof[key] for key in ("cleanup", "writer_edge", "primitive_edge")} <= bindings, artifact
+                            observe_write_all(directory, level, artifact, proof["implementation"],
+                                              proofs["stdin"]["implementation"], proofs["stdout"]["implementation"])
+                        else:
+                            assert proof["cleanup"] in bindings, artifact
+                            observe(directory, level, artifact, name, proof["implementation"])
             archives[backend] = path
             publications[backend] = {
                 "version_hash": package["version_hash"], "imports": package["imports"],
-                "build_inputs": receipts, "stdin": proof,
+                "build_inputs": receipts, **proofs,
                 "archive_files": {str(file.relative_to(path)): sha256(file.read_bytes()).hexdigest()
                                   for file in path.rglob("*") if file.is_file()},
             }
-            results[backend] = {"comparisons": comparisons, "stdin": proof["implementation"],
-                                "version": package["version_hash"]}
+            results[backend] = {"version": package["version_hash"],
+                                **{name: proof["implementation"] for name, proof in proofs.items()}}
         assert results["file"] == results["sqlite"], results
         history = {"verification_runs.dump", "verification_runs.index.pb"}
         archive_files = {backend: details.pop("archive_files") for backend, details in publications.items()}
@@ -322,11 +449,11 @@ def main():
             if args.output.exists():
                 raise ValueError(f"output already exists: {args.output}")
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            with TemporaryDirectory(dir=args.output.parent, prefix=".bootstrap-stdin-") as staging:
+            with TemporaryDirectory(dir=args.output.parent, prefix=".bootstrap-stdio-") as staging:
                 staged = Path(staging) / "verified"
                 shutil.copytree(archives["file"], staged / "packages" / OWNER)
                 retained = {
-                    "schema": "llmlang-bootstrap-stdin-regeneration/v1",
+                    "schema": "llmlang-bootstrap-stdio-forward-regeneration/v1",
                     "target": TARGET, "publication": publications["file"],
                     "archive_files": archive_files, "observed": results,
                 }

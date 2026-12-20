@@ -465,10 +465,12 @@ pub(super) struct CallBindings {
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
-    pub stdin_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
+    pub stdio_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
     pub layout_sizes: BTreeMap<String, super::layout_size::CheckedSize>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
+    #[cfg(test)]
+    pub ordinary_validator_comparisons: BTreeMap<String, super::frame_validator::active_native_comparison::ordinary_body_comparison::ordinary_native_assembly::Input>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
     pub syscall_contracts: super::syscall_contracts::Catalogs,
 }
@@ -3319,7 +3321,7 @@ pub(super) struct Output {
     pub calls: CallsByCaller,
     pub file_closes: BTreeMap<String, Value>,
     pub file_seeks: BTreeMap<String, Value>,
-    pub stdin_forwards: BTreeMap<String, Value>,
+    pub stdio_forwards: BTreeMap<String, Value>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -3442,6 +3444,12 @@ fn lower_body(
         let body = dependent_tail::lower_transfer_comparison(package, row, edge, target)?;
         pending.insert(edge.callee_impl_hash.clone());
         return Ok((body, BTreeSet::from([edge.clone()])));
+    }
+    #[cfg(test)]
+    if let Some(input) = row["impl_hash"].as_str().and_then(|id| bindings.ordinary_validator_comparisons.get(id)) {
+        let (body, calls) = super::frame_validator::active_native_comparison::ordinary_body_comparison::ordinary_native_assembly::lower(package, row, input, target)?;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
     }
     if let Some(graph) = exact_graph {
         if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
@@ -4772,28 +4780,56 @@ pub(super) fn lower(
             resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
             continue;
         }
-        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
-            let plan = bindings.stdin_forwards.get(&implementation)
-                .ok_or_else(|| validation("bootstrap stdin has no replayed caller plan"))?;
-            let proof = plan.stdin_proof()?;
+        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
+            let plan = bindings.stdio_forwards.get(&implementation)
+                .ok_or_else(|| validation("bootstrap stdio has no replayed caller plan"))?;
             let forward = llmlang_spg::canonical_ast::bootstrap_stdio_forward::Forward::from_body(&row["canonical_body"])
                 .map_err(validation)?;
             let provider = &plan.call.callee_impl_hash;
             let key = (implementation.clone(), forward.call);
-            let acquisition = bindings.file_acquisitions.get(provider)
-                .ok_or_else(|| validation("bootstrap stdin is missing the selected acquisition"))?;
-            let release = bindings.file_cleanups.get(&proof.cleanup)
-                .ok_or_else(|| validation("bootstrap stdin is missing the selected cleanup"))?;
             if target != LINUX_X86_64 || plan.item().sig.ident != source_symbol(&implementation)
                 || bindings.package_links.get(&key) != Some(provider)
                 || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
-                || acquisition.cleanup != proof.cleanup || release.layout.declaration_hash() != proof.record
-                || proof.evidence["acquisition_ownership_query_hash"] != acquisition.ownership_query_hash
-                || proof.evidence["cleanup"] != acquisition.cleanup_evidence
-                || owners.get(provider) != owners.get(&proof.cleanup)
-                || cleanup_provider(package, bindings, owners, &proof.record, target)? != proof.cleanup
             {
-                return Err(validation("native bootstrap stdin differs from its selected caller, acquisition or cleanup"));
+                return Err(validation("native bootstrap stdio differs from the exact selected call"));
+            }
+            use llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation;
+            match forward.operation {
+                Operation::Read => {
+                    let selected = bindings.file_transfers.get(provider)
+                        .ok_or_else(|| validation("bootstrap read is missing its selected reader"))?;
+                    plan.check_read_provider(selected)?;
+                }
+                Operation::WriteAll => {
+                    let selected = bindings.file_write_loops.get(provider)
+                        .ok_or_else(|| validation("bootstrap write_all is missing its selected loop"))?;
+                    plan.check_write_provider(selected)?;
+                    let proof = plan.write_proof()?;
+                    let cleanup = bindings.file_cleanups.get(&proof.cleanup)
+                        .ok_or_else(|| validation("bootstrap write_all is missing its selected cleanup"))?;
+                    if cleanup_provider(package, bindings, owners, &forward.file, target)? != proof.cleanup
+                        || owners.get(provider) != owners.get(&proof.cleanup)
+                        || cleanup.close != proof.close || cleanup.raw != proof.primitive
+                        || cleanup.close_return_hash != proof.cleanup_return_hash
+                    {
+                        return Err(validation("bootstrap write_all differs from its selected File cleanup"));
+                    }
+                }
+                Operation::Stdin | Operation::Stdout => {
+                    let proof = plan.acquisition_proof()?;
+                    let acquisition = bindings.file_acquisitions.get(provider)
+                        .ok_or_else(|| validation("bootstrap stdio forward is missing the selected acquisition"))?;
+                    let release = bindings.file_cleanups.get(&proof.cleanup)
+                        .ok_or_else(|| validation("bootstrap stdio forward is missing the selected cleanup"))?;
+                    if acquisition.cleanup != proof.cleanup || release.layout.declaration_hash() != proof.record
+                        || proof.evidence["acquisition_ownership_query_hash"] != acquisition.ownership_query_hash
+                        || proof.evidence["cleanup"] != acquisition.cleanup_evidence
+                        || owners.get(provider) != owners.get(&proof.cleanup)
+                        || cleanup_provider(package, bindings, owners, &proof.record, target)? != proof.cleanup
+                    {
+                        return Err(validation("native bootstrap acquisition differs from its selected provider or cleanup"));
+                    }
+                }
             }
             records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
             checked_arithmetic = true;
@@ -5400,15 +5436,15 @@ pub(super) fn lower(
     let mut emitted_seeks = bindings.file_seeks.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut file_seeks = BTreeMap::new();
-    let mut stdin_forwards = BTreeMap::new();
-    let mut emitted_stdin = bindings.stdin_forwards.iter().filter(|(id, _)| emitted.contains(*id)).peekable();
+    let mut stdio_forwards = BTreeMap::new();
+    let mut emitted_stdio_forwards = bindings.stdio_forwards.iter().filter(|(id, _)| emitted.contains(*id)).peekable();
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
         || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
-        || emitted_seeks.peek().is_some() || emitted_stdin.peek().is_some() || stdio_entry.is_some()
+        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some()
     {
         use super::native_resource::affine::checked_release;
 
@@ -5454,14 +5490,53 @@ pub(super) fn lower(
             }
             file_seeks.insert(implementation.clone(), admission.check_assembled(&file)?);
         }
-        for (implementation, plan) in emitted_stdin {
-            let proof = plan.stdin_proof()?;
-            if cleanups.get(&proof.record) != Some(&proof.cleanup) || !emitted.contains(&proof.cleanup) {
-                return Err(validation("assembled bootstrap stdin lost its selected provider-owned cleanup"));
-            }
+        for (implementation, plan) in emitted_stdio_forwards {
             let assembled = plan.check_assembled(&file, &resolved_calls, public_sources.contains(implementation))?;
-            stdin_forwards.insert(implementation.clone(), json!({"status":"CHECKED_CONDITIONAL",
-                "native":assembled, "ownership":proof.evidence}));
+            let row = &package.tables["functions"][implementation];
+            use llmlang_spg::canonical_ast::bootstrap_stdio_forward::{ordinary, Operation};
+            let evidence = match ordinary(&row["canonical_body"]) {
+                Some(Operation::Read) => {
+                    let proof = plan.read_proof()?;
+                    let selected = bindings.file_transfers.get(&plan.call.callee_impl_hash)
+                        .ok_or_else(|| validation("assembled bootstrap read lost its selected reader"))?;
+                    plan.check_read_provider(selected)?;
+                    if !emitted.contains(&plan.call.callee_impl_hash)
+                        || resolved_calls.get(&selected.call.callee_impl_hash) != Some(&BTreeSet::from([selected.primitive.clone()]))
+                    {
+                        return Err(validation("assembled bootstrap read lost its selected syscall chain"));
+                    }
+                    json!({"status":"CHECKED_CONDITIONAL", "native":assembled, "borrowed_transfer":proof})
+                }
+                Some(Operation::WriteAll) => {
+                    let proof = plan.write_proof()?;
+                    let provider = &plan.call.callee_impl_hash;
+                    let selected = bindings.file_write_loops.get(provider)
+                        .ok_or_else(|| validation("assembled bootstrap writer lost its selected loop"))?;
+                    plan.check_write_provider(selected)?;
+                    let exact_edge = |from: &str, to: &ResolvedCall| {
+                        emitted.contains(from)
+                            && resolved_calls.get(from) == Some(&BTreeSet::from([to.clone()]))
+                    };
+                    if !exact_edge(&selected.call.callee_impl_hash, &proof.writer)
+                        || !exact_edge(&proof.writer.callee_impl_hash, &proof.primitive)
+                        || !exact_edge(&proof.cleanup, &proof.close)
+                        || !exact_edge(&proof.close.callee_impl_hash, &proof.primitive)
+                        || cleanups.get(&selected.operation.file) != Some(&proof.cleanup)
+                    {
+                        return Err(validation("assembled bootstrap write_all lost its syscall or selected cleanup chain"));
+                    }
+                    json!({"status":"CHECKED_CONDITIONAL", "native":assembled, "borrowed_transfer":proof.evidence})
+                }
+                Some(Operation::Stdin | Operation::Stdout) => {
+                    let proof = plan.acquisition_proof()?;
+                    if cleanups.get(&proof.record) != Some(&proof.cleanup) || !emitted.contains(&proof.cleanup) {
+                        return Err(validation("assembled bootstrap acquisition lost its selected provider-owned cleanup"));
+                    }
+                    json!({"status":"CHECKED_CONDITIONAL", "native":assembled, "ownership":proof.evidence})
+                }
+                None => return Err(validation("assembled bootstrap stdio has no ordinary operation")),
+            };
+            stdio_forwards.insert(implementation.clone(), evidence);
         }
         for (implementation, plan) in emitted_transfers {
             let row = &package.tables["functions"][implementation];
@@ -5495,7 +5570,7 @@ pub(super) fn lower(
         calls: resolved_calls,
         file_closes,
         file_seeks,
-        stdin_forwards,
+        stdio_forwards,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,

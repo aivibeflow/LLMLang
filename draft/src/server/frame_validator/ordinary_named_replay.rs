@@ -13,7 +13,7 @@ use syn::Block;
 
 /// The callers already checked the exact provider bodies and declarations.
 /// Read the resolved type signature from those package rows for each use.
-fn resolve(
+pub(super) fn resolve(
     package: &Package,
     providers: &[crate::obligations::ResolvedCall; 4],
     reference: &DirectCall,

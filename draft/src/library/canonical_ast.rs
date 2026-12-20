@@ -259,7 +259,7 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_seek_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {
         bootstrap_stdio::canonical_body(ast)?
-    } else if ast["body"]["kind"] == bootstrap_stdio_forward::KIND || bootstrap_stdio_forward::is_stdin(ast) {
+    } else if ast["body"]["kind"] == bootstrap_stdio_forward::KIND || bootstrap_stdio_forward::ordinary(ast).is_some() {
         bootstrap_stdio_forward::canonical_body(ast)?
     } else if ast["body"]["kind"] == "stdio_entry" {
         stdio_entry::StdioEntry::from_body(ast)?.canonical_body()?

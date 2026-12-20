@@ -1,7 +1,7 @@
 //! Replay exact stdlib provider plans for the four active bootstrap stdio forwarding candidates.
 use super::{
     changes, hash, native, native_record, native_resource::stdio_shape, obligations, publication,
-    read_prefix, validation, write_all, Package, Program, Result, Server, ServerError,
+    read_prefix, validation, write_all, Package, Program, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{
@@ -45,122 +45,45 @@ pub(super) fn operation(source: &str) -> Option<Operation> {
         .collect::<Vec<_>>()
         .join(".");
     let operation = Operation::from_interface(&interface)?;
-    (!explicit || operation == Operation::Stdin).then_some(operation)
+    (!explicit || operation.public_interface().is_some()).then_some(operation)
 }
 
-/// Prepare the one ordinary stdin body. Native and new caller-proof checks run on the candidate graph.
-pub(super) fn stdin_source(
-    package: &Package,
-    signature: &FunctionSignature,
-    source: &str,
-    provided: &str,
-    target: native::Target<'_>,
-) -> Result<(NamedFunctionText, Value)> {
-    if target != native::LINUX_X86_64 || provided != EMPTY {
-        return Err(validation(
-            "ordinary bootstrap stdin requires the Linux target and rule-free contract",
-        ));
-    }
-    changes::check_exact_function_contract(package, provided)?;
-    let call =
-        changes::pinned_package_requirement(package, "stdlib", Operation::Stdin.interface())?;
-    NamedFunctionText::from_bootstrap_stdin(source, signature, call).map_err(validation)
-}
-
-pub(super) fn refusal(
+/// Prepare an ordinary acquisition body. Native and caller-proof checks run on the candidate graph.
+pub(super) fn acquisition_source(
     package: &Package,
     signature: &FunctionSignature,
     source: &str,
     provided: &str,
     target: native::Target<'_>,
     operation: Operation,
-    import: Import,
-) -> Result<ServerError> {
-    if target != native::LINUX_X86_64
-        || provided != EMPTY
-        || import.library != "stdlib"
-        || import.kind != ImportType::NativePackage
-        || import.version.is_none()
-    {
-        return Err(validation("bootstrap stdio forward requires its exact Linux scope, rule-free contract and pinned stdlib"));
+) -> Result<(NamedFunctionText, Value)> {
+    if target != native::LINUX_X86_64 || provided != EMPTY {
+        return Err(validation(
+            "ordinary bootstrap acquisition requires the Linux target and rule-free contract",
+        ));
     }
     changes::check_exact_function_contract(package, provided)?;
-    let requirement =
-        changes::pinned_package_requirement(package, "stdlib", operation.interface())?;
-    let (named, body) =
-        NamedFunctionText::from_bootstrap_stdio_forward(source, signature, requirement)
-            .map_err(validation)?;
-    let forward = Forward::from_body(&body).map_err(validation)?;
-    if native_record::declaration(package, &forward.file)?.name != "stdlib.File"
-        || forward
-            .transfer_error
-            .as_ref()
-            .map(|pin| native_record::declaration(package, pin))
-            .transpose()?
-            .is_some_and(|record| record.name != "stdlib.TransferError")
-    {
-        return Err(validation(
-            "bootstrap stdio forward requires the exact retained stdlib nominal records",
-        ));
-    }
-    let mut candidate = SemanticFunction::new(
-        &forward.call.function_signature_hash,
-        body,
-        provided,
-        target.0,
-        target.1,
-    )
-    .map_err(validation)?;
-    candidate.named_text = Some(named);
-    candidate.validate().map_err(validation)?;
-    Ok(
-        validation(
-            "bootstrap stdio forward requires linked caller assembly and ownership evidence",
-        )
-        .with_verification(json!({"bootstrap_stdio_forward": {
-            "status":"REQUIRES_SELECTED_PROVIDER", "candidate":candidate, "import":import,
-        }})),
-    )
+    let call = changes::pinned_package_requirement(package, "stdlib", operation.interface())?;
+    NamedFunctionText::from_bootstrap_acquisition(source, signature, call).map_err(validation)
 }
 
-pub(super) fn with_provider(
-    server: &Server,
-    caller: &Program,
-    mut error: ServerError,
-) -> ServerError {
-    let Some(report) = error
-        .verification
-        .as_deref_mut()
-        .and_then(|value| value.get_mut("bootstrap_stdio_forward"))
-    else {
-        return error;
-    };
-    match preflight(server, caller, report) {
-        Ok(evidence) => {
-            report["status"] = json!("REQUIRES_LINKED_NATIVE_CALLER");
-            report["provider"] = evidence;
-        }
-        Err(reason) => {
-            report["provider"] =
-                json!({"status":"REJECTED", "code":reason.code, "message":reason.message})
-        }
-    }
-    error
-}
-
-fn preflight(server: &Server, caller: &Program, request: &Value) -> Result<Value> {
-    let candidate = serde_json::from_value(request["candidate"].clone())?;
-    let import: Import = serde_json::from_value(request["import"].clone())?;
-    if selected_import(caller)? != import {
+/// Prepare the exact mutable borrowed read tail for linked caller proof replay.
+pub(super) fn borrowed_source(
+    package: &Package,
+    signature: &FunctionSignature,
+    source: &str,
+    provided: &str,
+    target: native::Target<'_>,
+    operation: Operation,
+) -> Result<(NamedFunctionText, Value)> {
+    if target != native::LINUX_X86_64 || provided != EMPTY {
         return Err(validation(
-            "bootstrap stdio preflight changed its selected import",
+            "ordinary bootstrap borrowed forwarding requires the Linux target and rule-free contract",
         ));
     }
-    let plan = Plan::from_candidate(server, caller, candidate, &import)?;
-    let mut evidence = plan.evidence.clone();
-    let (_, obligation) = plan.obligation(&caller.manifest)?;
-    evidence["obligation_candidate"] = obligation;
-    Ok(evidence)
+    changes::check_exact_function_contract(package, provided)?;
+    let call = changes::pinned_package_requirement(package, "stdlib", operation.interface())?;
+    NamedFunctionText::from_bootstrap_borrowed(source, signature, call).map_err(validation)
 }
 
 fn selected_import(caller: &Program) -> Result<Import> {
@@ -176,7 +99,8 @@ pub(super) struct Plan {
     implementation: String,
     provided: String,
     pub(super) call: obligations::ResolvedCall,
-    stdin: Option<crate::native_resource::affine::stdin_forward::StdinReturn>,
+    ownership: Option<crate::native_resource::affine::stdio_forward::StdioReturn>,
+    write_tail: Option<crate::bootstrap_write_tail::Proof>,
     provider_call: obligations::ResolvedCall,
     provider_item: ItemFn,
     item: ItemFn,
@@ -209,7 +133,12 @@ impl Plan {
     ) -> Result<Self> {
         let plan = Self::derive(server, caller, implementation, row)?;
         plan.check_obligations(&caller.manifest, &caller.tables["verification_obligations"])?;
-        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+        if let Some(operation) =
+            llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"])
+        {
+            let name = operation
+                .public_interface()
+                .ok_or_else(|| validation("missing bootstrap stdio interface"))?;
             let version = Server::unified_version_hash(caller)?;
             let mut bindings = caller.tables["bindings"]
                 .values()
@@ -222,7 +151,7 @@ impl Plan {
                         .as_str()
                         .and_then(|id| caller.tables["interfaces"].get(id))
                         .is_some_and(|interface| {
-                            interface["name"] == "bootstrap_scalar_stdio.stdin"
+                            interface["name"] == name
                                 && interface["function_signature_hash"]
                                     == row["function_signature_hash"]
                                 && interface["public_contract_hash"] == EMPTY
@@ -230,7 +159,7 @@ impl Plan {
             }) || bindings.next().is_some()
             {
                 return Err(validation(
-                    "ordinary bootstrap stdin requires its one exact Linux public binding",
+                    "ordinary bootstrap stdio requires its one exact Linux public binding",
                 ));
             }
         }
@@ -281,12 +210,54 @@ impl Plan {
         &self.item
     }
 
-    pub(super) fn stdin_proof(
+    pub(super) fn acquisition_proof(
         &self,
-    ) -> Result<&crate::native_resource::affine::stdin_forward::StdinReturn> {
-        self.stdin
+    ) -> Result<&crate::native_resource::affine::stdio_forward::StdioReturn> {
+        self.ownership.as_ref().ok_or_else(|| {
+            validation("missing exact ordinary bootstrap acquisition ownership evidence")
+        })
+    }
+
+    pub(super) fn read_proof(&self) -> Result<&Value> {
+        self.evidence
+            .get("read_tail")
+            .ok_or_else(|| validation("missing exact ordinary bootstrap read-tail evidence"))
+    }
+
+    pub(super) fn check_read_provider(
+        &self,
+        selected: &read_prefix::NativeFileTransfer,
+    ) -> Result<()> {
+        let evidence = self.read_proof()?;
+        if evidence["provider_source_query_hash"] != selected.evidence["query_hash"]
+            || evidence["provider_native_query_hash"] != selected.native["query_hash"]
+            || selected.call != self.provider_call
+            || evidence["primitive_edge"] != serde_json::to_value(&selected.primitive)?
+        {
+            return Err(validation(
+                "bootstrap read differs from the selected native reader replay",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn write_proof(&self) -> Result<&crate::bootstrap_write_tail::Proof> {
+        self.write_tail
             .as_ref()
-            .ok_or_else(|| validation("missing exact ordinary bootstrap stdin ownership evidence"))
+            .ok_or_else(|| validation("missing exact ordinary bootstrap write-tail evidence"))
+    }
+
+    pub(super) fn check_write_provider(&self, selected: &write_all::Plan) -> Result<()> {
+        let proof = self.write_proof()?;
+        if proof.evidence["provider_source_query_hash"] != selected.evidence["query_hash"]
+            || proof.evidence["provider_native_query_hash"] != selected.native["query_hash"]
+            || selected.call != self.provider_call
+        {
+            return Err(validation(
+                "bootstrap write_all differs from the selected native write loop replay",
+            ));
+        }
+        Ok(())
     }
 
     /// Check both assembled items and their exact immediate linked edges.
@@ -332,7 +303,7 @@ impl Plan {
     ) -> Result<Self> {
         let target = native::LINUX_X86_64;
         candidate.validate().map_err(validation)?;
-        let ordinary_stdin = llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(
+        let ordinary = llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(
             &candidate.canonical_body,
         );
         let forward = Forward::from_body(&candidate.canonical_body).map_err(validation)?;
@@ -382,15 +353,16 @@ impl Plan {
         check_retained_nominals(caller, provider, &forward)?;
         let provider_package = provider.package();
         let body = &row["canonical_body"];
-        let mut stdin = None;
+        let mut ownership = None;
+        let mut read_tail = None;
+        let mut write_tail = None;
         let (proof, provider_item, provider_call) = match forward.operation {
             Operation::Stdin | Operation::Stdout => {
                 let acquisition = FileAcquisition::from_body(body).map_err(validation)?;
-                let descriptor = if forward.operation == Operation::Stdin {
-                    0
-                } else {
-                    1
-                };
+                let descriptor = forward
+                    .operation
+                    .acquisition_descriptor()
+                    .ok_or_else(|| validation("missing exact bootstrap acquisition descriptor"))?;
                 if acquisition.standard_descriptor != descriptor
                     || acquisition.record_impl_hash != forward.file
                 {
@@ -405,15 +377,16 @@ impl Plan {
                     implementation,
                     row,
                 )?;
-                if ordinary_stdin {
+                if let Some(operation) = ordinary {
                     let item = compare_native(
                         &forward,
                         &candidate.impl_hash,
                         implementation,
                         &acquired.item,
                     )?;
-                    stdin = Some(crate::native_resource::affine::stdin_forward::check(
+                    ownership = Some(crate::native_resource::affine::stdio_forward::check(
                         &item,
+                        operation,
                         implementation,
                         &forward.file,
                         &acquired,
@@ -435,6 +408,16 @@ impl Plan {
                     ));
                 }
                 let plan = read_prefix::replay_staged(server, provider, implementation, row)?;
+                if ordinary == Some(Operation::Read) {
+                    let item =
+                        compare_native(&forward, &candidate.impl_hash, implementation, &plan.item)?;
+                    read_tail = Some(crate::bootstrap_read_tail::check(
+                        &forward,
+                        implementation,
+                        &item,
+                        &plan,
+                    )?);
+                }
                 (
                     json!({"source":plan.evidence, "native":plan.native}),
                     plan.item,
@@ -451,6 +434,18 @@ impl Plan {
                     ));
                 }
                 let plan = write_all::replay(server, provider, implementation, row)?;
+                if ordinary == Some(Operation::WriteAll) {
+                    let item =
+                        compare_native(&forward, &candidate.impl_hash, implementation, &plan.item)?;
+                    write_tail = Some(crate::bootstrap_write_tail::check(
+                        server,
+                        provider,
+                        &forward,
+                        implementation,
+                        &item,
+                        &plan,
+                    )?);
+                }
                 (
                     json!({"source":plan.evidence, "native":plan.native}),
                     plan.item,
@@ -478,8 +473,19 @@ impl Plan {
         "target":target, "stdlib":inputs, "candidate":candidate, "call_site": CALL_SITE, "call":call,
         "provider_edge":provider_call, "provider_proof":proof, "provider_rust_hash":provider_rust_hash,
         "comparison_rust":item.to_token_stream().to_string()});
-        if let Some(proof) = &stdin {
-            query["stdin_return"] = proof.evidence.clone();
+        if let Some(proof) = &ownership {
+            let role = if forward.operation == Operation::Stdin {
+                "stdin_return"
+            } else {
+                "stdout_return"
+            };
+            query[role] = proof.evidence.clone();
+        }
+        if let Some(proof) = read_tail {
+            query["read_tail"] = proof;
+        }
+        if let Some(proof) = &write_tail {
+            query["write_tail"] = proof.evidence.clone();
         }
         query["query_hash"] = json!(hash(&(
             "llmlang-bootstrap-stdio-forward-comparison/v1",
@@ -489,7 +495,8 @@ impl Plan {
             implementation: candidate.impl_hash,
             provided: candidate.provided_contract_hash,
             call,
-            stdin,
+            ownership,
+            write_tail,
             provider_call,
             provider_item,
             item,
@@ -692,7 +699,8 @@ fn active_stdio_tail_checks_exact_edges_nested_result_and_contextual_row() -> Re
     let plan = Plan {
         implementation: implementation.clone(),
         provided,
-        stdin: None,
+        ownership: None,
+        write_tail: None,
         call: call.clone(),
         provider_call: provider_call.clone(),
         provider_item: provider_item.clone(),

@@ -1147,7 +1147,7 @@ do not block regeneration of current development packages.
 | 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The owner approved exact facts for read, write, open, openat, close and the reviewed fcntl command groups. The [typed ABI projection](draft/reports/implementation-073-075-linux-transfer-review.md#correspondence) checks the read/write source operands against the comparison codec and selected builtin. The cold Linux probe publishes and builds the six ordinary wrappers using the exact builtin. Behavioral caller proofs and regeneration of the full active syscalls package remain open. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) records the native work deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux stdio fixture](#regeneration-of-the-reviewed-linux-package-closure) publishes stdin, stdout, File cleanup and File read/write, then builds them from a cold exact-pin restore. The [write_all publication](#linux-read-and-write-dependency-boundary-126-127) replays the exact local writer and the loop obligation and exercises the restored Linux export. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | PARTIAL | The [Linux socket address regeneration](#socket-address-construction-and-byte-comparisons-018) publishes both `linux_net` exports and captures the unified archive after verifying both cold stores at O0 and O3. The [ordinary bootstrap stdin replay](#ordinary-linux-bootstrap-stdin-127) publishes and verifies the stdin subset against the exact selected stdlib. The [shipped Linux hello-world entry](#linux-read-and-write-dependency-boundary-126-127) publishes through the unified Linux fixture with its original process cases and exact cold build receipts. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. Active dependencies and examples still require their complete regeneration. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | PARTIAL | The [Linux socket address regeneration](#socket-address-construction-and-byte-comparisons-018) publishes both `linux_net` exports and captures the unified archive after verifying both cold stores at O0 and O3. The [bootstrap scalar stdio replay](#full-linux-bootstrap-scalar-stdio-publication-127) regenerates all four exports against the exact selected stdlib and checks both cold stores at O0 and O3. The [shipped Linux hello-world entry](#linux-read-and-write-dependency-boundary-126-127) publishes through the unified Linux fixture with its original process cases and exact cold build receipts. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. Active dependencies and examples still require their complete regeneration. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The [active scalar consumer receipt](#active-stdlib-digit-leaf-on-linux-126) also replays across empty file and SQLite catalogs. The [Linux I/O Git replay](#linux-hello-world-git-replay-127-128-139) restores four regenerated publications in cold File and SQLite catalogs. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. A [Rust consumer of the cold Linux stdio library](#regeneration-of-the-reviewed-linux-package-closure) checks acquisition and cleanup of a real descriptor. The full LLMLang file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
 | 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) checks a shipped caller and its dependent provider. The [ByteSlice/Option probe](#exact-f80-call-with-distinct-contracts-018-130) stops at authoring the provider and at the unavailable unified import. Non-scalar replacement remains open. | 129 | integration, adversarial, performance and historical regression tests |
@@ -1160,7 +1160,7 @@ do not block regeneration of current development packages.
 | 137 | Update the RFC, ARCHITECTURE-DECISIONS, SPG documentation, table descriptions, hash formulas, glossary, publication, dependency resolution, verification and migration documentation. | Documentation matches the implemented semantics. | DONE | The RFC, ADR index, glossary, 17 table descriptions, identity inputs and operator guides separate conformance from adoption. They document owner resolution, scoped verification, recovery and release eligibility. [RFC.md](draft/RFC.md) [ARCHITECTURE-DECISIONS.md](draft/ARCHITECTURE-DECISIONS.md) [GLOSSARY.md](draft/GLOSSARY.md) [library guide](draft/build/library/README.md) [server guide](draft/docs/server.md) [bootstrap guide](tools/bootstrap/README.md) | 129–136 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 138 | Document release migration and rollback, and the separate agent procedure for minor format changes. Include prerequisites, commands, identity mapping and tests. | An agent can distinguish a release pair from either mixed direction and two development versions, then update active packages without invoking an old development toolchain. | DONE | The guide separates all four release and development combinations. It documents prerequisites, evidence, replay, identity mapping and rollback. The guide separates ordinary cases from the solver-backed proof and determinism checks. [server.md](draft/docs/server.md) [tests.rs](draft/src/server/migration/tests.rs) `migration_records_a_proved_call_and_refuses_a_counterexample` | 137 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 139 | Run current unit, integration, MCP, cross-target, verification and replay controls in Required CI. Include migration and rollback for applicable release cases. | Current packages pass without an old development build. Record release results separately from fixture tests and rehearsals. | PARTIAL | The [server workflow](.github/workflows/llmlang-server.yml) exercises HTTP MCP with the file and SQLite stores, exact build replay and proof reuse. Required CI also covers the migration proof and counterexample. Full adoption still lacks both target lifecycles and clean bootstrap. Solver and process workflows are separate. [ci-required.yml](.github/workflows/ci-required.yml) [llmlang-linux-syscalls.yml](.github/workflows/llmlang-linux-syscalls.yml) | 129–138 | RFC, ADR index, glossary, migration documentation, Required CI |
-| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 50591360040](https://github.com/aivibeflow/LLMLang/actions/runs/50591360040) passed for `9978d334` against main `6cde2554`. The exact synthetic merge was `62cf96ef`. [Required CI 50593737723](https://github.com/aivibeflow/LLMLang/actions/runs/50593737723) also passed for `06602bc2` with the same main and synthetic merge `95d28ad7`. [Required CI 50602015812](https://github.com/aivibeflow/LLMLang/actions/runs/50602015812) passed for `e128ecbe` against main `153976c6` and synthetic merge `0df0a4d0`. [Required CI 50615368732](https://github.com/aivibeflow/LLMLang/actions/runs/50615368732) passed for `e0b201b4`. The `61cad84b` local replay passed 625 server tests and 339 library tests, with 24 server tests outside the default selection. [CI 50616147933](https://github.com/aivibeflow/LLMLang/actions/runs/50616147933/job/156184438762) reproduced a layout test failure when the server rejected the test state directory under umask `0022`. At `e436ecd1` the full local Linux test run under that umask passed all 625 selected tests and the exact syscall and transfer-report comparisons. The ABI matrix [passed the three socket layout scenarios](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369/job/156189493423). [Required CI 50617823369](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369) passed for `e436ecd1` against main `153976c6` and synthetic merge `7dda96e5`. [Required CI 50619504058](https://github.com/aivibeflow/LLMLang/actions/runs/50619504058) passed for `c6b37ffb` against the same main and synthetic merge `e488cbd7`. The exact `c6b37ffb` local run passed 628 server tests and 342 library tests. Each final candidate requires its own exact Required CI result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
+| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 50591360040](https://github.com/aivibeflow/LLMLang/actions/runs/50591360040) passed for `9978d334` against main `6cde2554`. The exact synthetic merge was `62cf96ef`. [Required CI 50593737723](https://github.com/aivibeflow/LLMLang/actions/runs/50593737723) also passed for `06602bc2` with the same main and synthetic merge `95d28ad7`. [Required CI 50602015812](https://github.com/aivibeflow/LLMLang/actions/runs/50602015812) passed for `e128ecbe` against main `153976c6` and synthetic merge `0df0a4d0`. [Required CI 50615368732](https://github.com/aivibeflow/LLMLang/actions/runs/50615368732) passed for `e0b201b4`. The `61cad84b` local replay passed 625 server tests and 339 library tests, with 24 server tests outside the default selection. [CI 50616147933](https://github.com/aivibeflow/LLMLang/actions/runs/50616147933/job/156184438762) reproduced a layout test failure when the server rejected the test state directory under umask `0022`. At `e436ecd1` the full local Linux test run under that umask passed all 625 selected tests and the exact syscall and transfer-report comparisons. The ABI matrix [passed the three socket layout scenarios](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369/job/156189493423). [Required CI 50617823369](https://github.com/aivibeflow/LLMLang/actions/runs/50617823369) passed for `e436ecd1` against main `153976c6` and synthetic merge `7dda96e5`. [Required CI 50619504058](https://github.com/aivibeflow/LLMLang/actions/runs/50619504058) passed for `c6b37ffb` against the same main and synthetic merge `e488cbd7`. The exact `c6b37ffb` local run passed 628 server tests and 342 library tests. [Required CI 50621118839](https://github.com/aivibeflow/LLMLang/actions/runs/50621118839) passed for `21b1d66c` against that main and synthetic merge `f632a751`. The corresponding local run passed 629 server tests, 343 library tests and the exact Linux syscall report checks. Each final candidate requires its own exact Required CI result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 141 | Conduct an independent semantic audit of the ADR-073/074/075 implementation. Use a separate auditing agent. Map every normative requirement and acceptance criterion to specific production code and a test. | A complete `ADR requirement → implementation → test → evidence` traceability table is saved. | PARTIAL | The original review maps 295 statements at 9e34bcd4. A [focused source trace](review/2026-12-15-unified-trace-follow-up.md#scoped-bootstrap-dispatcher-and-file-seek-replay) checks the ordinary File seek and compact dispatcher paths. The follow-up rechecks all nine P1 findings and selected changed rules. An independent spot check through `a3d86989` rechecked the renderer link guard, archive-only comparison routes, validator prefix certificate and the File.seek and run_frame preflights. The review at `9978d334` also checked HTTP parser lifetimes and the three newest archive comparison forms. A [scoped review of the Linux layout and private frame comparisons](review/2026-12-15-unified-trace-follow-up.md#linux-socket-layout-and-private-frame-comparisons) checks the ordinary socket path and comparison evidence labels. The full final mapping remains open. [follow-up](review/2026-12-15-unified-trace-follow-up.md) [2026-12-15-adr-073-075-semantic-audit.md](review/2026-12-15-adr-073-075-semantic-audit.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 142 | Conduct an independent security and integrity audit covering identity validation, immutable objects, authorization, duplicate diagnostics, native artifact resolution, concurrent publication and verification admission. | No significant security or integrity findings remain open. | PARTIAL | The independent baseline report and follow-up cover recovery and catalog checks. The [later focused review](review/2026-12-15-unified-trace-follow-up.md#http-parser-lifetime-and-archived-comparison-admission) checks request-local parser state and refusal of archive-only forms. A [focused cleanup and graph recheck](review/2026-12-15-unified-trace-follow-up.md#cleanup-premise-and-archived-graph-recheck) records separate seek and close premises. Final independent confirmation and the documented process isolation boundary remain open. [2026-12-15-adr-073-075-security-audit.md](review/2026-12-15-adr-073-075-security-audit.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 143 | Address all independent audit findings. Rerun the relevant checks and update the traceability table. Do not mark requirements complete on the strength of library primitives alone. | Every mandatory requirement has a production implementation and confirmed tests. | PARTIAL | The follow-up records corrections to publication and dependency checks. Generic bodies, non-scalar verification and full target coverage remain unresolved. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) | 141,142 | independent audit, traceability, remediation, rebase, final report and review |
@@ -3091,6 +3091,18 @@ intact. This is an authoring boundary check for the Linux fixture.
 The full active stdlib, the frame's vector append, proof composition and
 the no-argument launcher still require end-to-end replay.
 
+Cold authoring in File and SQLite reproduced the same frame diagnostic
+after importing the four-export `bootstrap_scalar_stdio` publication
+`f70491ea…`. The selection still uses the four direct `stdlib.io`
+requirements. The hosted launcher still needs the exact local Linux
+`run_frame` binding. The [archived projector](draft/packages/bootstrap_rust_compiller/functions.json)
+at `d5f79482…` consumes the companion through four old Rust symbols.
+It expects a single I/O result. A current projected caller needs
+the active symbols and explicit handling of both result layers.
+Authoring the helper with current `USize` spelling reaches the missing
+`stdlib.to_vec` prototype in the I/O-only stdlib. A single active stdlib
+publication must compose its vector and I/O closures for this path.
+
 The authoring refusal now reports replayed evidence for the four
 dependencies. It resolves the exact staged stdlib publication, checks
 its Linux bindings against the requested interfaces and contracts, and
@@ -3431,8 +3443,17 @@ under query
 `bbc75f8d68a8dc3ff97867640eb18686806fcbbea963f46e7737d42d06068044`.
 The comparison rejects altered sentinel, length ceiling, stride
 multiplier, reader bound and selected reader at the layout call.
-Ordinary linked lowering and admission of the validator itself
-remain open.
+The [Linux assembly comparison](draft/src/server/frame_validator/ordinary_native_assembly.rs)
+passes the exact candidate through the ordinary native lowering in a
+test context. It uses the real source symbol and checks five calls to
+four selected providers and both layout edges. Assembly query
+`64108f7d90483f45c51e1dad614ea62c22e4699a13488c58cf076ca993399317`
+binds the checked source and ABI. Independent O0 and O3 executable
+observations
+`88a772ffd360ce40a45f604d9b69ac11b7d6ad7d13352c50b35dc31145adb2db`
+and `df6eeba609f057b744755d430f641fcfc02bc27b513fda9906a6df99aa31397a`
+bind the fixture input, linker settings and exact Linux ELF artifact.
+The ordinary authoring and storage gates still refuse this candidate.
 
 The [ordinary numeric replay](draft/src/server/frame_validator/ordinary_numeric.rs)
 classifies all 17 arithmetic sites and nine proof conversions on the
@@ -4878,6 +4899,24 @@ Recomputing the new ownership query with only the earlier I/O digest
 also changes its identity from the earlier ownership query. The
 earlier replay retained the final digests, so tracing the first changed
 acquisition or cleanup input remains open.
+
+The next [cold replay at `21b1d66c`](https://github.com/aivibeflow/LLMLang/commit/21b1d66c99f03d392acbb14f9f429d2dcfbfad6e)
+again agrees across File and SQLite with the same window and refusal
+controls. I/O query
+`cdad1ce72479aadf5693a568c47468a44c4919b9f4a7df04e010a50dba02f7a2`
+and ownership query
+`c6e3c01874258b10fa71f6b847c93fd51898d0c2102a7c8e5390a8207b8599ea`
+use refreshed acquisition and cleanup receipts. The first exposed
+change relative to `61cad84b` is the cleanup query. The exact bindings,
+read and write queries, lexical paths and stated premises still agree.
+An independent hash replay checked the 16 runtime digest inputs and
+found a change to [native lowering](draft/src/server/native.rs). The
+runtime digest changed from `sha256:72fcb1af…` to `sha256:312c4165…`.
+It changed the registered syscall premise from `sha256:313746aa…`
+to `sha256:c40a0096…`, with the same primitive selection. The close
+evidence carries that premise into the cleanup receipt, which both
+acquisition receipts consume. This identifies one changed upstream
+input. The older digest-only replay still has an incomplete preimage.
 
 The [command receive comparison](draft/src/server/startup_frame/launcher_receive.rs)
 checks the exact archived `217293a4…` prefix after the mode-zero
@@ -6749,7 +6788,7 @@ and implementation
 with File and SQLite. O0 and O3 exercise owned acquisition, typed
 failure for a write-only input, and cleanup of the duplicate while
 descriptor 0 stays open. This publication covers the stdin export.
-The stdout, read and write_all authoring attempts remain at their
+At `21b1d66c` the stdout, read and write_all attempts stopped at the
 comparison boundary.
 
 Both backends reproduce the ownership query
@@ -6784,6 +6823,82 @@ flowchart LR
 The O0 and O3 build inputs differ only in optimization. Their source
 digest agrees. The receipt retains package records and build inputs,
 while the generated Rust and native binaries belong to the test run.
+
+#### Ordinary Linux bootstrap stdout (127)
+
+The [cold stdio fixture](draft/build/server/tests/bootstrap_current_stdio_preflight_e2e.py)
+publishes both acquisition exports at VersionHash
+`9f03ca2ac7d30b030d6649d63bb021a8ee940b3ba9151f17ff3e1bdfc914e68a`.
+The stdout implementation is
+`b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204`.
+It selects the exact stdout provider at descriptor 1 with write access
+and returns the same nested result and owner. Its ownership query is
+`b5a4893136aa7a996cde2f2ae9c05509d708d74c7044aedf187a01adb812c99e`
+and assembled-source query is
+`4c209e13e5ecf7cfd8fd03b20ec80a5b5eec5dd7752c72eca8d799c48824efe6`.
+The stdin implementation retains its identity in the two-export
+publication and replays its obligations against the current inputs.
+File and SQLite agree at O0 and O3. Actual Linux runs check both modes,
+provider-owned cleanup after caller drop, and the original descriptor
+remaining open. The cold loader rejects removed or rekeyed obligations
+for either export. Read and write_all still stop at preflight in this
+two-export fixture.
+
+#### Ordinary Linux bootstrap read (127)
+
+The [borrowed transfer replay](draft/src/server/bootstrap_read_tail.rs)
+binds the exact selected read provider, syscall veneer and registered
+primitive. The wrapper forwards the exclusive File and complete
+exclusive byte slice in order and returns the entire nested result.
+The exact dependency contract remains `read_writes_prefix(dst)`.
+The public and provided contracts remain rule-free. The conditional
+provider evidence retains its successful-prefix frame and its
+existing errno scope.
+
+The [cold replay](draft/build/server/tests/bootstrap_current_stdio_preflight_e2e.py)
+publishes `stdin`, `stdout` and `read` in File and SQLite at VersionHash
+`c1ad70831209366419df97786e32679a2bdcf3e6b0a6ffa7888bfc8133b14f5f`.
+The named read implementation is
+`255521e443c13f4f3fe22c677e042cc9b1b009621201607c8f3f478fad3a906f`.
+Its borrowed query
+`3478870b4e38ad31d5ff8863ed86d9cb53a9a91a7014fd88fcbe29d80b7240d6`
+and assembled-source query
+`bfc462c56694671b7f4bc07cfc3bac94c795dfb550f5400438be039480dee983`
+agree across both stores. Native O0 and O3 pipe runs exercise a short
+successful read, destination canaries, EOF and unchanged original
+descriptor flags. Removed and rekeyed required obligations fail before
+a package enters the target catalog. The remaining forward is
+`write_all`.
+
+#### Full Linux bootstrap scalar stdio publication (127)
+
+The [write_all tail proof](draft/src/server/bootstrap_write_tail.rs)
+checks the unchanged exclusive File and shared complete byte slice,
+the exact empty required contract, and the selected write loop,
+writer, syscall, primitive and cleanup. The wrapper returns the
+entire nested result with the original TransferError and transferred
+count on typed failure. File ownership stays with the caller. The
+checked write loop retains its conditional returning-path scope
+and open termination obligation.
+
+The [full cold replay](draft/build/server/tests/bootstrap_current_stdio_preflight_e2e.py)
+regenerates all four exports as publication
+`f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7`.
+The three existing implementation identities are preserved. The new
+`write_all` implementation is
+`ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e`.
+Both stores agree on the borrowed write query
+`041e41b0992f5e0d4fb8bfa475da2e37ea1f00a54fbf8974da52989d502147d5`
+and assembled-source query
+`c98885668c686dee7889c5f6830b59005817e101357c9bfb9eb380610554d55c`.
+The native O0 and O3 runs observe exact output bytes, empty writes
+and an InvalidAccess result with zero progress on a read-only File.
+They preserve the source bytes, leave the descriptor live until
+caller cleanup and keep the original standard descriptors open.
+The fixture checks removed and rekeyed obligations for every export
+before valid first import. Its build receipts track exact interface
+bindings. The native assembly check separately verifies the private
+writer edge in the selected call graph.
 
 #### Archived Linux seek comparison (018)
 
@@ -7306,6 +7421,16 @@ and status flags, and `EBADF` after close. It also checks `ENOENT`,
 embedded NUL before the call, a missing graph and a stale stdlib pin.
 The tested packages exclude `stat`, `fstat` and the full `File.open`
 entry point, which remain separate admission requirements.
+
+The [scoped Linux fstat review](draft/reports/implementation-073-075-linux-fstat-review.md)
+records the exact kernel source and raw ABI, the fixed 144-byte writable
+output with alignment 8, the mode field available after status zero,
+and the copy footprint. Negative returns leave output contents
+unspecified. Independent C controls check regular-file, directory and
+invalid-descriptor behavior at O0 and O3. The active catalog still
+requires a fixed-size operand representation, exact unified wrapper
+and approved wrapper digest under ADR-059. The caller must discharge
+the live exclusive loan and reach its mode read only after status zero.
 
 At the Linux revision recorded in the archived syscall rules,
 `newstat` resolves a NUL-terminated pathname and follows its final

@@ -774,9 +774,8 @@ impl Gate<'_> {
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
                         }
-                        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+                        if let Some(operation) = llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]) {
                             let plan = crate::bootstrap_stdio_forward::Plan::replay_staged(self.server, owner, caller, row)?;
-                            let proof = plan.stdin_proof()?;
                             let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
                             if target != native::LINUX_X86_64 || path != crate::bootstrap_stdio_forward::CALL_SITE
                                 || plan.call.callee_impl_hash != implementation
@@ -785,17 +784,49 @@ impl Gate<'_> {
                                     actual.interface != binding.pin || actual.provider_inputs_hash.as_deref() != Some(expected.as_str())
                                 })
                             {
-                                return Err(validation("bootstrap stdin upgrade differs from its exact selected provider"));
+                                return Err(validation("bootstrap stdio upgrade differs from its exact selected provider"));
                             }
                             check["obligation"] = json!("dependency_compatibility");
+                            if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::Read {
+                                let proof = plan.read_proof()?;
+                                let catalog = proof["catalog_digest"].as_str()
+                                    .ok_or_else(|| validation("missing approved bootstrap reader catalog"))?;
+                                check["refinement_proof"] = json!("identical_selected_read_prefix");
+                                check["implementation_proof"] = json!({
+                                    "backend":"checked_bootstrap_read_tail", "status":"CHECKED_CONDITIONAL",
+                                    "obligation_hash":plan.obligation(&owner.manifest)?.0,
+                                    "read_query_hash":proof["query_hash"],
+                                });
+                                check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                                return Ok(());
+                            }
+                            if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::WriteAll {
+                                let proof = plan.write_proof()?;
+                                let catalog = proof.evidence["catalog_digest"].as_str()
+                                    .ok_or_else(|| validation("missing approved bootstrap writer catalog"))?;
+                                check["refinement_proof"] = json!("identical_empty_contract");
+                                check["implementation_proof"] = json!({
+                                    "backend":"checked_bootstrap_write_all_tail", "status":"CHECKED_CONDITIONAL",
+                                    "obligation_hash":plan.obligation(&owner.manifest)?.0,
+                                    "write_query_hash":proof.evidence["query_hash"],
+                                });
+                                check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                                return Ok(());
+                            }
+                            let proof = plan.acquisition_proof()?;
                             check["refinement_proof"] = json!("identical_empty_contract");
+                            let backend = if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::Stdin {
+                                "checked_bootstrap_stdin_tail"
+                            } else {
+                                "checked_bootstrap_stdout_tail"
+                            };
                             check["implementation_proof"] = json!({
-                                "backend":"checked_bootstrap_stdin_tail", "status":"CHECKED_CONDITIONAL",
+                                "backend":backend, "status":"CHECKED_CONDITIONAL",
                                 "obligation_hash":plan.obligation(&owner.manifest)?.0,
                                 "ownership_query_hash":proof.evidence["query_hash"],
                             });
                             let catalog = proof.evidence["catalog_digest"].as_str()
-                                .ok_or_else(|| validation("missing approved bootstrap stdin catalog"))?;
+                                .ok_or_else(|| validation("missing approved bootstrap acquisition catalog"))?;
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
