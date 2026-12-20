@@ -689,3 +689,6 @@ CKernel: theory CKernel.Kernel_C
 *** Consumer thread failure: "Isabelle.Session.manager"
 *** Missing session sources entry "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/build/$L4V_ARCH/kernel_all.c_pp"
 CKernel: theory ExecSpec.MachineTypes 100% (33.559s cumulated time)
+make: *** wait: No child processes.  Stop.
+make: *** Waiting for unfinished jobs....
+make: *** wait: No child processes.  Stop.

@@ -2,7 +2,7 @@ theory RT38_Refinement_Witness
   imports "Refine.Refine" "CRefine.Refine_C"
 begin
 
-ML ‹
+ML \<open>
 val theorem_names =
   ["Refine.refinement", "Refine_C.refinement2",
    "Refine_C.seL4_refinement", "Refine_C.true_refinement"];
@@ -41,6 +41,6 @@ fun report_refinement name =
   in () end;
 
 val _ = List.app report_refinement theorem_names;
-›
+\<close>
 
 end

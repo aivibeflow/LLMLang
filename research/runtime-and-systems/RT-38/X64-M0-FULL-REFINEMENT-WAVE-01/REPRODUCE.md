@@ -61,3 +61,35 @@ python3 -B replay-receipt.py . --check receipt.json
 python3 -B receipt-controls.py . | cmp - receipt-controls.json
 python3 -B plot-resources.py resource-samples.csv resources.svg
 ```
+
+The first three terminal attempts have separate runner or JUnit
+receipts. The fourth launcher stopped at the six-hour budget and
+did not emit JUnit. Use its verbose log to recover the 12 passing
+regression steps and active CKernel boundary. Readbacks use the
+shared subject receipts for each terminal attempt.
+
+```sh
+for n in 01 02 03; do
+    python3 -B replay-receipt.py "attempt-$n" --subject-dir . --check "attempt-$n/receipt.json"
+done
+python3 -B combine-sessions.py . | cmp - combined-sessions.json
+```
+
+The C-side tool recovery unpacked the recorded Debian trixie
+`libxml2-utils` package at `native-tools` and prepended the task
+Python and native-tool paths in the task's Isabelle user settings.
+The wrapper control exercised the selected seL4 syscall XML schema
+inside `isabelle env`. The isolated Scala probe used the shipped
+workbench and the actual generated C input to compare its source
+keys with and without the saved symbolic-directory setting.
+
+The design theorem inspection runs separately after the replay.
+It uses the exact fresh Refine heap left by the recorded attempt.
+The two earlier witness diagnostics are preserved. To repeat the
+observation with the replay workbench and heap directory, run
+`bash inspect-design-heap.sh` from the disposable directory. The
+export readback can also be run without the proof workspace.
+
+```sh
+python3 -B audit-design-export.py design-witness/Refine.refinement.yxml | cmp - design-witness/verified.json
+```

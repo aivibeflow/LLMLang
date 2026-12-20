@@ -37,9 +37,10 @@
     "UmmTypes",
     "Word_Lib"
   ],
-  "launcher_exit": null,
+  "launcher_exit": "124",
   "raw_sha256": {
-    "replay.log": "e74356f5b148dbbca773daf641acb0c583a5f405eb0d6ab77cec02fcd51674e6",
+    "replay.exit": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff",
+    "replay.log": "3c95d9f156075a349a593b02eab5b5e7f5db3455300a66247425f2f1a4340842",
     "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
     "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
     "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
