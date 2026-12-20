@@ -12,6 +12,7 @@ use proc_macro2::{Group, Ident, TokenStream, TokenTree};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
 pub mod ordinary_validator;
 mod layout_size;
@@ -2076,6 +2077,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.is_ordinary_byte_transfer() {
+            return Ok(serde_json::to_value(ordinary_syscall::wire_body(self)?)?);
+        }
         if ordinary_validator::recognizes(self) {
             return Ok(serde_json::to_value(ordinary_validator::wire_body(self, contract)?)?);
         }
@@ -2211,6 +2215,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.is_ordinary_byte_transfer() {
+            if self.scalar_signature.as_deref() != Some(crate::function_signature_text(&signature.typed)?.as_str()) {
+                return Err(invalid("named ordinary byte transfer disagrees with its exact signature"));
+            }
+            return Ok(());
+        }
         if self.primitive_reference.is_some() {
             let signature = crate::function_signature_text(&signature.typed)?;
             return if PRIMITIVE_TAILS.iter().any(|(_, tail, prototype)| {

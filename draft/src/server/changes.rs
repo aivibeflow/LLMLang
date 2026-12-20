@@ -1484,7 +1484,7 @@ fn project_unified_scoped_syscall(
     parsed: &llmlang_spg::FunctionSignature,
     tail: &llmlang_spg::canonical_ast::syscall_adapter::SyscallTail,
     target: native::Target<'_>,
-) -> Result<llmlang_spg::canonical_ast::AstEnvelope> {
+) -> Result<(llmlang_spg::canonical_ast::AstEnvelope, Option<llmlang_spg::named_function_text::NamedFunctionText>)> {
     if target != ("x86_64", "linux") {
         return Err(invalid("dependent read/write requires Linux x86-64 scope"));
     }
@@ -1495,7 +1495,17 @@ fn project_unified_scoped_syscall(
     llmlang_spg::resolve_function_signature(
         &package.manifest, &reference.function_signature_hash, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
     ).map_err(|_| invalid("dependent read/write requires the exact registered builtin.syscall signature"))?;
-    super::dependent_syscall::Call::project(tail, parsed, reference)?.ordinary_body(parsed)
+    let body = super::dependent_syscall::Call::project(tail, parsed, reference.clone())?.ordinary_body(parsed)?;
+    if matches!(tail.number, 0 | 1) {
+        let (named, reconstructed) = llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_byte_transfer(
+            tail, parsed, reference,
+        ).map_err(crate::validation)?;
+        if reconstructed != body {
+            return Err(crate::validation("named byte transfer differs from its ordinary ABI projection"));
+        }
+        return Ok((body, Some(named)));
+    }
+    Ok((body, None))
 }
 
 /// Project an authored unified function and stage it with its semantic
@@ -1571,8 +1581,8 @@ pub(super) fn put_unified_function(
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
         if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 8 | 72 | 257)) {
-            let ast = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
-            return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), None);
+            let (ast, named) = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
+            return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), named);
         }
     }
     if !dependent && owner == "syscalls" {

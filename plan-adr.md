@@ -114,6 +114,7 @@ The remaining paths that can write the experimental AST are:
 | [Guarded byte authoring](draft/src/server/changes.rs) | The shipped scans retain their named text. The exact fixed-length and mode-selected loop forms also accept named text for other pure predicates over the read byte, counter and optional mode. Alternate scan scaffolds and checked range spellings outside the shared named-text subset can still write AST. | 2–3. |
 | [Owned byte and append authoring](draft/src/server/changes.rs) | Spellings outside the named renderer retain the independently checked AST. The consuming alias chain, copy and shipped append use named text. Copy authoring can recover its original named allocation and traversal after AST validation. Cold replay also covers equivalent tail and explicit returns, parenthesized moves and bare byte bindings in the existing loops. | 1 and 5. |
 | [Ordinary scalar authoring](draft/src/server/changes.rs) | The ordinary synchronous IR forms tested here use named text, including scalar `ExitStatus` entries with direct and package calls. The producer retains AST where the exact signature or named replay cannot represent the admitted body. Callable-effect signatures stay outside this text slice. | 3 for ordinary flow. 9 for callable effects. |
+| [Scoped syscall authoring](draft/src/server/changes.rs) | Fresh reviewed Linux `read` and `write` wrappers use named text. The admitted descriptor and seek wrappers still store the ordinary `ScopedAbi` in the AST field. | U124 and U150. |
 | [Offline conversion rehearsal](draft/src/server/migration.rs) | Supported ordinary scalar bodies and local exact calls use the authoring text reader and printer after callee remapping. Cross-package direct pins still fail publication. An original group with one semantic implementation and distinct display names retains the experimental AST within that conversion. Hosted entry signatures outside the named reader still use AST. The four registered builtin wrappers and foreign conversion use text. A demonstrated release pair remains a separate ADR-079 requirement. | U144–U146, cross-cutting. |
 
 The [builtin replay](draft/build/server/tests/unified_named_syscall_e2e.py)
@@ -129,6 +130,22 @@ remain source operations instantiated in LLMLang callers. Existing
 AST-only rows are reused only if their semantic fields match exactly.
 This evidence preserves the separate
 ADR-059 approval requirement for dependent read/write consumers.
+
+The [ordinary transfer text decoder](draft/src/library/named_function_text/ordinary_syscall.rs)
+reconstructs the two reviewed Linux byte transfers with the exact caller
+prototype and `builtin.syscall` reference. Both restore the seven raw
+operands, including the exact count and the exclusive read or shared
+write role. The normal writer checks that reconstruction against the
+ordinary authoring AST. Exact reauthoring in File and SQLite preserves
+already stored AST rows. Fresh authoring and clean Git restoration in
+both backends preserve the old semantic identities and check the named
+records through the [Linux I/O regenerator](tools/bootstrap/regenerate_linux_io.py).
+The same replay recovers all three package VersionHashes, their imports,
+exports and O0/O3 build inputs. Native observations match the previous
+fixed-array checkpoint. Only the `syscalls` function dump and index
+change for the new text, with a separate regenerated `builtin` obligation
+dump and index. Cross-catalog replacement of distinct presentations
+under the same semantic version remains open.
 
 The [guarded framing replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py)
 stores both shipped scan bodies with their original parameter and local

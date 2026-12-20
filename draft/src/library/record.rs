@@ -819,6 +819,83 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn named_ordinary_read_write_wire_preserves_scoped_abi_and_exact_references() {
+        use crate::{
+            canonical_ast::{file_acquisition, syscall_adapter::SyscallTail, PackageCall},
+            named_function_text::NamedFunctionText,
+            semantic_identity::{implementation_hash, interface_hash},
+        };
+        let manifest = file_acquisition::manifest();
+        let mut package = crate::Package::empty(manifest.clone());
+        let primitive = crate::parse_function_signature(&manifest, crate::primitive::SYSCALL_I64_SIGNATURE).unwrap();
+        let function_signature_hash = package.stage_function_signature(&primitive.typed).unwrap();
+        let contract = crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
+        let reference = PackageCall {
+            package_slot: "builtin".into(),
+            qualified_interface: "builtin.syscall".into(),
+            required_interface_hash: interface_hash("builtin.syscall", contract, &function_signature_hash).unwrap(),
+            function_signature_hash,
+            required_contract_hash: contract.into(),
+        };
+        for (number, buffer, role) in [(0, "WriteBuffer", "exclusive"), (1, "ReadBuffer", "shared")] {
+            let prototype = format!("(fd: U32, data: {buffer}<count>, count: USize) -> I64");
+            let signature = crate::parse_function_signature(&manifest, &prototype).unwrap();
+            let signature_hash = package.stage_function_signature(&signature.typed).unwrap();
+            let tail: SyscallTail = syn::parse_str(&format!(
+                "{{ /* source trivia */ builtin::syscall({number}, fd, data, count) }}"
+            )).unwrap();
+            let (named, body) = NamedFunctionText::from_ordinary_byte_transfer(
+                &tail, &signature, reference.clone()
+            ).unwrap();
+            let ast = serde_json::to_value(body).unwrap();
+            let call = &ast["body"]["statements"][0]["value"];
+            assert_eq!(call["reference"], serde_json::to_value(&reference).unwrap());
+            assert_eq!(call["signature"]["abi_operands"], json!([
+                {"kind":"word"}, {"kind":"zero_extend_u32"},
+                {"kind":"buffer_address","extent_operand":3,"role":role}, {"kind":"word"},
+                {"kind":"word"}, {"kind":"word"}, {"kind":"word"},
+            ]));
+            assert_eq!(call["arguments"], json!([
+                {"kind":"integer","ty":"usize","value":number.to_string()},
+                {"kind":"binding","id":0}, {"kind":"binding","id":1}, {"kind":"binding","id":2},
+                {"kind":"integer","ty":"usize","value":"0"},
+                {"kind":"integer","ty":"usize","value":"0"},
+                {"kind":"integer","ty":"usize","value":"0"},
+            ]));
+            let mut function = new_function(&signature_hash, &ast, contract, "x86_64", "linux");
+            let old_row = function.to_row().unwrap();
+            let old = encode_unified_function_row(&function.impl_hash, &old_row).unwrap();
+            function.named_text = Some(named);
+            let row = function.to_row().unwrap();
+            let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+            let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+            assert!(record.canonical_body.is_none());
+            let text = record.canonical_text.as_ref().unwrap();
+            assert_eq!(text.text.as_deref(), Some(format!("{{ builtin::syscall({number}, fd, data, count) }}").as_str()));
+            assert_eq!(text.scalar_signature.as_deref(), Some(prototype.as_str()));
+            assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row));
+            assert_eq!(decode_unified_function_row(&old).unwrap(), (function.impl_hash.clone(), old_row));
+
+            let mut wrong = record.clone();
+            wrong.canonical_text.as_mut().unwrap().text = Some(format!("{{ builtin::syscall({number}, fd, count, data) }}"));
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+
+            let mut wrong = record.clone();
+            let requirement = wrong.canonical_text.as_mut().unwrap().adapter_reference.as_mut().unwrap();
+            requirement.required_contract_hash = "ac".repeat(32);
+            requirement.required_interface_hash = interface_hash("builtin.syscall", &requirement.required_contract_hash,
+                &requirement.function_signature_hash).unwrap();
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+
+            let mut wrong = record;
+            wrong.arch = Some("aarch64".into());
+            wrong.os = Some("macos".into());
+            wrong.impl_hash = Some(implementation_hash(&signature_hash, &function.body_hash, contract, "aarch64", "macos").unwrap());
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+        }
+    }
+
+    #[test]
     fn named_read_write_wire_commits_the_adapter_and_exact_requirement() {
         use crate::canonical_ast::{syscall_adapter::SyscallTail, PackageCall};
         use crate::named_function_text::NamedFunctionText;

@@ -24,7 +24,7 @@ from active_linux_io_boundary_e2e import LINUX_FILE, LINUX_IO, TRANSFER_ERROR
 from unified_cycle_e2e import publish
 from unified_duplicates_e2e import create, session
 from unified_named_syscall_e2e import BODY, SIGNATURE, TARGET, WRAPPERS
-from unified_size_spelling_e2e import apply, public_function
+from unified_size_spelling_e2e import apply, digest, public_function
 from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
@@ -154,6 +154,34 @@ def author_syscalls(client, builtin, review, seek_review):
             "query_hash": checked_call["query_hash"],
         }
     return publish(client, staged), identities
+
+
+def check_named_transfers(client, implementations):
+    """Check decoded named text and the original seven-word ordinary call."""
+    functions = client.call("inspect_spg", {"package_name": "syscalls", "mode": "raw"})["tables"]["functions"]
+    checked = {}
+    for name, role in (("read", "exclusive"), ("write", "shared")):
+        implementation = implementations[name]["implementation_hash"]
+        number, args = OPERANDS[name]
+        row = functions[implementation]
+        source = f"{{ builtin::syscall({number}, {args}) }}"
+        require(row.get("canonicalTextVersion") == 1 and row.get("canonicalBody") == source,
+                f"{name}: expected the exact versioned named transfer text")
+        semantic = row["semanticBody"]
+        statement, = semantic["body"]["statements"]
+        call = statement["value"]
+        words = [{"kind": "integer", "ty": "usize", "value": str(number)},
+                 *({"kind": "binding", "id": index} for index in range(3)),
+                 *({"kind": "integer", "ty": "usize", "value": "0"} for _ in range(3))]
+        require(statement["kind"] == "return" and call["kind"] == "package_call"
+                and call["arguments"] == words and row["adapterReference"] == call["reference"]
+                and call["signature"]["abi_operands"][2] == {
+                    "kind": "buffer_address", "extent_operand": 3, "role": role,
+                }, f"{name}: named transfer changed the ordinary call")
+        require(row["bodyHash"] == digest("llmlang-semantic-ast/v1", semantic),
+                f"{name}: named transfer changed the body identity")
+        checked[name] = {"implementation_hash": implementation, "body_hash": row["bodyHash"]}
+    return checked
 
 
 def record_layout(pin):
@@ -397,6 +425,7 @@ def author(server, state, store, archives, review, seek_review, *, include_file_
         stdlib = author_stdio(client, syscalls, review)
         publications = {}
         result = {"publications": publications, "syscall_implementations": implementations}
+        result["named_transfer_records"] = check_named_transfers(client, implementations)
         if include_file_seek:
             stdlib, implementation, query_hash = author_file_seek(client, seek_review)
             require(stdlib["imports"] == {"syscalls:native_package": syscalls["version_hash"]},
@@ -441,6 +470,9 @@ def replay(server, state, store, paths, receipt):
             restored = client.call("import_package", {"path": str(paths[name])})
             require(all(restored[key] == publication[key] for key in ("version_hash", "imports")),
                     f"{name}: cold import changed publication inputs")
+            if name == "syscalls":
+                require(check_named_transfers(client, receipt["syscall_implementations"])
+                        == receipt["named_transfer_records"], "cold named transfer records changed")
             for level, recorded in publication["build_inputs"].items():
                 built = build(client, publication, level == "O3", recorded)
                 require(built["build_inputs"] == recorded, f"{name}: cold {level} receipt changed")
