@@ -6,7 +6,8 @@
       "goal": "Measure time and memory across the five large unified SPG surfaces in plan item 135.",
       "status": "partial",
       "reports": {
-        "r1": "research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md"
+        "r1": "research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md",
+        "r2": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md"
       },
       "criteria": [
         {
@@ -14,7 +15,8 @@
           "test": "Attribute memory use to each measured stage on the matched fixture and distinguish it from the whole-process high-water mark.",
           "status": "open",
           "evidence": [
-            "r1"
+            "r1",
+            "r2"
           ]
         }
       ]

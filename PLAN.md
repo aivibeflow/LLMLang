@@ -577,7 +577,7 @@ Compare candidate SPG object envelopes and rules for rebuilding derived stores f
 - [x] Determine which SPG object envelopes support exact reconstruction of a replica from Git. Rebuild derived stores under each candidate envelope after interrupted writes and communication loss. Compare the recovered object graph and references with the pinned source and list untested power-loss guarantees. [Evidence](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md) The [replica envelope recovery](research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) restores all three candidate object layouts after local transport loss and interrupted writes and verifies exact graph and reference identities.
   [Study `replica-object-recovery`](research/research-management/registry/stage-4.json)
 
-- [ ] Attribute memory to each scale-test stage. The [bounded large-SPG report](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md) records historical stage times and whole-process memory. Per-stage memory attribution remains open.
+- [ ] Attribute memory to each scale-test stage. The [bounded large-SPG report](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md) records historical stage times and whole-process memory. The [proof-bearing migration preregistration](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md) pins the exact executables and matched roster. Per-stage memory attribution remains open.
   [Study `unified-spg-scale`](research/research-management/registry/stage-4.json)
 
 ## 4.2 Git representation and repository model

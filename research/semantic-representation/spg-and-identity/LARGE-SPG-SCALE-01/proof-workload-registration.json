@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "workload": "literal-shared-postcondition",
+  "subject_revision": "4891a82b66ee654329037219f0740f27458788ef",
+  "suite": "migration",
+  "n": 100,
+  "seed": 0,
+  "rounds": [
+    [
+      "instrumented",
+      "control"
+    ],
+    [
+      "control",
+      "instrumented"
+    ],
+    [
+      "instrumented",
+      "control"
+    ]
+  ],
+  "instrumented_stages": [
+    "server_open",
+    "authoring_create",
+    "authoring_apply",
+    "verification",
+    "authoring_commit",
+    "migration",
+    "migrated_load"
+  ],
+  "tools": {
+    "Boogie": {
+      "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.",
+      "sha256": "5e6368955dcf9a80a4f87d69894bd1b01707fdf950680cd3ea2c99bad4c98240"
+    },
+    "Z3": {
+      "version": "Z3 version 4.13.3 - 64 bit",
+      "sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+    },
+    "dotnet": {
+      "version": "8.0.34",
+      "sha256": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2"
+    }
+  },
+  "executables": {
+    "migration": "34874f660d695f39ae3f5a76f0f5a4ae5b60d1e5234c5b309234a0b99bdbcfb6",
+    "audit": "623eaef1138592dace34f1c55d108ab2e3922c919ba5f883253801c0fcbdc7c8"
+  },
+  "pair_exclusions": {
+    "functional_proof": [
+      "legacy_snapshot"
+    ],
+    "proof_audit": [
+      "legacy_snapshot",
+      "mapping_sha256"
+    ],
+    "migrated_run": [
+      "checked_at",
+      "run_id"
+    ]
+  }
+}

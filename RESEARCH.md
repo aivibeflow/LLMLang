@@ -4265,6 +4265,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 cold and scoped replay of Lean and SMT verification artifacts](research/formal-verification/RT-33/RT-33-LEAN-SMT-ARTIFACT-CACHE.md)
 - **unified-spg-scale** (partial) — Measure time and memory across the five large unified SPG surfaces in plan item 135.
   - [ADR-073/074/075 large-SPG scale measurements (2026-12-15)](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md)
+  - [U135 proof-bearing migration follow-up](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md)
 - **replica-object-recovery** (completed) — Determine which SPG object envelopes support exact reconstruction of a replica from Git.
   - [Recovering publication to two Git repositories](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md)
   - [RT-19 — Rebuild each SPG archive envelope from a pinned Git replica](research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md)
