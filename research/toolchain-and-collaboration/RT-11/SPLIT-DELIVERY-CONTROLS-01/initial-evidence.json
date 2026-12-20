@@ -1,0 +1,110 @@
+{
+  "0:discard_local": {
+    "changed_sections": [],
+    "dwp_exact": true,
+    "edited_products": 8,
+    "elapsed_edit_ns": 221573947,
+    "elapsed_fresh_ns": 288134482,
+    "exe_exact": true,
+    "marker_lines": {
+      "edit_v2": false,
+      "fresh_v2": false,
+      "prime_v1": false,
+      "warm_v1": false,
+      "warm_v2": false
+    },
+    "old_products": 8,
+    "old_replaced_or_removed": 2,
+    "physical_reuse": 6
+  },
+  "0:no_build_id": {
+    "changed_sections": [],
+    "dwp_exact": true,
+    "edited_products": 8,
+    "elapsed_edit_ns": 230751207,
+    "elapsed_fresh_ns": 247763726,
+    "exe_exact": true,
+    "marker_lines": {
+      "edit_v2": false,
+      "fresh_v2": false,
+      "prime_v1": false,
+      "warm_v1": false,
+      "warm_v2": false
+    },
+    "old_products": 8,
+    "old_replaced_or_removed": 2,
+    "physical_reuse": 6
+  },
+  "0:split": {
+    "changed_sections": [],
+    "dwp_exact": true,
+    "edited_products": 8,
+    "elapsed_edit_ns": 162918511,
+    "elapsed_fresh_ns": 184073619,
+    "exe_exact": true,
+    "marker_lines": {
+      "edit_v2": false,
+      "fresh_v2": false,
+      "prime_v1": false,
+      "warm_v1": false,
+      "warm_v2": false
+    },
+    "old_products": 8,
+    "old_replaced_or_removed": 2,
+    "physical_reuse": 6
+  },
+  "1:discard_local": {
+    "changed_sections": [],
+    "dwp_exact": true,
+    "edited_products": 8,
+    "elapsed_edit_ns": 250559029,
+    "elapsed_fresh_ns": 245891687,
+    "exe_exact": true,
+    "marker_lines": {
+      "edit_v2": false,
+      "fresh_v2": false,
+      "prime_v1": false,
+      "warm_v1": false,
+      "warm_v2": false
+    },
+    "old_products": 8,
+    "old_replaced_or_removed": 2,
+    "physical_reuse": 6
+  },
+  "1:no_build_id": {
+    "changed_sections": [],
+    "dwp_exact": true,
+    "edited_products": 8,
+    "elapsed_edit_ns": 178465789,
+    "elapsed_fresh_ns": 219083810,
+    "exe_exact": true,
+    "marker_lines": {
+      "edit_v2": false,
+      "fresh_v2": false,
+      "prime_v1": false,
+      "warm_v1": false,
+      "warm_v2": false
+    },
+    "old_products": 8,
+    "old_replaced_or_removed": 2,
+    "physical_reuse": 6
+  },
+  "1:split": {
+    "changed_sections": [],
+    "dwp_exact": true,
+    "edited_products": 8,
+    "elapsed_edit_ns": 194443165,
+    "elapsed_fresh_ns": 242510207,
+    "exe_exact": true,
+    "marker_lines": {
+      "edit_v2": false,
+      "fresh_v2": false,
+      "prime_v1": false,
+      "warm_v1": false,
+      "warm_v2": false
+    },
+    "old_products": 8,
+    "old_replaced_or_removed": 2,
+    "physical_reuse": 6
+  }
+}
