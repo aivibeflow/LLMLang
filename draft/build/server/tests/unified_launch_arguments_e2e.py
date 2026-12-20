@@ -1,5 +1,6 @@
 """Verify, restore and run the unified ADR-032 argument dispatch."""
 import argparse
+from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -654,6 +655,92 @@ fn check_stock_capacity() {{
 """
 
 
+def check_validator_memory_accesses(archived_source, report):
+    """Recount indexed accesses from named source independently of the typed AST walker."""
+    indices = {
+        ("input", str(slot)): {"header": slot} for slot in range(4)
+    } | {
+        ("input", f"offset+{slot}"): {"operand": slot} for slot in range(1, 5)
+    } | {
+        ("kinds", "first"): "operand_byte",
+        ("kinds", "second"): "operand_byte",
+        ("kinds", "third"): "operand_byte",
+        ("mutable", "first"): "operand_byte",
+        ("mutable", "index"): "record",
+        ("kinds", "index"): "record",
+        ("kinds", "block_start"): "clear_cursor",
+        ("kinds", "count-1"): "last_record",
+    }
+    expected = []
+    for array, index, assigned in re.findall(
+        r"\b(input|kinds|mutable)\s*\[([^\]]+)\](\s*=(?!=))?", archived_source,
+    ):
+        expected.append({
+            "kind": "write" if assigned else "read",
+            "extent": "input" if array == "input" else {"array": 256},
+            "index": indices[array, "".join(index.split())],
+        })
+    assert report["status"] == "CHECKED_UNDER_EXPLICIT_PREMISES", report
+    assert report["body_hash"] == VALIDATOR_BODY_HASH and report["array_extent"] == 256, report
+    assert report["premises"] == {
+        "capacity_success": {"minimum_input_length": 9, "maximum_input_length": 1284},
+        "layout_success": {
+            "minimum_record_count": 1, "maximum_record_count": 256,
+            "header_length": 4, "record_width": 5,
+            "input_length": "header_length + record_width * record_count",
+        },
+        "record_loop": "0 <= record < record_count",
+        "checked_stride_success": "offset = header_length + record_width * record",
+        "clear_loop": "0 <= clear_cursor < record",
+        "unsigned_byte": {"minimum": 0, "maximum": 255},
+    }, report
+    assert report["premise_sources"] == {
+        "capacity_success": {
+            "call_sites": ["capacity_minimum", "capacity_maximum"], "requires_provider_conformance": True,
+        },
+        "layout_success": {"call_sites": ["layout"], "requires_provider_conformance": True},
+        "checked_stride_success": {"call_sites": ["stride"], "requires_provider_conformance": True},
+        "record_loop": {"body_hash": VALIDATOR_BODY_HASH, "requires_path_proof": True},
+        "clear_loop": {"body_hash": VALIDATOR_BODY_HASH, "requires_path_proof": True},
+        "unsigned_byte": {"type": "u8", "minimum": 0, "maximum": 255},
+    }, report
+    accesses = report["accesses"]
+    paths = [access["path"] for access in accesses]
+    assert report["site_count"] == len(expected) == len(accesses) == len(set(paths)) == 26, accesses
+    assert all(path.startswith("/body/statements/") for path in paths), paths
+    assert Counter(json.dumps(access, sort_keys=True) for access in expected) == Counter(
+        json.dumps({key: value for key, value in access.items() if key != "path"}, sort_keys=True)
+        for access in accesses
+    ), accesses
+    checks = {check["path"]: check for check in report["checks"]}
+    assert len(report["checks"]) == len(checks) == len(accesses) and checks.keys() == set(paths), report
+    classes = Counter()
+    for access in accesses:
+        index = access["index"]
+        if isinstance(index, dict):
+            (category, offset), = index.items()
+            if category == "header":
+                minimum, maximum, slack = offset, offset, 9 - offset
+            else:
+                positions = [(4 + 5 * count, 4 + 5 * record + offset)
+                             for count in range(1, 257) for record in range(count)]
+                minimum = min(position for _, position in positions)
+                maximum = max(position for _, position in positions)
+                slack = min(length - position for length, position in positions)
+        else:
+            category = index
+            minimum, maximum = 0, 254 if category == "clear_cursor" else 255
+            slack = 256 - maximum
+        classes[category] += 1
+        assert 0 <= minimum <= maximum and slack > 0
+        assert checks[access["path"]] == {
+            "path": access["path"], "kind": access["kind"], "class": category,
+            "minimum_index": minimum, "maximum_index": maximum,
+            "minimum_extent_minus_index": slack,
+        }, (access, checks[access["path"]])
+    assert report["class_counts"] == dict(classes), report
+
+
 def assert_stock_validator_refused(client, package_name, signature, source, *,
                                    call_sites, providers, archived_stride_pin):
     """Distinguish unfinished whole-body evidence from rejected validator inputs."""
@@ -859,6 +946,7 @@ def check_stock_layout_projection(server, work, launcher):
             client, name, validator_signature, validator_source,
             call_sites=call_sites, providers=providers, archived_stride_pin=pins["stride"],
         )
+        check_validator_memory_accesses(validator["canonicalBody"], refusal["memory_bounds"])
         print(f"Stock validator {VALIDATOR} with four active dependencies: {refusal['status']} "
               f"for BodyHash {refusal['body_hash']}")
 

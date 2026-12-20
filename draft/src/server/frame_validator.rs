@@ -1,5 +1,7 @@
 //! Resolve the exact local providers used by the checked Stage 2 validator.
 
+mod memory;
+
 use super::{
     changes, frame_layout, native, obligations::ResolvedCall, unified_source, validation, Package,
     Result,
@@ -161,6 +163,19 @@ pub(super) fn require_whole_body_verification(
         super::callable_source::project_named_byte_body(package, signature.clone(), &syntax)?;
     let calls = checked_calls(&body).map_err(super::validation)?;
     let providers = resolve_providers(package, provided, &calls)?;
+    let accesses = llmlang_spg::canonical_ast::frame_validator::memory::checked_accesses(&body)
+        .map_err(super::validation)?;
+    let mut memory_bounds = memory::check(&accesses)?;
+    memory_bounds["body_hash"] = json!(BODY_HASH);
+    memory_bounds["accesses"] = serde_json::to_value(&accesses)?;
+    memory_bounds["premise_sources"] = json!({
+        "capacity_success": { "call_sites": ["capacity_minimum", "capacity_maximum"], "requires_provider_conformance": true },
+        "layout_success": { "call_sites": ["layout"], "requires_provider_conformance": true },
+        "checked_stride_success": { "call_sites": ["stride"], "requires_provider_conformance": true },
+        "record_loop": { "body_hash": BODY_HASH, "requires_path_proof": true },
+        "clear_loop": { "body_hash": BODY_HASH, "requires_path_proof": true },
+        "unsigned_byte": { "type": "u8", "minimum": 0, "maximum": 255 },
+    });
     let call_sites = [
         "capacity_minimum",
         "capacity_maximum",
@@ -201,6 +216,7 @@ pub(super) fn require_whole_body_verification(
             "language_component_registry_digest": package.manifest.language_component_registry_digest,
             "call_sites": call_sites,
             "providers": providers,
+            "memory_bounds": memory_bounds,
         }
     })))
 }

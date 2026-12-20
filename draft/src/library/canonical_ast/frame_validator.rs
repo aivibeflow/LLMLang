@@ -2,6 +2,8 @@
 //!
 //! This checks identity and typed call correspondence. Resolution of these
 //! references, the provider evidence, and native admission are separate.
+pub mod memory;
+
 use super::{
     ArgumentRole, AstEnvelope, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode,
     DirectCall, DirectCallSignature, Expression, ScalarBody, ScalarCallSignature, ScalarType,

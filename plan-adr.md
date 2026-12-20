@@ -2890,6 +2890,33 @@ transactions leave the workspace revision and all raw SPG tables
 unchanged in the authoring store and in cold File and SQLite stores.
 The preflight reports correspondence and dependencies. Whole-body
 verification and native admission remain open.
+
+The memory-bound preflight extracts 26 direct access sites from the
+exact canonical body. Each site links to its AST path and records its
+access role, extent and typed index class. The independent archived
+source recount checks 11 header reads, four operand reads, seven
+byte-indexed array reads, one final-slot read and three array writes.
+The signed byte call remains an indirect provider obligation.
+
+| Direct access | Conditional bounds used by the checker |
+| --- | --- |
+| Header | The successful capacity checks yield at least nine input bytes. The header uses offsets zero through three. |
+| Operands | The layout gives `length = 4 + 5 * count`. The record guard gives `record < count`. With stride `4 + 5 * record`, the last operand is at least one byte before the end. |
+| Operand-indexed arrays | Widening an unsigned byte yields `[0, 255]` for each 256-element array. Prior-record validity requires separate evidence. |
+| Record and clearing writes | The current index is below `count <= 256`. The inner guard keeps the clearing cursor below the current index. |
+| Final slot | `1 <= count <= 256` puts `count - 1` in `[0, 255]`. |
+
+The integer checker records extrema and minimum distance to the extent
+for every site under these explicit premises. The report binds the
+capacity, layout and stride premises to the ordered provider sites and
+the loop premises to the exact AST. The checker relies on exact AST
+validation and its integer endpoint calculation. Provider conformance
+and proof that the premises hold along reachable paths remain required.
+The preflight status does not discharge those premises or authorize
+publication. [Typed access extraction](draft/src/library/canonical_ast/frame_validator/memory.rs) ·
+[Conditional integer checker](draft/src/server/frame_validator/memory.rs) ·
+[Independent source recount](draft/build/server/tests/unified_launch_arguments_e2e.py)
+
 The comparison projector preserves eager left-to-right
 evaluation of both capacity calls. Each checked outcome is observed in
 its own Boolean binding before the conjunction decides the original

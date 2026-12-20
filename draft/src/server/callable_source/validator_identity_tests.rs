@@ -75,6 +75,16 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     let restored = AstEnvelope::decode(&encoded).unwrap();
     assert_eq!(restored, envelope);
     assert_eq!(restored.body.body_hash().unwrap(), hash);
+    use llmlang_spg::canonical_ast::frame_validator::memory::{checked_accesses, AccessKind};
+    let accesses = checked_accesses(body).unwrap();
+    for access in accesses {
+        let site = wire.pointer(&access.path).expect("memory site in the pinned AST");
+        let expected_kind = match access.kind {
+            AccessKind::Read => "index",
+            AccessKind::Write => "element",
+        };
+        assert_eq!(site["kind"], expected_kind);
+    }
 
     let Statement::Let {
         id: length,
@@ -212,6 +222,7 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     *operator = Comparison::NotEqual;
     changed.validate().unwrap();
     assert!(llmlang_spg::canonical_ast::frame_validator::checked_calls(&changed.body).is_err());
+    assert!(checked_accesses(&changed.body).is_err());
     assert_ne!(
         body_hash(&serde_json::to_value(changed).unwrap()).unwrap(),
         hash
