@@ -167,6 +167,7 @@ pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, 
 pub enum ScalarReference {
     Direct { reference: DirectCall, signature: ScalarCallSignature },
     RecordDirect { reference: DirectCall, signature: crate::canonical_ast::RecordCallSignature },
+    LayoutSize { declaration_hash: String, reference: crate::canonical_ast::ExactLayoutQuery },
     Package { reference: PackageCall, signature: ScalarCallSignature },
 }
 
@@ -215,6 +216,9 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
                 if direct.insert(key, signature.clone()).is_some() {
                     return Err(invalid("duplicate named scalar direct reference"));
                 }
+            }
+            ScalarReference::LayoutSize { .. } => {
+                return Err(invalid("layout size reference requires its exact named query"));
             }
             ScalarReference::RecordDirect { .. } => {
                 return Err(invalid("record direct reference requires its typed composition"));

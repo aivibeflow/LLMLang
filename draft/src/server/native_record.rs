@@ -559,6 +559,13 @@ impl Reachable {
         self.pins
     }
 
+    /// Retain the selected record even though the size query's signature contains no record.
+    pub(super) fn add_layout_size(&mut self, layout: &ExactLayout) -> Result<()> {
+        let record = layout.declaration_hash().to_owned();
+        self.pins.insert(record.clone());
+        self.add_foreign_layouts(&BTreeMap::from([(record, layout.clone())]))
+    }
+
     pub fn add_foreign_layouts(&mut self, layouts: &BTreeMap<String, ExactLayout>) -> Result<()> {
         for (pin, layout) in layouts {
             if let Some(previous) = self.foreign_layouts.insert(pin.clone(), layout.clone()) {
@@ -894,7 +901,7 @@ impl Reachable {
     }
 }
 
-fn check_geometry<'a>(
+pub(super) fn check_geometry<'a>(
     record: &Ident, fields: impl Iterator<Item = &'a Ident>,
     layout: &llmlang_spg::RecordLayout,
 ) -> TokenStream {

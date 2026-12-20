@@ -49,7 +49,25 @@ pub enum Operand {
 /// Recover numeric sites in dependency postorder. Range facts are separate proof inputs.
 pub fn checked_numeric_sites(body: &ScalarBody) -> Result<Vec<Site>> {
     checked_calls(body)?;
-    let domains = Domains::from_body(body)?;
+    numeric_sites(body, Prefix::Checked)
+}
+
+/// Recover numeric sites for the exact ordinary comparison subject.
+pub fn checked_ordinary_numeric_sites(body: &ScalarBody) -> Result<Vec<Site>> {
+    if body.body_hash()? != super::ORDINARY_BODY_HASH {
+        return Err(invalid("ordinary validator arithmetic requires its exact typed body"));
+    }
+    numeric_sites(body, Prefix::Ordinary)
+}
+
+#[derive(Clone, Copy)]
+enum Prefix {
+    Checked,
+    Ordinary,
+}
+
+fn numeric_sites(body: &ScalarBody, prefix: Prefix) -> Result<Vec<Site>> {
+    let domains = Domains::from_body(body, prefix)?;
     let mut sites = Vec::new();
     collect(
         &serde_json::to_value(&body.statements)?,
@@ -61,7 +79,11 @@ pub fn checked_numeric_sites(body: &ScalarBody) -> Result<Vec<Site>> {
         .iter()
         .filter(|site| matches!(site.operation, Operation::Convert { .. }))
         .count();
-    if conversions != 10 || sites.len() - conversions != 17 {
+    let expected_conversions = match prefix {
+        Prefix::Checked => 10,
+        Prefix::Ordinary => 9,
+    };
+    if conversions != expected_conversions || sites.len() - conversions != 17 {
         return Err(invalid(
             "frame validator numeric occurrence inventory differs",
         ));
@@ -81,13 +103,14 @@ struct Domains {
     stride_widening_site: String,
     signed_opcode: u32,
     opcode_narrowing_site: String,
+    ordinal_narrowing: Option<(u32, String)>,
     opcode: u32,
     arity: u32,
     widened_bytes: BTreeSet<u32>,
 }
 
 impl Domains {
-    fn from_body(body: &ScalarBody) -> Result<Self> {
+    fn from_body(body: &ScalarBody, prefix: Prefix) -> Result<Self> {
         let [Statement::Let {
             id: length,
             initializer: Expression::SliceLen { operand },
@@ -168,33 +191,8 @@ impl Domains {
             })
             .ok_or_else(|| invalid("missing frame header arity binding"))?;
 
-        let [Statement::Match {
-            scrutinee, arms, ..
-        }, Statement::Let { id: offset, .. }, Statement::Let {
-            id: signed_opcode, ..
-        }, _, Statement::Let {
-            id: opcode,
-            initializer,
-            ..
-        }, ..] = records.as_slice()
-        else {
-            return Err(invalid("missing guarded frame opcode read"));
-        };
-        if !stride_outcome::comparison_call(scrutinee)
-            || !stride_outcome::comparison_arms(arms)
-            || !signed_opcode::check_prefix(&records[..4], *signed_opcode)
-            || !proof_binding(initializer, ScalarType::I32, ScalarType::U8, *signed_opcode)
-        {
-            return Err(invalid(
-                "frame stride and opcode conversions do not follow their exact guards",
-            ));
-        }
-        let Some(Pattern::Ok { payload }) = arms.first().map(|arm| &arm.pattern) else {
-            return Err(invalid("missing checked signed stride outcome"));
-        };
-        let Pattern::Binding { id: signed_stride } = payload.as_ref() else {
-            return Err(invalid("missing checked signed stride binding"));
-        };
+        let stride = StrideSites::check(records, prefix, outer, record)
+            .ok_or_else(|| invalid("numeric sites disagree with exact stride and opcode guards"))?;
         let clear = records
             .iter()
             .find_map(|statement| match statement {
@@ -227,7 +225,7 @@ impl Domains {
             else {
                 continue;
             };
-            let slot = input_operand_slot(operand, input, *offset)
+            let slot = input_operand_slot(operand, input, stride.offset)
                 .ok_or_else(|| invalid("frame byte widening requires an exact input operand"))?;
             widened_bytes.insert(*id);
             slots.insert(slot);
@@ -242,14 +240,13 @@ impl Domains {
             count,
             record,
             clear,
-            offset: *offset,
-            signed_stride: *signed_stride,
-            stride_widening_site: format!(
-                "/body/statements/{outer}/body/0/arms/0/statements/1/initializer"
-            ),
-            signed_opcode: *signed_opcode,
-            opcode_narrowing_site: format!("/body/statements/{outer}/body/4/initializer"),
-            opcode: *opcode,
+            offset: stride.offset,
+            signed_stride: stride.signed_stride,
+            stride_widening_site: stride.widening,
+            signed_opcode: stride.signed_opcode,
+            opcode_narrowing_site: stride.narrowing,
+            ordinal_narrowing: stride.ordinal,
+            opcode: stride.opcode,
             arity,
             widened_bytes,
         })
@@ -278,6 +275,13 @@ impl Domains {
                     Some(Operand::GuardedLength)
                 }
                 ScalarType::Usize if *id == self.count => Some(Operand::Count),
+                ScalarType::Usize
+                    if self.ordinal_narrowing.as_ref().is_some_and(|(ordinal, path)| {
+                        ordinal == id && path == site
+                    }) =>
+                {
+                    Some(Operand::Record)
+                }
                 ScalarType::Usize if *id == self.record => Some(Operand::Record),
                 ScalarType::Usize if *id == self.offset => Some(Operand::Offset),
                 ScalarType::Usize if *id == self.clear => Some(Operand::ClearCursor),
@@ -314,6 +318,74 @@ impl Domains {
             invalid(format!(
                 "unclassified frame validator numeric operand at {site}"
             ))
+        })
+    }
+}
+
+struct StrideSites {
+    offset: u32,
+    signed_stride: u32,
+    signed_opcode: u32,
+    opcode: u32,
+    widening: String,
+    narrowing: String,
+    ordinal: Option<(u32, String)>,
+}
+
+impl StrideSites {
+    fn check(records: &[Statement], prefix: Prefix, outer: usize, record: u32) -> Option<Self> {
+        let path = |name| format!("/body/statements/{outer}/body/{name}/initializer");
+        let (offset, signed_stride, signed_opcode, opcode, initializer, widening, narrow, ordinal) =
+            match prefix {
+                Prefix::Checked => {
+                    let [
+                        Statement::Match { scrutinee, arms, .. },
+                        Statement::Let { id: offset, .. },
+                        Statement::Let { id: signed, .. },
+                        _,
+                        Statement::Let { id: opcode, initializer, .. },
+                        ..,
+                    ] = records else { return None; };
+                    if !stride_outcome::comparison_call(scrutinee)
+                        || !stride_outcome::comparison_arms(arms)
+                        || !signed_opcode::check_prefix(&records[..4], *signed)
+                    {
+                        return None;
+                    }
+                    let Pattern::Ok { payload } = &arms.first()?.pattern else { return None; };
+                    let Pattern::Binding { id: stride } = payload.as_ref() else { return None; };
+                    (*offset, *stride, *signed, *opcode, initializer,
+                        path("0/arms/0/statements/1"), "4", None)
+                }
+                Prefix::Ordinary => {
+                    let [
+                        Statement::Let { id: ordinal, initializer: ordinal_input, .. },
+                        _, _,
+                        Statement::Let { id: stride, .. },
+                        _,
+                        Statement::Let { id: offset, .. },
+                        Statement::Let { id: signed, .. },
+                        _,
+                        Statement::Let { id: opcode, initializer, .. },
+                        ..,
+                    ] = records else { return None; };
+                    if binding(ordinal_input) != Some(record)
+                        || !signed_opcode::check_ordinary_prefix(&records[..8], *signed)
+                    {
+                        return None;
+                    }
+                    (*offset, *stride, *signed, *opcode, initializer,
+                        path("5"), "8", Some((*ordinal, path("2"))))
+                }
+            };
+        proof_binding(initializer, ScalarType::I32, ScalarType::U8, signed_opcode).then(|| Self {
+            offset,
+            signed_stride,
+            signed_opcode,
+            opcode,
+            widening,
+            narrowing: path(narrow),
+            ordinal,
         })
     }
 }

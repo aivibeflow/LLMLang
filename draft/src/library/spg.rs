@@ -728,6 +728,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
                     return Err(invalid("functions: archived framing collection is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_spans::KIND {
+                    return Err(invalid("functions: archived record span parser is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_record::KIND {
                     return Err(invalid("functions: archived framing record is available only for comparison"));
                 }
@@ -792,6 +795,24 @@ fn check_semantic_record(
                 }
                 if canonical_ast::direct_call::comparison_positive_stride(&function.canonical_body) {
                     return Err(invalid("functions: positive-stride measures are comparison-only"));
+                }
+                let body = &function.canonical_body["body"];
+                if (body.get("callable_form").is_none() || body["callable_form"] == "ordinary")
+                    && body["statements"].as_array().is_some_and(|statements| {
+                        matches!(statements.as_slice(), [statement]
+                            if statement["kind"] == "return" && statement["value"]["kind"] == "layout_query")
+                    })
+                {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || !function.named_text.as_ref().is_some_and(|text| {
+                            matches!(text.scalar_references.as_slice(),
+                                [crate::named_function_text::ScalarReference::LayoutSize { .. }])
+                        })
+                    {
+                        return Err(invalid("functions: ordinary layout size requires exact named Linux x86-64 source"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash, "() -> U64")?;
                 }
                 if canonical_ast::direct_call::comparison_checked_capacity(&function.canonical_body) {
                     return Err(invalid("functions: checked capacity pairs are comparison-only"));

@@ -465,6 +465,7 @@ pub(super) struct CallBindings {
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
+    pub layout_sizes: BTreeMap<String, super::layout_size::CheckedSize>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -3463,6 +3464,12 @@ fn lower_body(
     }
 
     if super::unified_source::is_unified_row(package, row) {
+        if super::layout_size::covers(row) {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing native layout size identity"))?;
+            let plan = bindings.layout_sizes.get(implementation)
+                .ok_or_else(|| validation("missing native layout size owning selection"))?;
+            return Ok((plan.lower(row, target)?, BTreeSet::new()));
+        }
         if let Some(name) = super::unified_source::primitive_name(row)? {
             // The registration fixes the arguments in declaration order.
             // Only these exact wrapper bodies may bypass scalar lowering.
@@ -5009,6 +5016,9 @@ pub(super) fn lower(
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
+        if let Some(plan) = bindings.layout_sizes.get(&implementation) {
+            records.add_layout_size(&plan.layout)?;
+        }
         let outcome = super::structural_result::checked_row(package, row)?;
         if let Some(outcome) = &outcome {
             records.add_foreign_layouts(&outcome.layouts)?;
@@ -5336,6 +5346,14 @@ pub(super) fn lower(
     };
     #[cfg(not(test))]
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
+    if !bindings.layout_sizes.is_empty() {
+        let file = syn::parse_file(&record_source).map_err(validation)?;
+        for (implementation, plan) in &bindings.layout_sizes {
+            if emitted.contains(implementation) {
+                plan.check_assembled(&file, public_sources.contains(implementation))?;
+            }
+        }
+    }
     let mut emitted_file_cleanups = bindings.file_cleanups.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_acquisitions = bindings.file_acquisitions.iter()

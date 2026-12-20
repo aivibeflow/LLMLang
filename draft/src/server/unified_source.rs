@@ -319,6 +319,10 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::layout_size::covers(row) {
+        super::layout_size::check_reference_ir(row)?;
+        return Ok(json!([]));
+    }
     if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
         let entry = llmlang_spg::canonical_ast::stdio_entry::StdioEntry::from_body(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!([{"package_call": entry.stdout}, {"package_call": entry.write}]));
@@ -815,6 +819,9 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
                     .and_then(|callee| callee["function_signature_hash"].as_str())
                     .ok_or_else(|| validation("unresolved exact named scalar callee"))?;
                 (hash, signature)
+            }
+            ScalarReference::LayoutSize { .. } => {
+                return Err(validation("named layout size requires checked target layout lowering"));
             }
             ScalarReference::RecordDirect { .. } => {
                 return Err(validation("record direct calls must pass checked record lowering"));

@@ -13,6 +13,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod ordinary_scalar;
+mod layout_size;
 mod unit_store;
 pub use unit_store::parameters as unit_simd_store_parameters;
 mod dependent;
@@ -2074,6 +2075,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.layout_size_body()? {
+            return Ok(serde_json::to_value(body)?);
+        }
         if let Some(body) = self.c_string_body()? {
             return Ok(body);
         }

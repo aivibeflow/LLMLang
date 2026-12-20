@@ -357,7 +357,7 @@ pub(super) fn check_controls(
     body: &ScalarBody,
     sites: &[DirectCall; 5],
     package: &Package,
-) -> Result<()> {
+) -> Result<String> {
     let header = inspect(body, sites)?;
     let body_hash = body.body_hash().map_err(validation)?;
     if body_hash != BODY_HASH {
@@ -389,5 +389,5 @@ pub(super) fn check_controls(
         evidence,
     ))?;
     println!("Exact ordinary validator header access bounds {query}; 11 reads, 1276 lengths each");
-    Ok(())
+    Ok(query)
 }

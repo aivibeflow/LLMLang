@@ -23,6 +23,10 @@ use serde_json::{json, Value};
 
 pub(crate) mod native_loop;
 
+#[cfg(test)]
+#[path = "read_exact_loop_comparison.rs"]
+mod read_exact_loop_comparison;
+
 /// Select only the exact same-package write binding from the pending or restored stdlib.
 pub(super) fn writer(package: &Package) -> Result<DirectCall> {
     let mut bindings = package.tables["bindings"].values().filter(|row| {

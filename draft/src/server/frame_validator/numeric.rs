@@ -170,6 +170,16 @@ fn checked_site(
 
 /// Check the ordered typed sites under the explicit source and provider premises.
 pub(super) fn check(sites: &[Site]) -> Result<Value> {
+    check_inventory(sites, 10)
+}
+
+/// Replay the ordinary body's shorter conversion sequence with the same intervals.
+#[cfg(test)]
+pub(super) fn check_ordinary(sites: &[Site]) -> Result<Value> {
+    check_inventory(sites, 9)
+}
+
+fn check_inventory(sites: &[Site], expected_conversions: usize) -> Result<Value> {
     let mut previous = BTreeMap::new();
     let mut checks = Vec::with_capacity(sites.len());
     let mut proof_conversion_count = 0;
@@ -187,7 +197,7 @@ pub(super) fn check(sites: &[Site]) -> Result<Value> {
         proof_conversion_count += usize::from(matches!(site.operation, Operation::Convert { .. }));
     }
     let arithmetic_count = checks.len() - proof_conversion_count;
-    if (arithmetic_count, proof_conversion_count) != (17, 10) {
+    if (arithmetic_count, proof_conversion_count) != (17, expected_conversions) {
         return Err(validation(
             "incomplete validator numeric operation inventory",
         ));

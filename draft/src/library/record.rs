@@ -160,6 +160,16 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
     let (reference, (parameters, result)) = match reference {
         ScalarReference::Direct { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
+        ScalarReference::LayoutSize { declaration_hash, reference } => {
+            reference.validate()?;
+            crate::check_hash(&declaration_hash)?;
+            return Ok(wire::NamedScalarReference {
+                reference: Some(Reference::LayoutSize(wire::NamedLayoutSizeReference {
+                    declaration_hash, type_hash: reference.type_hash,
+                })),
+                parameters: Vec::new(), result: None,
+            });
+        }
         ScalarReference::RecordDirect { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::Package { reference, signature } =>
@@ -172,6 +182,17 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
 fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool) -> Result<crate::named_function_text::ScalarReference> {
     use crate::{canonical_ast::{DirectCall, RecordCallSignature, ScalarCallSignature}, named_function_text::ScalarReference};
     use wire::named_scalar_reference::Reference;
+    if let Some(Reference::LayoutSize(reference)) = &record.reference {
+        if !record.parameters.is_empty() || record.result.is_some() {
+            return Err(invalid("functions: layout size reference cannot carry a call signature"));
+        }
+        return Ok(ScalarReference::LayoutSize {
+            declaration_hash: reference.declaration_hash.clone(),
+            reference: crate::canonical_ast::ExactLayoutQuery {
+                kind: crate::canonical_ast::LayoutQueryKind::Size, type_hash: reference.type_hash.clone(),
+            },
+        });
+    }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
     if typed_text || result.starts_with("Record_") || record.parameters.iter().any(|ty| ty.starts_with("Record_")) {
         let Some(Reference::Direct(reference)) = record.reference else {
@@ -199,6 +220,7 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         Some(Reference::Package(reference)) => Ok(ScalarReference::Package {
             reference: logical_package_reference(reference), signature,
         }),
+        Some(Reference::LayoutSize(_)) => Err(invalid("functions: unexpected layout size reference")),
         None => Err(invalid("functions: missing scalar reference")),
     }
 }

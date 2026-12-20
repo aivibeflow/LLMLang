@@ -41,6 +41,7 @@ pub mod borrowed_iterators;
 pub mod framing_index;
 pub mod framing_collection;
 pub mod framing_record;
+pub mod framing_spans;
 pub mod framing_stdout;
 pub mod framing_read_file;
 pub mod frame_validator;
@@ -220,6 +221,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         framing_collection::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_record::KIND {
         framing_record::canonical_body(ast)?
+    } else if ast["body"]["kind"] == framing_spans::KIND {
+        framing_spans::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_stdout::KIND {
         framing_stdout::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_read_file::KIND {

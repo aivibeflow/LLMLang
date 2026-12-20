@@ -226,9 +226,16 @@ message NamedScalarReference {
   oneof reference {
     NamedScalarDirectReference direct = 1;
     FunctionPackageReference package = 2;
+    NamedLayoutSizeReference layout_size = 5;
   }
   repeated string parameters = 3;
   optional string result = 4;
+}
+
+// The authored declaration and the independently resolved exact layout type.
+message NamedLayoutSizeReference {
+  string declaration_hash = 1;
+  string type_hash = 2;
 }
 
 message NamedScalarDirectReference {

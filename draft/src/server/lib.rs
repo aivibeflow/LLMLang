@@ -44,6 +44,7 @@ mod file_seek_diagnostic;
 mod file_seek_native;
 mod linear_certificate;
 mod frame_layout;
+mod layout_size;
 mod frame_validator;
 mod inspection;
 mod live_publication;
@@ -102,6 +103,8 @@ mod framing_map_comparison;
 mod framing_collection_comparison;
 #[cfg(test)]
 mod framing_record_comparison;
+#[cfg(test)]
+mod framing_spans_comparison;
 #[cfg(test)]
 mod framing_stdout_comparison;
 #[cfg(test)]
@@ -518,6 +521,7 @@ struct VerificationPlan {
     pointer_origin_checks: Vec<Value>,
     no_solver_jobs: bool,
     platform_premises: Vec<proof_platform::Premise>,
+    layout_sizes: BTreeMap<String, layout_size::CheckedSize>,
 }
 
 pub struct Server {
@@ -1643,6 +1647,28 @@ impl Server {
         Ok(FileResourceChecks { closes: output.file_closes, seeks: output.file_seeks })
     }
 
+    /// Require the jointly checked Linux output before committing or importing a selected size query.
+    fn check_layout_size_output(&self, program: &Program, package: &Package) -> Result<()> {
+        let sites = program.tables["functions"].iter().filter(|(_, row)| layout_size::covers(row))
+            .map(|(id, _)| id).collect::<Vec<_>>();
+        if sites.is_empty() {
+            return Ok(());
+        }
+        let target = native::LINUX_X86_64;
+        let members = publication::target_members(self, program, target, false)?;
+        if !sites.iter().any(|implementation| members.reaches(implementation)) {
+            return Ok(());
+        }
+        let (output, _) = self.native_output_for(program, &mut package.clone(), target, false,
+            RuntimeProfile::Auto, None, #[cfg(test)] None)?;
+        for implementation in sites.into_iter().filter(|implementation| members.reaches(implementation)) {
+            if !output.calls.get(implementation).is_some_and(BTreeSet::is_empty) {
+                return Err(validation("layout size publication requires its checked call-free Linux output"));
+            }
+        }
+        Ok(())
+    }
+
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
         let mut dependencies = BTreeMap::new();
         for id in &members.providers {
@@ -1781,6 +1807,9 @@ impl Server {
                     }
                 }
             }
+            catalog.layout_sizes = layout_size::plans(self, program, dependencies,
+                package.tables["functions"].iter().filter(|(id, _)| members.reaches(id))
+                    .map(|(id, row)| (id.as_str(), row)), target)?;
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
@@ -1875,6 +1904,7 @@ impl Server {
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
             .chain(frame_requirements.iter().copied())
+            .chain(bindings.layout_sizes.keys().map(String::as_str))
             .collect::<BTreeSet<_>>();
         if needs_existing_proofs || !scoped_proof_roots.is_empty() {
             let roots = if needs_existing_proofs { &emitted } else { &scoped_proof_roots };
@@ -1914,6 +1944,7 @@ impl Server {
                         && check["kind"] == "body_conformance"
                 }))
             });
+            let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = buffer_requirements.iter().any(|(implementation, rule)| {
                 !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                     check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
@@ -1921,7 +1952,7 @@ impl Server {
                 }))
             });
             if missing_state_evidence || missing_managed_evidence || missing_generic_evidence
-                || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence
+                || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence || missing_layout_evidence
                 || !integral_admission.verified(&report["report"]) || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
@@ -1933,6 +1964,8 @@ impl Server {
                     "record state requires a proof before compilation"
                 } else if !total_requirements.is_empty() {
                     "a total scalar body requires a proof before compilation"
+                } else if missing_layout_evidence {
+                    "ordinary layout size requires exact body and public refinement proofs before compilation"
                 } else if !generic_requirements.is_empty() {
                     "generic arithmetic requires a proof for every fixed integer type before compilation"
                 } else if !current_errno_requirements.is_empty() {
@@ -2532,6 +2565,8 @@ impl Server {
             }
         }
         let reachable = checked.clone();
+        let layout_sizes = layout_size::plans(self, program, dependencies,
+            checked.iter().map(|&id| (id, &package.tables["functions"][id])), native::LINUX_X86_64)?;
         let obligations = verification_report::behavioral_checks(package, &checked);
         let generic_providers = generic_arithmetic::providers(package, &checked)?;
         let mut floating_jobs = Vec::new();
@@ -3087,6 +3122,7 @@ impl Server {
             if prove_provider_roots {
                 pending.extend(roots.into_iter().flatten().copied());
             }
+            pending.extend(checked.iter().copied().filter(|id| layout_sizes.contains_key(*id)));
             // A proof can also depend on a callee whose own contract has no rules.
             while let Some(hash) = pending.pop() {
                 if proof_scope.insert(hash) {
@@ -3144,7 +3180,9 @@ impl Server {
             // converter of the unified body path: the verified IR is derived
             // from the same canonical AST the compiler consumes, so the
             // verified AST is the compiled AST (plan item 038).
-            let (body, premises) = if unified_source::is_unified_row(package, row) {
+            let (body, premises) = if let Some(plan) = layout_sizes.get(hash) {
+                plan.proof_body()
+            } else if unified_source::is_unified_row(package, row) {
                 // A unified hosted main has no scalar proof signature; like
                 // the historical path, the main row stays out of the scalar
                 // program.
@@ -3247,7 +3285,7 @@ impl Server {
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
             syscall_boundaries: syscalls.rows, syscall_checks, ordinary_transfers, sequence_checks,
-            pointer_origin_checks, no_solver_jobs, platform_premises,
+            pointer_origin_checks, no_solver_jobs, platform_premises, layout_sizes,
         })
     }
 
@@ -3401,6 +3439,16 @@ impl Server {
         }
         if action == "verify" {
             plan.generic_projection.aggregate(&mut reply);
+            if !plan.layout_sizes.is_empty() {
+                let checks: Vec<_> = plan.layout_sizes.values().map(|size| {
+                    let status = if size.verified(&reply["report"]) { "VERIFIED" } else { "UNVERIFIED" };
+                    json!({"status": status, "platform_premise": size.premise()})
+                }).collect();
+                if reply["ok"] == true && checks.iter().any(|check| check["status"] != "VERIFIED") {
+                    return Err(validation("backend omitted required layout size body or public refinement proofs"));
+                }
+                reply["report"]["layout_size_checks"] = json!(checks);
+            }
             if reply["ok"] == true && request["concurrency_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
                 && reply["report"]["concurrency_checks"].as_array().is_none_or(|checks| {
                     checks.len() != request["concurrency_jobs"].as_array().unwrap().len()
@@ -3583,6 +3631,9 @@ impl Server {
             Some(attempt) => json!({"report": attempt.caller_report}),
             None => self.backend("verify", program, &package, None)?,
         };
+        if report["ok"] == true {
+            self.check_layout_size_output(program, &package)?;
+        }
         // Replay the conditional obligation and require the checked associated output for publication.
         let mut local = None;
         let mut staged_cleanups = BTreeMap::new();
@@ -4013,6 +4064,7 @@ impl Server {
             publication::check_import(self, &program)
         })?;
         self.check_file_resource_output(&program, &package)?;
+        self.check_layout_size_output(&program, &package)?;
         if program.unified {
             let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
             if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {

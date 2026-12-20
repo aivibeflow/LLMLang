@@ -2100,6 +2100,10 @@ fn put_unified_function(
         }
         None => super::scalar_source::lower_unified(source, &package.manifest.language_version)?,
     };
+    if let Some(record) = returned_layout_size(&ir) {
+        let (text, replay) = prepare_local_layout_size(owner, package, record, parsed, provided, (arch, os), &ir)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(replay)?, provided, (arch, os), Some(text));
+    }
     let mut resolved = BTreeSet::new();
     super::obligations::collect_pins(&ir, &mut resolved);
     let pins: Vec<_> = resolved.into_iter()
@@ -3227,25 +3231,7 @@ fn stage_unified_structure_type(
             "File type selection"
         }
         ("linux_net", "linux_net.SockaddrIn") => {
-            let reject = || invalid("SockaddrIn structure selection requires its exact local Linux SysV layout");
-            let record_declaration: llmlang_spg::structure::Declaration = serde_json::from_value(declaration.clone())?;
-            use llmlang_spg::structure::{CopyPolicy, MemberType};
-            let fields = [("family", "U16"), ("port", "U16"), ("address", "U32"),
-                ("padding_first", "U32"), ("padding_second", "U32")];
-            if !linux_sysv || record_declaration.copy_policy != CopyPolicy::Copyable
-                || !record_declaration.parents.is_empty() || record_declaration.variants.is_some()
-                || record_declaration.contract_hash.is_some() || record_declaration.resource.is_some()
-                || record_declaration.cleanup.is_some() || record_declaration.fields.len() != fields.len()
-                || !record_declaration.fields.iter().zip(fields).all(|(field, (name, word))|
-                    field.name == name && matches!(&field.kind, MemberType::Scalar(ty) if ty == word)) {
-                return Err(reject());
-            }
-            let expected_layout = ExactLayout::derive_record(record, &record_declaration,
-                profile.clone(), Default::default(), |_| None).map_err(crate::validation)?;
-            if expected_layout.type_hash().map_err(crate::validation)? != pin
-                || serde_json::to_value(expected_layout)? != *layout {
-                return Err(reject());
-            }
+            checked_sockaddr_layout(record, declaration, layout, pin, profile)?;
             "SockaddrIn type selection"
         }
         _ => return Err(invalid("unified exact structure selection requires an admitted local record")),
@@ -3260,6 +3246,87 @@ fn stage_unified_structure_type(
     rows.insert(profile.binding_key("", name).map_err(crate::validation)?,
         json!({"structure_name": name, "target_abi_profile": profile, "type_hash": pin}));
     Ok(())
+}
+
+/// Resolve the local SockaddrIn selection through the declaration, ABI layout and exact type.
+pub(super) fn checked_sockaddr_layout(
+    record: &str, declaration: &Value, layout: &Value, pin: &str, profile: &TargetAbiProfile,
+) -> Result<ExactLayout> {
+    use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
+    let reject = || invalid("SockaddrIn structure selection requires its exact local Linux SysV layout");
+    let declaration: Declaration = serde_json::from_value(declaration.clone())?;
+    let fields = [("family", "U16"), ("port", "U16"), ("address", "U32"),
+        ("padding_first", "U32"), ("padding_second", "U32")];
+    if profile.abi != llmlang_spg::LINUX_X86_64_C_ABI || profile.version != 1
+        || declaration.name != "linux_net.SockaddrIn" || declaration.copy_policy != CopyPolicy::Copyable
+        || !declaration.parents.is_empty() || declaration.variants.is_some()
+        || declaration.contract_hash.is_some() || declaration.resource.is_some()
+        || declaration.cleanup.is_some() || declaration.fields.len() != fields.len()
+        || !declaration.fields.iter().zip(fields).all(|(field, (name, word))|
+            field.name == name && matches!(&field.kind, MemberType::Scalar(ty) if ty == word))
+    {
+        return Err(reject());
+    }
+    let expected = ExactLayout::derive_record(record, &declaration, profile.clone(), Default::default(), |_| None)
+        .map_err(crate::validation)?;
+    if expected.type_hash().map_err(crate::validation)? != pin || serde_json::to_value(&expected)? != *layout {
+        return Err(reject());
+    }
+    Ok(expected)
+}
+
+fn returned_layout_size(ir: &Value) -> Option<&str> {
+    let [statement] = ir.as_array()?.as_slice() else { return None; };
+    let [tag, value] = statement.as_array()?.as_slice() else { return None; };
+    if tag != "return" {
+        return None;
+    }
+    value["exact_layout_size"].as_str()
+}
+
+/// Use the current workspace selection to type the one allowed ordinary size query.
+fn prepare_local_layout_size(
+    owner: &str, package: &Package, record: &str, parsed: &llmlang_spg::FunctionSignature,
+    provided: &str, target: native::Target<'_>, ir: &Value,
+) -> Result<(llmlang_spg::named_function_text::NamedFunctionText, llmlang_spg::canonical_ast::AstEnvelope)> {
+    use llmlang_spg::canonical_ast::{ExactLayoutQuery, LayoutQueryKind, ScalarType, project_scalar_ir_with_references};
+    use llmlang_spg::named_function_text::NamedFunctionText;
+    if owner != "linux_net" || target != native::LINUX_X86_64
+        || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? != "() -> U64"
+    {
+        return Err(invalid("the ordinary layout size requires the local Linux x86-64 SockaddrIn prototype"));
+    }
+    check_exact_function_contract(package, provided)?;
+    let abi = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let abi_row = serde_json::to_value(&abi)?;
+    let mut selections = package.tables["structure_bindings"].values().filter(|selection| {
+        selection["structure_name"] == "linux_net.SockaddrIn" && selection["target_abi_profile"] == abi_row
+    });
+    let selection = selections.next().ok_or_else(|| invalid("missing selected local SockaddrIn layout size"))?;
+    if selections.next().is_some()
+        || !selection["version_hash"].as_str().is_some_and(|version| package.tables["versions"].contains_key(version))
+    {
+        return Err(invalid("ambiguous or unstamped local SockaddrIn selection"));
+    }
+    let pin = string(selection, "type_hash")?;
+    let selected_type = row(package, Table::StructureTypes, pin)?;
+    let layout = row(package, Table::StructureLayouts, string(selected_type, "layout_hash")?)?;
+    if layout["struct_impl_hash"] != record {
+        return Err(invalid("layout size must use the selected local SockaddrIn declaration"));
+    }
+    let declaration = &row(package, Table::Structures, record)?["canonical_declaration"];
+    checked_sockaddr_layout(record, declaration, layout, pin, &abi)?;
+    let reference = ExactLayoutQuery { kind: LayoutQueryKind::Size, type_hash: pin.into() };
+    let catalog = BTreeMap::from([(record.into(), reference.clone())]);
+    let projected = project_scalar_ir_with_references(
+        &[], ScalarType::U64, ir, &BTreeMap::new(), &BTreeMap::new(), &catalog,
+    ).map_err(crate::validation)?;
+    let (text, replay) = NamedFunctionText::from_layout_size(parsed, record, reference).map_err(crate::validation)?;
+    if replay.body != projected {
+        return Err(invalid("named layout size differs from the typed source projection"));
+    }
+    Ok((text, replay))
 }
 
 fn select_exact_structures(
@@ -3636,6 +3703,82 @@ mod tests {
     fn apply_imports(package: &mut Package, operations: Value) -> Result<ChangeResult> {
         let mut selection = Selection::default();
         apply("test", package, &mut selection, operations, |_| Ok(Vec::new()))
+    }
+
+    #[test]
+    fn ordinary_layout_size_authoring_retains_the_selected_type() -> Result<()> {
+        const OWNER: &str = "linux_net";
+        const NAME: &str = "linux_net.SockaddrIn";
+        let abi = json!({"abi": llmlang_spg::LINUX_X86_64_C_ABI, "version": 1});
+        let mut package = unified_package();
+        let mut selection = Selection::default();
+        let update = |package: &mut Package, selection: &mut Selection, ops| {
+            apply(OWNER, package, selection, ops, |_| Ok(Vec::new()))
+        };
+        let fields = [("family", "U16"), ("port", "U16"), ("address", "U32"),
+            ("padding_first", "U32"), ("padding_second", "U32")].map(|(name, ty)| json!({"name": name, "type": ty}));
+        let declaration = update(&mut package, &mut selection, json!([
+            {"op": "put_structure", "id": "record", "name": NAME, "fields": fields,
+             "parents": [], "copy_policy": "copyable"},
+            {"op": "put_contract", "id": "size_contract",
+             "rules": [{"kind": "ensures", "predicate": "result == 16"}]},
+        ]))?;
+        let record = &declaration.identities["record"];
+        let contract = &declaration.identities["size_contract"];
+        let layout = update(&mut package, &mut selection, json!([
+            {"op": "put_structure_layout", "id": "size_layout", "structure": record,
+             "target_abi_profile": abi, "fields": []},
+            {"op": "put_structure_type", "id": "size_type", "layout": {"local": "size_layout"}},
+        ]))?;
+        let pin = &layout.identities["size_type"];
+        let signature = llmlang_spg::parse_function_signature(&package.manifest, "() -> U64").map_err(crate::validation)?;
+        let source = format!("{{ return size_of::<Record_{record}>(); }}");
+        let ir = super::super::scalar_source::lower_unified(&source, &package.manifest.language_version)?;
+        let prepare = |package: &Package, owner: &str, record: &str, target| {
+            prepare_local_layout_size(owner, package, record, &signature, contract, target, &ir)
+        };
+        assert!(prepare(&package, OWNER, record, native::LINUX_X86_64).is_err());
+        update(&mut package, &mut selection, json!([
+            {"op": "bind_structure_type", "name": NAME, "target_abi_profile": abi,
+             "chosen_type": pin, "expected_type": null},
+        ]))?;
+        let (_, replay) = prepare(&package, OWNER, record, native::LINUX_X86_64)?;
+        assert_eq!(serde_json::to_value(replay)?["body"]["statements"][0]["value"]["reference"],
+            json!({"kind": "size", "type_hash": pin}));
+        assert_ne!(pin, record);
+        assert_ne!(pin, &layout.identities["size_layout"]);
+        assert!(prepare(&package, "other_owner", record, native::LINUX_X86_64).is_err());
+        assert!(prepare(&package, OWNER, record, ("aarch64", "macos")).is_err());
+        assert!(prepare(&package, OWNER, &"f0".repeat(32), native::LINUX_X86_64).is_err());
+        let authored = update(&mut package, &mut selection, json!([
+            {"op": "put_function", "id": "size", "signature": "() -> U64", "canonical_body": source,
+             "provided_contract": contract, "arch": "x86_64", "os": "linux"},
+        ]))?;
+        let row = &package.tables["functions"][&authored.identities["size"]];
+        super::super::layout_size::check_reference_ir(row)?;
+        assert_eq!(row["canonical_body"]["body"]["statements"][0]["value"]["reference"]["type_hash"], *pin);
+        let owner = crate::Program { name: OWNER.into(), selection, manifest: package.manifest.clone(),
+            tables: package.tables.clone(), unified: true };
+        let state = tempfile::tempdir()?;
+        let server = crate::Server::open(state.path())?;
+        let implementation = &authored.identities["size"];
+        let resolve = |owner: &crate::Program, row: &Value, target| {
+            crate::layout_size::CheckedSize::resolve(&server, [owner], implementation, row, target)
+        };
+        let checked = resolve(&owner, row, native::LINUX_X86_64)?;
+        assert_eq!(checked.proof_body().0, json!([["return", ["u64", 16]]]));
+        assert_eq!(checked.premise()["type_hash"], *pin);
+        assert!(resolve(&owner, row, ("aarch64", "macos")).is_err());
+        let mut altered = owner.clone();
+        altered.tables.get_mut("structure_bindings").unwrap().clear();
+        assert!(resolve(&altered, row, native::LINUX_X86_64).is_err());
+        let mut altered = owner.clone();
+        altered.name = "other_owner".into();
+        assert!(resolve(&altered, row, native::LINUX_X86_64).is_err());
+        let mut altered = row.clone();
+        altered["named_text"]["text"] = json!("{ return 16u64; }");
+        assert!(resolve(&owner, &altered, native::LINUX_X86_64).is_err());
+        Ok(())
     }
 
     #[test]
