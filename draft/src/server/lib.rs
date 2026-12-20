@@ -215,6 +215,14 @@ mod libc_archive_comparison;
 #[cfg(test)]
 mod libc_pthread_archive_comparison;
 #[cfg(test)]
+mod raw_hello_archive_comparison;
+#[cfg(test)]
+mod argv_echo_archive_comparison;
+#[cfg(test)]
+mod libm_crc32c_archive;
+#[cfg(test)]
+mod libm_extrq_archive;
+#[cfg(test)]
 mod borrowed_iterator_comparison;
 mod suffix_proof;
 mod pointer_origin;

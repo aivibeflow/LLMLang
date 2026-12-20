@@ -25,6 +25,8 @@ pub mod errno_access_archive;
 pub mod libc_io_archive;
 pub mod libc_descriptor_archive;
 pub mod libc_pthread_archive;
+pub mod raw_hello_archive;
+pub mod argv_echo_archive;
 #[cfg(test)]
 mod fixed_abi_loan;
 pub mod f80_sqrt_archive;
@@ -176,6 +178,10 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         libc_descriptor_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == libc_pthread_archive::KIND {
         libc_pthread_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == raw_hello_archive::KIND {
+        raw_hello_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == argv_echo_archive::KIND {
+        argv_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {
         f80_sqrt_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == "borrowed_iterator_comparison" {

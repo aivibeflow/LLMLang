@@ -668,10 +668,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d135ae1a909681c61c5b9ebe99b1eadecda42c81ea7a522f49e2a9e90a627263",
       "impl_hash": "272f9d830d9151204ba977a6cb739316bcc57575985265f2b823ee0f167b4e0a",
       "package": "examples/0002-echo",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "8f948f5a36f751ca308de597fe10a099518cd11189ae01645269e1c76eb5a02e",
@@ -2457,10 +2458,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0c18560b7ffed25a87c714e7ee0267137f93fa7cb2652d0ca122bcbaa5b34229",
       "impl_hash": "801bbd091feebc45334395b103ae1c79b90f38fd26fecec55236b823beb5de74",
       "package": "packages/libm",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "f1edac8ed5bd1bf12abea6d23a41c6ebf6d4682a9f638f65f410b11735063cfb",
@@ -4223,16 +4225,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5c4fbf28748276d0580f1efa32078e405f514bac39ba4ec5a2cd8a0aca114476",
       "impl_hash": "de43a1f1b6b0211719626acf5510717bfe237640ff2802fdba03d7554099c66c",
       "package": "packages/libm",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0adaa40046d956032a3be2470ae3cd313267c8aaaac974418aa096ee8376a989",
       "impl_hash": "de50acaf4cc8402e6f8f147e43c49d919d35a95a7020b5022009beecca274c1f",
       "package": "examples/0009-syscall-hello-world",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "69ad23244bf1b7fcaa9d9a8d25d4578760016aafd180f00bdaa0e2202fb0689a",

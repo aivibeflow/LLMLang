@@ -5532,6 +5532,16 @@ mod published_rows_tests {
                     {
                         assert!(comparisons.insert(id, comparison).is_none(), "duplicate libm comparison");
                     }
+                    for (id, comparison) in crate::libm_crc32c_archive::compare(&package)
+                        .expect("archived CRC-32C source and native projections")
+                    {
+                        assert!(comparisons.insert(id, comparison).is_none(), "duplicate libm comparison");
+                    }
+                    for (id, comparison) in crate::libm_extrq_archive::compare(&package)
+                        .expect("archived EXTRQ source and native projections")
+                    {
+                        assert!(comparisons.insert(id, comparison).is_none(), "duplicate libm comparison");
+                    }
                     comparisons
                 }
                 "packages/stdlib" => crate::stdlib_projection::compare(&package)
@@ -5566,6 +5576,10 @@ mod published_rows_tests {
                     .expect("published bootstrap validators"),
                 "examples/0001-hello-world" => crate::stdio_entry_projection::compare(&package)
                     .expect("published hosted stdout entry under its archived Linux pins"),
+                "examples/0002-echo" => crate::argv_echo_archive_comparison::compare(&package)
+                    .expect("archived raw argument echo through the owned stdout closure"),
+                "examples/0009-syscall-hello-world" => crate::raw_hello_archive_comparison::compare(&package)
+                    .expect("archived Linux raw hello entry and write closure"),
                 "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)
                     .expect("published scalar balance caller"),
                 _ => BTreeMap::new(),
