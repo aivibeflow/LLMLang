@@ -46,6 +46,7 @@ This direction groups related research studies without changing their RT identif
 - [Thread publication and join](pthread-publication/README.md) models handle ownership, result visibility and competing join callers. See the [model and replay files](pthread-publication/).
 - [RT-37 DMA replay](RT-37/RT-37-MCU-DMA-REPLAY.md) supplies three board cases, checks buffer ownership on the host and verifies placement in both STM32 target ELFs.
 - [RT-37 cross-MCU pilot](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md) checks separate STM32 and ESP32 firmware paths against one independent C trace.
+- [RT-37 same-ELF calibration replay](RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md) checks the exact STM32 firmware gates and untouched buffers before DMA.
 - [RT-37 MCU target manifests](RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md) pins STM32F103, STM32F407 and ESP32 research profiles and checks their ABI objects.
 - [RT-26 task-switch accounting](RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) separates runtime dispatch and suspension from logical owner and kernel switches.
 - [RT-37 hosted MCU replay](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots) replays generic QEMU and both STM32 Renode targets and keeps ESP32 archive scope separate.

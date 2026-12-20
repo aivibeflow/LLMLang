@@ -487,7 +487,8 @@
         "r26": "research/formal-verification/RT-33/RT-33-PRODUCTION-CORRESPONDENCE-MATRIX.md",
         "r27": "research/formal-verification/VERIFICATION-COVERAGE.md",
         "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md",
-        "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md"
+        "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md",
+        "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md"
       },
       "criteria": [
         {
@@ -518,7 +519,8 @@
           "test": "Check source, generated obligations, exact queries and publication decisions together on each supported production route.",
           "status": "open",
           "evidence": [
-            "r29"
+            "r29",
+            "r30"
           ]
         },
         {
@@ -526,7 +528,8 @@
           "test": "Test production invalidation after changes to contracts, bindings, consumed premises and applicable renderer or verifier versions. Compare each reuse decision with fresh verification.",
           "status": "open",
           "evidence": [
-            "r28"
+            "r28",
+            "r30"
           ]
         }
       ]

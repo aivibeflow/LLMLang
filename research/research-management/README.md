@@ -60,6 +60,7 @@ This direction groups related research studies without changing their RT identif
 - [Strong-cue queue closure](RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md) checks the final 32 priority pairs and publishes the exact unresolved denominators.
 - [Final semantic cue review](RT-00/RT-00-SEMANTIC-CUE-REVIEW.md) independently checks the 32 final pairs and reads 222 complementary source cues.
 - [Historical attribution discrepancies](RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md) pins link counts and QF_LIA test results to their separate source and workflow revisions.
+- [Three published evidence scopes](RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md) recomputes the decisive observations from exact T03, certificate and nominal owner receipts.
 - [Owned and handled rollback compatibility](planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md) compares complete traces and ownership under controlled effect failures.
 - [Full corpus artifact roster](RT-00/RT-00-FULL-CORPUS-INVENTORY.md) verifies every file identity at a pinned tree and preserves historical manifest applicability. The [verification boundary audit](RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md) adjudicates 51 more pairs, replays the historical process fixture and distinguishes checked source correspondence from checker and acceptance gates.
 - [SMT and X64 claim audit](RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reconstructs archived scopes and witnesses, confirms X64 status counts, and reconciles two C digests by regenerating the underlying stock artifact.

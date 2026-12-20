@@ -3815,6 +3815,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 material claim census for the latest implementation reports](research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md)
   - [RT-00 — Claim audit of five unflagged compiler reports](research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md)
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
+  - [Independent scope review of three recent research receipts](research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3929,6 +3930,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Formal verification checks LLMLang can support](research/formal-verification/VERIFICATION-COVERAGE.md)
   - [F32 verification reuse across two real same-version solver artifacts](research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md)
   - [Linked ELF identity of the POB-025 guarded-index library](research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md)
+  - [RT-33 — Ordinary byte-sequence proof reuse under a provider rebind](research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md)
 - **review-scenarios-provenance** (partial) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4178,6 +4180,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **firmware-target-replay** (partial) — Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.
   - [RT-37 GPIO, timer and UART pilot across three MCU profiles](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md)
   - [RT-37 DMA replay cases for three MCU boards](research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md)
+  - [RT-37 calibration applicability for the exact STM32 DMA images in Renode](research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md)
 - **direct-and-normalized-lowering** (completed) — Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.
   - [RT-09 — Native comparison of direct SPG lowering and ordered IR](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md)
 - **bidirectional-translation** (completed) — Identify which importer and exporter guarantees survive a round trip through another language.

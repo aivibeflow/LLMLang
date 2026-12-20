@@ -164,7 +164,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md",
-        "r2": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md"
+        "r2": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md",
+        "r3": "research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md"
       },
       "criteria": [
         {
@@ -188,7 +189,8 @@
           "test": "Supply a reproducible DMA case for each applicable board with the channel, buffer contents, transfer count, cache policy, calibration inputs and expected completion and readback observations. Include a control for premature buffer reuse.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]
