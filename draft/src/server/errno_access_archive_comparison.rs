@@ -1,4 +1,4 @@
-//! U018 comparison of the native archived errno setter and slot selector.
+//! U018 comparison of the native archived errno accessors and slot selector.
 
 use super::{
     changes, framing_projection::emitted, native, native_projection, obligations,
@@ -8,8 +8,8 @@ use llmlang_spg::{
     canonical_ast::{
         bootstrap_stdio::Provider,
         errno_access_archive::{
-            Operation, BUILTIN_SNAPSHOT, LIBC_SNAPSHOT, LOCATION, LOCATION_CONTRACT,
-            LOCATION_SIGNATURE, SET, SET_CONTRACT, SET_SIGNATURE, TASK, THREAD,
+            Operation, BUILTIN_SNAPSHOT, GET, GET_CONTRACT, GET_SIGNATURE, LIBC_SNAPSHOT, LOCATION,
+            LOCATION_CONTRACT, LOCATION_SIGNATURE, SET, SET_CONTRACT, SET_SIGNATURE, TASK, THREAD,
         },
     },
     semantic_identity::{body_hash, SemanticFunction},
@@ -21,13 +21,20 @@ use syn::{parse_quote, File, ItemFn};
 
 const OWNER: &str = "libc";
 const TARGET: native::Target<'_> = native::LINUX_X86_64;
-const OPERATIONS: [(&str, &str, &str, &str, Operation); 2] = [
+const OPERATIONS: [(&str, &str, &str, &str, Operation); 3] = [
     (
         "libc.errno_location",
         LOCATION,
         LOCATION_SIGNATURE,
         LOCATION_CONTRACT,
         Operation::Location,
+    ),
+    (
+        "libc.errno_get",
+        GET,
+        GET_SIGNATURE,
+        GET_CONTRACT,
+        Operation::Get,
     ),
     (
         "libc.errno_set",
@@ -38,7 +45,7 @@ const OPERATIONS: [(&str, &str, &str, &str, Operation); 2] = [
     ),
 ];
 
-/// Lower the two archived Rust roots without exporting a C ABI or loading any foreign library.
+/// Lower the archived Rust roots without exporting a C ABI or loading any foreign library.
 fn lower(package: &Package) -> Result<(native::Output, BTreeMap<&'static str, Vec<Provider>>)> {
     let program = native_projection::shipped(OWNER, package)?;
     if super::snapshot_id(&program)? != LIBC_SNAPSHOT {
@@ -52,6 +59,7 @@ fn lower(package: &Package) -> Result<(native::Output, BTreeMap<&'static str, Ve
     let bindings = server.native_catalogs(&program)?;
     let roots = BTreeMap::from([
         ("libc.archive_errno_location".into(), LOCATION.into()),
+        ("libc.archive_errno_get".into(), GET.into()),
         ("libc.archive_errno_set".into(), SET.into()),
     ]);
     let output = native::lower(
@@ -71,6 +79,7 @@ fn lower(package: &Package) -> Result<(native::Output, BTreeMap<&'static str, Ve
         || output.exports
             != json!({
                 "libc.archive_errno_location": native::source_symbol(LOCATION).to_string(),
+                "libc.archive_errno_get": native::source_symbol(GET).to_string(),
                 "libc.archive_errno_set": native::source_symbol(SET).to_string()
             })
     {
@@ -152,7 +161,7 @@ fn lower(package: &Package) -> Result<(native::Output, BTreeMap<&'static str, Ve
 
 /// Match each complete emitted Rust item, including the explicit unsafe block and pointer selection.
 fn historical(item: &ItemFn, operation: Operation, providers: &[Provider]) -> Result<Value> {
-    let [set, location] = [SET, LOCATION].map(native::source_symbol);
+    let [get, set, location] = [GET, SET, LOCATION].map(native::source_symbol);
     let expected: ItemFn = match operation {
         Operation::Location => parse_quote! {
             #[deny(unsafe_op_in_unsafe_fn)]
@@ -162,6 +171,11 @@ fn historical(item: &ItemFn, operation: Operation, providers: &[Provider]) -> Re
                     let thread_slot = __llmlang_thread_errno_slot();
                     if (task).is_null() { thread_slot } else { task }
                 }
+            }
+        },
+        Operation::Get => parse_quote! {
+            pub fn #get() -> I32 {
+                unsafe { *#location() }
             }
         },
         Operation::Set => parse_quote! {
@@ -245,7 +259,7 @@ fn comparison_only(signature: &str, contract: &str, body: &Value) -> Result<()> 
     Ok(())
 }
 
-/// Compare the exact source and emitted Rust for both archive rows.
+/// Compare the exact source and emitted Rust for the archive rows.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let (output, references) = lower(package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
@@ -262,6 +276,17 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
                     ("c_is_null(task)", "c_is_null(thread_slot)"),
                     ("else { task }", "else { thread_slot }"),
                     ("libc_task_errno_slot", "libc_thread_errno_slot"),
+                ],
+                Operation::Get => &[
+                    ("*libc::errno_location()", "0i32"),
+                    (
+                        "*libc::errno_location()",
+                        "*builtin::libc_thread_errno_slot()",
+                    ),
+                    (
+                        "*libc::errno_location()",
+                        "{ *libc::errno_location() = 0; *libc::errno_location() }",
+                    ),
                 ],
                 Operation::Set => &[
                     ("= value;", "= 0;"),
@@ -312,9 +337,11 @@ fn archived_errno_access_preserves_task_choice_and_thread_isolation() -> Result<
     let (output, references) = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     check_runtime_spelling(&file)?;
-    let [set, location] = [SET, LOCATION].map(native::source_symbol);
+    let [get, set, location] = [GET, SET, LOCATION].map(native::source_symbol);
     let selector = emitted(&file, location.clone())?;
     historical(selector, Operation::Location, &references[LOCATION])?;
+    let getter = emitted(&file, get.clone())?;
+    historical(getter, Operation::Get, &references[GET])?;
     historical(
         emitted(&file, set.clone())?,
         Operation::Set,
@@ -329,6 +356,9 @@ fn archived_errno_access_preserves_task_choice_and_thread_isolation() -> Result<
     assert_ne!(mutated, original);
     changed.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
     assert!(historical(&changed, Operation::Location, &references[LOCATION]).is_err());
+    let mut changed = getter.clone();
+    changed.block = parse_quote!({ unsafe { *__llmlang_thread_errno_slot() } });
+    assert!(historical(&changed, Operation::Get, &references[GET]).is_err());
 
     let driver = quote! {
         fn main() {
@@ -336,19 +366,25 @@ fn archived_errno_access_preserves_task_choice_and_thread_isolation() -> Result<
             assert!(!thread.is_null());
             let address = thread as usize;
             for value in [i32::MIN, 0, 81, i32::MAX] {
-                #set(value);
+                unsafe { thread.write(!value); }
+                assert_eq!(#get(), !value);
                 assert_eq!(unsafe { #location() }, thread);
+                assert_eq!(unsafe { thread.read() }, !value);
+                #set(value);
                 assert_eq!(unsafe { thread.read() }, value);
+                assert_eq!(#get(), value);
             }
             std::thread::spawn(move || {
                 let worker = unsafe { #location() };
                 assert!(!worker.is_null());
                 assert_ne!(worker as usize, address);
-                assert_eq!(unsafe { worker.read() }, 0);
+                assert_eq!(#get(), 0);
                 #set(77);
                 assert_eq!(unsafe { worker.read() }, 77);
+                assert_eq!(#get(), 77);
             }).join().unwrap();
             assert_eq!(unsafe { thread.read() }, i32::MAX);
+            assert_eq!(#get(), i32::MAX);
 
             #[cfg(llmlang_shared_context)]
             {
@@ -359,18 +395,20 @@ fn archived_errno_access_preserves_task_choice_and_thread_isolation() -> Result<
                 let second = core::ptr::addr_of_mut!(second);
                 assert!(swap(first).is_null());
                 assert_eq!(unsafe { #location() }, first);
+                assert_eq!(#get(), 41);
                 #set(-19);
                 assert_eq!(unsafe { first.read() }, -19);
+                assert_eq!(#get(), -19);
                 assert_eq!(unsafe { thread.read() }, i32::MAX);
                 assert_eq!(swap(second), first);
                 assert_eq!(unsafe { #location() }, second);
-                assert_eq!(unsafe { second.read() }, 42);
+                assert_eq!(#get(), 42);
                 #set(91);
                 assert_eq!(unsafe { first.read() }, -19);
                 assert_eq!(unsafe { second.read() }, 91);
                 assert_eq!(swap(core::ptr::null_mut()), second);
                 assert_eq!(unsafe { #location() }, thread);
-                assert_eq!(unsafe { thread.read() }, i32::MAX);
+                assert_eq!(#get(), i32::MAX);
             }
         }
     };

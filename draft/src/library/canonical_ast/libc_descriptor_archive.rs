@@ -1,4 +1,4 @@
-//! Comparison-only forms for the archived libc close and duplication veneers.
+//! Comparison-only forms for the archived libc scalar descriptor veneers.
 
 use super::{bootstrap_stdio::Provider, errno_access_archive as errno, AST_ENCODING_VERSION};
 use crate::{invalid, Result};
@@ -16,6 +16,21 @@ pub const DUP3_SIGNATURE: &str = "8b9d517fd3467f8b43652f8ad55f84c18af23c38d76b71
 pub const CLOSE_SYSCALL: &str = "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd";
 pub const DUP_SYSCALL: &str = "aeff512073626fb3a8316766aa94848e23030f0df96c908f2dfc33c893364256";
 pub const DUP3_SYSCALL: &str = "655670bc98d440ab4b5ff7d999788aa95fa47e20186f2917f1acb66cde40fe94";
+pub const FCHMOD: &str = "167d35970410e5a31c25b0c6aedc89026fe6b22d430ba5414bf2a72ffbfad530";
+pub const FSYNC: &str = "e8acf0ba55c4dc25a79d905fa1003f4a56d78f09300c34556b032fab9caf53ad";
+pub const FTRUNCATE: &str = "5c974c5b0a8e9e5671e378cbed911ba3772af28abf7a02f5cbb46abeaf173557";
+pub const LSEEK: &str = "186b14cf60daa2bb4d72d902ee7c5b95cef7efe35fc1ab91049a0f733cb751aa";
+pub const FCHMOD_SIGNATURE: &str =
+    "0a20f85f534dd3a3a210f1d41727709c4b0838629164b4a552e21c5ec3b28e91";
+pub const FTRUNCATE_SIGNATURE: &str =
+    "1707c0b0cc78aa4152eebe3be604d67425c57370fd7efd264c8f47c6f39bb2a0";
+pub const LSEEK_SIGNATURE: &str =
+    "771e60412e507f7f06ab51d488aac98e0ca84041622e4cb38a625f86ff29d3d9";
+pub const FCHMOD_SYSCALL: &str = "c79cb5e5d853bae7840390e8feb475abefd34af0dc27b1bbb90c2f4c470fb955";
+pub const FSYNC_SYSCALL: &str = "8a62873f02b13eded1ae9169c4b36517c0ffbac9d12e5e590125458fdae15023";
+pub const FTRUNCATE_SYSCALL: &str =
+    "35e3f4468573d7b62be01490a005228241898132d303d5644a0217b3e91d8b03";
+pub const LSEEK_SYSCALL: &str = "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263";
 
 const EMPTY: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 const LIBC_VERSION: &str = "7b4bc2ff5e5156f04d685c683fc05856ca7c5f20b052b1c2d8ea6a8a42db20e4";
@@ -27,6 +42,10 @@ pub enum Operation {
     Close,
     Dup,
     Dup3,
+    Fchmod,
+    Fsync,
+    Ftruncate,
+    Lseek,
 }
 
 impl Operation {
@@ -50,6 +69,53 @@ impl Operation {
                 "367a3d31c688558da0fcba3704643a65f90283034853fd0640e9b31bdc9d1916",
                 "798d505d5847223e0d4094a6cd507f9d6f8eece2914e1abb8cd8fa42ab358e74",
             ),
+            Self::Fchmod => (
+                "syscalls.fchmod",
+                FCHMOD_SYSCALL,
+                "ca0742fad7c57fe1b3f27bc2a075f55b8f9dba9ce3a1f19548a140f1e923116b",
+                "7fae536772cc25d8d9cff02d8c5da7058ebe56ffc731a861f94b1a920876dc8f",
+            ),
+            Self::Fsync => (
+                "syscalls.fsync",
+                FSYNC_SYSCALL,
+                "6975f73d645c98ebdc6e80671c14188d27ac5cd553b1808375eb43b8c4716743",
+                "07a0a26887555c9a1f9fb3b9e323289603d9967ca8eee4b4720d42cda371b64f",
+            ),
+            Self::Ftruncate => (
+                "syscalls.ftruncate",
+                FTRUNCATE_SYSCALL,
+                "481a1e9e9ec8968cba063a1d36220521b8130821a0ccc535eb58d7ea39388a55",
+                "1a8ef5bdcfe4690a37d7f38ceba80178db3259f82524ed15b6bbd5533dbd690d",
+            ),
+            Self::Lseek => (
+                "syscalls.lseek",
+                LSEEK_SYSCALL,
+                "30ae07189b4a17591e95d85cc25bbbb953a5dbb7745ba9117295e072162e995a",
+                "8e4970d1718fadac3b1a3e37e899e56a226816c1d3aa5d655853e6601ebb275a",
+            ),
+        };
+        let errno = if matches!(self, Self::Fchmod | Self::Fsync) {
+            Provider {
+                version_hash: LIBC_VERSION.into(),
+                snapshot_id: errno::LIBC_SNAPSHOT.into(),
+                qualified_interface: "libc.errno_set".into(),
+                interface_hash: "494fd306bb706a5a02eb47d8e38c3143ee30a0dbb58a5685b28e0105576a25b4"
+                    .into(),
+                required_contract_hash: errno::SET_CONTRACT.into(),
+                function_signature_hash: errno::SET_SIGNATURE.into(),
+                implementation_hash: errno::SET.into(),
+            }
+        } else {
+            Provider {
+                version_hash: LIBC_VERSION.into(),
+                snapshot_id: errno::LIBC_SNAPSHOT.into(),
+                qualified_interface: "libc.errno_location".into(),
+                interface_hash: "543b83f8bb9daf67d7c46c25a0ed05af1abf9fd45163faa151ed08432d997572"
+                    .into(),
+                required_contract_hash: errno::LOCATION_CONTRACT.into(),
+                function_signature_hash: errno::LOCATION_SIGNATURE.into(),
+                implementation_hash: errno::LOCATION.into(),
+            }
         };
         [
             Provider {
@@ -61,16 +127,7 @@ impl Operation {
                 function_signature_hash: signature.into(),
                 implementation_hash: implementation.into(),
             },
-            Provider {
-                version_hash: LIBC_VERSION.into(),
-                snapshot_id: errno::LIBC_SNAPSHOT.into(),
-                qualified_interface: "libc.errno_location".into(),
-                interface_hash: "543b83f8bb9daf67d7c46c25a0ed05af1abf9fd45163faa151ed08432d997572"
-                    .into(),
-                required_contract_hash: errno::LOCATION_CONTRACT.into(),
-                function_signature_hash: errno::LOCATION_SIGNATURE.into(),
-                implementation_hash: errno::LOCATION.into(),
-            },
+            errno,
         ]
     }
 
@@ -79,18 +136,72 @@ impl Operation {
         if *providers != self.requirements() {
             return Err(invalid("changed archived libc descriptor providers"));
         }
-        let (op, number, arguments, c_names, success): (&str, u16, &[&str], &[&str], &str) =
-            match self {
-                Self::Close => ("close", 3, &["fd_as_u32"], &["fd"], "zero"),
-                Self::Dup => ("dup", 32, &["fd_as_u32"], &["oldfd"], "raw_as_i32"),
-                Self::Dup3 => (
-                    "dup3",
-                    292,
-                    &["oldfd_as_u32", "newfd_as_u32", "flags"],
-                    &["oldfd", "newfd", "flags"],
-                    "raw_as_i32",
-                ),
-            };
+        let (op, number, arguments, c_inputs, c_result, success): (
+            &str,
+            u16,
+            &[&str],
+            &[(&str, &str)],
+            &str,
+            &str,
+        ) = match self {
+            Self::Close => ("close", 3, &["fd_as_u32"], &[("fd", "int")], "int", "zero"),
+            Self::Dup => (
+                "dup",
+                32,
+                &["fd_as_u32"],
+                &[("oldfd", "int")],
+                "int",
+                "raw_as_i32",
+            ),
+            Self::Dup3 => (
+                "dup3",
+                292,
+                &["oldfd_as_u32", "newfd_as_u32", "flags"],
+                &[("oldfd", "int"), ("newfd", "int"), ("flags", "int")],
+                "int",
+                "raw_as_i32",
+            ),
+            Self::Fchmod => (
+                "fchmod",
+                91,
+                &["fd_as_u32", "mode_as_u16"],
+                &[("fd", "int"), ("mode", "mode_t")],
+                "int",
+                "zero",
+            ),
+            Self::Fsync => (
+                "fsync",
+                74,
+                &["fd_as_u32"],
+                &[("fd", "int")],
+                "int",
+                "raw_as_i32",
+            ),
+            Self::Ftruncate => (
+                "ftruncate",
+                77,
+                &["fd_as_u32", "length_as_signed_i64_word"],
+                &[("fd", "int"), ("length", "off_t")],
+                "int",
+                "zero",
+            ),
+            Self::Lseek => (
+                "lseek",
+                8,
+                &["fd_as_u32", "offset_as_signed_i64_word", "whence_as_u32"],
+                &[("fd", "int"), ("offset", "off_t"), ("whence", "int")],
+                "off_t",
+                "raw_i64",
+            ),
+        };
+        let mut error = if matches!(self, Self::Fchmod | Self::Fsync) {
+            json!({"setter": providers[1], "argument": "negated_raw_as_i32", "result": -1})
+        } else {
+            json!({"location": providers[1], "store": "negated_raw_as_i32", "result": -1})
+        };
+        if matches!(self, Self::Lseek) {
+            error["signed_range"] = json!([-4095, -1]);
+        }
         Ok(json!({
             "encoding_version": AST_ENCODING_VERSION,
             "body": {
@@ -98,10 +209,10 @@ impl Operation {
                 "operation": op,
                 "target": {"arch":"x86_64", "os":"linux"},
                 "c_export": {"symbol": format!("llmlang_c_{op}"), "abi":"linux-x86_64-sysv",
-                    "arguments": c_names.iter().map(|name| json!({"name": name, "type":"int"})).collect::<Vec<_>>(),
-                    "result":"int"},
+                    "arguments": c_inputs.iter().map(|(name, ty)| json!({"name": name, "type": ty})).collect::<Vec<_>>(),
+                    "result": c_result},
                 "kernel": {"provider":providers[0], "number":number, "operands":arguments, "raw_result_as":"i64"},
-                "on_negative": {"location":providers[1], "store":"negated_raw_as_i32", "result":-1},
+                "on_negative": error,
                 "otherwise": {"result":success, "errno_store":false},
             }
         }))
@@ -116,17 +227,41 @@ impl Operation {
                 format_ident!("dup3"),
                 quote::quote!(oldfd as U32, newfd as U32, flags),
             ),
+            Self::Fchmod => (
+                format_ident!("fchmod"),
+                quote::quote!(fd as U32, mode as U16),
+            ),
+            Self::Fsync => (format_ident!("fsync"), quote::quote!(fd as U32)),
+            Self::Ftruncate => (format_ident!("ftruncate"), quote::quote!(fd as U32, length)),
+            Self::Lseek => (
+                format_ident!("lseek"),
+                quote::quote!(fd as U32, offset, whence as U32),
+            ),
         };
         let success: Expr = match self {
-            Self::Close => parse_quote!(0i32),
-            Self::Dup | Self::Dup3 => parse_quote!(raw as I32),
+            Self::Close | Self::Fchmod | Self::Ftruncate => parse_quote!(0i32),
+            Self::Dup | Self::Dup3 | Self::Fsync => parse_quote!(raw as I32),
+            Self::Lseek => parse_quote!(raw),
+        };
+        let (guard, failure): (Expr, Expr) = if matches!(self, Self::Lseek) {
+            (
+                parse_quote!(raw >= -4095i64 && raw < 0i64),
+                parse_quote!(-1i64),
+            )
+        } else {
+            (parse_quote!(raw < 0i64), parse_quote!(-1i32))
+        };
+        let errno_store: Expr = if matches!(self, Self::Fchmod | Self::Fsync) {
+            parse_quote!(libc::errno_set((-raw) as I32))
+        } else {
+            parse_quote!(*libc::errno_location() = (-raw) as I32)
         };
         let expected: Block = parse_quote!({
             unsafe {
                 let raw = syscalls::#name(#arguments) as I64;
-                if raw < 0i64 {
-                    *libc::errno_location() = (-raw) as I32;
-                    -1i32
+                if #guard {
+                    #errno_store;
+                    #failure
                 } else {
                     #success
                 }
@@ -146,6 +281,10 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("close") => Operation::Close,
         Some("dup") => Operation::Dup,
         Some("dup3") => Operation::Dup3,
+        Some("fchmod") => Operation::Fchmod,
+        Some("fsync") => Operation::Fsync,
+        Some("ftruncate") => Operation::Ftruncate,
+        Some("lseek") => Operation::Lseek,
         _ => return Err(invalid("unknown archived libc descriptor operation")),
     };
     let expected = operation.comparison_body(&operation.requirements())?;

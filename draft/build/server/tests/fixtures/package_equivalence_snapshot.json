@@ -347,10 +347,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b43e8edcb7a42bec660503fcd82f8bf19139846af4fdaf6168b94ff1cd9ebe53",
       "impl_hash": "167d35970410e5a31c25b0c6aedc89026fe6b22d430ba5414bf2a72ffbfad530",
       "package": "packages/libc",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "eb4161b49295ec7ee1e2b44f836aa7307ca7bc9ed4dd89aa0b588a6c99cfbc34",
@@ -374,10 +375,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "817ffe3c026b831e6aff81580ceba35197bc2bdd46007d554f1c1e83f4fa4f69",
       "impl_hash": "186b14cf60daa2bb4d72d902ee7c5b95cef7efe35fc1ab91049a0f733cb751aa",
       "package": "packages/libc",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "bf1694bab12cd2bd747307cefd534bd68fb2427a18e11d1362053f5c86a376c3",
@@ -1180,10 +1182,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fe674962f4165ed4511ed0bdf0d5eddd3fd1066984363c35202786c7fa8de5d3",
       "impl_hash": "4226c3a9abcc2c6ab28dbe68cc467c16b83536f05a70fa92d86c05df4ac369a8",
       "package": "packages/libc",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "98d5715d019a4ae7e0942dbf8b8aa2051bdc12d745b891a295e28686098f246c",
@@ -1739,10 +1742,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "99ece7d694fb684b7ed716c1e45164db0958fa94b7fd4411c0fdda74ef7d2a72",
       "impl_hash": "5c974c5b0a8e9e5671e378cbed911ba3772af28abf7a02f5cbb46abeaf173557",
       "package": "packages/libc",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "2e275d91cb7d6b3fbfcd7e1eaaa4b2f4dc6e49ed696669a4625c71e8f1bd38f3",
@@ -4400,10 +4404,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c9a1376ca360b4dd660845c64d6ef8be18111a169f097eb3d49a40df8c188c4c",
       "impl_hash": "e8acf0ba55c4dc25a79d905fa1003f4a56d78f09300c34556b032fab9caf53ad",
       "package": "packages/libc",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "a88d1b4e6c37029f567719625ad16ac445823a38b52325e21c3a504e2db02d12",

@@ -1,4 +1,4 @@
-//! Closed comparison forms for the archived current-errno selector and setter.
+//! Closed comparison forms for the archived current-errno selector and accessors.
 
 use super::{bootstrap_stdio::Provider, AST_ENCODING_VERSION};
 use crate::{invalid, Result};
@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use syn::{parse_quote, Block};
 
 pub(crate) const KIND: &str = "errno_access_archive_comparison";
+pub const GET: &str = "4226c3a9abcc2c6ab28dbe68cc467c16b83536f05a70fa92d86c05df4ac369a8";
 pub const SET: &str = "630c38509772dada714b205481185e4c2a9ac2d0b4fad13e65f0a0daf9a3862f";
 pub const LOCATION: &str = "72b2f60dc04bcb32df0e9a60e56ee9de43fa5da9346ef2da9c7767f7a69c6507";
 pub const TASK: &str = "f3cc4a28d37a4af343cf421eb66ff19846fcc11b032688fae443ee81e61bba0e";
@@ -15,6 +16,8 @@ pub const LOCATION_SIGNATURE: &str =
     "d3a93c7eaa60ab4d8a7dc267a18b262dea74e5ca70e7ad7c3fd6c7aad085b543";
 pub const LOCATION_CONTRACT: &str =
     "eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35";
+pub const GET_SIGNATURE: &str = "0ef748ab753e674eb09ca639f337cd33ee115ce3556c17f71ef6482cdd61c479";
+pub const GET_CONTRACT: &str = "e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638";
 pub const SET_SIGNATURE: &str = "192639a4362929bc3c620d717ad45d571441057fd24d62ec70d7dd43d8773469";
 pub const SET_CONTRACT: &str = "af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083";
 pub const LIBC_SNAPSHOT: &str = "4c0d06fdcc0202f36fe117f26aef2ebdf42a855deb9e7809123eccb73203acab";
@@ -28,6 +31,7 @@ const BUILTIN_VERSION: &str = "a9e51e5cd3c42107b5d2c9b05de1a0a58e0f40ee996008653
 #[derive(Clone, Copy)]
 pub enum Operation {
     Location,
+    Get,
     Set,
 }
 
@@ -52,7 +56,7 @@ impl Operation {
                     BUILTIN_SNAPSHOT,
                 ),
             ],
-            Self::Set => &[(
+            Self::Get | Self::Set => &[(
                 "libc.errno_location",
                 LOCATION,
                 "543b83f8bb9daf67d7c46c25a0ed05af1abf9fd45163faa151ed08432d997572",
@@ -92,6 +96,14 @@ impl Operation {
                     "result": "mutable_i32_pointer"
                 }),
             ),
+            Self::Get => (
+                "get",
+                json!({
+                    "acquire_once": "current_errno_location",
+                    "load": {"through": "current_errno_location", "type": "i32"},
+                    "result": "loaded_value"
+                }),
+            ),
             Self::Set => (
                 "set",
                 json!({
@@ -123,6 +135,7 @@ impl Operation {
                     }
                 }
             }),
+            Self::Get => parse_quote!({ unsafe { *libc::errno_location() } }),
             Self::Set => parse_quote!({
                 unsafe {
                     *libc::errno_location() = value;
@@ -142,6 +155,7 @@ impl Operation {
 pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
     let operation = match ast["body"]["name"].as_str() {
         Some("location") => Operation::Location,
+        Some("get") => Operation::Get,
         Some("set") => Operation::Set,
         _ => return Err(invalid("unknown archived errno access operation")),
     };

@@ -11,9 +11,11 @@ use super::{
 use llmlang_spg::{
     canonical_ast::{
         bootstrap_stdio::Provider,
-        errno_access_archive::{LIBC_SNAPSHOT, LOCATION, TASK, THREAD},
+        errno_access_archive::{LIBC_SNAPSHOT, LOCATION, SET, TASK, THREAD},
         libc_descriptor_archive::{
             Operation, CLOSE, CLOSE_SYSCALL, DUP, DUP3, DUP3_SIGNATURE, DUP3_SYSCALL, DUP_SYSCALL,
+            FCHMOD, FCHMOD_SIGNATURE, FCHMOD_SYSCALL, FSYNC, FSYNC_SYSCALL, FTRUNCATE,
+            FTRUNCATE_SIGNATURE, FTRUNCATE_SYSCALL, LSEEK, LSEEK_SIGNATURE, LSEEK_SYSCALL,
             SINGLE_SIGNATURE,
         },
         libc_io_archive::{
@@ -114,6 +116,67 @@ const DESCRIPTORS: [Archived; 3] = [
     },
 ];
 
+const SCALAR_DESCRIPTORS: [Archived; 4] = [
+    Archived {
+        name: "libc.fchmod",
+        operation: "fchmod",
+        implementation: FCHMOD,
+        signature: FCHMOD_SIGNATURE,
+        syscall: FCHMOD_SYSCALL,
+        number: 91,
+        symbol: "llmlang_c_fchmod",
+        operation_kind: OperationKind::Descriptor(Operation::Fchmod),
+        c_prototype: "int llmlang_c_fchmod(int fd, mode_t mode);",
+    },
+    Archived {
+        name: "libc.fsync",
+        operation: "fsync",
+        implementation: FSYNC,
+        signature: SINGLE_SIGNATURE,
+        syscall: FSYNC_SYSCALL,
+        number: 74,
+        symbol: "llmlang_c_fsync",
+        operation_kind: OperationKind::Descriptor(Operation::Fsync),
+        c_prototype: "int llmlang_c_fsync(int fd);",
+    },
+    Archived {
+        name: "libc.ftruncate",
+        operation: "ftruncate",
+        implementation: FTRUNCATE,
+        signature: FTRUNCATE_SIGNATURE,
+        syscall: FTRUNCATE_SYSCALL,
+        number: 77,
+        symbol: "llmlang_c_ftruncate",
+        operation_kind: OperationKind::Descriptor(Operation::Ftruncate),
+        c_prototype: "int llmlang_c_ftruncate(int fd, off_t length);",
+    },
+    Archived {
+        name: "libc.lseek",
+        operation: "lseek",
+        implementation: LSEEK,
+        signature: LSEEK_SIGNATURE,
+        syscall: LSEEK_SYSCALL,
+        number: 8,
+        symbol: "llmlang_c_lseek",
+        operation_kind: OperationKind::Descriptor(Operation::Lseek),
+        c_prototype: "off_t llmlang_c_lseek(int fd, off_t offset, int whence);",
+    },
+];
+
+impl Archived {
+    /// Resolve the exact immediate errno edge. Some veneers call the setter.
+    fn errno_provider(&self) -> (&'static str, &'static str) {
+        if matches!(
+            self.operation_kind,
+            OperationKind::Descriptor(Operation::Fchmod | Operation::Fsync)
+        ) {
+            ("libc.errno_set", SET)
+        } else {
+            ("libc.errno_location", LOCATION)
+        }
+    }
+}
+
 type Providers = BTreeMap<&'static str, [Provider; 2]>;
 
 fn lower(package: &Package, archives: &[Archived]) -> Result<(native::Output, Providers)> {
@@ -148,11 +211,17 @@ fn lower(package: &Package, archives: &[Archived]) -> Result<(native::Output, Pr
         (LOCATION, vec![TASK, THREAD], libc_calls),
         (RAW, vec![], libc_calls),
     ];
+    if archives
+        .iter()
+        .any(|archive| archive.errno_provider().1 == SET)
+    {
+        closure.push((SET, vec![LOCATION], libc_calls));
+    }
     for archive in archives {
         closure.extend([
             (
                 archive.implementation,
-                vec![archive.syscall, LOCATION],
+                vec![archive.syscall, archive.errno_provider().1],
                 libc_calls,
             ),
             (archive.syscall, vec![RAW], kernel_calls),
@@ -214,9 +283,10 @@ fn lower(package: &Package, archives: &[Archived]) -> Result<(native::Output, Pr
         }
         declarations.insert(archive.name.into(), declaration);
         let kernel = format!("syscalls.{}", archive.operation);
+        let (errno, errno_pin) = archive.errno_provider();
         let references = [
             (&kernel[..], archive.syscall, SYSCALLS),
-            ("libc.errno_location", LOCATION, LIBC_SNAPSHOT),
+            (errno, errno_pin, LIBC_SNAPSHOT),
         ]
         .map(|(qualified, pin, snapshot)| -> Result<Provider> {
             let binding = &bindings.interfaces[archive.implementation][qualified];
@@ -356,12 +426,74 @@ fn historical_descriptor(
     let symbol = native::source_symbol(archive.implementation);
     let raw = native::source_symbol(RAW);
     let errno = native::source_symbol(LOCATION);
+    let setter = native::source_symbol(SET);
     let syscall = format_ident!("llmlang_syscall_{}__{}", archive.operation, archive.syscall);
     let number = archive.number;
-    let count = if matches!(operation, Operation::Dup3) {
-        3
+    let (parameters, types, arguments): (_, Vec<Type>, _) = match operation {
+        Operation::Dup3 => (
+            quote!(oldfd: I32, newfd: I32, flags: I32),
+            vec![parse_quote!(I32), parse_quote!(I32), parse_quote!(I32)],
+            quote!(
+                (oldfd as u32) as usize,
+                (newfd as u32) as usize,
+                (flags) as usize
+            ),
+        ),
+        Operation::Fchmod => (
+            quote!(fd: I32, mode: u32),
+            vec![parse_quote!(I32), parse_quote!(u32)],
+            quote!((fd as u32) as usize, (mode as u16) as usize),
+        ),
+        Operation::Ftruncate => (
+            quote!(fd: I32, length: i64),
+            vec![parse_quote!(I32), parse_quote!(i64)],
+            quote!((fd as u32) as usize, (length) as usize),
+        ),
+        Operation::Lseek => (
+            quote!(fd: I32, offset: i64, whence: I32),
+            vec![parse_quote!(I32), parse_quote!(i64), parse_quote!(I32)],
+            quote!(
+                (fd as u32) as usize,
+                (offset) as usize,
+                (whence as u32) as usize
+            ),
+        ),
+        Operation::Close | Operation::Dup | Operation::Fsync => (
+            quote!(fd: I32),
+            vec![parse_quote!(I32)],
+            quote!((fd as u32) as usize),
+        ),
+    };
+    let count = types.len();
+    let (result, guard, failure) = if matches!(operation, Operation::Lseek) {
+        (
+            quote!(i64),
+            quote!(raw >= -4095i64 && raw < 0i64),
+            quote!(-1i64),
+        )
     } else {
-        1
+        (quote!(I32), quote!(raw < 0i64), quote!(-1i32))
+    };
+    let success = match operation {
+        Operation::Close | Operation::Fchmod | Operation::Ftruncate => quote!(0i32),
+        Operation::Dup | Operation::Dup3 | Operation::Fsync => quote!(raw as i32),
+        Operation::Lseek => quote!(raw),
+    };
+    let store = if archive.errno_provider().1 == SET {
+        let item = emitted(file, setter.clone())?;
+        let expected: ItemFn = parse_quote! {
+            fn #setter(value: I32) -> () { unsafe { *#errno() = value; } }
+        };
+        if !item.attrs.is_empty()
+            || item.sig.to_token_stream().to_string() != expected.sig.to_token_stream().to_string()
+            || item.block.to_token_stream().to_string()
+                != expected.block.to_token_stream().to_string()
+        {
+            return Err(validation("changed emitted archived libc errno setter"));
+        }
+        quote!(#setter((-raw) as i32))
+    } else {
+        quote!(*#errno() = (-raw) as i32)
     };
     let words: Vec<_> = (0..count)
         .map(|index| format_ident!("word_{index}"))
@@ -384,36 +516,19 @@ fn historical_descriptor(
         &file.items,
         quote! {
             #[export_name = #c_symbol]
-            pub unsafe extern "C" fn #wrapper(#(#c_arguments: I32),*) -> I32 {
+            pub unsafe extern "C" fn #wrapper(#(#c_arguments: #types),*) -> #result {
                 unsafe { #symbol(#(#c_arguments),*) }
             }
         },
     )?;
-    let (params, args) = if count == 3 {
-        (
-            quote!(oldfd: I32, newfd: I32, flags: I32),
-            quote!(
-                (oldfd as u32) as usize,
-                (newfd as u32) as usize,
-                (flags) as usize
-            ),
-        )
-    } else {
-        (quote!(fd: I32), quote!((fd as u32) as usize))
-    };
-    let success = if matches!(operation, Operation::Close) {
-        quote!(0i32)
-    } else {
-        quote!(raw as i32)
-    };
     let expected: ItemFn = parse_quote! {
         #[deny(unsafe_op_in_unsafe_fn)]
-        pub unsafe fn #symbol(#params) -> I32 {
+        pub unsafe fn #symbol(#parameters) -> #result {
             unsafe {
-                let raw = unsafe { #syscall(#args) } as i64;
-                if raw < 0i64 {
-                    *#errno() = (-raw) as i32;
-                    -1i32
+                let raw = unsafe { #syscall(#arguments) } as i64;
+                if #guard {
+                    #store;
+                    #failure
                 } else {
                     #success
                 }
@@ -435,6 +550,13 @@ fn comparison_only(signature: &str, body: &Value, refusal: &str) -> Result<()> {
     bad["body"]["on_negative"]["result"] = json!(0);
     if body_hash(&bad).is_ok() {
         return Err(validation("archived libc veneer accepted a changed return"));
+    }
+    let mut bad = body.clone();
+    bad["body"]["kernel"]["provider"]["implementation_hash"] = json!(LOCATION);
+    if body_hash(&bad).is_ok() {
+        return Err(validation(
+            "archived libc veneer accepted a changed provider",
+        ));
     }
     let mut package = Package::empty(llmlang_spg::Manifest {
         language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
@@ -464,7 +586,7 @@ fn comparison_only(signature: &str, body: &Value, refusal: &str) -> Result<()> {
     ] {
         if !result.is_err_and(|error| error.to_string().contains(refusal)) {
             return Err(validation(
-                "archived libc byte transfer reached storage or graph admission",
+                "archived libc veneer reached storage or graph admission",
             ));
         }
     }
@@ -474,9 +596,11 @@ fn comparison_only(signature: &str, body: &Value, refusal: &str) -> Result<()> {
 /// Compare the exact installed archive source, Linux native body and selected C ABI.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let mut comparisons = compare_group(package, &BYTE_TRANSFERS)?;
-    for (implementation, hashes) in compare_group(package, &DESCRIPTORS)? {
-        if comparisons.insert(implementation, hashes).is_some() {
-            return Err(validation("duplicate archived libc veneer"));
+    for archives in [&DESCRIPTORS[..], &SCALAR_DESCRIPTORS[..]] {
+        for (implementation, hashes) in compare_group(package, archives)? {
+            if comparisons.insert(implementation, hashes).is_some() {
+                return Err(validation("duplicate archived libc veneer"));
+            }
         }
     }
     Ok(comparisons)
@@ -525,6 +649,26 @@ fn compare_group(
                         ("newfd as U32", "0u32"),
                         ("-1i32", "0i32"),
                     ],
+                    "archived libc descriptor operation is available only for comparison",
+                ),
+                OperationKind::Descriptor(Operation::Lseek) => (
+                    &[
+                        ("fd as U32", "0u32"),
+                        ("offset, whence as U32", "0i64, whence as U32"),
+                        ("raw >= -4095i64", "raw >= -4096i64"),
+                        ("-1i64", "0i64"),
+                    ],
+                    "archived libc descriptor operation is available only for comparison",
+                ),
+                OperationKind::Descriptor(Operation::Fchmod) => (
+                    &[
+                        ("mode as U16", "mode as U32"),
+                        ("errno_set", "errno_location"),
+                    ],
+                    "archived libc descriptor operation is available only for comparison",
+                ),
+                OperationKind::Descriptor(Operation::Ftruncate) => (
+                    &[("fd as U32, length", "fd as U32, 0i64"), ("-1i32", "0i32")],
                     "archived libc descriptor operation is available only for comparison",
                 ),
                 OperationKind::Descriptor(_) => (
@@ -772,6 +916,142 @@ fn archived_libc_c_descriptors_preserve_identity_offsets_and_errno() -> Result<(
             "O{level}: {}",
             String::from_utf8_lossy(&observed.stderr)
         );
+    }
+    Ok(())
+}
+
+/// Observe scalar descriptor veneers and the signed lseek errno window under controlled raw returns.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn archived_libc_c_scalar_descriptors_preserve_widths_status_and_errno() -> Result<()> {
+    use std::{fs, process::Command};
+
+    let package = Server::load_snapshot(&Path::new(native_projection::PACKAGES).join(OWNER))?
+        .0
+        .package();
+    let (output, providers) = lower(&package, &SCALAR_DESCRIPTORS)?;
+    let file = syn::parse_file(&output.source).map_err(validation)?;
+    for (index, archive) in SCALAR_DESCRIPTORS.iter().enumerate() {
+        historical(&file, archive, index, &providers[archive.implementation])?;
+    }
+
+    let errno = native::source_symbol(LOCATION);
+    let genuine = quote! {
+        use std::io::{Seek, Write};
+        use std::os::fd::AsRawFd;
+        use std::os::unix::fs::MetadataExt;
+
+        fn main() {
+            let path = std::env::args_os().nth(1).unwrap();
+            let mut file = std::fs::OpenOptions::new().create_new(true).read(true).write(true)
+                .open(path).unwrap();
+            file.write_all(b"data").unwrap();
+            let fd = file.as_raw_fd();
+            let mut alias = file.try_clone().unwrap();
+            let errno = unsafe { #errno() };
+            unsafe { errno.write(71) };
+            let wide = 0x1_0000_0003i64;
+            assert_eq!(unsafe { llmlang_c_adapter_3(fd, wide, 0) }, wide);
+            assert_eq!(alias.stream_position().unwrap(), wide as u64);
+            assert_eq!(file.metadata().unwrap().len(), 4);
+            assert_eq!(unsafe { llmlang_c_adapter_2(fd, wide + 11) }, 0);
+            assert_eq!(alias.metadata().unwrap().len(), (wide + 11) as u64);
+            assert_eq!(unsafe { llmlang_c_adapter_3(fd, -2, 2) }, wide + 9);
+            assert_eq!(unsafe { llmlang_c_adapter_0(fd, 0x10000 | 0o640) }, 0);
+            assert_eq!(file.metadata().unwrap().mode() & 0o7777, 0o640);
+            assert_eq!(unsafe { llmlang_c_adapter_1(fd) }, 0);
+            assert_eq!(alias.stream_position().unwrap(), (wide + 9) as u64);
+            assert_eq!(unsafe { errno.read() }, 71);
+
+            assert_eq!(unsafe { llmlang_c_adapter_3(fd, 0, -1) }, -1);
+            assert_eq!(unsafe { errno.read() }, 22);
+            assert_eq!(unsafe { llmlang_c_adapter_2(fd, -1) }, -1);
+            assert_eq!(unsafe { errno.read() }, 22);
+            unsafe { errno.write(71) };
+            assert_eq!(unsafe { llmlang_c_adapter_1(-1) }, -1);
+            assert_eq!(unsafe { errno.read() }, 9);
+            unsafe { errno.write(71) };
+            assert_eq!(unsafe { llmlang_c_adapter_0(-1, 0o600) }, -1);
+            assert_eq!(unsafe { errno.read() }, 9);
+            assert_eq!(alias.metadata().unwrap().len(), (wide + 11) as u64);
+        }
+    };
+
+    // Keep the real output above intact. Substitute only the already matched syscall provider
+    // in a separate native input to observe words a regular file cannot return.
+    let mut scripted = file;
+    let symbol = format_ident!("llmlang_syscall_lseek__{LSEEK_SYSCALL}");
+    let provider = scripted
+        .items
+        .iter_mut()
+        .find_map(|item| match item {
+            syn::Item::Fn(function) if function.sig.ident == symbol => Some(function),
+            _ => None,
+        })
+        .ok_or_else(|| validation("missing checked archived libc lseek veneer"))?;
+    provider.block = Box::new(parse_quote!({
+        assert_eq!(
+            (word_0, word_1, word_2),
+            (u32::MAX as usize, i64::MIN as usize, u32::MAX as usize)
+        );
+        LSEEK_COUNT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        LSEEK_WORD.load(std::sync::atomic::Ordering::SeqCst)
+    }));
+    let simulated = quote! {
+        use std::sync::atomic::{AtomicIsize, AtomicUsize, Ordering::SeqCst};
+
+        static LSEEK_WORD: AtomicIsize = AtomicIsize::new(0);
+        static LSEEK_COUNT: AtomicUsize = AtomicUsize::new(0);
+
+        fn main() {
+            let errno = unsafe { #errno() };
+            for (index, (raw, result, slot)) in [
+                (i64::MIN, i64::MIN, 71), (-4096, -4096, 71), (-4095, -1, 4095),
+                (-1, -1, 1), (0, 0, 71), (i64::MAX, i64::MAX, 71),
+            ].into_iter().enumerate() {
+                unsafe { errno.write(71) };
+                LSEEK_WORD.store(raw as isize, SeqCst);
+                assert_eq!(unsafe { llmlang_c_adapter_3(-1, i64::MIN, -1) }, result);
+                assert_eq!(unsafe { errno.read() }, slot);
+                assert_eq!(LSEEK_COUNT.load(SeqCst), index + 1);
+            }
+        }
+    };
+
+    let directory = super::tests::private_state_directory();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for (name, source, driver) in [
+        ("genuine", output.source, genuine),
+        (
+            "scripted",
+            scripted.to_token_stream().to_string(),
+            simulated,
+        ),
+    ] {
+        let source_path = directory.path().join(format!("{name}.rs"));
+        fs::write(&source_path, format!("{source}\n{driver}"))?;
+        for level in [0, 3] {
+            let binary = directory.path().join(format!("{name}-{level}"));
+            let built = Command::new(&rustc)
+                .args(["--edition=2021", "-C", &format!("opt-level={level}")])
+                .arg(&source_path)
+                .arg("-o")
+                .arg(&binary)
+                .output()?;
+            assert!(
+                built.status.success(),
+                "{name} O{level}: {}",
+                String::from_utf8_lossy(&built.stderr)
+            );
+            let observed = Command::new(binary)
+                .arg(directory.path().join(format!("{name}-file-{level}")))
+                .output()?;
+            assert!(
+                observed.status.success(),
+                "{name} O{level}: {}",
+                String::from_utf8_lossy(&observed.stderr)
+            );
+        }
     }
     Ok(())
 }
