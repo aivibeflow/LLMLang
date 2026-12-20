@@ -5852,6 +5852,18 @@ artifacts. It checks the raw return channel, the destination guards, and
 which object supplies the mode. Production metadata publication still
 requires scoped buffer and kernel premises.
 
+The [private acquisition witness](draft/build/server/tests/active_linux_open_acquisition_e2e.py)
+extends the regenerated stdlib with the existing checked CString
+conversion and restores the exact builtin, syscalls and stdlib
+publications from Git. File and SQLite at O0 and O3 replay all build
+receipts. A test C ABI bridge keeps the checked pathname alive through
+the approved `openat` and calls the exact `close` export on the returned
+descriptor. The witness checks the regular file's identity, close-on-exec
+and status flags, and `EBADF` after close. It also checks `ENOENT`,
+embedded NUL before the call, a missing graph and a stale stdlib pin.
+The tested packages exclude `stat`, `fstat` and the full `File.open`
+entry point, which remain separate admission requirements.
+
 At the Linux revision recorded in the archived syscall rules,
 `newstat` resolves a NUL-terminated pathname and follows its final
 symlink. `newfstat` looks up the supplied U32 descriptor. A successful
