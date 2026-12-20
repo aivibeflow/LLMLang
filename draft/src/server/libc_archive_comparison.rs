@@ -1,5 +1,7 @@
 //! Exact archive-only comparison of selected Linux libc C veneers.
 
+mod pathname;
+
 use super::{
     c_abi, changes,
     framing_projection::emitted,
@@ -39,6 +41,7 @@ const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb93
 const RAW: &str = "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7";
 const TARGET: native::Target<'_> = native::LINUX_X86_64;
 
+#[derive(Clone, Copy)]
 struct Archived {
     name: &'static str,
     operation: &'static str,
@@ -55,6 +58,7 @@ struct Archived {
 enum OperationKind {
     Transfer(Direction),
     Descriptor(Operation),
+    Pathname(pathname::Operation),
 }
 
 const BYTE_TRANSFERS: [Archived; 2] = [
@@ -398,6 +402,9 @@ fn historical(
         OperationKind::Descriptor(operation) => {
             historical_descriptor(file, archive, operation, index, providers)
         }
+        OperationKind::Pathname(operation) => {
+            pathname::historical(file, archive, operation, index, providers)
+        }
     }
 }
 
@@ -676,6 +683,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         &SCALAR_DESCRIPTORS[..],
         &POSITIONED_TRANSFERS[..],
         &PIPE_PAIR[..],
+        &pathname::ARCHIVES[..],
     ] {
         for (implementation, hashes) in compare_group(package, archives)? {
             if comparisons.insert(implementation, hashes).is_some() {
@@ -717,7 +725,7 @@ fn compare_group(
             let native = historical(&file, archive, index, pins)?;
             let source = package.tables["functions"][archive.implementation]["canonical_body"]
                 .as_str()
-                .expect("archived libc byte transfer source");
+                .expect("archived libc veneer source");
             let (extra_controls, refusal): (&[(&str, &str)], _) = match archive.operation_kind {
                 OperationKind::Transfer(direction) if direction.positioned() => (
                     &[
@@ -773,10 +781,15 @@ fn compare_group(
                     &[("fd as U32", "0u32"), ("-1i32", "0i32")],
                     "archived libc descriptor operation is available only for comparison",
                 ),
+                OperationKind::Pathname(operation) => (
+                    pathname::source_controls(operation),
+                    "archived libc descriptor operation is available only for comparison",
+                ),
             };
             let project = |source: &str| match archive.operation_kind {
                 OperationKind::Transfer(direction) => direction.project(source, pins),
                 OperationKind::Descriptor(operation) => operation.project(source, pins),
+                OperationKind::Pathname(operation) => operation.project(source, pins),
             };
             let common_controls = [
                 ("raw < 0i64", "raw <= 0i64"),

@@ -1,5 +1,7 @@
 //! Comparison-only forms for the archived libc scalar descriptor veneers.
 
+pub mod pathname;
+
 use super::{bootstrap_stdio::Provider, errno_access_archive as errno, AST_ENCODING_VERSION};
 use crate::{invalid, Result};
 use quote::{format_ident, ToTokens};
@@ -313,6 +315,7 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("ftruncate") => Operation::Ftruncate,
         Some("lseek") => Operation::Lseek,
         Some("pipe2") => Operation::Pipe2,
+        Some("openat" | "truncate") => return pathname::canonical_body(ast),
         _ => return Err(invalid("unknown archived libc descriptor operation")),
     };
     let expected = operation.comparison_body(&operation.requirements())?;
