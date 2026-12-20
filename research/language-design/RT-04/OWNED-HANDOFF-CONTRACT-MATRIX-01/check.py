@@ -132,7 +132,7 @@ def case(evidence, layout, mask, name):
     return row
 
 
-def run_lane(author, fresh, evidence, layout, mask, scratch):
+def run_lane(author, fresh, evidence, layout, mask, scratch, *, setup_only=False):
     package = f"handoff_{layout}_{mask}"
     extended = layout == "extended"
     fields = PLAN["representations"][layout]
@@ -162,7 +162,7 @@ def run_lane(author, fresh, evidence, layout, mask, scratch):
                   function("second", receiver, body("second", package, extended), ids["plain"]),
                   binding(ids["advance_api"], "second", ids["advance"])])
     current = verify_commit(author, second, edited)
-    if current is None:
+    if current is None or setup_only:
         return
     before = tree(current["package_path"])
     roster = ["projected", "constant", "invalid"]
