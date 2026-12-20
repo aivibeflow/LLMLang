@@ -11,7 +11,8 @@
         "r3": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md",
         "r4": "research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md",
         "r5": "research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md",
-        "r6": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md"
+        "r6": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md",
+        "r7": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md"
       },
       "criteria": [
         {
@@ -31,7 +32,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]
@@ -687,7 +689,8 @@
         "r10": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-MOVABLE-ERRNO.md",
         "r11": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md",
         "r12": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md",
-        "r13": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md"
+        "r13": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md",
+        "r14": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md"
       },
       "criteria": [
         {
@@ -735,7 +738,8 @@
           "evidence": [
             "r9",
             "r12",
-            "r13"
+            "r13",
+            "r14"
           ]
         }
       ]

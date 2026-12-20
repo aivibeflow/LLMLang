@@ -138,6 +138,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Admitted profiles and obligation corpus](RT-32/RT-32-CORE-OBLIGATION-CORPUS-2026-11-25.md) — six exact replays and seven adversarial categories.
 - [Exact caller evidence states](RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md) — composing version-bound evidence with pending and unknown dependencies.
 - [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
+- [Required FFI VCG migration replay](RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md) checks exact ordinary ABI outcomes and the owned C-string provider evidence refusal.
 - [Required scheduling VCG migration replay](RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks normal calls in three leaves and records the pinned-fiber auxiliary O3 deadline.
 - [F32 verifier-artifact reuse](RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md) compares fresh and reused proof roles across two real binaries with the same reported version.
 - [Guarded-index linked ELF identity](RT-33/RT-33-POB025-CDYLIB-IDENTITY.md) identifies which loaded data changes across ordinary O0 builds.

@@ -4039,6 +4039,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Local caller proof and closure over target-selected providers](research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md)
   - [RT-32 ordinary portable premise lifecycle](research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md)
   - [RT-32 — Rotating one premise for an exact two-edge caller](research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md)
+  - [Required C-string and callback leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -4156,6 +4157,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Verification migration review against current required CI](research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md)
   - [RT-33 — Required F16 square-root leaf with native-only discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md)
   - [Mandatory scheduling leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md)
+  - [Required C-string and callback leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md)
 - **smt-01-06-foundations** (completed) — Define the initial solver semantics, query identity, proof formats, trust boundary and independent evaluation corpus.
   - [RT-33 solver and proof-format inventory](research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md)
   - [RT-33 checked four-bit addition and left shift](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md)
