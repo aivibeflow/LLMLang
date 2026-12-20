@@ -115,3 +115,77 @@ The recorded emitter and profile sources have SHA-256
 and `d05f9fce2c849fa444aa62549ad6474a45871a8583ab76ec4ff554444f655703`,
 respectively. The recorded direct-host result is specific to the host
 that produced the record. Hosted Mermaid rendering was not checked.
+
+## Ordinary signature identity follow-up
+
+The ordinary unified `2.5.8.1.1` signature carrier retains `IWord`
+and `UWord` as distinct names. The
+[server's `put_interface`](../../../../draft/src/server/changes.rs)
+stages canonical prototype text. The
+[signature hash](../../../../draft/src/library/signature.rs) binds that
+text, the language version and the language registry. In a frozen
+daemon, raw and inline `inspect_spg` showed distinct hashes for the
+signed, unsigned, fixed `I64`, fixed `U64`, and `USize` prototypes.
+Cold Protobuf save/load of an unstamped signature-only package
+reproduced all five hashes and kept the two mixed word signatures
+distinct. Its `FUNCTIONS` and `VERSIONS` tables were empty.
+[Exact hashes and retained controls](signature-carrier-observed.json)
+
+```mermaid
+flowchart LR
+    Interface["Ordinary put_interface"] --> Signature["Named prototype and signature hash"]
+    Signature --> Wire["Cold FUNCTIONSIGNATURES records"]
+    Body["Ordinary word body"] --> Gate["Current fixed-width body projection refuses"]
+    Body -. "Coordinated follow-up" .-> Typed["Named word type and explicit conversions"]
+    ABI["Selected ABI ID, version and word width"] --> Checked["Target proof and native projection"]
+    Typed --> Checked
+```
+
+Under the recorded manifest, `(value: IWord) -> IWord` has hash
+`81a0a8d3f64a21695872403d39be06ae6fab5f4412b21831e5a71eeb945b91b2`
+and `(value: UWord) -> UWord` has hash
+`d71f549ec7e3fc42a48c96ad25ef5a915885527f63b0ac48c0ea08ea0072eb64`.
+Hash replay under another edition and unsigned text under the signed
+hash were refused. The same server refused unified `2.5.9.1.1`
+workspace creation because that edition has no unified adoption
+decision. A word result, word parameter and a word local in a
+fixed-result function were all refused without staging a function or
+advancing the workspace revision.
+
+To replay signature identity, create a unified `2.5.8.1.1` workspace,
+retain an empty-rule contract, and apply one `put_interface` per
+recorded prototype with that public contract. Inspect the exact
+interface keys in raw and inline modes and check their signature
+hashes and text. At the library boundary, stage the recorded
+prototypes with `parse_function_signature` and
+`Package::stage_function_signature` under the retained manifest.
+Use `save` and `load` on an unstamped package, and verify each
+recovered row with `resolve_function_signature`. Mutate the
+language edition or switch the signed prototype's text to its
+unsigned counterpart while retaining the original hash. Both checks
+must refuse. The binary probe used Rust 1.85.1.
+
+### Coordinated body and verification scope
+
+A narrow first ordinary body can keep a fixed result, introduce
+one immutable named word local through an explicit proof conversion,
+and explicitly widen that local on return. The
+[canonical AST](../../../../draft/src/library/canonical_ast.rs)
+needs to retain the word identity apart from its fixed scalar types.
+Its current integer conversion nodes have fixed-width endpoints.
+Adding target-aware endpoints or a dedicated additive body node
+requires the ordinary authoring and
+[named replay](../../../../draft/src/library/named_function_text.rs)
+paths to reconstruct the same named body and conversion policy.
+Existing signature wire fields suffice. Establish any new canonical
+body encoding with its reader while retaining existing preimages.
+
+Resolve the exact [ABI registry](../../../../draft/src/library/structure_layout/abi_profile.rs)
+only for target-dependent validation and emission. Check that the
+literal fits the selected word range and that the whole word range
+fits the return type. Bind the checked facts and native projection
+to the exact named body, signature, ABI identity and version, and
+declared width. Require independent numeric controls, stale-width
+and stale-body refusals, cold named replay, and selected O0/O3 native
+correspondence through ordinary proof and artifact checks. The
+signature-carrier observation leaves these body and runtime gates open.
