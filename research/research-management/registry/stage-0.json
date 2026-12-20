@@ -209,7 +209,8 @@
         "r28": "research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md",
         "r29": "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md",
         "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
-        "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md"
+        "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
+        "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md"
       },
       "criteria": [
         {
@@ -254,7 +255,8 @@
             "r28",
             "r29",
             "r30",
-            "r31"
+            "r31",
+            "r32"
           ]
         },
         {
@@ -271,7 +273,8 @@
             "r28",
             "r29",
             "r30",
-            "r31"
+            "r31",
+            "r32"
           ]
         }
       ]

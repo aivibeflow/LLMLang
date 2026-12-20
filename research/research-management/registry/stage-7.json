@@ -329,7 +329,8 @@
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
-        "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md"
+        "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md",
+        "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md"
       },
       "criteria": [
         {
@@ -346,7 +347,8 @@
           "test": "Run isolated author and auditor trials on the unchanged projects. Score coverage of independently reconstructed rules, false alarms, missed defects and correct identification of faulty bodies by role.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

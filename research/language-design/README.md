@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [Ledger author and auditor scoring](RT-01/RT-01-LEDGER-ROLE-SCORING.md) checks actual separated role transport and independent SQLite rollback conditions on exact frozen source, with controlled planted findings. Participant coverage remains open.
+
 - [Inherited live DSPy comparison](RT-01/RT-01-DSPY-INHERITED-LIVE.md) freezes instruction selection using development-only outcomes and compares paired held-out edits, scope failures and visible cost including optimization.
 
 - [Staged XGrammar mask replay](RT-01/RT-01-XGRAMMAR-STAGED-MASK.md) measures full-vocabulary mask and matcher behavior with compact and whitespace-tolerant grammars and separates independent semantic admission and live model cost.

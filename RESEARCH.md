@@ -3835,6 +3835,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Independent static receiver publication and profile audit](research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md)
   - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
   - [Recent kernel, compiler, verification and workspace claims](research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md)
+  - [RT-00 claim audit across the RT-25 allocator research partition](research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4354,6 +4355,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Upstream seL4 X64 bitfield definition theories](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md)
   - [RT-38 X64 proof selection and generated design theories](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md)
   - [RT-38 X64 proof runner target and option preflight](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md)
+  - [RT-38 — Actual inputs in two official X64 proof jobs](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4401,6 +4403,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 exact PC99 profile and evidence composition audit](research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md)
   - [RT-38 detached replay of the combined PC99 manifest](research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md)
   - [RT-38 passive and single-stop observation of combined PC99 startup](research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md)
+  - [RT-38 passive PC99 startup across Bochs quantum and IPS](research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
@@ -4446,6 +4449,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
   - [RT-01 — Public contract-only role transport and evaluator preflight](research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md)
+  - [Score T58 and T59 against a transactional ledger reference](research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)

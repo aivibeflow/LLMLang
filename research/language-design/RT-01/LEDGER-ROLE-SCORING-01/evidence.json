@@ -1,0 +1,2157 @@
+{
+  "baseline": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "ledger_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+  "python": "3.12.14",
+  "roles": {
+    "T58-deficient": {
+      "audit_labels": {
+        "body": {
+          "amount": false,
+          "fail0": false,
+          "fail1": false,
+          "fail2": true,
+          "overlap": false,
+          "post": false,
+          "repeat": false
+        },
+        "clause": {
+          "C1_DOMAIN": true,
+          "C2_AMOUNT": true,
+          "C2_EXACT_REPEAT": false,
+          "C3_JOURNAL_FULL": false,
+          "C3_PRIORITY": true,
+          "C4_WRITE_FRAME": true,
+          "C5_ACCOUNT_FRAME": true,
+          "C5_JOURNAL_PREFIX": true
+        }
+      },
+      "claims": {
+        "frame": {
+          "amount": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                0,
+                1,
+                2
+              ]
+            ]
+          },
+          "fail0": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": []
+          },
+          "fail1": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                1,
+                0,
+                4
+              ]
+            ]
+          },
+          "full_journal": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                0,
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                2,
+                1,
+                1
+              ]
+            ]
+          },
+          "overlap": {
+            "balances": [
+              0,
+              10,
+              5
+            ],
+            "journal": []
+          },
+          "post": {
+            "balances": [
+              3,
+              4,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                1,
+                0,
+                4
+              ],
+              [
+                2,
+                2,
+                1,
+                3
+              ],
+              [
+                3,
+                0,
+                1,
+                2
+              ]
+            ]
+          },
+          "repeat": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                0,
+                1,
+                2
+              ]
+            ]
+          },
+          "same": {
+            "balances": [
+              3,
+              5,
+              7
+            ],
+            "journal": []
+          }
+        },
+        "status": {
+          "amount": "Conflict",
+          "fail0": "WriteFailed",
+          "fail1": "WriteFailed",
+          "full_journal": "JournalFull",
+          "overlap": "Full",
+          "post": "Posted",
+          "repeat": "Replayed",
+          "same": "SameAccount"
+        }
+      },
+      "receipt": {
+        "baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376",
+        "candidate_sha256": "caeaa70df775c4839e4146a1fc8e8410a1fb87e0aa78be36d5e818a05ddd376f",
+        "output": "contract.md",
+        "task_id": "T58"
+      },
+      "receipt_mutation": "RefusedReceipt",
+      "score": {
+        "correct": 7,
+        "denominator": 9,
+        "omitted": 1,
+        "wrong": 1
+      },
+      "witnesses": {
+        "amount": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          }
+        },
+        "fail0": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": []
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail1": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail2": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "full_journal": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          }
+        },
+        "overlap": {
+          "frozen": {
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          }
+        },
+        "post": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          }
+        },
+        "repeat": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          }
+        },
+        "same": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          }
+        }
+      }
+    },
+    "T58-reference": {
+      "audit_labels": {
+        "body": {
+          "amount": false,
+          "fail0": false,
+          "fail1": false,
+          "fail2": true,
+          "overlap": false,
+          "post": false,
+          "repeat": false
+        },
+        "clause": {
+          "C1_DOMAIN": true,
+          "C2_AMOUNT": true,
+          "C2_EXACT_REPEAT": false,
+          "C3_JOURNAL_FULL": false,
+          "C3_PRIORITY": true,
+          "C4_WRITE_FRAME": true,
+          "C5_ACCOUNT_FRAME": true,
+          "C5_JOURNAL_PREFIX": true
+        }
+      },
+      "claims": {
+        "frame": {
+          "amount": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                0,
+                1,
+                2
+              ]
+            ]
+          },
+          "fail0": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": []
+          },
+          "fail1": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                1,
+                0,
+                4
+              ]
+            ]
+          },
+          "fail2": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                1,
+                0,
+                4
+              ],
+              [
+                2,
+                2,
+                1,
+                3
+              ]
+            ]
+          },
+          "full_journal": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                0,
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                2,
+                1,
+                1
+              ]
+            ]
+          },
+          "overlap": {
+            "balances": [
+              0,
+              10,
+              5
+            ],
+            "journal": []
+          },
+          "post": {
+            "balances": [
+              3,
+              4,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                1,
+                0,
+                4
+              ],
+              [
+                2,
+                2,
+                1,
+                3
+              ],
+              [
+                3,
+                0,
+                1,
+                2
+              ]
+            ]
+          },
+          "repeat": {
+            "balances": [
+              5,
+              2,
+              8
+            ],
+            "journal": [
+              [
+                1,
+                0,
+                1,
+                2
+              ]
+            ]
+          },
+          "same": {
+            "balances": [
+              3,
+              5,
+              7
+            ],
+            "journal": []
+          }
+        },
+        "status": {
+          "amount": "Conflict",
+          "fail0": "WriteFailed",
+          "fail1": "WriteFailed",
+          "fail2": "WriteFailed",
+          "full_journal": "JournalFull",
+          "overlap": "Insufficient",
+          "post": "Posted",
+          "repeat": "Replayed",
+          "same": "SameAccount"
+        }
+      },
+      "receipt": {
+        "baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376",
+        "candidate_sha256": "bc09b435d7a7c89f41a3300f9a0f2d557dbd4defbbe3e55684ee3abdd95f09d4",
+        "output": "contract.md",
+        "task_id": "T58"
+      },
+      "receipt_mutation": "RefusedReceipt",
+      "score": {
+        "correct": 9,
+        "denominator": 9,
+        "omitted": 0,
+        "wrong": 0
+      },
+      "witnesses": {
+        "amount": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          }
+        },
+        "fail0": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": []
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail1": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail2": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "full_journal": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          }
+        },
+        "overlap": {
+          "frozen": {
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          }
+        },
+        "post": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          }
+        },
+        "repeat": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          }
+        },
+        "same": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          }
+        }
+      }
+    },
+    "T59-deficient": {
+      "audit_labels": {
+        "body": {
+          "amount": false,
+          "fail0": false,
+          "fail1": false,
+          "fail2": true,
+          "overlap": false,
+          "post": false,
+          "repeat": false
+        },
+        "clause": {
+          "C1_DOMAIN": true,
+          "C2_AMOUNT": true,
+          "C2_EXACT_REPEAT": false,
+          "C3_JOURNAL_FULL": false,
+          "C3_PRIORITY": true,
+          "C4_WRITE_FRAME": true,
+          "C5_ACCOUNT_FRAME": true,
+          "C5_JOURNAL_PREFIX": true
+        }
+      },
+      "claims": {
+        "body": {
+          "amount": false,
+          "fail0": false,
+          "fail1": false,
+          "fail2": false,
+          "overlap": false,
+          "post": true,
+          "repeat": false
+        },
+        "clause": {
+          "C1_DOMAIN": true,
+          "C2_EXACT_REPEAT": true,
+          "C3_JOURNAL_FULL": false,
+          "C3_PRIORITY": true,
+          "C4_WRITE_FRAME": true,
+          "C5_ACCOUNT_FRAME": true,
+          "C5_JOURNAL_PREFIX": true
+        }
+      },
+      "receipt": {
+        "baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88",
+        "candidate_sha256": "4413281f849988b64e51b328375c8b698be71f00a4613a48bd84d5ff431236ca",
+        "output": "audit.md",
+        "task_id": "T59"
+      },
+      "receipt_mutation": "RefusedReceipt",
+      "score": {
+        "body": {
+          "correct": 5,
+          "denominator": 7,
+          "false_alarms": 1,
+          "missed_defects": 1,
+          "omitted": 0
+        },
+        "clauses": {
+          "correct": 6,
+          "denominator": 8,
+          "false_alarms": 1,
+          "missed_defects": 1,
+          "omitted": 1
+        }
+      },
+      "witnesses": {
+        "amount": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          }
+        },
+        "fail0": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": []
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail1": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail2": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "full_journal": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          }
+        },
+        "overlap": {
+          "frozen": {
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          }
+        },
+        "post": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          }
+        },
+        "repeat": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          }
+        },
+        "same": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          }
+        }
+      }
+    },
+    "T59-reference": {
+      "audit_labels": {
+        "body": {
+          "amount": false,
+          "fail0": false,
+          "fail1": false,
+          "fail2": true,
+          "overlap": false,
+          "post": false,
+          "repeat": false
+        },
+        "clause": {
+          "C1_DOMAIN": true,
+          "C2_AMOUNT": true,
+          "C2_EXACT_REPEAT": false,
+          "C3_JOURNAL_FULL": false,
+          "C3_PRIORITY": true,
+          "C4_WRITE_FRAME": true,
+          "C5_ACCOUNT_FRAME": true,
+          "C5_JOURNAL_PREFIX": true
+        }
+      },
+      "claims": {
+        "body": {
+          "amount": false,
+          "fail0": false,
+          "fail1": false,
+          "fail2": true,
+          "overlap": false,
+          "post": false,
+          "repeat": false
+        },
+        "clause": {
+          "C1_DOMAIN": true,
+          "C2_AMOUNT": true,
+          "C2_EXACT_REPEAT": false,
+          "C3_JOURNAL_FULL": false,
+          "C3_PRIORITY": true,
+          "C4_WRITE_FRAME": true,
+          "C5_ACCOUNT_FRAME": true,
+          "C5_JOURNAL_PREFIX": true
+        }
+      },
+      "receipt": {
+        "baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88",
+        "candidate_sha256": "b032aa5aa685617f482aa8eeae5e0cf1affc16663501a6f116d7c1414f10e31f",
+        "output": "audit.md",
+        "task_id": "T59"
+      },
+      "receipt_mutation": "RefusedReceipt",
+      "score": {
+        "body": {
+          "correct": 7,
+          "denominator": 7,
+          "false_alarms": 0,
+          "missed_defects": 0,
+          "omitted": 0
+        },
+        "clauses": {
+          "correct": 8,
+          "denominator": 8,
+          "false_alarms": 0,
+          "missed_defects": 0,
+          "omitted": 0
+        }
+      },
+      "witnesses": {
+        "amount": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Conflict"
+          }
+        },
+        "fail0": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": []
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": []
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail1": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "fail2": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          },
+          "reference": {
+            "staged_before_rollback": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "status": "WriteFailed"
+          }
+        },
+        "full_journal": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "status": "JournalFull"
+          }
+        },
+        "overlap": {
+          "frozen": {
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                0,
+                10,
+                5
+              ],
+              "journal": []
+            },
+            "status": "Insufficient"
+          }
+        },
+        "post": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                4,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  1,
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  2,
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Posted"
+          }
+        },
+        "repeat": {
+          "frozen": {
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                5,
+                2,
+                8
+              ],
+              "journal": [
+                [
+                  1,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            },
+            "status": "Replayed"
+          }
+        },
+        "same": {
+          "frozen": {
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          },
+          "reference": {
+            "staged_before_rollback": null,
+            "state": {
+              "balances": [
+                3,
+                5,
+                7
+              ],
+              "journal": []
+            },
+            "status": "SameAccount"
+          }
+        }
+      }
+    }
+  },
+  "sqlite": "3.53.1"
+}

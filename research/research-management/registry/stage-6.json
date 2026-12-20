@@ -295,7 +295,8 @@
         "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md",
         "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md",
         "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md",
-        "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md"
+        "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md",
+        "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md"
       },
       "criteria": [
         {
@@ -329,7 +330,8 @@
           "test": "Run the complete pinned Isabelle refinement sessions independently without skipped or admitted proofs. Publish the actual theorem coverage, dependencies and results for the selected PC99 configuration.",
           "status": "open",
           "evidence": [
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -617,7 +619,8 @@
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md",
         "r2": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md",
-        "r3": "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md"
+        "r3": "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md"
       },
       "criteria": [
         {
@@ -633,7 +636,8 @@
           "test": "Compose the SMP and virtualization or DMA results for the exact combined configuration. Check any claimed startup path, fast path, processor extension or timing behavior.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         },
         {
@@ -642,7 +646,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

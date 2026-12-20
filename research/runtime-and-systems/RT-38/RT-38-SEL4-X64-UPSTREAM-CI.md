@@ -26,6 +26,8 @@ All six matching jobs have the pinned l4v `head_sha` and an observed successful 
 
 The official records corroborate that the upstream proof workflow reported success for the selected X64 job variants. A stronger checking route would use the exact job setup and per-session logs, then rerun the pinned release workbench with explicit proof flags and verify its results independently. The [ELF pilot](RT-38-X64-HIGHER-HALF-ELF.md) remains a separate load-layout result. No binary correctness, security or complete X64 configuration claim follows from the job status.
 
+The [later official-job log recovery](RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md) obtains decoded logs through the connector for the two push jobs. It records the reported target coverage, actual manifest inputs and cache restoration, and independently compares the observed source trees with the release pins.
+
 ## Reproduction
 
 Use CPython 3.12.14. The [captured metadata](SEL4-X64-UPSTREAM-CI-01/metadata.json) retains only public job, artifact and workflow scope fields. The [checker](SEL4-X64-UPSTREAM-CI-01/check.py) validates those fields and derives the [receipt](SEL4-X64-UPSTREAM-CI-01/evidence.json), including the exact workflow blob identity. Hash seeds 37 and 91 reproduced the receipt. An optional fresh capture uses GitHub CLI and may observe changes to artifact retention status. It queries public metadata and does not retrieve the job log payloads.

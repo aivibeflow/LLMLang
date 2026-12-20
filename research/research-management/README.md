@@ -1,5 +1,7 @@
 # Research management and audits
 
+- [RT-25 claim inventory](RT-00/RT-00-RT25-CLAIM-AUDIT.md) links 44 claims in 15 exact documents to source evidence, including unflagged reports, and separately rederives 25 claims.
+
 - [Outstanding corpus discrepancy ledger](RT-00/RT-00-CORPUS-C5-LEDGER.md) accounts for the exact report inventory, citation acquisition and recorded external gaps and joins three historical scan artifacts. Remaining scope is recorded by revision.
 
 - [Published claim delta review](RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md) locates 50 material claim groups in 13 pinned reports and independently recomputes selected exact boundaries.

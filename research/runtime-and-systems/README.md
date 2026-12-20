@@ -1,5 +1,9 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 passive startup quantum replay](RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md) compares repeated exact passive starts over explicit emulator timing settings and separates AP trampoline acceptance from userspace or physical behavior.
+
+- [Official X64 proof job log recovery](RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md) matches all reported targets, the actual manifest pins and restored heaps, and independently checks release source tree differences. The fresh exact Isabelle replay remains open.
+
 - [PC99 affinity migration replay](RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md) compares live affinity writes and user context continuity with a same-core control under an explicit observed startup premise.
 
 - [PC99 self-priority replay](RT-38/PC99-SELF-PRIORITY-01/REPORT.md) joins exact source, linked comparisons and stores, and userspace replies on two upstream images for selected normal priority changes and an out-of-range refusal.
