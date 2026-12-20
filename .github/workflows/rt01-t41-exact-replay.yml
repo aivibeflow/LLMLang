@@ -1,0 +1,50 @@
+name: RT-01 T41 Archived Proof Replay
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/rt01-t41-exact-replay.yml"
+      - "research/language-design/RT-01/T41-*/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archived-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the exact revision and archived input history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the recorded Python version
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12.14"
+      - name: Install the exact Lean archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --show-error --silent --location --retry 2 --proto '=https' --tlsv1.2 \
+            https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
+            --output "$archive"
+          printf '%s  %s\n' '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb' "$archive" | sha256sum --check
+          tar --zstd -xf "$archive" -C "$RUNNER_TEMP"
+      - name: Recheck exact archived bytes, Lean facts and input refusal
+        shell: bash
+        run: |
+          bash research/language-design/RT-01/T41-HOSTED-REPLAY-01/replay.sh \
+            "$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" "$RUNNER_TEMP/t41-replay"
+      - name: Preserve bounded reproduction receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: t41-archived-proof-replay
+          path: ${{ runner.temp }}/t41-replay
+          if-no-files-found: warn
+          retention-days: 30

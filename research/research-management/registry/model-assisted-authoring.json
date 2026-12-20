@@ -157,7 +157,8 @@
       "goal": "Measure XGrammar acceptance errors and the cost of enforcing reply constraints.",
       "status": "partial",
       "reports": {
-        "r1": "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md"
+        "r1": "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md"
       },
       "criteria": [
         {
@@ -180,7 +181,9 @@
           "id": "c3",
           "test": "Repeat conformance and timing checks on held-out staged edits with a production tokenizer. Measure the effect of constraints on independently accepted edits and total inference cost separately from matcher time.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

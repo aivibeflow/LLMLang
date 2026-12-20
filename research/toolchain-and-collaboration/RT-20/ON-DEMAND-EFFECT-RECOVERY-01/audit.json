@@ -1,0 +1,8 @@
+{
+  "replays": 2,
+  "native_processes": 8,
+  "false_arms_without_provider_marker": 8,
+  "true_arms_with_new_provider_marker": 4,
+  "exact_binding_refusals": 2,
+  "stale_commit_refusals": 2
+}

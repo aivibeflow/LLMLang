@@ -242,7 +242,8 @@
         "r3": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md",
         "r4": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md",
         "r5": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md",
-        "r6": "research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md"
+        "r6": "research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md",
+        "r7": "research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md"
       },
       "criteria": [
         {
@@ -262,7 +263,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]

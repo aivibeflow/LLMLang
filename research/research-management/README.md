@@ -1,5 +1,7 @@
 # Research management and audits
 
+- [Outstanding corpus discrepancy ledger](RT-00/RT-00-CORPUS-C5-LEDGER.md) accounts for the exact report inventory, citation acquisition and recorded external gaps and joins three historical scan artifacts. Remaining scope is recorded by revision.
+
 - [Published claim delta review](RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md) locates 50 material claim groups in 13 pinned reports and independently recomputes selected exact boundaries.
 
 - [Bilingual execution assurance review](RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md) checks all eleven section slices in concept §§14–17, including two modality differences and the scope of later verification decisions.

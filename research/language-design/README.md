@@ -1,5 +1,9 @@
 # Language design, requirements and contracts
 
+- [Staged XGrammar mask replay](RT-01/RT-01-XGRAMMAR-STAGED-MASK.md) measures full-vocabulary mask and matcher behavior with compact and whitespace-tolerant grammars and separates independent semantic admission and live model cost.
+
+- [Independent T41 archived proof replay](RT-01/RT-01-T41-HOSTED-REPLAY.md) reproduces both seeds and rejects changed proof identities locally, with an independent read-only PR workflow awaiting hosted observation.
+
 - [Outlines staged tokenizer replay](RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md) compares typed and manual schemas against held-out staged replies with a real tokenizer and an independent parser, binding, scope and ordered-effect oracle. It measures offline work per accepted edit.
 
 - [Managed prepare and retain replay](RT-04/RT-04-MANAGED-PREPARE-RETAIN.md) keeps the old owner through separate candidate admission and checks direct, aliased and delegated forwarding through the ordinary Toolchain.

@@ -1,0 +1,24 @@
+{
+  "id": "CORPUS-C5-LEDGER-01",
+  "parent": "corpus-reconciliation/c5",
+  "baseline": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "question": "Can all currently registered evidence for this study be accounted for in one revision-bound ledger, and which translation, citation acquisition, attribution and upstream coverage gaps does that ledger leave open?",
+  "scope": {
+    "report_ids": "r1-r44 in stage-0.json at baseline",
+    "citations": "All default rendering routes in the maintained Markdown catalog, joined to the four archived public acquisition ledgers and accompanied by the separately scoped Actions archive supplement",
+    "discrepancies": "Named standing gaps and source intersections in r4, r14, r20, r23, r37-r42, and r44, with pointers to the remaining report cohorts"
+  },
+  "criteria": [
+    "Verify the complete registered cohort against committed paths, blobs, source hashes and individually reviewed disposition summaries.",
+    "Recompute the baseline Markdown citation catalog and historical acquisition overlap offline. Preserve coordinates, request scope and dates and isolate never-observed and retired requests.",
+    "Reconcile the key standing translation, attribution and upstream snapshot rows by exact retained evidence and independently compare pinned and baseline source applicability.",
+    "Record any gaps outside the retained evidence and retain c5 open wherever the full criterion has not been independently accounted for."
+  ],
+  "falsifiers": [
+    "A missing registry row, incorrect provenance or unsupported claim link makes the ledger incomplete.",
+    "A baseline location or blob inconsistent with its Git tree, a lost archive row, or an unexplained mismatch in corpus totals invalidates the offline acquisition join.",
+    "Changed text or a newly present upstream path falsifies direct transfer of its archived discrepancy unless re-adjudicated at baseline.",
+    "An HTTP transport observation, an exact downloaded ZIP, or a matching upstream source blob alone cannot establish the content of a served fragment, missing job logs, or a complete proof or build input."
+  ],
+  "decision_boundary": "No external requests, changes to the referenced content, new semantic verdicts on unreviewed claims or deployment conclusions."
+}

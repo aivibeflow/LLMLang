@@ -3745,6 +3745,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
 - **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
+  - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
 - **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
@@ -3795,6 +3796,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 exact bytes of cited GitHub Actions archives](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md)
   - [RT-00 language-design evidence in the residual adjacency queue](research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md)
   - [RT-00 execution and assurance scope in the bilingual concept](research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md)
+  - [RT-00 cumulative corpus discrepancy ledger](research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4061,6 +4063,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 ordinary optimization preserves repeated effectful reads in a bounded fixture](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md)
   - [RT-13 optimized LLVM and ELF read-occurrence slices](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md)
   - [RT-01 T41 — Byte-decoded arithmetic paths in the archived O3 sum](research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md)
+  - [RT-01 T41 — Independent hosted replay of archived proof inputs](research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4561,6 +4564,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-20 — Migrate an exact caller with a projected state update](research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md)
   - [RT-20 — Migrate a bound receiver after a provider starts blocking](research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md)
   - [Verified caller revisions at the ordinary Toolchain commit boundary](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md)
+  - [On-demand bound receiver effects after ordinary caller repair](research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.

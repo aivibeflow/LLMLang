@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [On-demand effect migration recovery](RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md) repairs the exact failed-rebind workspace, rejects a stale commit, and checks selected and bypassed offloads through cold native builds.
+
 - [Cross-crate consumed edit replay](RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md) observes real stock Rust reuse after an exact upstream and adapter update, including released API refusal and distinct whole ELF identities.
 
 - [Unoptimized shared ELF path replay](RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md) isolates the absolute source path as sufficient to change mapped read-only data and build ID, then obtains exact equality under two detached remaps.
