@@ -20,6 +20,9 @@ use llmlang_spg::canonical_ast::{
 use quote::ToTokens;
 use std::collections::{BTreeMap, BTreeSet};
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod renderer_remainder;
+
 pub(super) const SIGNATURE: &str = "af32827c4a2dd1904dd9ac1543d6644323cd976dca46fa8792168c944b739bed";
 pub(super) const DIGEST: &str = "78367bcb07de8607bcadef57bb8f639ed3b250b47852aac2d0dffc3ccf9d8ee0";
 const CHECK: &str = "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7";
@@ -353,6 +356,16 @@ fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
     let check = |bootstrap: &Bootstrap, file: &File| check_archived_renderer(&package, bootstrap, file);
     check(&bootstrap, &file)?;
     compare_renderer(&package, &bootstrap, &file)?;
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    {
+        let row = &package.tables["functions"][RENDERER];
+        let typed = callable_source::project_with_imports(
+            &package, package.function_signature(row).map_err(validation)?,
+            row["canonical_body"].as_str().expect("archived renderer"),
+            &bootstrap_calls::byte_vectors(&package)?,
+        )?;
+        renderer_remainder::check(&typed, framing_projection::emitted(&file, symbol.clone())?)?;
+    }
 
     let work = tempfile::tempdir().map_err(validation)?;
     let emitted = work.path().join("archived_renderer.rs");

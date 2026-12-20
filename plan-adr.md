@@ -3640,6 +3640,17 @@ requirements. Changed stride, shortened clone view and missing
 caller or append edges are negative controls. The inventory
 requires this source-to-emission check before the full BodyHash match.
 
+The [remainder-site comparison](draft/src/server/bootstrap_direct/renderer_remainder.rs)
+uses that same typed body and actual emitted Rust. It checks three
+`U8` and nine `USize` remainder indices into the immutable
+16-byte hexadecimal alphabet. Each `U8` site widens after the
+remainder. The exact emitted subexpressions at O0 and O3 each pass
+12,288 digit observations against an independent low-nibble oracle.
+Controls change the divisor, width, cast order or literal suffix.
+The unified archive gate continues to refuse these comparison
+remainders. High digits, source bounds and whole-renderer admission
+remain separate proof requirements.
+
 The caller check also covers the detached pinned-renderer rewrite.
 All four archived render calls use the same immutable view and
 callee arity as their preceding validator calls. The paired path
