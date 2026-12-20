@@ -15,6 +15,11 @@ The [POB-038 inert-generation replay](POB-038-INERT-GENERATION.md) compares full
 [POB-040 logical work replay](POB-040-LOGICAL-WORK.md) separates work from outer item count using native observer traces and a checked scalar refusal.
 The [40-case route census](CURRENT-ROUTE-CENSUS.md) distinguishes 25 ordinary anchors including the separately checked POB-040 supplement from 15 gaps.
 [POB-001 bounded sum replay](POB-001-BOUNDED-SUM.md) records scalar proof and refusal across the 40-list cohort and separates native typed behavior from unsupported typed proof.
+[POB-002 first-match replay](POB-002-FIRST-MATCH.md) checks the ordinary typed first-match route and distinguishes an explicit modeled failure from the unsupported last-match route.
+[POB-003 bounded sort replay](POB-003-BOUNDED-SORT.md) checks ascending ordering and multiplicity separately across the finite roster and retains the unsupported typed proof outcome.
+[POB-004 reversal frame replay](POB-004-REVERSAL-FRAME.md) admits the bounded scalar and fixed-state frame and rejects an isolated outside write while preserving native slice observations.
+[POB-005 tree rotation replay](POB-005-TREE-ROTATION.md) checks all ten finite typed tree constructions, rejects both structural faults and retains the symbolic proof boundary.
+[POB-020 sequentially consistent counter replay](POB-020-SC-COUNTER.md) checks both atomic increment placements under their assumptions and matches the split-update counterexample against the independent schedule oracle.
 
 The [POB-030 quorum replay](POB030-QUORUM-AGREEMENT.md) compares exact majority and agreement scope across all 64 three-voter mask pairs.
 

@@ -1,0 +1,22 @@
+{
+  "experiment": "POB-020-SC-COUNTER",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "case": "cases/POB-020.json",
+  "question": "Can the maintained ordinary bounded model verify the exact two-increment final-state criterion through actual scoped-thread subjects and distinguish the known split load/store lost update?",
+  "subjects": {
+    "reference": "Both threads perform a SeqCst read and then a SeqCst fetch_add(1), with increment at the second slot.",
+    "alternative": "Both threads perform SeqCst fetch_add(1) and then a SeqCst fence that is a no-op for the counter, with increment at the first slot.",
+    "mutation": "Both threads perform a SeqCst load and later a SeqCst store of the recorded value plus one."
+  },
+  "domain": "Two scoped participants, counter I64 initialized to zero. The first two atomic slots per thread project to the six POB-020 schedules. Add a post-own-second-slot SeqCst load to each participant, yielding all 20 interleavings of two length-three ordered traces in each variant. No other writers. Start failure is separate and has result -1.",
+  "projection": "Return 4*worker_read+parent_read after join. In those histories the final state equals max(worker_read,parent_read): the observations are after each own operation, the counter never decreases, and one observation necessarily follows the second update. Packet 5 decodes both reads as one. Packets 6, 9 and 10 have final two. Proof predicate is result == -1 or result == 6 or result == 9 or result == 10.",
+  "proof": "Observe ordinary body-conformance and public-refinement records, exact extracted execution, pinned primitive scope, model result set, witness and required admission for all three authored variants. They must agree with independently enumerated results. Keep a separate failed start-exclusion control on the reference predicate. Distinguish reported VERIFIED from persisted PROVED_UNDER_ASSUMPTION.",
+  "native": "Observe up to 64 calls per variant per ordinary O0 or O3 artifact if the corresponding hosted compilation route is available. Correct positive subjects use their published snapshot. The mutant can be exercised only in a separate publication with the truthful finite output domain and matching body bytes. Record every return, sample counts, digests and observed support. No runtime schedule coverage inference.",
+  "check": "Enumerate the six base schedules and the twenty extended schedules per variant independently. Match exact event kinds, orders, initial values, result projection, SC and RF witness on the rejected role; reject phantom, missing or wrongly selected premise identities. Compare two seeds, keeping nondeterministic native choice counts separate from deterministic proof comparison.",
+  "falsifiers": "Incorrect reference/alternative allowed result, full mutant publication, wrong or unmatched witness, extracted model mismatch, missing verdict or primitive pin, or confusing a scheduling observation with full SC coverage.",
+  "limits": "Exact finite ordinary model with pinned primitive assumptions. No unbounded concurrency, weaker memory-order generalization, scheduler fairness or machine-checked compiler proof. Prior C11 and Dafny results are related evidence, not an ordinary LLMLang proof.",
+  "fixed_provider_repeat": "After independently created fixture snapshots showed unchanged primitive identities and histories but different ordinary obligation contexts, archive one complete normal publication. Re-import those exact bytes into a fresh catalog under both seeds, preserving all subject templates and recording whether exact provider and proof-context identities repeat."
+}

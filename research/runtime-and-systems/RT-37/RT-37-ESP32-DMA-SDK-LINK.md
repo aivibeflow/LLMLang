@@ -1,5 +1,7 @@
 # Exact ESP32 SDK link and DMA buffer placement
 
+The [independent application image audit](../../research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md) binds the exact ELF and application archive, checks the initialized DMA buffer bytes and verifies the declared factory partition fit.
+
 - **Registry study** `firmware-target-replay`, criterion c3.
 - **Experiment** RT37-ESP32-DMA-SDK-LINK-01.
 - **Baseline** `cb892961ffb18600f0ce3cfc7f08d733d96b3e1b`.

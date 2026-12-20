@@ -80,6 +80,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-13 cross-backend rollback](RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md) compares results, cleanup errors, post-state and ordered effects on one corpus.
 - [Hosted cancellation cleanup replay](RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md) compares ownership and trace outcomes in native C++ and Node Wasm, including six cases where matching scalar results hide different retained owners.
 - [Floating-point environment scope replay](RT-13/RT-13-FENV-SCOPE-PORTABILITY.md) checks strict addition and exception flag restoration on native x86-64 and emulated AArch64 and RV64GC.
+- [matched warm-loop replay](RT-13/RT-13-MODE-WARM-LOOP.md) compares steady-state call costs for LLVM AOT O0, AOT O3 and ORC O3 through the same oracle-checked host driver.
 - [RT-13 LLVM correlated choice](RT-13/RT-13-LLVM-CORRELATED-FREEZE-2026-11-25.md) checks correlation and definedness under three LLVM optimization pipelines.
 - [RT-13 WASI reactor output](RT-13/RT-13-WASI-REACTOR-WRITE-2026-11-25.md) compares direct and LLVM builds, lifecycle admission and observed write prefixes.
 - [RT-13 LLVM bitcode toolchain](RT-13/RT-13-LLVM-BITCODE-TOOLCHAIN-2026-11-25.md) checks exact producer, consumer and native compatibility scopes.

@@ -3823,6 +3823,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Independent scope review of three recent research receipts](research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md)
   - [RT-00 independent review of cleanup, sequence and rollback observations](research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md)
   - [RT-00 evidence boundaries of three completed Stage 7 criteria](research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md)
+  - [Independent ESP32 application image claim audit](research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3908,6 +3909,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-040 — Measured logical work and ordinary bounded proof projections](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md)
   - [Proof Obligation Benchmark — exact ordinary-route census](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CURRENT-ROUTE-CENSUS.md)
   - [POB-001 — Bounded sum proof and slice execution](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-001-BOUNDED-SUM.md)
+  - [POB-002 — Ordinary typed verification of first match](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-002-FIRST-MATCH.md)
+  - [POB-003 — Ordered permutation on a bounded carrier](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-003-BOUNDED-SORT.md)
+  - [POB-004 — Segment reversal and its outside frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-004-REVERSAL-FRAME.md)
+  - [POB-005 — Ordinary obligations for a fixed three-node rotation](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-005-TREE-ROTATION.md)
+  - [POB-020 — Ordinary bounded proof of two SeqCst increments](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-020-SC-COUNTER.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4245,6 +4251,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
   - [RT-13 source-origin maintenance across Debug, Release and JIT modes](research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md)
+  - [RT-13 warm-loop costs under matched Debug, Release and JIT boundaries](research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
 - **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
@@ -4277,6 +4284,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 local APIC timer entry and IRETQ on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md)
   - [RT-38 PC99 SYSCALL and SYSRETQ flags and selectors](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md)
   - [PC99 task-state segment load and timer stack selection](research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md)
+  - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4288,6 +4296,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
   - [RT-38 PC99 Multiboot2 data at the exact kernel entry](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md)
+  - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
 - **x64-m4-security-properties** (partial) — Check integrity, access-control availability and confidentiality separately for the verified single-core binary.
   - [RT-38 upstream X64 policy-proof scope](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md)
 - **x64-m5-smp-refinement** (partial) — Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.
