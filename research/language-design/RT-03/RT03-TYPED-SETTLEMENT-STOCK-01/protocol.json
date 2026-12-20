@@ -95,5 +95,10 @@
     "prior_freeze": "c0ba10cb",
     "observed_blocker": "The scalar borrow form published but native lowering reported record borrow requires an exact record type. The cancellation arm hit authoring resolution of is_ok as an associated operation.",
     "change": "Keep the scalar payload 7 in a distinct exact copyable Buffer record and use the stock shared-record descriptor. Replace result convenience methods with equivalent explicit matches. Retain the same owner, release provider, task schedule, timeout and expected trace."
+  },
+  "third_amendment": {
+    "prior_freeze": "fc27ac391254f1674c59c33143be4cb8d8403b86",
+    "observed_blocker": "The exact buffer release arms executed and both compile controls matched. The cancellation arm was refused because acquire requires a synchronous C import caller.",
+    "change": "Place the unchanged C observations behind ordinary synchronous LLMLang wrappers, as in the maintained native blocking-offload fixture. Keep the coroutine inline, match the same event oracle, and rerun every arm. The typed offload refusal remains a separate authoring control; no scalar substitute is executed."
   }
 }

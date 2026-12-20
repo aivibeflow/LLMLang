@@ -94,7 +94,9 @@ def arm(label, contract):
         names = ("typed_provider", "typed_offload")
         return [entry for name in names for entry in (put(name, contract), *publish_as(name, contract=contract))]
     if label == "cancel":
-        return [put("worker", contract), *publish_as("worker", contract=contract),
+        helpers = [operation for name in ("sync_acquire", "sync_event", "sync_ready", "sync_closed")
+                   for operation in (put(name, contract), *publish_as(name, contract=contract))]
+        return [*helpers, put("worker", contract), *publish_as("worker", contract=contract),
                 put("peer", contract), *publish_as("peer", contract=contract),
                 put("cancel_main", contract, name="main"), *publish_as("main", contract=contract)]
     loan = f"let loan; {{ let separate = {BUFFER}; loan = &separate; }}" if label == "expired" else LOAN

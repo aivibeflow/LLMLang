@@ -13,11 +13,11 @@
   },
   "worker": {
     "signature": "async () -> I64",
-    "canonicalBody": "{ let fd = settlement::acquire(0i32); if fd < 0i32 { return -10i64; } let owner = record::settlement::Owner { fd: fd }; let separate = record::settlement::Buffer { payload: 7i64 }; let loan = &separate; if loan.payload == 7i64 { settlement::event(20i32); } while settlement::ready(0i32) == 1i32 { builtin::task_yield().await; } match settlement::release(owner, loan, 0i32) { Ok(-7i32) => 19i64, _ => -19i64 } }"
+    "canonicalBody": "{ let fd = settlement::sync_acquire(0i32); if fd < 0i32 { return -10i64; } let owner = record::settlement::Owner { fd: fd }; let separate = record::settlement::Buffer { payload: 7i64 }; let loan = &separate; if loan.payload == 7i64 { settlement::sync_event(20i32); } while settlement::sync_ready(0i32) == 1i32 { builtin::task_yield().await; } match settlement::release(owner, loan, 0i32) { Ok(-7i32) => 19i64, _ => -19i64 } }"
   },
   "peer": {
     "signature": "async (control: TaskCancelRef) -> I64",
-    "canonicalBody": "{ let completion = match builtin::task_completion(control) { Some(completion) => completion, None => return -1i64, }; while settlement::ready(0i32) == 0i32 { builtin::task_yield().await; } if builtin::task_completion_is_ready(&completion) { return -2i64; } settlement::event(30i32); if !builtin::task_cancel(control) { return -3i64; } builtin::task_completion_wait(&completion).await; if !builtin::task_completion_is_ready(&completion) || settlement::closed(0i32) != 1i32 { return -4i64; } settlement::event(80i32); 17i64 }"
+    "canonicalBody": "{ let completion = match builtin::task_completion(control) { Some(completion) => completion, None => return -1i64, }; while settlement::sync_ready(0i32) == 0i32 { builtin::task_yield().await; } if builtin::task_completion_is_ready(&completion) { return -2i64; } settlement::sync_event(30i32); if !builtin::task_cancel(control) { return -3i64; } builtin::task_completion_wait(&completion).await; if !builtin::task_completion_is_ready(&completion) || settlement::sync_closed(0i32) != 1i32 { return -4i64; } settlement::sync_event(80i32); 17i64 }"
   },
   "cancel_main": {
     "signature": "() -> ExitStatus",
@@ -30,5 +30,21 @@
   "typed_offload": {
     "signature": "async (owner: @OWNER@, input: @SHARED@) -> I64",
     "canonicalBody": "{ match builtin::task_offload_i64(move || settlement::typed_provider(owner, input)).await { Some(receipt) => receipt.value, None => -2i64 } }"
+  },
+  "sync_acquire": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::acquire(input) }"
+  },
+  "sync_event": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::event(input) }"
+  },
+  "sync_ready": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::ready(input) }"
+  },
+  "sync_closed": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::closed(input) }"
   }
 }
