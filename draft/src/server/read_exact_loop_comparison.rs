@@ -1,5 +1,8 @@
 //! Conditional Linux read_exact comparison with the archived loop and exact active reader.
 
+#[path = "read_exact_loop_native.rs"]
+mod native_comparison;
+
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
     validation, Program, Result, Server,
@@ -457,7 +460,7 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         impl_hash: READ.into(),
         required_contract_hash: PREFIX.into(),
     };
-    let (_, row) = selected_reader(owner, &reader)?;
+    let (operation, row) = selected_reader(owner, &reader)?;
     let proof = read_prefix::replay_staged(&server, owner, READ, row)?;
     let domain = selected_domain(&proof.evidence, proof.result_domain)?;
     let mut wrong_errno = proof.evidence.clone();
@@ -506,5 +509,8 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     });
     let query = hash(&("llmlang-read-exact-candidate-loop/v1", &evidence))?;
     println!("Exact ordinary read_exact conditional loop {query}");
+    let rust = native_comparison::check(&server, owner, &evidence, &query, &operation, &proof)?;
+    let native_query = rust["query_hash"].as_str().expect("native comparison query");
+    println!("Exact ordinary read_exact private Rust comparison {native_query}");
     Ok(())
 }

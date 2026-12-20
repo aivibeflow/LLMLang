@@ -107,6 +107,42 @@ impl Providers {
         Ok(Self([clone, append]))
     }
 
+    /// Rebind only after the ordinary provider verifier has checked the
+    /// exact owning publication and selected call receipts.
+    pub(super) fn active(
+        requirements: [&PackageCall; 2],
+        calls: [&ResolvedCall; 2],
+    ) -> Result<Self> {
+        let selected = |index: usize| -> Result<Provider> {
+            let requirement = requirements[index];
+            let call = calls[index];
+            let binding = call.binding.as_ref()
+                .ok_or_else(|| validation("missing active guarded renderer binding receipt"))?;
+            PackageCallSignature::byte_vector(requirement).map_err(validation)?;
+            if requirement.qualified_interface != VECTORS[index]
+                || requirement.package_slot != "stdlib"
+                || binding.interface.name != VECTORS[index]
+                || binding.interface.interface_hash != requirement.required_interface_hash
+                || binding.interface.required_contract_hash != requirement.required_contract_hash
+                || call.required_contract_hash != requirement.required_contract_hash
+                || (binding.target_arch.as_str(), binding.target_os.as_str()) != native::LINUX_X86_64
+                || binding.provider_inputs_hash.is_none()
+            {
+                return Err(validation("active renderer emission differs from its exact vector receipt"));
+            }
+            Ok(Provider {
+                requirement: requirement.clone(),
+                call: call.clone(),
+            })
+        };
+        let clone = selected(0)?;
+        let append = selected(1)?;
+        if clone.call.callee_impl_hash == append.call.callee_impl_hash {
+            return Err(validation("active renderer vector receipts select one reused implementation"));
+        }
+        Ok(Self([clone, append]))
+    }
+
     pub(super) fn clone_symbol(&self) -> Ident {
         native::source_symbol(&self.0[0].call.callee_impl_hash)
     }

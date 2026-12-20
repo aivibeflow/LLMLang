@@ -51,6 +51,8 @@ pub mod byte_expression_source;
 pub mod byte_renderer_source;
 pub mod renderer_header;
 pub mod shared_byte_match;
+pub mod validator_cells_source;
+pub mod validator_dispatch_source;
 mod capacity_pair;
 mod stride_outcome;
 mod signed_opcode;

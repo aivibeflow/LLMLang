@@ -2,6 +2,11 @@
 
 #[path = "renderer_safety_comparison.rs"]
 mod renderer_safety_comparison;
+#[path = "renderer_successful_length.rs"]
+mod renderer_successful_length;
+#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#[path = "renderer_joint_preflight.rs"]
+mod renderer_joint_preflight;
 
 use crate::{
     bootstrap_calls, callable_source, changes, dependency_upgrade, native,
@@ -504,6 +509,24 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
     llmlang_spg::check_hash(query_hash).map_err(validation)?;
     renderer_safety_comparison::check_negative_controls(&guarded.body, references)?;
     renderer_safety_comparison::check_receipt_controls(&guarded.body, references, receipts);
+    let lengths = renderer_successful_length::check(
+        &guarded.body,
+        references,
+        &links,
+        &safety,
+        &append_site,
+        &append,
+    )?;
+    assert_eq!(lengths["single"]["lengths"]["one_output_maximum_bytes"], 164_931);
+    assert_eq!(lengths["paired"]["successful_pair_maximum_bytes"], 329_862);
+    renderer_successful_length::check_negative_controls(
+        &guarded.body,
+        references,
+        &links,
+        &safety,
+        &append,
+        &lengths,
+    )?;
 
     let mut comparison = SemanticFunction::new(
         SIGNATURE_HASH,
@@ -536,6 +559,17 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
             "storage_refusal": refusal.to_string(),
         })
     );
+
+    println!("guarded_renderer_successful_length {lengths}");
+
+    #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+    {
+        let joint = renderer_joint_preflight::check(
+            &server, owner, &comparison, &renderer, &safety, &lengths, &append_site, &append,
+        )?;
+        assert_eq!(joint["status"], "CHECKED_DETACHED_LOWERING_PUBLICATION_REFUSED");
+        println!("guarded_renderer_joint_preflight {joint}");
+    }
 
     let mut stale = owner.clone();
     let mut imports =

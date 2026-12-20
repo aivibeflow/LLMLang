@@ -3759,7 +3759,7 @@ mod tests {
         assert_eq!(row["canonical_body"]["body"]["statements"][0]["value"]["reference"]["type_hash"], *pin);
         let owner = crate::Program { name: OWNER.into(), selection, manifest: package.manifest.clone(),
             tables: package.tables.clone(), unified: true };
-        let state = tempfile::tempdir()?;
+        let state = crate::tests::private_state_directory();
         let server = crate::Server::open(state.path())?;
         let implementation = &authored.identities["size"];
         let resolve = |owner: &crate::Program, row: &Value, target| {

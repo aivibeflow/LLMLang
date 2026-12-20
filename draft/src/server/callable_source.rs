@@ -29,7 +29,7 @@ mod validator_native_harness;
 
 use super::{native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
-    self as canonical, parse_body_type_annotation_in, role_compatible, ArgumentRole,
+    self as canonical, parse_body_type_annotation_in, role_compatible, validator_cells_source, ArgumentRole,
     AuthoredCapture, AuthoredClosureParameter, AuthoredMatchArm, AuthoredPattern,
     AuthoredExpression, AuthoredPlace, AuthoredStatement, BodyType, BorrowRole, CaptureMode,
     Comparison, DirectCall, FloatOperator, FloatType, OwnerBorrow, OwnerKind,
@@ -1231,14 +1231,8 @@ impl Lower<'_> {
                     (index, index_type) =
                         adapt_integer_literal(index, index_type, &BodyType::Scalar(ScalarType::Usize));
                 }
-                if index_type != BodyType::Scalar(ScalarType::Usize) {
-                    return Err(diagnostic(indexed.index.span(),
-                        "an indexed assignment requires a Usize index"));
-                }
-                Ok(AuthoredPlace::Element {
-                    base: Box::new(AuthoredExpression::Name(name)),
-                    index: Box::new(index),
-                })
+                validator_cells_source::indexed_place(name, (index, index_type))
+                    .map_err(|error| diagnostic(indexed.index.span(), error))
             }
             Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Deref(_)) => {
                 Err(diagnostic(expr.span(),
@@ -1256,13 +1250,15 @@ impl Lower<'_> {
     fn element_write_surface(&self, name: &str, span: Span) -> Result<BodyType> {
         let slot = self.slot(name)
             .ok_or_else(|| diagnostic(span, format!("unresolved local reference {name}")))?;
+        if let Some(element) = validator_cells_source::array_write_type(&slot.ty, slot.mutable)
+            .map_err(|error| diagnostic(span, error))?
+        {
+            return Ok(element.clone());
+        }
         match &slot.ty {
             BodyType::Sequence { element, role } if role.writable() => Ok((**element).clone()),
             BodyType::Sequence { .. } => Err(diagnostic(span,
                 "a write through a shared sequence borrow fails closed")),
-            BodyType::Array { element, .. } if slot.mutable => Ok((**element).clone()),
-            BodyType::Array { .. } => Err(diagnostic(span,
-                "writing an own array requires a mutable binding")),
             _ => Err(diagnostic(span,
                 "an element assignment requires an exclusive sequence or an own array base")),
         }
@@ -1910,6 +1906,13 @@ impl Lower<'_> {
     /// lists every element, so the operand must be a pure constant:
     /// expanding a non-literal operand would change how often it evaluates.
     fn array_repeat(&mut self, repeated: &syn::ExprRepeat) -> Result<(AuthoredExpression, BodyType)> {
+        if self.bootstrap_comparison {
+            let cells = validator_cells_source::repeat(repeated, 256)
+                .map_err(|error| diagnostic(repeated.span(), error))?;
+            if let Some(cells) = cells {
+                return Ok(cells);
+            }
+        }
         if !repeated.attrs.is_empty() {
             return Err(diagnostic(repeated.span(),
                 "attributes are outside the callable-source fragment"));
@@ -2772,44 +2775,7 @@ impl Lower<'_> {
 
     /// Read a record kind only on the branch proving that its index is earlier.
     fn prior_record_kind(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
-        use ScalarType::{Bool, U8, Usize};
-        let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
-        let (Expr::Block(otherwise), Expr::Binary(test)) = (unparenthesized(otherwise), unparenthesized(&choice.cond))
-        else { return Ok(None); };
-        let ([Stmt::Expr(then_value, None)], [Stmt::Expr(else_value, None)]) =
-            (choice.then_branch.stmts.as_slice(), otherwise.block.stmts.as_slice())
-        else { return Ok(None); };
-        let (Expr::Index(read), Expr::Path(limited), Expr::Path(bound), Expr::Lit(fallback)) = (
-            unparenthesized(then_value), unparenthesized(&test.left),
-            unparenthesized(&test.right), unparenthesized(else_value),
-        ) else { return Ok(None); };
-        let (Expr::Path(base), Expr::Path(index)) = (unparenthesized(&read.expr), unparenthesized(&read.index))
-        else { return Ok(None); };
-        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some()
-            || !test.attrs.is_empty() || !matches!(test.op, BinOp::Lt(_)) || !fallback.attrs.is_empty()
-            || !matches!(&fallback.lit, Lit::Int(zero) if matches!(zero.suffix(), "" | "u8") && zero.base10_digits() == "0")
-        {
-            return Ok(None);
-        }
-        let index = self.binding_path(index)?;
-        let base = self.binding_path(base)?;
-        let bound = self.binding_path(bound)?;
-        if index != self.binding_path(limited)?
-            || !self.slot(&index).is_some_and(|slot| slot.ty == BodyType::Scalar(Usize))
-            || !self.slot(&bound).is_some_and(|slot| slot.ty == BodyType::Scalar(Usize))
-            || !self.slot(&base).is_some_and(|slot| matches!(&slot.ty, BodyType::Array { element, length: 256 }
-                if **element == BodyType::Scalar(U8)))
-        {
-            return Ok(None);
-        }
-        let (condition, condition_type) = self.expr(&choice.cond)?;
-        let (value, ty) = self.index_read(read)?;
-        debug_assert_eq!(condition_type, BodyType::Scalar(Bool));
-        Ok(Some((AuthoredExpression::ValueIf {
-            ty: ty.clone(), condition: Box::new(condition),
-            then_statements: Vec::new(), then_value: Box::new(value),
-            else_statements: Vec::new(), else_value: Box::new(AuthoredExpression::Integer { ty: U8, value: "0".into() }),
-        }, ty)))
+        validator_cells_source::prior_kind(choice, 256, self)
     }
 
     fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
@@ -3375,6 +3341,20 @@ fn shared_byte_string(expr: &Expr) -> Option<Vec<u8>> {
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(bytes) })
             if attrs.is_empty() && bytes.suffix().is_empty() => Some(bytes.value()),
         _ => None,
+    }
+}
+
+impl validator_cells_source::Context for Lower<'_> {
+    type Error = super::ServerError;
+
+    fn binding(&self, path: &syn::ExprPath) -> Result<(String, Option<BodyType>)> {
+        let name = self.binding_path(path)?;
+        let ty = self.slot(&name).map(|slot| slot.ty.clone());
+        Ok((name, ty))
+    }
+
+    fn expression(&mut self, expression: &Expr) -> Result<(AuthoredExpression, BodyType)> {
+        self.expr(expression)
     }
 }
 

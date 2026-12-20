@@ -82,6 +82,15 @@ jobs:
           MCP_SUITE: ${{ matrix.group }}
         run: |
           python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite "$MCP_SUITE"
+      - name: Replay the unified Linux socket address layout
+        if: matrix.group == 'abi'
+        run: |
+          binary="$PWD/draft/build/server/target/debug/llmlang-server-conformance"
+          for proof_case in equality rule-free wrong-public; do
+            python -B draft/build/server/run_timing.py "linux-net-layout-$proof_case" -- \
+              python -B draft/build/server/tests/active_linux_net_boundary_e2e.py \
+              "$binary" --check-constructor --proof-case "$proof_case"
+          done
       - name: Exercise unified publication, replay and contract reuse over HTTP MCP
         if: matrix.group == 'authoring'
         run: |

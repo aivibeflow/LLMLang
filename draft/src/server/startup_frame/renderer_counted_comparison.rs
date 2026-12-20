@@ -3,6 +3,8 @@
 #[path = "renderer_guarded_comparison.rs"]
 mod renderer_guarded_comparison;
 pub(super) use renderer_guarded_comparison::rebuild_guarded_candidate;
+#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+pub(super) use renderer_guarded_comparison::emit_active_guarded_candidate;
 
 use crate::{bootstrap_calls, callable_source, dependency_upgrade, validation, Result};
 use llmlang_spg::canonical_ast::{

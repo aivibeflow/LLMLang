@@ -250,6 +250,16 @@ pub(in crate::startup_frame) fn rebuild_guarded_candidate(
     rebuild_guarded_named(&guarded, signature, requirements)
 }
 
+#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+pub(in crate::startup_frame) fn emit_active_guarded_candidate(
+    body: &llmlang_spg::canonical_ast::ScalarBody,
+    requirements: [&llmlang_spg::canonical_ast::PackageCall; 2],
+    receipts: [&crate::obligations::ResolvedCall; 2],
+) -> Result<syn::ItemFn> {
+    let providers = typed_native::Providers::active(requirements, receipts)?;
+    typed_native::emit(body, &providers)
+}
+
 fn rebuild_guarded_named(
     guarded: &Block,
     signature: &llmlang_spg::FunctionSignature,
