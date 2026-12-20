@@ -76,6 +76,8 @@ theorem with explicit premises; extend only by proving new semantic rules.
 The [checked local path model](RT-33-NATIVE-VCG-PATHS.md) proves complete guarded path selection for a small typed statement tree, including checked addition and separate assumption non-vacuity.
 The [pinned I64 call rule](RT-33-NATIVE-VCG-CALL.md) composes input and outcome obligations with provider conformance and checks four exact archived forwarding calls.
 The [loop obligation study](RT-33-NATIVE-VCG-LOOP.md) binds a separate frame and termination rule to the two archived T42 copy subjects and distinguishes frame failure, stuttering and blocked progress.
+The [ordinary filter budget experiment](RT-33-VCG-FILTER-BUDGET.md) independently checks finite loop outputs and separates ordinary admission from callback recognizer exhaustion.
+
 The [repeated projected observation study](RT-33-VCG-REPEATED-OBSERVATION.md) checks ordinary source and solver scopes for calls with identical pins, including the second-visit failure after an intervening store is redirected.
 
 The [recursion obligation study](RT-33-NATIVE-VCG-RECURSION.md) checks each recursive call occurrence in two exact flat-arena bodies and separates decreasing rank from a correct recursive result.

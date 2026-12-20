@@ -4124,6 +4124,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordered modular obligations across disjoint parent writes](research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md)
   - [RT-33 — Ordinary lazy split loop and separate rank checks](research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md)
   - [Ordinary VCG obligations for repeated projected observations](research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md)
+  - [Ordinary filter iteration and the callback observation cap](research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4390,6 +4391,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 first cold hosted ExecSpec attempt stopped at PDF generation](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md)
   - [RT-38 proof-only ExecSpec document retry](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md)
   - [RT-38 exact hosted X64 ExecSpec retry succeeded](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
+  - [RT-38 exact X64 ASpec cold-input qualification](research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4676,6 +4678,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Costs of fixed-order routes on one typed resource workload](research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md)
   - [Timing preferences and missing evidence for six matched backend paths](research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md)
   - [Fixed-order candidate costs through local publication](research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md)
+  - [Standalone and C-callable delivery of the same stdout workload](research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md)
 - **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)

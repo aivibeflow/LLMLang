@@ -109,7 +109,8 @@
         "r2": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
         "r3": "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md",
         "r4": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md",
-        "r5": "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md"
+        "r5": "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md",
+        "r6": "research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md"
       },
       "criteria": [
         {
@@ -128,7 +129,8 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]

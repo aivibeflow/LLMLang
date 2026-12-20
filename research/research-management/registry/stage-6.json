@@ -303,7 +303,8 @@
         "r12": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md",
         "r13": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md",
         "r14": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md",
-        "r15": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md"
+        "r15": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md",
+        "r16": "research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md"
       },
       "criteria": [
         {
@@ -345,7 +346,8 @@
             "r12",
             "r13",
             "r14",
-            "r15"
+            "r15",
+            "r16"
           ]
         }
       ]

@@ -42,3 +42,5 @@
 ## Related evidence and topics
 
 - [Cross-scenario architectural synthesis](../RESEARCH-SYNTHESIS-01-CROSS-SCENARIO.md)
+
+- [Ordinary stdout delivery comparison](ORDINARY-STDOUT-DELIVERY-COMPARISON.md) measures matching standalone and shared C routes and separates their delivery requirements.

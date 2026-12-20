@@ -447,7 +447,8 @@
         "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md",
         "r9": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md",
         "r10": "research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md",
-        "r11": "research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md"
+        "r11": "research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md",
+        "r12": "research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md"
       },
       "criteria": [
         {
@@ -479,7 +480,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         },
         {
@@ -492,7 +494,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]

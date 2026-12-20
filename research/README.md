@@ -132,6 +132,12 @@ The [qualified cold ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COL
 
 The [T15 sealed promotion preflight](language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md) checks ten prepared variant cases and retains temporary custody and review limits.
 
+The [ordinary filter budget study](formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md) checks generated query roles, native output and the callback observation bound.
+
+The [ordinary stdout delivery comparison](research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md) measures exact standalone and C-callable forms on one published working package.
+
+The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. Strict ASpec proof execution remains open.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).
