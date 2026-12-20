@@ -1,0 +1,181 @@
+{
+  "id": "RT30-TRANSLATION-CLAIMS-01",
+  "study": "corpus-claim-evidence",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "baseline": "f7f904ee133a1664c6e2e9a5f23247bf0cc93f17",
+  "research_tree": "d5d6045890ed087c30d2cebb643078a422a83216",
+  "census": "2,036-path map from b8b6605b72a50525e6290eab9159370586fbb232; all eleven identical path/blob and originally in_scope_uncovered.",
+  "cohort": [
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md",
+      "blob": "fd650b5add42608a40e8f28cd6e82eda691ae1d3",
+      "lines": [
+        1,
+        141
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-C-FAMILY-WRAPPING-CROSS-TARGET-2026-11-25.md",
+      "blob": "5d70bcd00f3ee4d75b70bc2b5982746254a5d2ab",
+      "lines": [
+        1,
+        53
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md",
+      "blob": "f568766fd4ca3bbaab9bcc0e2fb43f5c7f1681e7",
+      "lines": [
+        1,
+        32
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-GO-WRAPPING-ROUNDTRIP-2026-11-25.md",
+      "blob": "d9bc72c5dc9b6d2f8252dce10a5f733fa90c4b5d",
+      "lines": [
+        1,
+        47
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md",
+      "blob": "9c6247540c179f52c1d45550854da7f0a5afff4a",
+      "lines": [
+        1,
+        123
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md",
+      "blob": "80489ea5f3988a461118850a89bd88b2816fbeae",
+      "lines": [
+        1,
+        49
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md",
+      "blob": "17ce8ec658cccac2eda250d5e2d0738babf0091f",
+      "lines": [
+        1,
+        50
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-RUST-WRAPPING-ROUNDTRIP-2026-11-25.md",
+      "blob": "92cc415bf649ab5e45d7953ad45458c6df0ee7a8",
+      "lines": [
+        1,
+        46
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-SHARED-C-RUNTIME-2026-11-25.md",
+      "blob": "a512fa36ed0ee2182cb7a672f746f7a855e6f214",
+      "lines": [
+        1,
+        50
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md",
+      "blob": "a41e1c4ac8b84de81eeaccf02cbbb8e6c33abb11",
+      "lines": [
+        1,
+        42
+      ]
+    },
+    {
+      "path": "research/compiler-and-translation/RT-30/RT-30-WRAPPING-TRANSLATION-MATRIX-2026-11-25.md",
+      "blob": "80f08984b980bdb77531b66f41c56d1b52b943d3",
+      "lines": [
+        1,
+        63
+      ]
+    }
+  ],
+  "scope": "All eleven direct RT-30 Markdown files, complete physical line population at exact Git blobs. Unrelated nested runner notes are support artifacts not audited documents. Source claims are benign fixed-width wrapping, language projections, local lifecycle, common runtime, plain-char target semantics and provenance. No project or compiler rewrite, no hidden inputs.",
+  "inference": "Partition each exact file into mutually exclusive line runs (one typographic or materially coherent segment); blank/format/setup/reproduction/navigation remain distinct from assertive claims. A heading label alone is not material. Include technical source/limit/decision claims, exact outcome tables, and explicit proposals or assumptions; never count a whole source as verified from a referenced path.",
+  "audit": "For each claimed segment record exact source path coordinates, bounded proposition, disposition, independently usable archived observation or separately checked stated scope, limitation, falsifier, affected decision. Recalculate the strongest archived wrapping matrices, selected char behavior and lifecycle/owner counts from retained raw evidence where possible; after pin don't reclassify absent archives as executed. Reproduce independent arithmetic using simple widened value/ring and explicit branch math. Treat target generation/object inspection as different from execution; retain evidence contradictions and unavailable replay explicitly. No new native compilation necessary.",
+  "controls": [
+    "Compare exact source and artifact Git blobs; forbid missing/duplicate/disconnected ranges and out-of-bounds coordinates.",
+    "Test each data-backed census frozen domain against the finite independent arithmetic or explicit aggregation before calling it verified.",
+    "One changed semantic result with unchanged metadata, a dropped case, target-inspection promoted to target execution, and a fabricated universal scope must be distinguishable or explicitly unresolved."
+  ],
+  "supporting_blobs": {
+    "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/evidence.json": "e9d797a152946fa1d23198b9149cc397849fe718",
+    "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/original.c.in": "f7c780061d378d71822ffca66592cdc0d1cb72d5",
+    "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/roundtrip.py": "8c86b59d65bf3e0c02f68a5bd73f5a6863486c04",
+    "research/compiler-and-translation/RT-30/DIRECTIONAL-REPLAY-01/evidence.json": "e45f7ecf3c36cb694258f8f134be842e5b9de014",
+    "research/compiler-and-translation/RT-30/DIRECTIONAL-REPLAY-01/run.py": "b7451c6471f040bb63cc9c885ff635ddc2ba3437",
+    "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/evidence.json": "a295c20ba692729d1f0f688ff7cd51de3e99d35e",
+    "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/import.go": "3e5ca407fa16c1bab01c276cbe22a53f2d136e7a",
+    "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/original.go.in": "c0fe5d4db4bf0e854269bf30e1ca00a72fc3cfda",
+    "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/roundtrip.py": "4f5667f0938ffe6889da45e6a13bfb99f785b1b9",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/bridge.c": "e06235fc825f33d526348cdc6cc3643460a95a41",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/compare.py": "6e97d3c02cdc39c8b48cc03d0922a7bfe092b86e",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/criteria.json": "e0f4b481be1ce5203188c71efe46a5514243d788",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/evidence.json": "b7cc1fac993fc7d23ee23b67daefaa6c3e5700ed",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/lease.body.json": "6da3de021cbc4e40e0f579fbddffc1e90c330133",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/lease.c.in": "c51c69c2c38d5f17452510c0650ba2646cc5323f",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/lease.rs.in": "cb7ed7d8cc58f1a61cdc8eda85eed58fc9be3f9a",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/measure.c": "a01a6086cacf50c3926abc71152396439aae4356",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/observer.c": "9ae192a0417f17401b7ebabd292518adb5f0281f",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/original.c": "09eb84878691214fad8a641574fd416e6ec917b6",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/original.rs": "ccf47404ff4226b52569d6f5a133cd0467634ede",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/replay-comparison.json": "6f97392f28788d415b3323b387f354aea3c0cf4e",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/replay.json": "6655128de6a96b911b46d3ccdf41a4a0ddb91293",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/run.py": "7aa251ef541f5272b33a5403e7612dc004421a42",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/timing.svg": "280fcad25c94786eeea60e4530b2b3eba3312d46",
+    "research/compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01/translate.py": "abb10c1fa53359d88b356c4a6703c89589e7b4ba",
+    "research/compiler-and-translation/RT-30/PLAIN-CHAR-TRANSLATION-01/evidence.json": "e46fc7e90c9013c75fab607b1469ad007f672814",
+    "research/compiler-and-translation/RT-30/PLAIN-CHAR-TRANSLATION-01/observe.c": "1fd908027be7b51000590e7753533c9ad0d71d24",
+    "research/compiler-and-translation/RT-30/PLAIN-CHAR-TRANSLATION-01/run.py": "b0e63c82dbae48752a8774e81536da44e91dad29",
+    "research/compiler-and-translation/RT-30/PLAIN-CHAR-TRANSLATION-01/source.c": "f9c2d52626991d4f6d83423a6291c173328e6bcc",
+    "research/compiler-and-translation/RT-30/PROVENANCE-ROUTES-01/evidence.json": "b99efaf2d3a7f44e28306ba25e2be2d244d0e845",
+    "research/compiler-and-translation/RT-30/PROVENANCE-ROUTES-01/run.py": "fe4567a7b972b44c049ab0b0539db849004315a9",
+    "research/compiler-and-translation/RT-30/RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md": "fd650b5add42608a40e8f28cd6e82eda691ae1d3",
+    "research/compiler-and-translation/RT-30/RT-30-C-FAMILY-WRAPPING-CROSS-TARGET-2026-11-25.md": "5d70bcd00f3ee4d75b70bc2b5982746254a5d2ab",
+    "research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md": "f568766fd4ca3bbaab9bcc0e2fb43f5c7f1681e7",
+    "research/compiler-and-translation/RT-30/RT-30-GO-WRAPPING-ROUNDTRIP-2026-11-25.md": "d9bc72c5dc9b6d2f8252dce10a5f733fa90c4b5d",
+    "research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md": "9c6247540c179f52c1d45550854da7f0a5afff4a",
+    "research/compiler-and-translation/RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md": "80489ea5f3988a461118850a89bd88b2816fbeae",
+    "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md": "17ce8ec658cccac2eda250d5e2d0738babf0091f",
+    "research/compiler-and-translation/RT-30/RT-30-RUST-WRAPPING-ROUNDTRIP-2026-11-25.md": "92cc415bf649ab5e45d7953ad45458c6df0ee7a8",
+    "research/compiler-and-translation/RT-30/RT-30-SHARED-C-RUNTIME-2026-11-25.md": "a512fa36ed0ee2182cb7a672f746f7a855e6f214",
+    "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md": "a41e1c4ac8b84de81eeaccf02cbbb8e6c33abb11",
+    "research/compiler-and-translation/RT-30/RT-30-WRAPPING-TRANSLATION-MATRIX-2026-11-25.md": "80f08984b980bdb77531b66f41c56d1b52b943d3",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/Cargo.lock": "c9c6d6947400da1baa9b2c55cec00ae6a6d325c9",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/Cargo.toml": "9130a4f4e87fb5927ab32736d0c46965d2b5a898",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/bare-add.rs": "a01dbae610741893ce5a07a17fa38a77af7295b8",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/evidence.json": "25ee6188677558ac541ec2397ed7b970d8c29d71",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/host.rs.in": "e3118329db0411234e75d8e1eb582e1e47546d3e",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/original.rs.in": "0d81c47e496210c0877e4f6effc89617064debac",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/roundtrip.py": "a8a3e7f278984fdcd9016a89da0dbfe881c08c43",
+    "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/src/main.rs": "0dac23f00b826b146403898e2b23c014c9e11577",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.c.in": "2a09724c12dc7ebc5d790896f88ff702d62d3189",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.cc.in": "c8a42857a1ba27732eae13cc9af2f06bb8d777be",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.go.in": "416d999e2a329493e2b9e23cc1444ab843dc31b6",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.rs.in": "5b2839311de442d4d5b2b7f82c9263ef6342f0d2",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/evidence.json": "7d6a3aa8f29ba07b65ac2daea7472bc8ab365cc9",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/run.py": "33db4b5739b8021bee05a07052f1404fbb8c8a9f",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/runtime.c": "070dd51c1e72997cf3ced3dc27b79165e4aa971e",
+    "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/runtime.h": "f0b5ec91d76d4e0eca58494c6e0f7884b3c4b8d9",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/adapter.c": "a3fedc9797b476b4742c1bbfc555b9d6a877731d",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/adapter.cc": "ebe2b42ae3fae46c8eb8b7860e270c2cbd8489d8",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/adapter.go": "da57ca18e7e3285918d1be97d0f7f231d5089b1d",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/adapter.rs": "562b877cca1938e3e7d38003c4058090c983b500",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/evidence.json": "7b33c2061e302cf3318ecba0df52b53042e218ab",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/measure.c": "b7f9b67000c68e8f0b804b328c23f7e262ac9fd2",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/run.py": "b1800ca49c00e234022e44478429c108005d6fc2",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/runtime.c": "fe8306d0b3a6df2d944ef598de7e50df2c7f940e",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/runtime.h": "0c92422bbe9c7e5ee9b7920be37a0dc170a1c5a8",
+    "research/compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01/timing-host.json": "162d7553ff3c456ad78401a3a755d6e917f2b691",
+    "research/compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01/evidence.json": "ca01d9fc882b6452097f90b62a9e6842acd917bc",
+    "research/compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01/matrix.py": "7077c3ae3e98fa3e3e8cb30a3667bcd5be5007f8"
+  }
+}

@@ -79,7 +79,8 @@
         "r3": "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md",
         "r4": "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md",
         "r5": "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md",
-        "r6": "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md"
+        "r6": "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md",
+        "r7": "research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md"
       },
       "criteria": [
         {
@@ -99,7 +100,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]

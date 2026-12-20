@@ -300,7 +300,9 @@
         "r11": "research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md",
         "r12": "research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md",
         "r13": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md",
-        "r14": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md"
+        "r14": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md",
+        "r15": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md",
+        "r16": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md"
       },
       "criteria": [
         {
@@ -328,7 +330,9 @@
             "r11",
             "r12",
             "r13",
-            "r14"
+            "r14",
+            "r15",
+            "r16"
           ]
         },
         {

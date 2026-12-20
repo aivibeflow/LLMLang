@@ -3877,6 +3877,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit: exact workspace recovery and Git identity](research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md)
   - [RT-00 claim audit: observations, composition and stored proof boundaries](research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md)
   - [RT-00 — Pinned research Markdown coverage and RT-27 storage claim audit](research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md)
+  - [RT-00 — Complete scoped claim audit of the direct RT-30 translation family](research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4551,6 +4552,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 neutral record grammar before public release edits](research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md)
   - [RT-01 neutral-record stock dev gate: first recovered run](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md)
   - [RT-01 explicit exit for the two ordinary dev controls](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md)
+  - [Paired dev readiness preflight — blocked before inference](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md)
+  - [Development-only byte comparison](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
@@ -4746,6 +4749,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Owned-provider selection and complete observations in the specification space](research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md)
   - [Versioned outcome specifications for an outstanding owner](research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md)
   - [Residual language vectors: conversion, presence, resolution and resource budgets](research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md)
+  - [Typed construction and publication with two read-only owners](research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
