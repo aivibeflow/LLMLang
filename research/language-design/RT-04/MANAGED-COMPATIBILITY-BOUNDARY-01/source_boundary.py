@@ -42,11 +42,11 @@ def main():
     seen={}
     for label,item in PINS.items():
         data=git("show",f"{BASE}:{item['path']}")
-        marker=data.index(item["anchor"])
-        starts=[m for m in (data.find(item["start"]),) if m>=0]
-        assert starts and marker>starts[0]
+        start=data.index(item["start"])
+        marker=data.index(item["anchor"], start)
+        assert marker>start
         if label=="restricted provider proof does not replace state rows":
-            method=data[starts[0]:data.index("pub(crate) fn attach",starts[0])]
+            method=data[start:data.index("pub(crate) fn attach",start)]
             assert 'Some("structure_cleanup")' in method and 'Some("body_conformance")' in method
             assert 'Some("public_refinement")' in method and "state_contract" not in method
         seen[label]={"path":item["path"],"line":data[:marker].count("\n")+1,
