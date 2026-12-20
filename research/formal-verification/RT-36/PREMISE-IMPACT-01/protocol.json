@@ -104,5 +104,6 @@
       "expectedCorrectPublication": 6
     }
   ],
-  "boundary": "The first three identities come from archived ordinary Toolchain observations, without rerunning Toolchain or Lean. Additional consumers, edges and authority states are synthetic. All local theorems are fixed and taken as checked for the model. This finite experiment neither establishes deployed issuer authority, authenticated withdrawal, strict production admission, nor suffices to close c2."
+  "boundary": "The first three identities come from archived ordinary Toolchain observations, without rerunning Toolchain or Lean. Additional consumers, edges and authority states are synthetic. All local theorems are fixed and taken as checked for the model. This finite experiment neither establishes deployed issuer authority, authenticated withdrawal, strict production admission, nor suffices to close c2.",
+  "amendment": "The first hosted JavaScript execution stopped at structuredClone (unavailable in this harness) before exporting observations. Replace only the copy of the reverse-edge map with a portable array copy, then rerun the full roster. Clarify the explicitly aliased input in the negative control; the prescribed case and expected outcome are unchanged. No scope, decision rule, or result selection changed."
 }
