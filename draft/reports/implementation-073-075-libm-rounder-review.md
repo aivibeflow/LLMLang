@@ -25,6 +25,55 @@ existing F16C replay separately checks emitted assembly and its pinned
 runtime closure. [Source refusal tests](../src/server/libm_archive_refusals.rs) ·
 [F16C native comparison](../src/server/libm_f16c_archive.rs)
 
+## Typed F16C hardware leaf comparison
+
+The [hardware leaf checker](../src/server/libm_f16c_typed_leaf.rs) compares
+the selected feature query and hardware leaf for the three archived
+F16C operations. The existing [archive and native checks](../src/server/libm_f16c_archive.rs)
+still bind the full branch conditions, fallback paths, providers, and
+exact runtime. The authored path reads the typed input and output from
+the archived signature and the feature, ordered branch, literal
+template, and original value binding from the source. The emitted path
+reads the Rust signature, exact runtime query, instruction sequence,
+and rounding immediate. Narrowing and square root also require saving
+and restoring MXCSR and activating the fixed nearest-even environment.
+
+```mermaid
+flowchart LR
+  A[Archived source and typed signature] --> S[Authored hardware leaf]
+  N[Emitted Rust and scoped runtime] --> E[Emitted hardware leaf]
+  S --> C[Compare feature, guards, types and operation]
+  E --> C
+  C --> G[Canonical assembly node and both readers remain open]
+```
+
+The comparison covers F16 to F32 widening, F32 to F16 nearest-even
+narrowing, and F16 square root with an intermediate F32 result.
+The existing full-body checks retain the portable paths for NaNs,
+zeros and subnormals as appropriate to each operation. Their checks
+also preserve the Linux x86-64 feature-state requirements.
+The focused test used the real loaded libm archive and retained emitted
+Rust. All three typed leaves matched. Fifteen controls changed an
+operand width, authored operand, source or emitted feature, or
+emitted instruction or immediate. The full native observation matrix
+was outside that focused run. Run
+`archived_f16c_preserves_exact_paths_and_binary16_observations`
+in the server library test suite to replay the integrated check.
+The integrated Linux x86-64 test passed at O0 and O3 with both the
+ordinary feature query and the forced portable fallback. Each build
+compares 65,536 square roots, 65,536 widening results and 190,484
+narrowing results. It also checks the floating-point environment after
+the selected narrowing, widening and square-root calls.
+
+The canonical AST can already represent the literal `cpu_supports`
+query. Both float readers still need to lower its quoted form.
+A canonical F16C node needs a closed operation kind and one typed
+operand, with the feature and input-class premises checked on the
+reaching branch. Its semantics need to specify the selected low lane,
+the intermediate F32 square root and the rounding and floating-point
+environment effects. The comparison helper adds no such node or
+BodyHash and leaves the source refusal classification unchanged.
+
 ## Candidate typed operation and proof
 
 Use a distinct exact signed conversion node with source format, target

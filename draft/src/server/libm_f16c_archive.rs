@@ -12,13 +12,19 @@ use super::{
     stdlib_projection::module,
     validation, Package, Result, Server,
 };
-use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT as EMPTY;
+use llmlang_spg::canonical_ast::{
+    parse_body_type_annotation, BodyType, FloatType, BOOTSTRAP_LENGTH_CONTRACT as EMPTY,
+};
 use quote::{quote, ToTokens};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
 };
 use syn::{parse_quote, Block, File, ItemFn};
+
+mod typed_leaf {
+    include!("libm_f16c_typed_leaf.rs");
+}
 
 const TARGET: native::Target<'_> = native::LINUX_X86_64;
 const VERSION: &str = "d45369784d9aaeda503839f90687f7eb10ccafe2440cbf45cbbc9117cedbc516";
@@ -398,6 +404,20 @@ fn archived_f16c_preserves_exact_paths_and_binary16_observations() -> Result<()>
             .as_str()
             .ok_or_else(|| validation("missing archived F16C authored source"))?;
         source(case, body)?;
+        let signature = package
+            .function_signature(&package.tables["functions"][case.implementation])
+            .map_err(validation)?;
+        let float = |spelling: Option<&str>| match spelling
+            .and_then(|spelling| parse_body_type_annotation(spelling).ok())
+        {
+            Some(BodyType::Float(kind)) => Ok(kind),
+            _ => Err(validation("missing exact archived F16C float surface")),
+        };
+        let input = float(signature.typed["parameters"][0]["type"].as_str())?;
+        let result = float(signature.typed["result"].as_str())?;
+        let syntax = syn::parse_str(body).map_err(validation)?;
+        let authored = typed_leaf::authored(&syntax, (input, result)).map_err(validation)?;
+        assert!(typed_leaf::authored(&syntax, (FloatType::F64, result)).is_err());
         for (before, after) in [
             ("\"f16c\"", "\"sse4a\""),
             (case.template, "vcvtps2ph altered"),
@@ -405,9 +425,30 @@ fn archived_f16c_preserves_exact_paths_and_binary16_observations() -> Result<()>
             let changed = body.replacen(before, after, 1);
             assert_ne!(changed, body);
             assert!(source(case, &changed).is_err());
+            let syntax = syn::parse_str(&changed).map_err(validation)?;
+            assert!(typed_leaf::authored(&syntax, (input, result)).is_err());
         }
         let item = emitted(&file, native::source_symbol(case.implementation))?;
         native_item(case, item)?;
+        assert_eq!(authored, typed_leaf::emitted(item).map_err(validation)?);
+        let item_text = item.to_token_stream().to_string();
+        let changed_instruction = match case.operation {
+            Operation::Sqrt | Operation::Narrow => item_text.replacen(
+                "vcvtps2ph {input}, {input}, 0",
+                "vcvtps2ph {input}, {input}, 1",
+                1,
+            ),
+            Operation::Widen => item_text.replacen(
+                "vcvtph2ps {result}, {result}",
+                "vcvtps2ph {result}, {result}, 0",
+                1,
+            ),
+        };
+        assert_ne!(item_text, changed_instruction);
+        assert!(
+            typed_leaf::emitted(&syn::parse_str(&changed_instruction).map_err(validation)?)
+                .is_err()
+        );
         let mut changed = item.clone();
         let original = changed.block.to_token_stream().to_string();
         let edited = match case.operation {
