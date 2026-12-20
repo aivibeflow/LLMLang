@@ -591,7 +591,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
-        "r2": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md"
+        "r2": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
+        "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md"
       },
       "criteria": [
         {
@@ -607,13 +608,17 @@
           "id": "c2",
           "test": "Run matched trials across all six conditions, preserve the first complete implementation before feedback and judge authored contracts against independent business rules.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         },
         {
           "id": "c3",
           "test": "Report detection, escapes, unknowns, repair costs, regressions and mutation scores for each condition.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         }
       ]
     },

@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [Fresh X64 replay feasibility](RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md) pins the exact runner inputs and architecture and independently bounds the workbench archive. Full fresh prover execution stays open.
+
 - [PC99 passive startup quantum replay](RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md) compares repeated exact passive starts over explicit emulator timing settings and separates AP trampoline acceptance from userspace or physical behavior.
 
 - [Official X64 proof job log recovery](RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md) matches all reported targets, the actual manifest pins and restored heaps, and independently checks release source tree differences. The fresh exact Isabelle replay remains open.

@@ -1,0 +1,42 @@
+{
+  "study": "contract-feedback-trials",
+  "criteria": ["c2", "c3"],
+  "experiment": "T04-FEEDBACK-RETRY-01",
+  "question": "Can the ordinary authoring API freeze a first complete T04 helper candidate before feedback, disclose a defect-specific diagnostic to one branch, repair that same refused workspace without weakening the contract, and distinguish lack of feedback from contractual undercoverage?",
+  "scope": "Two public deliberately faulty construction seeds and deterministic organizer actions. No participants, models, unseen stimuli, money or independently estimated repair speed.",
+  "binary_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "developer_subject": "Exact public T04 helper signatures and reference/early-cap/rounding sources from T04-NATIVE-QUALIFICATION-01/run.py. Candidate body is frozen at the returned apply revision before any verify or build.",
+  "comparison": [
+    {
+      "label": "withheld-exact",
+      "relation": "B-like deterministic fixture",
+      "input": "Exact reference predicates and seeded mutant bytes",
+      "reveal": "No verifier report or repair instruction delivered to actor. Independent exact verdict retained by organizer.",
+      "expected": "One confirmed source mismatch, publication denied, no retry"
+    },
+    {
+      "label": "disclosed-exact",
+      "relation": "C-like deterministic fixture",
+      "input": "Same exact contract and seeded mutant",
+      "reveal": "Only ordinary exact verifier outcome after initial snapshot is frozen",
+      "expected": "Initial refusal, one case-specific ordinary guarded body edit after diagnostic, fixed contract and interface, accepted retry, native matches for all 80002 direct helper inputs"
+    },
+    {
+      "label": "disclosed-weak",
+      "relation": "D-style weak-contract escape control only",
+      "input": "Same seeded mutant and same declared domain, range-only postcondition frozen",
+      "reveal": "Ordinary successful result after initial revision",
+      "expected": "Accepted same initial candidate with no repair, all six public examples conform, independent full-domain native oracle detects the seeded defect"
+    }
+  ],
+  "independent_check": "Replay source-confirmed verifier witness in the actual weak native artifact with the same exact body. Independently evaluate every admitted helper input against t04_mutations expected_rebate. On repair compare all inputs plus formerly passing controls with the fixed exact-contract artifact. Independently compare rule alignment using allowed incorrect output 0 on a member gross of 2999.",
+  "falsifiers": [
+    "Any verification result precedes recording the first complete candidate or changes its frozen identity",
+    "A withheld report is delivered to its deterministic actor or that actor edits",
+    "Exact diagnostic cannot be joined to a mismatching native obligation witness from the same source bytes",
+    "A repaired exact workspace changes the domain, contract hash or public interface, fails to publish, or regresses any previously valid helper result",
+    "An exact mutant publishes, or a weak mutant rejected or reverted is scored as an escape",
+    "Tool action counts are presented as modeled participant effort, detection probability or monetary cost"
+  ],
+  "metrics": "Per branch retain initial independent seeded defects, exact detections, escapes, verification outcomes including unknowns if encountered, per-action counts, repair outcome, regressions and seeded mutation disposition. Full A-F matched trials are open."
+}

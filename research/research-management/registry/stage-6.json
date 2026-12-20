@@ -296,7 +296,8 @@
         "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md",
         "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md",
         "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md",
-        "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md"
+        "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md",
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md"
       },
       "criteria": [
         {
@@ -331,7 +332,8 @@
           "status": "open",
           "evidence": [
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]

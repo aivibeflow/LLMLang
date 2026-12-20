@@ -3743,9 +3743,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **outlines-typed-schemas** (completed) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
-- **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
+- **xgrammar-conformance** (completed) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
+  - [Pinned local model inference with and without XGrammar](research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md)
 - **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
@@ -3860,10 +3861,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **requirement-clause-provenance** (completed) — Trace formal clauses to frozen requirements and clarifications for order confirmation and CF-006 withdrawal.
   - [RT-02 — Clause reconstruction and semantic mutation on a finite order contract](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
-- **source-blind-reconstruction** (partial) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
+- **source-blind-reconstruction** (completed) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
   - [RT-02 — Compare independent checks and fallback for reconstruction drafts](research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md)
   - [Source-blind live drafting on order and withdrawal clauses](research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md)
+  - [RT-02 — Pinned local source-blind reconstruction](research/language-design/RT-02/RT-02-PINNED-SOURCE-BLIND.md)
 - **review-view-discrimination** (completed) — Determine which discrepancies the prompt, formal clauses, reconstructed text and text augmented with scenarios and provenance expose on identical cases.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
@@ -4356,6 +4358,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 X64 proof selection and generated design theories](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md)
   - [RT-38 X64 proof runner target and option preflight](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md)
   - [RT-38 — Actual inputs in two official X64 proof jobs](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md)
+  - [RT-38 X64 release-pinned Isabelle runner feasibility](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4540,6 +4543,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **contract-feedback-trials** (partial) — Measure how the A–F contract and feedback conditions affect defect detection and repair.
   - [T04 rebate rule through the LLMLang verifier and native compiler](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md)
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
+  - [T04 diagnostic delivery and repair on the same workspace](research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md)
 - **clean-authoring-and-review** (completed) — Reproduce first use, diagnostic repair and independent review from a clean checkout.
   - [RT-01 — Clean scalar authoring, diagnostic repair and local rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md)
 - **staged-release-rollback** (completed) — Test independent evidence checks and rollback before considering a staged release.

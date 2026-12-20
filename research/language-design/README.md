@@ -1,5 +1,11 @@
 # Language design, requirements and contracts
 
+- [Pinned XGrammar inference comparison](RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md) measures actual local inference under matched masked and unmasked settings, with an independent semantic gate and separate mask timing.
+
+- [T04 ordinary feedback retry](RT-01/RT-01-T04-FEEDBACK-RETRY.md) compares withheld and disclosed reports for two exact seeded faults and checks authorized in-place retries against the entire native oracle domain.
+
+- [Pinned local source-blind reconstruction](RT-02/RT-02-PINNED-SOURCE-BLIND.md) runs both exact corpora through verified local weights and tokenization. All six unreadable drafts fall back, leaving two source agreements and four independently identified typed/source disagreements.
+
 - [Ledger author and auditor scoring](RT-01/RT-01-LEDGER-ROLE-SCORING.md) checks actual separated role transport and independent SQLite rollback conditions on exact frozen source, with controlled planted findings. Participant coverage remains open.
 
 - [Inherited live DSPy comparison](RT-01/RT-01-DSPY-INHERITED-LIVE.md) freezes instruction selection using development-only outcomes and compares paired held-out edits, scope failures and visible cost including optimization.
