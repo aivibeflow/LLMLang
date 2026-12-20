@@ -1,0 +1,24 @@
+{
+  "experiment": "RT-00-CITATION-ACTIONS-ARTIFACTS-01",
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "applicability_revision": "e021792caf17a37c5006d9309cae531a00cdcd77",
+  "citation_ledger_commit": "f91f7b4d04e763a57d15ab4e748ee93dd63f3c01",
+  "question": "Do the currently cited GitHub Actions artifact redirects still identify retrievable artifacts, and which affected claims have a surviving exact source or run identity when the archive is unavailable?",
+  "scope": "Every current unresolved citation with a recorded historical redirect and an exact public github.com owner/repository/actions/runs/{run}/artifacts/{artifact} path. Query only read-only public metadata for exact artifact and, where available, exact run identities. Preserve transport, API visibility, expiry, run identity, body availability and claim applicability as separate fields.",
+  "checks": [
+    {
+      "observable": "All matched URLs retain their current containing path, Git blob, block line and artifact/run coordinates.",
+      "falsifier": "A duplicate or omitted reference, an inexact parsed path, or a mismatched artifact run id."
+    },
+    {
+      "observable": "Separate expired metadata, not-visible API record, live metadata and transport/other refusal. Bind returned run metadata to the exact URL run id and surviving head revision when present.",
+      "falsifier": "Treating 404 as affirmative proof of expiration, an existing run as proof of artifact availability, or a live artifact name/digest as evidence of downloaded bytes."
+    },
+    {
+      "observable": "Record provenance controls on mismatched run and artifact identifiers and recompute exact source sets offline from the ledger and Git tree.",
+      "falsifier": "A changed association is accepted or the affected current source set cannot be independently reconstructed."
+    }
+  ],
+  "limits": "The cohort uses historical redirect disposition and the exact current listed routes. Artifact bodies are not downloaded or executed. Freshly built files, retained workflow metadata, archived receipts and authorized external evidence are separate follow-ups."
+}
