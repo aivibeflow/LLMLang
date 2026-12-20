@@ -1131,7 +1131,7 @@ def execute_link_emitters(work, artifact, level):
     run_native_witness(work, artifact, level, "link_emitters", "fn main() {\n" + "\n".join(blocks) + "\n}")
 
 
-def execute_row_projector(work, artifact, level):
+def execute_row_projector(work, artifact, level, *, active_mode_three_links=None):
     symbol = artifact["exports"][f"{COMPILER}.row_projector"]
     capacity = historical_row(CAPACITY)
     signatures = json.loads((DRAFT / "packages" / COMPILER / "function_signatures.json").read_bytes())
@@ -1166,6 +1166,13 @@ def execute_row_projector(work, artifact, level):
         _, body, _, _, _ = rewrite_fixture(SOURCE_REWRITES[name])
         leaf = artifact["exports"][f"{COMPILER}.{name}"]
         arch, os_name = ('b"x86_64"', 'b"linux"') if mode == 4 else ('b""', 'b""')
+        active_guard = ""
+        if mode == 3 and active_mode_three_links is not None:
+            assert len(active_mode_three_links) == len(links) == 128 and active_mode_three_links != links
+            active_guard = f"""
+    let selected_links = &{list(active_mode_three_links)};
+    assert!(project(&frame(&fields), imp, contract, sig, 3, selected_links).unwrap().is_empty());
+"""
         routes.append(f"""
     let imp = &{list(implementation)};
     let sig = &{list(signature)};
@@ -1177,6 +1184,7 @@ def execute_row_projector(work, artifact, level):
     assert!(!exact.is_empty());
     assert_eq!(exact, llmlang_native::{leaf}(body).unwrap());
     assert!(project(&frame(&fields), imp, contract, sig, {mode}, &links[..63]).unwrap().is_empty());
+    {active_guard}
 """)
     function = r"""
 fn frame(fields: &[&[u8]]) -> Vec<u8> {

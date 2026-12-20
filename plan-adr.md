@@ -435,6 +435,14 @@ condition inside a byte literal. The archive offsets remain part of
 the archival fixture. The active dispatcher still has no admitted
 path for the scoped row.
 
+The [row-projector witness](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+also invokes mode three directly with the exact archived renderer frame.
+The published projector emits the renderer with its historical dependency
+tuple. The same call yields empty output with the exact tuple from the
+current compiler build receipt. Both checks pass at O0 and O3 using the
+combined Linux publication. Enabling the active path therefore requires
+work on the renderer dependency guard as well as the dispatcher scope.
+
 The complete assembled replay at `724165f9` runs the stock vector,
 value, framing and compiler oracles in cold File and SQLite stores at
 O0 and O3. All four builds reproduce the 2,334-byte guarded projection

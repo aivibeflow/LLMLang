@@ -1029,7 +1029,7 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 assert command_links == links
                 execute_offset_emitter(work, artifact, level)
                 execute_read_emitter(work, artifact, level)
-                execute_row_projector(work, artifact, level)
+                execute_row_projector(work, artifact, level, active_mode_three_links=command_links)
                 execute_authenticated(work, artifact, level)
                 execute_command(work, artifact, level, command_cases, active_command_cases,
                                 oracle[3], command_links, archived_guard[level])
