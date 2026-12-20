@@ -192,6 +192,17 @@ pub(super) fn require_whole_body_verification(
     let body =
         super::callable_source::project_named_byte_body(package, signature.clone(), &syntax)?;
     let calls = checked_calls(&body).map_err(super::validation)?;
+    use llmlang_spg::named_function_text::NamedFunctionText;
+    let canonical_source =
+        NamedFunctionText::render_frame_validator_candidate(&syntax).map_err(validation)?;
+    let rendered = syn::parse_str(&canonical_source).map_err(validation)?;
+    let replay = super::callable_source::project_named_byte_body(package, signature.clone(), &rendered)?;
+    if NamedFunctionText::render_frame_validator_candidate(&rendered).map_err(validation)?
+        != canonical_source
+        || replay != body
+    {
+        return Err(validation("named frame validator text changes its exact typed body"));
+    }
     let providers = resolve_providers(package, provided, &calls)?;
     let provider_facts = checked_provider_facts(package, &providers)?;
     let (accesses, paths) =
@@ -217,6 +228,8 @@ pub(super) fn require_whole_body_verification(
     });
     let state = llmlang_spg::canonical_ast::frame_validator::state::checked_state(&body)
         .map_err(super::validation)?;
+    let dispatch = llmlang_spg::canonical_ast::frame_validator::dispatch::checked_dispatch(&body)
+        .map_err(validation)?;
     let mut memory_bounds = memory::check(&accesses)?;
     memory_bounds["body_hash"] = json!(BODY_HASH);
     memory_bounds["accesses"] = serde_json::to_value(&accesses)?;
@@ -266,6 +279,7 @@ pub(super) fn require_whole_body_verification(
             "status": "REQUIRES_WHOLE_BODY_VERIFICATION",
             "body_hash": BODY_HASH,
             "signature": SIGNATURE,
+            "canonical_source": canonical_source,
             "provided_contract_hash": provided,
             "target": { "arch": arch, "os": os },
             "language_version": package.manifest.language_version,
@@ -276,6 +290,7 @@ pub(super) fn require_whole_body_verification(
             "memory_bounds": memory_bounds,
             "numeric_bounds": numeric_bounds,
             "state_facts": state,
+            "dispatch_facts": dispatch,
         }
     })))
 }

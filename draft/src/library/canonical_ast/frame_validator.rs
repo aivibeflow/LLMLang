@@ -2,6 +2,7 @@
 //!
 //! This checks identity and typed call correspondence. Resolution of these
 //! references, the provider evidence, and native admission are separate.
+pub mod dispatch;
 pub mod memory;
 pub mod numeric;
 pub mod layout_facts;

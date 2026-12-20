@@ -114,6 +114,19 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
         assert_eq!(node["kind"], kind);
     }
     llmlang_spg::canonical_ast::frame_validator::state::checked_state(body).unwrap();
+    let dispatch = llmlang_spg::canonical_ast::frame_validator::dispatch::checked_dispatch(body)
+        .unwrap();
+    assert_eq!(dispatch.arms.len(), 25);
+    for path in dispatch.arms.iter().map(|arm| &arm.path).chain([
+        &dispatch.header_rejection,
+        &dispatch.fallback,
+    ]) {
+        assert_eq!(wire.pointer(path).expect("opcode or header test in AST")["kind"], "if");
+    }
+    assert_eq!(
+        wire.pointer(&dispatch.final_return).expect("final result in AST")["kind"],
+        "return",
+    );
 
     let Statement::Let {
         id: length,

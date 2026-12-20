@@ -3,7 +3,7 @@
 use super::{canonical, validation, Result};
 use canonical::{
     ArgumentRole, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, DirectCall,
-    DirectCallSignature, Expression as E, Pattern, Place, ScalarType, Statement as S,
+    DirectCallSignature, Expression as E, Pattern, Place, ScalarError, ScalarType, Statement as S,
     ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ,
     ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT,
 };
@@ -108,8 +108,10 @@ fn expression(value: &E) -> Result<String> {
                     "disabled validator integer conversions are unsupported",
                 ));
             }
+            // Keep the proof conversion checked in the witness so an injected
+            // provider result outside the proof domain is observable.
             Ok(format!(
-                "{{ let value: {} = {}; {}::try_from(value).map_err(|_| ())? }}",
+                "{{ let value: {} = {}; {}::try_from(value).map_err(|_| LlmlangError::ArithmeticOverflow)? }}",
                 scalar_type(*source)?,
                 expression(operand)?,
                 scalar_type(*target)?,
@@ -142,8 +144,18 @@ fn expression(value: &E) -> Result<String> {
                 CheckedArithmetic::Divide => "checked_div",
                 CheckedArithmetic::Remainder => "checked_rem",
             };
+            if matches!(
+                operator,
+                CheckedArithmetic::Divide | CheckedArithmetic::Remainder
+            ) {
+                return Ok(format!(
+                    "{{ let (left, right) = ({}, {}); if right == 0 {{ return Err(LlmlangError::DivisionByZero); }} left.{method}(right).ok_or(LlmlangError::ArithmeticOverflow)? }}",
+                    expression(left)?,
+                    expression(right)?,
+                ));
+            }
             Ok(format!(
-                "(({}).{method}({}).ok_or(())?)",
+                "(({}).{method}({}).ok_or(LlmlangError::ArithmeticOverflow)?)",
                 expression(left)?,
                 expression(right)?,
             ))
@@ -153,7 +165,7 @@ fn expression(value: &E) -> Result<String> {
         E::LogicalNot { operand } => Ok(format!("(!({}))", expression(operand)?)),
         E::SliceLen { operand } => Ok(format!("({}).len()", expression(operand)?)),
         E::Index { base, index } => Ok(format!(
-            "(*({}).get({}).ok_or(())?)",
+            "(*({}).get({}).ok_or(LlmlangError::InvalidInput)?)",
             expression(base)?,
             expression(index)?,
         )),
@@ -317,14 +329,21 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
                     ));
                 };
                 out.push_str(&format!(
-                    "{{ let index = {}; let value = {}; *b{id}.get_mut(index).ok_or(())? = value; }}\n",
+                    "{{ let index = {}; let value = {}; *b{id}.get_mut(index).ok_or(LlmlangError::InvalidInput)? = value; }}\n",
                     expression(index)?, expression(value)?,
                 ));
             }
             S::Return { value } => {
                 out.push_str(&format!("return Ok({});\n", expression(value)?));
             }
-            S::Fail { .. } => out.push_str("return Err(());\n"),
+            S::Fail { error } => {
+                let variant = match error {
+                    ScalarError::ArithmeticOverflow => "ArithmeticOverflow",
+                    ScalarError::DivisionByZero => "DivisionByZero",
+                    ScalarError::InvalidInput => "InvalidInput",
+                };
+                out.push_str(&format!("return Err(LlmlangError::{variant});\n"));
+            }
             S::Discard { value } => out.push_str(&format!("let _ = {};\n", expression(value)?)),
             _ => {
                 return Err(validation(format!(
@@ -349,7 +368,7 @@ pub(super) fn emit_validator(body: &canonical::ScalarBody) -> Result<String> {
         ));
     }
     let mut output =
-        String::from("fn validate_candidate(b0: &[u8], b1: u8) -> Result<bool, ()> {\n");
+        String::from("fn validate_candidate(b0: &[u8], b1: u8) -> Result<bool, LlmlangError> {\n");
     let mut joins = BTreeMap::new();
     collect_joins(&body.statements, &mut joins)?;
     for (id, ty) in joins {

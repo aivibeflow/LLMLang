@@ -2998,6 +2998,34 @@ layout's count range and makes no claim about the full accepted frame
 language or native correspondence. [Typed state checks](draft/src/library/canonical_ast/frame_validator/state.rs) ·
 [Independent archived transition controls](draft/build/server/tests/unified_launch_arguments_e2e.py)
 
+Preflight prints the full validator's named syntax, reparses the result,
+and compares its entire typed AST to the original projection. It also
+checks that formatting is idempotent. The source round trip covers the
+eager capacity tuple, guarded opcode matches, ordered alternatives, and
+nested block results. The MCP comparison changes whitespace and adds a
+comment, then requires the same diagnostic and canonical source in the
+author workspace and after provider restoration in File and SQLite.
+The rendering preserves named syntax, including integer literal spelling
+and explicit grouping. This check establishes correspondence for that
+preflight rendering. A
+durable body record still needs its own checked reconstruction before
+storage or build admission. [Compound formatter](draft/src/library/named_function_text/compound.rs) ·
+[Preflight replay](draft/src/server/frame_validator.rs) ·
+[MCP controls](draft/build/server/tests/unified_launch_arguments_e2e.py)
+
+The typed dispatch check records how the header selects feature levels
+and verifies all 25 ordered opcode rules, the unmatched-opcode
+rejection, the current kind write, and the final integer-kind test.
+It checks the operand conditions for each rule, including the mutable
+target of `s`, the prior kind at the third operand of `d`, `G`, `W` and
+`C`, and the zero-, one-, and two-argument cases of `C`. For loops it
+checks that `w` clears `saw_exit`, `x` sets it after the exit-target
+test, and `e` requires it. The dispatch fact composes with the checked
+count, access, arithmetic, and block-state facts under the exact
+provider premises. An independent source recount checks the order and
+paths and rejects an incomplete report. [Typed dispatch check](draft/src/library/canonical_ast/frame_validator/dispatch.rs) ·
+[Independent opcode recount](draft/build/server/tests/unified_launch_arguments_e2e.py)
+
 The comparison projector preserves eager left-to-right
 evaluation of both capacity calls. Each checked outcome is observed in
 its own Boolean binding before the conjunction decides the original
@@ -3053,7 +3081,17 @@ signed reader, including all 256 byte values, the last valid byte,
 negative and out-of-window offsets, empty input, and the same stride
 offset presented to a shorter view. The arithmetic model and Rust
 witness are independent of the unified projector and its admission
-path. Whole-body proof, named-text replay and production native
+path. The separate typed native comparison preserves
+`ArithmeticOverflow`, `DivisionByZero`, and `InvalidInput` on O0 and O3.
+Its scripted providers verify that layout and reader errors propagate,
+that capacity and stride errors produce `Ok(false)`, and that both
+capacity calls retain their order. Isolated overflow and division by
+zero fixtures check the distinction between checked arithmetic errors
+with overflow checks enabled. The defensive indexing and narrowing
+observations exercise violated provider premises. [Typed comparison emitter](draft/src/server/callable_source/validator_native_comparison.rs) ·
+[Native comparison harness](draft/src/server/callable_source/validator_native_harness.rs)
+
+Whole-body proof, durable named-text replay and production native
 lowering from the unified AST remain open. This witness adds no equivalent body to
 U018.
 

@@ -1030,6 +1030,31 @@ def check_validator_state_facts(source, state, memory, numeric):
                for site in numeric["sites"]), paths
 
 
+def check_validator_dispatch_facts(source, dispatch, guards, state):
+    """Recount the ordered opcode alternatives from the archived source."""
+    assert dispatch["status"] == "CHECKED_TYPED_DISPATCH" and dispatch["body_hash"] == VALIDATOR_BODY_HASH
+    assert all(word in dispatch["scope"] for word in ("provider", "numeric", "memory", "block-state"))
+    start = source.index("let kind = match opcode {")
+    end = source.index("if ends_block {", start)
+    arms = re.findall(r"^            (b'[^']'(?:\s*\|\s*b'[^']')*)\s+(?:if\s|=>)",
+                      source[start:end], re.MULTILINE)
+    expected_opcodes = ["".join(re.findall(r"b'(.)'", pattern)) for pattern in arms]
+    assert len(expected_opcodes) == 25
+    assert [arm["opcodes"] for arm in dispatch["arms"]] == expected_opcodes
+    parent = dispatch["dispatch"]
+    assert re.fullmatch(re.escape(guards["record_loop"]) + r"/body/\d+", parent), dispatch
+    assert dispatch["arms"] == [
+        {"path": f"{parent}/statements/{position}", "opcodes": opcodes}
+        for position, opcodes in enumerate(expected_opcodes, start=1)
+    ]
+    assert dispatch["fallback"] == f"{parent}/statements/{len(expected_opcodes) + 1}"
+    assert dispatch["final_return"] == guards["final_return"]
+    assert dispatch["header_rejection"] != guards["capacity_rejection"]
+    arm_paths = {arm["opcodes"]: arm["path"] for arm in dispatch["arms"]}
+    assert state["paths"]["branch_open"] == arm_paths["b"]
+    assert state["paths"]["loop_open"] == arm_paths["w"]
+
+
 def assert_stock_validator_refused(client, package_name, signature, source, *,
                                    call_sites, providers, archived_stride_pin):
     """Distinguish unfinished whole-body evidence from rejected validator inputs."""
@@ -1040,15 +1065,22 @@ def assert_stock_validator_refused(client, package_name, signature, source, *,
     pending = "frame validator whole-body verification is required"
     final_test = "kinds[count - 1] == b'i'"
     wide_product = "first * 256"
+    call_arity = "match callee_arity"
     stride_pin = dict(call_sites)["stride"]
     assert source.count(stride_pin) == 1 and stride_pin != archived_stride_pin
-    assert source.count(final_test) == source.count(wide_product) == 1
+    assert source.count(final_test) == source.count(wide_product) == source.count(call_arity) == 1
+    reformatted = source.replace("let length = slice::len(input);",
+                                 "// Source formatting is not part of the typed body.\n    let length=slice::len(input);")
+    assert reformatted != source
     cases = (
         ("exact-validator-dependencies", source, [], {}, pending),
+        ("reformatted-validator-dependencies", reformatted, [], {}, pending),
         ("archived-validator-stride", source.replace(stride_pin, archived_stride_pin), [], {}, None),
         ("changed-validator-final-test", source.replace(final_test, "kinds[count - 1] != b'i'"), [], {},
          "frame validator requires its exact canonical body"),
         ("changed-validator-wide-product", source.replace(wide_product, "first * 257"), [], {},
+         "frame validator requires its exact canonical body"),
+        ("changed-validator-call-arity", source.replace(call_arity, "match arity"), [], {},
          "frame validator requires its exact canonical body"),
         ("changed-validator-contract", source, [{"kind": "ensures", "predicate": True}], {},
          "frame validator requires its exact empty provided contract"),
@@ -1073,6 +1105,11 @@ def assert_stock_validator_refused(client, package_name, signature, source, *,
             verdict = error["verification"]["frame_validator"]
             assert verdict["status"] == "REQUIRES_WHOLE_BODY_VERIFICATION", verdict
             assert verdict["body_hash"] == VALIDATOR_BODY_HASH and verdict["signature"] == signature, verdict
+            rendered = verdict["canonical_source"]
+            assert rendered.startswith("{\n    let length = slice::len(input);\n"), rendered
+            assert final_test in rendered and wide_product in rendered, rendered
+            for _, implementation in call_sites:
+                assert rendered.count(implementation) == sum(pin == implementation for _, pin in call_sites), rendered
             assert verdict["target"] == {"arch": "", "os": ""}, verdict
             assert verdict["provided_contract_hash"] == EMPTY_CONTRACT, verdict
             assert verdict["call_sites"] == [
@@ -1089,6 +1126,9 @@ def assert_stock_validator_refused(client, package_name, signature, source, *,
                 }
                 for implementation, row in providers.items()
             }, verdict
+        elif label == "reformatted-validator-dependencies":
+            assert (error["code"], error["message"]) == ("InvalidArguments", pending), error
+            assert error["verification"]["frame_validator"] == verdict
         else:
             assert pending not in error["message"], (label, error)
             assert "does not admit the ByteSlice type" not in error["message"], (label, error)
@@ -1247,6 +1287,15 @@ def check_stock_layout_projection(server, work, launcher):
         guards = memory["path_facts"]
         check_validator_numeric_bounds(validator["canonicalBody"], numeric, guards)
         check_validator_state_facts(validator["canonicalBody"], refusal["state_facts"], memory, numeric)
+        dispatch = refusal["dispatch_facts"]
+        check_validator_dispatch_facts(validator["canonicalBody"], dispatch, guards, refusal["state_facts"])
+        invalid_dispatch = {**dispatch, "arms": dispatch["arms"][:-1]}
+        try:
+            check_validator_dispatch_facts(validator["canonicalBody"], invalid_dispatch, guards, refusal["state_facts"])
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("accepted an incomplete validator dispatch report")
         for invalid in (None, {**numeric, "body_hash": VALIDATOR}):
             try:
                 check_validator_numeric_bounds(validator["canonicalBody"], invalid, guards)

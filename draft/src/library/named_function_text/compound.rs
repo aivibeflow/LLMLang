@@ -71,12 +71,12 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
             let init = local.init.as_ref().filter(|init| init.diverge.is_none())
                 .ok_or_else(|| invalid("missing compound initializer"))?;
             let mode = if binding.mutability.is_some() { "mut " } else { "" };
-            Ok(format!("let {mode}{}{annotation} = {};", binding.ident, expr(&init.expr)?))
+            Ok(format!("let {mode}{}{annotation} = {};", binding.ident, expr(&init.expr, depth)?))
         }
         Stmt::Expr(Expr::While(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
-            Ok(format!("while {} {}", expr(&loop_.cond)?, block(&loop_.body, depth)?)),
+            Ok(format!("while {} {}", expr(&loop_.cond, depth)?, block(&loop_.body, depth)?)),
         Stmt::Expr(Expr::ForLoop(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
-            Ok(format!("for {} in {} {}", pattern(&loop_.pat)?, expr(&loop_.expr)?, block(&loop_.body, depth)?)),
+            Ok(format!("for {} in {} {}", pattern(&loop_.pat)?, expr(&loop_.expr, depth)?, block(&loop_.body, depth)?)),
         Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() => {
             let arm = match branch.then_branch.stmts.as_slice() {
                 [statement @ Stmt::Expr(Expr::Return(_), Some(_))] if branch.else_branch.is_none() =>
@@ -85,28 +85,28 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
             };
             let tail = match branch.else_branch.as_ref().map(|(_, expr)| expr.as_ref()) {
                 None => String::new(),
-                Some(Expr::Block(other)) if other.attrs.is_empty() && other.label.is_none() =>
-                    format!(" else {}", block(&other.block, depth)?),
+                Some(other @ (Expr::Block(_) | Expr::If(_))) =>
+                    format!(" else {}", expr(other, depth)?),
                 _ => return Err(invalid("expected a named compound else block")),
             };
-            Ok(format!("if {} {arm}{tail}", expr(&branch.cond)?))
+            Ok(format!("if {} {arm}{tail}", expr(&branch.cond, depth)?))
         }
         Stmt::Expr(Expr::Return(output), Some(_)) if output.attrs.is_empty() => {
             let output = output.expr.as_ref().ok_or_else(|| invalid("missing compound result"))?;
-            Ok(format!("return {};", expr(output)?))
+            Ok(format!("return {};", expr(output, depth)?))
         }
         Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
-            Ok(format!("{} = {};", expr(&update.left)?, expr(&update.right)?)),
+            Ok(format!("{} = {};", expr(&update.left, depth)?, expr(&update.right, depth)?)),
         Stmt::Expr(Expr::Binary(update), Some(_))
             if update.attrs.is_empty() && matches!(update.op, BinOp::AddAssign(_)) =>
-            Ok(format!("{} += {};", expr(&update.left)?, expr(&update.right)?)),
-        Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()))?)),
-        Stmt::Expr(value, None) => expr(value),
+            Ok(format!("{} += {};", expr(&update.left, depth)?, expr(&update.right, depth)?)),
+        Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()), depth)?)),
+        Stmt::Expr(value, None) => expr(value, depth),
         _ => Err(invalid("unsupported named compound statement")),
     }
 }
 
-fn expr(expr_: &Expr) -> Result<String> {
+fn expr(expr_: &Expr, depth: usize) -> Result<String> {
     match expr_ {
         Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
@@ -117,28 +117,64 @@ fn expr(expr_: &Expr) -> Result<String> {
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(value) })
             if attrs.is_empty() && value.suffix().is_empty() =>
             Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Str(value) }) if attrs.is_empty() && value.suffix().is_empty() =>
+            Ok(proc_macro2::Literal::string(&value.value()).to_string()),
+        Expr::Block(value) if value.attrs.is_empty() && value.label.is_none() => block(&value.block, depth),
+        Expr::If(value) if value.attrs.is_empty() => {
+            let condition = expr(&value.cond, depth)?;
+            let then = block(&value.then_branch, depth)?;
+            let otherwise = value.else_branch.as_ref().map(|(_, alternative)| {
+                match alternative.as_ref() {
+                    Expr::Block(_) | Expr::If(_) => expr(alternative, depth).map(|arm| format!(" else {arm}")),
+                    _ => Err(invalid("expected a named compound else block")),
+                }
+            }).transpose()?.unwrap_or_default();
+            Ok(format!("if {condition} {then}{otherwise}"))
+        }
+        Expr::Return(value) if value.attrs.is_empty() => {
+            let result = value.expr.as_ref().ok_or_else(|| invalid("missing compound result"))?;
+            Ok(format!("return {}", expr(result, depth)?))
+        }
+        Expr::Tuple(value) if value.attrs.is_empty() => {
+            let items = value.elems.iter().map(|item| expr(item, depth)).collect::<Result<Vec<_>>>()?;
+            Ok(tuple(&items))
+        }
         Expr::Let(value) if value.attrs.is_empty() =>
-            Ok(format!("let {} = {}", pattern(&value.pat)?, expr(&value.expr)?)),
+            Ok(format!("let {} = {}", pattern(&value.pat)?, expr(&value.expr, depth)?)),
         Expr::Try(value) if value.attrs.is_empty() =>
-            Ok(format!("{}?", expr(&value.expr)?)),
+            Ok(format!("{}?", expr(&value.expr, depth)?)),
         Expr::Match(branch) if branch.attrs.is_empty() => {
+            let expanded = branch.arms.iter().any(|arm| {
+                arm.guard.is_some() || matches!(&*arm.body, Expr::Block(_) | Expr::If(_))
+            });
+            let arm_depth = depth + usize::from(expanded);
             let arms = branch.arms.iter().map(|arm| {
-                if !arm.attrs.is_empty() || arm.guard.is_some() {
+                if !arm.attrs.is_empty() {
                     return Err(invalid("unsupported named compound match arm"));
                 }
-                Ok(format!("{} => {}", pattern(&arm.pat)?, expr(&arm.body)?))
+                let guard = arm.guard.as_ref().map(|(_, condition)| {
+                    expr(condition, arm_depth).map(|text| format!(" if {text}"))
+                }).transpose()?.unwrap_or_default();
+                Ok(format!("{}{guard} => {}", pattern(&arm.pat)?, expr(&arm.body, arm_depth)?))
             }).collect::<Result<Vec<_>>>()?;
-            Ok(format!("match {} {{ {} }}", expr(&branch.expr)?, arms.join(", ")))
+            let selector = expr(&branch.expr, depth)?;
+            if expanded {
+                let indent = "    ".repeat(depth);
+                let lines = arms.iter().map(|arm| format!("{indent}    {arm},\n")).collect::<String>();
+                Ok(format!("match {selector} {{\n{lines}{indent}}}"))
+            } else {
+                Ok(format!("match {selector} {{ {} }}", arms.join(", ")))
+            }
         }
         Expr::Call(value) if value.attrs.is_empty() => {
-            let operands = value.args.iter().map(expr).collect::<Result<Vec<_>>>()?;
-            Ok(format!("{}({})", expr(&value.func)?, operands.join(", ")))
+            let operands = value.args.iter().map(|value| expr(value, depth)).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{}({})", expr(&value.func, depth)?, operands.join(", ")))
         }
         Expr::Field(value) if value.attrs.is_empty() => {
             let syn::Member::Named(member) = &value.member else {
                 return Err(invalid("expected a named compound field"));
             };
-            Ok(format!("{}.{member}", expr(&value.base)?))
+            Ok(format!("{}.{member}", expr(&value.base, depth)?))
         }
         Expr::Struct(value) if value.attrs.is_empty() && value.qself.is_none() && value.rest.is_none() => {
             let fields = value.fields.iter().map(|field| {
@@ -148,7 +184,7 @@ fn expr(expr_: &Expr) -> Result<String> {
                 if !field.attrs.is_empty() || field.colon_token.is_none() {
                     return Err(invalid("expected an explicit record initializer"));
                 }
-                Ok(format!("{member}: {}", expr(&field.expr)?))
+                Ok(format!("{member}: {}", expr(&field.expr, depth)?))
             }).collect::<Result<Vec<_>>>()?;
             Ok(format!("{} {{ {} }}", name(&value.path)?, fields.join(", ")))
         }
@@ -159,30 +195,30 @@ fn expr(expr_: &Expr) -> Result<String> {
             if ty.qself.is_some() {
                 return Err(invalid("expected a named cast type"));
             }
-            Ok(format!("{} as {}", expr(&value.expr)?, name(&ty.path)?))
+            Ok(format!("{} as {}", expr(&value.expr, depth)?, name(&ty.path)?))
         }
         Expr::Repeat(value) if value.attrs.is_empty() =>
-            Ok(format!("[{}; {}]", expr(&value.expr)?, expr(&value.len)?)),
+            Ok(format!("[{}; {}]", expr(&value.expr, depth)?, expr(&value.len, depth)?)),
         Expr::Array(value) if value.attrs.is_empty() => {
-            let elements = value.elems.iter().map(expr).collect::<Result<Vec<_>>>()?;
+            let elements = value.elems.iter().map(|value| expr(value, depth)).collect::<Result<Vec<_>>>()?;
             Ok(format!("[{}]", elements.join(", ")))
         }
         Expr::Reference(value) if value.attrs.is_empty() => {
             let mode = if value.mutability.is_some() { "mut " } else { "" };
-            Ok(format!("&{mode}{}", expr(&value.expr)?))
+            Ok(format!("&{mode}{}", expr(&value.expr, depth)?))
         }
         Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Not(_)) =>
-            Ok(format!("!{}", expr(&value.expr)?)),
+            Ok(format!("!{}", expr(&value.expr, depth)?)),
         Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Deref(_)) =>
-            Ok(format!("*{}", expr(&value.expr)?)),
-        Expr::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", expr(&value.expr)?)),
+            Ok(format!("*{}", expr(&value.expr, depth)?)),
+        Expr::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", expr(&value.expr, depth)?)),
         Expr::Range(value) if value.attrs.is_empty() && matches!(value.limits, syn::RangeLimits::HalfOpen(_)) => {
-            let start = value.start.as_deref().map(expr).transpose()?.unwrap_or_default();
-            let end = value.end.as_deref().map(expr).transpose()?.unwrap_or_default();
+            let start = value.start.as_deref().map(|value| expr(value, depth)).transpose()?.unwrap_or_default();
+            let end = value.end.as_deref().map(|value| expr(value, depth)).transpose()?.unwrap_or_default();
             Ok(format!("{start}..{end}"))
         }
         Expr::Index(value) if value.attrs.is_empty() =>
-            Ok(format!("{}[{}]", expr(&value.expr)?, expr(&value.index)?)),
+            Ok(format!("{}[{}]", expr(&value.expr, depth)?, expr(&value.index, depth)?)),
         Expr::Binary(value) if value.attrs.is_empty() => {
             let operator = match value.op {
                 BinOp::Add(_) => "+",
@@ -199,7 +235,7 @@ fn expr(expr_: &Expr) -> Result<String> {
                 BinOp::Le(_) => "<=",
                 _ => return Err(invalid("unsupported named compound operator")),
             };
-            Ok(format!("{} {operator} {}", expr(&value.left)?, expr(&value.right)?))
+            Ok(format!("{} {operator} {}", expr(&value.left, depth)?, expr(&value.right, depth)?))
         }
         _ => Err(invalid("unsupported named compound expression")),
     }
@@ -210,10 +246,29 @@ fn pattern(value: &Pat) -> Result<String> {
         Pat::Ident(binding) if binding.attrs.is_empty() && binding.by_ref.is_none()
             && binding.mutability.is_none() && binding.subpat.is_none() => Ok(binding.ident.to_string()),
         Pat::Wild(wildcard) if wildcard.attrs.is_empty() => Ok("_".into()),
+        Pat::Lit(value) if value.attrs.is_empty() => match &value.lit {
+            Lit::Int(value) => Ok(value.to_string()),
+            Lit::Byte(value) if value.suffix().is_empty() =>
+                Ok(proc_macro2::Literal::byte_character(value.value()).to_string()),
+            _ => Err(invalid("unsupported named compound literal pattern")),
+        },
+        Pat::Tuple(tuple_pattern) if tuple_pattern.attrs.is_empty() => {
+            let items = tuple_pattern.elems.iter().map(pattern).collect::<Result<Vec<_>>>()?;
+            Ok(tuple(&items))
+        }
+        Pat::Or(alternatives) if alternatives.attrs.is_empty() && alternatives.leading_vert.is_none() =>
+            Ok(alternatives.cases.iter().map(pattern).collect::<Result<Vec<_>>>()?.join(" | ")),
         Pat::TupleStruct(tuple) if tuple.attrs.is_empty() && tuple.qself.is_none() => {
             let items = tuple.elems.iter().map(pattern).collect::<Result<Vec<_>>>()?;
             Ok(format!("{}({})", name(&tuple.path)?, items.join(", ")))
         }
         _ => Err(invalid("unsupported named compound pattern")),
+    }
+}
+
+fn tuple(items: &[String]) -> String {
+    match items {
+        [item] => format!("({item},)"),
+        _ => format!("({})", items.join(", ")),
     }
 }

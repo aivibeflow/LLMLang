@@ -5269,6 +5269,11 @@ mod tests {
         project_validator(&prefix).unwrap();
         let complete = project_validator(&active).unwrap();
         assert_eq!(project_validator(&render_for_text_round_trip(&active)).unwrap(), complete);
+        let named_syntax = syn::parse_str(&active).unwrap();
+        let render = llmlang_spg::named_function_text::NamedFunctionText::render_frame_validator_candidate;
+        let rendered = render(&named_syntax).unwrap();
+        assert_eq!(render(&syn::parse_str(&rendered).unwrap()).unwrap(), rendered);
+        assert_eq!(project_validator(&rendered).unwrap(), complete);
         validator_identity_tests::assert_validator_identity(&complete);
         let cases = projected_frame_cases();
         assert_projected_frame_validation(&complete, &cases);

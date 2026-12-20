@@ -638,6 +638,12 @@ fn match_tokens(
 }
 
 impl NamedFunctionText {
+    /// Print the compound syntax of the frame validator candidate for semantic replay.
+    /// The caller must still check its complete typed projection and exact references.
+    pub fn render_frame_validator_candidate(syntax: &syn::Block) -> Result<String> {
+        compound::render(syntax)
+    }
+
     /// Preserve source names in the compiler's checked capacity and offset helpers.
     pub fn from_frame_scalar(tokens: TokenStream, signature: &FunctionSignature) -> Result<Option<Self>> {
         let Ok((form, names)) = Self::parse_tokens(tokens) else { return Ok(None); };
