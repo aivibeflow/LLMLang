@@ -24,14 +24,16 @@ def root_block(tokens, name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
+    parser.add_argument("--session", choices=("ExecSpec", "ASpec"), default="ExecSpec")
     args = parser.parse_args()
     checkout = args.checkout.resolve(strict=True)
     head = subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip()
     assert head == REVISION
-    scope = json.loads((HERE / "evidence.json").read_bytes())["declared_session_closures"]["ExecSpec"]
+    scope = json.loads((HERE / "evidence.json").read_bytes())["declared_session_closures"][args.session]
     declarations = json.loads((RT / "SEL4-X64-PROOF-INPUT-READY-01/evidence.json").read_bytes())["declared_sessions"]
     scanner = runpy.run_path(str(RT / "X64-PROOF-ADMISSION-CENSUS-01/check.py"))
-    assert set(scope["local"]) == EXPECTED
+    expected = EXPECTED | ({"ASpec"} if args.session == "ASpec" else set())
+    assert set(scope["local"]) == expected
     result = {}
     for name in scope["local"]:
         file = declarations["local"][name]["source"]

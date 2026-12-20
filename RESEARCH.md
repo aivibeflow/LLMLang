@@ -4392,6 +4392,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 proof-only ExecSpec document retry](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md)
   - [RT-38 exact hosted X64 ExecSpec retry succeeded](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
   - [RT-38 exact X64 ASpec cold-input qualification](research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md)
+  - [RT-38 optional cold X64 ASpec one-shot](research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)

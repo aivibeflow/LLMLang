@@ -88,7 +88,7 @@ def workflow_checks():
     host = (HERE / "run-hosted.sh").read_text()
     assert "--network none" in host and "--pull=never" in host and "--memory=12g" in host
     assert "options -b -g" in proof and "-o skip_proofs=false -o quick_and_dirty=false" in proof
-    assert " -d . ExecSpec " in proof
+    assert 'readonly target=${1:-ExecSpec}' in proof and ' -d . "$target" ' in proof
     assert "memory.peak" in proof and "proof-disk-samples.tsv" in host
 
 

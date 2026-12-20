@@ -3,6 +3,12 @@ set -euo pipefail
 
 study=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 bundle=${1:?expected new disposable bundle directory}
+target=${2:-ExecSpec}
+case $target in
+    ExecSpec) preparer="$study/prepare.py" ;;
+    ASpec) preparer="$study/../X64-ASPEC-HOSTED-01/prepare.py" ;;
+    *) echo 'unsupported upstream session' >&2; exit 1 ;;
+esac
 mkdir -p -- "$bundle/evidence"
 [[ ! -e $bundle/sources ]]
 mkdir -- "$bundle/sources"
@@ -18,8 +24,8 @@ checkout() {
 prepare() {
     checkout l4v 12c300e75bb0ca0c82f76496fafacd7e614c0aba
     checkout seL4 62e345c240a15671484530b4e6e069ce266c28d7
-    python3 -B "$study/option-audit.py" "$bundle/sources/l4v" > "$bundle/evidence/root-options.json"
-    python3 -B "$study/prepare.py" "$bundle/sources" "$bundle/evidence/prepared"
+    python3 -B "$study/option-audit.py" "$bundle/sources/l4v" --session "$target" > "$bundle/evidence/root-options.json"
+    python3 -B "$preparer" "$bundle/sources" "$bundle/evidence/prepared"
 }
 
 prepare 2>&1 | tee "$bundle/evidence/preparation-host.log"

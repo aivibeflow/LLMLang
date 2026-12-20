@@ -1,0 +1,107 @@
+# RT-38 optional cold X64 ASpec one-shot
+
+**Study** `X64-ASPEC-HOSTED-01` · `x64-m0-upstream-refinement/c3` open
+**Protocol** [scope, resource budgets and falsifiers](protocol.md) frozen at `5146729427df01f7622b48e8512e006a2299452c`
+**Prerequisites** [paired exact ASpec input runs](../X64-ASPEC-COLD-INPUT-01/REPORT.md) ·
+[qualified cold ExecSpec build](../X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md)
+**Local checks** [workflow and input controls](local-validation.json) · [eight selected ROOT declarations](local-root-options.json)
+
+## What the one-shot qualifies
+
+The direct upstream X64 `ASpec` session has Word_Lib as its
+heap parent and imports ExecSpec, Lib and HOL-Library. The successful
+cold ExecSpec run now supplies measured guidance for the same runner,
+image and parent heap path. The ASpec job starts with fresh l4v heaps.
+The image's system HOL heap is a pinned dependency. The proof step
+uses the unchanged release declarations for ASpec and its imports,
+so the transcript must identify the actual heap build order and
+distinguish any imported theory milestones from separately built heaps.
+
+~~~mermaid
+flowchart LR
+  Request["Separate explicit ASpec request"] --> Native["Exact ordinary ASpec-files and design-spec"]
+  Native --> Inputs["Verify generated and tracked bytes and Git metadata"]
+  Inputs --> Mount["Same absolute l4v path in read-only container"]
+  Mount --> Strict["Fresh user heaps, strict options and empty PDF variants"]
+  Strict --> ASpec["Cold ASpec and new heap receipt"]
+~~~
+
+The [optional workflow](../../../../.github/workflows/rt38-aspec-hosted.yml)
+uses the existing sealed PR mechanism and shared strict executor.
+It runs the expensive stages only when the exact same-repository PR
+#1090 head adds or modifies an ASpec request on attempt 1. The existing
+ExecSpec marker does not activate ASpec. The ExecSpec option and
+launch scripts retain their original defaults. No request marker is
+included here.
+
+## Exact generated input and run scope
+
+The native preparation calls
+`make -C spec L4V_ARCH=X64 ASpec-files design-spec` on clean exact
+release checkouts. A disposable unused `ISABELLE_OUTPUT` and
+an executable guard expose a future unexpected prover call during
+generation. Preparation uses the already published ASpec input
+inventory rather than repeating its two local production runs.
+The wrapper compares 75 exact prior design/config input paths and
+uses the previously checked Kernel_Config comment normalization for
+the remaining one. It separately verifies 14 directly named
+ROOT document files, three direct theories, and the indirect
+`gitrev.tex` metadata. Both generated version files other than
+`git-root.tex` must match the retained local exact entries.
+The tracked document/theory files are compared to their recorded
+Git identities as well as byte digests.
+
+The upstream Make target writes the real checkout location into
+`git-root.tex`. Its digest changes when the build directory changes.
+The manifest binds the raw current file and the proof container mounts
+the checkout at the same absolute path. The inner script compares
+`git-root.tex` directly with that working directory, checks the entire
+manifest again, and keeps the input mount read-only. This preserves
+the actual metadata ABI even though the PDF variant list is empty.
+The ASpec ROOT option audit covers its eight local declarations.
+The runtime also checks the four pinned Isabelle ROOT files and
+both false proof options, supplies both values explicitly, and
+checks that the presentation variant list is empty. Success requires
+a completed `ASpec`, a 100% theory progress line for `ASpec.Syscall_A`,
+and a reported SHA-256 of the resulting fresh ASpec heap.
+
+The job uses one standard `ubuntu-24.04` runner, with the same 12 GiB
+container memory maximum, two logical CPUs, one Isabelle worker,
+8 GiB free-space prerequisite, 90-minute proof timer and
+115-minute workflow deadline as ExecSpec. The earlier cold ExecSpec
+measurement was 11,016,855,552 bytes of cgroup peak memory
+(10.26 GiB) and 500 seconds in the container. That is a useful
+reference below the selected cap, while ASpec's real peak and
+runtime remain unmeasured. The job uploads the preparation and proof
+logs, per-run input hashes and preparation metrics, actual session
+logs and cgroup/time/disk samples. The prover has no network and
+cannot pull another image.
+
+## Validation and activation
+
+Both hash seeds reproduced the local shape and input controls.
+One control rejects a changed generated Git revision, another a
+missing X64 architecture document, and a third an altered generated
+API digest. The request tests exercise both workflow families
+independently, plus staleness, incorrect head, malformed family and
+symlink handling. The underlying local ASpec input study completed
+both ordinary generator runs. No new hosted ASpec computation has
+been started by this change.
+
+~~~sh
+study=research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01
+python3 -B "$study/validate.py" | cmp - "$study/local-validation.json"
+~~~
+
+A separate authorized commit may request the actual run by adding or
+changing `pr-1090.request` in this directory to the single ASCII
+line below, terminated by LF.
+
+~~~text
+X64-ASPEC-HOSTED-01 REQUEST 001
+~~~
+
+A successful build would check the exact upstream ASpec session
+for this selected release profile. Theorem-object oracle and axiom
+inspection and the complete Refine/CRefine replay remain separate
+obligations for c3.

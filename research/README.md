@@ -138,6 +138,8 @@ The [ordinary stdout delivery comparison](research-management/planning-and-synth
 
 The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. Strict ASpec proof execution remains open.
 
+The [cold ASpec one-shot](runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md) prepares a reproducible guarded hosted proof execution after the exact input qualification.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

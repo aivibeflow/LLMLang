@@ -4,8 +4,14 @@ export LC_ALL=C.UTF-8
 export L4V_ARCH=X64
 
 readonly isabelle=/home/isabelle/Isabelle/bin/isabelle
+readonly target=${1:-ExecSpec}
+readonly checkout=${2:-/l4v}
+case $target in
+    ExecSpec|ASpec) ;;
+    *) echo 'unsupported upstream session' >&2; exit 1 ;;
+esac
 export USER_HOME
-USER_HOME=$(mktemp -d /tmp/llmlang-execspec.XXXXXXXX)
+USER_HOME=$(mktemp -d "/tmp/llmlang-${target,,}.XXXXXXXX")
 export HOME=$USER_HOME
 finish() {
     local status=$?
@@ -44,16 +50,22 @@ printf 'effective_document_variants=<%s>\n' "$variants"
 [[ -z $variants ]]
 (cd /home/isabelle/Isabelle && sha256sum --check --strict /isabelle-root-sources.sha256)
 
-cd /l4v
+cd "$checkout"
+if [[ $target == ASpec ]]; then
+    cmp -s spec/abstract/document/git-root.tex <(printf '%s' "$PWD")
+fi
 sha256sum --check --strict /proof-inputs.sha256
 "$isabelle" build -b -v -j 1 -o threads=1 -o document=false -o "$presentation_option" -o system_heaps=false \
-    -o skip_proofs=false -o quick_and_dirty=false -d . ExecSpec 2>&1 | tee "$USER_HOME/build.log"
-grep -Fq 'Finished ExecSpec (' "$USER_HOME/build.log"
+    -o skip_proofs=false -o quick_and_dirty=false -d . "$target" 2>&1 | tee "$USER_HOME/build.log"
+grep -Fq "Finished $target (" "$USER_HOME/build.log"
+if [[ $target == ASpec ]]; then
+    grep -Eq '^ASpec: theory ASpec.Syscall_A 100% ' "$USER_HOME/build.log"
+fi
 if grep -Eq '^Preparing [^/]+/(document|manual) |Running lualatex' "$USER_HOME/build.log"; then
     echo 'An unexpected PDF phase ran during the proof-only qualification' >&2
     exit 1
 fi
-find "$user_heaps" -type f -name ExecSpec -print -quit | grep -q .
+find "$user_heaps" -type f -name "$target" -print -quit | grep -q .
 du -sb "$user_heaps"
-find "$user_heaps" -type f -name ExecSpec -exec sha256sum {} \;
-echo 'selected_execspec_exit=0'
+find "$user_heaps" -type f -name "$target" -exec sha256sum {} \;
+printf 'selected_%s_exit=0\n' "${target,,}"

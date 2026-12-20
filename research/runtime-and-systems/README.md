@@ -4,6 +4,7 @@
 
 - [PC99 PAT initialization](RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) independently checks an exact source-to-linked control register transformation and its feature-absent branch.
 - [PC99 boot control registers](RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) checks CR0.WP and CPUID-gated CR4 updates on exact loaded instructions and positive and absent feature profiles.
+- [Cold ASpec one-shot](RT-38/X64-ASPEC-HOSTED-01/REPORT.md) prepares actual hosted execution from the exact release inputs, with retained resource and proof receipts.
 - [ASpec input qualification](RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact tracked and generated inputs from two clean source pairs and records the path-sensitive presentation file.
 - [Qualified cold X64 ExecSpec](RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) validates strict Word_Lib and ExecSpec outcomes on exact release inputs and records the fresh heap digest.
 - [First hosted ExecSpec receipt](RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, Word_Lib progress and the document-tool failure.

@@ -5,6 +5,13 @@ study=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 source_root=$(realpath -- "${1:?expected prepared sibling checkout directory}")
 input_receipt=$(realpath -- "${2:?expected output directory from prepare.py}")
 run_receipt=${3:?expected output directory for the new run}
+target=${4:-ExecSpec}
+case $target in
+    ExecSpec) checkout_mount=/l4v ;;
+    ASpec) checkout_mount="$source_root/l4v" ;;
+    *) echo 'unsupported upstream session' >&2; exit 1 ;;
+esac
+proof_log="$run_receipt/${target,,}.log"
 mkdir -p -- "$run_receipt"
 
 readonly manifest=sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc
@@ -75,11 +82,11 @@ run() {
     local status=0
     timeout --kill-after=45s 90m docker run --rm --pull=never --platform linux/amd64 --network none \
         --memory=12g --cpus=2 --cap-drop ALL --security-opt no-new-privileges --user isabelle \
-        --mount "type=bind,src=$source_root/l4v,dst=/l4v,readonly" \
+        --mount "type=bind,src=$source_root/l4v,dst=$checkout_mount,readonly" \
         --mount "type=bind,src=$input_receipt/proof-inputs.sha256,dst=/proof-inputs.sha256,readonly" \
         --mount "type=bind,src=$study/HOSTED-DOCUMENT-RETRY-01/isabelle-root-sources.sha256,dst=/isabelle-root-sources.sha256,readonly" \
         --mount "type=bind,src=$study/session.sh,dst=/execspec-session.sh,readonly" \
-        --entrypoint /bin/bash "$image" /execspec-session.sh 2>&1 | tee "$run_receipt/execspec.log" || status=$?
+        --entrypoint /bin/bash "$image" /execspec-session.sh "$target" "$checkout_mount" 2>&1 | tee "$proof_log" || status=$?
     printf 'proof_finished_utc=%s
 selected_container_exit=%s
 ' "$(date --utc --iso-8601=seconds)" "$status"
