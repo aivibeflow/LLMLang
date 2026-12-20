@@ -1,4 +1,5 @@
 //! Check the archived opcode rules against the exact typed validator.
+pub mod branch_open;
 pub mod loop_open;
 
 use super::super::{stride_outcome::false_return, Place};
@@ -622,15 +623,15 @@ struct PrefixPositions {
 pub fn checked_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
     checked_calls(body)?;
     check_dispatch(body, BODY_HASH, PrefixPositions { header: 4, offset: 1, opcode: 4 })
-        .map(|(dispatch, _)| dispatch)
+        .map(|(dispatch, _, _)| dispatch)
 }
 
 /// Replay the archived rule table on the exact ordinary comparison body's typed paths.
 pub fn checked_ordinary_dispatch(body: &ScalarBody) -> Result<DispatchFact> {
-    checked_ordinary(body).map(|(dispatch, _)| dispatch)
+    checked_ordinary(body).map(|(dispatch, _, _)| dispatch)
 }
 
-fn checked_ordinary(body: &ScalarBody) -> Result<(DispatchFact, loop_open::LoopOpen)> {
+fn checked_ordinary(body: &ScalarBody) -> Result<(DispatchFact, loop_open::LoopOpen, branch_open::BranchOpen)> {
     let expected = super::ORDINARY_BODY_HASH;
     if body.body_hash()? != expected {
         return Err(invalid("ordinary validator dispatch requires its exact typed body"));
@@ -642,7 +643,7 @@ fn check_dispatch(
     body: &ScalarBody,
     body_hash: &'static str,
     positions: PrefixPositions,
-) -> Result<(DispatchFact, loop_open::LoopOpen)> {
+) -> Result<(DispatchFact, loop_open::LoopOpen, branch_open::BranchOpen)> {
     let error = || invalid("frame validator header, opcode dispatch, or closing result differs");
     let header = body.statements.get(positions.header..).and_then(check_header).ok_or_else(error)?;
     let (outer, records, measure) = body
@@ -780,6 +781,25 @@ fn check_dispatch(
         kinds: state.kinds,
         mutable: state.mutable,
     };
+    let branch_path = arms.iter().find(|arm| arm.opcodes == "b").ok_or_else(error)?.path.clone();
+    let branch_open = branch_open::BranchOpen {
+        path: branch_path,
+        opcode: record.opcode,
+        selected,
+        guards: header.guards,
+        left_kind: record.left,
+        trailing: record.trailing,
+        target: record.second,
+        index: state.index,
+        count: state.count,
+        start: state.start,
+        end: state.end,
+        closer: state.closer,
+        saw_exit: state.saw_exit,
+        chosen,
+        kinds: state.kinds,
+        mutable: state.mutable,
+    };
     Ok((DispatchFact {
         status: "CHECKED_TYPED_DISPATCH",
         body_hash,
@@ -789,5 +809,5 @@ fn check_dispatch(
         final_return: format!("/body/statements/{}", body.statements.len() - 1),
         arms,
         scope: "conditional on the exact frame provider results, checked numeric and memory bounds, and block-state invariants; native admission and execution correspondence are separate",
-    }, loop_open))
+    }, loop_open, branch_open))
 }

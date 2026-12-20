@@ -5,6 +5,7 @@
 
 pub mod extent;
 pub mod header;
+pub mod header_bounds;
 
 use super::super::{
     BodyType, BorrowRole, Comparison, ConversionMode, DirectCall, DirectCallSignature,

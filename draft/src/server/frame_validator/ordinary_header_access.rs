@@ -11,7 +11,11 @@ use crate::{
 use llmlang_spg::canonical_ast::{
     frame_validator::{
         memory::{Access, AccessKind, Extent, Index},
-        vir_prefix::{header::{project_header, LAYOUT}, project_capacity, CapacityOperand, CAPACITY_END},
+        vir_prefix::{
+            header::{project_header, LAYOUT},
+            header_bounds::{self, HeaderBoundsVc},
+            project_capacity, CapacityOperand, CAPACITY_END,
+        },
     },
     DirectCall, DirectCallSignature, Expression as E, ScalarBody,
     ScalarType::{Usize, I32},
@@ -29,6 +33,7 @@ struct Header {
     upper: i32,
     layout: usize,
     reads: Vec<Access>,
+    bounds: HeaderBoundsVc,
 }
 
 fn i32_literal(value: i32) -> E {
@@ -40,6 +45,7 @@ fn i32_literal(value: i32) -> E {
 
 fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
     let projected = project_header(body).map_err(validation)?;
+    let bounds = header_bounds::generate(&projected).map_err(validation)?;
     let capacity = projected.capacity;
     let [minimum, maximum] = &capacity.calls;
     let ([CapacityOperand::LiteralI32 { value: lower }, _],
@@ -62,6 +68,7 @@ fn inspect(body: &ScalarBody, sites: &[DirectCall; 5]) -> Result<Header> {
         upper: *upper,
         layout: LAYOUT,
         reads: projected.reads.into_iter().map(|read| read.access).collect(),
+        bounds,
     })
 }
 
@@ -362,6 +369,17 @@ pub(super) fn check_controls<'a>(
         ));
     }
     let evidence = replay(&header, capacity)?;
+    let minimum = u64::try_from(header.lower).map_err(validation)?;
+    let checked = header_bounds::check(body, &header.bounds, minimum).map_err(validation)?;
+    let expected = evidence["per_site"].as_array()
+        .ok_or_else(|| validation("missing independent ordinary header bound observations"))?;
+    if checked.len() != expected.len()
+        || !checked.iter().zip(expected).all(|(slack, site)|
+            site["minimum_extent_minus_index"].as_u64() == Some(*slack))
+    {
+        return Err(validation("typed ordinary header bounds differ from the independent oracle"));
+    }
+    header_bounds::check_mutations(body, &header.bounds, minimum).map_err(validation)?;
     mutation_controls(body, sites, &header, capacity);
     let query = hash(&(
         "llmlang-ordinary-validator-header-reads/v1",
@@ -382,6 +400,19 @@ pub(super) fn check_controls<'a>(
         evidence,
     ))?;
     println!("Exact ordinary validator header access bounds {query}; 11 reads, 1276 lengths each");
+    let typed_query = hash(&(
+        header_bounds::RULE,
+        header_bounds::PREMISE,
+        native::LINUX_X86_64,
+        &package.manifest.language_version,
+        &package.manifest.language_component_registry_digest,
+        &body_hash,
+        &length.query,
+        &query,
+        &header.bounds,
+        &checked,
+    ))?;
+    println!("Exact ordinary validator typed header bounds {typed_query}");
     let query = compose(
         &body_hash, &header, length, &query, capacity, &sites[0], package,
     )?;

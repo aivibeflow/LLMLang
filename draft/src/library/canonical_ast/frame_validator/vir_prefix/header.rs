@@ -30,14 +30,14 @@ pub struct HeaderPrefix {
     pub layout: LayoutDecision,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Branch {
     /// A predicate that must evaluate to this value before the read executes.
     pub condition: String,
     pub value: bool,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct HeaderRead {
     pub access: Access,
     pub source_binding: u32,

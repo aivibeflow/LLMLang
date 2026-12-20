@@ -3712,6 +3712,21 @@ two entry parameters of different lengths and reject a substituted
 loan, a changed width or target, mismatching signature, exclusive
 loan, reused destination or a suffix. This term preserves the
 existing conditional obligation encoding.
+
+The [typed header bounds](draft/src/library/canonical_ast/frame_validator/vir_prefix/header_bounds.rs)
+retain all eleven reads in source order. Each obligation keeps the
+input binding, exact index, branch polarity and selected capacity
+references. After the checked length conversion, both surviving
+capacity guards justify the minimum under their exact provider
+relation for the same slice. The checker proves
+strict in-bounds access at the minimum extent. The existing interval
+oracle independently confirms each minimum extent minus index.
+The checker rejects omitted, duplicated and reordered reads, an erased
+short-circuit predecessor, changed guard polarity, a different provider
+contract and a read rebound to another binding. The ordinary Linux
+comparison binds these inputs and checked bounds in query
+`636f3c36e92467170b493ed87d66eb848c1088687fb135dd7fe8a8a5e863c9ac`.
+
 The [call inventory](draft/src/server/frame_validator/ordinary_call_inventory.rs)
 walks the reopened canonical AST and checks all five paths and pins
 before the authoring refusal reports them. The isolated receipt then
@@ -3756,6 +3771,15 @@ controls cover both supported endpoints, six declined guards, a
 changed effect and a count bound of 257. The linked Linux comparison
 binds this conditional step in query
 `5bb5a8aa92d787a43fc299b76b7e7889f56e9c283e437ead5a5057195099d2b4`.
+The [branch-open comparison](draft/src/library/canonical_ast/frame_validator/dispatch/branch_open.rs)
+checks the neighboring `b` arm under its own exact guard. The new
+block starts at the next record and closes with `r`. The transition
+preserves `saw_exit` and every cell other than the current kind slot
+written by the outer body. The typed evaluator exercises successful
+opens at counts 4 and 256 and seven declined guards. The replay
+rejects a changed closer write and a count bound of 257. Its
+conditional query is
+`3b57d98e38d178ab6439ea95b0dc226353671cfa086592ca0ec7d3333108061c`.
 Ordinary whole-body admission still requires complete VIR and VCG
 correspondence over the remaining transitions.
 

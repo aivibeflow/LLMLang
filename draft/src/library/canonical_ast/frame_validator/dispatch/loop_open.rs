@@ -40,32 +40,13 @@ pub struct CheckedLoopOpen {
 /// the selected count bound, and a true dispatch guard.
 pub fn check(body: &ScalarBody, count_max: u64) -> Result<CheckedLoopOpen> {
     let reject = || invalid("ordinary loop-open transition has different premises");
-    if count_max != 256 {
-        return Err(reject());
-    }
-    let (dispatch, arm) = checked_ordinary(body)?;
+    let (dispatch, arm, _) = checked_ordinary(body)?;
     let state = checked_ordinary_state(body)?;
     if state.body_hash != dispatch.body_hash || arm.path != state.paths.loop_open {
         return Err(reject());
     }
 
-    // A true w guard implies i+2 < target < count. Check the endpoints
-    // of every resulting nonempty target interval. The postcondition
-    // is monotone in target and the checked increment is at most 256.
-    for count in 1..=count_max {
-        for index in 0..count {
-            let next = index.checked_add(1).ok_or_else(reject)?;
-            let target_min = next.checked_add(2).ok_or_else(reject)?;
-            let target_max = count - 1;
-            if target_min <= target_max
-                && [target_min, target_max].into_iter().any(|target| {
-                    !(index < next && next < target && target < count && index < count_max)
-                })
-            {
-                return Err(reject());
-            }
-        }
-    }
+    check_open_targets(count_max, 2)?;
     // The memo was computed before dispatch using end=0 and i+1>0,
     // so the closing branch is skipped on this continuing edge.
     Ok(CheckedLoopOpen {
@@ -77,4 +58,30 @@ pub fn check(body: &ScalarBody, count_max: u64) -> Result<CheckedLoopOpen> {
         count_max,
         postcondition: "index'=start'=index+1; end'=target; closer'=e; saw_exit'=false; kinds'[index]=0; other kinds and mutable cells unchanged",
     })
+}
+
+/// Check both extrema of every feasible target interval after a strict opener guard.
+pub(super) fn check_open_targets(count_max: u64, minimum_after_next: u64) -> Result<()> {
+    let reject = || invalid("ordinary opener has a different count premise or target bound");
+    if count_max != 256 {
+        return Err(reject());
+    }
+    // Check the endpoints when the arm guard allows a target below count.
+    // of every resulting nonempty target interval. The postcondition
+    // is monotone in target and the checked increment is at most 256.
+    for count in 1..=count_max {
+        for index in 0..count {
+            let next = index.checked_add(1).ok_or_else(reject)?;
+            let target_min = next.checked_add(minimum_after_next).ok_or_else(reject)?;
+            let target_max = count - 1;
+            if target_min <= target_max
+                && [target_min, target_max].into_iter().any(|target| {
+                    !(index < next && next < target && target < count && index < count_max)
+                })
+            {
+                return Err(reject());
+            }
+        }
+    }
+    Ok(())
 }

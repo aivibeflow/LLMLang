@@ -10,7 +10,7 @@ use crate::{
 };
 use llmlang_spg::canonical_ast::{
     frame_validator::{
-        dispatch::{checked_dispatch, checked_ordinary_dispatch, loop_open},
+        dispatch::{branch_open, checked_dispatch, checked_ordinary_dispatch, loop_open},
         memory::{checked_accesses, checked_ordinary_accesses, Access, AccessKind, Extent, Index},
         state::{checked_ordinary_state, checked_state, project_loop_state, LoopState},
     },
@@ -357,6 +357,22 @@ pub(super) fn check_controls(
         &opened,
     ))?;
     println!("Exact ordinary validator loop-open transition {opening_query}");
+    let branch = branch_open::check(ordinary, prefix.max_count).map_err(validation)?;
+    if branch.body_hash != body_hash
+        || format!("{}/place", branch.record_write) != paths.structure.record_write
+        || branch.outer_increment != paths.structure.record.step
+    {
+        return Err(validation("ordinary branch-open successor differs from checked state paths"));
+    }
+    check_branch_open_controls(ordinary, &branch)?;
+    let branch_query = hash(&(
+        "llmlang-ordinary-validator-branch-open-transition/v1",
+        native::LINUX_X86_64,
+        &prefix.query_hash,
+        &state_query,
+        &branch,
+    ))?;
+    println!("Exact ordinary validator branch-open transition {branch_query}");
     let dispatch = check_dispatch_controls(original, ordinary, &state_query)?;
     Ok(CheckedRecordQueries {
         bounds: query,
@@ -414,25 +430,10 @@ fn check_loop_open_controls(body: &ScalarBody, checked: &loop_open::CheckedLoopO
     use std::collections::BTreeMap;
 
     let wire = json!({"body": body});
-    let statement = |path: &str| -> Result<S> {
-        let node = wire.pointer(path).ok_or_else(|| validation("missing loop-open statement"))?;
-        Ok(serde_json::from_value(node.clone())?)
-    };
     let arm = &checked.arm;
-    let source = statement(&arm.path)?;
-    let (record, store) = checked.record_write.rsplit_once('/')
-        .ok_or_else(|| validation("missing loop-open store position"))?;
-    let store = store.parse::<usize>().map_err(validation)?;
-    let closing = store.checked_sub(2)
-        .ok_or_else(|| validation("missing closing steps before loop-open store"))?;
-    let suffix = [
-        statement(&checked.closing_memo)?,
-        source.clone(),
-        statement(&format!("{record}/{closing}"))?,
-        statement(&format!("{record}/{}", closing + 1))?,
-        statement(&checked.record_write)?,
-        statement(&checked.outer_increment)?,
-    ];
+    let (source, suffix) = opening_statements(
+        &wire, &arm.path, &checked.closing_memo, &checked.record_write, &checked.outer_increment,
+    )?;
     for (index, target, count, selected, loops, unary, end, accepted) in [
         (0, 3, 4, false, true, true, 0, true),
         (252, 255, 256, false, true, true, 0, true),
@@ -496,5 +497,111 @@ fn check_loop_open_controls(body: &ScalarBody, checked: &loop_open::CheckedLoopO
         json!({"kind": "bool", "value": true});
     let changed: ScalarBody = serde_json::from_value(changed["body"].take())?;
     assert!(loop_open::check(&changed, checked.count_max).is_err());
+    Ok(())
+}
+
+
+fn opening_statements(
+    wire: &serde_json::Value,
+    path: &str,
+    closing_memo: &str,
+    record_write: &str,
+    outer_increment: &str,
+) -> Result<(S, [S; 6])> {
+    let statement = |path: &str| -> Result<S> {
+        let node = wire.pointer(path).ok_or_else(|| validation("missing loop-open statement"))?;
+        Ok(serde_json::from_value(node.clone())?)
+    };
+    let source = statement(path)?;
+    let (record, store) = record_write.rsplit_once('/')
+        .ok_or_else(|| validation("missing loop-open store position"))?;
+    let store = store.parse::<usize>().map_err(validation)?;
+    let closing = store.checked_sub(2)
+        .ok_or_else(|| validation("missing closing steps before loop-open store"))?;
+    let suffix = [
+        statement(closing_memo)?,
+        source.clone(),
+        statement(&format!("{record}/{closing}"))?,
+        statement(&format!("{record}/{}", closing + 1))?,
+        statement(record_write)?,
+        statement(outer_increment)?,
+    ];
+    Ok((source, suffix))
+}
+
+fn check_branch_open_controls(body: &ScalarBody, checked: &branch_open::CheckedBranchOpen) -> Result<()> {
+    use crate::scalar_source::canonical_ast_tests::run;
+    use std::collections::BTreeMap;
+
+    let wire = json!({"body": body});
+    let arm = &checked.arm;
+    let (source, suffix) = opening_statements(
+        &wire, &arm.path, &checked.closing_memo, &checked.record_write, &checked.outer_increment,
+    )?;
+    for (index, target, count, selected, guards, left, trailing, end, saw_exit, accepted) in [
+        (1, 3, 4, false, true, b'b', true, 0, false, true),
+        (253, 255, 256, false, true, b'b', true, 0, true, true),
+        (1, 2, 4, false, true, b'b', true, 0, false, false),
+        (1, 4, 4, false, true, b'b', true, 0, false, false),
+        (1, 3, 4, true, true, b'b', true, 0, true, false),
+        (1, 3, 4, false, false, b'b', true, 0, true, false),
+        (1, 3, 4, false, true, b'i', true, 0, true, false),
+        (1, 3, 4, false, true, b'b', false, 0, false, false),
+        (1, 3, 4, false, true, b'b', true, 3, true, false),
+    ] {
+        let before = BTreeMap::from([
+            (arm.opcode, json!(b'b')),
+            (arm.selected, json!(selected)),
+            (arm.guards, json!(guards)),
+            (arm.left_kind, json!(left)),
+            (arm.trailing, json!(trailing)),
+            (arm.index, json!(index)),
+            (arm.target, json!(target)),
+            (arm.count, json!(count)),
+            (arm.start, json!(0)),
+            (arm.end, json!(end)),
+            (arm.closer, json!(0)),
+            (arm.saw_exit, json!(saw_exit)),
+            (arm.chosen, json!(17)),
+        ]);
+        let mut expected = before.clone();
+        if accepted {
+            expected.extend([
+                (arm.start, json!(index + 1)),
+                (arm.end, json!(target)),
+                (arm.closer, json!(b'r')),
+                (arm.chosen, json!(0)),
+                (arm.selected, json!(true)),
+            ]);
+        }
+        let (result, observed) = run(std::slice::from_ref(&source), before.clone());
+        assert!(result.is_none());
+        assert_eq!(observed, expected);
+        if accepted {
+            let mut cells = vec![json!(b'i'); 256];
+            cells[0] = json!(b'b');
+            let mut start = before;
+            start.insert(arm.kinds, json!(cells));
+            let mutable = json!((0..256).map(|id| id % 2 == 0).collect::<Vec<_>>());
+            start.insert(arm.mutable, mutable.clone());
+            let (result, observed) = run(&suffix, start);
+            assert!(result.is_none());
+            assert_eq!(observed[&arm.index], json!(index + 1));
+            assert_eq!(observed[&arm.start], json!(index + 1));
+            assert_eq!(observed[&arm.end], json!(target));
+            assert_eq!(observed[&arm.closer], json!(b'r'));
+            assert_eq!(observed[&arm.saw_exit], json!(saw_exit));
+            cells[index as usize] = json!(0);
+            assert_eq!(observed[&arm.kinds], json!(cells));
+            assert_eq!(observed[&arm.mutable], mutable);
+        }
+    }
+    assert!(branch_open::check(body, 257).is_err());
+    let mut changed = wire;
+    *changed.pointer_mut(&format!("{}/then_branch/2/value", arm.path))
+        .ok_or_else(|| validation("missing branch-open closer write"))? =
+        json!({"kind": "integer", "ty": "u8", "value": "101"});
+    let changed: ScalarBody = serde_json::from_value(changed["body"].take())?;
+    assert!(branch_open::check(&changed, checked.count_max).is_err());
     Ok(())
 }

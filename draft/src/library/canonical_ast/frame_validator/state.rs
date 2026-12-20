@@ -14,7 +14,7 @@ pub(super) struct Paths {
     initialization: Vec<String>,
     pub(super) closing_memo: String,
     closer_guard: String,
-    branch_open: String,
+    pub(super) branch_open: String,
     pub(super) loop_open: String,
     clear_loop: String,
     reset_end: String,
