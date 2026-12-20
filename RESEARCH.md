@@ -3786,6 +3786,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 semantic review of the final strong-cue cohort](research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md)
   - [RT-00 historical run attribution for the link audit and QF_LIA profile](research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md)
   - [RT-00 exact destinations missing from the OCI and Alive2 copies](research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md)
+  - [RT-00 external citation backlog at the integrated research checkpoint](research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3901,6 +3902,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-030 majority and agreement for three exact voters](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md)
   - [POB-037 — Prepared and atomically published state after process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md)
   - [POB-038 — The inert generation guard and its returned value](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-038-INERT-GENERATION.md)
+  - [POB-040 — Measured logical work and ordinary bounded proof projections](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-LOGICAL-WORK.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -3995,6 +3997,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 source correspondence and archival verification boundaries](research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md)
   - [RT-07 source premises of an Alethe state-construction certificate](research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md)
   - [RT-07 — Source binding of an ordinary iterator-zip certificate](research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md)
+  - [RT-07 — Provenance of the pinned Logos verdict's native axioms](research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4220,6 +4223,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 shared-slot atomic handoff on AArch64 Linux](research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md)
   - [RT-13 shared-slot atomic handoff on RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md)
   - [RT-13 cooperative cancellation and fallible cleanup on native and hosted Wasm](research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md)
+  - [RT-13 — Floating-point environment scope across hosted Linux targets](research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4422,6 +4426,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-19 — Recover persistent Toolchain packages and workspaces through MCP](research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md)
   - [RT-19 — Paired native timings for JSON and SQLite workspace recovery](research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md)
   - [RT-19 — Recover an authorized edit after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md)
+  - [RT-19 tracked package synchronization cost](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
@@ -4432,6 +4437,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-20 — Planned action coverage at the Git publication boundary](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md)
   - [RT-20 — Exact native caller split across a runtime guard](research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md)
   - [RT-20 — Migrate an exact caller with a projected state update](research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md)
+  - [RT-20 — Migrate a bound receiver after a provider starts blocking](research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.

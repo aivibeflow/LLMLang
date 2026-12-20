@@ -43,7 +43,8 @@
         "r35": "research/research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md",
         "r36": "research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md",
         "r37": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md",
-        "r38": "research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md"
+        "r38": "research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md",
+        "r39": "research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md"
       },
       "criteria": [
         {
@@ -100,7 +101,8 @@
             "r34",
             "r35",
             "r37",
-            "r38"
+            "r38",
+            "r39"
           ]
         }
       ]

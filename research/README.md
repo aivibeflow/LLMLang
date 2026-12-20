@@ -27,6 +27,7 @@ The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-CO
 The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
 
 The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) maps source blocks and observed public acquisition status across 1,249 research documents. Exact retrieval, link presence and verification of the cited claim are separate evidence.
+[External citation backlog](research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md) binds 59 new targets to affected text, records four transport failures and checks references to five historical source replacements.
 
 The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) records the current decision baseline for this research snapshot and separates adopted rules from outstanding validation.
 

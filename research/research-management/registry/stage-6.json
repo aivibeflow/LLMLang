@@ -73,7 +73,8 @@
         "r8": "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md",
         "r9": "research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md",
         "r10": "research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md",
-        "r11": "research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md"
+        "r11": "research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md",
+        "r12": "research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md"
       },
       "criteria": [
         {
@@ -98,7 +99,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]

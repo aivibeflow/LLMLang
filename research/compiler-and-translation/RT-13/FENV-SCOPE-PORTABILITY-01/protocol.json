@@ -1,0 +1,57 @@
+{
+  "id": "RT13-FENV-SCOPE-PORTABILITY-01",
+  "criterion": "backend-effect-portability/c2",
+  "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "decisions": [
+    "ADR-016",
+    "ADR-043",
+    "ADR-044",
+    "ADR-076"
+  ],
+  "question": "Does a real strict binary64 operation enclosed by save, clear and restore/merge of fenv report the same inner rounding, sticky exceptions and restored outer scope across three hosted Linux ABIs?",
+  "profiles": [
+    "ordinary native x86-64",
+    "AArch64 Linux-user QEMU with exact glibc",
+    "RV64GC Linux-user QEMU with exact glibc"
+  ],
+  "optimization": [
+    "O0",
+    "O2"
+  ],
+  "cases": {
+    "outer_rounding": [
+      "nearest",
+      "upward",
+      "downward",
+      "toward_zero"
+    ],
+    "inner_rounding": [
+      "nearest",
+      "upward",
+      "downward",
+      "toward_zero"
+    ],
+    "outer_seed": [
+      "clear",
+      "FE_DIVBYZERO"
+    ],
+    "operation_sign": [
+      "positive",
+      "negative"
+    ],
+    "restore": [
+      "discard_inner_with_fesetenv",
+      "merge_inner_with_feupdateenv",
+      "round_only_control"
+    ]
+  },
+  "tests": [
+    "Use exact binary64 bit patterns for +/-1 and +/-2^-53. Independently derive halfway rounded values and exact observable exception bits. Record saved-mode, inner-mode, result, restored mode and after-scope sentinel arithmetic.",
+    "The normal restore modes preserve the outer mode and either discard or merge inner inexact. The round-only control preserves scalar results while misreporting the scope's sticky flags.",
+    "Check the exact compiler emitted strict dynamic operation, linked actual machine adder, interpreter/libc/libm choices, and raw numeric observations. Preserve supported failure explicitly if a selected platform has no callable profile."
+  ],
+  "falsifiers": [
+    "Wrong sign or exact bits, lost or leaked flag on a preserving route, unexpected mode change, missing pinned strict arithmetic or loaded libraries, or failure of the round-only control to distinguish full observations."
+  ],
+  "limits": "One thread, one defined binary64 addition geometry in each call, no traps, no rounding-time performance inference, no physical AArch64/RISC-V observation, no generic FEnv portability guarantee, no production LLMLang compiler change."
+}

@@ -137,7 +137,8 @@
         "r3": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
         "r4": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md",
         "r5": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md",
-        "r6": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md"
+        "r6": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md",
+        "r7": "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md"
       },
       "criteria": [
         {
@@ -171,7 +172,9 @@
           "id": "c4",
           "test": "Resolve SCW-34 verdict trust for the exact Logos rules. Complete SCW-35 through SCW-41 with adversarial fixtures, an axiom audit and a pinned proof CI run, then publish its receipts.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         }
       ]
     },

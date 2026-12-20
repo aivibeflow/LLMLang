@@ -13,6 +13,7 @@
 - [RT-20 action review at publication](RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md) checks defensive refusal and ordinary Toolchain integration limits.
 - [RT-20 guarded caller split](RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md) checks independently derived call obligations for ordinary branch-specific migration.
 - [Projected-state caller replay](RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md) observes a rejected stale enclosing write cap, a newly checked state contract and unresolved call compatibility evidence.
+- [Bound receiver effect migration replay](RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md) records an ordinary blocking-provider refusal and recovery through explicit offload with the bound expression preserved.
 
 - [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
 - [RT-24 ordinary worktree mapping boundary](RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md) distinguishes exact package reimport from reauthoring and external Git alias edits.
@@ -33,6 +34,7 @@ This direction groups related research studies without changing their RT identif
 ## Browse by topic
 
 - [RT-19 macOS recovery and publication replay](RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) checks local SQLite/Git process recovery and generation schedules.
+- [Tracked package Git synchronization comparison](RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md) measures two local Git strategies and distinguishes recoverable publication receipts after a subsequent branch move.
 - [Build, cache and bootstrap](build-and-bootstrap/README.md) · RT-11, RT-21
 - [Git, worktrees and semantic storage](git-and-storage/README.md) · RT-15, RT-22, RT-23, RT-24, RT-27
 - [Toolchain API, diagnostics and agent workflows](api-and-workflows/README.md) · RT-14, RT-17, RT-19, RT-20
