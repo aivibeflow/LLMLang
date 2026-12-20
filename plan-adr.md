@@ -4274,6 +4274,31 @@ are rejected. The query checks local safety under the selected vector
 premises. Allocation and return effects and ordinary publication
 remain separate.
 
+A guarded [source authoring probe](draft/src/server/startup_frame/renderer_source.rs)
+replays the same named body and comparison-only storage gate on the
+ordinary change-set path. After refusal, the server compares the rejected
+candidate's stdlib version and ordered vector requirements with the
+current workspace before replaying provider evidence. The shared
+primitive checker binds the clone's exact `builtin::trap` assumption.
+The append evidence still assumes successful reservation. A change set
+that changes the pin cannot receive a replay for the prior selection.
+
+```mermaid
+flowchart LR
+    Source["Exact guarded source"] --> Gate["Authoring refusal"]
+    Gate --> Match["Compare candidate and workspace pins"]
+    Match --> Checks["Check selected clone, append and clone trap"]
+    Checks --> Report["Conditional local safety and open append effect"]
+```
+
+Cold File and SQLite replays on the retained 26-row owner returned
+diagnostic `b3b3809494b3dc68904713f364ab31eaebdd6a00dab727fabee71a8fbd72248e`.
+Both reached the same 255-site safety check, exact vector bindings and
+registered trap. Changing the target or geometry guard refused the
+proposal. Changing the stdlib pin within the rejected change set refused
+provider replay. Both stores preserved the workspace and published rows
+after the refusals and daemon restart.
+
 A second cold replay retains stdlib `c7c29700…` while selecting the
 reviewed syscalls dependency `ebe46649…` in place of `553f96e3…`.
 Both vector proofs replay under the new provider inputs. The local

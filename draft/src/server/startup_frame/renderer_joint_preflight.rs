@@ -1,14 +1,11 @@
 //! Detached checked renderer lowering. The storage and publication refusal stays in force.
 
+use super::super::renderer_source;
 use super::{renderer_safety_comparison, RendererIdentity};
-use crate::{
-    changes, hash, native, obligations, primitive_contracts, publication,
-    unified_resolution::RequiredPins, unified_source, validation, Program, Result, Server,
-};
+use crate::{changes, hash, native, obligations, publication, validation, Program, Result, Server};
 use llmlang_spg::{
     canonical_ast::{AstEnvelope, BOOTSTRAP_LENGTH_CONTRACT},
     semantic_identity::SemanticFunction,
-    unified_imports::{self, ImportType},
 };
 use quote::ToTokens;
 use serde_json::{json, Value};
@@ -28,25 +25,6 @@ struct Plan {
     item: ItemFn,
     safety: Value,
     lengths: Value,
-}
-
-fn select_stdlib<'a>(server: &'a Server, owner: &Program) -> Result<&'a Program> {
-    let imports =
-        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
-    let slot = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
-        .map_err(validation)?;
-    let mut pins = RequiredPins::default();
-    pins.path.push(owner.name.clone());
-    let (_, provider) = pins.select(server, owner, slot)?.ok_or_else(|| {
-        pins.missing
-            .unwrap_or_else(|| validation("missing guarded renderer stdlib pin"))
-    })?;
-    if !provider.unified || provider.name != "stdlib" {
-        return Err(validation(
-            "guarded renderer requires the exact active unified stdlib",
-        ));
-    }
-    Ok(provider)
 }
 
 impl Plan {
@@ -101,7 +79,7 @@ impl Plan {
 
         let envelope: AstEnvelope = serde_json::from_value(function.canonical_body.clone())?;
         let requirements = [&retained.references[0], &retained.references[1]];
-        let providers = super::verified_vector_links(server, owner, retained)?;
+        let providers = super::verified_vector_links(server, owner, &retained.references)?;
         let receipts = [&providers[0].call, &providers[1].call];
         let actual_safety =
             renderer_safety_comparison::check(&envelope.body, requirements, receipts)?;
@@ -217,7 +195,7 @@ fn ordinary_output(
     owner: &Program,
     plan: &Plan,
 ) -> Result<(native::Output, Value)> {
-    let provider = select_stdlib(server, owner)?;
+    let provider = renderer_source::select_stdlib(server, owner)?;
     let [clone, append] = plan
         .providers
         .each_ref()
@@ -226,20 +204,7 @@ fn ordinary_output(
     let members = publication::verification_members(server, provider, TARGET, &roots)?;
     let closure = members.receipt();
     let dependencies = server.selected_providers(&members)?;
-    let clone_row = provider.tables["functions"]
-        .get(clone)
-        .ok_or_else(|| validation("missing active clone row"))?;
-    let trap_reference = unified_source::vector_clone_trap(clone_row)?;
-    let trap = unified_source::vector_clone_call(clone_row, &dependencies)?;
-    if members
-        .links
-        .get(&(clone.to_owned(), trap_reference.clone()))
-        != Some(&trap.callee_impl_hash)
-    {
-        return Err(validation(
-            "ordinary selected clone trap differs from its exact reference",
-        ));
-    }
+    let (_, trap) = renderer_source::selected_clone_trap(provider, &members, &dependencies, clone)?;
     let linked = server.combine_selected(provider, &dependencies)?;
     let mut bindings = server.selected_catalogs(provider, &dependencies)?;
     bindings.package_links = members.links;
@@ -276,30 +241,8 @@ fn ordinary_output(
     }
 
     // Feed the ordinary output's actual edges to the existing primitive checker.
-    let mut exact_graph_view = linked;
-    let rows = obligations::rows(&exact_graph_view, &output.calls)?;
-    obligations::replace(&mut exact_graph_view, rows);
     let trap_id = trap.callee_impl_hash.as_str();
-    let reachable = BTreeSet::from([clone, append, trap_id]);
-    let edges = BTreeMap::from([(clone, vec![trap_id])]);
-    let boundaries = primitive_contracts::resolve(&exact_graph_view, &reachable, &edges, TARGET)?;
-    let mut traps = boundaries.rows.iter().filter(|row| {
-        row["status"] == "ASSUMED"
-            && row["primitive"] == "builtin__trap"
-            && row["implementation_hash"] == trap_id
-            && row["primitive_contract"]["outcomes"] == json!([{"kind":"aborts_process"}])
-    });
-    let boundary = traps
-        .next()
-        .ok_or_else(|| validation("missing exact admitted ordinary clone trap boundary"))?;
-    if traps.next().is_some()
-        || !boundaries.missing.is_empty()
-        || plan.providers[0].proof["assumptions"] != json!([&boundary["primitive_contract_hash"]])
-    {
-        return Err(validation(
-            "ordinary clone trap differs from its active verification premise",
-        ));
-    }
+    let boundary = renderer_source::checked_clone_boundary(linked, &output.calls, &plan.providers, &trap)?;
 
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let clone_item = one_function(&file, &native::source_symbol(clone))?;

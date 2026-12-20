@@ -1,7 +1,9 @@
 //! Compare the archived renderer and check its exact active vector dependencies.
 
-#[path = "renderer_safety_comparison.rs"]
-mod renderer_safety_comparison;
+use super::{
+    renderer_safety_comparison,
+    renderer_source::{retained_references, verified_vector_links, VerifiedVectorLink},
+};
 #[path = "renderer_successful_length.rs"]
 mod renderer_successful_length;
 #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
@@ -9,13 +11,12 @@ mod renderer_successful_length;
 mod renderer_joint_preflight;
 
 use crate::{
-    bootstrap_calls, callable_source, changes, dependency_upgrade, native,
-    native_projection::PACKAGES, obligations, publication, unified_resolution::RequiredPins,
+    bootstrap_calls, callable_source, changes, dependency_upgrade, native, native_projection::PACKAGES,
     validation, Package, Program, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{
-        AstEnvelope, PackageCall, PackageCallSignature, BOOTSTRAP_LENGTH_CONTRACT,
+        AstEnvelope, PackageCall, BOOTSTRAP_LENGTH_CONTRACT,
         BOOTSTRAP_SCALAR_FRAME_RENDERER,
     },
     unified_imports::{self, ImportType},
@@ -81,16 +82,6 @@ fn archived_owner() -> Result<Program> {
 fn active_replay_source(mut syntax: Block) -> String {
     ActiveSizeSpelling.visit_block_mut(&mut syntax);
     syntax.to_token_stream().to_string()
-}
-
-fn retained_references(package: &Package) -> Result<[PackageCall; 2]> {
-    let [clone, extend] =
-        NAMES.map(|name| changes::pinned_package_requirement(package, "stdlib", name));
-    let references = [clone?, extend?];
-    for reference in &references {
-        PackageCallSignature::byte_vector(reference).map_err(validation)?;
-    }
-    Ok(references)
 }
 
 fn import_map(references: impl IntoIterator<Item = PackageCall>) -> BTreeMap<String, PackageCall> {
@@ -183,77 +174,6 @@ fn identify(
         body_hash,
         references,
     })
-}
-
-struct VerifiedVectorLink {
-    call: obligations::ResolvedCall,
-    proof: Value,
-}
-
-// Keep the normal verifier's exact selected proof and assumptions together.
-fn verified_vector_links(
-    server: &Server,
-    owner: &Program,
-    renderer: &RendererIdentity,
-) -> Result<[VerifiedVectorLink; 2]> {
-    if !owner.unified || retained_references(&owner.package())? != renderer.references {
-        return Err(validation(
-            "frame renderer vector requirements differ from those owned by the caller",
-        ));
-    }
-    let imports =
-        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
-    let slot = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
-        .map_err(validation)?;
-    let mut required = RequiredPins::default();
-    required.path.push(owner.name.clone());
-    let (_, provider) = required
-        .select(server, owner, slot)?
-        .ok_or_else(|| required.missing.expect("unresolved renderer stdlib pin"))?;
-    if !provider.unified || provider.name != "stdlib" {
-        return Err(validation(
-            "frame renderer requires the selected unified stdlib",
-        ));
-    }
-    let inputs = provider.publication_inputs()?;
-    let target = native::LINUX_X86_64;
-    let resolve = |reference: &PackageCall| -> Result<VerifiedVectorLink> {
-        let selected = publication::select_package_binding(
-            provider,
-            reference,
-            &reference.qualified_interface,
-            target,
-        )?;
-        if selected.interface_hash != reference.required_interface_hash {
-            return Err(validation(
-                "frame renderer vector provider differs from its retained requirement",
-            ));
-        }
-        let implementation = selected.implementation_hash;
-        let provided = reference.required_contract_hash.as_str();
-        let mut proof = json!({});
-        dependency_upgrade::prove_bootstrap_vector_provider(
-            server,
-            owner,
-            reference,
-            provider,
-            implementation,
-            provided,
-            &mut proof,
-        )?;
-        Ok(VerifiedVectorLink {
-            call: obligations::ResolvedCall {
-                callee_impl_hash: implementation.into(),
-                required_contract_hash: provided.into(),
-                binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
-            },
-            proof,
-        })
-    };
-    Ok([
-        resolve(&renderer.references[0])?,
-        resolve(&renderer.references[1])?,
-    ])
 }
 
 fn candidate(version: String) -> Result<(Program, FunctionSignature, String)> {
@@ -402,7 +322,7 @@ fn active_frame_renderer_identity_requires_exact_source_and_vector_metadata() ->
     assert!(reconstruct(&candidate, &source).is_err());
     let directory = crate::tests::private_state_directory();
     let server = Server::open(&directory.path().join("state"))?;
-    match verified_vector_links(&server, &owner, &active) {
+    match verified_vector_links(&server, &owner, &active.references) {
         Err(error) => assert_eq!(error.code, "MissingDependency"),
         Ok(_) => panic!("unavailable selected stdlib must fail closed"),
     }
@@ -456,7 +376,7 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
         ("", ""),
     )?;
     assert_eq!(renderer.body_hash, ARCHIVE_BODY_HASH);
-    let links = verified_vector_links(&server, &owner, &renderer)?;
+    let links = verified_vector_links(&server, &owner, &renderer.references)?;
     let append_site: syn::Stmt = syn::parse_quote!(
         stdlib::extend_from_slice(module, &caller_output[..]);
     );
@@ -528,6 +448,26 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
         &lengths,
     )?;
 
+    let mut authored = owner.package();
+    let before = authored.tables.clone();
+    let refusal = changes::put_unified_function(
+        &owner.name, &mut authored, &signature, &json!(named.text), false,
+        BOOTSTRAP_LENGTH_CONTRACT, native::LINUX_X86_64,
+    ).expect_err("guarded renderer source authoring remains refused");
+    assert_eq!(authored.tables, before);
+    assert_eq!(refusal.code, "InvalidArguments");
+    let refusal = super::with_io_selection(&server, &owner, refusal);
+    let verification = refusal.verification.expect("exact guarded projection");
+    let report = &verification["guarded_renderer"];
+    assert_eq!(report["body_hash"], guarded.body.body_hash().map_err(validation)?);
+    assert_eq!(report["allocation_failure"]["status"], "OPEN");
+    assert!(report.get("_candidate").is_none());
+    let evidence = &report["provider_evidence"];
+    assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{evidence}");
+    assert_eq!(evidence["local_safety"]["query_hash"], query_hash);
+    assert_eq!(evidence["registered_clone_trap"]["boundary"]["status"], "ASSUMED");
+    assert_eq!(evidence["append_failure_effect"], "OPEN");
+
     let mut comparison = SemanticFunction::new(
         SIGNATURE_HASH,
         serde_json::to_value(&guarded)?,
@@ -584,7 +524,7 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
         "imports".into(),
         unified_imports::to_rows(&imports, false).map_err(validation)?,
     );
-    match verified_vector_links(&server, &stale, &renderer) {
+    match verified_vector_links(&server, &stale, &renderer.references) {
         Err(error) => assert_eq!(error.code, "MissingDependency"),
         Ok(_) => panic!("stale selected stdlib must fail closed"),
     }

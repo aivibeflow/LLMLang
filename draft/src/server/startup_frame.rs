@@ -18,6 +18,8 @@ use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
 mod dispatch_calls;
 mod receive_proof;
+mod renderer_safety_comparison;
+mod renderer_source;
 mod window_proof;
 #[cfg(test)]
 mod launcher_receive;
@@ -340,12 +342,15 @@ fn receive_loop_with_limit(
 /// semantics. Transfer facts and cleanup evidence still have to come from
 /// the selected providers before a full frame body can be staged.
 pub(super) fn check_requirements(
+    owner: &str,
     package: &Package,
-    signature: &Value,
+    signature: &llmlang_spg::FunctionSignature,
     source: &str,
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<()> {
+    renderer_source::check_requirements(owner, package, signature, source, provided, target)?;
+    let signature = &signature.typed;
     if signature["result"] != "U8"
         || !signature["parameters"]
             .as_array()
@@ -401,6 +406,7 @@ pub(super) fn with_io_selection(
     owner: &Program,
     mut error: ServerError,
 ) -> ServerError {
+    renderer_source::with_provider_selection(server, owner, &mut error);
     let Some(report) = error
         .verification
         .as_deref_mut()

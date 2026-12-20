@@ -1562,7 +1562,7 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
-    super::startup_frame::check_requirements(package, &parsed.typed, source, provided, (arch, os))?;
+    super::startup_frame::check_requirements(owner, package, parsed, source, provided, (arch, os))?;
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         let named_text = super::unified_source::named_primitive(source, provided)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named_text));
