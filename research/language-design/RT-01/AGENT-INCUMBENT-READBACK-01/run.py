@@ -116,7 +116,7 @@ class Study:
         return new, state
 
     def read(self, new, state):
-        uri = new["resource_uri"] + "/functions/" + state["identities"]["incumbent"]
+        uri = new["resource_uri"] + "/object/functions/" + state["identities"]["incumbent"]
         row = self.client.request("resources/read", uri=uri)["contents"][0]
         assert row["uri"] == uri
         return json.loads(row["text"])["row"]["canonical_body"]
@@ -230,6 +230,9 @@ def run_one(endpoint, root, out, label, case, arm, native):
                     break
                 raw = bytes.fromhex(reply["raw_hex"]).decode(errors="replace")
                 history.append((raw.replace("<|","< |"), response))
+    except Exception as e:
+        journal(out, {"kind":"incomplete", **route, "error_type":type(e).__name__, "error":str(e).replace(str(root), "/disposable-study"), "frames":trial.frames})
+        raise
     finally:
         trial.close()
     journal(out, {"kind":"final", **route, "frames":trial.frames})

@@ -48,7 +48,7 @@ def verify_wire(row):
     inc = ids["incumbent"]
     old = [o["canonical_body"] for o in first[0]["operations"] if o.get("id") == "incumbent"][0]
     for params, source, bad in rpc["read"]:
-        assert params["uri"] == boot[1]["resource_uri"] + "/functions/" + inc and source == old and not bad
+        assert params["uri"] == boot[1]["resource_uri"] + "/object/functions/" + inc and source == old and not bad
     new_rev = first[1]["revision"]
     current = inc
     observed_edit = []
