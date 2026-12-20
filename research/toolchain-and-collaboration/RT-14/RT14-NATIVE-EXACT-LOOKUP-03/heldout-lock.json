@@ -1,0 +1,43 @@
+{
+  "study": "context-recovery-trials",
+  "criterion": "c2",
+  "experiment": "RT14-NATIVE-EXACT-LOOKUP-03",
+  "prereg": "eaaf303241b717fd30976304114367995aa730c6",
+  "qualified_freeze": "ab186aa58963e3764a1534458b2e483fc51c6cab",
+  "freeze_sha256": "e0fa89b6591930102cc6f2c7ef227e86c92f98be6e4864fe6390c36fa2c2187d",
+  "heldout_tasks": "evaluation.json",
+  "independent_oracle": "heldout-oracle.json",
+  "roster": [
+    {
+      "task": "tile",
+      "revisions": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "tempo",
+      "revisions": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "frame",
+      "revisions": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "paper",
+      "revisions": [
+        1,
+        2
+      ]
+    }
+  ],
+  "strict_scope": "Each fair option-letter placement appears twice as correct across eight revisions. All four initial views differ only by the visible fact cards. Real native model and separate timed evaluator reset, supplies current card on one generic repair if first status is not accepted.",
+  "treatment_boundary": "No production retrieval, read authority, package writes, live sessions, or human evaluator effort measured; authorized independent local data patch and exact current provenance.",
+  "reports": "Paired first/final outcomes and attempts, independent semantic/missed and scope checks, actual input/output/forward positions and model/reviewer cost attributed to originating processes."
+}
