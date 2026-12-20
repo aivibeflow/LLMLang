@@ -58,7 +58,8 @@
         "r50": "research/research-management/RT-00/RT-00-RT12-ADJACENCY.md",
         "r51": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md",
         "r52": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md",
-        "r53": "research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md"
+        "r53": "research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md",
+        "r54": "research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md"
       },
       "criteria": [
         {
@@ -130,7 +131,8 @@
             "r50",
             "r51",
             "r52",
-            "r53"
+            "r53",
+            "r54"
           ]
         }
       ]

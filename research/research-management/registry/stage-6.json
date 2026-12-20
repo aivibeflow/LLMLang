@@ -236,7 +236,8 @@
         "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
         "r5": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
         "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
-        "r7": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md"
+        "r7": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md",
+        "r8": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md"
       },
       "criteria": [
         {
@@ -257,7 +258,8 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

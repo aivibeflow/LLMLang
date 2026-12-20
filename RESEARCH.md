@@ -3739,12 +3739,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
   - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
-- **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
+- **guidance-dependent-fields** (completed) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
   - [Whole and staged Guidance decoding on a pinned local model](research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md)
   - [RT-01 — Instruction-tuned Guidance qualification for dependent edits](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/REPORT.md)
   - [Guidance qualification telemetry amendment](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/qualification-amendment.md)
+  - [RT-01 — Matched whole and staged Guidance edits after 1.5B qualification](research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/REPORT.md)
+  - [Evaluation interruption and exact retry](research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/evaluation-interruption.md)
 - **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
@@ -3815,6 +3817,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 mechanical review of the full residual adjacency queue](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md)
   - [RT-00 cross-study semantic review of residual adjacency cues](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md)
   - [RT-00 index and source-provenance relationship review](research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md)
+  - [RT-00 residual cross-study evidence and scope review](research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4393,6 +4396,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
   - [RT-35 ordinary retained and explicitly authored provider rebinds](research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md)
   - [RT-35 provider policy replay through ordinary binding](research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md)
+  - [RT-35 maintained selection-to-publication boundary](research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
