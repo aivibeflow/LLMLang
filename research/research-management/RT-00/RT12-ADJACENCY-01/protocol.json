@@ -1,0 +1,47 @@
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "cohort": "RT12-ADJACENCY-01",
+  "applicability_commit": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "preceding_queue": {
+    "path": "research/research-management/RT-00/RT05-ADJACENCY-01/evidence.json",
+    "remaining": 329
+  },
+  "frozen_inputs": [
+    {
+      "blob": "d10fe1e74f4f226ee244398c00c664a5a64a512f",
+      "path": "research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/pairs.jsonl",
+      "revision": "075f2166ff03b72d52c67579c9cfebe703611913",
+      "sha256": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415"
+    },
+    {
+      "blob": "2bdb9452464e6b311f83a5cece9aeeed21404982",
+      "path": "research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/occurrences.jsonl",
+      "revision": "075f2166ff03b72d52c67579c9cfebe703611913",
+      "sha256": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f"
+    }
+  ],
+  "selection": "All and only prior remaining 1-based pair ordinals with either endpoint directly under research/packages-and-ecosystem/RT-12.",
+  "expected_ordinals": [
+    349,
+    460,
+    461,
+    462,
+    463,
+    464,
+    466
+  ],
+  "exclusions": "No new global scan. No claim of production support or independent re-execution when only archival reconstruction exists. No external protected material.",
+  "outcomes": [
+    "For each row retain a scoped relationship and affected claim, or mark unresolved when the source is absent or the cue has insufficient specificity.",
+    "Re-derive the residual queue and check exact cue and source coordinates.",
+    "Independently recompute at least one finite claim in the frozen RT-12 publication replay from exact linked fixture inputs without importing the authors' runner."
+  ],
+  "falsifiers": [
+    "Selection is incomplete or has an already adjudicated ordinal.",
+    "Pinned cue does not address an endpoint and no documented relationship is justified.",
+    "Applicability evidence, producer observation and mixed-scope comparison disagree; retain the discrepancy.",
+    "Mutated archived result or a malformed pair reference is accepted by an applicable independent check."
+  ],
+  "budget": "Seven pairs, at most two finite archive checks, no full corpus re-execution."
+}
