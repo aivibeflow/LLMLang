@@ -1,0 +1,24 @@
+{
+  "id": "F80-OPTIMIZED-BYTE-DECODER-01",
+  "registry": "optimization-preservation/c2",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "historical_report": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md",
+  "historical_archive": "research/formal-verification/RT-33/F80-COPYSIGN-CORRESPONDENCE-01",
+  "historical_seed_ids": [
+    37,
+    91
+  ],
+  "question": "Do decoded operand widths, register writes, flags, moves and output stores of the exact archived O3 F80 sign-copy export explain the canonical signed-zero outcomes and distinguish a sign-loss control without consulting disassembler operation text?",
+  "selection": "Use the already qualified scalar F80 Rust-ABI sign-copy reference. Do not dispatch CI or repeat native authoring, compiler invocation or native comparator. Replay archived byte projections, not retained ELF or actual loaded state. Compare exact source and test pins in the archived protocol to the selected main, and any available exact draft #1090 snapshot; report unavailable objects explicitly.",
+  "inputs": "Archived ordinary result JSON, O3 instruction bytes, and native stream for seeds 37 and 91. Check instruction projection and stream digests against the ordinary artifact receipts and the export identity against the authored/stored reference. Archive words are little endian; Rust ABI hypothesis is disjoint aligned result (RDI), magnitude (RSI), donor (RDX) ten-byte ranges and return result pointer in RAX; stack/loader outside scope.",
+  "decoder": "Fresh stand-alone restricted x86-64 byte decoder, not an importer of prior runner/decoder or mnemonic list. Decode operand roles and widths from encoded fields. Support only reached straight-line integer families and modeled return. Check byte-derived boundaries and explicit two input header reads, one input payload read, exactly two result stores and result pointer return. Reject unknown or unmodeled encodings. No full x86 or unrelated ELF claim.",
+  "cases": "Primary fresh cases: four ordered pairs formed by ±0 and ±0. Fresh prespecified extension: each 15-bit magnitude exponent with both magnitude signs, donor signed zeros of each sign, one payload per exponent (zero when exponent zero, explicit integer bit plus 0x35 otherwise); compare with independent raw 80-bit field formula. Check both contained archives for digest and four zero-pair observations (indices within original 20x20 targeted tail, 0/1 for the two signed zero words per dimension). Only claim new machine-model checks.",
+  "controls": [
+    "Change the donor-sign AND immediate at byte offset 15 from 00 80 ff ff to 00 00 00 00, in a copy of the byte projection only. Association must refuse it. In separate semantic-only control it stays decodable. Among 4 zero pairs exactly two bitwise mismatches (positive output instead of negative zero) and none under deliberate numeric-zero equivalence. In the extended corpus exactly 65536 bitwise mismatches, of which exactly two are zero-sign errors ignored by the weak projection.",
+    "Change archived byte at offset 71 from C3 to CC in a copy. Independent decoder must refuse the unsupported opcode and must not treat it as a modeled termination.",
+    "Change mnemonic prose only and confirm live decoder result depends on encoded bytes, not disassembly text."
+  ],
+  "falsifiers": "Any positive wrong output/store footprint, archive association mismatch, incorrect control detection, unsupported opcode accepted as valid return, or mixing archives with current builds falsifies the corresponding claim.",
+  "budget": "Single CPython3 Linux x86-64 local run, repeated determinism check under PYTHONHASHSEED 37 and 91; at most 90 seconds per run. No host timing or performance conclusions.",
+  "remaining": "CI must check this actual subject and proof, not only T41 archive; ELF-to-loaded correspondence, proof of decoder semantics, ABI/TCB chain and checked source-to-machine proof remain open. No changes to workflow or accepted decision."
+}
