@@ -1,0 +1,42 @@
+{
+  "37": {
+    "decode_span_ns": [
+      42423194840,
+      288012316684
+    ],
+    "fork_same_bytes": {
+      "free": 6,
+      "schema": 6
+    },
+    "observed_stop_by_arm": {
+      "fork/free/length": 6,
+      "fork/schema/eos": 6,
+      "independent/free/length": 6,
+      "independent/schema/eos": 6
+    },
+    "schema_differs_bytes": {
+      "fork": 6,
+      "independent": 6
+    }
+  },
+  "91": {
+    "decode_span_ns": [
+      42019793401,
+      366100504406
+    ],
+    "fork_same_bytes": {
+      "free": 6,
+      "schema": 6
+    },
+    "observed_stop_by_arm": {
+      "fork/free/length": 6,
+      "fork/schema/eos": 6,
+      "independent/free/length": 6,
+      "independent/schema/eos": 6
+    },
+    "schema_differs_bytes": {
+      "fork": 6,
+      "independent": 6
+    }
+  }
+}
