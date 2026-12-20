@@ -1,6 +1,7 @@
 //! Resolve the exact local providers used by the checked Stage 2 validator.
 
 mod memory;
+mod numeric;
 
 use super::{
     changes, frame_layout, native, obligations::ResolvedCall, unified_source, validation, Package,
@@ -196,6 +197,26 @@ pub(super) fn require_whole_body_verification(
     let (accesses, paths) =
         llmlang_spg::canonical_ast::frame_validator::path_facts::checked_memory_paths(&body)
             .map_err(super::validation)?;
+    let sites = llmlang_spg::canonical_ast::frame_validator::numeric::checked_numeric_sites(&body)
+        .map_err(super::validation)?;
+    let mut numeric_bounds = numeric::check(&sites)?;
+    numeric_bounds["body_hash"] = json!(BODY_HASH);
+    numeric_bounds["scope"] = json!("CANONICAL_AST");
+    numeric_bounds["sites"] = serde_json::to_value(&sites)?;
+    numeric_bounds["range_sources"] = json!({
+        "guarded_length": { "guard": paths.length_guard },
+        "frame_length": { "guard": paths.capacity_rejection, "call_sites": ["capacity_minimum", "capacity_maximum"] },
+        "count": { "guard": paths.capacity_rejection, "call_sites": ["capacity_minimum", "capacity_maximum"] },
+        "record": { "guard": paths.record_loop, "call_sites": ["layout"] },
+        "offset": { "guard": paths.stride_match, "call_sites": ["stride"] },
+        "signed_stride": { "guard": paths.stride_match, "call_sites": ["stride"] },
+        "signed_opcode": { "guard": paths.negative_reader_rejection, "call_sites": ["read"] },
+        "clear_cursor": { "guard": paths.clearing_loop },
+        "frame_byte": { "type": "u8" },
+        "reader_byte": { "type": "u8", "guard": paths.negative_reader_rejection, "call_sites": ["read"] },
+    });
+    let state = llmlang_spg::canonical_ast::frame_validator::state::checked_state(&body)
+        .map_err(super::validation)?;
     let mut memory_bounds = memory::check(&accesses)?;
     memory_bounds["body_hash"] = json!(BODY_HASH);
     memory_bounds["accesses"] = serde_json::to_value(&accesses)?;
@@ -253,6 +274,8 @@ pub(super) fn require_whole_body_verification(
             "providers": providers,
             "provider_facts": provider_facts,
             "memory_bounds": memory_bounds,
+            "numeric_bounds": numeric_bounds,
+            "state_facts": state,
         }
     })))
 }

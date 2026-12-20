@@ -858,6 +858,178 @@ def check_validator_memory_paths(source, accesses, facts):
             assert int(path.removeprefix(body).split("/", 1)[0]) > int(negative[1]), access
 
 
+def check_validator_numeric_bounds(source, report, guards):
+    """Compare numeric sites and checked ranges with the archived named validator."""
+    assert report is not None, "missing validator numeric bounds"
+    assert report["body_hash"] == VALIDATOR_BODY_HASH and report["scope"] == "CANONICAL_AST", report
+    assert report["status"] == "CHECKED_UNDER_EXPLICIT_PREMISES", report
+    source_without_byte_literals = re.sub(r"b'[^']+'", "", source)
+    operators = {"+": "add", "-": "subtract", "*": "multiply", "/": "divide"}
+    arithmetic = Counter(operators[op] for op in re.findall(r"[+*/-]", source_without_byte_literals))
+    conversions = Counter(re.findall(r"\bas\s+(I32|Usize|U8)\b", source))
+    assert arithmetic == {"add": 13, "subtract": 2, "multiply": 1, "divide": 1}, arithmetic
+    assert conversions == {"I32": 4, "Usize": 5, "U8": 1}, conversions
+    assert report["arithmetic_count"] == sum(arithmetic.values()), report
+    assert report["proof_conversion_count"] == sum(conversions.values()), report
+    compact = "".join(source.split())
+    assert compact.index("iflength>2_147_483_647{returnfalse;}") < compact.index("letsize=lengthasI32;")
+    assert compact.index("letsize=lengthasI32;") < compact.index("9_i32,size)")
+    assert compact.index("letcapacity=first*256+second;") < compact.index("ifcapacity==0||capacity>1285")
+    assert compact.index("ifselected<0{returnfalse;}") < compact.index("letopcode=selectedasU8;")
+    capacity_roles = ["capacity_minimum", "capacity_maximum"]
+    assert report["range_sources"] == {
+        "guarded_length": {"guard": guards["length_guard"]},
+        "frame_length": {"guard": guards["capacity_rejection"], "call_sites": capacity_roles},
+        "count": {"guard": guards["capacity_rejection"], "call_sites": capacity_roles},
+        "record": {"guard": guards["record_loop"], "call_sites": ["layout"]},
+        "offset": {"guard": guards["stride_match"], "call_sites": ["stride"]},
+        "signed_stride": {"guard": guards["stride_match"], "call_sites": ["stride"]},
+        "signed_opcode": {"guard": guards["negative_reader_rejection"], "call_sites": ["read"]},
+        "clear_cursor": {"guard": guards["clearing_loop"]},
+        "frame_byte": {"type": "u8"},
+        "reader_byte": {"type": "u8", "guard": guards["negative_reader_rejection"], "call_sites": ["read"]},
+    }, report
+    checks = report["checks"]
+    paths = [check["path"] for check in checks]
+    assert report["site_count"] == len(checks) == len(set(paths)) == 27, checks
+    assert all(path.startswith("/body/statements/") for path in paths), paths
+    assert Counter(check["operation"] for check in checks
+                   if isinstance(check["operation"], str)) == arithmetic, checks
+    assert Counter(check["target_type"].replace("USize", "Usize") for check in checks
+                   if isinstance(check["operation"], dict)) == conversions, checks
+
+    def interval(bounds):
+        return bounds["minimum"], bounds["maximum"]
+
+    observed = Counter()
+    for check in checks:
+        operation = check["operation"]
+        operands = tuple(interval(bounds) for bounds in check["operands"])
+        result = interval(check["result"])
+        types = check["source_type"], check["target_type"]
+        if isinstance(operation, dict):
+            assert operation == {"convert": {"source": types[0].lower(), "target": types[1].lower()}}, check
+            operation = "convert"
+        observed[(operation, types, operands, result)] += 1
+
+    byte = (0, 255)
+    usize = ("USize", "USize")
+    capacity = (9, 1284)
+    count = (1, 256)
+    offset = (4, 1279)
+    guarded_length = (0, 2**31 - 1)
+    expected_premises = {
+        "guarded_length": guarded_length, "frame_length": capacity, "count": count, "record": byte,
+        "offset": offset, "signed_stride": offset, "signed_opcode": byte, "frame_byte": byte,
+        "reader_byte": byte, "clear_cursor": (0, 254),
+    }
+    premises = report["premises"]
+    assert premises["usize_width"] == 64 and report["method"] == "checked_integer_interval_endpoints", report
+    assert {role: interval(bounds) for role, bounds in premises.items() if role != "usize_width"} == (
+        expected_premises
+    ), premises
+    expected = Counter({
+        ("subtract", usize, (capacity, (4, 4)), (5, 1280)): 1,
+        ("divide", usize, ((5, 1280), (5, 5)), count): 1,
+        ("multiply", usize, (byte, (256, 256)), (0, 65280)): 1,
+        ("add", usize, ((0, 65280), byte), (0, 65535)): 1,
+        ("add", usize, (byte, (1, 1)), (1, 256)): 6,
+        ("add", usize, (byte, (2, 2)), (2, 257)): 1,
+        ("add", usize, ((0, 254), (1, 1)), (1, 255)): 1,
+        ("subtract", usize, (count, (1, 1)), byte): 1,
+    })
+    for slot in range(1, 5):
+        expected[("add", usize, (offset, (slot, slot)), (offset[0] + slot, offset[1] + slot))] = 1
+    for types, bounds, occurrences in (
+        (("USize", "I32"), guarded_length, 1),
+        (("USize", "I32"), count, 1),
+        (("USize", "I32"), byte, 1),
+        (("I32", "USize"), offset, 1),
+        (("USize", "I32"), offset, 1),
+        (("I32", "U8"), byte, 1),
+        (("U8", "USize"), byte, 4),
+    ):
+        expected[("convert", types, (bounds,), bounds)] = occurrences
+    assert observed == expected, (observed - expected, expected - observed)
+    assert [site["path"] for site in report["sites"]] == paths, report
+    previous = {}
+    dependencies = Counter()
+    for site, check in zip(report["sites"], checks, strict=True):
+        assert site["operation"] == check["operation"], (site, check)
+        for operand, bounds in zip(site["operands"], check["operands"], strict=True):
+            if isinstance(operand, str):
+                expected_bounds = expected_premises[operand]
+            elif "literal" in operand:
+                expected_bounds = (operand["literal"],) * 2
+            else:
+                child = operand["numeric_site"]
+                assert child in previous and child.startswith(site["path"] + "/"), site
+                checked_child = previous[child]
+                assert checked_child["target_type"] == check["source_type"], (site, checked_child)
+                expected_bounds = interval(checked_child["result"])
+                dependencies[(checked_child["operation"], site["operation"])] += 1
+            assert interval(bounds) == expected_bounds, (site, bounds, expected_bounds)
+        previous[site["path"]] = check
+    assert dependencies == {("subtract", "divide"): 1, ("multiply", "add"): 1}, dependencies
+
+
+def check_validator_state_facts(source, state, memory, numeric):
+    """Check the reported transition sites against stock source and its memory report."""
+    assert state["status"] == "CHECKED_AST_TRANSITIONS" and state["body_hash"] == VALIDATOR_BODY_HASH, state
+    compact = "".join(source.split())
+    initialized = re.search(
+        r"letmutkinds=\[0_u8;(\d+)\];letmutmutable=\[false;\1\];"
+        r"letmutblock_start:Usize=0;letmutblock_end:Usize=0;letmutcloser=0_u8;"
+        r"letmutsaw_exit=false;letmutindex:Usize=0;whileindex<count\{",
+        compact,
+    )
+    assert initialized, source
+    extent = int(initialized[1])
+    assert state["counts_checked"] == extent and state["record_index_max"] == extent - 1, state
+    assert state["clear_index_max"] == extent - 2, state
+    assert state["outer_variant"] == "count - index" and state["clearing_variant"] == "index - cursor", state
+    assert "0 <= start <= index <= count" in state["invariant"], state
+    assert "index < end < count" in state["invariant"], state
+    assert state["clearing_invariant"] == "0 <= entry_start <= cursor <= index < count", state
+    assert len(state["remaining"]) == 3 and "whole-body verification" in state["remaining"][-1], state
+    steps = (
+        "letends_block=block_end==index+1;",
+        "ifends_block{ifopcode!=closer{returnfalse;}}elseifopcode==b'r'||opcode==b'e'{returnfalse;}",
+        "&&second>index+1&&second<count=>{block_start=index+1;block_end=second;closer=b'r';",
+        "&&first<count=>{block_start=index+1;block_end=first;closer=b'e';saw_exit=false;",
+        "ifends_block{whileblock_start<index{kinds[block_start]=0;block_start+=1;}"
+        "block_end=0;closer=0;}kinds[index]=kind;index+=1;",
+    )
+    positions = [compact.index(step, initialized.end()) for step in steps]
+    assert positions == sorted(set(positions)), positions
+
+    paths = state["paths"]
+    record_loop = memory["path_facts"]["record_loop"]
+    parent, position = record_loop.rsplit("/", 1)
+    assert paths["initialization"] == [f"{parent}/{ordinal}" for ordinal in range(int(position) - 7, int(position))]
+    assert paths["clear_loop"] == memory["path_facts"]["clearing_loop"], paths
+    closing, _ = paths["clear_loop"].rsplit("/", 1)
+    assert (paths["reset_end"], paths["reset_closer"]) == (f"{closing}/1", f"{closing}/2"), paths
+    body = f"{record_loop}/body/"
+    memo, guard, clear, write, increment = (
+        int(re.fullmatch(re.escape(body) + r"(\d+)", path)[1])
+        for path in (paths["closing_memo"], paths["closer_guard"], closing.removesuffix("/then_branch"),
+                     paths["record_write"], paths["outer_increment"])
+    )
+    branch, loop = (
+        re.fullmatch(re.escape(body) + r"(\d+)/statements/(\d+)", paths[role])
+        for role in ("branch_open", "loop_open")
+    )
+    assert branch and loop and branch[1] == loop[1] and int(branch[2]) < int(loop[2]), paths
+    assert guard == memo + 1 and guard < int(branch[1]) < clear and (write, increment) == (clear + 1, clear + 2), paths
+    assert any(access["path"].startswith(paths["record_write"] + "/")
+               and access["kind"] == "write" and access["index"] == "record"
+               for access in memory["accesses"]), paths
+    assert any(site["path"].startswith(paths["outer_increment"] + "/")
+               and site["operation"] == "add" and site["operands"] == ["record", {"literal": 1}]
+               for site in numeric["sites"]), paths
+
+
 def assert_stock_validator_refused(client, package_name, signature, source, *,
                                    call_sites, providers, archived_stride_pin):
     """Distinguish unfinished whole-body evidence from rejected validator inputs."""
@@ -867,13 +1039,16 @@ def assert_stock_validator_refused(client, package_name, signature, source, *,
     before = client.call("inspect_spg", query)["tables"]
     pending = "frame validator whole-body verification is required"
     final_test = "kinds[count - 1] == b'i'"
+    wide_product = "first * 256"
     stride_pin = dict(call_sites)["stride"]
     assert source.count(stride_pin) == 1 and stride_pin != archived_stride_pin
-    assert source.count(final_test) == 1
+    assert source.count(final_test) == source.count(wide_product) == 1
     cases = (
         ("exact-validator-dependencies", source, [], {}, pending),
         ("archived-validator-stride", source.replace(stride_pin, archived_stride_pin), [], {}, None),
         ("changed-validator-final-test", source.replace(final_test, "kinds[count - 1] != b'i'"), [], {},
+         "frame validator requires its exact canonical body"),
+        ("changed-validator-wide-product", source.replace(wide_product, "first * 257"), [], {},
          "frame validator requires its exact canonical body"),
         ("changed-validator-contract", source, [{"kind": "ensures", "predicate": True}], {},
          "frame validator requires its exact empty provided contract"),
@@ -1066,7 +1241,18 @@ def check_stock_layout_projection(server, work, launcher):
         check_validator_provider_facts(refusal["provider_facts"], call_sites, providers, {
             "capacity": capacity, **{role: rows[implementation] for role, implementation in pins.items()},
         })
-        check_validator_memory_accesses(validator["canonicalBody"], refusal["memory_bounds"])
+        memory = refusal["memory_bounds"]
+        check_validator_memory_accesses(validator["canonicalBody"], memory)
+        numeric = refusal.get("numeric_bounds")
+        guards = memory["path_facts"]
+        check_validator_numeric_bounds(validator["canonicalBody"], numeric, guards)
+        check_validator_state_facts(validator["canonicalBody"], refusal["state_facts"], memory, numeric)
+        for invalid in (None, {**numeric, "body_hash": VALIDATOR}):
+            try:
+                check_validator_numeric_bounds(validator["canonicalBody"], invalid, guards)
+            except AssertionError:
+                continue
+            raise AssertionError("accepted missing or stale validator numeric evidence")
         print(f"Stock validator {VALIDATOR} with four active dependencies: {refusal['status']} "
               f"for BodyHash {refusal['body_hash']}")
 

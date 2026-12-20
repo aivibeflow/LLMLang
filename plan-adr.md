@@ -2936,9 +2936,67 @@ Operand accesses follow both the checked stride and the nonnegative
 reader branch. The clearing cursor is guarded by the current record.
 The report records those eight paths and checks the relevant
 dominance regions for all 26 direct accesses. These scoped facts
-support the conditional bounds calculation. The whole-body verifier
-still needs coverage of other arithmetic, conversions, state and
-control effects, and native correspondence. [Provider and path checks](draft/src/library/canonical_ast/frame_validator/)
+support the conditional bounds calculation. Whole-body admission also
+requires complete safety coverage and checked native correspondence.
+[Provider and path checks](draft/src/library/canonical_ast/frame_validator/)
+
+The numeric check visits the 17 arithmetic sites and 10 proof-mode
+conversions of the exact typed validator in dependency order. The
+report preserves each AST path and typed operand source. Its integer
+checker verifies source and result representations, strictly positive
+division operands, and the range of each intermediate. For example,
+the division by five consumes the checked result of `length - 4`, and
+the addition of the second operand consumes the checked result of
+`first * 256`. It distinguishes these ranges by the stage that
+establishes their premises.
+
+| Operation | Checked range at that stage |
+| --- | --- |
+| Length narrowed to `I32` before the capacity calls | `0..=2147483647` from the first length guard |
+| `length - 4`, then division by five | `5..=1280`, then `1..=256` after the capacity calls |
+| Checked stride and the four direct operand offsets | `4..=1279` for stride and at most `1283` for an operand offset |
+| Record and clearing increments | At most `256` for the record step, `257` for the opening guard's `index + 2`, and `255` for the clearing step |
+| Wide operand multiplication and addition | At most `65280` and `65535` before the source's `1..=1285` guard |
+| Signed opcode narrowed to `U8` | `0..=255` after the signed reader and negative-result rejection |
+| Last kind index `count - 1` | `0..=255` with the checked count |
+
+The independent source recount checks operation counts, widths,
+operand dependencies and intermediate intervals. Controls change the
+arithmetic, introduce a zero divisor, exceed the target width or
+reference a future site. The arithmetic report is scoped to the
+canonical AST and the provider and guard facts carried by the same
+preflight. [Typed numeric sites](draft/src/library/canonical_ast/frame_validator/numeric.rs) ·
+[Integer interval checker](draft/src/server/frame_validator/numeric.rs)
+
+The state check binds initialization, the closing flag, the two
+openers, clearing, and final record writes to exact AST paths. At the
+record-loop head, `0 <= start <= index <= count`. An inactive block
+has zero end and closer. An active block has `index < end < count`
+and an `r` or `e` closer. The closing flag is saved before dispatch
+and uses `end == index + 1`. Only inactive blocks can open. Closing
+clears earlier slots before the current kind write and resets end and
+closer. The diagram shows continuing paths after the guards succeed.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Inactive: Initialize
+    Inactive --> Inactive: Advance without opening
+    Inactive --> Branch: Open b with a forward end
+    Inactive --> Loop: Open w with a forward end
+    Branch --> Branch: Advance before end
+    Loop --> Loop: Advance before end
+    Branch --> Clearing: Reach r at the end
+    Loop --> Clearing: Reach e at the end
+    Clearing --> Inactive: Clear prior slots and reset
+```
+
+The bounded check covers each allowed record count. `count - index`
+decreases on continuing record steps, and `index - cursor` decreases
+while clearing. The cursor stays at or below the current index and
+the reset precedes the current record write. The check relies on the
+layout's count range and makes no claim about the full accepted frame
+language or native correspondence. [Typed state checks](draft/src/library/canonical_ast/frame_validator/state.rs) ·
+[Independent archived transition controls](draft/build/server/tests/unified_launch_arguments_e2e.py)
 
 The comparison projector preserves eager left-to-right
 evaluation of both capacity calls. Each checked outcome is observed in

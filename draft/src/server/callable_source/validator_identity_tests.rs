@@ -77,6 +77,7 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     assert_eq!(restored, envelope);
     assert_eq!(restored.body.body_hash().unwrap(), hash);
     use llmlang_spg::canonical_ast::frame_validator::memory::{checked_accesses, AccessKind};
+    use llmlang_spg::canonical_ast::frame_validator::numeric::{checked_numeric_sites, Operation};
     use llmlang_spg::canonical_ast::frame_validator::path_facts::checked_memory_paths;
     let (accesses, paths) = checked_memory_paths(body).unwrap();
     for (path, kind) in [
@@ -104,6 +105,15 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
         };
         assert_eq!(site["kind"], expected_kind);
     }
+    for site in checked_numeric_sites(body).unwrap() {
+        let node = wire.pointer(&site.path).expect("numeric site in the pinned AST");
+        let kind = match site.operation {
+            Operation::Convert { .. } => "integer_conversion",
+            _ => "checked_arithmetic",
+        };
+        assert_eq!(node["kind"], kind);
+    }
+    llmlang_spg::canonical_ast::frame_validator::state::checked_state(body).unwrap();
 
     let Statement::Let {
         id: length,
@@ -248,6 +258,8 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     assert!(llmlang_spg::canonical_ast::frame_validator::checked_calls(&changed.body).is_err());
     assert!(checked_accesses(&changed.body).is_err());
     assert!(checked_memory_paths(&changed.body).is_err());
+    assert!(checked_numeric_sites(&changed.body).is_err());
+    assert!(llmlang_spg::canonical_ast::frame_validator::state::checked_state(&changed.body).is_err());
     assert_ne!(
         body_hash(&serde_json::to_value(changed).unwrap()).unwrap(),
         hash
