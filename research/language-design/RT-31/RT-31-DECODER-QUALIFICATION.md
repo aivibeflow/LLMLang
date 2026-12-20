@@ -32,7 +32,7 @@ All five allowed labels are unique single tokens. Each request consumed 134–15
 | Replace subtracted constant | D | A | B | A |
 | Unavailable behavior | E | A | B | A |
 
-All nine supported outputs are wrong-value, not formatting failures or unsupported replies. All three unavailable controls are false accepts of arithmetic. None of the 12 controls passes. The twelve local calls took 6.822 seconds in total around the HTTP calls, including every failure; setup and tokenization checks are excluded. No paid service was called. The [runtime record](DECODER-QUALIFICATION-01/runtime.json) pins the actual loaded Q8 SmolLM2-135M-Instruct derived GGUF and llama.cpp b6700 CPU binary; `model: gpt-3.5-turbo` in the raw response is a local server alias, not a hosted model identity.
+All nine supported outputs are wrong-value, not formatting failures or unsupported replies. For all three unavailable controls the model proposed arithmetic and the judge rejected that choice. None of the 12 controls passes. The twelve local calls took 6.822 seconds in total around the HTTP calls, including every failure; setup and tokenization checks are excluded. No paid service was called. The [runtime record](DECODER-QUALIFICATION-01/runtime.json) pins the actual loaded Q8 SmolLM2-135M-Instruct derived GGUF and llama.cpp b6700 CPU binary; `model: gpt-3.5-turbo` in the raw response is a local server alias, not a hosted model identity.
 
 ## Decision boundary
 
