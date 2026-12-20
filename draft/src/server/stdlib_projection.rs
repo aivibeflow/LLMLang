@@ -764,6 +764,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate archived File operation comparison"));
         }
     }
+    for (implementation, open) in super::stdio_open_probe::compare(package)? {
+        if pairs.insert(implementation, open).is_some() {
+            return Err(validation("duplicate archived File open comparison"));
+        }
+    }
     Ok(pairs)
 }
 
@@ -773,7 +778,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 40);
+    assert_eq!(pairs.len(), 42);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }

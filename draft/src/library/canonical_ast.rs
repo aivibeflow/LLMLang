@@ -27,6 +27,7 @@ pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
 pub mod file_read_exact;
+pub mod file_open;
 pub mod file_seek;
 pub mod bootstrap_stdio;
 pub mod stdio_entry;
@@ -144,6 +145,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_write_all::FileWriteAll::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == file_read_exact::KIND {
         file_read_exact::canonical_body(ast)?
+    } else if ast["body"]["kind"] == file_open::KIND {
+        file_open::canonical_body(ast)?
     } else if ast["body"]["kind"] == file_seek::KIND {
         file_seek::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {

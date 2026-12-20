@@ -659,6 +659,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_read_exact::KIND {
                     return Err(invalid("functions: archived read_exact is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::file_open::KIND {
+                    return Err(invalid("functions: archived File open is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_seek::KIND {
                     return Err(invalid("functions: archived File seek is available only for comparison"));
                 }

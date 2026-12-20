@@ -159,6 +159,12 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     ).is_some() {
         return Err(validation("duplicate archived seek comparison"));
     }
+    if pairs.insert(
+        read_exact::DARWIN_IMPLEMENTATION.into(),
+        read_exact::compare_darwin(package, &server)?,
+    ).is_some() {
+        return Err(validation("duplicate archived Darwin read_exact comparison"));
+    }
     Ok(pairs)
 }
 
@@ -171,9 +177,12 @@ fn require_edge(
     callee: &str,
     binding: &native::InterfaceBinding,
 ) -> Result<()> {
-    require_edge_contract(package, linked, output, caller, callee, binding, CONTRACT)
+    require_edge_contract(
+        package, linked, output, caller, callee, binding, CONTRACT, native::LINUX_X86_64,
+    )
 }
 
+/// Reproduce the call obligation for the selected archive target and requirement.
 fn require_edge_contract(
     package: &Package,
     linked: &Package,
@@ -182,8 +191,8 @@ fn require_edge_contract(
     callee: &str,
     binding: &native::InterfaceBinding,
     required_contract: &str,
+    target: native::Target<'_>,
 ) -> Result<()> {
-    let target = native::LINUX_X86_64;
     let edges = output
         .calls
         .get(caller)
@@ -200,7 +209,11 @@ fn require_edge_contract(
                 && edge
                     .binding
                     .as_ref()
-                    .is_some_and(|found| found.interface == binding.pin)
+                    .is_some_and(|found| {
+                        found.interface == binding.pin
+                            && (found.target_arch.as_str(), found.target_os.as_str()) == target
+                            && (found.binding_arch.as_str(), found.binding_os.as_str()) == target
+                    })
         })
         || obligations::rows(linked, &BTreeMap::from([(caller.into(), edges.clone())]))? != stored
         || binding.select(target, &linked.tables["functions"])? != (target, callee)

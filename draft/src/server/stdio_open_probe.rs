@@ -1,6 +1,10 @@
 //! Preserve the historical Linux File-open contract at the migration boundary.
 
+mod comparison;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod loan;
+
+pub(super) use comparison::compare;
 
 use super::{
     framing_projection::emitted,
@@ -8,10 +12,15 @@ use super::{
     stdio_entry_projection::{load_dependencies, STDLIB, SYSCALLS},
     validation, Result, Server,
 };
-use proc_macro2::Literal;
 use quote::{format_ident, quote, ToTokens};
-use std::{collections::BTreeMap, fs, os::unix::net::UnixListener, path::Path, process::Command};
-use syn::{parse_quote, Arm, Block, Expr, File, Ident, Item, ItemFn, Pat, Stmt};
+use std::collections::BTreeMap;
+use syn::{parse_quote, File, Ident, Item, ItemFn};
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+use {
+    proc_macro2::Literal,
+    std::{fs, os::unix::net::UnixListener, path::Path, process::Command},
+    syn::{Arm, Block, Expr, Pat, Stmt},
+};
 
 const OPEN: &str = "3ee9d60d9bc755e416bb90c2cb7aa370f359e599c55cef3a140342782e929449";
 const OPTIONS: &str = "febd06e3ed1a6f90e91dd2c36e5cb035894a6dcd87f4d1c3e514c607379267d1";
@@ -42,12 +51,17 @@ const SYSCALL_EDGES: [(&str, &str, u16, usize); 3] = [
     ),
 ];
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 const STAT_WORDS: usize = 18;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 const STAT_MODE_WORD: usize = 3;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 const STAT_BYTES: usize = 144;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 const STAT_ALIGNMENT: usize = 8;
 
 /// Compare the archived metadata buffer with the installed x86-64 Linux UAPI.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 fn check_stat_layout(directory: &Path) -> Result<()> {
     let source = directory.join("stat-layout.c");
     fs::write(&source, r#"
@@ -81,6 +95,7 @@ _Static_assert(sizeof(((struct stat *)0)->st_mode) == sizeof(uint32_t), "st_mode
 }
 
 /// Match the metadata allocation, call and guarded reads in the closed File-open caller.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 fn check_metadata_sites(body: &Block, stat: Expr, fstat: Expr) -> Result<[&[Stmt]; 2]> {
     let words = Literal::usize_unsuffixed(STAT_WORDS);
     let mode_word = Literal::usize_unsuffixed(STAT_MODE_WORD);
@@ -222,6 +237,7 @@ fn check_wrapper(
 }
 
 /// Generate the same host metadata checks for archival and restamped wrappers.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2::TokenStream {
     quote! {
         fn check_metadata_writes() {
@@ -267,13 +283,8 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
     }
 }
 
-/// Check the exact open dependency closure and observe the archived result and lifetime on Linux.
-#[test]
-fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Result<()> {
-    let state = super::tests::private_state_directory();
-    check_stat_layout(state.path())?;
-    let mut server = Server::open(state.path())?;
-    load_dependencies(&mut server)?;
+/// Lower the pinned archive with its exact selections and original call obligations.
+fn lower_archive(server: &Server) -> Result<(native::Output, File)> {
     let owner = &server.state.snapshots[STDLIB];
     let provider = &server.state.snapshots[SYSCALLS];
     let linked = server.validate(owner)?;
@@ -336,7 +347,20 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
         );
         check_wrapper(&file, operation, implementation, number, arity)?;
     }
+    Ok((output, file))
+}
 
+/// Check the exact open dependency closure and observe the archived result and lifetime on Linux.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Result<()> {
+    let state = super::tests::private_state_directory();
+    check_stat_layout(state.path())?;
+    let mut server = Server::open(state.path())?;
+    load_dependencies(&mut server)?;
+    let owner = &server.state.snapshots[STDLIB];
+    let (output, file) = lower_archive(&server)?;
+    let edges = &output.calls[OPEN];
     let open = native::source_symbol(OPEN);
     let options = format_ident!("Record_{OPTIONS}");
     let access = format_ident!("Constant_{ACCESS}");
