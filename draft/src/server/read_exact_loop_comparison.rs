@@ -10,6 +10,8 @@ mod obligation_comparison;
 mod return_layout;
 #[path = "read_exact_staged_plan.rs"]
 mod staged_plan;
+#[path = "read_exact_prefix_partition.rs"]
+mod prefix_partition;
 
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
@@ -585,5 +587,14 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         "Exact ordinary read_exact staged plan {}",
         plan["query_hash"]
     );
+    let partition = prefix_partition::check(&plan, &proof)?;
+    assert_eq!(partition["return_paths"].as_array().unwrap().len(), 7);
+    assert_eq!(partition["all_return_earlier_prefix_preservation"], "unproved");
+    let mut forged = plan.clone();
+    forged.as_object_mut().unwrap().remove("query_hash");
+    forged["exclusive_loan"]["raw_all_return_footprint"] = json!("verified");
+    forged["query_hash"] = json!(hash(&("llmlang-read-exact-staged-plan/v1", &forged))?);
+    assert!(prefix_partition::check(&forged, &proof).is_err());
+    println!("Exact ordinary read_exact prefix partition {}", partition["query_hash"]);
     Ok(())
 }

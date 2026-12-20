@@ -7036,6 +7036,16 @@ query is `84ef03db938affeab83f2be36000f891e750281e7294e1e360fe0d76ffba17e5`
 and its staged plan is
 `834bef5fcb39cec7effa998c8be17bb5e1120ee53902adc8c974f0c2e509aacc`.
 
+The [prefix partition check](draft/src/server/read_exact_prefix_partition.rs)
+replays the same selected reader and logical split `[0, p)` and `[p, L)`.
+It checks that the halves cover the buffer without overlap, and that
+the remaining interval is empty at the endpoint. The cold replay binds
+all seven return paths to this geometry under query
+`dab39f1a0a6734413c14527b089e3354d0e0d53e9e688006c30656d9fe0fbbd8`.
+A rekeyed claim of raw all-return footprint fails. Stability of bytes
+outside the loan, the contents after errno, and foreign nonretention
+still require independent evidence.
+
 #### Archived Darwin read_exact comparison (018)
 
 The same closed loop comparison resolves the archived AArch64 macOS
