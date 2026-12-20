@@ -579,8 +579,13 @@ impl Lower<'_> {
                                 self.borrowed_byte_choice(choice)
                             }
                         }
-                        Expr::Match(branch) if self.bootstrap_comparison =>
-                            self.byte_boolean_match(branch),
+                        Expr::Match(branch) if self.bootstrap_comparison => {
+                            if let Some(choice) = self.shared_byte_match(branch)? {
+                                Ok(choice)
+                            } else {
+                                self.byte_boolean_match(branch)
+                            }
+                        }
                         Expr::Cast(cast) if self.bootstrap_comparison => {
                             let previous = position.checked_sub(1).and_then(|index| source_items.get(index));
                             if let Some(length) = self.guarded_frame_length(cast, previous)? {
@@ -4403,6 +4408,71 @@ mod tests {
             source.replace("(true, 0)", "(true, 1)"),
             source.replace("(false, _)", "(false, 2)"),
             source.replace("(true, 0) =>", "(true, 0) if reads =>"),
+            source.replacen("[..]", "[0..1]", 1),
+            source.replacen("&b\"", "&mut b\"", 1),
+        ] {
+            assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn renderer_annotation_match_preserves_guards_and_fallthrough() {
+        let archive: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let renderer = archive.iter().find(|row| {
+            row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
+        }).unwrap();
+        let body = renderer["canonicalBody"].as_str().unwrap();
+        let (_, annotation) = body.split_once("let annotation = ").unwrap();
+        let (annotation, _) = annotation.split_once("stdlib::extend_from_slice(output, annotation)").unwrap();
+        let source = format!("{{ let annotation = {annotation} slice::len(annotation) }}");
+        let declaration = signature(&json!({
+            "parameters": [{"name": "opcode", "type": "U8"}, {"name": "reads", "type": "Bool"},
+                           {"name": "first", "type": "U8"}, {"name": "input", "type": "ByteSlice"}],
+            "result": "USize",
+        }));
+        let package = fixture().package.as_unified_profile().unwrap();
+        let project = |text: &str| project_named_byte_body(
+            &package, declaration.clone(), &syn::parse_str(text).unwrap(),
+        );
+        let run = |body: &canonical::ScalarBody, opcode, reads, first| {
+            let [choice @ Statement::If { then_branch, .. }, ..] = body.statements.as_slice()
+            else { panic!("expected an ordered annotation choice"); };
+            let [Statement::TempLet { id, .. }] = then_branch.as_slice()
+            else { panic!("expected the selected annotation to be bound"); };
+            let witness = [choice.clone(), Statement::Return { value: Expression::Binding { id: *id } }];
+            crate::scalar_source::canonical_ast_tests::evaluate(&witness, BTreeMap::from([
+                (0, json!(opcode)), (1, json!(reads)), (2, json!(first)), (3, json!([])),
+            ]))
+        };
+        let actual = project(&source).unwrap();
+        for opcode in 0..=255_u8 {
+            for reads in [false, true] {
+                for first in [0_u8, 1] {
+                    let expected: &[u8] = match opcode {
+                        b'p' if reads && first == 0 => b": &[u8] = ",
+                        b't' | b'q' | b'n' | b'<' | b'=' => b": bool = ",
+                        b'u' | b'j' | b'R' => b": u8 = ",
+                        b'a' | b'A' => b" = ",
+                        _ => b": i32 = ",
+                    };
+                    assert_eq!(run(&actual, opcode, reads, first), Some(json!(expected)));
+                }
+            }
+        }
+        let overlapping = source.replace("b't' |", "b'p' | b't' |");
+        let overlapping = project(&overlapping).unwrap();
+        assert_eq!(run(&overlapping, b'p', false, 0), Some(json!(b": bool = ".as_slice())));
+        assert_eq!(run(&overlapping, b'p', true, 0), Some(json!(b": &[u8] = ".as_slice())));
+        let lazy = source.replace("reads && first == 0", "input[0] == b'x'");
+        assert_eq!(run(&project(&lazy).unwrap(), b't', false, 0), Some(json!(b": bool = ".as_slice())));
+
+        for wrong in [
+            source.replace("match opcode", "match input[0]"),
+            source.replace("reads && first == 0", "first"),
+            source.replace("_ =>", "_ if reads =>"),
             source.replacen("[..]", "[0..1]", 1),
             source.replacen("&b\"", "&mut b\"", 1),
         ] {

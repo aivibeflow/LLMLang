@@ -2933,9 +2933,19 @@ first. The two- and three-byte cases match an explicit range over the
 same array. A shorter range has a different BodyHash. Mutable views,
 bare arrays and non-byte arrays are refused. The specialized call
 continues to require the existing exact named path for publication.
-The first remaining diagnostic is the guarded opcode match that
-selects the result annotation. The comparison total remains 600
-matched bodies out of 684.
+The comparison now projects the guarded opcode match that selects
+the result annotation. It reads a plain immutable byte binding,
+tests each arm's byte patterns in source order, and evaluates the
+guard only after a matching pattern. A false guard proceeds to the
+next arm. Each branch selects a complete shared byte literal and
+the final unguarded wildcard covers all remaining values. The
+independent evaluator compares all 256 opcodes with both guard
+inputs varied across their relevant cases (1,024 observations).
+An overlapping arm observes guard fallthrough, and an empty-input
+control checks that a nonmatching arm skips its guard. This is a
+typed comparison fragment. The inventory now reaches the byte-literal
+comparison in `if opcode == b'<'` that selects the operator text.
+The total remains 600 matches out of 684 executable bodies.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

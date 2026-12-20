@@ -17,6 +17,76 @@ fn complete_static_view(value: &Expr) -> Option<AuthoredExpression> {
 }
 
 impl Lower<'_> {
+    /// Project ordered static byte views, evaluating a guard only on a matching byte.
+    pub(super) fn shared_byte_match(
+        &mut self, branch: &syn::ExprMatch,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use canonical::Comparison;
+        if !branch.arms.iter().any(|arm| complete_static_view(&arm.body).is_some()) {
+            return Ok(None);
+        }
+        let error = || diagnostic(branch.span(), "expected an ordered match over a U8 binding with static byte views");
+        let [cases @ .., fallback] = branch.arms.as_slice() else { return Err(error()); };
+        let Expr::Path(path) = unparenthesized(&branch.expr) else { return Err(error()); };
+        let name = self.binding_path(path)?;
+        if !branch.attrs.is_empty() || cases.is_empty()
+            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(ScalarType::U8))
+            || !fallback.attrs.is_empty() || fallback.guard.is_some()
+            || !matches!(&fallback.pat, Pat::Wild(wild) if wild.attrs.is_empty())
+        {
+            return Err(error());
+        }
+        let mut selection = complete_static_view(&fallback.body).ok_or_else(error)?;
+        let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
+        let equal_byte = |pattern: &Pat| {
+            let Pat::Lit(syn::ExprLit { attrs, lit: syn::Lit::Byte(byte) }) = pattern else {
+                return Err(diagnostic(pattern.span(), "expected a byte literal in a static byte view match"));
+            };
+            if !attrs.is_empty() {
+                return Err(error());
+            }
+            Ok(AuthoredExpression::Compare {
+                operator: Comparison::Equal,
+                left: Box::new(AuthoredExpression::Name(name.clone())),
+                right: Box::new(AuthoredExpression::Integer { ty: ScalarType::U8, value: byte.value().to_string() }),
+            })
+        };
+        let mut arms = Vec::with_capacity(cases.len());
+        for arm in cases {
+            if !arm.attrs.is_empty() {
+                return Err(error());
+            }
+            let mut condition = if let Pat::Or(pattern) = &arm.pat {
+                if !pattern.attrs.is_empty() {
+                    return Err(error());
+                }
+                let mut alternatives = pattern.cases.iter().map(equal_byte);
+                let first = alternatives.next().ok_or_else(error)??;
+                alternatives.try_fold(first, |left, right| -> Result<_> {
+                    Ok(AuthoredExpression::LogicalOr { left: Box::new(left), right: Box::new(right?) })
+                })?
+            } else {
+                equal_byte(&arm.pat)?
+            };
+            if let Some((_, guard)) = &arm.guard {
+                let (guard, ty) = self.expr(guard)?;
+                if ty != BodyType::Scalar(ScalarType::Bool) {
+                    return Err(error());
+                }
+                condition = AuthoredExpression::LogicalAnd { left: Box::new(condition), right: Box::new(guard) };
+            }
+            arms.push((condition, complete_static_view(&arm.body).ok_or_else(error)?));
+        }
+        for (condition, value) in arms.into_iter().rev() {
+            selection = AuthoredExpression::ValueIf {
+                ty: shared.clone(), condition: Box::new(condition),
+                then_statements: Vec::new(), then_value: Box::new(value),
+                else_statements: Vec::new(), else_value: Box::new(selection),
+            };
+        }
+        Ok(Some((selection, shared)))
+    }
+
     /// Split the renderer's fixed tuple patterns after capturing both operands in order.
     pub(super) fn renderer_header_choice(
         &mut self, choice: &ExprIf,
