@@ -3872,6 +3872,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [CF-007 and CF-008 — Checked composition laws and independent counterexamples](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md)
   - [Composing exact backend evidence in RT-33](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md)
   - [Ordinary Toolchain routing for two proof benchmark cases](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md)
+  - [POB-010 reassociation through ordinary Toolchain verification and native execution](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -3966,6 +3967,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
   - [RT-32 contract and termination from an ordinary Toolchain SPG countdown](research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md)
   - [RT-32 Stored callee obligation and issuer evidence boundary](research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md)
+  - [Contract and termination from a published acyclic scalar SPG](research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
@@ -4122,6 +4124,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
   - [RT-04 owned receiver invariants and provider handoff](research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md)
   - [RT-04 — Synchronized publication, explicit inheritance and callable dispatch](research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md)
+  - [RT-04 — A managed invariant through owned receiver handoff](research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4169,6 +4172,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-35 provider selection across contract edits and binding](research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md)
   - [RT-35 provider selection under two authoring orders and four target profiles](research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md)
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
+  - [RT-35 ordinary retained and explicitly authored provider rebinds](research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
@@ -4343,6 +4347,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-19 — MCP stdio schemas and independent client interoperability](research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md)
   - [RT-11 — Concurrent verification requests to a single Toolchain catalog](research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md)
   - [RT-19 — Recover persistent Toolchain packages and workspaces through MCP](research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md)
+  - [RT-19 — Paired native timings for JSON and SQLite workspace recovery](research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)

@@ -200,7 +200,8 @@
         "r2": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
         "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
         "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
-        "r5": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md"
+        "r5": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+        "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md"
       },
       "criteria": [
         {
@@ -219,7 +220,8 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]

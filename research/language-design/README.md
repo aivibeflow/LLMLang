@@ -2,6 +2,7 @@
 
 - [RT-04 owned receiver and provider composition](RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md) compares normal invariant and native ownership outcomes, including refusals of their combination.
 - [RT-04 synchronized provider composition](RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md) checks publication, in-edit exclusion, explicit inheritance and foreign callables.
+- [RT-04 managed receiver handoff](RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md) checks invariant-preserving ownership handoff under two layouts and two provider revisions.
 - [RT-03 cleanup analysis budget](RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md) separates real scalar resource exhaustion from the unsupported cleanup termination analysis.
 - [T02 public variant calibration](RT-01/RT-01-T02-VARIANT-CALIBRATION.md) compares ten exact native predecessor and amendment variants with an independent interval oracle.
 - [RT-03 native ownership and cleanup](RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md) exercises real unwind, cancellation, ownership movement and bounded observation of divergence.

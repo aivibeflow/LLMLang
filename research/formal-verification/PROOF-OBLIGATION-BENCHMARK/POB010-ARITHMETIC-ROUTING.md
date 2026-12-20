@@ -68,7 +68,7 @@ for all inputs.
 The [runner](POB010-ARITHMETIC-ROUTING-01/check.py) pins the
 source case, ordinary API helpers and the exact prepared server built
 from `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. Use CPython 3.12.14
-and the [same verifier and compiler environment](TOOLCHAIN-ROUTING.md#reproduction-and-quality-gate-review)
+and the [same verifier and compiler environment](TOOLCHAIN-ROUTING.md#reproduction-and-result-counts)
 as POB-013/024, with Boogie 3.5.5, Z3 4.13.3, Rust 1.85.1 and Linux x86-64.
 The [first](POB010-ARITHMETIC-ROUTING-01/raw-37.json) and
 [second](POB010-ARITHMETIC-ROUTING-01/raw-91.json) ledgers retain

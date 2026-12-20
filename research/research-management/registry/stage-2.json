@@ -180,7 +180,8 @@
         "r2": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
         "r3": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
         "r4": "research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md",
-        "r5": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md"
+        "r5": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md",
+        "r6": "research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md"
       },
       "criteria": [
         {
@@ -196,9 +197,10 @@
         {
           "id": "c2",
           "test": "Generate contract and termination obligations directly from a production SPG example. Check source correspondence and kernel acceptance for the declared profile, with a changed body as a negative control.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r4"
+            "r4",
+            "r6"
           ]
         },
         {

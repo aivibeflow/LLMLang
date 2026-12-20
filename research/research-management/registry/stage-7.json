@@ -657,7 +657,8 @@
         "r5": "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
         "r6": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
         "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md",
-        "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md"
+        "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md",
+        "r9": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md"
       },
       "criteria": [
         {
@@ -700,7 +701,9 @@
           "id": "c4",
           "test": "Benchmark the candidate stores and synchronization strategies on this workload. Report authorization failures, recovery costs and untested authentication and durability conditions before recommending a configuration.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r9"
+          ]
         }
       ]
     },

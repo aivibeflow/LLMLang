@@ -301,7 +301,8 @@
         "r2": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
         "r3": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
         "r4": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
-        "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md"
+        "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md",
+        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md"
       },
       "criteria": [
         {
@@ -331,7 +332,8 @@
           "test": "Compare generated obligations and chosen backend routes with independently specified expectations for the benchmark cases.",
           "status": "open",
           "evidence": [
-            "r5"
+            "r5",
+            "r6"
           ]
         },
         {

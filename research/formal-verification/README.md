@@ -14,6 +14,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-32 SPG observation replay on macOS](RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md) checks exact bindings and trace correspondence with Lean 4.36.0.
 - [Ordinary Toolchain SPG countdown](RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md) generates Lean contract and termination checks from exact stored rows and records the ordinary publication refusal.
 - [Stored callee issuer boundary](RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md) reads exact ordinary proof obligations and compares two Lean release identities and offline applicability cases.
+- [Published acyclic SPG rank](RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md) checks a source-derived calling contract and strict rank relation against ordinary native execution.
 - [Proof methods, evidence and trust](proof-methods-and-trust/README.md) · RT-08, RT-33, RT-36
 - [Complexity and resource guarantees](complexity-and-resource-guarantees/README.md) · RT-34
 - [Resource-aware lowering](RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md) · Native budget regressions, exact foreign binding and Lean inequalities

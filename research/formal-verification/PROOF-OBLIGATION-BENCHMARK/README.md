@@ -4,6 +4,8 @@
 
 The [ordinary Toolchain routing replay](TOOLCHAIN-ROUTING.md) matches two exact case routes and tests native source-confirmed witnesses and unsupported admission.
 
+The [POB-010 arithmetic route](POB010-ARITHMETIC-ROUTING.md) checks the complete bounded reassociation inputs and source-confirmed subtraction refusal.
+
 ## Reproduce
 
 From the repository root, Python 3.11+ (standard library only):
