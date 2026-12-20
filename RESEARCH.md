@@ -4343,6 +4343,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Caller-managed prepare and retention at a provider boundary](research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md)
   - [Verified provider rebinding on a move-only receiver](research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md)
   - [RT-04 ordinary owned handoff contract matrix](research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md)
+  - [RT-04: static managed publication and typed provider compatibility](research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4543,6 +4544,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Public contract-only role transport and evaluator preflight](research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md)
   - [Score T58 and T59 against a transactional ledger reference](research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md)
   - [RT-01 pinned local author and auditor work on frozen pricing and lowering](research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md)
+  - [RT-01: Exact public author/auditor natural-document route qualification](research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)
@@ -4729,6 +4731,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Selected archive identity in a finite artifact-reuse specification](research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md)
   - [Owned-provider selection and complete observations in the specification space](research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md)
   - [Versioned outcome specifications for an outstanding owner](research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md)
+  - [Residual language vectors: conversion, presence, resolution and resource budgets](research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)

@@ -339,7 +339,8 @@
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
         "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md",
         "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md",
-        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md"
+        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md",
+        "r6": "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md"
       },
       "criteria": [
         {
@@ -358,7 +359,8 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]

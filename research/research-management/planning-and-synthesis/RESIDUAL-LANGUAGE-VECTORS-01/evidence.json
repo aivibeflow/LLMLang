@@ -1,0 +1,1035 @@
+{
+  "controls": {
+    "complete_body_not_discharged": true,
+    "inference_differs_from_explicit": true,
+    "low_bits_drop_overflow": true,
+    "regrouping_not_full_equivalent": true,
+    "scalar_drop_presence": true,
+    "unknown_corpus_is_not_full_coverage": true
+  },
+  "coverage": {
+    "broad_rows_still_open": 59,
+    "new_touched": 11,
+    "new_touched_original_unresolved": 10,
+    "original_unresolved_without_r5_or_new": 27,
+    "r5_touched": 3,
+    "rows": {
+      "Access control and API boundaries": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compile the same cross-module overloaded caller under coherence, variance, dispatch and inference choices with explicit match, ambiguous, hidden and incompatible cases.",
+        "prior_scope_limit": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding."
+      },
+      "Aliases, nominal wrappers, and opaque abstractions": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compile the same cross-module overloaded caller under coherence, variance, dispatch and inference choices with explicit match, ambiguous, hidden and incompatible cases.",
+        "prior_scope_limit": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding."
+      },
+      "Async function types and scheduling": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run a matched blocking, release and cancellation workload under explicit scheduler and memory profiles and compare terminal debts and ordered communication.",
+        "prior_scope_limit": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior."
+      },
+      "Async/await surface syntax and context": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary.",
+        "prior_scope_limit": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence."
+      },
+      "Automatic disposal and resource lifetime": {
+        "new_scoped_projection": "BUDGET: sequential cleanup debt under a declared finite budget; no concurrent cancel/reentry, general dispose order or native release",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "new_bounded",
+        "prior_next": "Run the same failure and retained-owner outcomes through an ordinary typed caller with moved, shared and borrowed dependents, then compare cleanup and forwarding at each exit.",
+        "prior_scope_limit": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "concurrent cancel/reentry, general dispose order or native release"
+      },
+      "Cache result validity and trust": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run the ordinary two-provider owned caller with explicit and snapshot binding, a cold and validated warm action, then compare selection, complete closure and outcome rows.",
+        "prior_scope_limit": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission."
+      },
+      "Clocks, time, and deadlines": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Use one bounded recursive callback with failure and cleanup under source fuel, runtime interruption and solver UNKNOWN, retaining any unresolved exit.",
+        "prior_scope_limit": "Fixed finite serial runs supply no recursion/divergence, deadline, or accepted path-feasibility evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed finite serial runs supply no recursion/divergence, deadline, or accepted path-feasibility evidence."
+      },
+      "Closing resources with live dependents": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "new_bounded",
+        "prior_next": "Run the same failure and retained-owner outcomes through an ordinary typed caller with moved, shared and borrowed dependents, then compare cleanup and forwarding at each exit.",
+        "prior_scope_limit": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths."
+      },
+      "Closures, capture, and escape": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary.",
+        "prior_scope_limit": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence."
+      },
+      "Comments, documentation, and lexical trivia": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "Compilation and binding": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run the ordinary two-provider owned caller with explicit and snapshot binding, a cold and validated warm action, then compare selection, complete closure and outcome rows.",
+        "prior_scope_limit": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission."
+      },
+      "Compile-time execution and macros": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Introduce one scoped conflicting provider and one generated initialization dependency, then compare qualification, generated closure and accepted repair.",
+        "prior_scope_limit": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery."
+      },
+      "Concurrent mutable state and memory model": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run a matched blocking, release and cancellation workload under explicit scheduler and memory profiles and compare terminal debts and ordered communication.",
+        "prior_scope_limit": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior."
+      },
+      "Copy, move, and reference semantics": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "new_bounded",
+        "prior_next": "Run the same failure and retained-owner outcomes through an ordinary typed caller with moved, shared and borrowed dependents, then compare cleanup and forwarding at each exit.",
+        "prior_scope_limit": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths."
+      },
+      "Diagnostics and code repairs": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Introduce one scoped conflicting provider and one generated initialization dependency, then compare qualification, generated closure and accepted repair.",
+        "prior_scope_limit": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery."
+      },
+      "Equality, identity, and hashing": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compare exact typed representations and action receipts after Unicode normalization, bounded regex evaluation and an explicit artifact-address version transition.",
+        "prior_scope_limit": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules."
+      },
+      "Error propagation and recovery": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "new_bounded",
+        "prior_next": "Run the same failure and retained-owner outcomes through an ordinary typed caller with moved, shared and borrowed dependents, then compare cleanup and forwarding at each exit.",
+        "prior_scope_limit": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths."
+      },
+      "Expression/call evaluation and observable traces": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run a matched blocking, release and cancellation workload under explicit scheduler and memory profiles and compare terminal debts and ordered communication.",
+        "prior_scope_limit": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior."
+      },
+      "Fatal failure and unwinding": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary.",
+        "prior_scope_limit": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence."
+      },
+      "Floating-point format, edge behavior, and reproducibility": {
+        "new_scoped_projection": "F64: finite binary64 addition and grouping; not other formats, rounding modes, special/signed-zero cases, targets or lowering",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Cross checked literal conversion, value semantics, overflow and strict/fused profiles on one corpus with exact bits, errors and typed identity.",
+        "prior_scope_limit": "The selected workloads have finite integer/byte inputs and cannot identify an arithmetic, precision or literal policy.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "other formats, rounding modes, special/signed-zero cases, targets or lowering"
+      },
+      "Function signature and call surface": {
+        "new_scoped_projection": "RESOLVE: one generic-parameter-presence rule and qualified ordinary call; no defaults, labels, variadics or receiver lowering",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compile the same cross-module overloaded caller under coherence, variance, dispatch and inference choices with explicit match, ambiguous, hidden and incompatible cases.",
+        "prior_scope_limit": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "defaults, labels, variadics or receiver lowering"
+      },
+      "Generics, constraints, dispatch, and inference": {
+        "new_scoped_projection": "RESOLVE: exact named modules and one explicit type parameter plus fixed hypothetical inference control; no coherence, constrained unification or dynamic dispatch",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compile the same cross-module overloaded caller under coherence, variance, dispatch and inference choices with explicit match, ambiguous, hidden and incompatible cases.",
+        "prior_scope_limit": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "coherence, constrained unification or dynamic dispatch"
+      },
+      "Identifier repertoire and source safety": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "Local binding declaration syntax": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "Loop results and control transfer": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary.",
+        "prior_scope_limit": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence."
+      },
+      "Modules, imports, and initialization": {
+        "new_scoped_projection": "RESOLVE: finite namespace selection only; no module initialization or dependency-cycle execution",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Introduce one scoped conflicting provider and one generated initialization dependency, then compare qualification, generated closure and accepted repair.",
+        "prior_scope_limit": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "module initialization or dependency-cycle execution"
+      },
+      "Multi-file snapshot publication": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart.",
+        "prior_scope_limit": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence."
+      },
+      "Mutability and immutability depth": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary.",
+        "prior_scope_limit": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence."
+      },
+      "Names, identifiers, and lexical scope": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "Numeric literal lexical syntax": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Cross checked literal conversion, value semantics, overflow and strict/fused profiles on one corpus with exact bits, errors and typed identity.",
+        "prior_scope_limit": "The selected workloads have finite integer/byte inputs and cannot identify an arithmetic, precision or literal policy.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The selected workloads have finite integer/byte inputs and cannot identify an arithmetic, precision or literal policy."
+      },
+      "Numeric semantics and arithmetic modes": {
+        "new_scoped_projection": "INT,F64: fixed-width conversion and parenthesized addition; no full operators, literal/user grammar, traps or target semantics",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Cross checked literal conversion, value semantics, overflow and strict/fused profiles on one corpus with exact bits, errors and typed identity.",
+        "prior_scope_limit": "The selected workloads have finite integer/byte inputs and cannot identify an arithmetic, precision or literal policy.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "full operators, literal/user grammar, traps or target semantics"
+      },
+      "Operation identity and implementation binding": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "new_bounded",
+        "prior_next": "Lower the same typed caller and exact provider in the maintained route with a real retained release failure and a checked owner and effects receipt.",
+        "prior_scope_limit": "This slice covers two local ownership/effect representations and two exact native provider objects. It excludes general handlers, authority and resolver behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "This slice covers two local ownership/effect representations and two exact native provider objects. It excludes general handlers, authority and resolver behavior."
+      },
+      "Operators, conversions, and precedence": {
+        "new_scoped_projection": "INT,F64: parametric conversion and two already-parenthesized operations; no parser, implicit precedence or operator system",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Cross checked literal conversion, value semantics, overflow and strict/fused profiles on one corpus with exact bits, errors and typed identity.",
+        "prior_scope_limit": "The selected workloads have finite integer/byte inputs and cannot identify an arithmetic, precision or literal policy.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "parser, implicit precedence or operator system"
+      },
+      "Optional values and nullability": {
+        "new_scoped_projection": "PRESENCE: four distinct abstract wire states; no LLMLang pointer/initialization/serialization guarantees",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values.",
+        "prior_scope_limit": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "LLMLang pointer/initialization/serialization guarantees"
+      },
+      "Path feasibility and solver outcomes": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Use one bounded recursive callback with failure and cleanup under source fuel, runtime interruption and solver UNKNOWN, retaining any unresolved exit.",
+        "prior_scope_limit": "Fixed finite serial runs supply no recursion/divergence, deadline, or accepted path-feasibility evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed finite serial runs supply no recursion/divergence, deadline, or accepted path-feasibility evidence."
+      },
+      "Pattern matching and exhaustiveness": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values.",
+        "prior_scope_limit": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+        "r5_overlap": "r5: exact old/current/relay client policy; no general match algorithm",
+        "required_unmeasured_boundary": "general match algorithm"
+      },
+      "Persistent artifact address and digest migration": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compare exact typed representations and action receipts after Unicode normalization, bounded regex evaluation and an explicit artifact-address version transition.",
+        "prior_scope_limit": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules."
+      },
+      "Program representation and identity": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart.",
+        "prior_scope_limit": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence."
+      },
+      "Proof of no live dependents": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary.",
+        "prior_scope_limit": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence."
+      },
+      "Public record and variant evolution": {
+        "new_scoped_projection": "PRESENCE: optional-field meaning under projection; no changed record layout, live owner or general evolution",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values.",
+        "prior_scope_limit": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+        "r5_overlap": "r5: exact stable-buffer v1/v2 owned outcomes; no generic evolution",
+        "required_unmeasured_boundary": "changed record layout, live owner or general evolution"
+      },
+      "Recursion, termination, and execution budgets": {
+        "new_scoped_projection": "BUDGET: source-semantic finite step/cleanup grant; no recursion, language termination, VM gas or optimization equivalence",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Use one bounded recursive callback with failure and cleanup under source fuel, runtime interruption and solver UNKNOWN, retaining any unresolved exit.",
+        "prior_scope_limit": "Fixed finite serial runs supply no recursion/divergence, deadline, or accepted path-feasibility evidence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "recursion, language termination, VM gas or optimization equivalence"
+      },
+      "Refutable pattern failure and binding": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values.",
+        "prior_scope_limit": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles."
+      },
+      "Regular-expression semantics and resource bounds": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compare exact typed representations and action receipts after Unicode normalization, bounded regex evaluation and an explicit artifact-address version transition.",
+        "prior_scope_limit": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules."
+      },
+      "Runtime and backend": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run the ordinary two-provider owned caller with explicit and snapshot binding, a cold and validated warm action, then compare selection, complete closure and outcome rows.",
+        "prior_scope_limit": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission."
+      },
+      "Security and authority": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart.",
+        "prior_scope_limit": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence."
+      },
+      "Source execution semantics": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run a matched blocking, release and cancellation workload under explicit scheduler and memory profiles and compare terminal debts and ordered communication.",
+        "prior_scope_limit": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior."
+      },
+      "Source import binding and qualification": {
+        "new_scoped_projection": "RESOLVE: exact two aliased modules and shared export; no general resolver, imports of code or manifest/shadowing precedence",
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Introduce one scoped conflicting provider and one generated initialization dependency, then compare qualification, generated closure and accepted repair.",
+        "prior_scope_limit": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "general resolver, imports of code or manifest/shadowing precedence"
+      },
+      "Source-file and compilation-unit grammar": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "Statement termination and line breaks": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "String literal syntax and interpolation": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings.",
+        "prior_scope_limit": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities."
+      },
+      "Strings, Unicode, and indexing": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compare exact typed representations and action receipts after Unicode normalization, bounded regex evaluation and an explicit artifact-address version transition.",
+        "prior_scope_limit": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules."
+      },
+      "Structured concurrency and task lifetimes": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "Run a matched blocking, release and cancellation workload under explicit scheduler and memory profiles and compare terminal debts and ordered communication.",
+        "prior_scope_limit": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1\u2013C4, suspension, task cleanup, all scheduling or shared-memory behavior."
+      },
+      "Subtyping and generic variance": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Compile the same cross-module overloaded caller under coherence, variance, dispatch and inference choices with explicit match, ambiguous, hidden and incompatible cases.",
+        "prior_scope_limit": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding."
+      },
+      "Sum-type layout, ABI, and interoperability": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values.",
+        "prior_scope_limit": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+        "r5_overlap": "r5: five-octet exact foreign buffer; no general target layout",
+        "required_unmeasured_boundary": "general target layout"
+      },
+      "Toolchain persistence and acceptance boundary": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart.",
+        "prior_scope_limit": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence."
+      },
+      "Type/effect/resource model": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "new_bounded",
+        "prior_next": "Lower the same typed caller and exact provider in the maintained route with a real retained release failure and a checked owner and effects receipt.",
+        "prior_scope_limit": "This slice covers two local ownership/effect representations and two exact native provider objects. It excludes general handlers, authority and resolver behavior.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "This slice covers two local ownership/effect representations and two exact native provider objects. It excludes general handlers, authority and resolver behavior."
+      },
+      "Value construction and initialization invariants": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "unresolved_in_enum",
+        "prior_next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values.",
+        "prior_scope_limit": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles."
+      },
+      "Verification and evidence": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart.",
+        "prior_scope_limit": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence."
+      },
+      "Workspace concurrency and retry semantics": {
+        "new_scoped_projection": null,
+        "overall": "unresolved-outside-named-scopes",
+        "prior_census_status": "related_bounded",
+        "prior_next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart.",
+        "prior_scope_limit": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+        "r5_overlap": null,
+        "required_unmeasured_boundary": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence."
+      }
+    },
+    "totals": {
+      "new_bounded": 6,
+      "related_bounded": 14,
+      "unresolved_in_enum": 39
+    },
+    "unmapped_original_39": [
+      "String literal syntax and interpolation",
+      "Comments, documentation, and lexical trivia",
+      "Source-file and compilation-unit grammar",
+      "Compile-time execution and macros",
+      "Numeric literal lexical syntax",
+      "Local binding declaration syntax",
+      "Strings, Unicode, and indexing",
+      "Regular-expression semantics and resource bounds",
+      "Clocks, time, and deadlines",
+      "Equality, identity, and hashing",
+      "Persistent artifact address and digest migration",
+      "Fatal failure and unwinding",
+      "Names, identifiers, and lexical scope",
+      "Access control and API boundaries",
+      "Identifier repertoire and source safety",
+      "Statement termination and line breaks",
+      "Refutable pattern failure and binding",
+      "Proof of no live dependents",
+      "Loop results and control transfer",
+      "Closures, capture, and escape",
+      "Async/await surface syntax and context",
+      "Mutability and immutability depth",
+      "Value construction and initialization invariants",
+      "Subtyping and generic variance",
+      "Aliases, nominal wrappers, and opaque abstractions",
+      "Path feasibility and solver outcomes",
+      "Diagnostics and code repairs"
+    ]
+  },
+  "families": {
+    "BUDGET": {
+      "counts": {
+        "body_complete": 220,
+        "body_complete_with_debt": 95,
+        "refusal_before_acquisition": 36,
+        "rows": 432,
+        "within_budget_no_debt": 247
+      },
+      "counts_by_exact_policy": {
+        "body-first": {
+          "body_complete": 84,
+          "body_complete_with_debt": 32,
+          "rows": 144,
+          "within_budget_no_debt": 67
+        },
+        "ignore-cleanup": {
+          "body_complete": 84,
+          "body_complete_with_debt": 63,
+          "rows": 144,
+          "within_budget_no_debt": 36
+        },
+        "pre-reserve": {
+          "body_complete": 52,
+          "refusal_before_acquisition": 36,
+          "rows": 144,
+          "within_budget_no_debt": 144
+        }
+      },
+      "equivalence_classes": [
+        [
+          "body-first"
+        ],
+        [
+          "ignore-cleanup"
+        ],
+        [
+          "pre-reserve"
+        ]
+      ],
+      "first_witnesses": {
+        "body_complete": {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observation": [
+            true,
+            0,
+            0,
+            false
+          ],
+          "policy": "pre-reserve"
+        },
+        "body_complete_with_debt": {
+          "input": [
+            0,
+            1,
+            0
+          ],
+          "observation": [
+            true,
+            0,
+            0,
+            true
+          ],
+          "policy": "body-first"
+        },
+        "refusal_before_acquisition": {
+          "input": [
+            0,
+            1,
+            0
+          ],
+          "observation": [
+            false,
+            0,
+            0,
+            false
+          ],
+          "policy": "pre-reserve"
+        },
+        "within_budget_no_debt": {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observation": [
+            true,
+            0,
+            0,
+            false
+          ],
+          "policy": "pre-reserve"
+        }
+      }
+    },
+    "F64": {
+      "counts": {
+        "agrees_with_rational_rounding": 1458,
+        "equal_under_regrouping": 1154,
+        "regrouping_changes_value": 304,
+        "rows": 1458
+      },
+      "counts_by_exact_policy": {
+        "left": {
+          "agrees_with_rational_rounding": 729,
+          "equal_under_regrouping": 577,
+          "regrouping_changes_value": 152,
+          "rows": 729
+        },
+        "right": {
+          "agrees_with_rational_rounding": 729,
+          "equal_under_regrouping": 577,
+          "regrouping_changes_value": 152,
+          "rows": 729
+        }
+      },
+      "equivalence_classes": [
+        [
+          "left"
+        ],
+        [
+          "right"
+        ]
+      ],
+      "first_witnesses": {
+        "agrees_with_rational_rounding": {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observation": [
+            0,
+            1
+          ],
+          "policy": "left"
+        },
+        "equal_under_regrouping": {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observation": [
+            0,
+            1
+          ],
+          "policy": "left"
+        },
+        "regrouping_changes_value": {
+          "input": [
+            1,
+            1,
+            3
+          ],
+          "observation": [
+            9007199254740994,
+            1
+          ],
+          "policy": "left"
+        }
+      }
+    },
+    "INT": {
+      "counts": {
+        "exact_or_overflow": 4222,
+        "exact_value": 1680,
+        "low_bits_false_for_exact_demand": 2729,
+        "low_bits_match": 4409,
+        "rows": 9306
+      },
+      "counts_by_exact_policy": {
+        "checked": {
+          "exact_or_overflow": 3102,
+          "exact_value": 560,
+          "low_bits_match": 560,
+          "rows": 3102
+        },
+        "saturating": {
+          "exact_or_overflow": 560,
+          "exact_value": 560,
+          "low_bits_false_for_exact_demand": 187,
+          "low_bits_match": 747,
+          "rows": 3102
+        },
+        "wrap": {
+          "exact_or_overflow": 560,
+          "exact_value": 560,
+          "low_bits_false_for_exact_demand": 2542,
+          "low_bits_match": 3102,
+          "rows": 3102
+        }
+      },
+      "equivalence_classes": [
+        [
+          "checked"
+        ],
+        [
+          "saturating"
+        ],
+        [
+          "wrap"
+        ]
+      ],
+      "first_witnesses": {
+        "exact_or_overflow": {
+          "input": [
+            3,
+            "signed",
+            -258
+          ],
+          "observation": null,
+          "policy": "checked"
+        },
+        "exact_value": {
+          "input": [
+            3,
+            "signed",
+            -4
+          ],
+          "observation": -4,
+          "policy": "checked"
+        },
+        "low_bits_false_for_exact_demand": {
+          "input": [
+            3,
+            "signed",
+            -258
+          ],
+          "observation": -2,
+          "policy": "wrap"
+        },
+        "low_bits_match": {
+          "input": [
+            3,
+            "signed",
+            -258
+          ],
+          "observation": -2,
+          "policy": "wrap"
+        }
+      }
+    },
+    "PRESENCE": {
+      "counts": {
+        "defaulted_false_for_exact": 8,
+        "exact_state": 16,
+        "rows": 24,
+        "same_defaulted_read": 24
+      },
+      "counts_by_exact_policy": {
+        "default-zero/exact": {
+          "defaulted_false_for_exact": 1,
+          "exact_state": 3,
+          "rows": 4,
+          "same_defaulted_read": 4
+        },
+        "default-zero/fallback-zero": {
+          "defaulted_false_for_exact": 2,
+          "exact_state": 2,
+          "rows": 4,
+          "same_defaulted_read": 4
+        },
+        "implicit/exact": {
+          "defaulted_false_for_exact": 1,
+          "exact_state": 3,
+          "rows": 4,
+          "same_defaulted_read": 4
+        },
+        "implicit/fallback-zero": {
+          "defaulted_false_for_exact": 2,
+          "exact_state": 2,
+          "rows": 4,
+          "same_defaulted_read": 4
+        },
+        "tagged/exact": {
+          "exact_state": 4,
+          "rows": 4,
+          "same_defaulted_read": 4
+        },
+        "tagged/fallback-zero": {
+          "defaulted_false_for_exact": 2,
+          "exact_state": 2,
+          "rows": 4,
+          "same_defaulted_read": 4
+        }
+      },
+      "equivalence_classes": [
+        [
+          "default-zero/exact"
+        ],
+        [
+          "default-zero/fallback-zero",
+          "implicit/fallback-zero",
+          "tagged/fallback-zero"
+        ],
+        [
+          "implicit/exact"
+        ],
+        [
+          "tagged/exact"
+        ]
+      ],
+      "first_witnesses": {
+        "defaulted_false_for_exact": {
+          "input": [
+            0
+          ],
+          "observation": "null",
+          "policy": "implicit/exact"
+        },
+        "exact_state": {
+          "input": [
+            0
+          ],
+          "observation": "omitted",
+          "policy": "tagged/exact"
+        },
+        "same_defaulted_read": {
+          "input": [
+            0
+          ],
+          "observation": "null",
+          "policy": "implicit/exact"
+        }
+      }
+    },
+    "RESOLVE": {
+      "counts": {
+        "ambiguous": 16,
+        "call": 40,
+        "hypothetical_inference_adds_call": 8,
+        "missing": 28,
+        "missing-type": 8,
+        "rows": 108,
+        "unexpected-type": 16
+      },
+      "counts_by_exact_policy": {
+        "explicit": {
+          "ambiguous": 8,
+          "call": 16,
+          "missing": 14,
+          "missing-type": 8,
+          "rows": 54,
+          "unexpected-type": 8
+        },
+        "infer-fixed": {
+          "ambiguous": 8,
+          "call": 24,
+          "hypothetical_inference_adds_call": 8,
+          "missing": 14,
+          "rows": 54,
+          "unexpected-type": 8
+        }
+      },
+      "equivalence_classes": [
+        [
+          "explicit"
+        ],
+        [
+          "infer-fixed"
+        ]
+      ],
+      "first_witnesses": {
+        "ambiguous": {
+          "input": [
+            "ordinary",
+            "ordinary",
+            "none",
+            "none"
+          ],
+          "observation": [
+            "ambiguous"
+          ],
+          "policy": "explicit"
+        },
+        "call": {
+          "input": [
+            "absent",
+            "ordinary",
+            "none",
+            "none"
+          ],
+          "observation": [
+            "call",
+            "B",
+            "ordinary"
+          ],
+          "policy": "explicit"
+        },
+        "hypothetical_inference_adds_call": {
+          "input": [
+            "absent",
+            "generic",
+            "none",
+            "none"
+          ],
+          "observation": [
+            "call",
+            "B",
+            "I32"
+          ],
+          "policy": "infer-fixed"
+        },
+        "missing": {
+          "input": [
+            "absent",
+            "absent",
+            "none",
+            "none"
+          ],
+          "observation": [
+            "missing"
+          ],
+          "policy": "explicit"
+        },
+        "missing-type": {
+          "input": [
+            "absent",
+            "generic",
+            "none",
+            "none"
+          ],
+          "observation": [
+            "missing-type",
+            "B"
+          ],
+          "policy": "explicit"
+        },
+        "unexpected-type": {
+          "input": [
+            "absent",
+            "ordinary",
+            "none",
+            "I32"
+          ],
+          "observation": [
+            "unexpected-type",
+            "B"
+          ],
+          "policy": "explicit"
+        }
+      }
+    }
+  },
+  "python": "3.12.16",
+  "units": "Independent finite enumeration, not integrated executions or a pooled score."
+}

@@ -1,0 +1,144 @@
+{
+  "baseline": "3057e584ee90167d2aa3ad9b9bd0ea0306dc16b8",
+  "study": "synthesis-specification-space",
+  "criteria": [
+    "c2"
+  ],
+  "id": "RESIDUAL-LANGUAGE-VECTORS-01",
+  "previous": [
+    "r1 owned-result integrated (576 space cells; 8 fixed scenarios)",
+    "r2 exact schedule/delivery roster",
+    "r3 selected static archive reuse",
+    "r4 owned provider and complete observation + 59-decision normalized census",
+    "r5 versioned ownership-bearing foreign wire",
+    "f1d75cb0655d1dbc12253dafab40705516642905 dependency/coverage appendix"
+  ],
+  "sources": {
+    "draft/adr/046-generic-user-functions.md": "1a4a79ca7515621233f379428ef4a5f362be63ab",
+    "research/language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md": "840f6ba4f8e9df30478cd0575d798e22bb84cfc9",
+    "research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md": "f04ed96df5047c229642e6daf2100e5152769efb",
+    "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-109-OPTIONAL-PRESENCE-ROUND-TRIP.md": "b64ceb53c9ac37c2e693777c2a81db1b5884bf87",
+    "research/research-management/RESEARCH-OPTION-MATRIX-01.md": "9e51dcb94c4b64572b8ef53654d9976042862669",
+    "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md": "dc592207ca75ec189288caa8a685f9c296958e0e",
+    "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md": "5e3933bd0196552c0c22f659e1af8107b03874ac",
+    "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-01/families.json": "ee83f2e03b0bfdffe42bf427f37e82e89ea9db70",
+    "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md": "cd9e52ed6c1aa0becfab3c8a7ed3874461f65161",
+    "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md": "289f1808fd910ec9cacbeb2ba15b031a8ec9739a",
+    "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md": "1dda6fc0108baaf82d5bdbd2cdf8d3a5720b824d",
+    "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md": "71a76d5d1c6d792a1690c63c08f5d393bac9a741",
+    "research/research-management/registry/synthesis.json": "2f2a74ce58437153c2bcaa662d9835ef5dc6c4f0"
+  },
+  "scope": "Five finite interface-boundary families from the original 39 unresolved census rows. All exact observed-coordinate slices only. Reconcile all 59 normalized decision rows, including combinations across slices, against independently named constraints or explicit open reason; no claim of complete language or execution, no protected organizer or security work.",
+  "families": {
+    "INT": {
+      "axes": {
+        "width": [
+          3,
+          4,
+          8
+        ],
+        "kind": [
+          "signed",
+          "unsigned"
+        ],
+        "input": "all integer values -258..258 inclusive",
+        "policy": [
+          "checked",
+          "wrap",
+          "saturating"
+        ]
+      },
+      "demand": [
+        "exact-or-explicit-overflow",
+        "same-exact-value",
+        "low-bits-only diagnostic"
+      ],
+      "oracle": "policy uses bounds and modular arithmetic; independent oracle uses representable value list plus explicit bit extraction. All out-of-range sides, boundaries, in-range zero and collisions."
+    },
+    "F64": {
+      "axes": {
+        "expression": [
+          "(x+y)+z",
+          "x+(y+z)"
+        ],
+        "samples": "every x,y,z in [0,1,-1,2^53,-2^53,2^53+2,-(2^53+2),2^-53,-2^-53]"
+      },
+      "demand": [
+        "equal exact binary64 observation",
+        "same approximate class not evaluated"
+      ],
+      "oracle": "host binary64 operations compared to an exact-rational round-to-nearest-even model for each intermediate; run only where host advertises IEEE binary64. Ignore zero sign explicitly, and exclude NaN/subnormal/inf/round-mode/target behavior."
+    },
+    "PRESENCE": {
+      "axes": {
+        "state": [
+          "omitted",
+          "explicit-null",
+          "0",
+          "7"
+        ],
+        "transport": [
+          "implicit-one-level",
+          "tagged",
+          "default-zero"
+        ],
+        "matcher": [
+          "exact-exhaustive",
+          "fallback-to-zero"
+        ]
+      },
+      "demand": [
+        "exact tagged state",
+        "defaulted read value only"
+      ],
+      "oracle": "direct policy interpreter and independent state equivalence partition; fallback is control, not language proposal."
+    },
+    "RESOLVE": {
+      "axes": {
+        "exports": "A/B each absent, ordinary, or generic",
+        "qualifier": [
+          "none",
+          "A",
+          "B"
+        ],
+        "typeArgument": [
+          "none",
+          "I32"
+        ],
+        "policy": [
+          "required-explicit",
+          "infer-fixed-I32"
+        ]
+      },
+      "demand": [
+        "exact branch and selected route",
+        "same scalar diagnostic untested"
+      ],
+      "oracle": "positive candidate-set code and independently authored blocked-slot matrix. No calling or inference implementation; accepted source ADR used only for citable scoped typing rule, not generic compatibility."
+    },
+    "BUDGET": {
+      "axes": {
+        "bodyCost": "0..5",
+        "cleanupCost": "0..3",
+        "limit": "0..5",
+        "policy": [
+          "pre-reserve",
+          "body-first",
+          "ignore-cleanup"
+        ]
+      },
+      "demand": [
+        "budget plus exactly-once cleanup",
+        "body success alone"
+      ],
+      "oracle": "step-by-step explicit token state, independent threshold equations. Original owns one cleanup obligation; ineligible precondition must not start acquisition. No loop termination/fairness/time evidence."
+    }
+  },
+  "sampling": "Exhaust all registered discrete choices. Binary64 samples are fixed discriminators, not representative workload distribution; candidate equivalence requires equality on the full registered observation table only. No interpolation over feature combination cross-products. Preserve no-proof-because-absent evidence separately from within-model incompatibility.",
+  "falsifiers": [
+    "Missing or duplicated normalized row, any conflicting receipt reference, lost member of prior 39, incorrect enumeration or conclusion differs from independent oracle.",
+    "Treat numeric low-bits, projected presence, resolution success or body completion as sufficient for a stronger explicitly incompatible demand.",
+    "An excluded language family lacks a named missing phase/domain/interface or a falsifier; mark it unresolved rather than rule it out.",
+    "No changes to architecture/registry or global c2 finding until every outside combination is covered."
+  ]
+}

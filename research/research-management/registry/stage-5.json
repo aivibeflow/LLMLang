@@ -16,7 +16,8 @@
         "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
         "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md",
         "r10": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md",
-        "r11": "research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md"
+        "r11": "research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md",
+        "r12": "research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md"
       },
       "criteria": [
         {
@@ -40,7 +41,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         },
         {

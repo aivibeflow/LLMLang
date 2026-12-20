@@ -1,0 +1,32 @@
+{
+  "id": "MANAGED-COMPATIBILITY-BOUNDARY-01",
+  "criterion": "type-provider-composition/c2",
+  "baseline": "3057e584ee90167d2aa3ad9b9bd0ea0306dc16b8",
+  "prior_integration": "e963c29017154c23a1f2b66e566d5404dc58b615",
+  "question": "Can changing only domain compatibility move the same region's explicit managed provider across the verified static publication boundary, or does the ordinary profile require choosing between that closed proof and typed owner handoff?",
+  "profile": "Ordinary current Toolchain 2.5.8.1.1 Linux x86-64. Exact production server/library/build paths identical at base and main 153976c6; reuse pinned rebuilt ordinary executable and existing Boogie/Z3/Rust environment. No modifications to production or existing fixtures.",
+  "layouts": {
+    "compact": {
+      "source": "left",
+      "destination": "right",
+      "fields": [
+        "left",
+        "right"
+      ]
+    },
+    "padded": {
+      "source": "debit",
+      "destination": "credit",
+      "fields": [
+        "marker",
+        "credit",
+        "debit"
+      ]
+    }
+  },
+  "domain": "Within each layout declare the same physical Ledger and Account pins. Same domain roles source/destination with balance:I64, invariant total==13 and nondecreasing destination at transaction commit. Domain compatibility alone differs static/runtime. Copyable backing record isolates meaningful ownership of its managed opaque handle, not a move-only structure declaration.",
+  "cases": "Closed matched ordinary `probe(): Bool` starts (8,5), bound in version 1 to literal (7,6), version 2 to (6,7); same body except exact domain linkage and same declared receiver/transaction semantics. Keep runtime inline bad-control (6,6) and test false. In static version 3 attempt same invalid edit and require VerificationFailed with the concrete publication witness. On each layout attempt identical typed shared observer and owned identity forwarder only substituting exact domain descriptor. Static requests should refuse authoring with runtime compatibility diagnostic before workspace revision changes. Runtime counterparts should author and publish. Observe exact signatures/body/bindings; do not treat this comparison as a repeat of r5's runtime observed ownership trace or its proof.",
+  "audit": "Retain ordinary authoring, verify, commit and import/build observations, exact initial/replacement snapshot and implementation IDs and before/after revision. Check proof rows for actual compiled source associations, independently recompute predicate and transition for the exact numeric cases, confirm runtime candidates did not get static proof rows, separate state effects from inferred ordinary callable-effect reports. Native executable checks true for both allowed closed bodies and false for dynamic negative; do not claim native balances not observed independently. Preserve changed body or no-match diagnostic rather than forcing evidence; no native receiver ownership claims where unsupported.",
+  "budget": "Two layout fixtures, two native positive versions each at O0 in disposable state, each tool bounded. Two independent hash-seed runs if available. This is new compatibility split only, not a rerun of by-value positive or rejected cross-nominal type cases. No paid calls, no model inference.",
+  "limits": "Scoped static compatibility compositional boundary rather than a full c2 witness. Do not conflate proof-bearing static local transaction with neither general ABI owner transfer nor runtime handle snapshot, or owned holder tying distinct nominal types. Reconcile cleanup proof reducers and exact source gates separately."
+}
