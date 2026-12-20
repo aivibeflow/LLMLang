@@ -42,6 +42,11 @@ def run_one(executable,d,label):
             stored={k:read_object(client,f"{base}/{table}/{ids[key]}") for k,(table,key) in
                     {"function":("functions",method),"interface":("interfaces",method+"_api"),
                      "record":("structures","snapshot"),"contract":("contracts","invariant")}.items()}
+            tables=client.call("inspect_spg",{"workspace_id":work["workspace_id"],"table":"contract_rules"})["tables"]
+            stored["rules"]=[r for r in tables["contract_rules"].values()
+                             if r["contractHash"]==ids["invariant"]]
+            assert len(stored["rules"])==1 and stored["rules"][0]["kind"]=="ensures"
+            assert stored["rules"][0]["predicate"]["expression"]==CONFIG["clause"]
             start=captures()
             request=scope(work)
             preview=call(client,"verify_workspace",request)
