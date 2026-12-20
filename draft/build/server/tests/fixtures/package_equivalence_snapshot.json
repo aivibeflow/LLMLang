@@ -3444,7 +3444,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 6, column 21: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 9, column 154: expected a complete byte view or Usize input"
       },
       "impl_hash": "b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8",
       "package": "packages/bootstrap_spg_framing",
@@ -3627,7 +3627,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 5, column 18: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 26, column 60: operator outside the callable-source fragment"
       },
       "impl_hash": "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
       "package": "packages/bootstrap_rust_compiller",

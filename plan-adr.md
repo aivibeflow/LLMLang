@@ -2885,8 +2885,7 @@ A closed Linux x86-64 witness selects one complete immutable literal
 view, then calls the exact `stdlib.to_vec` requirement once and
 returns the new owned vector. Its named text replays the same
 ordered branches and call reference. This covers the static literal
-selection used in the renderer. The header's mixed Boolean and byte
-tuple match, record rendering and full caller contract remain open.
+selection used in the renderer.
 
 The [cold replay](draft/build/server/tests/unified_framing_vector_e2e.py)
 published witness VersionHash
@@ -2899,6 +2898,28 @@ the returned vector and checks that a subsequent call still returns
 the original bytes. Missing requirements, wrong scope, mutable or
 partial views, changed conditions and unsupported contracts fail
 closed. The witness adds no equivalent body to U018.
+
+The comparison projector also lowers the archived header's six
+ordered tuple patterns to Boolean and byte equality branches.
+The reads override selects its literal directly. Only the other
+branch captures `helper` and then reads `input[3]` once before
+testing the saved values. The source is restored through a named
+syntax round trip. An independent AST evaluator compares the seven
+literal outcomes over both Boolean values and all 256 arities
+(1,024 cases), including an empty buffer on the override path.
+Changed tuple patterns, added guards and partial or mutable views
+are refused. The header projection remains comparison-only.
+Full renderer admission still needs checked frame bounds, record
+rendering, named replay and a caller contract.
+The inventory now reaches the hexadecimal remainder in `bcf4453a…`
+and the suffix view in framing's `b2879250…`, whose shared literal
+choice also projects. The counts remain 600 matched executable
+bodies out of 684, with 62 missing and 22 historical refusals.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \
+  shipped_renderer_header_keeps_ordered_tuple_observations
+```
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_framing_vector_e2e.py \

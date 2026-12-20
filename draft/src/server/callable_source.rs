@@ -569,12 +569,14 @@ impl Lower<'_> {
                     self.owner_context = declared.clone();
                     let lowered = match unparenthesized(&init.expr) {
                         Expr::If(choice) if self.bootstrap_comparison => {
-                            match self.bootstrap_minimum(choice)? {
-                                Some(minimum) => Ok(minimum),
-                                None => match self.bootstrap_boolean_choice(choice)? {
-                                    Some(boolean) => Ok(boolean),
-                                    None => self.borrowed_byte_choice(choice),
-                                },
+                            if let Some(header) = self.renderer_header_choice(choice)? {
+                                Ok(header)
+                            } else if let Some(minimum) = self.bootstrap_minimum(choice)? {
+                                Ok(minimum)
+                            } else if let Some(boolean) = self.bootstrap_boolean_choice(choice)? {
+                                Ok(boolean)
+                            } else {
+                                self.borrowed_byte_choice(choice)
                             }
                         }
                         Expr::Match(branch) if self.bootstrap_comparison =>
@@ -4319,6 +4321,73 @@ mod tests {
         }));
         assert!(project(integer, r#"{ let view = if in_block { &b"x"[..] } else { &b""[..] }; slice::len(view) }"#)
             .unwrap_err().message.contains("requires a boolean condition"));
+    }
+
+    #[test]
+    fn shipped_renderer_header_keeps_ordered_tuple_observations() {
+        let archive: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let renderer = archive.iter().find(|row| {
+            row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
+        }).unwrap();
+        let body = renderer["canonicalBody"].as_str().unwrap();
+        let declaration = signature(&json!({
+            "parameters": [{"name": "reads", "type": "Bool"}, {"name": "helper", "type": "Bool"},
+                           {"name": "input", "type": "ByteSlice"}], "result": "USize",
+        }));
+        let (_, header) = body.split_once("let header = ").unwrap();
+        let (header, _) = header.split_once("let mut output").unwrap();
+        let source = format!("{{ let header = {header} slice::len(header) }}");
+        let package = fixture().package.as_unified_profile().unwrap();
+        let project = |source: &str| project_named_byte_body(
+            &package, declaration.clone(), &syn::parse_str(source).unwrap(),
+        );
+        let actual = project(&source).unwrap();
+        assert_eq!(project(&render_for_text_round_trip(&source)).unwrap(), actual);
+        let [branch @ Statement::If { then_branch, else_branch, .. }, ..] = actual.statements.as_slice()
+        else { panic!("expected the renderer reads branch"); };
+        let [Statement::TempLet { id, .. }] = then_branch.as_slice()
+        else { panic!("the reads override must only select its literal"); };
+        assert!(matches!(else_branch.as_slice(), [
+            Statement::Let { initializer: Expression::Binding { id: 1 }, .. },
+            Statement::Let { initializer: Expression::Index { base, index }, .. },
+            Statement::If { .. },
+            Statement::TempLet { .. },
+        ] if **base == (Expression::Binding { id: 2 })
+             && **index == (Expression::Integer { ty: ScalarType::Usize, value: "3".into() })));
+        // Observe the selected bytes with the independent fixture evaluator.
+        let witness = [branch.clone(), Statement::Return { value: Expression::Binding { id: *id } }];
+        for reads in [false, true] {
+            for helper in [false, true] {
+                for arity in 0..=255_u8 {
+                    let expected: &[u8] = match (reads, helper, arity) {
+                        (true, _, _) => b"pub fn scalar(p0: &[u8], p1: i32) -> Option<i32> {\n",
+                        (false, true, 0) => b"fn helper() -> Option<i32> {\n",
+                        (false, true, 1) => b"fn helper(p0: i32) -> Option<i32> {\n",
+                        (false, true, _) => b"fn helper(p0: i32, p1: i32) -> Option<i32> {\n",
+                        (false, false, 0) => b"pub fn scalar() -> Option<i32> {\n",
+                        (false, false, 1) => b"pub fn scalar(p0: i32) -> Option<i32> {\n",
+                        (false, false, _) => b"pub fn scalar(p0: i32, p1: i32) -> Option<i32> {\n",
+                    };
+                    // The reads arm must succeed even when input[3] is absent.
+                    let input = if reads { json!([]) } else { json!([0, 0, 0, arity]) };
+                    let bindings = BTreeMap::from([(0, json!(reads)), (1, json!(helper)), (2, input)]);
+                    assert_eq!(crate::scalar_source::canonical_ast_tests::evaluate(&witness, bindings),
+                               Some(json!(expected)), "reads={reads}, helper={helper}, arity={arity}");
+                }
+            }
+        }
+        for wrong in [
+            source.replace("(true, 0)", "(true, 1)"),
+            source.replace("(false, _)", "(false, 2)"),
+            source.replace("(true, 0) =>", "(true, 0) if reads =>"),
+            source.replacen("[..]", "[0..1]", 1),
+            source.replacen("&b\"", "&mut b\"", 1),
+        ] {
+            assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
     }
 
     #[test]

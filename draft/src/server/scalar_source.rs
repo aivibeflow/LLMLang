@@ -1612,6 +1612,10 @@ pub(crate) mod canonical_ast_tests {
         match expr {
             Expression::Bool { value } => json!(value),
             Expression::I64 { value } => json!(value),
+            Expression::ByteString { bytes, length } => {
+                assert_eq!(*length, bytes.len() as u64);
+                json!(bytes)
+            }
             Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
             | Expression::RecordLiteral { .. }
             | Expression::MethodCall { .. }
@@ -1621,7 +1625,6 @@ pub(crate) mod canonical_ast_tests {
             | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
             | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
             | Expression::WordCast { .. } | Expression::U128 { .. }
-            | Expression::ByteString { .. }
             | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
             | Expression::Ok { .. } | Expression::Err { .. }
             | Expression::Try { .. }
