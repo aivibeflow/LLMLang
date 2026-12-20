@@ -1,0 +1,129 @@
+{
+  "study": "smt-07-12-proof-checker/c3",
+  "experiment": "BOOL-DECODER-CONFORMANCE-01",
+  "source_commit": "90f937cdae2adfe0459ae59a4dedc8f428e28e8d",
+  "source_path": "draft/src/server/boolean_certificates.rs",
+  "source_blob": "1f17975b5a2d09bf42b8d1260907dfb97c5cc466",
+  "source_slice": "enum Term through end of impl Query, plus unchanged MAX_VARIABLES and MAX_INPUT constants",
+  "scope": "Compile verbatim, dependency-free stock parser and checker functions in a minimal direct Rust harness, at O0 and O3. No production binary routing, external proof format, theorem, generic SMT conformance, proof-by-test, or wall/memory resource estimate.",
+  "decision": "Match every observation to the independently frozen expectation; falsely admitted syntax, reference, proof endings or out-of-profile inputs refute the corresponding test. Parser None must be reported separately from rejection after successful parse. Resource-limit pair is a finite supported-profile outcome, not a typed production diagnostic or general consumption bound.",
+  "roster": [
+    {
+      "id": "reference",
+      "fixture": "x-contradiction",
+      "proof": "0,1",
+      "parse": true,
+      "check": true,
+      "issue": "0,1",
+      "reason": "one false assertion per the two valuations"
+    },
+    {
+      "id": "invalid-index",
+      "fixture": "x-contradiction",
+      "proof": "0,2",
+      "parse": true,
+      "check": false,
+      "issue": "0,1",
+      "reason": "third assertion reference does not exist"
+    },
+    {
+      "id": "wrong-existing-index",
+      "fixture": "x-contradiction",
+      "proof": "1,0",
+      "parse": true,
+      "check": false,
+      "issue": "0,1",
+      "reason": "both in-range indices point to true assertions"
+    },
+    {
+      "id": "missing-proof-end",
+      "fixture": "x-contradiction",
+      "proof": "0",
+      "parse": true,
+      "check": false,
+      "issue": "0,1",
+      "reason": "last valuation witness absent in this fixed-length format"
+    },
+    {
+      "id": "extra-proof-byte",
+      "fixture": "x-contradiction",
+      "proof": "0,1,0",
+      "parse": true,
+      "check": false,
+      "issue": "0,1",
+      "reason": "bytes beyond exact proof length"
+    },
+    {
+      "id": "malformed-delimiter",
+      "fixture": "square-close",
+      "proof": "0,1",
+      "parse": false,
+      "check": false,
+      "issue": null,
+      "reason": "closing square bracket not part of admitted grammar"
+    },
+    {
+      "id": "missing-query-end",
+      "fixture": "missing-close",
+      "proof": "0,1",
+      "parse": false,
+      "check": false,
+      "issue": null,
+      "reason": "outer assertion closing parenthesis absent"
+    },
+    {
+      "id": "undeclared-symbol",
+      "fixture": "undeclared",
+      "proof": "0,1",
+      "parse": false,
+      "check": false,
+      "issue": null,
+      "reason": "name must resolve to a declared Boolean"
+    },
+    {
+      "id": "satisfiable-control",
+      "fixture": "x-twice",
+      "proof": "0,1",
+      "parse": true,
+      "check": false,
+      "issue": null,
+      "reason": "x=true satisfies both assertions"
+    },
+    {
+      "id": "eight-variables",
+      "fixture": "bounded:8",
+      "proof": "zeros:256",
+      "parse": true,
+      "check": true,
+      "issue": "zeros:256",
+      "reason": "exact variable cap, single false assertion defeats all valuations"
+    },
+    {
+      "id": "nine-variables",
+      "fixture": "bounded:9",
+      "proof": "zeros:256",
+      "parse": false,
+      "check": false,
+      "issue": null,
+      "reason": "one declaration beyond profile; no checker invocation"
+    },
+    {
+      "id": "8192-bytes",
+      "fixture": "padded:8192",
+      "proof": "0,1",
+      "parse": true,
+      "check": true,
+      "issue": "0,1",
+      "reason": "ASCII padding preserves syntax at the byte cap"
+    },
+    {
+      "id": "8193-bytes",
+      "fixture": "padded:8193",
+      "proof": "0,1",
+      "parse": false,
+      "check": false,
+      "issue": null,
+      "reason": "one ASCII byte beyond profile; no checker invocation"
+    }
+  ]
+}
