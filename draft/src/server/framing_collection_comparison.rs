@@ -35,7 +35,9 @@ const COMMANDS_SECTION: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6c
 const OUTCOME_SECTION: &str = "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7";
 const SYSCALL_SECTION: &str = "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d";
 const SYSCALL_DISPLAY: &str = "f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a";
-const ROOTS: [(&str, &str, Schema); 8] = [
+const SYSCALL_ASSUMPTION: &str = "8004ea00af9376696ddb97a1fee110d4542e400ea646e36dbc8674966e33e3f9";
+const SYSCALL_BOUNDARY: &str = "f3e694fc1aa6ad3ea887f2b4cec91a748f38460ad4edbe0246f1fed9909e4178";
+const ROOTS: [(&str, &str, Schema); 10] = [
     ("trap", TRAP_SECTION, Schema::TrapBoundary),
     ("source", SOURCE_SECTION, Schema::SourceText),
     ("clause", CLAUSE_SECTION, Schema::Clause),
@@ -44,8 +46,18 @@ const ROOTS: [(&str, &str, Schema); 8] = [
     ("outcome", OUTCOME_SECTION, Schema::Outcome),
     ("recorded_syscall", SYSCALL_SECTION, Schema::RecordedSyscall),
     ("syscall_display", SYSCALL_DISPLAY, Schema::SyscallDisplay),
+    (
+        "syscall_assumption",
+        SYSCALL_ASSUMPTION,
+        Schema::SyscallAssumption,
+    ),
+    (
+        "syscall_boundary",
+        SYSCALL_BOUNDARY,
+        Schema::SyscallBoundary,
+    ),
 ];
-const PREVIOUS_BODIES: [(&str, &str); 7] = [
+const PREVIOUS_BODIES: [(&str, &str); 8] = [
     (
         TRAP_SECTION,
         "1beb645bd97487f204ea24f5da449327295100b5e14a3afdccada8bdab5e3c7d",
@@ -73,6 +85,10 @@ const PREVIOUS_BODIES: [(&str, &str); 7] = [
     (
         SYSCALL_SECTION,
         "0d6b1054d9308ce4fa957fa88677a95d322edcb62074a79c68de0f2522ac0338",
+    ),
+    (
+        SYSCALL_DISPLAY,
+        "e093776a90db5146bd6ee3181e29de415e556e039998b3dc3ef3edee15c6392d",
     ),
 ];
 const SIGNATURE: &str = "e9fd936566182020687c30a316cab3b0dc65db8d9c76a51f2f23fafb8084d42e";
@@ -127,6 +143,8 @@ fn nested_calls(implementation: &str) -> &'static [(&'static str, usize)] {
         OUTCOME_SECTION => &[(TRAP_SECTION, 2), (COMMANDS_SECTION, 2)],
         SYSCALL_SECTION => &[(DECLARATION_SECTION, 2), (OUTCOME_SECTION, 2)],
         SYSCALL_DISPLAY => &[(SYSCALL_SECTION, 2)],
+        SYSCALL_ASSUMPTION => &[(SYSCALL_DISPLAY, 2)],
+        SYSCALL_BOUNDARY => &[(SYSCALL_ASSUMPTION, 2)],
         _ => &[],
     }
 }
@@ -462,6 +480,8 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
     let outcome = native::source_symbol(OUTCOME_SECTION);
     let recorded_syscall = native::source_symbol(SYSCALL_SECTION);
     let syscall_display = native::source_symbol(SYSCALL_DISPLAY);
+    let syscall_assumption = native::source_symbol(SYSCALL_ASSUMPTION);
+    let syscall_boundary = native::source_symbol(SYSCALL_BOUNDARY);
     let trap_item = emitted(&file, trap.clone())?;
     project_emitted(trap_item, TRAP_SECTION, Schema::TrapBoundary)?;
     project_emitted(
@@ -598,17 +618,43 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
             ].concat();
             assert_eq!(#recorded_syscall(&record(&outcome), b"prefix"), expected);
             assert!(#recorded_syscall(&record(&bad_outcome), b"prefix").is_empty());
-            let wrapped = field(10, &record(&outcome));
-            assert_eq!(#syscall_display(&wrapped, b"prefix"), expected);
+            let entry = field(10, &record(&outcome));
+            assert_eq!(#syscall_display(&entry, b"prefix"), expected);
             for invalid in [
                 Vec::new(),
-                wrapped[..wrapped.len() - 1].to_vec(),
-                [wrapped.clone(), wrapped].concat(),
+                entry[..entry.len() - 1].to_vec(),
+                [entry.clone(), entry.clone()].concat(),
                 field(10, &record(&bad_outcome)),
                 field(18, &record(&outcome)),
             ] {
                 assert!(#syscall_display(&invalid, b"prefix").is_empty());
             }
+
+            let assumptions = |entry: &[u8], legacy: &[u8]| [
+                field(10, b"implementation"), field(18, b"commit"), field(26, b"scope"),
+                field(50, legacy), field(58, entry),
+            ].concat();
+            let legacy = [field(10, b"legacy"), field(18, b"reference")].concat();
+            let rendered_assumptions = [
+                &br#"{"abi_call_sources":[],"abi_error_sources":[],"assumptions":["scope"],"entry":"#[..],
+                expected.strip_prefix(b"prefix").unwrap(),
+                &br#","implementation_hash":"implementation","kernel_commit":"commit","legacy_builtin_implementations":{"legacy":"reference"}}"#[..],
+            ].concat();
+            let assumption_record = assumptions(&entry, &legacy);
+            assert_eq!(#syscall_assumption(&assumption_record, b""), rendered_assumptions);
+            let boundary_record = field(50, &assumption_record);
+            let rendered_boundary = [
+                &br#"prefix{"syscall_boundary":"#[..], &rendered_assumptions[..], b"}",
+            ].concat();
+            assert_eq!(#syscall_boundary(&boundary_record, b"prefix"), rendered_boundary);
+            for invalid in [
+                assumptions(&field(10, &record(&bad_outcome)), &legacy),
+                assumptions(&entry, &field(10, b"no value")),
+            ] {
+                assert!(#syscall_assumption(&invalid, b"prefix").is_empty());
+                assert!(#syscall_boundary(&field(50, &invalid), b"prefix").is_empty());
+            }
+            assert!(#syscall_boundary(&[boundary_record.clone(), boundary_record].concat(), b"prefix").is_empty());
         }
     };
     let directory = super::tests::private_state_directory();

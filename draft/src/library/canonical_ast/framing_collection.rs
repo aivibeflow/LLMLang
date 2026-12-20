@@ -20,6 +20,8 @@ const TRAP: &str = "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544
 const COMMANDS: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba";
 const OUTCOME: &str = "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7";
 const RECORDED_SYSCALL: &str = "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d";
+const SYSCALL_DISPLAY: &str = "f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a";
+const SYSCALL_ASSUMPTION: &str = "8004ea00af9376696ddb97a1fee110d4542e400ea646e36dbc8674966e33e3f9";
 
 /// Select the exact table and field order of the archived record renderer.
 #[derive(Clone, Copy)]
@@ -32,6 +34,8 @@ pub enum Schema {
     Outcome,
     RecordedSyscall,
     SyscallDisplay,
+    SyscallAssumption,
+    SyscallBoundary,
 }
 
 impl Schema {
@@ -78,6 +82,16 @@ impl Schema {
                 ("syscall", 10, 0, 1),
             ],
             Self::SyscallDisplay => &[("", 10, 16, 1)],
+            Self::SyscallAssumption => &[
+                ("abi_call_sources", 34, 0, 2),
+                ("abi_error_sources", 42, 0, 2),
+                ("assumptions", 26, 0, 2),
+                ("entry", 58, 17, 1),
+                ("implementation_hash", 10, 0, 1),
+                ("kernel_commit", 18, 0, 1),
+                ("legacy_builtin_implementations", 50, 5, 1),
+            ],
+            Self::SyscallBoundary => &[("syscall_boundary", 50, 18, 1)],
         }
     }
 
@@ -90,6 +104,8 @@ impl Schema {
             Self::Outcome => &[(13, TRAP), (14, COMMANDS)],
             Self::RecordedSyscall => &[(12, DECLARATION), (15, OUTCOME)],
             Self::SyscallDisplay => &[(16, RECORDED_SYSCALL)],
+            Self::SyscallAssumption => &[(17, SYSCALL_DISPLAY)],
+            Self::SyscallBoundary => &[(18, SYSCALL_ASSUMPTION)],
         }
     }
 
@@ -261,6 +277,8 @@ impl Schema {
             Self::Outcome => "outcome",
             Self::RecordedSyscall => "recorded_syscall",
             Self::SyscallDisplay => "syscall_display",
+            Self::SyscallAssumption => "syscall_assumption",
+            Self::SyscallBoundary => "syscall_boundary",
         };
         let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
@@ -330,6 +348,8 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("outcome") => Schema::Outcome,
         Some("recorded_syscall") => Schema::RecordedSyscall,
         Some("syscall_display") => Schema::SyscallDisplay,
+        Some("syscall_assumption") => Schema::SyscallAssumption,
+        Some("syscall_boundary") => Schema::SyscallBoundary,
         _ => return Err(invalid("unknown archived framing collection schema")),
     };
     let expected = schema.body();
