@@ -76,7 +76,8 @@ def author(client, packet):
 
     staged = apply(client, prepared, "file-seek-exact", [PLAIN, *operations])
     implementation = staged["identities"]["seek"]
-    report = verify(client, staged)["report"]["report"]
+    verified = verify(client, staged)
+    report = verified["report"]["report"]
     assert report["file_seek_native_source"] == "CHECKED_CONDITIONAL", report
     proof = report["file_seek"][implementation]
     assert proof["status"] == "CHECKED_CONDITIONAL" and proof["method"] == "file_seek_returning_paths", proof
@@ -95,6 +96,13 @@ def author(client, packet):
     assert kernel["catalog_digest"] == catalog["digest"], kernel
     assert kernel["conditional_seek"]["assumptions"] == rule["predicate"]["syscall_boundary"]["assumptions"], kernel
     assert proof["assumptions"] == [f"sha256:{catalog['digest']}"], proof
+    upgrade, = (check for check in verified["dependency_upgrade"]["checks"]
+                if check["caller_impl_hash"] == implementation and check["call_site"] == query["call_site"])
+    assert upgrade["implementation_proof"] == {
+        "backend": "checked_file_seek", "status": "CHECKED_CONDITIONAL",
+        "obligation_hash": proof["obligation_hash"], "query_hash": proof["query_hash"],
+    }, upgrade
+    assert upgrade["assumptions"] == proof["assumptions"], upgrade
     paths = returning["paths"]
     assert [(path["from"], path.get("origin_word"), path["calls"]) for path in paths] == [
         ("Start", 0, 1), ("Start", None, 0), ("Current", 1, 1), ("End", 2, 1),
@@ -231,7 +239,7 @@ def exercise(server, regenerated, work):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
-    parser.add_argument("regenerated", type=Path, help="output directory of regenerate_linux_io.py with lseek")
+    parser.add_argument("regenerated", type=Path, help="baseline regenerate_linux_io.py output without --include-file-seek")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-active-file-seek-") as directory:
         exercise(args.server.resolve(strict=True), args.regenerated.resolve(strict=True), Path(directory))

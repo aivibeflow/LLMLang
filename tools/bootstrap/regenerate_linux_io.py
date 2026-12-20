@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "draft/build/server/tests"))
 
 from mcp_e2e import local, scope
+from active_linux_file_seek_e2e import (
+    author as author_file_seek,
+    check_binding as check_file_seek_binding,
+    observe as observe_file_seek,
+)
 from active_linux_io_boundary_e2e import LINUX_FILE, LINUX_IO, TRANSFER_ERROR
 from unified_cycle_e2e import publish
 from unified_duplicates_e2e import create, session
@@ -267,9 +272,11 @@ def archive_files(path):
     }
 
 
-def check_stdio_exports(exports):
+def check_stdio_exports(exports, *, include_file_seek=False):
     """Require the staged Linux stream and transfer exports with private cleanup."""
     expected = {f"stdlib.io.{name}" for name in STDLIB_SOURCES if name != "dispose"}
+    if include_file_seek:
+        expected.add("stdlib.io.seek")
     require(set(exports) == expected, "regenerated Linux stdio exports differ")
 
 
@@ -382,13 +389,20 @@ fn main() {{
     }
 
 
-def author(server, state, store, archives, review, seek_review):
+def author(server, state, store, archives, review, seek_review, *, include_file_seek=False):
     """Author the three packages and return their selected identities and build inputs."""
     with session(server, state, store) as client:
         builtin = author_builtin(client, review["descriptor_catalog"])
         syscalls, implementations = author_syscalls(client, builtin, review, seek_review)
         stdlib = author_stdio(client, syscalls, review)
         publications = {}
+        result = {"publications": publications, "syscall_implementations": implementations}
+        if include_file_seek:
+            stdlib, implementation, query_hash = author_file_seek(client, seek_review)
+            require(stdlib["imports"] == {"syscalls:native_package": syscalls["version_hash"]},
+                    "File seek changed the exact stdlib dependency")
+            result["file_seek"] = {"implementation_hash": implementation, "query_hash": query_hash,
+                                   "status": "CHECKED_CONDITIONAL"}
         history = {}
         for package in (builtin, syscalls, stdlib):
             name = package["package_name"]
@@ -399,14 +413,17 @@ def author(server, state, store, archives, review, seek_review):
             exports = builds["O0"]["exports"]
             require(builds["O3"]["exports"] == exports, f"{name}: optimization changed selected exports")
             if name == "stdlib":
-                check_stdio_exports(exports)
+                check_stdio_exports(exports, include_file_seek=include_file_seek)
+                if include_file_seek:
+                    for built in builds.values():
+                        check_file_seek_binding(built, stdlib, implementation, implementations["lseek"])
             files = archive_files(archive)
             history[name] = {filename: files.pop(filename) for filename in sorted(HISTORY_FILES)}
             publications[name] = {
                 "package_name": name, "version_hash": package["version_hash"], "imports": package["imports"],
                 "archive_files": files, "build_inputs": receipts, "exports": exports,
             }
-        return {"publications": publications, "syscall_implementations": implementations}, history
+        return result, history
 
 
 def replay(server, state, store, paths, receipt):
@@ -432,11 +449,17 @@ def replay(server, state, store, paths, receipt):
                     observations[level]["lseek"] = observe_lseek(witness, built, level)
                 if name == "stdlib":
                     observations[level].update(observe_stderr(witness, built, level))
+                    if "file_seek" in receipt:
+                        check_file_seek_binding(built, publication, receipt["file_seek"]["implementation_hash"],
+                                                receipt["syscall_implementations"]["lseek"])
+                        observe_file_seek(witness / f"file-seek-{level}", int(level[1:]), built)
+                        observations[level]["file_seek"] = {"regular_file": "matched", "socket": "matched"}
     return observations
 
 
-def regenerate(server, output):
+def regenerate(server, output, *, include_file_seek=False):
     """Compare publication bytes and replay receipts before exposing the generated archives."""
+    require(not include_file_seek or __debug__, "File seek replay requires Python assertions")
     review = json.loads(REVIEW.read_text(encoding="utf-8"))
     seek_review = json.loads(LSEEK_REVIEW.read_text(encoding="utf-8"))
     require(review["target"] == "linux-x86_64", "reviewed Linux target differs")
@@ -444,8 +467,10 @@ def regenerate(server, output):
     with TemporaryDirectory(dir=output.parent, prefix=".linux-io-") as directory:
         work = Path(directory)
         generated = work / "generated"
-        first, file_history = author(server, work / "file-author", "file", generated / "packages", review, seek_review)
-        second, sqlite_history = author(server, work / "sqlite-author", "sqlite", work / "second-packages", review, seek_review)
+        first, file_history = author(server, work / "file-author", "file", generated / "packages", review, seek_review,
+                                     include_file_seek=include_file_seek)
+        second, sqlite_history = author(server, work / "sqlite-author", "sqlite", work / "second-packages", review,
+                                         seek_review, include_file_seek=include_file_seek)
         require(first == second, "File and SQLite authoring produced different publication content or build inputs")
         restored = {}
         for name in first["publications"]:
@@ -481,5 +506,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path, help="current llmlang-server built with unified-conformance")
     parser.add_argument("output", type=Path, help="new directory for the reviewed Linux archives and receipts")
+    parser.add_argument("--include-file-seek", action="store_true", help="publish and replay the checked Linux File.seek caller")
     args = parser.parse_args()
-    regenerate(args.server.resolve(strict=True), args.output.resolve())
+    regenerate(args.server.resolve(strict=True), args.output.resolve(), include_file_seek=args.include_file_seek)

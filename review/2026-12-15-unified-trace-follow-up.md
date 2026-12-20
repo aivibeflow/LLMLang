@@ -103,3 +103,23 @@ otherwise valid identities and exercise refusal in both named and linked
 graphs. These checks cover the selected paths for U141 and U142. The
 final full requirement mapping and integrity audit remain open.
 [SPG admission](../draft/src/library/spg.rs)
+
+## Ordinary Linux File seek
+
+An independent code review followed the installed caller on
+`5b0cbf53` from named authoring and the ordinary `stdlib.io.seek`
+binding through generated obligations, selected Rust output,
+verification, commit and cold import. The staged derivation uses a
+temporary overlay with the rederived cleanup row. Native and import
+replay require the exact persisted obligations. The upgrade check
+compares the selected `lseek` edge and its publication inputs before
+requiring the conditional caller proof on the assembled output.
+[Native evidence](../draft/src/server/file_seek_native/admission.rs)
+· [Upgrade gate](../draft/src/server/dependency_upgrade.rs)
+
+The review compared all four cold execution receipts and the
+ordinary conditional query recorded in the plan. The exact workspace
+controls reject changed source and stale dependencies. The native
+witness measures descriptor ownership and the shared file offset
+under the reviewed Linux x86-64 premise. Full U141 and U142 remain
+open. [Replay and identifiers](../plan-adr.md#archived-linux-seek-comparison-018)
