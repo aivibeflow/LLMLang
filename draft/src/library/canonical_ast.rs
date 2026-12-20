@@ -26,6 +26,7 @@ mod signed_opcode;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
+pub mod file_read_exact;
 pub mod stdio_entry;
 pub mod file_release;
 pub mod dependent_call;
@@ -139,6 +140,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_transfer::FileTransfer::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "file_write_all" {
         file_write_all::FileWriteAll::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == file_read_exact::KIND {
+        file_read_exact::canonical_body(ast)?
     } else if ast["body"]["kind"] == "stdio_entry" {
         stdio_entry::StdioEntry::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "generic_vector_extend" {

@@ -656,6 +656,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == "framing_index_comparison" {
                     return Err(invalid("functions: archived framing indexes are available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::file_read_exact::KIND {
+                    return Err(invalid("functions: archived read_exact is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "checked_c_string"
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")

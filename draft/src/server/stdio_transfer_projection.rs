@@ -17,6 +17,8 @@ use syn::{parse_quote, Item, ItemFn};
 
 #[path = "stdio_acquisition_projection.rs"]
 mod acquisition;
+#[path = "stdio_transfer_projection/read_exact.rs"]
+mod read_exact;
 
 const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
 const ACCESS: &str = "04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b";
@@ -41,6 +43,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     let roots: BTreeMap<String, String> = [
         ("stdlib.io.read".into(), READ.into()),
         ("stdlib.io.write".into(), WRITE.into()),
+        (read_exact::NAME.into(), read_exact::IMPLEMENTATION.into()),
     ]
     .into_iter()
     .chain(
@@ -139,6 +142,15 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate archived File operation"));
         }
     }
+    if pairs
+        .insert(
+            read_exact::IMPLEMENTATION.into(),
+            read_exact::compare(package, &linked, &catalog, &output, &file)?,
+        )
+        .is_some()
+    {
+        return Err(validation("duplicate archived read_exact comparison"));
+    }
     Ok(pairs)
 }
 
@@ -150,6 +162,18 @@ fn require_edge(
     caller: &str,
     callee: &str,
     binding: &native::InterfaceBinding,
+) -> Result<()> {
+    require_edge_contract(package, linked, output, caller, callee, binding, CONTRACT)
+}
+
+fn require_edge_contract(
+    package: &Package,
+    linked: &Package,
+    output: &native::Output,
+    caller: &str,
+    callee: &str,
+    binding: &native::InterfaceBinding,
+    required_contract: &str,
 ) -> Result<()> {
     let target = native::LINUX_X86_64;
     let edges = output
@@ -164,7 +188,7 @@ fn require_edge(
     if edges.len() != 1
         || !edges.iter().any(|edge| {
             edge.callee_impl_hash == callee
-                && edge.required_contract_hash == CONTRACT
+                && edge.required_contract_hash == required_contract
                 && edge
                     .binding
                     .as_ref()
