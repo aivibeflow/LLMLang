@@ -647,6 +647,12 @@ fn check_semantic_record(
                     return Err(invalid("functions: archived Darwin File disposal is available only for comparison"));
                 }
                 canonical_ast::file_close::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == canonical_ast::darwin_file_close::KIND {
+                    return Err(invalid("functions: archived Darwin File close is available only for comparison"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::darwin_file_transfer::KIND {
+                    return Err(invalid("functions: archived Darwin File transfer is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "owned_c_string" {
                     return Err(invalid("functions: owned C-string conversion is available only for comparison"));
                 }

@@ -5,6 +5,7 @@ import hashlib
 from itertools import product
 import json
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -32,6 +33,7 @@ def digest(data):
 
 
 def exact_frame(compiler):
+    """Derive the self-projection frame and its leading archived link guard."""
     functions = {row["implHash"]: row for row in load(compiler, "functions")}
     signatures = {row["functionSignatureHash"]: row for row in load(compiler, "function_signatures")}
     key = VALIDATOR_PROJECTORS["row_projector"]
@@ -42,9 +44,15 @@ def exact_frame(compiler):
     fields = [key, source, row["providedContractHash"], row["functionSignatureHash"], row["arch"], row["os"],
               signature["functionSignatureHash"], signature["functionSignatureContent"]]
     body = functions[LOWERER]["canonicalBody"]
-    assert body.index("if links !=") < body.index("match implementation")
-    assert STDLIB_ARCHIVE in body
-    return (fields[0], fields[2], fields[3]), field_bytes([value.encode() for value in fields])
+    guard = re.match(
+        r'\s*\{\s*if links != b"([0-9a-f]{64})([0-9a-f]{64})"\s*\{'
+        r'\s*return stdlib::to_vec\(b""\);\s*\}'
+        r'\s*let \(header, is_main\) = match implementation\b',
+        body,
+    )
+    assert guard is not None, "archived link guard no longer leads exact-row dispatch"
+    assert guard[2] == STDLIB_ARCHIVE, "changed archived stdlib requirement"
+    return (fields[0], fields[2], fields[3]), field_bytes([value.encode() for value in fields]), guard.groups()
 
 
 def verify_call_projection_pins(compiler):
@@ -158,7 +166,7 @@ def check_native(artifact, pins, links, frame):
 
 def exercise(stage0, packages, work):
     compiler = packages / COMPILER
-    pins, frame = exact_frame(compiler)
+    pins, frame, expected_links = exact_frame(compiler)
     verify_call_projection_pins(compiler)
     bindings = [{"interface": name, "required_contract": COMPILER_CONTRACT, "implementation": identity}
                 for name, identity in COMPILER_BINDINGS.items()]
@@ -181,6 +189,14 @@ def exercise(stage0, packages, work):
         binary = link_kernel(run, emitted.stdout, level=level)
         dependencies = {dep["path"]: dep["snapshot_id"] for dep in index["dependencies"]}
         links = dependencies["builtin"], dependencies["stdlib"]
+        for name, selected in zip(("builtin", "stdlib"), links, strict=True):
+            assert selected == load(packages / name, "package")["snapshot_id"], name
+        differences = [
+            name for name, expected, selected
+            in zip(("builtin", "stdlib"), expected_links, links, strict=True)
+            if expected != selected
+        ]
+        assert differences == ["stdlib"], (expected_links, links, differences)
         builds[str(level)] = {"rust_sha256": digest(emitted.stdout), "dependencies": dependencies,
                              "checks": check_native(binary, pins, links, frame)}
     assert builds["0"] == builds["3"], builds

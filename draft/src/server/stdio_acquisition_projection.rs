@@ -1,4 +1,8 @@
 //! Compare historical standard stream acquisition and its generated File ownership boundary.
+
+#[path = "stdio_acquisition_projection/darwin_close.rs"]
+pub(super) mod darwin_close;
+
 use super::{
     current_requirement, emitted, native, owner_function, require_edge, require_edge_contract,
     three_word_wrapper, validation, NamedFunctionText, Package, Result, Server, ACCESS,
@@ -588,9 +592,24 @@ fn check_darwin_owner(file: &File) -> Result<()> {
     if actual != expected_dispose.to_token_stream().to_string() {
         return Err(validation(format!("changed Darwin File cleanup: {actual}")));
     }
-    let expected_close: ItemFn = parse_quote! {
-        unsafe fn #close(arg_0: I32) -> I32 {
-            type Foreign = unsafe extern "C" fn(I32) -> I32;
+    check_darwin_system_adapter(file, DARWIN_CLOSE, "close", &[parse_quote!(I32)], parse_quote!(I32))
+}
+
+/// Match the checked loader, signed errno preservation and exact nonvariadic System C call.
+pub(super) fn check_darwin_system_adapter(
+    file: &File,
+    implementation: &str,
+    foreign_symbol: &str,
+    parameters: &[syn::Type],
+    result: syn::Type,
+) -> Result<()> {
+    let symbol = native::source_symbol(implementation);
+    let arguments: Vec<_> = (0..parameters.len()).map(|i| format_ident!("arg_{i}")).collect();
+    let name = format!("{foreign_symbol}\0");
+    let diagnostic = format!("unable to resolve C import System:{foreign_symbol}");
+    let expected: ItemFn = parse_quote! {
+        unsafe fn #symbol(#(#arguments: #parameters),*) -> #result {
+            type Foreign = unsafe extern "C" fn(#(#parameters),*) -> #result;
             static FUNCTION: std::sync::OnceLock<Foreign> = std::sync::OnceLock::new();
             let function = if let Some(function) = FUNCTION.get() {
                 function
@@ -617,10 +636,10 @@ fn check_darwin_owner(file: &File) -> Result<()> {
                     let address = if handle.is_null() {
                         std::ptr::null_mut()
                     } else {
-                        unsafe { dlsym(handle, "close\0".as_ptr().cast()) }
+                        unsafe { dlsym(handle, #name.as_ptr().cast()) }
                     };
                     if address.is_null() {
-                        eprintln!("{}", "unable to resolve C import System:close");
+                        eprintln!("{}", #diagnostic);
                         std::process::abort();
                     }
                     unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
@@ -628,13 +647,13 @@ fn check_darwin_owner(file: &File) -> Result<()> {
                 unsafe { *errno = saved_errno; }
                 function
             };
-            unsafe { function(arg_0) }
+            unsafe { function(#(#arguments),*) }
         }
     };
-    let actual = emitted(file, close)?.to_token_stream().to_string();
-    if actual != expected_close.to_token_stream().to_string() {
+    let actual = emitted(file, symbol)?.to_token_stream().to_string();
+    if actual != expected.to_token_stream().to_string() {
         return Err(validation(format!(
-            "changed Darwin File close ABI adapter: {actual}"
+            "changed Darwin System:{foreign_symbol} ABI adapter: {actual}"
         )));
     }
     Ok(())

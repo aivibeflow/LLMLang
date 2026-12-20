@@ -786,12 +786,57 @@ def command_oracle(work):
     return cases
 
 
-def execute_command(work, artifact, level, cases, archived_links, active_links, archive):
+def active_projector_cases(work, tables):
+    """Frame the selected active row and isolate its implementation and body changes."""
+    interface, = (key for key, row in tables["interfaces"].items()
+                  if row["name"] == f"{COMPILER}.row_projector")
+    pin, = (row["implHash"] for row in tables["bindings"].values()
+            if row["interfaceHash"] == interface and (row["arch"], row["os"]) == ("x86_64", "linux"))
+    row = tables["functions"][pin]
+    archive, signature, archived_body = source(COMPILER, PROJECTOR)
+    assert pin == row["implHash"] and pin != PROJECTOR
+    assert row["canonicalTextVersion"] == 1 and row["canonicalBody"] != archived_body
+    assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+    assert pin == digest("llmlang-implementation/v2", {
+        "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
+        "provided_contract_hash": row["providedContractHash"], "arch": row["arch"], "os": row["os"],
+    })
+    assert (row["arch"], row["os"]) == ("x86_64", "linux")
+    assert (archive["arch"], archive["os"]) == ("", "")
+    for field in ("providedContractHash", "functionSignatureHash"):
+        assert row[field] == archive[field], field
+    contract = row["providedContractHash"]
+    signature_hash = row["functionSignatureHash"]
+    cases = []
+    # The current dispatcher parses the legacy branch in portable mode and
+    # its selector requires the exact archived implementation and body.
+    for label, implementation, body, target in (
+        ("active-projector", pin, row["canonicalBody"], row),
+        ("projector-changed-scope", PROJECTOR, archived_body, row),
+        ("projector-changed-pin", pin, archived_body, archive),
+        ("projector-changed-body", PROJECTOR, row["canonicalBody"], archive),
+    ):
+        fields = (implementation, body, contract, signature_hash, target["arch"], target["os"],
+                  signature_hash, signature)
+        path = work / f"{label}.row"
+        path.write_bytes(field_bytes([value.encode() for value in fields]))
+        cases.append((label, path, implementation, contract, signature_hash))
+    return cases
+
+
+def execute_command(work, artifact, level, cases, active_cases, archived_links, active_links, archive):
     entry = artifact["exports"][f"{COMPILER}.command_dispatch"]
     fixtures = "\n".join(f'''
     check(include_bytes!({json.dumps(str(frame))}), include_bytes!({json.dumps(str(expected))}),
         b"{pin}", b"{contract}", b"{signature}", {str(full).lower()});
 ''' for frame, expected, pin, contract, signature, full in cases)
+    refusals = "\n".join(f'''
+    for full in [false, true] {{
+        let output = active(include_bytes!({json.dumps(str(frame))}), b"{pin}", b"{contract}",
+                            b"{signature}", active_links, full).unwrap();
+        assert!(output.is_empty(), "{label} unexpectedly produced {{}} bytes (full={{full}})", output.len());
+    }}
+''' for label, frame, pin, contract, signature in active_cases)
     run_native_witness(work, artifact, level, "command-dispatch", f"""
 extern crate llmlang_historical as historical;
 fn check(row: &[u8], expected: &[u8], pin: &[u8], contract: &[u8], signature: &[u8], full: bool) {{
@@ -815,6 +860,9 @@ fn check(row: &[u8], expected: &[u8], pin: &[u8], contract: &[u8], signature: &[
 }}
 fn main() {{
 {fixtures}
+    let active = llmlang_native::{entry};
+    let active_links = &{list(active_links)};
+{refusals}
 }}
 """, historical=archive)
 
@@ -882,7 +930,10 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 restored = client.call("import_package", {"path": str(path)})
                 assert restored["version_hash"] == versions[name]
                 assert restored["imports"] == package["imports"], restored
-                assert package_tables(client, name)["functions"] == records[name]
+                restored_tables = package_tables(client, name)
+                assert restored_tables["functions"] == records[name]
+                if name == COMPILER:
+                    active_command_cases = active_projector_cases(work, restored_tables)
                 restored_packages[name] = restored
             links = selected_links(restored_packages["builtin"], restored_packages[STDLIB])
             assert links != oracle[3]
@@ -907,7 +958,8 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 execute_read_emitter(work, artifact, level)
                 execute_row_projector(work, artifact, level)
                 execute_authenticated(work, artifact, level)
-                execute_command(work, artifact, level, command_cases, oracle[3], links, archived_guard[level])
+                execute_command(work, artifact, level, command_cases, active_command_cases,
+                                oracle[3], links, archived_guard[level])
                 binary_witness(work, artifact, level, backend)
                 size, refusals = execute_guard(work, artifact, level, oracle, archived_guard[level], links=links)
                 print(f"{backend} O{level}: stock vector, value, framing, and compiler oracles passed, "
