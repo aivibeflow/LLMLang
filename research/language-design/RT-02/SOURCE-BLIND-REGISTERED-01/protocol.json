@@ -107,7 +107,10 @@
       "changed readable draft uses fallback",
       "unreadable draft uses fallback",
       "source disagreement survives faithful rendering and fallback; missing provenance remains unresolved"
-    ]
+    ],
+    "judge_blob": "3ea95b85fa5ec1e45e8dd0c24a7a3a36ffafe351",
+    "canary": "EVAL_ONLY_RT02_60d3bc56",
+    "judge_path": "research/language-design/RT-02/INHERITED-SOURCE-BLIND-01/check.py"
   },
   "falsifiers": [
     "Any positive fails size, encoding, decoding, context or independent parser; no scored inference for that profile until a preregistered amendment.",
@@ -115,5 +118,6 @@
     "Any unbound, dropped or duplicated prompt-to-attempt receipt",
     "Accepted change to typed meaning or effect of source discrepancy on typed fidelity"
   ],
-  "claim": "Historical public synthetic packets only; source-blind means withheld from measured producer prompt, not proven absent in training. No live participant, sealed holdout, model recommendation or Toolchain performance claims."
+  "claim": "Historical public synthetic packets only; source-blind means withheld from measured producer prompt, not proven absent in training. No live participant, sealed holdout, model recommendation or Toolchain performance claims.",
+  "registration_note": "Metadata-only amendment before any preflight or inference: pin inherited independent judge and record evaluator-only contamination canary. Prompts, case roster and planned budgets unchanged."
 }
