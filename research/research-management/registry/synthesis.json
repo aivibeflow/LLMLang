@@ -70,7 +70,8 @@
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
         "r2": "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md",
-        "r3": "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md"
+        "r3": "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md",
+        "r4": "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md"
       },
       "criteria": [
         {
@@ -87,7 +88,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

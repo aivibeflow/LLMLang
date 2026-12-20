@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 timer IRQ FS context replay](RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md) observes the exact linked save and restoration of FS base and validates the returned user marker.
+
 - [Ordinary executor credit boundary](RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md) compares exact five-byte provider settlement with actual movable-child admission before and after cancellation acknowledgement.
 
 - [Pc99 repeated cross-core stall replay](RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md) records two blocking rounds separated by a successful resume on the exact two-core ELF and an omitted-second-call control.

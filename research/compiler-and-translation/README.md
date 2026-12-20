@@ -1,5 +1,7 @@
 # Compilers, backends and translation
 
+- [Linked read-occurrence slice replay](RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md) checks exact optimized IR and native traces over 81 observations per seed with an independent model.
+
 - [Positioned descriptor effect replay](RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md) compares two-cursor behavior in 56 executions across four target profiles and records changed read position under both seek controls.
 
 - [RT-13 raw Linux descriptor lifecycle](RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md) exercises native x86-64 and emulated AArch64 system call conventions without libc.

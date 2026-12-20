@@ -1,5 +1,7 @@
 # Planning and synthesis
 
+- [Owned provider specification space](OWNED-PROVIDER-SPECIFICATION-SPACE.md) classifies 3,360 finite ownership and effect combinations and records uncovered normalized decision families.
+
 - [Matched backend vector scope review](MATCHED-BACKEND-VECTOR-JOINS.md) distinguishes finite output agreement from warm measurement, loader and callback-origin compatibility across 144 exact pairs.
 
 - [Same-workload aspect comparison](SAME-WORKLOAD-ASPECT-COMPOSITION.md) checks four parsed profiles on 768 inputs and separates matched observations from handler coverage and profile-bound evidence admission.

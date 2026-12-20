@@ -3971,6 +3971,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [F32 verification reuse across two real same-version solver artifacts](research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md)
   - [Linked ELF identity of the POB-025 guarded-index library](research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md)
   - [RT-33 — Ordinary byte-sequence proof reuse under a provider rebind](research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md)
+  - [RT-33 record-result claim identity and ordinary verification reuse](research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4048,6 +4049,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
   - [RT-13 production checked-add optimization and visibility of ordered effects](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md)
   - [RT-13 ordinary optimization preserves repeated effectful reads in a bounded fixture](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md)
+  - [RT-13 optimized LLVM and ELF read-occurrence slices](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4084,6 +4086,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Typed modular obligations for two dependent pinned calls](research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md)
   - [RT-33 — Result conformance, refinement and preservation in a returned record](research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md)
   - [RT-33 — Generic vector-tail frame obligations and an exact consuming call](research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md)
+  - [RT-33 — Ordered modular obligations across disjoint parent writes](research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4162,6 +4165,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)
   - [RT-33 — Typed Boolean command negotiation and exact SMT-LIB transport](research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md)
+  - [RT-33 parallel reuse of raw SMT models across typed revision changes](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
@@ -4189,6 +4193,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Exact action result recovery from a copied cache](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md)
   - [RT-11 — Tool identity in ordinary split-debug deliveries](research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md)
   - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
+  - [Authorized reuse through an ordinary Bazel cache client](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4326,6 +4331,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 PC99 SYSCALL and SYSRETQ flags and selectors](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md)
   - [PC99 task-state segment load and timer stack selection](research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md)
   - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
+  - [RT-38 FS base preservation through a stock PC99 timer interrupt](research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4462,6 +4468,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Public assignment evidence roster](research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md)
   - [RT-01 — Public development calibration for T02 threshold discounts](research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md)
   - [RT-01 — Public development calibration for the T03 helper starters](research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md)
+  - [T01 native development calibration and disjoint organizer preparation](research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4509,6 +4516,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-20 — Exact native caller split across a runtime guard](research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md)
   - [RT-20 — Migrate an exact caller with a projected state update](research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md)
   - [RT-20 — Migrate a bound receiver after a provider starts blocking](research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md)
+  - [Verified caller revisions at the ordinary Toolchain commit boundary](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
@@ -4542,6 +4550,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
   - [Selected archive identity in a finite artifact-reuse specification](research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md)
+  - [Owned-provider selection and complete observations in the specification space](research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)

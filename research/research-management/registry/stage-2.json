@@ -238,7 +238,8 @@
         "r1": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
         "r3": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md",
-        "r4": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md"
+        "r4": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md"
       },
       "criteria": [
         {
@@ -256,7 +257,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -430,7 +432,8 @@
         "r5": "research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md",
         "r6": "research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md",
         "r7": "research/formal-verification/RT-33/RT-33-VCG-RETURNED-FIELD.md",
-        "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md"
+        "r8": "research/formal-verification/RT-33/RT-33-VCG-VECTOR-TAIL-FRAME.md",
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md"
       },
       "criteria": [
         {
@@ -459,7 +462,8 @@
           "evidence": [
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         },
         {
@@ -469,7 +473,8 @@
           "evidence": [
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]
@@ -977,7 +982,8 @@
       "reports": {
         "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md",
         "r2": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md",
-        "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md"
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md",
+        "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md"
       },
       "criteria": [
         {
@@ -1010,7 +1016,9 @@
           "id": "c4",
           "test": "Compare cache reuse and parallel execution with fresh isolated runs under stale-context and race controls. Report coverage, disagreements, false admissions, costs and evidence levels against independent expectations.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r4"
+          ]
         }
       ]
     },

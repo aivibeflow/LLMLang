@@ -1,0 +1,12 @@
+{
+  "package": "record_claim_scope",
+  "languageVersion": "2.5.8.1.1",
+  "record": "record_claim_scope.Pair",
+  "signature": "(sample: U8) -> Structure<record_claim_scope.Pair>",
+  "canonicalBody": "{ record::record_claim_scope::Pair { value: sample, tag: 1u8 } }",
+  "predicates": {
+    "A": "record_result(value = sample, tag = 1)",
+    "B": "record_result(tag = 1, value = sample)",
+    "wrong": "record_result(tag = 2, value = sample)"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "OWNED-PROVIDER-SPECIFICATION-01",
+  "criterion": "synthesis-specification-space/c2",
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "question": "Which bounded provider-selection and ownership/effect observation vectors can support an exact local receipt or a common-observation comparison, and which wider decision families still need a common discriminator?",
+  "inputs": {
+    "matrix": {
+      "path": "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+      "blob": "9e51dcb94c4b64572b8ef53654d9976042862669"
+    },
+    "original_space": {
+      "path": "research/research-management/planning-and-synthesis/INTEGRATED-CANDIDATES-01/space.json",
+      "blob": "9198ab1973b920b0f82266472abb6bd26f05ab12"
+    },
+    "schedule_protocol": {
+      "path": "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE-01/protocol.json",
+      "blob": "78446c8458a18412e0550b996347edb985e249a3"
+    },
+    "archive_protocol": {
+      "path": "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION-01/protocol.json",
+      "blob": "5b0909f994cf53613f8def5328e05b849b048d65"
+    },
+    "native_receipt": {
+      "path": "research/compiler-and-translation/RT-13/BOUND-OWNED-PROVIDERS-01/evidence.json",
+      "blob": "913383e7ab152d78c7354ec27f3c90e6e9b082f3"
+    },
+    "rollback_receipt": {
+      "path": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-01/evidence.json",
+      "blob": "59b15c17a6c15fda1181fdb617ae83d0b12b6d00"
+    },
+    "rollback_rows": {
+      "path": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-01/observations.jsonl",
+      "blob": "1f31c89f542561059825bb5a2ea50d6914d7f353"
+    }
+  },
+  "axes": {
+    "binding": [
+      "explicit_pin",
+      "exact_snapshot",
+      "contract_only"
+    ],
+    "claim": [
+      "exact_route_receipt",
+      "same_cohort_observation"
+    ],
+    "projection": [
+      "full",
+      "omit_effects",
+      "omit_owner",
+      "scalar"
+    ]
+  },
+  "native_subjects": {
+    "transfer": [
+      "before_cleanup",
+      "after_cleanup"
+    ],
+    "provider": [
+      "scripted",
+      "consume-retained"
+    ],
+    "route": [
+      "C",
+      "Rust"
+    ]
+  },
+  "rollback_subjects": [
+    "c2_native_owned_state",
+    "c4_resuming_handler"
+  ],
+  "rollback_control_offers": [
+    "c2_omit_release_event",
+    "c4_omit_release_event",
+    "c4_discard_failed_owner"
+  ],
+  "missing_offer": "absent",
+  "partition": [
+    "Partition native clean evidence by transfer and provider object with C and Rust as the two routes.",
+    "Partition rollback clean evidence by its pinned input sequence and declared observation contract with native owner and resumed handler as the two routes.",
+    "Match each exact-route receipt only to its own positive subject.",
+    "Treat explicit and already-resolved snapshot selections as equivalent inside this exact bounded model. Provider lookup, authorization and durability are outside the partition.",
+    "A complete candidate checks exact selected scope and retains ordered effects and the retained-owner disposition. Contract-only binding and reduced projections are diagnostics for this demand, never support.",
+    "Missing, altered, cross-workload and wrong provider or transfer receipts never support either local claim. Common-observation comparisons confer no artifact or authority transfer."
+  ],
+  "independent_checks": [
+    "Enumerate decision cells with an operational classifier, then derive the supported pair sets by equivalence classes and compare all supported cell identities.",
+    "Recompute matched rollback positives, changed-field attribution and reduced-projection coincidences from all raw rows.",
+    "Cross-check pinned COR-13 route and provider identities, separate transfer cohorts and two preserved rebind denominators. Rebind counts come from the native ledger.",
+    "Cover every normalized matrix decision row exactly once with narrow study coverage, related earlier bounded work, or a residual family and a concrete discriminating test."
+  ],
+  "falsifiers": [
+    "A changed provider object, transfer or fixture supports either claim on unchanged shape, a reduced projection or missing receipt.",
+    "The direct classifier and equivalence-class derivation disagree for any supported cell.",
+    "An effect omission changes any field other than ordered effects, or the ownership-discard control changes any field other than owner.",
+    "A claimed equivalence class has different pinned input scope or full observed outputs, or the normalized decision census omits or duplicates a row."
+  ],
+  "seeds": [
+    37,
+    91
+  ],
+  "decision_boundary": "Finite specification configurations and a read-only evidence audit. New provider/runtime execution, artifact reuse, authorization, release, deployment and complete language candidates are outside this study."
+}

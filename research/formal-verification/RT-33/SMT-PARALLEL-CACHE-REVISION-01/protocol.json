@@ -1,0 +1,16 @@
+{
+  "study": "smt-32-37-integration",
+  "criterion": "c4",
+  "experiment": "SMT-PARALLEL-CACHE-REVISION-01",
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "question": "Can independently rechecked complete finite Boolean model bytes be reused by parallel typed jobs while an obsolete completion tied to the same raw query is refused under an observed active revision change?",
+  "subjects": "The two inert public typed Boolean implication fixtures and duplicate job of SMT-PARALLEL-TYPED-PROJECTION-01. Preserve exact wire, normalized proof role, solver binaries and projection semantics. Use the original actual Z3 and cvc5 subprocesses and an independent exhaustive four-assignment oracle.",
+  "tests": [
+    "Cold paired execution starts both real solver processes before either receives input. Compare exact semantic receipts against serial fresh isolated executions, distinguishing subprocess lifetime overlap from solver CPU overlap.",
+    "Prime a disposable SQLite cache with one checked raw model per producer and exact wire. Reuse only raw bytes from the same producer, profile, query and polarity. Decode and check separately through each current projection and emit fresh receipts. Compare all eligible warm requests with their exact isolated results, including opposite projections and the duplicate logical job.",
+    "Run two fresh subprocesses and delay completion publication after output. Advance one active request to the other exact typed source on the same raw query in a separate connection. Compare the old completion, the unchanged peer and fresh current-revision completion under per-revision transactional comparison. Require complete old response to be stale, peer to publish, current revalidated raw model to agree with an isolated solve and no stale admission to appear in the receipt store.",
+    "Refuse foreign claim/job receipts, one wire-changing mutation under the old raw cache key and one structurally complete but independently false model whose digest has been refreshed. A missing or differently scoped result is not an admitted proof. Report request counts, solver calls, elapsed samples and source witness evidence separately."
+  ],
+  "falsifiers": "A changed profile or wire uses the old raw cache key, a foreign or stale typed witness is admitted without revalidation, or a fresh and revalidated model disagree on the exact current named source or disposition. A required unsupported result never counts as confirmed.",
+  "limits": "Disposable SQLite coordinator and detached finite typed adapter only. No production Toolchain cache, process cancellation, UNSAT certificates, general SMT-LIB or additional theory coverage. Local time reports include fixture coordination as declared and imply no throughput advantage."
+}

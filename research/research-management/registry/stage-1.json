@@ -544,7 +544,8 @@
         "r27": "research/formal-verification/VERIFICATION-COVERAGE.md",
         "r28": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md",
         "r29": "research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md",
-        "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md"
+        "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md",
+        "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md"
       },
       "criteria": [
         {
@@ -585,7 +586,8 @@
           "status": "open",
           "evidence": [
             "r28",
-            "r30"
+            "r30",
+            "r31"
           ]
         }
       ]

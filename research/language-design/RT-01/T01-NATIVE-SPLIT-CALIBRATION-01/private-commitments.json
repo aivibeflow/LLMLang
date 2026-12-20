@@ -1,0 +1,20 @@
+{
+  "algorithm": "sha256('llmlang-t01-case-v1\\0' || 32 random bytes || sorted compact ASCII JSON record except salt)",
+  "cases": 10,
+  "cohort": "T01-private-preparation",
+  "commitments": {
+    "42884f436b1ddba40b34944042eb85be": "699934b4888edc32ce40e35b54a6f0e684dd01873d88965231afece79678e774",
+    "4b93b92e57d9c70ccd4f848f96ce3b30": "158446af7e61357b92450ed703c18422899cf55449fdf9fec7b15c6b1efab1c0",
+    "563a06571437a1f66ae5fa8df3e4fe65": "6f2b7aa333e3003ca62a0a68d81ab2790a962095f2dfb53fac1705845f2e21ce",
+    "7b887249d9cdd5a909bd1317820bf171": "3c9d91333ba24e9673f16936c9ff9abc166930bffe7abf9620a84fc57bed77e9",
+    "939565c5bc3d4b080f339dfbdebf2117": "64c22b6d2f3c84c1a6b06dbdb5babb1ed6fadeaf905ec5f80911e22d07a3983a",
+    "c067699527467bb2661a82eac108a6ff": "7247b79f041c38bc178cd0ab244dea18404211ce43d73b0f85b6912c4a6242a6",
+    "d4904dd543cad8638b4928a39f833816": "bc60dae4ab81f27eca0a87d26cfefc04a5a08808a927d76ebb24e5af8f629b57",
+    "de855637fa1f77c949e1675683606d8b": "77c8e49444f24191ac4a7a1742ec6d741aabec7a25b118680604bb42421b4cb1",
+    "ed084e8f421a7aa7842877af2196cdf3": "f6ef9d12c38e8278bc985aa13bff97d819a1bef20b426b21a481f6811d953e3d",
+    "fcf784475fd3206baed6812abde3ed32": "2f6e78d3656434f82052a0788c370f2e00d1a5e85e14ef6c1f8e8be9f48bd83d"
+  },
+  "coverage": "all five public axes, both starter classes, input coordinates disjoint from the base T01 rectangle and development",
+  "exact_native_references_passed": 10,
+  "negative_controls_discriminated": 10
+}

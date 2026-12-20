@@ -1,0 +1,13 @@
+{
+  "37": {
+    "base_provider": {"value": 37, "canonicalBody": "{ return 37; }"},
+    "candidate_a_provider": {"value": 38, "canonicalBody": "{ return 38; }"},
+    "sibling_c_provider": {"value": 39, "canonicalBody": "{ return 39; }"}
+  },
+  "91": {
+    "base_provider": {"value": 91, "canonicalBody": "{ return 91; }"},
+    "candidate_a_provider": {"value": 92, "canonicalBody": "{ return 92; }"},
+    "sibling_c_provider": {"value": 93, "canonicalBody": "{ return 93; }"}
+  },
+  "caller": {"canonicalBody": "{ return call(\"{callee_impl_hash}\", \"{required_contract_hash}\"); }"}
+}

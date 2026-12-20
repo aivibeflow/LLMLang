@@ -1,0 +1,12 @@
+[
+  {"axis": "unit_bounds", "starter": "empty", "u": [0, 19], "q": [1, 5]},
+  {"axis": "unit_bounds", "starter": "legacy", "u": [2, 23], "q": [1, 6]},
+  {"axis": "minimum_lot", "starter": "empty", "u": [0, 29], "q": [3, 8]},
+  {"axis": "minimum_lot", "starter": "legacy", "u": [1, 31], "q": [4, 9]},
+  {"axis": "signed_returns", "starter": "empty", "u": [0, 37], "q": [-3, 4]},
+  {"axis": "signed_returns", "starter": "legacy", "u": [0, 41], "q": [-4, 5]},
+  {"axis": "pack_size", "starter": "empty", "u": [0, 43], "q": [1, 6], "pack": 4},
+  {"axis": "pack_size", "starter": "legacy", "u": [0, 47], "q": [1, 7], "pack": 6},
+  {"axis": "max_line", "starter": "empty", "u": [0, 53], "q": [1, 8], "cap": 123},
+  {"axis": "max_line", "starter": "legacy", "u": [0, 59], "q": [1, 9], "cap": 171}
+]

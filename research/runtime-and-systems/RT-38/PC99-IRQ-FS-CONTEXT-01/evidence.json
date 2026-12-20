@@ -1,0 +1,50 @@
+{
+  "fastpath-disabled/no-op": {
+    "old_tcb_fs": "0x0",
+    "restored_user_fs": "0x0",
+    "saved_tcb_fs": "0x0",
+    "slot_displacement": "0x2f0",
+    "tcb": "0xffffff800f008400",
+    "user_marker": "0x0",
+    "user_rip_after_iret": "0x400022"
+  },
+  "fastpath-disabled/write": {
+    "old_tcb_fs": "0x0",
+    "refusals": [
+      "wrong-slot",
+      "wrong-save",
+      "wrong-restore",
+      "wrong-user-marker"
+    ],
+    "restored_user_fs": "0x400028",
+    "saved_tcb_fs": "0x400028",
+    "slot_displacement": "0x2f0",
+    "tcb": "0xffffff800f008400",
+    "user_marker": "0x4653434f4e544558",
+    "user_rip_after_iret": "0x400022"
+  },
+  "upstream-default/no-op": {
+    "old_tcb_fs": "0x0",
+    "restored_user_fs": "0x0",
+    "saved_tcb_fs": "0x0",
+    "slot_displacement": "0x2f0",
+    "tcb": "0xffffff800f008400",
+    "user_marker": "0x0",
+    "user_rip_after_iret": "0x40000c"
+  },
+  "upstream-default/write": {
+    "old_tcb_fs": "0x0",
+    "refusals": [
+      "wrong-slot",
+      "wrong-save",
+      "wrong-restore",
+      "wrong-user-marker"
+    ],
+    "restored_user_fs": "0x400028",
+    "saved_tcb_fs": "0x400028",
+    "slot_displacement": "0x2f0",
+    "tcb": "0xffffff800f008400",
+    "user_marker": "0x4653434f4e544558",
+    "user_rip_after_iret": "0x400017"
+  }
+}

@@ -108,7 +108,8 @@
         "r4": "research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md",
         "r5": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md",
         "r6": "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md",
-        "r7": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md"
+        "r7": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
+        "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md"
       },
       "criteria": [
         {
@@ -129,7 +130,8 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

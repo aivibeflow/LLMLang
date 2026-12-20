@@ -1,5 +1,9 @@
 # Toolchain, build, storage and collaboration
 
+- [Ordinary caller revision commit replay](RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md) checks stale and substituted caller refusal, exact provider obligations and successful separate publication with Git observations.
+
+- [Bazel action-cache consumer replay](RT-11/RT-11-ACTION-BAZEL-CONSUMER.md) checks clean artifacts, changed input and tool identities, and access revocation through an actual loopback action cache.
+
 - [Tracked-import restart replay](RT-19/RT-19-TRACKED-IMPORT-RESTART.md) compares direct HTTP and MCP stdio after a Git checkout switch, with precise immutable SPG and stale revision checks.
 
 - [Ordinary downstream metadata replay](RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md) compares warm and clean Rust archives through direct and mixed downstream linking and preserves the exact metadata discrepancy.

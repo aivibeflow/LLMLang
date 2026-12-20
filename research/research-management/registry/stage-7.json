@@ -420,7 +420,8 @@
         "r62": "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md",
         "r63": "research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md",
         "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md",
-        "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md"
+        "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md",
+        "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md"
       },
       "criteria": [
         {
@@ -499,7 +500,8 @@
           "status": "open",
           "evidence": [
             "r64",
-            "r65"
+            "r65",
+            "r66"
           ]
         },
         {
@@ -507,7 +509,8 @@
           "test": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants.",
           "status": "open",
           "evidence": [
-            "r65"
+            "r65",
+            "r66"
           ]
         }
       ]
@@ -734,7 +737,8 @@
         "r7": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md",
         "r8": "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md",
         "r9": "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md",
-        "r10": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md"
+        "r10": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
+        "r11": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md"
       },
       "criteria": [
         {
@@ -778,7 +782,8 @@
           "test": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing.",
           "status": "open",
           "evidence": [
-            "r7"
+            "r7",
+            "r11"
           ]
         }
       ]

@@ -1,5 +1,11 @@
 # Formal verification and evidence
 
+- [Cross-parent state write replay](RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md) joins exact generated obligations with two write steps and independently rejects missing or mismatched write-scope evidence.
+
+- [Parallel SMT cache revision replay](RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md) compares fresh and revalidated Boolean models and refuses an obsolete typed completion with unchanged solver bytes.
+
+- [Record claim reuse replay](RT-33/RT-33-RECORD-CLAIM-REUSE.md) distinguishes a claim edit with unchanged solver wire from version-only reuse and checks against fresh results.
+
 - [Mixed Boolean and numeric Alethe premises](RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md) checks exact ordinary state construction and a cold independent certificate replay, with separate controls for the copied Boolean and unsigned lower bound.
 
 - [Paired invariant composition replay](RT-33/RT-33-VCG-COMPOSITION-PHASE.md) matches four static native and legacy verdicts, records one explicit runtime deferral and separates cache reuse from independently checked contradiction evidence.

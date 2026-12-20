@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [T01 native split calibration](RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md) exercises public and separately held cases and records only public observations and opaque commitments.
+
 - [Matched scenario and provenance review](RT-02/RT-02-CONTROLLED-REVIEW-FACTORIAL.md) compares four automated review methods on 33 matched order and withdrawal cases, with independently checked decisions, abstentions and 4,488 wall-clock samples.
 
 - [Exact-layout owned receiver replay](RT-04/RT-04-EXACT-OWNED-RECEIVER.md) checks a private explicit receiver across host and network layouts, native observations and refusal of an invariant loss in an unread field.
