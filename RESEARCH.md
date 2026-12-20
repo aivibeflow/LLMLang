@@ -3878,6 +3878,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit: observations, composition and stored proof boundaries](research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md)
   - [RT-00 — Pinned research Markdown coverage and RT-27 storage claim audit](research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md)
   - [RT-00 — Complete scoped claim audit of the direct RT-30 translation family](research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md)
+  - [RT-00 — Direct RT-13 FFI family: exact claims and independent archive checks](research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4168,6 +4169,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary filter iteration and the callback observation cap](research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md)
   - [RT-33 — Projected provider replacement, iterator progress, and the recursion boundary](research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md)
   - [RT-33 — Countdown termination support and missing obligation history](research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md)
+  - [RT-33 — ordinary two-member recursion admission and its acyclic control](research/formal-verification/RT-33/VCG-MUTUAL-ADMISSION-01/REPORT.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
