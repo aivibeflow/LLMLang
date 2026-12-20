@@ -9,11 +9,15 @@ use canonical::DirectCallSignature;
 use syn::{spanned::Spanned, Block, ExprCall, ExprIf, Pat, Stmt};
 
 /// Decode the complete shared byte view without admitting partial or mutable views.
-fn complete_static_view(value: &Expr) -> Option<AuthoredExpression> {
+fn complete_static_bytes(value: &Expr) -> Option<Vec<u8>> {
     let Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::ByteStr(bytes) }) =
         super::full_shared_view(unparenthesized(value))?
     else { return None; };
-    (attrs.is_empty() && bytes.suffix().is_empty()).then(|| AuthoredExpression::ByteString(bytes.value()))
+    (attrs.is_empty() && bytes.suffix().is_empty()).then(|| bytes.value())
+}
+
+fn complete_static_view(value: &Expr) -> Option<AuthoredExpression> {
+    complete_static_bytes(value).map(AuthoredExpression::ByteString)
 }
 
 impl Lower<'_> {
@@ -404,82 +408,14 @@ impl Lower<'_> {
     pub(super) fn renderer_header_choice(
         &mut self, choice: &ExprIf,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
-        use canonical::{AuthoredStatement, Comparison};
-        let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
-        let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Ok(None); };
-        let [Stmt::Expr(otherwise_value, None)] = otherwise.block.stmts.as_slice() else { return Ok(None); };
-        let Expr::Match(branch) = unparenthesized(otherwise_value) else { return Ok(None); };
-        let Expr::Tuple(tuple) = unparenthesized(&branch.expr) else { return Ok(None); };
-        let error = || diagnostic(choice.span(), "expected a renderer header choice with ordered static byte branches");
-        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some()
-            || !branch.attrs.is_empty() || !tuple.attrs.is_empty() || tuple.elems.len() != 2
-            || branch.arms.len() != 6
-        {
-            return Err(error());
-        }
-        let [Stmt::Expr(reads_value, None)] = choice.then_branch.stmts.as_slice() else { return Err(error()); };
-        let reads_value = complete_static_view(reads_value).ok_or_else(error)?;
-        let (reads, reads_type) = self.expr(&choice.cond)?;
-        let (helper, helper_type) = self.expr(&tuple.elems[0])?;
-        let (arity, arity_type) = self.expr(&tuple.elems[1])?;
-        let boolean = BodyType::Scalar(ScalarType::Bool);
-        let byte = BodyType::Scalar(ScalarType::U8);
-        if reads_type != boolean || helper_type != boolean || arity_type != byte {
-            return Err(error());
-        }
-        let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
-        let mut arms = Vec::with_capacity(6);
-        for (index, arm) in branch.arms.iter().enumerate() {
-            let Pat::Tuple(pattern) = &arm.pat else { return Err(error()); };
-            if arm.guard.is_some() || !arm.attrs.is_empty() || !pattern.attrs.is_empty()
-                || pattern.elems.len() != 2
-                || !matches!(&pattern.elems[0], Pat::Lit(literal)
-                    if literal.attrs.is_empty() && matches!(&literal.lit, syn::Lit::Bool(value)
-                        if value.value == (index < 3)))
-            {
-                return Err(error());
-            }
-            match (index % 3, &pattern.elems[1]) {
-                (2, Pat::Wild(wild)) if wild.attrs.is_empty() => {}
-                (expected @ (0 | 1), Pat::Lit(literal)) if literal.attrs.is_empty()
-                    && matches!(&literal.lit, syn::Lit::Int(value)
-                        if value.suffix().is_empty() && value.base10_parse::<usize>().ok() == Some(expected)) =>
-                {}
-                _ => return Err(error()),
-            }
-            arms.push(complete_static_view(&arm.body).ok_or_else(error)?);
-        }
-        // These names cannot appear in source. Captures stay inside the reads=false arm.
-        let helper_name = "$header_helper".to_owned();
-        let arity_name = "$header_arity".to_owned();
-        let at_arity = |value: &str, then_value, else_value| AuthoredExpression::ValueIf {
-            ty: shared.clone(),
-            condition: Box::new(AuthoredExpression::Compare {
-                operator: Comparison::Equal,
-                left: Box::new(AuthoredExpression::Name(arity_name.clone())),
-                right: Box::new(AuthoredExpression::Integer { ty: ScalarType::U8, value: value.to_owned() }),
-            }),
-            then_statements: Vec::new(), then_value: Box::new(then_value),
-            else_statements: Vec::new(), else_value: Box::new(else_value),
-        };
-        let [helper_zero, helper_one, helper_many, scalar_zero, scalar_one, scalar_many] =
-            arms.try_into().map_err(|_| error())?;
-        let selection = AuthoredExpression::ValueIf {
-            ty: shared.clone(), condition: Box::new(AuthoredExpression::Name(helper_name.clone())),
-            then_statements: Vec::new(),
-            then_value: Box::new(at_arity("0", helper_zero, at_arity("1", helper_one, helper_many))),
-            else_statements: Vec::new(),
-            else_value: Box::new(at_arity("0", scalar_zero, at_arity("1", scalar_one, scalar_many))),
-        };
-        Ok(Some((AuthoredExpression::ValueIf {
-            ty: shared.clone(), condition: Box::new(reads), then_statements: Vec::new(),
-            then_value: Box::new(reads_value),
-            else_statements: vec![
-                AuthoredStatement::Let { name: helper_name, ty: boolean, initializer: helper },
-                AuthoredStatement::Let { name: arity_name, ty: byte, initializer: arity },
-            ],
-            else_value: Box::new(selection),
-        }, shared)))
+        use canonical::renderer_header::{project, ProjectionError};
+        project(choice, unparenthesized, complete_static_bytes, |value| self.expr(value))
+            .map_err(|error| match error {
+                ProjectionError::Shape => diagnostic(
+                    choice.span(), "expected a renderer header choice with ordered static byte branches",
+                ),
+                ProjectionError::Expression(error) => error,
+            })
     }
 
     /// Project a shared view of the selected whole byte literal.

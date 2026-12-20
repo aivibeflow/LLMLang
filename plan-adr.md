@@ -3827,6 +3827,13 @@ from text and retained requirements during ordinary record validation.
 The selected byte-vector calls also require verified admission and
 native correspondence. [Formatter](draft/src/library/named_function_text/compound.rs)
 
+The [shared header projection](draft/src/library/canonical_ast/renderer_header.rs)
+now handles the ordered Boolean and arity tuple, using the existing
+expression typer and complete static byte views. On the branch that uses
+the tuple, it captures the helper flag before the arity. The renderer's
+archived, counted and guarded tests retain their exact BodyHashes after
+the extraction. This supplies a reusable part of the durable reader.
+
 The caller check also covers the detached pinned-renderer rewrite.
 All four archived render calls use the same immutable view and
 callee arity as their preceding validator calls. The paired path
