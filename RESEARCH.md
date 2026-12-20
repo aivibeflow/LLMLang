@@ -3924,6 +3924,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-022 — Ordinary verification of paired abstract observations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-022-ABSTRACT-TRACE.md)
   - [POB-033 — Ordinary proof of finite undo-journal observations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-033-ORDINARY-JOURNAL.md)
   - [POB-029 — Finite budget and actual owned descriptor cleanup](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-029-OWNED-BUDGET.md)
+  - [POB-034 — Fail-closed public-tag policy in the finite model](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-034-PUBLIC-TAG.md)
+  - [Proof Obligation Benchmark — cumulative obligation and route audit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-OBLIGATION-AUDIT.md)
+  - [POB-023 — Verified linked finite countdown](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-LINKED-COUNTDOWN.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4264,6 +4267,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 source-origin maintenance across Debug, Release and JIT modes](research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md)
   - [RT-13 warm-loop costs under matched Debug, Release and JIT boundaries](research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md)
   - [RT-13 three LLVM modes on an AArch64 guest](research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md)
+  - [RT-13 registered ORC source origins after a source edit](research/compiler-and-translation/RT-13/RT-13-MODE-ORC-REGISTERED-ORIGINS.md)
+  - [RT-13 Cranelift and LLVM modes through the same warm-loop driver](research/compiler-and-translation/RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md)
+  - [RT-13 Cranelift JIT on the matched AArch64 guest](research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
 - **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
@@ -4315,6 +4321,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **x64-m5-smp-refinement** (partial) — Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.
   - [RT-38 two-core publication and completion under an x86-TSO model](research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md)
   - [RT-38 exact two-core PC99 startup, CLH enqueue and scheduler entry](research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md)
+  - [PC99 remote resume through the normal reschedule IPI](research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md)
 - **x64-m6-virtualization-and-dma** (partial) — Verify CPU virtualization and device address translation under distinct hardware profiles.
   - [RT-38 distinct VT-x and VT-d provider projections on PC99](research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md)
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.

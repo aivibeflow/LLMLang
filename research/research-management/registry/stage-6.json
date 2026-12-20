@@ -149,7 +149,10 @@
         "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
         "r3": "research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md",
         "r4": "research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md",
-        "r5": "research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md"
+        "r5": "research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md",
+        "r6": "research/compiler-and-translation/RT-13/RT-13-MODE-ORC-REGISTERED-ORIGINS.md",
+        "r7": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md",
+        "r8": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md"
       },
       "criteria": [
         {
@@ -176,7 +179,10 @@
             "r2",
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6",
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -516,7 +522,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md",
-        "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md"
+        "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md",
+        "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -532,7 +539,8 @@
           "test": "Model the admitted cores, x86-TSO memory ordering, atomics, fences, locks, interrupts and remote translation invalidation with hardware ordering controls.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         },
         {

@@ -1,0 +1,561 @@
+{
+  "native": {
+    "explicit_member": [
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 0,
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 1,
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 2,
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 0,
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 1,
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 2,
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 0,
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 1,
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 2,
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 1,
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "label": "admitted_permitted",
+        "permit": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 2,
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "label": "admitted_permitted",
+        "permit": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 3,
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "label": "admitted_permitted",
+        "permit": 1
+      }
+    ],
+    "ordered_checks": [
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 0,
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 1,
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 2,
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 0,
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 1,
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 2,
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 0,
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 1,
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 2,
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 1,
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "label": "admitted_permitted",
+        "permit": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 2,
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "label": "admitted_permitted",
+        "permit": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 3,
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "label": "admitted_permitted",
+        "permit": 1
+      }
+    ],
+    "refuse_all": [
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 0,
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 1,
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 2,
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 0,
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 1,
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": false,
+        "counter": 2,
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "label": "outside_benchmark_assumption",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 0,
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 1,
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "benchmark_admitted": true,
+        "counter": 2,
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "label": "admitted_refusal",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "benchmark_admitted": true,
+        "counter": 0,
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "label": "admitted_overrefusal_control",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "benchmark_admitted": true,
+        "counter": 1,
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "label": "admitted_overrefusal_control",
+        "permit": 0
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "benchmark_admitted": true,
+        "counter": 2,
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "label": "admitted_overrefusal_control",
+        "permit": 0
+      }
+    ]
+  },
+  "proofs": {
+    "O1": {
+      "explicit_member": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_refusals": 0,
+        "wire_rows": 12
+      },
+      "ordered_checks": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_refusals": 0,
+        "wire_rows": 12
+      },
+      "refuse_all": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_refusals": 0,
+        "wire_rows": 12
+      }
+    },
+    "O2": {
+      "explicit_member": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_refusals": 0,
+        "wire_rows": 12
+      },
+      "ordered_checks": {
+        "gate": "published",
+        "roles": {
+          "body_conformance": "VERIFIED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_refusals": 0,
+        "wire_rows": 12
+      },
+      "refuse_all": {
+        "counterexample": {
+          "checked": 1,
+          "old": 0,
+          "slot": 1,
+          "tag": 1
+        },
+        "gate": "VerificationFailed",
+        "roles": {
+          "body_conformance": "REJECTED",
+          "public_refinement": "VERIFIED"
+        },
+        "wire_refusals": 3,
+        "wire_rows": 12
+      }
+    }
+  },
+  "row_counts": {
+    "explicit_member": {
+      "admitted_permitted": 3,
+      "admitted_refusal": 3,
+      "outside_benchmark_assumption": 6
+    },
+    "ordered_checks": {
+      "admitted_permitted": 3,
+      "admitted_refusal": 3,
+      "outside_benchmark_assumption": 6
+    },
+    "refuse_all": {
+      "admitted_overrefusal_control": 3,
+      "admitted_refusal": 3,
+      "outside_benchmark_assumption": 6
+    }
+  }
+}

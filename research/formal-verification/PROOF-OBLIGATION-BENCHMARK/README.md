@@ -14,6 +14,7 @@ The [POB-037 commit marker](POB-037-COMMIT-MARKER.md) compares committed and pre
 The [POB-038 inert-generation replay](POB-038-INERT-GENERATION.md) compares full and weakened contracts against all 36 pairs of numeric descriptor states.
 [POB-040 logical work replay](POB-040-LOGICAL-WORK.md) separates work from outer item count using native observer traces and a checked scalar refusal.
 The [40-case route census](CURRENT-ROUTE-CENSUS.md) distinguishes 25 ordinary anchors including the separately checked POB-040 supplement from 15 gaps.
+[40-case obligation-level audit](C3-OBLIGATION-AUDIT.md) distinguishes 34 exact and 14 conditional bounded obligations from eight strict projections at the audit checkpoint.
 [POB-001 bounded sum replay](POB-001-BOUNDED-SUM.md) records scalar proof and refusal across the 40-list cohort and separates native typed behavior from unsupported typed proof.
 [POB-002 first-match replay](POB-002-FIRST-MATCH.md) checks the ordinary typed first-match route and distinguishes an explicit modeled failure from the unsupported last-match route.
 [POB-003 bounded sort replay](POB-003-BOUNDED-SORT.md) checks ascending ordering and multiplicity separately across the finite roster and retains the unsupported typed proof outcome.
@@ -22,11 +23,13 @@ The [40-case route census](CURRENT-ROUTE-CENSUS.md) distinguishes 25 ordinary an
 [POB-020 sequentially consistent counter replay](POB-020-SC-COUNTER.md) checks both atomic increment placements under their assumptions and matches the split-update counterexample against the independent schedule oracle.
 [POB-011 inert public output replay](POB-011-PUBLIC-OUTPUT.md) checks equal public results and distinct fidelity and precondition refusals.
 [POB-022 abstract trace replay](POB-022-ABSTRACT-TRACE.md) distinguishes public value from encoded abstract step count across two exact calls.
+[POB-023 linked countdown replay](POB-023-LINKED-COUNTDOWN.md) checks all complete six-step traces through ordinary pinned calls and preserves the unsupported original while monitor.
 [POB-027 conditional reassociation replay](POB-027-CONDITIONAL-REASSOCIATION.md) checks grouping and exact result independently and confirms distinct effects of widening body and public domains.
 The [POB-029 owned budget replay](POB-029-OWNED-BUDGET.md) checks scalar budget and cleanup obligations alongside real bounded descriptor closure.
 [POB-031 periodic progress replay](POB-031-PERIODIC-PROGRESS.md) checks local scheduler transitions and independent bounded completion on all admitted recurring periods.
 [POB-032 publication visibility replay](POB-032-PUBLICATION-VISIBILITY.md) checks twelve exact finite rows and records actual initialized publication and earlier-flag controls on the hosted route.
 [POB-033 ordinary journal replay](POB-033-ORDINARY-JOURNAL.md) checks prior capture and rollback obligations and joins 30 archived persistent histories.
+[POB-034 public tag replay](POB-034-PUBLIC-TAG.md) compares exact finite allow and refusal policy outcomes on inert public labels.
 [POB-035 overlapping queue replay](POB-035-OVERLAPPING-QUEUE.md) tests FIFO behavior and admissibility of a proposed order separately in the ordinary scalar proof route.
 
 The [POB-030 quorum replay](POB030-QUORUM-AGREEMENT.md) compares exact majority and agreement scope across all 64 three-voter mask pairs.

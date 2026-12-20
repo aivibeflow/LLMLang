@@ -1,0 +1,32 @@
+extern "C" {
+    fn bench(entry: Entry, table: *const std::ffi::c_char) -> std::ffi::c_int;
+    fn fflush(stream: *mut std::ffi::c_void) -> std::ffi::c_int;
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let [policy, table, clif_path, machine_path] = args.as_slice() else {
+        return Err("Usage: launcher policy table clif-output code-output".into());
+    };
+    let policy = match policy.as_str() {
+        "reference" => Policy::Preserving,
+        "reverse" => Policy::ReverseEffects,
+        "drop_overflow" => Policy::DropOverflow,
+        "store_on_error" => Policy::StoreOnError,
+        _ => return Err("Unsupported fixture policy".into()),
+    };
+    let table = std::ffi::CString::new(table.as_bytes())?;
+    let start = std::time::Instant::now();
+    let (module, entry, clif, code) = make_entry("speed", policy)?;
+    let elapsed = start.elapsed().as_nanos();
+    std::fs::write(clif_path, clif)?;
+    std::fs::write(machine_path, code)?;
+    // The same C driver holds the callback and slot storage. The module owns entry until bench returns.
+    let result = unsafe { bench(entry, table.as_ptr()) };
+    if unsafe { fflush(std::ptr::null_mut()) } != 0 {
+        return Err("Could not flush the shared driver output".into());
+    }
+    println!("materialization {elapsed}");
+    drop(module);
+    std::process::exit(result);
+}
