@@ -2917,6 +2917,29 @@ publication. [Typed access extraction](draft/src/library/canonical_ast/frame_val
 [Conditional integer checker](draft/src/server/frame_validator/memory.rs) ·
 [Independent source recount](draft/build/server/tests/unified_launch_arguments_e2e.py)
 
+The preflight replays typed facts for the same resolved provider
+bodies. Capacity returns `1` exactly when its lower argument is no
+greater than its upper argument. For record indices `0..=255`, the
+stride check validates the multiplication and addition separately,
+giving `0..=1275` and `4..=1279`. The signed reader's negative and
+out-of-range branches return `-1` before any indexed access. Its
+successful branch reads one unsigned byte from the original shared
+input and widens it to `I32` without writing. The layout derivation
+checks the recurrence through the last record. It retains the exact
+stride and reader identities as premises, whose ranges the checked
+leaf bodies supply for this preflight's AST scope.
+
+The same report ties every direct access to its guard in the pinned
+validator body. Both capacity outcomes precede header accesses. The
+layout rejection precedes the record loop and the final slot read.
+Operand accesses follow both the checked stride and the nonnegative
+reader branch. The clearing cursor is guarded by the current record.
+The report records those eight paths and checks the relevant
+dominance regions for all 26 direct accesses. These scoped facts
+support the conditional bounds calculation. The whole-body verifier
+still needs coverage of other arithmetic, conversions, state and
+control effects, and native correspondence. [Provider and path checks](draft/src/library/canonical_ast/frame_validator/)
+
 The comparison projector preserves eager left-to-right
 evaluation of both capacity calls. Each checked outcome is observed in
 its own Boolean binding before the conjunction decides the original

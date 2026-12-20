@@ -655,6 +655,71 @@ fn check_stock_capacity() {{
 """
 
 
+def check_validator_provider_facts(facts, call_sites, providers, archived_providers):
+    """Compare the typed provider facts to the archived named leaves and frame format."""
+    bodies = {role: "".join(row["canonicalBody"].split()) for role, row in archived_providers.items()}
+    pins = dict(call_sites)
+    assert bodies["capacity"] == "{ifcapacity<length{return0_i32;}return1_i32;}"
+    stride = re.fullmatch(
+        r"{ifindex<(-?\d+)_i32{return(-?\d+)_i32;}if(\d+)_i32<index{return\2_i32;}"
+        r"return(\d+)_i32\+index\*(\d+)_i32;}", bodies["stride"],
+    )
+    assert stride is not None, bodies["stride"]
+    low, rejected, high, base, width = map(int, stride.groups())
+    products = [index * width for index in range(low, high + 1)]
+    offsets = [base + product for product in products]
+    assert offsets == list(range(4, 1284, 5))
+    assert bodies["read"] == (
+        "{ifoffset<0_i32{return-1_i32;}letindex=offsetasUsize;"
+        "ifindex>=slice::len(input){return-1_i32;}returninput[index]asI32;}"
+    )
+    assert "ifcount<1_i32||count>256_i32{return0_i32;}" in bodies["layout"]
+    layout_reads = re.findall(
+        rf'call\("{archived_providers["read"]["implHash"]}","{EMPTY_CONTRACT}",input,(\w+)\)',
+        bodies["layout"],
+    )
+    assert layout_reads == ["last", "end"]
+    sizes = [offset + width for offset in offsets]
+    expected = {
+        "capacity": {
+            "lower_argument": 0, "upper_argument": 1, "relation": "lower_less_or_equal_upper",
+            "accepted_result": 1, "rejected_result": 0, "arithmetic_can_fail": False,
+        },
+        "stride": {
+            "index_argument": 0, "index_min": low, "index_max": high, "base": base, "stride": width,
+            "product_min": min(products), "product_max": max(products), "result_min": min(offsets),
+            "result_max": max(offsets), "rejected_result": rejected, "arithmetic_can_fail": False,
+        },
+        "read": {
+            "input_binding": 0, "offset_binding": 1, "converted_index_binding": 2,
+            "index_type": "USize", "minimum_converted_index": 0, "maximum_converted_index": 2**31 - 1,
+            "valid_index_condition": "0 <= offset && offset < length(input)",
+            "invalid_result": -1, "valid_result_source": "input[converted_index] widened from U8 to I32",
+            "minimum_valid_result": 0, "maximum_valid_result": 2**8 - 1,
+            "invalid_input_reads": 0, "valid_input_reads": 1, "input_writes": 0,
+        },
+        "layout": {
+            "status": "CONDITIONAL", "count_min": 1, "count_max": len(sizes),
+            "header_bytes": base, "record_bytes": width, "record_offset_min": min(offsets),
+            "record_offset_max": max(offsets), "input_length_min": min(sizes),
+            "input_length_max": max(sizes), "success_implies_exact_length": True,
+            "premises": [
+                {"implementation_hash": pins["stride"], "required_contract_hash": EMPTY_CONTRACT,
+                 "semantics": "for index in [0, 255], any successful stride returns 4 + 5*index"},
+                {"implementation_hash": pins["read"], "required_contract_hash": EMPTY_CONTRACT,
+                 "semantics": "on normal return the signed reader yields a nonnegative result exactly "
+                              "at in-range offsets and preserves the shared input"},
+            ],
+        },
+    }
+    pins["capacity"] = pins["capacity_minimum"]
+    assert pins["capacity_maximum"] == pins["capacity"], call_sites
+    assert set(facts) == expected.keys() | {"scope", "layout_premises_supported"}, facts
+    assert facts["scope"] == "CANONICAL_AST" and facts["layout_premises_supported"] is True, facts
+    for role, values in expected.items():
+        assert facts[role] == {"body_hash": providers[pins[role]]["bodyHash"], **values}, (role, facts[role])
+
+
 def check_validator_memory_accesses(archived_source, report):
     """Recount indexed accesses from named source independently of the typed AST walker."""
     indices = {
@@ -739,6 +804,58 @@ def check_validator_memory_accesses(archived_source, report):
             "minimum_extent_minus_index": slack,
         }, (access, checks[access["path"]])
     assert report["class_counts"] == dict(classes), report
+    check_validator_memory_paths(archived_source, accesses, report["path_facts"])
+
+
+def check_validator_memory_paths(source, accesses, facts):
+    """Check that named guards and reported paths dominate the same access groups."""
+    compact = "".join(source.split())
+    guards = (
+        "iflength>2_147_483_647{returnfalse;}", "(Ok(1),Ok(1))=>(),_=>returnfalse",
+        "input,countasI32)!=1{returnfalse;}", "whileindex<count{",
+        "Ok(value)ifvalue>=0=>valueasUsize,_=>returnfalse",
+        "ifselected<0{returnfalse;}", "ifends_block{whileblock_start<index{",
+        "kinds[count-1]==b'i'",
+    )
+    source_order = [compact.index(guard) for guard in guards]
+    assert source_order == sorted(set(source_order)), source_order
+    assert facts["status"] == "CHECKED_DIRECT_ACCESS_GUARDS" and facts["body_hash"] == VALIDATOR_BODY_HASH, facts
+    path_roles = {
+        "length_guard", "capacity_rejection", "layout_rejection", "record_loop", "stride_match",
+        "negative_reader_rejection", "clearing_loop", "final_return",
+    }
+    assert facts.keys() == path_roles | {"status", "body_hash"}, facts
+    assert len({facts[role] for role in path_roles}) == len(path_roles), facts
+
+    prefix = "/body/statements/"
+
+    def position(path):
+        assert path.startswith(prefix), path
+        return int(path.removeprefix(prefix).split("/", 1)[0])
+
+    length = position(facts["length_guard"])
+    capacity = position(facts["capacity_rejection"])
+    layout = position(facts["layout_rejection"])
+    loop = position(facts["record_loop"])
+    final = position(facts["final_return"])
+    assert length < capacity < layout < loop < final, facts
+    assert facts["capacity_rejection"].startswith(f"{prefix}{capacity}/statements/"), facts
+    body = facts["record_loop"] + "/body/"
+    stride = re.fullmatch(re.escape(body) + r"(\d+)", facts["stride_match"])
+    negative = re.fullmatch(re.escape(body) + r"(\d+)", facts["negative_reader_rejection"])
+    clear = re.fullmatch(re.escape(body) + r"(\d+)/then_branch/\d+", facts["clearing_loop"])
+    assert stride and negative and clear and int(stride[1]) < int(negative[1]) < int(clear[1]), facts
+    for access in accesses:
+        path, index = access["path"], access["index"]
+        if isinstance(index, dict) and "header" in index:
+            assert capacity < position(path) < layout, access
+        elif index == "clear_cursor":
+            assert path.startswith(facts["clearing_loop"] + "/body/"), access
+        elif index == "last_record":
+            assert path.startswith(facts["final_return"] + "/value/"), access
+        else:
+            assert path.startswith(body), access
+            assert int(path.removeprefix(body).split("/", 1)[0]) > int(negative[1]), access
 
 
 def assert_stock_validator_refused(client, package_name, signature, source, *,
@@ -946,6 +1063,9 @@ def check_stock_layout_projection(server, work, launcher):
             client, name, validator_signature, validator_source,
             call_sites=call_sites, providers=providers, archived_stride_pin=pins["stride"],
         )
+        check_validator_provider_facts(refusal["provider_facts"], call_sites, providers, {
+            "capacity": capacity, **{role: rows[implementation] for role, implementation in pins.items()},
+        })
         check_validator_memory_accesses(validator["canonicalBody"], refusal["memory_bounds"])
         print(f"Stock validator {VALIDATOR} with four active dependencies: {refusal['status']} "
               f"for BodyHash {refusal['body_hash']}")

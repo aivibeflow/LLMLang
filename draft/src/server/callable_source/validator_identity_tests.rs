@@ -9,7 +9,8 @@ use llmlang_spg::canonical_ast::{
 use llmlang_spg::semantic_identity::body_hash;
 use serde_json::Value;
 
-const VALIDATOR_BODY_HASH: &str = "5fea4848435da4f3cf5837036cba40b307235c3ebc97f40a099eded75e6d8676";
+const VALIDATOR_BODY_HASH: &str =
+    "5fea4848435da4f3cf5837036cba40b307235c3ebc97f40a099eded75e6d8676";
 
 type Occurrence = (DirectCall, DirectCallSignature, Vec<Expression>);
 
@@ -76,9 +77,27 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     assert_eq!(restored, envelope);
     assert_eq!(restored.body.body_hash().unwrap(), hash);
     use llmlang_spg::canonical_ast::frame_validator::memory::{checked_accesses, AccessKind};
-    let accesses = checked_accesses(body).unwrap();
+    use llmlang_spg::canonical_ast::frame_validator::path_facts::checked_memory_paths;
+    let (accesses, paths) = checked_memory_paths(body).unwrap();
+    for (path, kind) in [
+        (&paths.length_guard, "if"),
+        (&paths.capacity_rejection, "if"),
+        (&paths.layout_rejection, "if"),
+        (&paths.record_loop, "while"),
+        (&paths.stride_match, "match"),
+        (&paths.negative_reader_rejection, "if"),
+        (&paths.clearing_loop, "while"),
+        (&paths.final_return, "return"),
+    ] {
+        assert_eq!(
+            wire.pointer(path).expect("guard in the pinned AST")["kind"],
+            kind
+        );
+    }
     for access in accesses {
-        let site = wire.pointer(&access.path).expect("memory site in the pinned AST");
+        let site = wire
+            .pointer(&access.path)
+            .expect("memory site in the pinned AST");
         let expected_kind = match access.kind {
             AccessKind::Read => "index",
             AccessKind::Write => "element",
@@ -206,8 +225,13 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
         ]
     );
     assert_eq!(
-        llmlang_spg::canonical_ast::frame_validator::checked_calls(body).unwrap().as_slice(),
-        calls.iter().map(|(reference, _, _)| reference.clone()).collect::<Vec<_>>()
+        llmlang_spg::canonical_ast::frame_validator::checked_calls(body)
+            .unwrap()
+            .as_slice(),
+        calls
+            .iter()
+            .map(|(reference, _, _)| reference.clone())
+            .collect::<Vec<_>>()
     );
 
     // Flip only the final validated kind predicate; all types and pinned calls stay valid.
@@ -223,6 +247,7 @@ pub(super) fn assert_validator_identity(body: &ScalarBody) {
     changed.validate().unwrap();
     assert!(llmlang_spg::canonical_ast::frame_validator::checked_calls(&changed.body).is_err());
     assert!(checked_accesses(&changed.body).is_err());
+    assert!(checked_memory_paths(&changed.body).is_err());
     assert_ne!(
         body_hash(&serde_json::to_value(changed).unwrap()).unwrap(),
         hash

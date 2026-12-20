@@ -142,6 +142,35 @@ pub(super) fn resolve_providers(
     }
     Ok([capacity, layout, stride, read])
 }
+
+/// Check the typed provider bodies selected by preflight and connect the layout premise scopes.
+fn checked_provider_facts(package: &Package, providers: &[ResolvedCall; 4]) -> Result<Value> {
+    use llmlang_spg::canonical_ast::frame_validator::{
+        layout_facts::checked_layout,
+        reader_facts::checked_reader,
+        scalar_facts::{checked_capacity, checked_stride},
+    };
+    let body = |provider: &ResolvedCall| {
+        let row = &package.tables["functions"][&provider.callee_impl_hash];
+        Ok::<_, super::ServerError>(unified_source::decode_row(package, row)?.body)
+    };
+    let [capacity, layout, stride, read] = providers;
+    let capacity = checked_capacity(&body(capacity)?).map_err(validation)?;
+    let layout = checked_layout(&body(layout)?).map_err(validation)?;
+    let stride = checked_stride(&body(stride)?).map_err(validation)?;
+    let read = checked_reader(&body(read)?).map_err(validation)?;
+    layout
+        .check_leaf_ranges(&stride, &read)
+        .map_err(validation)?;
+    Ok(serde_json::json!({
+        "scope": "CANONICAL_AST",
+        "capacity": capacity,
+        "layout": layout,
+        "stride": stride,
+        "read": read,
+        "layout_premises_supported": true,
+    }))
+}
 /// Replay the exact portable candidate and report its verification inputs without staging it.
 pub(super) fn require_whole_body_verification(
     package: &Package,
@@ -163,11 +192,17 @@ pub(super) fn require_whole_body_verification(
         super::callable_source::project_named_byte_body(package, signature.clone(), &syntax)?;
     let calls = checked_calls(&body).map_err(super::validation)?;
     let providers = resolve_providers(package, provided, &calls)?;
-    let accesses = llmlang_spg::canonical_ast::frame_validator::memory::checked_accesses(&body)
-        .map_err(super::validation)?;
+    let provider_facts = checked_provider_facts(package, &providers)?;
+    let (accesses, paths) =
+        llmlang_spg::canonical_ast::frame_validator::path_facts::checked_memory_paths(&body)
+            .map_err(super::validation)?;
     let mut memory_bounds = memory::check(&accesses)?;
     memory_bounds["body_hash"] = json!(BODY_HASH);
     memory_bounds["accesses"] = serde_json::to_value(&accesses)?;
+    let mut paths = serde_json::to_value(paths)?;
+    paths["body_hash"] = json!(BODY_HASH);
+    paths["status"] = json!("CHECKED_DIRECT_ACCESS_GUARDS");
+    memory_bounds["path_facts"] = paths;
     memory_bounds["premise_sources"] = json!({
         "capacity_success": { "call_sites": ["capacity_minimum", "capacity_maximum"], "requires_provider_conformance": true },
         "layout_success": { "call_sites": ["layout"], "requires_provider_conformance": true },
@@ -216,6 +251,7 @@ pub(super) fn require_whole_body_verification(
             "language_component_registry_digest": package.manifest.language_component_registry_digest,
             "call_sites": call_sites,
             "providers": providers,
+            "provider_facts": provider_facts,
             "memory_bounds": memory_bounds,
         }
     })))

@@ -3,6 +3,10 @@
 //! This checks identity and typed call correspondence. Resolution of these
 //! references, the provider evidence, and native admission are separate.
 pub mod memory;
+pub mod layout_facts;
+pub mod path_facts;
+pub mod reader_facts;
+pub mod scalar_facts;
 
 use super::{
     ArgumentRole, AstEnvelope, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode,
