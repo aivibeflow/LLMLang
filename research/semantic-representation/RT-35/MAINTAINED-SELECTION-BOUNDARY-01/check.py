@@ -41,7 +41,7 @@ def static(root, protocol):
     tools=(root/SOURCE_ROOT/"main.rs").read_text()
     start=tools.index("fn operation_schema()")
     end=tools.index("fn change_set_schema()",start)
-    op_names=re.findall(r'\boperation\(\s*"([a-z_]+)"',tools[start:end])
+    op_names=re.findall(r'\b(?:operation|put)\(\s*"([a-z_]+)"',tools[start:end])
     assert len(op_names)==len(set(op_names)) and "bind" in op_names
     discovery=(root/SOURCE_ROOT/"parameter_discovery.rs").read_text()
     assert "fn find_functions_by_parameter_types(&self," in discovery
