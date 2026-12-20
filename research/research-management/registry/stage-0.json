@@ -4,7 +4,7 @@
     {
       "id": "corpus-reconciliation",
       "goal": "Reconcile the research inventory and the claims that depend on each source at a pinned revision.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md",
         "r2": "research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md",
@@ -59,7 +59,10 @@
         "r51": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md",
         "r52": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md",
         "r53": "research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md",
-        "r54": "research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md"
+        "r54": "research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md",
+        "r55": "research/research-management/RT-00/RT-00-FINAL-RESIDUAL-C5-HANDOFF.md",
+        "r56": "research/research-management/RT-00/RT-00-C5-RESIDUAL-SOURCE-REVIEW.md",
+        "r57": "research/research-management/RT-00/RT-00-C5-CITATION-CLAIM-REGISTER.md"
       },
       "criteria": [
         {
@@ -109,7 +112,7 @@
         {
           "id": "c5",
           "test": "Record each outstanding discrepancy or inaccessible source against its revision and affected claims, including any unresolved translation, citation or upstream coverage gaps.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r32",
             "r33",
@@ -132,7 +135,10 @@
             "r51",
             "r52",
             "r53",
-            "r54"
+            "r54",
+            "r55",
+            "r56",
+            "r57"
           ]
         }
       ]

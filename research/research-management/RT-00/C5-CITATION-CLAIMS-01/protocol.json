@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "performance_unit": "all records where retained latest request outcome is not reachable",
+  "base": "f1dc3ba98fee34dc68c5681a7381a4b2063470e3",
+  "frozen_coordinate_revision": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "ledger_blob": "d9ae0918b230a5ad5f573ef57088994f14071a04",
+  "acceptance": "Register each known discrepancy, not repair or a body audit. Require one normalized request record with separately retained fragment/occurrence coordinates; historic-only URLs and explicitly proven stale current citations must be distinguished from unconfirmed current pointers. Use Git blob and line/span or retained exact coordinates for occurrence, and conservative local passage categories. Unknown remains explicit. Do not retrieve remote citation bodies or organizer content. Independently compare exact frozen roster and counts, reject removal, duplicate/conflicting occurrence, fragment conflation and promotion from archived transport to live freshness."
+}

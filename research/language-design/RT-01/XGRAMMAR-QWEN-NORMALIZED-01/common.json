@@ -1,0 +1,53 @@
+{
+  "catalog": {
+    "slots": [
+      "east",
+      "west"
+    ],
+    "fields": [
+      "gain",
+      "bias"
+    ],
+    "values": [
+      -4,
+      -2,
+      0,
+      2,
+      4,
+      6,
+      8
+    ],
+    "event_names": [
+      "read",
+      "write"
+    ],
+    "required_events": [
+      "read",
+      "write"
+    ]
+  },
+  "settings": {
+    "context": 1024,
+    "generated": 144,
+    "threads": 4,
+    "seed": 37,
+    "arm_wall_limit_s": 75
+  },
+  "model": {
+    "upstream": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "filename": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "size": 1117320768,
+    "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"
+  },
+  "versions": {
+    "torch": "2.7.1+cpu",
+    "xgrammar": "0.2.9",
+    "llama-cpp-python": "0.3.19"
+  },
+  "tokenizer": {
+    "vocabulary_type": "RAW",
+    "vocabulary": "Native GGUF llama.cpp detokenized byte pieces, in exact ID order, including EOG identities. Independently compare the released LLGuidance adapter's byte decoding and native prompt encoding on every issued prompt.",
+    "whitespace": "Schema permits JSON whitespace. Both arms suppress the same non-EOG control and empty-piece tokens."
+  }
+}

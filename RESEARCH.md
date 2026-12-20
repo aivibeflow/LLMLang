@@ -3750,10 +3750,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
-- **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
+- **xgrammar-conformance** (completed) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
   - [Pinned local model inference with and without XGrammar](research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md)
+  - [RT-01 — XGrammar qualification distinguishes JSON framing from staged semantics](research/language-design/RT-01/XGRAMMAR-QWEN-STAGED-01/REPORT.md)
+  - [RT-01 — Prospective held-out XGrammar comparison with a shared bounded normalizer](research/language-design/RT-01/XGRAMMAR-QWEN-NORMALIZED-01/REPORT.md)
 - **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
@@ -3763,7 +3765,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
   - [RT-01 — CPU route preflight for matched SGLang and vLLM serving](research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md)
-- **corpus-reconciliation** (partial) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
+- **corpus-reconciliation** (completed) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
   - [RT-00 changed-role inventory queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md)
   - [RT-00 verification archive routes and receipt boundaries](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md)
   - [RT-00 — Pinned corpus reconciliation](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md)
@@ -3818,6 +3820,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 cross-study semantic review of residual adjacency cues](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md)
   - [RT-00 index and source-provenance relationship review](research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md)
   - [RT-00 residual cross-study evidence and scope review](research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md)
+  - [RT-00 final residual relationship dispositions and c5 handoff](research/research-management/RT-00/RT-00-FINAL-RESIDUAL-C5-HANDOFF.md)
+  - [RT-00 c5 residual sources: public acquisition, translation and custody](research/research-management/RT-00/RT-00-C5-RESIDUAL-SOURCE-REVIEW.md)
+  - [RT-00 c5: frozen citation gaps and affected passages](research/research-management/RT-00/RT-00-C5-CITATION-CLAIM-REGISTER.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4100,6 +4105,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 T41 — Byte-decoded arithmetic paths in the archived O3 sum](research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md)
   - [RT-01 T41 — Independent hosted replay of archived proof inputs](research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md)
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
+  - [RT-33: decode the optimized F80 sign-copy subject](research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)

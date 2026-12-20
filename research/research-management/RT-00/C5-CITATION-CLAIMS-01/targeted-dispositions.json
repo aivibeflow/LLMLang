@@ -1,0 +1,102 @@
+{
+  "base_revision": "f1dc3ba98fee34dc68c5681a7381a4b2063470e3",
+  "allowed_claim": "targeted observations supplement but never overwrite archival outcomes",
+  "observations": [
+    {
+      "id": "zenodo-route",
+      "request": "https://zenodo.org/communities/smt-lib",
+      "observation": "2024.04.23 non-incremental archive record readable; SMT-LIB benchmarks.shtml confirms Zenodo release route.",
+      "unresolved": "Community direct URL unreadable through search tool; exact file membership of the three Git-pinned submission subjects not observed.",
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "line": 7
+      }
+    },
+    {
+      "id": "starexec-history",
+      "request": "https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239",
+      "observation": "Publisher identifies 2013–2023 route; direct exact listing unavailable through search tool.",
+      "unresolved": "Historical release membership and exact bytes not observed; retain independent Git submission identities.",
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "line": 7
+      }
+    },
+    {
+      "id": "cc-by-4",
+      "request": "https://creativecommons.org/licenses/by/4.0/",
+      "observation": "Official Attribution 4.0 International deed readable today; licence notices remain a separate property of the three pinned files.",
+      "unresolved": null,
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "line": 9
+      }
+    },
+    {
+      "id": "nanoda-api",
+      "request": "https://docs.rs/nanoda_lib/0.4.17/nanoda_lib/",
+      "observation": "Pinned source manifest is nanoda_lib version 0.4.17; contemporary arena source is 0.4.33 and not a replacement.",
+      "unresolved": "Served exact API documentation and evidence that this source commit built the archived binary remain unavailable.",
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
+        "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+        "line": 31
+      }
+    },
+    {
+      "id": "mcp-transport-fragment",
+      "request": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports.md",
+      "observation": "Current transport Markdown line 42 names #_meta; Overview Markdown lines 175 and 289 carry #_meta and the _meta heading. This differs from the pinned source reference #meta.",
+      "unresolved": "No test of HTML DOM historical deployment or old #meta alias; the current Markdown is not the historical revision.",
+      "affected": {
+        "path": "research/research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md",
+        "blob": "7a7fbc91225383e89bcf176b656f8fc7a2d5fed7"
+      }
+    }
+  ],
+  "unobserved_repo_paths": [
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/3db116db5686e213c15240465a4b10269ee97a28/draft/src/server/lib.rs",
+      "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+      "target": "2af164228dd52d32478ef0a4a0b4c07aefd925de"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/489f4f227125481d5ae194185a82c8ef04a6b109/draft/src/server/lib.rs",
+      "revision": "489f4f227125481d5ae194185a82c8ef04a6b109",
+      "target": "2af164228dd52d32478ef0a4a0b4c07aefd925de"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/489f4f227125481d5ae194185a82c8ef04a6b109/draft/src/server/process_contract.rs",
+      "revision": "489f4f227125481d5ae194185a82c8ef04a6b109",
+      "target": "ff7992b0df58271efd632afa5da4a2c7a231d36e"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/489f4f227125481d5ae194185a82c8ef04a6b109/draft/src/server/state_verification.rs",
+      "revision": "489f4f227125481d5ae194185a82c8ef04a6b109",
+      "target": "9e32607a1d09b0045eb846982c979fc9f586e16e"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/49759f5d61aa5b67f3c2facf296bab3777e38148/draft/src/server/state_verification.rs",
+      "revision": "49759f5d61aa5b67f3c2facf296bab3777e38148",
+      "target": "9e32607a1d09b0045eb846982c979fc9f586e16e"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/bca03c57a5e3ea9eee960cc7916637c314990f41/draft/src/server/native_local_tasks.rs",
+      "revision": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+      "target": "0c0e17c5ba891c6000495b3b70050a4cbd9b784b"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/f26265f06552d5b84cd64d3db69ffda442ce066d/draft/src/server/c_abi.rs",
+      "revision": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+      "target": "85f0f6b3e81fa0a9cb61517e45a37944f0981dfe"
+    },
+    {
+      "url": "https://github.com/aivibeflow/LLMLang/blob/f26265f06552d5b84cd64d3db69ffda442ce066d/draft/src/server/native_local_tasks.rs",
+      "revision": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+      "target": "0c0e17c5ba891c6000495b3b70050a4cbd9b784b"
+    }
+  ]
+}
