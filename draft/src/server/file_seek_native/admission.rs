@@ -11,7 +11,7 @@ use crate::native_resource::{
 use llmlang_spg::canonical_ast::file_release::FileRelease;
 use serde_json::json;
 
-const DOMAIN: &str = "llmlang-file-seek-call-compatibility/v1";
+const DOMAIN: &str = "llmlang-file-seek-call-compatibility/v2";
 pub(crate) const CALL_SITE: &str = "/canonical_body/body/seek";
 
 /// Reproducible graph selections required before checking the emitted seek caller.
@@ -20,6 +20,8 @@ pub(crate) struct AdmissionInput {
     cleanup_body: FileRelease,
     cleanup: NativeRelease,
     cleanup_query_hash: String,
+    cleanup_compatibility_query_hash: String,
+    cleanup_catalog_digest: String,
 }
 
 impl AdmissionInput {
@@ -87,6 +89,14 @@ impl AdmissionInput {
             cleanup_body,
             cleanup,
             cleanup_query_hash: pin(&replay["provider"]["query_hash"])?.into(),
+            cleanup_compatibility_query_hash: pin(
+                &replay["provider"]["call_compatibility"]["query_hash"]
+            )?
+            .into(),
+            cleanup_catalog_digest: pin(
+                &replay["provider"]["call_compatibility"]["query"]["close_catalog"]
+            )?
+            .into(),
         })
     }
 
@@ -141,6 +151,8 @@ impl AdmissionInput {
                 "record_impl_hash": self.plan.layout.declaration_hash(),
                 "layout_hash": self.plan.layout.layout_hash(),
                 "cleanup_query_hash": self.cleanup_query_hash,
+                "cleanup_compatibility_query_hash": self.cleanup_compatibility_query_hash,
+                "cleanup_catalog_digest": self.cleanup_catalog_digest,
                 "close_return_hash": close_return_hash,
             },
             "returning_paths": returning,
@@ -150,7 +162,7 @@ impl AdmissionInput {
             "method": "file_seek_returning_paths",
             "row": row,
             "obligation_hash": obligation_hash,
-            "assumptions": [format!("sha256:{catalog}")],
+            "assumptions": [format!("sha256:{catalog}"), format!("sha256:{}", self.cleanup_catalog_digest)],
             "query_hash": hash(&(DOMAIN, &query))?,
             "query": query,
         }))
@@ -203,6 +215,11 @@ pub(super) fn check_fixture(
     stale_proof["query"]["file"]["layout_hash"] = json!("34".repeat(32));
     stale_proof["query_hash"] = json!(hash(&(DOMAIN, &stale_proof["query"]))?);
     assert!(input.replay_evidence(assembled, &stale_proof).is_err());
+    let mut stale_cleanup = proof.clone();
+    stale_cleanup["query"]["file"]["cleanup_catalog_digest"] = json!("56".repeat(32));
+    stale_cleanup["assumptions"][1] = json!(format!("sha256:{}", "56".repeat(32)));
+    stale_cleanup["query_hash"] = json!(hash(&(DOMAIN, &stale_cleanup["query"]))?);
+    assert!(input.replay_evidence(assembled, &stale_cleanup).is_err());
 
     let mut package = owner.package();
     assert_eq!(

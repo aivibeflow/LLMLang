@@ -22,6 +22,7 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 PACKAGES = ("builtin", "syscalls", "stdlib")
 SEEK = "stdlib.io.seek"
 IO_ERROR = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7"
+CLOSE_REVIEW = REVIEW.with_name("implementation-073-075-linux-transfer-review.json")
 
 
 def import_exact(client, package, path=None):
@@ -95,7 +96,11 @@ def author(client, packet):
     kernel = returning["kernel_premise"]
     assert kernel["catalog_digest"] == catalog["digest"], kernel
     assert kernel["conditional_seek"]["assumptions"] == rule["predicate"]["syscall_boundary"]["assumptions"], kernel
-    assert proof["assumptions"] == [f"sha256:{catalog['digest']}"], proof
+    cleanup_catalog = json.loads(CLOSE_REVIEW.read_bytes())["descriptor_catalog"]["digest"]
+    assert query["file"]["cleanup_catalog_digest"] == cleanup_catalog, query
+    for field in ("cleanup_query_hash", "cleanup_compatibility_query_hash"):
+        assert len(bytes.fromhex(query["file"][field])) == 32, query
+    assert proof["assumptions"] == [f"sha256:{catalog['digest']}", f"sha256:{cleanup_catalog}"], proof
     upgrade, = (check for check in verified["dependency_upgrade"]["checks"]
                 if check["caller_impl_hash"] == implementation and check["call_site"] == query["call_site"])
     assert upgrade["implementation_proof"] == {

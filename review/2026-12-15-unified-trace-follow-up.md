@@ -138,3 +138,28 @@ Linux test results.
 The trace found no feature-specific cold test that changes a transitive
 selection under the same VersionHash. The general catalog tests cover
 that identity boundary. This trace leaves the final U141 audit open.
+
+## Cleanup premise and archived graph recheck
+
+An independent source review from `258e29df` through `5e631344` found a
+reporting gap in the assembled `File.seek` proof. The proof replayed the
+independent cleanup query, which uses the approved Linux `close` rule,
+while its explicit assumption list contained only the `lseek` catalog.
+The current report binds the cleanup compatibility query and the `close`
+catalog under the file owner. It retains the `lseek` catalog under the
+returning paths. The stale-premise control recomputes the outer query hash
+with a different cleanup catalog and fails fresh replay. The ordinary
+File and SQLite O0/O3 cold runs pass with the same implementation, stdlib
+VersionHash and generated Rust and with both assumptions reported in
+dependency-upgrade evidence. [Assembled proof](../draft/src/server/file_seek_native/admission.rs)
+· [Cold replay](../draft/build/server/tests/active_linux_file_seek_e2e.py)
+
+Both local and linked graph validation call the shared SPG semantic
+record check. The archived libc pthread comparison now exercises these
+two graph paths and standalone record storage for each archive body.
+The reviewed full and compact dispatch paths authenticate the selected
+Rust output after native selection. A feature-specific cold test for
+changed transitive context at the same VersionHash and the final U142
+audit remain open. [Graph validation](../draft/src/library/graph.rs)
+· [Archive controls](../draft/src/server/libc_pthread_archive_comparison.rs)
+· [Dispatcher check](../draft/src/server/bootstrap_scoped_command_projector.rs)

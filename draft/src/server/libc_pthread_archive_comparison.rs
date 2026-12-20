@@ -14,7 +14,7 @@ use llmlang_spg::{
         },
         DirectCall,
     },
-    semantic_identity::{body_hash, SemanticFunction},
+    semantic_identity::body_hash,
     CExport,
 };
 use quote::ToTokens;
@@ -347,7 +347,9 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             if native != named {
                 return Err(validation("archived pthread projections differ"));
             }
-            comparison_only(signature, &named)?;
+            super::libc_archive_comparison::require_archive_refusal(
+                signature, &named, "archived pthread is available only for comparison",
+            )?;
             let mutation = match operation {
                 Operation::Create => {
                     source.replace("register_started(started)", "register_started(context)")
@@ -368,32 +370,6 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             ))
         })
         .collect()
-}
-
-fn comparison_only(signature: &str, body: &Value) -> Result<()> {
-    let manifest = llmlang_spg::Manifest {
-        language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
-        dependencies: Default::default(),
-    };
-    let function = SemanticFunction::new(signature, body.clone(), EMPTY, TARGET.0, TARGET.1)
-        .map_err(validation)?;
-    let refused = llmlang_spg::unified_record_proto_json(
-        &manifest,
-        "functions",
-        &function.impl_hash,
-        &function.to_row().map_err(validation)?,
-    )
-    .unwrap_err();
-    if !refused
-        .to_string()
-        .contains("archived pthread is available only for comparison")
-    {
-        return Err(validation(format!(
-            "unexpected pthread comparison admission check: {refused}"
-        )));
-    }
-    Ok(())
 }
 
 /// Build and exercise the actual archived C veneers with valid callback lifetimes.
