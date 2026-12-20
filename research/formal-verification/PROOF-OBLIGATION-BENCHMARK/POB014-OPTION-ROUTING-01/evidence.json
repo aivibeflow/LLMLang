@@ -1,0 +1,342 @@
+{
+  "baseline": "4e83e8b1adfdd86ceccb1ecab65e0848e76400a5",
+  "bodies": "416566fc343671a1e302a256b0a2e2c8ea7ecfcc1fefdbaa1489ef07468577f3",
+  "checker": "8b48b56224b84c6b86a2cbb5ceb7372079cfaa60edfe4bf0fd79f17ec6605ca1",
+  "ordinary_native_fixture": {
+    "expected": {
+      "absent": -2,
+      "present-negative": -1,
+      "present-positive": 1,
+      "present-zero": 0
+    },
+    "report": {
+      "attempts": [],
+      "checks": [],
+      "ok": true,
+      "run_ids_field_returned": false,
+      "status": "NO_OBLIGATIONS",
+      "unsupported": [],
+      "wire_sha256": null
+    },
+    "runs": {
+      "O0": {
+        "artifact_bytes": 3550992,
+        "artifact_digest": "a6c84822e29f321dcf567b0cd6fa8bb7e07bff2e903319dab4660d960fe54c83",
+        "artifact_status": "unchecked",
+        "observations": {
+          "tagged": {
+            "discrepancies": [],
+            "observed_encoded_outcomes": {
+              "absent": -2,
+              "present-negative": -1,
+              "present-positive": 1,
+              "present-zero": 0
+            }
+          },
+          "truthiness": {
+            "discrepancies": [
+              "present-zero"
+            ],
+            "observed_encoded_outcomes": {
+              "absent": -2,
+              "present-negative": -1,
+              "present-positive": 1,
+              "present-zero": -2
+            }
+          },
+          "typed": {
+            "discrepancies": [],
+            "observed_encoded_outcomes": {
+              "absent": -2,
+              "present-negative": -1,
+              "present-positive": 1,
+              "present-zero": 0
+            }
+          }
+        }
+      },
+      "O3": {
+        "artifact_bytes": 3550368,
+        "artifact_digest": "7ffea546146f19365dfaa4d47d8b1b218db4275800237b5916e1f1bb5acce461",
+        "artifact_status": "unchecked",
+        "observations": {
+          "tagged": {
+            "discrepancies": [],
+            "observed_encoded_outcomes": {
+              "absent": -2,
+              "present-negative": -1,
+              "present-positive": 1,
+              "present-zero": 0
+            }
+          },
+          "truthiness": {
+            "discrepancies": [
+              "present-zero"
+            ],
+            "observed_encoded_outcomes": {
+              "absent": -2,
+              "present-negative": -1,
+              "present-positive": 1,
+              "present-zero": -2
+            }
+          },
+          "typed": {
+            "discrepancies": [],
+            "observed_encoded_outcomes": {
+              "absent": -2,
+              "present-negative": -1,
+              "present-positive": 1,
+              "present-zero": 0
+            }
+          }
+        }
+      }
+    },
+    "selections": {
+      "tagged": {
+        "binding": {
+          "arch": "",
+          "implHash": "4135c3ba96f08ec20414c1d31d5b5d7fd7bdb3bca2eaec8ab98827430cfd5465",
+          "interfaceHash": "715fcc665e3394c85b1d975f077e734f761ac401d76f1203753850eb69f03808",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "4135c3ba96f08ec20414c1d31d5b5d7fd7bdb3bca2eaec8ab98827430cfd5465",
+        "signature": "(tag: I64, n: I64) -> I64",
+        "source": "{ if tag == 0 { return -2; } else { return n; } }"
+      },
+      "truthiness": {
+        "binding": {
+          "arch": "",
+          "implHash": "425bae851b5b4d9d423da7c552f7017ae358cf7d4722ed0567ede8e5fc6437e9",
+          "interfaceHash": "967e558b41fd372213cd71bf5d4e0bdf34ed1b596fbf0df28cfb7d4389bbc009",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "425bae851b5b4d9d423da7c552f7017ae358cf7d4722ed0567ede8e5fc6437e9",
+        "signature": "safe (tag: I64, n: I64) -> I64",
+        "source": "{ let option = if tag == 0i64 { None } else { Some(n) }; match option { Some(value) if value != 0i64 => value, _ => -2i64 } }"
+      },
+      "typed": {
+        "binding": {
+          "arch": "",
+          "implHash": "b6eda626113bed8f3b465de1228efa53e595be9ffaf23f4f5474d758c1b47458",
+          "interfaceHash": "bc802ae92427a29c6009e994de9b6ef4cf8fca3defde421eb1276c27ddb031a7",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "b6eda626113bed8f3b465de1228efa53e595be9ffaf23f4f5474d758c1b47458",
+        "signature": "safe (tag: I64, n: I64) -> I64",
+        "source": "{ let option = if tag == 0i64 { None } else { Some(n) }; match option { Some(value) => value, None => -2i64 } }"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_hashes": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-014.json": "711f3dba6cdd5d44ff7f8ec131c723d28875e6a32891645e4f2073d7c9b42f6a",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "strong_routes": {
+    "tagged": {
+      "ordinary_publication": "verified_and_published",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7099424a1ce0ff4d2086d04c7bb4a4ab15dd86dcbae5c74f7634da8cdc93d13f",
+              "kind": "public_refinement",
+              "obligation_hash": "78d70c6b7bab8eb9bf6a3ba9c602385cb0f2c10e49f3931ee1a1c7b0ef65f6ac",
+              "public_contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+              "verification_context_hash": "903cfda6bd59f729a9e7654526bc3c42c7d4c351be276fa50ec170115ed03271"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7099424a1ce0ff4d2086d04c7bb4a4ab15dd86dcbae5c74f7634da8cdc93d13f",
+              "kind": "body_conformance",
+              "obligation_hash": "8c3f46c0fe1247ea56d46d61f358a146392abd90d84a64eb83fe891183aa6194",
+              "verification_context_hash": "5adb2573c668c89b1acc74c9e339b91886326d55d2f3cf171b42ae76c4bdb21c"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_16df2acc93924e4d243b0cf07280e96b0a54c690ab44a8aff89d1837fb740290",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0,
+                  "tag": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0,
+                  "tag": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_16df2acc93924e4d243b0cf07280e96b0a54c690ab44a8aff89d1837fb740290",
+            "impl_hash": "sha256:0b8b4ace571d58a952954cf68e0a0215b39ea74bc6edca7b8ca3454d181a00bc",
+            "provided_contract_hash": "sha256:f761bfbf81b76c0f37d7aa6ea554c0f0e4ee62ebd64d9e5b8accd45be4cd8c98",
+            "public_contract_hash": "sha256:f761bfbf81b76c0f37d7aa6ea554c0f0e4ee62ebd64d9e5b8accd45be4cd8c98",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_16df2acc93924e4d243b0cf07280e96b0a54c690ab44a8aff89d1837fb740290"
+          }
+        ],
+        "ok": true,
+        "run_ids_field_returned": true,
+        "status": "VERIFIED",
+        "unsupported": [],
+        "wire_sha256": "fefdf20d087a91ddd418699492934633d85834377d18cadf383e79cc65bff46c"
+      },
+      "subjects": {
+        "tagged": {
+          "binding": {
+            "arch": "",
+            "implHash": "7099424a1ce0ff4d2086d04c7bb4a4ab15dd86dcbae5c74f7634da8cdc93d13f",
+            "interfaceHash": "121ff0baac74319a15d1ddca007055e0d2f64d85814c62148de34bce3e871e78",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          },
+          "implementation": "7099424a1ce0ff4d2086d04c7bb4a4ab15dd86dcbae5c74f7634da8cdc93d13f",
+          "signature": "(tag: I64, n: I64) -> I64",
+          "source": "{ if tag == 0 { return -2; } else { return n; } }"
+        }
+      }
+    },
+    "truthiness": {
+      "ordinary_publication": "VerificationFailed",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "8940a574037dcc48762972a4315a41e7e8e9798f32a515f40cd82ed1da140bc9",
+              "kind": "body_conformance",
+              "obligation_hash": "10941d901a19fcf361837f9a09f98917fd2809183bbd2639c436002a6dad417a",
+              "verification_context_hash": "67379a152f8812b2db064d195a1f1d91a57a208719eba7c53e22f2d104323779"
+            },
+            "status": "UNSUPPORTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "8940a574037dcc48762972a4315a41e7e8e9798f32a515f40cd82ed1da140bc9",
+              "kind": "public_refinement",
+              "obligation_hash": "a3e78fd02467044b432954284daa76c1ffe4cf5b19a742877380bd3903d0f243",
+              "public_contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+              "verification_context_hash": "dd538985cfbc443777e5df6fd07cfd97b36030aba774ed0ad434d918556c6de2"
+            },
+            "status": "UNSUPPORTED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+            "implementation_hash": "8940a574037dcc48762972a4315a41e7e8e9798f32a515f40cd82ed1da140bc9",
+            "kind": "body_conformance",
+            "reason": "the verifier has no model for this callable signature and body"
+          },
+          {
+            "contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+            "implementation_hash": "8940a574037dcc48762972a4315a41e7e8e9798f32a515f40cd82ed1da140bc9",
+            "interface_hash": "d44846d16844c5c0979239aa288aff5c1eb10f3d5160aaf05341470ee7f14340",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ],
+        "wire_sha256": null
+      },
+      "subjects": {
+        "truthiness": {
+          "binding": {
+            "arch": "",
+            "implHash": "8940a574037dcc48762972a4315a41e7e8e9798f32a515f40cd82ed1da140bc9",
+            "interfaceHash": "d44846d16844c5c0979239aa288aff5c1eb10f3d5160aaf05341470ee7f14340",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          },
+          "implementation": "8940a574037dcc48762972a4315a41e7e8e9798f32a515f40cd82ed1da140bc9",
+          "signature": "safe (tag: I64, n: I64) -> I64",
+          "source": "{ let option = if tag == 0i64 { None } else { Some(n) }; match option { Some(value) if value != 0i64 => value, _ => -2i64 } }"
+        }
+      }
+    },
+    "typed": {
+      "ordinary_publication": "VerificationFailed",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "af7e5fc56d3ec1f3e04c614636b896631cae5505b74d32e0ccc499a6f51de236",
+              "kind": "public_refinement",
+              "obligation_hash": "5b9da739d1fa19132a3e427d5662bc9660a0916fbeb6eef333eaf71448ae18ab",
+              "public_contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+              "verification_context_hash": "992920517723ea06b6f1551d511350487f954a3b2c066bd968e428f98a7da52c"
+            },
+            "status": "UNSUPPORTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "af7e5fc56d3ec1f3e04c614636b896631cae5505b74d32e0ccc499a6f51de236",
+              "kind": "body_conformance",
+              "obligation_hash": "a0861a5996f9501d6f7c935337584a274ce240a3db093bc7302f642cc195c6d0",
+              "verification_context_hash": "b3bc8e82fce3277ec9f8333eb8c7478eba5c407d35498e0ca93a84a279700ba0"
+            },
+            "status": "UNSUPPORTED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+            "implementation_hash": "af7e5fc56d3ec1f3e04c614636b896631cae5505b74d32e0ccc499a6f51de236",
+            "kind": "body_conformance",
+            "reason": "the verifier has no model for this callable signature and body"
+          },
+          {
+            "contract_hash": "08212435b1ceb22c30044c3447a820ab7d8124b3c3a27122a481a1f6db4459a8",
+            "implementation_hash": "af7e5fc56d3ec1f3e04c614636b896631cae5505b74d32e0ccc499a6f51de236",
+            "interface_hash": "8ebe1ab6e842933307abc3c65f972fc0ff7973b86d9e7a33b898117c9e83225e",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ],
+        "wire_sha256": null
+      },
+      "subjects": {
+        "typed": {
+          "binding": {
+            "arch": "",
+            "implHash": "af7e5fc56d3ec1f3e04c614636b896631cae5505b74d32e0ccc499a6f51de236",
+            "interfaceHash": "8ebe1ab6e842933307abc3c65f972fc0ff7973b86d9e7a33b898117c9e83225e",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          },
+          "implementation": "af7e5fc56d3ec1f3e04c614636b896631cae5505b74d32e0ccc499a6f51de236",
+          "signature": "safe (tag: I64, n: I64) -> I64",
+          "source": "{ let option = if tag == 0i64 { None } else { Some(n) }; match option { Some(value) => value, None => -2i64 } }"
+        }
+      }
+    }
+  },
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}
