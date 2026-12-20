@@ -1,0 +1,218 @@
+{
+  "arms": {
+    "negative": {
+      "cold": {
+        "carcara_check_ns": null,
+        "carcara_peak_kib": null,
+        "cvc5_export_ns": null,
+        "cvc5_peak_kib": null,
+        "daemon_hwm_kib": {
+          "max": 31936,
+          "median": 31292.0,
+          "min": 31132,
+          "n": 6
+        },
+        "generation_ns": {
+          "max": 71902561,
+          "median": 57945772.0,
+          "min": 34685548,
+          "n": 6
+        },
+        "outer_ns": {
+          "max": 322661150,
+          "median": 226687360.0,
+          "min": 186588522,
+          "n": 6
+        },
+        "z3_hwm_kib": {
+          "max": 24400,
+          "median": 24398.0,
+          "min": 24392,
+          "n": 6
+        },
+        "z3_rpc_ns": {
+          "max": 45914767,
+          "median": 39555918.5,
+          "min": 21164244,
+          "n": 6
+        }
+      },
+      "warm": {
+        "carcara_check_ns": null,
+        "carcara_peak_kib": null,
+        "cvc5_export_ns": null,
+        "cvc5_peak_kib": null,
+        "daemon_hwm_kib": {
+          "max": 31936,
+          "median": 31378.0,
+          "min": 31192,
+          "n": 6
+        },
+        "generation_ns": null,
+        "outer_ns": {
+          "max": 66293177,
+          "median": 36141097.5,
+          "min": 17487728,
+          "n": 6
+        },
+        "z3_hwm_kib": {
+          "max": 24524,
+          "median": 24522.0,
+          "min": 24516,
+          "n": 6
+        },
+        "z3_rpc_ns": {
+          "max": 7399124,
+          "median": 4952284.5,
+          "min": 3127616,
+          "n": 6
+        }
+      }
+    },
+    "positive": {
+      "cold": {
+        "carcara_check_ns": {
+          "max": 9105447,
+          "median": 8057988.5,
+          "min": 2687825,
+          "n": 6
+        },
+        "carcara_peak_kib": {
+          "max": 5780,
+          "median": 5692.0,
+          "min": 5680,
+          "n": 6
+        },
+        "cvc5_export_ns": {
+          "max": 32738664,
+          "median": 22313625.5,
+          "min": 10565078,
+          "n": 6
+        },
+        "cvc5_peak_kib": {
+          "max": 7168,
+          "median": 7168.0,
+          "min": 7168,
+          "n": 6
+        },
+        "daemon_hwm_kib": {
+          "max": 31616,
+          "median": 31436.0,
+          "min": 31056,
+          "n": 6
+        },
+        "generation_ns": {
+          "max": 140586500,
+          "median": 65030573.0,
+          "min": 30616015,
+          "n": 6
+        },
+        "outer_ns": {
+          "max": 599323185,
+          "median": 519810356.0,
+          "min": 245227506,
+          "n": 6
+        },
+        "z3_hwm_kib": {
+          "max": 23504,
+          "median": 23500.0,
+          "min": 23496,
+          "n": 6
+        },
+        "z3_rpc_ns": {
+          "max": 104349739,
+          "median": 36430449.5,
+          "min": 16345837,
+          "n": 6
+        }
+      },
+      "warm": {
+        "carcara_check_ns": {
+          "max": 11031858,
+          "median": 6286994.0,
+          "min": 4325979,
+          "n": 6
+        },
+        "carcara_peak_kib": {
+          "max": 5692,
+          "median": 5692.0,
+          "min": 5688,
+          "n": 6
+        },
+        "cvc5_export_ns": null,
+        "cvc5_peak_kib": null,
+        "daemon_hwm_kib": {
+          "max": 31768,
+          "median": 31556.0,
+          "min": 31056,
+          "n": 6
+        },
+        "generation_ns": null,
+        "outer_ns": {
+          "max": 158268154,
+          "median": 112953404.0,
+          "min": 70944383,
+          "n": 6
+        },
+        "z3_hwm_kib": {
+          "max": 23504,
+          "median": 23500.0,
+          "min": 23496,
+          "n": 6
+        },
+        "z3_rpc_ns": null
+      }
+    }
+  },
+  "cpu": 0,
+  "qualification": {
+    "accepted": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "valid\n"
+    },
+    "changed": {
+      "exit": 1,
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file proof.alethe\n  note: checking failed on step a2 with rule assume\n\n",
+      "stdout": "invalid\n"
+    },
+    "changed_refused": true,
+    "exact_valid": true,
+    "negative": {
+      "compatibility_bytes": 203,
+      "construction_bytes": 99,
+      "failures": [
+        0
+      ],
+      "obligation": "2964003d0478ee2f6c7d0210950b750d09c55c58e79f1f0f00ccd685d380c579",
+      "proof": null,
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n(check-sat)\n(exit)\n",
+      "semantic_key": "1d1dbe9e92ec086fe7568fd965d41ee98e29c6fdcbe2ce5d668a6cb165d1e473",
+      "transport_frame_bytes": [
+        406,
+        301
+      ],
+      "transport_prefix_bytes": [
+        303,
+        200
+      ]
+    },
+    "positive": {
+      "compatibility_bytes": 204,
+      "construction_bytes": 100,
+      "failures": [],
+      "obligation": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+      "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+      "semantic_key": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+      "transport_frame_bytes": [
+        407,
+        244
+      ],
+      "transport_prefix_bytes": [
+        304,
+        201
+      ]
+    }
+  }
+}
