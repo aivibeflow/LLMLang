@@ -2508,10 +2508,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3e3dae9171809288e56cbaf18dfa7eaf09603a976158b4aa2551e86b6bafa2d8",
       "impl_hash": "83b69bec82575d4588dbffff5ad04b40ec37b8740afb1d7d6959d9608c8e9423",
       "package": "examples/0010-balance-transfer",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "df3039471cb895aeca35580387b23ede662959b2dd864a668c4215d62c449d22",

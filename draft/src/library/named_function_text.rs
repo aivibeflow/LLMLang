@@ -27,6 +27,8 @@ mod byte_copy;
 mod file_acquisition;
 mod file_transfer;
 mod file_write_all;
+#[cfg(test)]
+mod file_read_exact_candidate;
 mod stdio_entry;
 mod file_release;
 mod file_close;

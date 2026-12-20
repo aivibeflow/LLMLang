@@ -229,6 +229,8 @@ mod child_process_archive_comparison;
 #[cfg(test)]
 mod tcp_echo_archive_comparison;
 #[cfg(test)]
+mod balance_entry_archive_comparison;
+#[cfg(test)]
 mod argv_echo_archive_comparison;
 #[cfg(test)]
 mod libm_crc32c_archive;

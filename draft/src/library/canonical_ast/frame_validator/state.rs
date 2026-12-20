@@ -190,6 +190,18 @@ fn check_bounds() -> Result<()> {
 /// Replay only block-state, index bounds and progress on the exact typed body.
 pub fn checked_state(body: &ScalarBody) -> Result<StateFact> {
     super::checked_calls(body)?;
+    check_transitions(body, BODY_HASH)
+}
+
+/// Recompute block-state facts for the exact ordinary comparison body.
+pub fn checked_ordinary_state(body: &ScalarBody) -> Result<StateFact> {
+    if body.body_hash()? != super::ORDINARY_BODY_HASH {
+        return Err(invalid("ordinary validator state requires its exact typed body"));
+    }
+    check_transitions(body, super::ORDINARY_BODY_HASH)
+}
+
+fn check_transitions(body: &ScalarBody, body_hash: &'static str) -> Result<StateFact> {
     let bad = || invalid("frame validator block-state structure differs");
     let (position, measure, guard, records) = body
         .statements
@@ -440,7 +452,7 @@ pub fn checked_state(body: &ScalarBody) -> Result<StateFact> {
     let arm = |position| format!("{}/statements/{position}", path(dispatch_pos));
     Ok(StateFact {
         status: "CHECKED_AST_TRANSITIONS",
-        body_hash: BODY_HASH,
+        body_hash,
         paths: Paths {
             initialization: (position - 7..position).map(|pos| format!("/body/statements/{pos}")).collect(),
             closing_memo: path(memo),

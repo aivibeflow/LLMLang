@@ -51,8 +51,7 @@ pub fn checked_accesses(body: &ScalarBody) -> Result<Vec<Access>> {
 /// Classify the exact ordinary comparison subject. The caller must derive bounds
 /// and dominance separately for its new typed paths.
 pub fn checked_ordinary_accesses(body: &ScalarBody) -> Result<Vec<Access>> {
-    const ORDINARY_BODY: &str = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65";
-    if body.body_hash()? != ORDINARY_BODY {
+    if body.body_hash()? != super::ORDINARY_BODY_HASH {
         return Err(invalid("ordinary validator accesses require their exact typed body"));
     }
     classified_accesses(body, RecordPrefix::Ordinary)

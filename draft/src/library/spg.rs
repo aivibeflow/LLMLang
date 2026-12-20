@@ -710,6 +710,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::tcp_echo_archive::KIND {
                     return Err(invalid("functions: archived TCP echo is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::balance_entry_archive::KIND {
+                    return Err(invalid("functions: archived balance entry is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::argv_echo_archive::KIND {
                     return Err(invalid("functions: archived argv echo is available only for comparison"));
                 }

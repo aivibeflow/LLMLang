@@ -9,10 +9,11 @@ use crate::{
     hash, native, validation, Result,
 };
 use llmlang_spg::canonical_ast::{
-    frame_validator::memory::{
-        checked_accesses, checked_ordinary_accesses, Access, AccessKind, Extent, Index,
+    frame_validator::{
+        memory::{checked_accesses, checked_ordinary_accesses, Access, AccessKind, Extent, Index},
+        state::{checked_ordinary_state, checked_state},
     },
-    ScalarBody, Statement as S,
+    Expression as E, ScalarBody, Statement as S,
 };
 use serde_json::json;
 
@@ -213,7 +214,7 @@ pub(super) fn check_controls(
     let query = hash(&(
         "llmlang-ordinary-validator-record-and-tail-bounds/v1",
         native::LINUX_X86_64,
-        body_hash,
+        &body_hash,
         &prefix.query_hash,
         geometry,
         prefix.layout,
@@ -227,5 +228,55 @@ pub(super) fn check_controls(
         tail_witness,
     ))?;
     println!("Exact ordinary validator record and tail bounds {query}; 15 direct indexed sites");
+
+    let state = serde_json::to_value(checked_ordinary_state(ordinary).map_err(validation)?)?;
+    let record_write = state["paths"]["record_write"]
+        .as_str()
+        .ok_or_else(|| validation("missing ordinary validator state write path"))?;
+    if state["body_hash"] != body_hash
+        || state["paths"]["clear_loop"] != paths.clearing
+        || !ordinary_accesses.iter().any(|site| {
+            site.kind == AccessKind::Write
+                && site.index == Index::Record
+                && site.path == format!("{record_write}/place")
+        })
+    {
+        return Err(validation(
+            "ordinary validator state and access paths differ",
+        ));
+    }
+    assert!(checked_ordinary_state(original).is_err());
+    assert!(checked_state(ordinary).is_err());
+
+    let mut changed_clear = ordinary.clone();
+    let S::While { body: records, .. } = &mut changed_clear.statements[prefix.record] else {
+        unreachable!();
+    };
+    let close = records.len() - 3;
+    let S::If { then_branch, .. } = &mut records[close] else {
+        unreachable!();
+    };
+    let S::While { body: clearing, .. } = &mut then_branch[0] else {
+        unreachable!();
+    };
+    let S::Assign {
+        value: E::Integer { value, .. },
+        ..
+    } = &mut clearing[0]
+    else {
+        unreachable!();
+    };
+    *value = "1".into();
+    assert_ne!(changed_clear.body_hash().map_err(validation)?, body_hash);
+    assert!(checked_ordinary_state(&changed_clear).is_err());
+
+    let state_query = hash(&(
+        "llmlang-ordinary-validator-block-state/v1",
+        native::LINUX_X86_64,
+        &prefix.query_hash,
+        query,
+        state,
+    ))?;
+    println!("Exact ordinary validator block state {state_query}; 256 supported counts");
     Ok(())
 }

@@ -5592,8 +5592,16 @@ mod published_rows_tests {
                     .expect("archived TCP loopback transfer and descriptor release under the original pins"),
                 "examples/0009-syscall-hello-world" => crate::raw_hello_archive_comparison::compare(&package)
                     .expect("archived Linux raw hello entry and write closure"),
-                "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)
-                    .expect("published scalar balance caller"),
+                "examples/0010-balance-transfer" => {
+                    let mut comparisons = crate::balance_projection::compare(&package)
+                        .expect("published scalar balance caller");
+                    for (id, comparison) in crate::balance_entry_archive_comparison::compare(&package)
+                        .expect("exact archived hosted balance entry and its selected dependencies")
+                    {
+                        assert!(comparisons.insert(id, comparison).is_none(), "duplicate balance comparison");
+                    }
+                    comparisons
+                }
                 _ => BTreeMap::new(),
             };
             for (impl_hash, row) in package

@@ -22,6 +22,8 @@ use crate::{invalid, semantic_identity::body_hash, Result};
 use serde_json::Value;
 
 pub const BODY_HASH: &str = "5fea4848435da4f3cf5837036cba40b307235c3ebc97f40a099eded75e6d8676";
+pub const ORDINARY_BODY_HASH: &str =
+    "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65";
 pub const SIGNATURE: &str = "(input: ByteSlice, callee_arity: U8) -> Bool";
 
 /// Verify the complete typed body and return its five references in source order.

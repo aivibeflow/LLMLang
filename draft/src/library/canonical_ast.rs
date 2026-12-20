@@ -32,6 +32,7 @@ pub mod calculator_archive;
 pub mod pipe_poll_archive;
 pub mod child_process_archive;
 pub mod tcp_echo_archive;
+pub mod balance_entry_archive;
 pub mod argv_echo_archive;
 #[cfg(test)]
 mod fixed_abi_loan;
@@ -56,6 +57,8 @@ pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
 pub mod file_read_exact;
+#[cfg(test)]
+pub(crate) mod file_read_exact_candidate;
 pub mod file_open;
 pub mod file_seek;
 pub mod file_seek_active;
@@ -203,6 +206,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         child_process_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == tcp_echo_archive::KIND {
         tcp_echo_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == balance_entry_archive::KIND {
+        balance_entry_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == argv_echo_archive::KIND {
         argv_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {
