@@ -413,7 +413,11 @@ uses its own exact inputs. Both forms reject the other form's link
 identities.
 
 The [cold command test](draft/build/server/tests/unified_first_block_e2e.py)
-also frames the exact active `row_projector` row from the restored
+joins the `builtin` and `stdlib` VersionHashes from the compiler's build
+receipt, following the compiler's exact stdlib import and that stdlib's
+exact builtin import. The command witnesses reject a swapped tuple and
+a tuple with the current builtin and archived stdlib identities. The
+test also frames the exact active `row_projector` row from the restored
 compiler binding. It recomputes the row's body and implementation
 identities and exercises both dispatcher modes under the active link
 selection. The active row has `x86_64/linux` scope, while the current
@@ -421,6 +425,15 @@ legacy fallback requires empty platform fields. Controls vary the
 scope, implementation pin or canonical body separately from the
 working archival fixture. This records the active-row refusal without
 changing the accepted archival output.
+
+An independent scan in the same test identifies the outer opening and
+the adjacent top-level mode-four and mode-three statements. The three
+byte positions are `(2, 1634, 2188)` in the archival source and
+`(1, 1344, 1850)` in the selected active named source. The scan keeps the
+earlier platform assignment in the retained prefix and skips a decoy
+condition inside a byte literal. The archive offsets remain part of
+the archival fixture. The active dispatcher still has no admitted
+path for the scoped row.
 
 The complete assembled replay at `724165f9` runs the stock vector,
 value, framing and compiler oracles in cold File and SQLite stores at

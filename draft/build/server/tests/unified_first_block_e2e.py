@@ -735,6 +735,40 @@ fn main() {{
 """)
 
 
+def projector_windows(source_body):
+    """Locate the outer opening and the adjacent mode-four and mode-three statements."""
+    token_pattern = r'''b?"(?:\\[\s\S]|[^"\\])*"|b?'(?:\\[\s\S]|[^'\\])*'|//[^\n]*|\w+|==|\S'''
+    tokens = [match for match in re.finditer(token_pattern, source_body)
+              if not match[0].startswith("//")]
+    values = [token[0] for token in tokens]
+    assert values[0] == "{" and values[-1] == "}" and not {"'", '"'}.intersection(values)
+    mode = ["if", "source_mode", "==", "4", "{"]
+    stack = []
+    launch = []
+    closing = {}
+    for position, value in enumerate(values):
+        if value == "{":
+            stack.append(position)
+        elif value == "}":
+            assert stack, "unmatched projector closing brace"
+            closing[stack.pop()] = position
+        elif len(stack) == 1 and values[position - 1] == ";" and values[position:position + 5] == mode:
+            launch.append(position)
+    assert not stack and closing[0] == len(values) - 1
+    assert len(launch) == 1, "expected one top-level launcher statement"
+    start, = launch
+    resume = closing[start + 4] + 1
+    assert values[resume:resume + 5] == ["if", "source_mode", "==", "3", "{"]
+
+    def boundary(position):
+        offset = tokens[position].start()
+        line = source_body.rfind("\n", 0, offset) + 1
+        start = line if not source_body[line:offset].strip() else offset
+        return len(source_body[:start].encode())
+
+    return len(source_body[:tokens[0].end()].encode()), boundary(start), boundary(resume)
+
+
 def command_oracle(work):
     """Build archival row frames and independently scan bytes outside quotes."""
     _, _, leaf = source(COMPILER, COMMAND_ROWS["command_leaf"])
@@ -769,7 +803,9 @@ def command_oracle(work):
             if key == PROJECTOR:
                 helper = b"fn projector_append(out: &mut Vec<u8>, bytes: &[u8]) { out.extend_from_slice(bytes); }\n"
                 prologue = b"{ if source_mode > 3 { return Vec::new(); }\n"
-                result = helper + header + prologue + remap(body[2:1634], multi) + remap(body[2188:], multi)
+                opening, start, resume = projector_windows(body.decode())
+                assert (opening, start, resume) == (2, 1634, 2188)
+                result = helper + header + prologue + remap(body[opening:start], multi) + remap(body[resume:], multi)
             elif key == COMMAND_ROWS["command_full"]:
                 bytes_helper = b"fn projector_bytes(bytes: &[u8]) -> Vec<u8> { bytes.to_vec() }\n"
                 append_helper = b"fn projector_append(out: &mut Vec<u8>, bytes: &[u8]) { out.extend_from_slice(bytes); }\n"
@@ -795,7 +831,19 @@ def active_projector_cases(work, tables):
     row = tables["functions"][pin]
     archive, signature, archived_body = source(COMPILER, PROJECTOR)
     assert pin == row["implHash"] and pin != PROJECTOR
-    assert row["canonicalTextVersion"] == 1 and row["canonicalBody"] != archived_body
+    body = row["canonicalBody"]
+    assert row["canonicalTextVersion"] == 1 and body != archived_body
+    opening, start, resume = projector_windows(body)
+    encoded = body.encode()
+    assert (opening, start, resume) != (2, 1634, 2188)
+    assert re.search(rb"let platform_ok = if source_mode == 4\b", encoded[opening:start])
+    assert encoded[start:resume].lstrip().startswith(b"if source_mode == 4 {")
+    assert encoded[resume:].lstrip().startswith(b"if source_mode == 3 {")
+    # An earlier apparent launcher enclosed in a literal shifts both cuts by
+    # exactly the inserted byte count. Its braces and semicolons are data.
+    decoy = b' let quote = b"; if source_mode == 4 { } if source_mode == 3 {";'
+    perturbed = (encoded[:opening] + decoy + encoded[opening:]).decode()
+    assert projector_windows(perturbed) == (opening, start + len(decoy), resume + len(decoy))
     assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
     assert pin == digest("llmlang-implementation/v2", {
         "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
@@ -811,10 +859,10 @@ def active_projector_cases(work, tables):
     # The current dispatcher parses the legacy branch in portable mode and
     # its selector requires the exact archived implementation and body.
     for label, implementation, body, target in (
-        ("active-projector", pin, row["canonicalBody"], row),
+        ("active-projector", pin, body, row),
         ("projector-changed-scope", PROJECTOR, archived_body, row),
         ("projector-changed-pin", pin, archived_body, archive),
-        ("projector-changed-body", PROJECTOR, row["canonicalBody"], archive),
+        ("projector-changed-body", PROJECTOR, body, archive),
     ):
         fields = (implementation, body, contract, signature_hash, target["arch"], target["os"],
                   signature_hash, signature)
@@ -826,6 +874,10 @@ def active_projector_cases(work, tables):
 
 def execute_command(work, artifact, level, cases, active_cases, archived_links, active_links, archive):
     entry = artifact["exports"][f"{COMPILER}.command_dispatch"]
+    assert len(active_links) == len(archived_links) == 128
+    stale_stdlib = active_links[:64] + archived_links[64:]
+    swapped_links = active_links[64:] + active_links[:64]
+    assert len({active_links, stale_stdlib, swapped_links}) == 3
     fixtures = "\n".join(f'''
     check(include_bytes!({json.dumps(str(frame))}), include_bytes!({json.dumps(str(expected))}),
         b"{pin}", b"{contract}", b"{signature}", {str(full).lower()});
@@ -857,6 +909,9 @@ fn check(row: &[u8], expected: &[u8], pin: &[u8], contract: &[u8], signature: &[
     assert!(active(row, pin, contract, signature, b"wrong links", full).unwrap().is_empty());
     assert!(historical::command(row, pin, contract, signature, active_links, full).is_empty());
     assert!(active(row, pin, contract, signature, archived_links, full).unwrap().is_empty());
+    for links in [&{list(stale_stdlib)}[..], &{list(swapped_links)}[..]] {{
+        assert!(active(row, pin, contract, signature, links, full).unwrap().is_empty());
+    }}
 }}
 fn main() {{
 {fixtures}
@@ -901,6 +956,22 @@ def capture_replay(client, packages):
         "expected_version_hash": versions[name],
     })["build_inputs"] for name in targets for level in LEVELS}
     return records, receipts
+
+
+def command_build_links(artifact, restored_compiler):
+    """Read the link tuple from the exact imports and resolved build receipt."""
+    inputs = artifact["build_inputs"]
+    assert inputs["version_hash"] == restored_compiler["version_hash"]
+    assert inputs["imports"] == restored_compiler["imports"]
+    stdlib, = (row for row in inputs["resolved_dependencies"]
+               if row["importer"] == COMPILER and row["library"] == STDLIB)
+    assert stdlib["version_hash"] == inputs["imports"][f"{STDLIB}:native_package"], stdlib
+    builtin, = (row for row in inputs["resolved_dependencies"]
+                if row["importer"] == STDLIB and row["library"] == "builtin")
+    assert builtin["version_hash"] == stdlib["imports"]["builtin:native_package"], builtin
+    versions = (builtin["version_hash"], stdlib["version_hash"])
+    assert all(re.fullmatch(r"[0-9a-f]{64}", version) for version in versions)
+    return "".join(versions).encode()
 
 
 def replay_first_block(server, stage0, work, packages, records, receipts, io_receipt):
@@ -954,12 +1025,14 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 execute_framing_utf8(work, built[FRAMING], level, utf8_oracle)
                 check_search(work, built[FRAMING], level, backend, catalog)
                 artifact = built[COMPILER]
+                command_links = command_build_links(artifact, restored_packages[COMPILER])
+                assert command_links == links
                 execute_offset_emitter(work, artifact, level)
                 execute_read_emitter(work, artifact, level)
                 execute_row_projector(work, artifact, level)
                 execute_authenticated(work, artifact, level)
                 execute_command(work, artifact, level, command_cases, active_command_cases,
-                                oracle[3], links, archived_guard[level])
+                                oracle[3], command_links, archived_guard[level])
                 binary_witness(work, artifact, level, backend)
                 size, refusals = execute_guard(work, artifact, level, oracle, archived_guard[level], links=links)
                 print(f"{backend} O{level}: stock vector, value, framing, and compiler oracles passed, "
