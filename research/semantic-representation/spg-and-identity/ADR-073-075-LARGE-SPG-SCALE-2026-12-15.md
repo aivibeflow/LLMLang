@@ -152,6 +152,8 @@ therefore have zero attributed Boogie or Z3 samples. The helper control
 used a known PID. Its result establishes isolation for attributed reads
 and leaves helper discovery in this environment unresolved. Study
 criterion `c1` remains open for those helpers and uncovered stages.
+The [helper discovery amendment](LARGE-SPG-SCALE-01/helper-discovery-protocol.md)
+specifies a bounded read-only process ancestry fallback for a follow-up.
 The protocol separately limits the inference about allocations, other
 graph shapes, full rescans, stores and concurrent work.
 
