@@ -258,10 +258,11 @@ fn validate_scoped_abi(
     };
     use AbiOperand::{CStringAddress, SignExtendI32, Word, ZeroExtendU16, ZeroExtendU32};
     use BodyType::{Scalar, ScopedCString};
-    use ScalarType::{I32, U16, U32, U64};
+    use ScalarType::{I32, I64, U16, U32, U64};
     let descriptor: &[(BodyType, AbiOperand)] = match value.as_str() {
         "2" => &[(ScopedCString, CStringAddress), (Scalar(I32), SignExtendI32), (Scalar(U16), ZeroExtendU16)],
         "3" => &[(Scalar(U32), ZeroExtendU32)],
+        "8" => &[(Scalar(U32), ZeroExtendU32), (Scalar(I64), Word), (Scalar(U32), ZeroExtendU32)],
         "72" => &[(Scalar(U32), ZeroExtendU32), (Scalar(U32), ZeroExtendU32), (Scalar(U64), Word)],
         "257" => &[(Scalar(I32), SignExtendI32), (ScopedCString, CStringAddress),
             (Scalar(I32), SignExtendI32), (Scalar(U16), ZeroExtendU16)],
@@ -455,6 +456,11 @@ pub fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
 
 /// Admit only the restricted ABI form, whose provider is checked separately.
 pub(crate) fn check_admission(ast: &Value) -> Result<()> {
+    if scoped_abi_reference(ast).is_some()
+        && ast["body"]["statements"][0]["value"]["arguments"][0]["value"] == "8"
+    {
+        return Err(invalid("scoped Linux lseek ABI is available only for comparison"));
+    }
     let dependent = ast["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
         .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<") || name == "ScopedCString");
     if dependent {
@@ -472,6 +478,61 @@ mod tests {
 
     use crate::canonical_ast::{decode_body, encode_body};
     use crate::semantic_identity::{body_hash, SemanticFunction};
+
+    #[test]
+    fn scoped_lseek_comparison_requires_the_full_signed_offset_word() {
+        let contract = "cd".repeat(32);
+        let builtin_signature = "ab".repeat(32);
+        let interface = crate::semantic_identity::interface_hash("builtin.syscall", &contract, &builtin_signature).unwrap();
+        let ast = json!({"encoding_version": 1, "body": {
+            "parameters": ["u32", "i64", "u32"], "result": "i64",
+            "statements": [{"kind": "return", "value": {
+                "kind": "package_call",
+                "reference": {
+                    "package_slot": "builtin", "qualified_interface": "builtin.syscall",
+                    "required_interface_hash": interface, "required_contract_hash": contract,
+                    "function_signature_hash": builtin_signature,
+                },
+                "signature": {"abi_operands": [
+                    {"kind": "word"}, {"kind": "zero_extend_u32"}, {"kind": "word"},
+                    {"kind": "zero_extend_u32"}, {"kind": "word"}, {"kind": "word"}, {"kind": "word"},
+                ], "result": "i64"},
+                "arguments": [{"kind": "integer", "ty": "usize", "value": "8"},
+                    {"kind": "binding", "id": 0}, {"kind": "binding", "id": 1}, {"kind": "binding", "id": 2},
+                    {"kind": "integer", "ty": "usize", "value": "0"},
+                    {"kind": "integer", "ty": "usize", "value": "0"},
+                    {"kind": "integer", "ty": "usize", "value": "0"}],
+            }}],
+        }});
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        for (pointer, wrong) in [
+            ("/body/parameters/1", json!("u64")),
+            ("/body/parameters/1", json!("i32")),
+            ("/body/parameters/2", json!("i64")),
+            ("/body/statements/0/value/arguments/0/value", json!("72")),
+            ("/body/statements/0/value/arguments/3/id", json!(0)),
+            ("/body/statements/0/value/arguments/4/value", json!("1")),
+            ("/body/statements/0/value/arguments/5/value", json!("1")),
+            ("/body/statements/0/value/arguments/6/value", json!("1")),
+            ("/body/statements/0/value/signature/abi_operands/2/kind", json!("sign_extend_i32")),
+        ] {
+            let mut changed = ast.clone();
+            *changed.pointer_mut(pointer).unwrap() = wrong;
+            assert!(body_hash(&changed).is_err(), "accepted changed seek field {pointer}");
+        }
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let function = SemanticFunction::new(&"de".repeat(32), ast, &contract, "x86_64", "linux").unwrap();
+        let row = serde_json::to_value(&function).unwrap();
+        for published in [false, true] {
+            let refused = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+                "functions", &function.impl_hash, &row, published).unwrap_err();
+            assert!(refused.to_string().contains("scoped Linux lseek ABI is available only for comparison"));
+        }
+    }
 
     /// Check the independent wire shape and its published target restriction.
     #[test]

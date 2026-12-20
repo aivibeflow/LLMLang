@@ -5248,9 +5248,26 @@ preserves these branches and their order, with BodyHash
 A scripted raw provider runs the emitted caller and veneer at O0 and O3
 for 18 cases per build. The cases cover the absolute offset limit,
 negative offsets, no call after rejecting an oversized offset, the exact
-arguments and padding, all documented errno groups and the fallback.
+arguments and padding, the caller's error mappings and its fallback.
 The comparison binds the historical edges and keeps the active lseek
 binding outside publication.
+
+The scoped ABI comparison also derives the exact Linux x86-64 operand
+shape for syscall 8 from an ordinary tail call. It checks the descriptor
+and origin as zero-extended U32 words, the offset as a full signed I64
+word and the three zero fillers. The checked canonical form round-trips
+and rejects reordered arguments, narrowed or unsigned offsets, changed
+padding and a different builtin reference at the source boundary.
+Active publication still requires a reviewed provider entry.
+
+The historical catalog rule `b22cda91…` records the native Linux x86-64
+and no-return-interposition premises at kernel revision
+`adc218676eef25575469234709c2d87185ca223a`. A successful seek changes
+the shared open-file position. Seeking past EOF does not extend the
+file by itself. The recorded ABI allows the full signed I64 word
+range because descriptor-specific operations can use unsigned positions.
+Any stronger nonnegative-result claim requires an explicit scope for
+the descriptor and selected operation.
 
 #### Archived Darwin seek comparison (018)
 

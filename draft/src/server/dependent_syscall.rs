@@ -39,6 +39,9 @@ pub(super) enum Operand {
     SignedI32 {
         parameter: u8,
     },
+    SignedI64 {
+        parameter: u8,
+    },
     CStringAddress {
         parameter: u8,
     },
@@ -269,12 +272,13 @@ impl Call {
                 (AbiOperand::Word, Expression::Integer { ty: ScalarType::Usize, value }) =>
                     Operand::Literal { value: value.parse().map_err(validation)? },
                 (AbiOperand::Word, Expression::Binding { id }) => {
-                    let width = match ordinary.body.parameters.get(*id as usize) {
-                        Some(BodyType::Scalar(ScalarType::Usize)) => Width::USize,
-                        Some(BodyType::Scalar(ScalarType::U64)) => Width::U64,
+                    let parameter = slot(*id)?;
+                    match ordinary.body.parameters.get(*id as usize) {
+                        Some(BodyType::Scalar(ScalarType::Usize)) => Operand::Unsigned { parameter, width: Width::USize },
+                        Some(BodyType::Scalar(ScalarType::U64)) => Operand::Unsigned { parameter, width: Width::U64 },
+                        Some(BodyType::Scalar(ScalarType::I64)) => Operand::SignedI64 { parameter },
                         _ => return Err(validation("unsupported scoped ABI word type")),
-                    };
-                    Operand::Unsigned { parameter: slot(*id)?, width }
+                    }
                 }
                 (AbiOperand::ZeroExtendU32, Expression::Binding { id }) =>
                     Operand::Unsigned { parameter: slot(*id)?, width: Width::U32 },
@@ -317,6 +321,7 @@ impl Call {
                     *adaptation = AbiOperand::SignExtendI32;
                     Expression::Binding { id: u32::from(parameter) }
                 }
+                Operand::SignedI64 { parameter } => Expression::Binding { id: u32::from(parameter) },
                 Operand::CStringAddress { parameter } => {
                     *adaptation = AbiOperand::CStringAddress;
                     Expression::Binding { id: u32::from(parameter) }
@@ -352,9 +357,13 @@ impl Call {
         signature: &FunctionSignature,
         requirement: PackageCall,
     ) -> Result<Self> {
+        let seek = tail.number == 8;
         if matches!(tail.number, 0 | 1) {
             tail.check_byte_transfer_signature(&signature.typed).map_err(validation)?;
-        } else if tail.fallback.is_some() || !matches!((tail.number, tail.args.len()), (2, 3) | (3, 1) | (72, 3) | (257, 4)) {
+        } else if tail.fallback.is_some()
+            || !matches!((tail.number, tail.args.len()), (2, 3) | (3, 1) | (8, 3) | (72, 3) | (257, 4))
+            || (seek && tail.main != "builtin::syscall")
+        {
             return Err(validation("unsupported scoped descriptor operands or fallback"));
         }
         let loans = signature.dependent_byte_buffers().map_err(validation)?;
@@ -380,6 +389,7 @@ impl Call {
                 match parameters[parameter]["type"].as_str() {
                     Some("CString") => Operand::CStringAddress { parameter: slot },
                     Some("I32") => Operand::SignedI32 { parameter: slot },
+                    Some("I64") if seek => Operand::SignedI64 { parameter: slot },
                     Some(kind) => {
                         let width = match kind {
                             "U16" => Width::U16,
@@ -394,10 +404,11 @@ impl Call {
                 }
             };
         }
-        Ok(Self {
-            requirement,
-            arguments,
-        })
+        let call = Self { requirement, arguments };
+        if seek {
+            call.ordinary_body(signature)?;
+        }
+        Ok(call)
     }
 
     /// Replay the ordinary operand plan against the exact dedicated comparison body.
@@ -449,6 +460,7 @@ impl Call {
                         },
                     },
                     Operand::SignedI32 { parameter } => Word::Integer { parameter, source: Integer::I32 },
+                    Operand::SignedI64 { parameter } => Word::Integer { parameter, source: Integer::I64 },
                     Operand::CStringAddress { parameter } => Word::CString { parameter, nullable: false },
                     Operand::BufferAddress {
                         parameter,
@@ -539,4 +551,62 @@ pub(super) fn unreviewed_diagnostic(
     let comparison = SemanticFunction::new(&ordinary.function_signature_hash, call.comparison_body()?,
         &ordinary.provided_contract_hash, &ordinary.arch, &ordinary.os).map_err(validation)?;
     call.diagnostic(package, &serde_json::to_value(comparison)?, edge)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lseek_source_projects_one_signed_64_bit_offset() -> Result<()> {
+        let manifest = llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let prototype = "(fd: U32, offset: I64, whence: U32) -> I64";
+        let signature = llmlang_spg::parse_function_signature(&manifest, prototype).map_err(validation)?;
+        let contract = "a1".repeat(32);
+        let raw_signature = "b2".repeat(32);
+        let requirement = PackageCall {
+            package_slot: "builtin".into(),
+            qualified_interface: "builtin.syscall".into(),
+            required_interface_hash: llmlang_spg::semantic_identity::interface_hash(
+                "builtin.syscall", &contract, &raw_signature,
+            ).map_err(validation)?,
+            required_contract_hash: contract,
+            function_signature_hash: raw_signature,
+        };
+        let project = |source: &str, signature: &FunctionSignature| Call::project(
+            &syn::parse_str(source).map_err(validation)?, signature, requirement.clone(),
+        );
+        let source = "{ builtin::syscall(8, fd, offset, whence) }";
+        let call = project(source, &signature)?;
+        let comparison = SyscallAdapter {
+            call: requirement.clone(), number_operand: 8, transfer: Transfer::Return,
+            words: vec![Word::Integer { parameter: 0, source: Integer::U32 },
+                Word::Integer { parameter: 1, source: Integer::I64 },
+                Word::Integer { parameter: 2, source: Integer::U32 }, Word::Zero, Word::Zero, Word::Zero],
+        }.canonical_body().map_err(validation)?;
+        call.check_comparison(&comparison)?;
+        let replayed = Call::from_ordinary(&call.ordinary_body(&signature)?)?;
+        assert_eq!(replayed.arguments[2], Operand::SignedI64 { parameter: 1 });
+        replayed.check_comparison(&comparison)?;
+        for wrong in [
+            "{ builtin::syscall(9, fd, offset, whence) }",
+            "{ builtin::syscall(8, fd, whence, offset) }",
+            "{ builtin::syscall(8, whence, offset, fd) }",
+            "{ builtin::syscall(8, fd, offset, whence, fd) }",
+            "{ builtin::syscall(8, fd, offset, whence); builtin::trap() }",
+            "{ other::syscall(8, fd, offset, whence) }",
+        ] {
+            assert!(project(wrong, &signature).is_err(), "accepted {wrong}");
+        }
+        for ty in ["I32", "U64", "USize"] {
+            let wrong = llmlang_spg::parse_function_signature(&manifest, &prototype.replace("offset: I64", &format!("offset: {ty}")))
+                .map_err(validation)?;
+            assert!(project(source, &wrong).is_err(), "accepted seek offset {ty}");
+        }
+        Ok(())
+    }
 }
