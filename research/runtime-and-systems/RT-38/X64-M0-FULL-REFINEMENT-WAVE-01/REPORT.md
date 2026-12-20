@@ -175,7 +175,7 @@ regression tests. No new cgroup OOM event was recorded.
 The fourth launcher kept the same strict and heap settings. Task-local
 xmllint and the restored interpreter path passed the actual upstream
 syscall XML schema control under `isabelle env`. The launcher read
-back the hashes of the six local heaps from preceding successful
+back the hashes of all eight local heaps from preceding successful
 builds and passed the `c-kernel` target without waiting for another
 proof rebuild.
 [Tool correction and control](c-kernel-remedy.log) ·
