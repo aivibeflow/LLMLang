@@ -3712,7 +3712,7 @@ fn lower_body(
             let vectors = bootstrap_vector_providers(package, row, calls.vectors, bindings, target, pending)?;
             let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.emitter, &vectors)?;
             requirements.requires_std = true;
-            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector(_) | super::bootstrap_byte_emitter::Emitter::GuardDispatch(_) | super::bootstrap_byte_emitter::Emitter::CommandDispatch { .. }) {
+            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector { .. } | super::bootstrap_byte_emitter::Emitter::GuardDispatch(_) | super::bootstrap_byte_emitter::Emitter::CommandDispatch { .. }) {
                 let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing row projector identity"))?;
                 let catalog = bindings.interfaces.get(caller)
                     .ok_or_else(|| validation("missing row projector binding catalog"))?;

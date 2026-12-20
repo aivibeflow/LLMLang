@@ -63,7 +63,7 @@ pub(super) const SOURCE: &str = r#"{
             || __implementation != b"bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
             || __contract != b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
             || __signature != b"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8"
-            || __links != b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c" {
+            || __links != b"__row_projector_renderer_links" {
             return stdlib::to_vec(b"");
         }
         return call("__root_renderer_rewrite", "__scan_contract", __body);

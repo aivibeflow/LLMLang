@@ -440,8 +440,18 @@ also invokes mode three directly with the exact archived renderer frame.
 The published projector emits the renderer with its historical dependency
 tuple. The same call yields empty output with the exact tuple from the
 current compiler build receipt. Both checks pass at O0 and O3 using the
-combined Linux publication. Enabling the active path therefore requires
-work on the renderer dependency guard as well as the dispatcher scope.
+combined Linux publication.
+
+The focused vector publication adds a separately scoped test export
+with the current dependency pair in the mode-three renderer guard.
+The named text, typed body and emitted function carry the same pair.
+Ordinary verification checks it against both resolved publications
+and refuses a stale, swapped or malformed pair. The original projector
+row retains its source bytes and all eight direct call requirements.
+The current renderer witness reproduces the full 10,698-byte output at
+O0 and O3 with ImplHash `ab76e2f4018f85187874c781be904740f79245169c0ed989e44e08cefd888495`.
+Admission of the active projector row through the command dispatcher
+remains a separate step.
 
 The complete assembled replay at `724165f9` runs the stock vector,
 value, framing and compiler oracles in cold File and SQLite stores at

@@ -12,6 +12,7 @@ use crate::{invalid, Result};
 
 pub const SIGNATURE: &str =
     "(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, source_mode: U8, links: ByteSlice) -> ByteVec";
+pub(crate) const ARCHIVED_RENDERER_LINKS: &[u8] = b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c";
 
 fn union(expressions: impl IntoIterator<Item = E>) -> E {
     expressions
@@ -41,8 +42,14 @@ pub(crate) fn project(
     calls: &[DirectCall; 8],
     clone: &PackageCall,
     append: &PackageCall,
+    renderer_links: &[u8],
 ) -> Result<ScalarBody> {
     use Comparison::{Equal, NotEqual};
+    if renderer_links.len() != 128 || !renderer_links.chunks_exact(64).all(|pin| {
+        std::str::from_utf8(pin).is_ok_and(|pin| crate::check_hash(pin).is_ok())
+    }) {
+        return Err(invalid("row projector requires two exact renderer link identities"));
+    }
     let shared = BodyType::Sequence {
         element: Box::new(BodyType::Scalar(ScalarType::U8)),
         role: BorrowRole::Shared,
@@ -129,7 +136,7 @@ pub(crate) fn project(
             unless(1, b"bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"),
             unless(2, contract),
             unless(3, b"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8"),
-            unless(5, b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c"),
+            unless(5, renderer_links),
         ]), 2),
         dispatch(2, unless(14, b"(input: ByteSlice, callee_arity: U8) -> Bool"), 3),
         dispatch(1, union([

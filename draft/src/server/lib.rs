@@ -2026,6 +2026,7 @@ impl Server {
                 if llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|prototype| {
                     prototype == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
                         || prototype == llmlang_spg::canonical_ast::command_rewrite::MULTI_SIGNATURE
+                        || prototype == llmlang_spg::named_function_text::ROW_PROJECTOR_SIGNATURE
                 }) {
                     if let Some(text) = &function.named_text {
                         if let Some(links) = text.command_links().map_err(validation)? {

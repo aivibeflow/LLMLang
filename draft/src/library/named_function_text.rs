@@ -469,6 +469,7 @@ fn byte_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
     match literal.to_string().as_str() {
         "b\"__true_bytes\"" => Some("__true_bytes"),
         "b\"__false_bytes\"" => Some("__false_bytes"),
+        "b\"__row_projector_renderer_links\"" => Some("__row_projector_renderer_links"),
         _ => source_rewrite::literal_marker(literal),
     }
 }
@@ -1486,7 +1487,7 @@ impl NamedFunctionText {
         }).collect()))
     }
 
-    /// Return the exact pair of dependency identities retained by a command guard.
+    /// Return publication-bound links retained by a command or current renderer guard.
     pub fn command_links(&self) -> Result<Option<Vec<u8>>> {
         if self.scalar_signature.is_some() || self.primitive_reference.is_some()
             || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
@@ -1497,6 +1498,10 @@ impl NamedFunctionText {
         let marker = match form {
             Form::CommandFull => "__guard_links",
             Form::CommandMulti => "__multi_0",
+            Form::RowProjector => {
+                let links = source_rewrite::bytes(&names["__row_projector_renderer_links"])?;
+                return Ok((links != crate::canonical_ast::row_projector::ARCHIVED_RENDERER_LINKS).then_some(links));
+            }
             _ => return Ok(None),
         };
         source_rewrite::bytes(&names[marker]).map(Some)
@@ -1535,6 +1540,15 @@ impl NamedFunctionText {
     pub fn row_projector_calls(&self) -> Result<Option<[crate::canonical_ast::DirectCall; 8]>> {
         let (form, names) = self.parse()?;
         Ok(matches!(form, Form::RowProjector).then(|| projector_references(&names)))
+    }
+
+    /// Return the exact link bytes consumed by the row projector's mode-three guard.
+    pub fn row_projector_renderer_links(&self) -> Result<Option<Vec<u8>>> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::RowProjector) {
+            return Ok(None);
+        }
+        source_rewrite::bytes(&names["__row_projector_renderer_links"]).map(Some)
     }
 
     /// Return exact field-reader, helper and operand-writer references in source order.
@@ -1709,7 +1723,10 @@ impl NamedFunctionText {
                 .project(&scanner_reference(&names), &quoted_reference(&names), clone, append)?,
             Form::LinkValidator => link_validator::data(&names)?
                 .project(&scanner_reference(&names), &quoted_reference(&names), clone, append, b"USize")?,
-            Form::RowProjector => crate::canonical_ast::row_projector::project(&projector_references(&names), clone, append)?,
+            Form::RowProjector => crate::canonical_ast::row_projector::project(
+                &projector_references(&names), clone, append,
+                &source_rewrite::bytes(&names["__row_projector_renderer_links"])?,
+            )?,
             Form::CallProjector => crate::canonical_ast::call_projector::project(&call_projector_references(&names), clone, append)?,
             Form::GuardRewrite => guard_projector::rewrite(&names)?.project(clone, append)?,
             Form::CommandMulti | Form::CommandLeaf => command_rewrite::read(&names, matches!(form, Form::CommandMulti))?.project(clone, append)?,

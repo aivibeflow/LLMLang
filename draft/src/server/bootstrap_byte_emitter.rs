@@ -26,7 +26,7 @@ pub(super) enum Emitter {
     CommandRewrite(String),
     CommandDispatch { text: String, direct: Vec<ResolvedCall> },
     Concat(Vec<VectorConcatInput>),
-    RowProjector(Vec<ResolvedCall>),
+    RowProjector { direct: Vec<ResolvedCall>, renderer_links: Vec<u8> },
     CallProjector { text: String, direct: [ResolvedCall; 3] },
     LinkJoin {
         join: LinkJoin,
@@ -47,7 +47,7 @@ impl Emitter {
             Self::FramingJson { direct, .. } => direct,
             Self::CallProjector { direct, .. } => direct,
             Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::LiteralChoice(_) | Self::CommandRewrite(_) => &[],
-            Self::RowProjector(direct) | Self::CommandDispatch { direct, .. } => direct,
+            Self::RowProjector { direct, .. } | Self::CommandDispatch { direct, .. } => direct,
         }
     }
 }
@@ -154,9 +154,11 @@ pub(super) fn check(
     }
     if let Some(direct) = text.row_projector_calls().map_err(validation)? {
         return Ok(Calls {
-            emitter: Emitter::RowProjector(super::bootstrap_row_projector::resolve(
-                package, provided, direct,
-            )?),
+            emitter: Emitter::RowProjector {
+                direct: super::bootstrap_row_projector::resolve(package, provided, direct)?,
+                renderer_links: text.row_projector_renderer_links().map_err(validation)?
+                    .ok_or_else(|| validation("missing exact row-projector renderer links"))?,
+            },
             vectors,
         });
     }
@@ -376,8 +378,8 @@ pub(super) fn lower(
             Ok(#owner)
         }));
     }
-    if let Emitter::RowProjector(direct) = emitter {
-        return super::bootstrap_row_projector::lower(signature, direct, vectors);
+    if let Emitter::RowProjector { direct, renderer_links } = emitter {
+        return super::bootstrap_row_projector::lower(signature, direct, vectors, renderer_links);
     }
     let input: syn::Ident = syn::parse_str(
         signature.typed["parameters"][0]["name"]

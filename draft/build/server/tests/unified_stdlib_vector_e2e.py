@@ -276,6 +276,11 @@ def author_read_emitter(client):
 FIELD = "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc"
 OFFSET = "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de"
 PROJECTOR = "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"
+ACTIVE_RENDERER_PROJECTOR = "row_projector_active_renderer"
+ARCHIVED_RENDERER_LINKS = (
+    b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f"
+    b"8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c"
+)
 
 
 SOURCE_REWRITES = {
@@ -469,6 +474,80 @@ def close_available_projector_dependencies(client, offset, read, rewrites, *, si
     return committed, pin, row
 
 
+def author_current_renderer_guard(client, builtin, stdlib, projector):
+    """Publish the mode-three renderer guard under the exact current dependency pair."""
+    assert (builtin["package_name"], stdlib["package_name"]) == ("builtin", "stdlib")
+    assert stdlib["imports"]["builtin:native_package"] == builtin["version_hash"]
+    links = (builtin["version_hash"] + stdlib["version_hash"]).encode()
+    assert re.fullmatch(rb"[0-9a-f]{128}", links) and links != ARCHIVED_RENDERER_LINKS
+    body = projector["canonicalBody"]
+    original = ARCHIVED_RENDERER_LINKS.decode()
+    assert body.count(original) == 1
+    signature = ("(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, "
+                 "source_mode: U8, links: ByteSlice) -> ByteVec")
+
+    def operations(pair):
+        changes = public_function(COMPILER, ACTIVE_RENDERER_PROJECTOR, signature, body.replace(original, pair.decode()))
+        for change in changes:
+            if change["op"] in ("put_function", "bind"):
+                change.update(arch="x86_64", os="linux")
+        return [{"op": "put_contract", "id": "plain", "rules": []}, *changes]
+
+    workspace = client.call("open_workspace", {"package_name": COMPILER})
+    for label, changed in (("stale", b"0" * 64 + links[64:]), ("swapped", links[64:] + links[:64])):
+        assert changed not in (links, ARCHIVED_RENDERER_LINKS)
+        rejected = apply(client, workspace, f"renderer-links-{label}", operations(changed), succeeds=False)
+        assert "command guard links differ from the resolved publications" in rejected["message"], rejected
+    for label, changed in (("short", links[:-1]), ("invalid-hex", b"g" + links[1:])):
+        rejected = apply(client, workspace, f"renderer-links-{label}", operations(changed), succeeds=False)
+        assert rejected["code"] in ("InvalidArguments", "ValidationFailed"), rejected
+
+    staged = apply(client, workspace, "renderer-links-exact", operations(links))
+    verify(client, staged)
+    package = publish(client, staged)
+    pin = staged["identities"][ACTIVE_RENDERER_PROJECTOR]
+    tables = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]
+    row = tables["functions"][pin]
+    assert tables["functions"][projector["implHash"]] == projector
+    check_current_renderer_guard(tables, row, projector, links)
+    return package, row, links
+
+
+def check_current_renderer_guard(tables, row, projector, links):
+    """Check that only the publication-pair literal changed in source and typed identity."""
+    expected_body = projector["canonicalBody"].replace(ARCHIVED_RENDERER_LINKS.decode(), links.decode())
+    assert row["canonicalTextVersion"] == 1 and row["canonicalBody"] == expected_body
+    assert (row["arch"], row["os"]) == ("x86_64", "linux")
+    for key in ("functionSignatureHash", "providedContractHash", "packageReferences"):
+        assert row[key] == projector[key], key
+
+    def literal(pair):
+        return json.dumps({"kind": "byte_string", "length": len(pair), "bytes": list(pair)}, sort_keys=True)
+
+    ast_text = json.dumps(projector["semanticBody"], sort_keys=True)
+    old_literal = literal(ARCHIVED_RENDERER_LINKS)
+    assert ast_text.count(old_literal) == 1
+    expected_ast = json.loads(ast_text.replace(old_literal, literal(links)))
+    assert row["semanticBody"] == expected_ast
+    assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", expected_ast) != projector["bodyHash"]
+    pin = row["implHash"]
+    assert pin == digest("llmlang-implementation/v2", {
+        "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
+        "provided_contract_hash": row["providedContractHash"], "arch": row["arch"], "os": row["os"],
+    })
+    interface, = (key for key, value in tables["interfaces"].items()
+                  if value["name"] == f"{COMPILER}.{ACTIVE_RENDERER_PROJECTOR}")
+    binding, = (value for value in tables["bindings"].values() if value["interfaceHash"] == interface)
+    assert (binding["arch"], binding["os"], binding["implHash"]) == ("x86_64", "linux", pin)
+
+    def callees(implementation):
+        return {edge["calleeImplHash"] for edge in tables["verification_obligations"].values()
+                if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == implementation}
+
+    expected_callees = callees(projector["implHash"])
+    assert len(expected_callees) == 8 and callees(pin) == expected_callees
+
+
 def prove_projector_windows():
     prelude = """
 (set-logic QF_LIA)
@@ -621,6 +700,8 @@ def exercise(server, work, stage0=None, size_boundary=None):
         _, link_records = author_link_emitters(client, quote_pin)
         compiler, projector_pin, projector_row = close_available_projector_dependencies(
             client, offset_pin, read_pin, {**rewrite_records, **link_records}, size_boundary=size_boundary)
+        compiler, renderer_projector, renderer_links = author_current_renderer_guard(
+            client, provider, package, projector_row)
         prefix_receipts = {
             level: client.call("build_package", {**BUILD_PREFIX, "optimize": bool(level),
                 "expected_version_hash": compiler["version_hash"]})["build_inputs"]
@@ -652,6 +733,7 @@ def exercise(server, work, stage0=None, size_boundary=None):
             assert quote_cold == quote_record
             compiler_rows = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
             assert compiler_rows[projector_pin] == projector_row
+            assert compiler_rows[renderer_projector["implHash"]] == renderer_projector
             if size_boundary:
                 field = next(row for row in compiler_rows.values()
                              if row["functionSignatureHash"] == size_boundary["field_end"]["signature_hash"]
@@ -661,7 +743,7 @@ def exercise(server, work, stage0=None, size_boundary=None):
                 assert restored["version_hash"] == signed_public["version_hash"]
                 rows = client.call("inspect_spg", {"package_name": SIZE_READER, "mode": "raw"})["tables"]["functions"]
                 assert rows == {signed_row["implHash"]: signed_row}
-            assert len(compiler_rows) == 13 and all(row.get("canonicalTextVersion") == 1
+            assert len(compiler_rows) == 14 and all(row.get("canonicalTextVersion") == 1
                                                    for row in compiler_rows.values())
             for rewrite_pin, row in (rewrite_records | link_records).values():
                 assert compiler_rows[rewrite_pin] == row
@@ -682,6 +764,7 @@ def exercise(server, work, stage0=None, size_boundary=None):
                 execute_source_rewrites(work, prefix_built, level, historical.get(level))
                 execute_link_emitters(work, prefix_built, level)
                 execute_row_projector(work, prefix_built, level)
+                execute_current_renderer_guard(work, prefix_built, level, renderer_links)
                 if stage0 is not None:
                     execute_projector_cluster(work, prefix_built, level, historical[level])
                 if size_boundary:
@@ -1158,7 +1241,7 @@ def execute_row_projector(work, artifact, level, *, active_mode_three_links=None
     for mode, name, implementation, signature, links, subject in (
         (3, "rewrite_renderer", b"bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
          b"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8",
-         b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c",
+         ARCHIVED_RENDERER_LINKS,
          b"(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec"),
         (4, "rewrite_launcher", b"55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
          b"c" * 64, b"8467d0fcc441b3e7a60b61736a57c534afb80b3106d6abaeaa74947af2cd668f", b"() -> U8"),
@@ -1231,6 +1314,36 @@ fn main() {
     }
     function = re.sub(r"\b[A-Z_]+\b", lambda match: replacements.get(match[0], match[0]), function)
     run_native_witness(work, artifact, level, "projector", function)
+
+
+def execute_current_renderer_guard(work, artifact, level, links):
+    """Exercise the scoped current and historical guards with distinct link pairs."""
+    _, body, _, _, _ = rewrite_fixture(SOURCE_REWRITES["rewrite_renderer"])
+    implementation = b"bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
+    contract = b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    signature = b"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8"
+    frame = field_bytes([implementation, body, contract, signature, b"", b"", signature,
+                         b"(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec"])
+    active, archived, renderer = [artifact["exports"][f"{COMPILER}.{name}"] for name in
+                                  (ACTIVE_RENDERER_PROJECTOR, "row_projector", "rewrite_renderer")]
+    run_native_witness(work, artifact, level, "current-renderer-projector", f"""
+fn main() {{
+    let input = &{list(frame)};
+    let (pin, contract, signature) = (b"{implementation.decode()}", b"{contract.decode()}", b"{signature.decode()}");
+    let selected = &{list(links)};
+    let archived = &{list(ARCHIVED_RENDERER_LINKS)};
+    let expected = llmlang_native::{renderer}(&{list(body)}).unwrap();
+    assert_eq!(expected.len(), 10698);
+    let current = |pair: &[u8]| llmlang_native::{active}(input, pin, contract, signature, 3, pair).unwrap();
+    assert_eq!(current(selected), expected);
+    assert_eq!(llmlang_native::{archived}(input, pin, contract, signature, 3, archived).unwrap(), expected);
+    assert!(llmlang_native::{archived}(input, pin, contract, signature, 3, selected).unwrap().is_empty());
+    let swapped = [&selected[64..], &selected[..64]].concat();
+    for pair in [archived.as_slice(), swapped.as_slice(), &selected[..127]] {{
+        assert!(current(pair).is_empty());
+    }}
+}}
+""")
 
 
 def execute_projector_cluster(work, artifact, level, historical):

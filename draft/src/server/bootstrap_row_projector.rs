@@ -172,6 +172,7 @@ pub(super) fn lower(
     signature: &FunctionSignature,
     direct: &[ResolvedCall],
     vectors: &[ResolvedCall; 2],
+    renderer_links: &[u8],
 ) -> Result<syn::Block> {
     let params = signature.typed["parameters"]
         .as_array()
@@ -206,6 +207,7 @@ pub(super) fn lower(
     // Shared field windows live across the dispatch. Only the operand
     // guard borrows mutable storage, from its own local four-byte array.
     let scan = scan_fields(field, &clone);
+    let renderer_links = syn::LitByteStr::new(renderer_links, proc_macro2::Span::call_site());
     Ok(syn::parse_quote!({
         let (input, implementation, contract, signature, source_mode, links) =
             (#input, #implementation, #contract, #signature, #mode, #links);
@@ -224,7 +226,7 @@ pub(super) fn lower(
                 || implementation != b"bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
                 || contract != b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
                 || signature != b"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8"
-                || links != b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c" {
+                || links != #renderer_links {
                 return Ok(#clone::<u8>(b""));
             }
             return #renderer(body);
