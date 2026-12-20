@@ -77,6 +77,7 @@ run() {
         --memory=12g --cpus=2 --cap-drop ALL --security-opt no-new-privileges --user isabelle \
         --mount "type=bind,src=$source_root/l4v,dst=/l4v,readonly" \
         --mount "type=bind,src=$input_receipt/proof-inputs.sha256,dst=/proof-inputs.sha256,readonly" \
+        --mount "type=bind,src=$study/HOSTED-DOCUMENT-RETRY-01/isabelle-root-sources.sha256,dst=/isabelle-root-sources.sha256,readonly" \
         --mount "type=bind,src=$study/session.sh,dst=/execspec-session.sh,readonly" \
         --entrypoint /bin/bash "$image" /execspec-session.sh 2>&1 | tee "$run_receipt/execspec.log" || status=$?
     printf 'proof_finished_utc=%s

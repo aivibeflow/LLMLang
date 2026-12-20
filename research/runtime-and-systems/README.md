@@ -4,6 +4,7 @@
 
 - [PC99 PAT initialization](RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) independently checks an exact source-to-linked control register transformation and its feature-absent branch.
 - [PC99 boot control registers](RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) checks CR0.WP and CPUID-gated CR4 updates on exact loaded instructions and positive and absent feature profiles.
+- [First hosted ExecSpec receipt](RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, Word_Lib progress and the document-tool failure.
 - [X64 ExecSpec cold-input preflight](RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact upstream release inputs and separates cold prerequisites from the official warm session observations.
 - [X64 proof-admission census](RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) maps reached release sources and the named initialization axiom chain for an independent theorem-object replay.
 - [TCP cancelled offload](RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) distinguishes native executor cancellation and transport consumption from the separate study ledger.

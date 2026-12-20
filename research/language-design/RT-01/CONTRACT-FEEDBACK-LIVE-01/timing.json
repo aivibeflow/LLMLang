@@ -1,0 +1,429 @@
+{
+  "affinity": [
+    4
+  ],
+  "host": "6.18.64",
+  "rows": [
+    {
+      "arm": "A",
+      "author_ns": 0,
+      "first_model_ns": 1885271911,
+      "first_secondary_tool_ns": 0,
+      "first_tool_ns": 895091131,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0
+    },
+    {
+      "arm": "B",
+      "author_ns": 0,
+      "first_model_ns": 3213551008,
+      "first_secondary_tool_ns": 0,
+      "first_tool_ns": 926100739,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0
+    },
+    {
+      "arm": "C",
+      "author_ns": 0,
+      "first_model_ns": 3043886560,
+      "first_secondary_tool_ns": 0,
+      "first_tool_ns": 926100441,
+      "repair_model_ns": 1672432466,
+      "repair_tool_ns": 0
+    },
+    {
+      "arm": "D",
+      "author_ns": 1921760786,
+      "first_model_ns": 3338881336,
+      "first_secondary_tool_ns": 1049370555,
+      "first_tool_ns": 921068757,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0
+    },
+    {
+      "arm": "E",
+      "author_ns": 1894948002,
+      "first_model_ns": 2993909563,
+      "first_secondary_tool_ns": 906385993,
+      "first_tool_ns": 1138306012,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0
+    },
+    {
+      "arm": "F0",
+      "author_ns": 0,
+      "first_model_ns": 3601512693,
+      "first_secondary_tool_ns": 0,
+      "first_tool_ns": 993865051,
+      "repair_model_ns": 0,
+      "repair_tool_ns": 0
+    },
+    {
+      "arm": "F1",
+      "author_ns": 0,
+      "first_model_ns": 3527303407,
+      "first_secondary_tool_ns": 0,
+      "first_tool_ns": 1040132888,
+      "repair_model_ns": 2015249838,
+      "repair_tool_ns": 1005811539
+    }
+  ],
+  "tool_clock": [
+    {
+      "ns": 2644264,
+      "operation": "create_package"
+    },
+    {
+      "ns": 18193792,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3123301,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1623614399,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 4169300,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 3592549,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 246751955,
+      "operation": "commit_workspace"
+    },
+    {
+      "ns": 301451129,
+      "operation": "build_package"
+    },
+    {
+      "ns": 2520207,
+      "operation": "create_package"
+    },
+    {
+      "ns": 12114235,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2632162,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 877824527,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 3654485,
+      "operation": "create_package"
+    },
+    {
+      "ns": 10656966,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2868828,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 908920460,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 3770224,
+      "operation": "create_package"
+    },
+    {
+      "ns": 9557570,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2490303,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 910282344,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 5183483,
+      "operation": "create_package"
+    },
+    {
+      "ns": 12131805,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2384327,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 901369142,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 8416169,
+      "operation": "create_package"
+    },
+    {
+      "ns": 77474804,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 8249103,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 955230479,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 10113674,
+      "operation": "create_package"
+    },
+    {
+      "ns": 17367726,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3008392,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1107816220,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 4355159,
+      "operation": "create_package"
+    },
+    {
+      "ns": 11000291,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2842514,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 888188029,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 8894729,
+      "operation": "open_workspace"
+    },
+    {
+      "ns": 29260124,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3648759,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 3206291,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 2886046,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 945969102,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 5233583,
+      "operation": "open_workspace"
+    },
+    {
+      "ns": 22431407,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3363881,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 3007784,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 3310011,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1002786222,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 42553378,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 4447611,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 3364181,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 4986412,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 950459957,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 5787017,
+      "operation": "create_package"
+    },
+    {
+      "ns": 14639692,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3689599,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1063748823,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 6768005,
+      "operation": "create_package"
+    },
+    {
+      "ns": 19602432,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3557530,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1013636538,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 8798676,
+      "operation": "create_package"
+    },
+    {
+      "ns": 16671354,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2896469,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1044083969,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 10484755,
+      "operation": "create_package"
+    },
+    {
+      "ns": 15479689,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2087695,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1036326085,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 7807754,
+      "operation": "create_package"
+    },
+    {
+      "ns": 16473253,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2602292,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1025070339,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 7509168,
+      "operation": "create_package"
+    },
+    {
+      "ns": 14923578,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2597387,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 865800099,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 7398486,
+      "operation": "create_package"
+    },
+    {
+      "ns": 18525203,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 2536490,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1083271333,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 8751173,
+      "operation": "create_package"
+    },
+    {
+      "ns": 18051580,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3844044,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 989382699,
+      "operation": "verify_workspace"
+    },
+    {
+      "ns": 9272518,
+      "operation": "create_package"
+    },
+    {
+      "ns": 17316357,
+      "operation": "apply_change_set"
+    },
+    {
+      "ns": 3732784,
+      "operation": "read_resource"
+    },
+    {
+      "ns": 1062283923,
+      "operation": "verify_workspace"
+    }
+  ]
+}

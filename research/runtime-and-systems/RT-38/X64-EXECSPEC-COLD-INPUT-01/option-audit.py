@@ -10,7 +10,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 RT = HERE.parent
 REVISION = "12c300e75bb0ca0c82f76496fafacd7e614c0aba"
-FORBIDDEN = {"skip_proofs", "quick_and_dirty", "condition"}
+FORBIDDEN = {"skip_proofs", "quick_and_dirty", "condition", "document_variants"}
 EXPECTED = {"Basics", "Eisbach_Tools", "ExecSpec", "Lib", "ML_Utils", "Monads", "Word_Lib"}
 
 

@@ -106,6 +106,16 @@ The [ordinary caller omission study](toolchain-and-collaboration/RT-20/RT-20-ORD
 
 The [ordinary state-certificate revision study](formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md) checks exact evidence and typed query relationships across independent runs and workspace revisions.
 
+The [first hosted ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, strict options and the failed document phase.
+
+The [T13 sealed contention preflight](language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md) checks ten overlapping scenarios against an independent order and state model.
+
+The [RT-07 adjacency audit](research-management/RT-00/RT-00-RT07-ADJACENCY.md) rechecks seventeen exact historical relationships and refines the Logos proof-availability boundary.
+
+The [pinned contract feedback trial](language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md) checks bounded live feedback conditions and independent authored-versus-reference contract mutations.
+
+The [ExecSpec retry qualification](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md) checks exact per-session presentation settings before a second strict proof-only attempt.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

@@ -6,6 +6,12 @@
 **Evidence** [workflow and request controls](local-hosted-validation.json) ·
 [exact selected ROOT option audit](local-root-options.json)
 
+The [first hosted execution receipt](HOSTED-RECEIPT-01/REPORT.md) verifies
+its exact inputs and the observed PDF tool failure before ExecSpec.
+
+The [retry qualification](HOSTED-DOCUMENT-RETRY-01/REPORT.md) records
+the proof-preserving presentation change for the next request.
+
 ## Activation
 
 The [separate workflow](../../../../.github/workflows/rt38-execspec-hosted.yml)

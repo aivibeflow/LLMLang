@@ -80,7 +80,10 @@ def workflow_checks():
         assert "steps.request.outputs.requested == 'true'" in step["if"]
     for script in HERE.glob("*.sh"):
         subprocess.run(["bash", "-n", script], check=True)
-    assert not (ROOT / MARKER).exists()
+    marker = ROOT / MARKER
+    if marker.exists() or marker.is_symlink():
+        assert marker.is_file() and not marker.is_symlink()
+        assert re.fullmatch(rb"X64-EXECSPEC-HOSTED-01 REQUEST (?!000)[0-9]{3}\n", marker.read_bytes())
     proof = (HERE / "session.sh").read_text()
     host = (HERE / "run-hosted.sh").read_text()
     assert "--network none" in host and "--pull=never" in host and "--memory=12g" in host

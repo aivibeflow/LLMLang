@@ -38,11 +38,21 @@ for option in skip_proofs quick_and_dirty; do
     [[ $value == false ]]
 done
 
+readonly presentation_option='document_variants='
+variants=$("$isabelle" options -b -g document_variants "$presentation_option")
+printf 'effective_document_variants=<%s>\n' "$variants"
+[[ -z $variants ]]
+(cd /home/isabelle/Isabelle && sha256sum --check --strict /isabelle-root-sources.sha256)
+
 cd /l4v
 sha256sum --check --strict /proof-inputs.sha256
-"$isabelle" build -b -v -j 1 -o threads=1 -o document=false -o system_heaps=false \
+"$isabelle" build -b -v -j 1 -o threads=1 -o document=false -o "$presentation_option" -o system_heaps=false \
     -o skip_proofs=false -o quick_and_dirty=false -d . ExecSpec 2>&1 | tee "$USER_HOME/build.log"
 grep -Fq 'Finished ExecSpec (' "$USER_HOME/build.log"
+if grep -Eq '^Preparing [^/]+/(document|manual) |Running lualatex' "$USER_HOME/build.log"; then
+    echo 'An unexpected PDF phase ran during the proof-only qualification' >&2
+    exit 1
+fi
 find "$user_heaps" -type f -name ExecSpec -print -quit | grep -q .
 du -sb "$user_heaps"
 find "$user_heaps" -type f -name ExecSpec -exec sha256sum {} \;

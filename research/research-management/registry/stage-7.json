@@ -441,7 +441,8 @@
         "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md",
         "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
         "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
-        "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md"
+        "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
+        "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md"
       },
       "criteria": [
         {
@@ -532,7 +533,8 @@
             "r74",
             "r75",
             "r76",
-            "r77"
+            "r77",
+            "r78"
           ]
         },
         {
@@ -552,7 +554,8 @@
             "r74",
             "r75",
             "r76",
-            "r77"
+            "r77",
+            "r78"
           ]
         }
       ]
@@ -617,7 +620,8 @@
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
-        "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md"
+        "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md",
+        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md"
       },
       "criteria": [
         {
@@ -634,7 +638,8 @@
           "test": "Run matched trials across all six conditions, preserve the first complete implementation before feedback and judge authored contracts against independent business rules.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         },
         {
@@ -642,7 +647,8 @@
           "test": "Report detection, escapes, unknowns, repair costs, regressions and mutation scores for each condition.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

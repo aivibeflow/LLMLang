@@ -1,0 +1,20 @@
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "experiment": "RT07-ADJACENCY-01",
+  "baseline": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "original_queue": "c85c8a892d035670601ee456259013083dc5a555",
+  "queue_ledger": "075f2166ff03b72d52c67579c9cfebe703611913",
+  "r46_baseline": "4d0f9605659a1007f75e8860123c98142083918d",
+  "scope": "Read the full r46 residual adjacency-only stratum with both report paths direct children of research/formal-verification/RT-07, including changed endpoints. No original strong-cue reassignment. Record historical and exact current propositions, affected proof or empirical boundary and unresolved support. No external deployment or solver alteration.",
+  "checks": [
+    "Reconstruct all four preceding adjacency partitions from their exact published inputs, resolve current and original endpoints of every selected pair, check exact frozen cue line content, digest and source target.",
+    "Independently derive inclusion and loss under projection from explicit finite labelled path reachability and observed joint result/trace outcomes. Compare raw archived matrices or their declared count statistics. Check error, deadlock, divergence, marginal-only correlation and inadmissible handoff witnesses separately.",
+    "Independently derive sequential handoff obligations and recovery-only-at-selected-error from the pinned finite alphabets, compare archived results and leave evidence boundaries explicit across Dafny, Logos, Lean and canonical native VCG."
+  ],
+  "falsifiers": [
+    "A mismatched original cue or endpoint, undispositioned selected ordinal, or overlap with earlier partitions.",
+    "Independent computation finds a different relation, cardinality or replay witness, or the assessment transfers obligations across different alphabets, source profiles or evidence types.",
+    "Any exact current affected passage makes a materially incompatible assertion or cites a missing artifact. Preserve that discrepancy with source lines rather than aligning it by chronology alone."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "host_proof_scope": "finite controlled SQLite writer histories",
+  "inputs_sha256": {
+    "audit.py": "3bb7ce235af404880749dd274dda605b8f32678164cec0db5e9258c67f676cb1",
+    "case_storage.py": "9cb5bdbb062f3bcbb4d5dbf91ef09cbd3c5aacea34319d8575a0e2e94c3d6714",
+    "check.py": "209ba4099a0398fa50a4c767d46d6a3c2ffadfff13c17fa769b1f161673645f5",
+    "host.py": "b0d12e8294da526de05b2e8f1116dbe80dfd50c2542d260b4fd9c98b2e8a51d9",
+    "native.rs": "4d98b5610c290c3896ea778f2ad082946e03d28af2f4167a5bea6c43cb05f6aa",
+    "oracle.py": "f512a16b471822b96b33459e17830b7fa81916b67bad81aefe625876da779ba8",
+    "protocol.json": "aac58685be02e66d2cc00f36206234bf028147eee10a625e1baf1bb5caef085c"
+  },
+  "matching_replays": [
+    "O0_seed37",
+    "O3_seed91"
+  ],
+  "maximum_reference_writer_and_admission_steps": 9,
+  "participant_trials": 0,
+  "pricing_contract_status": "VERIFIED",
+  "python": "3.12.14",
+  "reference_coverage_per_replay": {
+    "actual_native_holds": 21,
+    "actual_native_rebate_calls": 14,
+    "actual_terminal_native_releases": 3,
+    "completed_requests": 26,
+    "distinguished_policy_omissions": 10,
+    "fresh_sqlite_reopens": 20,
+    "observed_writer_busy": 18,
+    "writer_and_admission_steps": 68
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "sqlite_version": "3.53.1"
+}

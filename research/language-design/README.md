@@ -6,6 +6,8 @@
 - [CPU serving route preflight](RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
 - [Pinned role trial](RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 - [T12 sealed recovery preflight](RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
+- [T13 sealed contention preflight](RT-01/RT-01-T13-SEALED-CONTENTION.md) checks actual SQLite writer overlap and independently reconstructed durable states.
+- [Pinned contract feedback trial](RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md) checks bounded live feedback conditions and independent authored-versus-reference contract mutations.
 - [T10 sealed basket preflight](RT-01/RT-01-T10-SEALED-BASKET.md) exercises ten ordered-basket changes against independently specified pricing, stock and replay behavior.
 - [T09 sealed journal preflight](RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten retry and rollover variants against an independent journal and an exact historical pricing and stock route.
 - [T08 sealed order preflight](RT-01/RT-01-T08-SEALED-ORDER.md) checks ten changed lifecycle policies over fresh and mixed terminal histories against an independent stock and exact quote model.

@@ -3805,6 +3805,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 execution and assurance scope in the bilingual concept](research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md)
   - [RT-00 cumulative corpus discrepancy ledger](research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md)
   - [RT-00 residual RT-13 evidence relationships](research/research-management/RT-00/RT-00-RT13-ADJACENCY.md)
+  - [RT-00 residual RT-07 evidence relationships](research/research-management/RT-00/RT-00-RT07-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4383,6 +4384,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 optional hosted Isabelle provisioning smoke](research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md)
   - [RT-38 X64 proof-source assumptions and shortcut census](research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md)
   - [RT-38 exact X64 ExecSpec cold-input qualification](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md)
+  - [RT-38 first cold hosted ExecSpec attempt stopped at PDF generation](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md)
+  - [RT-38 proof-only ExecSpec document retry](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4561,6 +4564,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T10 sealed preflight for five basket changes](research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md)
   - [T11 sealed preflight for logical expiry changes](research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md)
   - [T12 sealed preflight for durable recovery changes](research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md)
+  - [T13 sealed preflight for concurrent reservation policies](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4580,6 +4584,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T04 rebate rule through the LLMLang verifier and native compiler](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md)
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [T04 diagnostic delivery and repair on the same workspace](research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md)
+  - [RT-01 live A–F contract feedback on a bounded stock operation](research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md)
 - **clean-authoring-and-review** (completed) — Reproduce first use, diagnostic repair and independent review from a clean checkout.
   - [RT-01 — Clean scalar authoring, diagnostic repair and local rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md)
 - **staged-release-rollback** (completed) — Test independent evidence checks and rollback before considering a staged release.
