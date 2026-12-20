@@ -1,0 +1,54 @@
+{
+  "id": "VCG-TERMINATION-ADMISSION-01",
+  "study": "vcg-04-modular-generation",
+  "criteria": ["c3", "c4"],
+  "integratedHead": "177bc554cf9553ba13c4c1878bf10200becc8f9f",
+  "integratedHeadRef": "refs/pull/1098/head",
+  "earlierEvidence": "a3c7e2be663ded4c2b15f31ae76ecc3c9ad24d2b",
+  "serverTree": "13334cefbc0292e144faf2ac0044bab31259426c",
+  "libraryTree": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+  "cargoLockBlob": "afa57b127593dbc905698fa6986099fac0578f43",
+  "toolchain": {
+    "serverSha256": "c12f24db383b374e709439d19190e3d2f9179380987c5e51e81626584d05630c",
+    "z3Sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "leanSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "boogieLauncherSha256": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9",
+    "platform": "Linux x86_64",
+    "python": "3.12.14",
+    "rust": "1.85.1",
+    "lean": "4.36.0 at 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "z3": "4.13.3",
+    "boogie": "3.5.5"
+  },
+  "question": "Can ordinary authoring name a source-bound rank for a new finite U8 loop and can ordinary verification distinguish a removed required obligation or previous verified receipt from current admission evidence?",
+  "ordinaryLoop": {
+    "order": ["straight", "reference", "stutter", "wrong_exit", "explicit_rank", "unrecognized_ensures"],
+    "expected": {
+      "straight": "The non-loop functional control authors, verifies and commits using the ordinary configured verifier.",
+      "reference": "No separate rank obligation is generated. With the exact functional guarantee, expected refusal or unsupported verification for a general scalar while loop.",
+      "stutter": "No separate rank obligation is generated. The body is never executed. Rejection before or during functional verification is outside rank support.",
+      "wrong_exit": "No separate rank obligation is generated. A native functional rejection, if emitted, is distinct from termination.",
+      "explicit_rank": "The registered syntax probe uses an unrecognized decreases contract rule kind. Expect failed edit with unchanged revision before source translation.",
+      "unrecognized_ensures": "The opaque ensures probe may fail authoring or fail required verification. It must not count as a separate admitted termination obligation."
+    }
+  },
+  "ordinaryAdmission": {
+    "order": ["reference_origin", "bad_origin", "delete_api", "reference_cold", "reference_omitted", "bad_omitted", "bad_stale"],
+    "method": "Originate both ordinary previews in stock JSON catalogs. Identify the exact body conformance obligation by its subject and status. Attempt public remove_object of the reference body obligation, using the SPI row hash returned by read_object if provided, and check workspace unchanged on refusal. Then use fresh ordinary daemon instances and stock verify_workspace and commit_workspace over disposable JSON copies, with empty proof cache and no copied owner-private provenance. In omission copies remove the selected body row and only its linked runs. In the stale copy use the bad source, omit its body row/runs and add the honest verified reference body row and its honest runs unchanged under their own original IDs. Preserve every source, contract and binding byte. This is local fault injection into test catalog data. No status, witness, signature, or provenance is forged.",
+    "expected": {
+      "reference_origin": "Body conformance VERIFIED and exactly one subject body obligation.",
+      "bad_origin": "Body conformance REJECTED with input 1.0 and result 0.0, and exactly one subject body obligation.",
+      "delete_api": "Public mutation schema does not accept verification_obligations and the stored target row stays present.",
+      "reference_cold": "Ordinary admission verifies and commits. Observe current body role and exact receipt identities.",
+      "reference_omitted": "Missing history cannot waive current verification. The same body obligation is regenerated, verified and committed, or initial loading fails closed.",
+      "bad_omitted": "No approved artifact. Reconstruct and reject the exact current bad body, or fail closed before verification.",
+      "bad_stale": "No approved artifact. The copied reference body result cannot satisfy the bad body obligation. Reconstruct and reject current bad body, or fail closed before verification."
+    }
+  },
+  "prototype": {
+    "trigger": "Run if ordinary public API supplies no source-bound termination role or raw obligation deletion.",
+    "expected": "Isolated research-only source recognizer and finite U8 checker. Use exact canonical body, signature, contract, selected rank and role versions to bind results. The finite reference proves every role. Rank 255 - remaining fails decrease at remaining 1. Stutter fails decrease at remaining 1 while guard still admits a body step. Wrong exit preserves strict decrease and fails only functional exit. Independently model state transitions and check positive and false rank judgments using Lean or a separate bounded oracle. Strict admission must refuse otherwise verified receipts if one required role is omitted, duplicated, supplied under a stale rank or body, or has its verdict changed. Prototype output does not count as ordinary support."
+  },
+  "budget": {"seeds": [37, 91], "mcpSecondsPerCall": 30, "secondsPerSeed": 180, "prototypeInputDomain": "all 256 U8 states", "noExecution": "Do not execute the loop subjects. No paid services."},
+  "decisionRule": "Preserve every attempt and exact binding. Missing rank support leaves c3 and c4 open. An unexpectedly admitted result is a discrepancy to report, not a reason to weaken the rule or insert data under a false identity. Distinguish public authoring, internal catalog loading, gate regeneration and detached prototype decisions. A stale or absent body history may test the stock gate on the separately supported F64 control only."
+}
