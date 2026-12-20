@@ -112,6 +112,13 @@
       "Size": "266052",
       "Version": "1.5.7+dfsg-1"
     },
+    "linux-libc-dev": {
+      "Architecture": "all",
+      "Filename": "pool/main/l/linux/linux-libc-dev_6.12.117-1_all.deb",
+      "SHA256": "8b4848725a2705e5b1612f2135c44300716690ba762368ab87df127e9a5ed416",
+      "Size": "3085840",
+      "Version": "6.12.117-1"
+    },
     "llvm-19-dev": {
       "Architecture": "arm64",
       "Filename": "pool/main/l/llvm-toolchain-19/llvm-19-dev_19.1.7-3+b1_arm64.deb",
