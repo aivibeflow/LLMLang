@@ -120,6 +120,8 @@ The [ordinary state polarity study](formal-verification/RT-33/RT-33-SMT-STATE-PO
 
 The [branch-local bound migration replay](toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md) verifies independently rederived call identities and ordinary native observations on both sides of a targeted provider edit.
 
+The [T14 sealed cutover preflight](language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md) checks ten prepared activation changes and distinguishes preserved historic replies from verified fresh quotes.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

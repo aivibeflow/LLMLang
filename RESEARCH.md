@@ -4566,6 +4566,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T11 sealed preflight for logical expiry changes](research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md)
   - [T12 sealed preflight for durable recovery changes](research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md)
   - [T13 sealed preflight for concurrent reservation policies](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md)
+  - [T14 sealed preflight for rolling pricing changes](research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

@@ -954,6 +954,7 @@ The [paired analysis replay](research/language-design/RT-01/RT-01-PAIRED-ANALYSI
   The [T11 sealed expiry preflight](research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
   The [T12 sealed recovery preflight](research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
   The [T13 sealed contention preflight](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md) exercises ten changed policies with actual overlapping SQLite writers.
+  The [T14 sealed cutover preflight](research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md) checks exact verified pricing pins and independent lifecycle outcomes after clean and interrupted policy activation.
   [Study `sealed-assignment-calibration`](research/research-management/registry/stage-7.json)
 - [x] Qualify the [formal agent pilots](agent-test-tasks/FORMAL.md) independently.
   Check T33 scheduler projection and progress, T42 source copy correctness and T51

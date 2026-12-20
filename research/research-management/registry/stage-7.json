@@ -442,7 +442,8 @@
         "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
         "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
         "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
-        "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md"
+        "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
+        "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md"
       },
       "criteria": [
         {
@@ -534,7 +535,8 @@
             "r75",
             "r76",
             "r77",
-            "r78"
+            "r78",
+            "r79"
           ]
         },
         {
@@ -555,7 +557,8 @@
             "r75",
             "r76",
             "r77",
-            "r78"
+            "r78",
+            "r79"
           ]
         }
       ]
