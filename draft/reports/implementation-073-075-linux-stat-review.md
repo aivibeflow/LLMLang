@@ -2,7 +2,7 @@
 
 ## Exact scope and provenance
 
-The reviewed conditional scope is pathname syscall `stat` number 4 on Linux x86-64 LP64 and the `File.open` branch reached after the scoped `openat` returns ENXIO. It assumes normal direct syscall dispatch and return with no argument/result interposition and the standard VFS result convention of the modeled kernel. The modeled source is upstream Linux `adc218676eef25575469234709c2d87185ca223a`. A deployment claim needs matching kernel and linked/loaded provider scope. The archived rule supplies provenance. Deployment and active catalog admission require separate correspondence to the exact ordinary wrapper, kernel and selected provider.
+The reviewed conditional scope is pathname syscall `stat` number 4 on Linux x86-64 LP64 and the `File.open` branch reached after the scoped `openat` returns ENXIO. It assumes normal direct syscall dispatch and return with no argument/result interposition and the standard VFS result convention of the modeled kernel. The modeled source is upstream Linux v6.12, commit `adc218676eef25575469234709c2d87185ca223a`. The [descriptor metadata review](implementation-073-075-linux-fstat-review.md#disposition-and-identity) records the same release tag and source pin. A deployment claim needs matching kernel and linked/loaded provider scope. The archived rule supplies provenance. Deployment and active catalog admission require separate correspondence to the exact ordinary wrapper, kernel and selected provider.
 
 | Item | Identity or requirement |
 | --- | --- |
@@ -27,18 +27,54 @@ The pathname copy consumes the input synchronously for this normal lookup and do
 
 ## Lookup, result and effects
 
+A valid C-string establishes the pathname input and its lifetime. It
+does not establish successful traversal or metadata access. The
+readable owner is the same one used for the open attempt, but filesystem
+and lookup context can change between operations. The fixed output loan
+is fresh and disjoint for the later call. Kernel read granularity
+beyond the NUL and the caller's proof that input allocation and mutable
+output cannot alias are separate issues. The latter cannot use an
+assumption about kernel byte-load granularity.
+
 - **Lookup semantics.** `vfs_stat` uses `AT_FDCWD` and zero caller flags. `vfs_fstatat` adds `AT_NO_AUTOMOUNT`. The lookup sets `LOOKUP_FOLLOW` because the caller did not select `AT_SYMLINK_NOFOLLOW`, and leaves `LOOKUP_EMPTY` unset. Relative names start from the current working directory of this lookup. Absolute names use the task root in its mount/namespace context. A resolved final symlink follows to its target, where ordinary lookup permits. Access, links, loop limits, roots and namespace changes, symlink replacement, and filesystem failures can affect the second lookup. File.open's ENXIO fallback therefore obtains an independent later pathname observation. It cannot prove which object caused the prior error, equate this result to descriptor-based fstat, or guarantee path or metadata stability. Also avoid upgrading the implementation flag `AT_NO_AUTOMOUNT` into a global claim that no other operation could change mount or filesystem state. [vfs_stat flags](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/linux/fs.h#L3352-L3363) · [Lookup flags and pathname path](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L234-L245) · [vfs_fstatat](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L294-L345) · [Relative and absolute starting points](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/namei.c#L2478-L2503) · [Final component handling](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/namei.c#L1886-L1899)
-- **Success.** Under normal direct return and the VFS convention, the raw status is zero or negative. Zero means lookup, metadata conversion and native-sized output copy completed. Bytes 24 through 27 of the output then hold the little-endian 32-bit mode from the object selected by this lookup. The archived ENXIO branch tests status equality to zero before reading the type mask and returns NotRegularFile only for a successful observation of a different file type. On other outcomes it returns the archived Other error. No postcondition about unused fields, exhaustive errors or return progress is needed. [VFS result convention](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L288-L321) · [Mode conversion and status](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L435-L483)
+- **Raw result.** Under native LP64 ordinary completed dispatch, conforming VFS, filesystem and security hooks, and no argument or result substitution, the signed I64 result is zero or an encoded errno in `[-4095, -1]`. The range follows the native error encoding, while the pathname lookup and metadata paths must obey the VFS result convention. `newstat` forwards pathname/VFS errors without normalization and uses `cp_new_stat` only after lookup succeeds. The same four x86 internal restart statuses excluded in the descriptor review remain internal on normal return. This result relation assigns no exhaustive reachable errno set, termination or retry guarantee. [Native errno classifier](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/include/asm/syscall.h#L47-L68) · [VFS result convention and path lookup](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L285-L344) · [newstat result forwarding](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L474-L483) · [Normal return and restart scope](implementation-073-075-linux-fstat-review.md#scoped-kernel-and-caller-clauses)
+- **Successful copy.** Zero means lookup, conversion and the entire native 144-byte copy completed. The pinned native layout and conversion initialize every byte of the UAPI representation. The caller needs only the little-endian unsigned U32 mode at output bytes `[24, 28)` from the VFS result of the final pathname lookup. [Mode conversion and copy](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L435-L483) · [Native declaration and padding initialization](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/include/uapi/asm/stat.h#L81-L112)
 - **Failure and narrow frame.** A negative result grants no initialized, unchanged, or guaranteed-prefix property for the output. Discard it. The marshalling routine only requests `copy_to_user(statbuf, &tmp, sizeof(tmp))`, so its direct user writes are bounded by that exact output region on both success and failure, including possible partial copy. That source boundary does not bound every process or kernel effect of pathname lookup, such as audit, revalidation, signal delivery or unrelated changes. The input and output arguments carry different access capabilities despite identical native pointer widths. [Direct output copy](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L469-L483) · [Linux user-copy bounds](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/linux/uaccess.h#L49-L61)
 
-The active publication gate remains closed. An eventual active rule must identify the exact ordinary stat wrapper, the selected C-string and output ABI plan, primitive binding/obligation, checked exclusive output and stable disjoint CString caller derivation, and reviewed provider premise. The archived syscalls package exports an opaque nominal `MutPtr<stat>` without a selected exact structure layout row. The reviewed fstat candidate, even if approved separately, would not authorize this pathname call.
+The archived caller reaches this branch only for raw `openat` result
+`-ENXIO` (`-6`). It allocates a distinct buffer and uses the same converted
+pathname. Its short-circuit guard checks the new status is exactly zero
+before masking the mode. Success with a nonregular mode yields
+`NotRegularFile`. Success with a regular mode and every metadata error
+yield `Other`. No descriptor was acquired by the failed open, and this
+branch neither returns a File nor retries acquisition. The successful
+acquisition branch instead uses fstat on the held descriptor, with
+its own classification and cleanup. [Exact archived branch check](../src/server/stdio_open_probe.rs)
+
+The active publication gate remains closed. The historical opaque
+`MutPtr<stat>` lacks an exact selected structure layout row. The current
+unbound UAPI layout and count-less fstat address diagnostic provide
+geometry evidence only, and the diagnostic expects a U32 descriptor in
+raw word 0. An active stat rule needs the exact ordinary pathname
+wrapper with a checked shared C-string in raw word 0, a separate fixed
+exclusive output in raw word 1, selected target layout, matching raw
+primitive binding and obligation, and a reviewed pathname provider
+premise. The ordinary caller proof must check owner lifetime and
+disjoint live loans at the exact fallback occurrence, zero-status
+dominance of the mode read, and the classification without transferring
+any fact about the earlier target. The active descriptor review covers
+different numbers. Separate fstat approval would supply neither the
+C-string operand correspondence nor pathname conformance.
+[Fixed ABI loan scope](../../research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md) · [Refusal-only fstat operand diagnostic](../src/server/fixed_output_diagnostic.rs) · [Active registry](../src/server/syscall_contracts.rs)
 
 ```mermaid
 flowchart TD
     Input["Stable shared C-string through first NUL"] --> Lookup["Independent pathname lookup after ENXIO"]
-    Lookup --> Result["Status 0 and final object's mode"]
+    Lookup --> Copy["Convert and copy metadata"]
     Lookup --> Reject["Negative status, discard metadata"]
-    Output["Separate exclusive 144-byte output loan"] --> Result
+    Output["Separate exclusive 144-byte output loan"] --> Copy
+    Copy --> Reject
+    Copy --> Result["Status 0, test final object's mode"]
 ```
 
 The pathname lookup follows the final symlink in its own lookup context.
@@ -48,7 +84,7 @@ and different access requirements.
 
 ## Independent observations
 
-The existing archive/restamped metadata witness covers symlink retargeting, separate held-descriptor observation, a missing path, raw status and output canaries. The [independent C control](../build/server/tests/fixtures/linux_stat_cstring_observation.c) exercises the input-specific branches with valid complete storage at both operands. It resolves a relative symlink path from a private directory with live bytes after the first NUL, checks the returned mode against libc's independent target metadata result, and observes ENOENT on an empty path and ENAMETOOLONG for a stable C string whose first NUL is at index PATH_MAX. It checks adjacent guards on all cases and does not inspect the output on errors. It calls number 4 via libc's generic syscall adapter and therefore observes libc's `-1/errno` failure interface, not the raw signed I64 error channel already observed by the existing native comparison.
+The existing archive/restamped metadata witness covers symlink retargeting, separate held-descriptor observation, a missing path, raw status and output canaries. The archived File.open witness also classifies a private Unix-domain socket via the ENXIO fallback and checks descriptor count on these rejections. [Archive witness](../src/server/stdio_open_probe.rs) The [independent C control](../build/server/tests/fixtures/linux_stat_cstring_observation.c) exercises the input-specific branches with valid complete storage at both operands. It resolves a relative symlink path from a private directory with live bytes after the first NUL, checks the returned mode against libc's independent target metadata result, and observes ENOENT on an empty path and ENAMETOOLONG for a stable C string whose first NUL is at index PATH_MAX. It checks adjacent guards on all cases and does not inspect the output on errors. It calls number 4 via libc's generic syscall adapter and therefore observes libc's `-1/errno` failure interface, not the raw signed I64 error channel already observed by the existing native comparison.
 
 ```sh
 fixture="$PWD/draft/build/server/tests/fixtures/linux_stat_cstring_observation.c"
