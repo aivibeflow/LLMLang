@@ -16,6 +16,9 @@ const MEMBER: &str = "c9fc831d7d10dcf0d454dabcf877c0cf2dd5d8a1fb6e5b1c7f8fb3cb9b
 const SOURCE: &str = "a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852";
 const CLAUSE: &str = "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36";
 const DECLARATION: &str = "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d";
+const TRAP: &str = "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133";
+const COMMANDS: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba";
+const OUTCOME: &str = "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7";
 
 /// Select the exact table and field order of the archived record renderer.
 #[derive(Clone, Copy)]
@@ -25,6 +28,8 @@ pub enum Schema {
     Clause,
     Declaration,
     Commands,
+    Outcome,
+    RecordedSyscall,
 }
 
 impl Schema {
@@ -41,6 +46,35 @@ impl Schema {
                 ("success", 18, 10, 1),
             ],
             Self::Commands => &[("commands", 10, 6, 1), ("declaration", 18, 12, 1)],
+            Self::Outcome => &[
+                ("availability", 122, 0, 0),
+                ("buffer_access", 66, 0, 0),
+                ("buffer_parameter", 58, 0, 0),
+                ("can_fail", 40, 3, 0),
+                ("count_parameter", 50, 0, 0),
+                ("errno", 74, 4, 0),
+                ("evidence", 130, 0, 3),
+                ("groups", 98, 14, 3),
+                ("kind", 10, 0, 1),
+                ("max_success", 16, 2, 0),
+                ("meaning", 34, 0, 0),
+                ("min_success", 24, 2, 0),
+                ("mode", 82, 0, 0),
+                ("mode", 114, 13, 0),
+                ("outside_profile", 106, 0, 0),
+                ("selector", 90, 0, 0),
+            ],
+            Self::RecordedSyscall => &[
+                ("declaration", 66, 12, 1),
+                ("effects", 50, 0, 2),
+                ("number", 16, 1, 4),
+                ("outcome", 42, 15, 1),
+                ("primitive_implementation_hash", 34, 0, 1),
+                ("provided_contract_hash", 26, 0, 1),
+                ("sources", 58, 0, 2),
+                ("state", 2, 0, 5),
+                ("syscall", 10, 0, 1),
+            ],
         }
     }
 
@@ -50,6 +84,8 @@ impl Schema {
             Self::Clause => &[(10, SOURCE)],
             Self::Declaration => &[(10, SOURCE), (11, CLAUSE)],
             Self::Commands => &[(12, DECLARATION)],
+            Self::Outcome => &[(13, TRAP), (14, COMMANDS)],
+            Self::RecordedSyscall => &[(12, DECLARATION), (15, OUTCOME)],
         }
     }
 
@@ -217,6 +253,8 @@ impl Schema {
             Self::Clause => "clause",
             Self::Declaration => "declaration",
             Self::Commands => "commands",
+            Self::Outcome => "outcome",
+            Self::RecordedSyscall => "recorded_syscall",
         };
         let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
@@ -280,6 +318,8 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("clause") => Schema::Clause,
         Some("declaration") => Schema::Declaration,
         Some("commands") => Schema::Commands,
+        Some("outcome") => Schema::Outcome,
+        Some("recorded_syscall") => Schema::RecordedSyscall,
         _ => return Err(invalid("unknown archived framing collection schema")),
     };
     let expected = schema.body();

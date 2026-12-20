@@ -1513,13 +1513,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "bb38e73ad44f34d83d96df2758c6a8e92769732ca0c339da8505892e73c1f8fe",
       "impl_hash": "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "b29c8e5e4ac36b511d0d59d5c3a464d1afd37f30d7683373dd966f652844f1dd",
@@ -2898,13 +2896,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
-      },
+      "body_hash": "0d6b1054d9308ce4fa957fa88677a95d322edcb62074a79c68de0f2522ac0338",
       "impl_hash": "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "052c1cddf715562b39980ad03a23ddde6f757d882413f771dc5a500e8b04b409",

@@ -32,14 +32,18 @@ const CLAUSE_SECTION: &str = "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513
 const DECLARATION_SECTION: &str =
     "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d";
 const COMMANDS_SECTION: &str = "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba";
-const ROOTS: [(&str, &str, Schema); 5] = [
+const OUTCOME_SECTION: &str = "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7";
+const SYSCALL_SECTION: &str = "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d";
+const ROOTS: [(&str, &str, Schema); 7] = [
     ("trap", TRAP_SECTION, Schema::TrapBoundary),
     ("source", SOURCE_SECTION, Schema::SourceText),
     ("clause", CLAUSE_SECTION, Schema::Clause),
     ("declaration", DECLARATION_SECTION, Schema::Declaration),
     ("commands", COMMANDS_SECTION, Schema::Commands),
+    ("outcome", OUTCOME_SECTION, Schema::Outcome),
+    ("recorded_syscall", SYSCALL_SECTION, Schema::RecordedSyscall),
 ];
-const PREVIOUS_BODIES: [(&str, &str); 2] = [
+const PREVIOUS_BODIES: [(&str, &str); 5] = [
     (
         TRAP_SECTION,
         "1beb645bd97487f204ea24f5da449327295100b5e14a3afdccada8bdab5e3c7d",
@@ -47,6 +51,18 @@ const PREVIOUS_BODIES: [(&str, &str); 2] = [
     (
         SOURCE_SECTION,
         "886ec055cf4e62eb5fc09e9beff4acc9d65946c5b7b1627c39abf72051ba8fc1",
+    ),
+    (
+        CLAUSE_SECTION,
+        "88440dd4594b9138a44621009355ad38bc4422fc3000a569ee07b62bdfc1efff",
+    ),
+    (
+        DECLARATION_SECTION,
+        "a48f555d1d1de70c9a42639fc91eeb430d4d8fccbb1fb629cc8113349953f24c",
+    ),
+    (
+        COMMANDS_SECTION,
+        "c418053ba504f37320a4c2a8d4f1e04937d55de193da763ebc9aba71555ee2d7",
     ),
 ];
 const SIGNATURE: &str = "e9fd936566182020687c30a316cab3b0dc65db8d9c76a51f2f23fafb8084d42e";
@@ -98,6 +114,8 @@ fn nested_calls(implementation: &str) -> &'static [(&'static str, usize)] {
         CLAUSE_SECTION => &[(SOURCE_SECTION, 2)],
         DECLARATION_SECTION => &[(SOURCE_SECTION, 2), (CLAUSE_SECTION, 2)],
         COMMANDS_SECTION => &[(DECLARATION_SECTION, 2)],
+        OUTCOME_SECTION => &[(TRAP_SECTION, 2), (COMMANDS_SECTION, 2)],
+        SYSCALL_SECTION => &[(DECLARATION_SECTION, 2), (OUTCOME_SECTION, 2)],
         _ => &[],
     }
 }
@@ -356,7 +374,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
                 }
             }
             for (nested, _) in nested_calls(implementation) {
-                let changed = source.replace(nested, TRAP_SECTION);
+                let changed = source.replace(nested, DIRECT[3].0);
                 let syntax: Block = syn::parse_str(&changed).map_err(validation)?;
                 if changed == source || schema.project(&syntax).is_ok() {
                     return Err(validation(
@@ -402,6 +420,8 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
     let clause = native::source_symbol(CLAUSE_SECTION);
     let declaration = native::source_symbol(DECLARATION_SECTION);
     let commands = native::source_symbol(COMMANDS_SECTION);
+    let outcome = native::source_symbol(OUTCOME_SECTION);
+    let recorded_syscall = native::source_symbol(SYSCALL_SECTION);
     let trap_item = emitted(&file, trap.clone())?;
     project_emitted(trap_item, TRAP_SECTION, Schema::TrapBoundary)?;
     project_emitted(
@@ -499,9 +519,33 @@ fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result
             assert!(#declaration(&invalid_declaration, b"prefix").is_empty());
 
             let command = field(10, &field(10, b"run"));
-            assert_eq!(#commands(&[command.clone(), field(18, &required.concat())].concat(), b""),
+            let commands = [command.clone(), field(18, &required.concat())].concat();
+            assert_eq!(#commands(&commands, b""),
                        br#"{"commands":{"run":0},"declaration":{"conditions":{"sources":[],"text":"conditions"},"errors":{"clause":{"sources":[],"text":"inner"},"kind":"outer"},"observable_effects":{"sources":[],"text":"effects"},"success":{"sources":[],"text":"success"}}}"#);
             assert!(#commands(&[command, field(18, &invalid_declaration)].concat(), b"prefix").is_empty());
+
+            let outcome = [
+                field(10, b"result"), vec![40, 1], field(98, &commands),
+                field(114, &field(10, b"trap")),
+            ].concat();
+            let rendered_outcome = br#"{"can_fail":true,"groups":[{"commands":{"run":0},"declaration":{"conditions":{"sources":[],"text":"conditions"},"errors":{"clause":{"sources":[],"text":"inner"},"kind":"outer"},"observable_effects":{"sources":[],"text":"effects"},"success":{"sources":[],"text":"success"}}}],"kind":"result","mode":{"kind":"trap"}}"#;
+            assert_eq!(#outcome(&outcome, b""), rendered_outcome);
+            let bad_outcome = [field(10, b"result"), field(98, &field(10, &field(10, b"run")))].concat();
+            assert!(#outcome(&bad_outcome, b"prefix").is_empty());
+            let two_modes = [field(10, b"result"), field(82, b"plain"), field(114, &field(10, b"trap"))].concat();
+            assert!(#outcome(&two_modes, b"prefix").is_empty());
+
+            let record = |outcome: &[u8]| [
+                field(10, b"operation"), field(26, b"contract"), field(34, b"primitive"),
+                field(42, outcome), field(66, &required.concat()),
+            ].concat();
+            let expected = [
+                &br#"prefix{"declaration":{"conditions":{"sources":[],"text":"conditions"},"errors":{"clause":{"sources":[],"text":"inner"},"kind":"outer"},"observable_effects":{"sources":[],"text":"effects"},"success":{"sources":[],"text":"success"}},"effects":[],"number":0,"outcome":"#[..],
+                &rendered_outcome[..],
+                &br#","primitive_implementation_hash":"primitive","provided_contract_hash":"contract","sources":[],"state":"recorded","syscall":"operation"}"#[..],
+            ].concat();
+            assert_eq!(#recorded_syscall(&record(&outcome), b"prefix"), expected);
+            assert!(#recorded_syscall(&record(&bad_outcome), b"prefix").is_empty());
         }
     };
     let directory = super::tests::private_state_directory();
