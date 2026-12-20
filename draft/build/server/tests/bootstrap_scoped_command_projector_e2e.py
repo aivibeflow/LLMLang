@@ -228,7 +228,19 @@ fn main() {{
 """)
 
 
-def verify_scoped_command(client, work, builtin, stdlib, captured):
+def retain_capture(directory, compiled, projector, baseline, publication, receipts):
+    """Save ordinary lowering and its receipts for the bounded projection replay."""
+    directory.mkdir(parents=True, exist_ok=False)
+    (directory / "compiled-source.rs").write_bytes(compiled)
+    for filename, payload in (
+        ("selected-projector.json", {"projector": projector, "baseline": baseline}),
+        ("scoped-command-publication.json", publication),
+        ("exact-scoped-receipts.json", receipts),
+    ):
+        (directory / filename).write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def verify_scoped_command(client, work, builtin, stdlib, captured, capture_dir=None):
     tables = package_tables(client, COMPILER)
     original = binding(tables, "row_projector", ("x86_64", "linux"))
     package, projector, links = author_current_renderer_guard(client, builtin, stdlib, original)
@@ -249,12 +261,14 @@ def verify_scoped_command(client, work, builtin, stdlib, captured):
         assert command_build_links(built, publication) == links
         assert emitted_item(captured.read_bytes(), symbol) == expected
         receipts[level] = built["build_inputs"]
+    if capture_dir is not None:
+        retain_capture(capture_dir, captured.read_bytes(), projector, baseline, publication, receipts)
     paths = [clean_git_package(work / package["package_name"], package)
              for package in (builtin, stdlib, publication)]
     return paths, publication, receipts, projector, links, expected, compiled
 
 
-def exercise(server, work):
+def exercise(server, work, capture_dir=None):
     rustc, wrapper, captured = record_compiler_source(work)
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}):
         with session(server, work / "author", shutdown_timeout=60) as client:
@@ -262,7 +276,7 @@ def exercise(server, work):
             stdlib = author_stdlib(client)
             author_compiler(client, stdlib, vectors, selected_links(builtin, stdlib))
             paths, publication, receipts, projector, links, expected, compiled = verify_scoped_command(
-                client, work, builtin, stdlib, captured)
+                client, work, builtin, stdlib, captured, capture_dir)
         for backend in ("file", "sqlite"):
             cold = work / f"cold-{backend}"
             cold.mkdir()
@@ -281,6 +295,7 @@ def exercise(server, work):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--capture-dir", type=Path, help="retain the normal native source and exact O0/O3 receipts")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-scoped-command-") as directory:
-        exercise(args.server.resolve(strict=True), Path(directory))
+        exercise(args.server.resolve(strict=True), Path(directory), args.capture_dir)

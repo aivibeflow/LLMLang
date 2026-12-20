@@ -447,8 +447,7 @@ byte positions are `(2, 1634, 2188)` in the archival source and
 `(1, 1344, 1850)` in the selected active named source. The scan keeps the
 earlier platform assignment in the retained prefix and skips a decoy
 condition inside a byte literal. The archive offsets remain part of
-the archival fixture. The active dispatcher still has no admitted
-path for the scoped row.
+the archival fixture. The legacy dispatcher refuses the scoped row.
 
 The [row-projector witness](draft/build/server/tests/unified_stdlib_vector_e2e.py)
 also invokes mode three directly with the exact archived renderer frame.
@@ -490,8 +489,33 @@ and O3 build receipts with 27 bindings and generated source digest
 `ab80be0a8ac1476de46a9dfd1d4c54174c9f6291a8ddb3a2460881b45ad82fe9`.
 Both stores return the same emitted output and execute the relinked
 projector in both builds.
-The bounded projection of the current row and the complete unified
-Stage 2 bootstrap remain separate requirements.
+The [bounded projection witness](draft/build/server/tests/bootstrap_scoped_bounded_projection.py)
+locates the mode-four launcher branch at byte offsets 2,014 through
+2,535 of the authenticated native item. It preserves the bytes outside
+that branch, inserts the mode limit at offset 266, and gives the
+test-only sibling item a separate Rust symbol. The resulting 5,079
+bytes have SHA-256
+`416d4cf57f667ed299d06103ebb9c88b42b156a5315ba08b583df8c3a3710303`.
+The witness replays the author, cold File and cold SQLite captures for
+compiler `b1951e79…` with Rust 1.85.1 at O0 and O3. Both modes of
+the original item match the respective selected helpers. The bounded
+candidate preserves all 10,698 renderer bytes in mode three and returns
+empty output in modes four and 255. It also refuses truncated frames,
+wrong links and a changed, duplicated or reordered launcher window.
+The active compact dispatcher and the complete unified Stage 2
+bootstrap remain open.
+
+Save the translation unit and receipts with the full-output test's
+`--capture-dir` option, then replay the candidate with the same Rust
+toolchain.
+
+```sh
+tests=draft/build/server/tests
+python3 -B "$tests/bootstrap_scoped_command_projector_e2e.py" /path/to/llmlang-server --capture-dir capture
+python3 -B "$tests/bootstrap_scoped_bounded_projection.py" \
+  capture/compiled-source.rs capture/selected-projector.json \
+  capture/scoped-command-publication.json capture/exact-scoped-receipts.json
+```
 
 The from-empty authoring run encountered an HTTP 500 during the
 current renderer publication. The daemon exhausted the 32-bit
