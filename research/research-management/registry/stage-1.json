@@ -300,7 +300,8 @@
         "r1": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
         "r2": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
         "r3": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
-        "r4": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md"
+        "r4": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
+        "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md"
       },
       "criteria": [
         {
@@ -329,13 +330,17 @@
           "id": "c3",
           "test": "Compare generated obligations and chosen backend routes with independently specified expectations for the benchmark cases.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r5"
+          ]
         },
         {
           "id": "c4",
           "test": "Exercise unsupported and partial routes and verify that missing or inapplicable evidence cannot admit the associated claim.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r5"
+          ]
         }
       ]
     },

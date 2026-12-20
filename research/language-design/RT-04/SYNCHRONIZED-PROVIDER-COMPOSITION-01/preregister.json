@@ -1,0 +1,27 @@
+{
+  "criterion": "type-provider-composition/c3",
+  "source_revision": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+  "server_source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "target": "linux-x86_64",
+  "optimization": [false, true],
+  "ordinary_region": {
+    "initial": [9, 4, 0],
+    "rejected_balance_sum": [6, 6, 1],
+    "after_refusal": [9, 4, 0],
+    "accepted": [5, 8, 2],
+    "controls": "Writer and reader synchronize through release/acquire phases. Require both accepted and refused edits and exact observations. Submit a separate attempt to put a synchronization call inside the edit callback and retain the authoring diagnostic."
+  },
+  "runtime_mid_edit": {
+    "previous": [9, 4, 0],
+    "valid_edit": [6, 7, 1],
+    "invalid_edit": [6, 6, 1],
+    "expected": "Reader observes previous during staging, second writer is refused without invocation, and final read is either valid edit or previous. Retry after refusal succeeds. This probes the pinned runtime source directly and is kept separate from ordinary Toolchain execution."
+  },
+  "inheritance": {
+    "expected": "Explicit projection calls the base operation, returning 23 from input 7. A differently named same-field record and implicit use of the child are refused."
+  },
+  "dynamic_dispatch": {
+    "expected": "An independently compiled C caller supplies two same-signature callbacks producing 43 and 33 from identical inputs, and a null slot returns -99. An incompatible callable signature is refused at application or native build. This is explicit foreign callable dispatch."
+  },
+  "falsification": "Any wrong observed value, accepted incompatibility, wrong failure boundary, or timeout refutes the scoped hypothesis. Native managed-edit instrumentation is possible only through the pinned runtime API if normal source rejects the in-edit synchronization point. Virtual method dispatch and checked LLMLang callable substitution require separate evidence."
+}

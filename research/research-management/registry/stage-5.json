@@ -8,7 +8,8 @@
       "reports": {
         "r1": "research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md",
         "r2": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md",
-        "r3": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md"
+        "r3": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md",
+        "r4": "research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md"
       },
       "criteria": [
         {
@@ -31,8 +32,10 @@
         {
           "id": "c3",
           "test": "Exercise composition and publication under synchronization, then test inheritance and dynamic dispatch separately with incompatible implementations.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
         }
       ]
     },

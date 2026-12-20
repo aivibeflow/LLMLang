@@ -3868,6 +3868,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Proof Obligation Benchmark — seed corpus and infrastructure](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md)
   - [CF-007 and CF-008 — Checked composition laws and independent counterexamples](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md)
   - [Composing exact backend evidence in RT-33](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md)
+  - [Ordinary Toolchain routing for two proof benchmark cases](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -3942,9 +3943,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
 - **cx19-inference-comparison** (completed) — Compare cost inference methods on independently labeled cases and distinguish finite agreement from proof over the stated input domain.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
-- **fragment-composition** (partial) — Check that composing verified fragments preserves the observations of the original program.
+- **fragment-composition** (completed) — Check that composing verified fragments preserves the observations of the original program.
   - [CF-007 and CF-008 — Checked composition laws and independent counterexamples](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md)
   - [CF-008 native replay of pipe prefixes, retries and failure suffixes](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX.md)
+  - [CF-007 native replay of fee, reservation, risk and rollback](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION.md)
 - **logos-proof-dependencies** (completed) — Identify the trust needed for the pinned Logos verdict and a restricted affine proof.
   - [RT-07 — Compose and audit the pinned Logos verdict proof](research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md)
   - [RT-07 — Certificate replay and proof trust boundaries](research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md)
@@ -3957,6 +3959,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
+  - [RT-32 contract and termination from an ordinary Toolchain SPG countdown](research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
@@ -4107,6 +4110,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
   - [RT-04 owned receiver invariants and provider handoff](research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md)
+  - [RT-04 — Synchronized publication, explicit inheritance and callable dispatch](research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4143,12 +4147,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
 - **backend-mode-alternatives** (partial) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
+  - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
-- **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
+- **provider-selection-races** (completed) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
   - [RT-35 hard compatibility and explicit ambiguity](research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md)
   - [Persistent discovery index generations in SQLite](research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md)
   - [RT-35 provider selection across contract edits and binding](research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md)
+  - [RT-35 provider selection under two authoring orders and four target profiles](research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
@@ -4290,6 +4296,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 T55 public organizer-control replay](research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md)
   - [RT-01 T55 split scheduler refinement](research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md)
   - [RT-01 — Public assignment evidence roster](research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md)
+  - [RT-01 — Public development calibration for T02 threshold discounts](research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4321,6 +4328,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-19 — Process recovery and publication schedules on macOS](research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md)
   - [RT-19 — MCP stdio schemas and independent client interoperability](research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md)
   - [RT-11 — Concurrent verification requests to a single Toolchain catalog](research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md)
+  - [RT-19 — Recover persistent Toolchain packages and workspaces through MCP](research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)

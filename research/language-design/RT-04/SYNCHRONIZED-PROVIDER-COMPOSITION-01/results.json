@@ -1,0 +1,199 @@
+{
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "dispatch": {
+    "implementation": "7ea2d6ace53a1288839fdeae94475d10b1d94164b729a13b64435bef1155af50",
+    "refused": {
+      "error": {
+        "callable_types": [
+          "= note: expected enum `Option<unsafe extern \"C\" fn(_, _) -> _>`",
+          "found enum `Option<unsafe extern \"C\" fn(i32) -> i32>`"
+        ],
+        "code": "BuildFailed",
+        "message": "mismatched types\naborting due to 1 previous error; 1 warning emitted",
+        "reference_types": []
+      },
+      "phase": "build_package"
+    },
+    "runs": [
+      {
+        "artifact_sha256": "105bdc5c08ac76707b6c5946cd3032c7ed9c9d70f3e31e214a4d1a43cbfb56a3",
+        "observed": [
+          43,
+          33,
+          -99
+        ],
+        "optimize": false,
+        "probe_sha256": "7d27aacc4ff9d1c4863e4f3de414814e45242b54e1112f4f53b350163cebb9f3"
+      },
+      {
+        "artifact_sha256": "5324ca43e172183a4f37f634c7882e081cc9611357b1c528a0e85cd572f550ac",
+        "observed": [
+          43,
+          33,
+          -99
+        ],
+        "optimize": true,
+        "probe_sha256": "569413aa6be87b12020d53cc44cb588015935fd4e43569eeccbe7b28c16fc786"
+      }
+    ],
+    "snapshot": "19d1c692929819dcd61d0a51aa5ff84e42c147b219a9758545fb880762d1a39f"
+  },
+  "inheritance": {
+    "implementation": "7aae797e8827bfb3d661f367c64504a96960da2ff72ae3b77ba94ff61441a189",
+    "refused": {
+      "implicit-child": {
+        "error": {
+          "callable_types": [],
+          "code": "BuildFailed",
+          "message": "mismatched types\naborting due to 1 previous error; 3 warnings emitted",
+          "reference_types": [
+            [
+              "&Record_0b83810fe28ee65b1881b5f1fd0c2c644487e6c5bda99fc814d5a51a1a883995",
+              "&Record_3f25673fb0b5b47d686bfc9a109c5ce64f147ad53e35e7a9740dfeb526507a3a"
+            ]
+          ]
+        },
+        "phase": "build_package"
+      },
+      "same-layout-other": {
+        "error": {
+          "callable_types": [],
+          "code": "BuildFailed",
+          "message": "mismatched types\naborting due to 1 previous error; 3 warnings emitted",
+          "reference_types": [
+            [
+              "&Record_896d5b25f01feefd36cf70e74f9d1445303006621ae35a8baf730112b6cca377",
+              "&Record_18565173f1e3bee244b2ab07f2884e8556afc2e9672604aa2e595565f9881356"
+            ]
+          ]
+        },
+        "phase": "build_package"
+      }
+    },
+    "runs": [
+      {
+        "artifact_sha256": "f9a420b424b4a81103a203a31cd09b91e3561a3ab5c76ca232bca7a0f34bdc9f",
+        "observed": 23,
+        "optimize": false
+      },
+      {
+        "artifact_sha256": "c5f49f2949715225e9a8ecca4b98d30cf7aad12ff94c5bebd81075ce7f0992d2",
+        "observed": 23,
+        "optimize": true
+      }
+    ],
+    "snapshot": "5c89cb5eeaad15e21dced76ab3fc1e7f215047134f0c36c424017b678156a0b9"
+  },
+  "ordinary_region": {
+    "implementation": "6c2c48699416b49edd074b926200d5d16110dc2e0e65ac6883029c5f9e5bc4d6",
+    "in_edit_phase_refusal": {
+      "code": "ValidationFailed",
+      "message": "shared managed update requires a shared region borrow and an inline edit with candidate field assignments and a Boolean decision"
+    },
+    "runs": [
+      {
+        "artifact_sha256": "3ea824c1a35221c96383e13d193d0182b5cea20a27eddf8abfd7510a08f027ef",
+        "exit": 0,
+        "optimize": false
+      },
+      {
+        "artifact_sha256": "5885fc604296539e3ea55060508c69ccbc3fa9d2d93dc225b732ef7994f95a46",
+        "exit": 0,
+        "optimize": true
+      }
+    ],
+    "snapshot": "77e718cf8eb285a6adfb878d9e7b6ed41d1d27b2147a7a7c6f9f8abda4f40edd"
+  },
+  "runtime_mid_edit": {
+    "runs": [
+      {
+        "artifact_sha256": "bf81891ef0ecaa9f5a027fd12ec23b3fde226ed5200fd7812637e0eee1cf3385",
+        "observed": [
+          {
+            "accepted": true,
+            "after": [
+              6,
+              7,
+              1
+            ],
+            "competing_writer_accepted": false,
+            "competing_writer_entered": false,
+            "during": [
+              9,
+              4,
+              0
+            ],
+            "retry": null
+          },
+          {
+            "accepted": false,
+            "after": [
+              9,
+              4,
+              0
+            ],
+            "competing_writer_accepted": false,
+            "competing_writer_entered": false,
+            "during": [
+              9,
+              4,
+              0
+            ],
+            "retry": [
+              6,
+              7,
+              1
+            ]
+          }
+        ],
+        "optimize": false
+      },
+      {
+        "artifact_sha256": "2b9c8c4e876d3f4710dfb1802e38209672fe46692c59a8876144be822f8d6893",
+        "observed": [
+          {
+            "accepted": true,
+            "after": [
+              6,
+              7,
+              1
+            ],
+            "competing_writer_accepted": false,
+            "competing_writer_entered": false,
+            "during": [
+              9,
+              4,
+              0
+            ],
+            "retry": null
+          },
+          {
+            "accepted": false,
+            "after": [
+              9,
+              4,
+              0
+            ],
+            "competing_writer_accepted": false,
+            "competing_writer_entered": false,
+            "during": [
+              9,
+              4,
+              0
+            ],
+            "retry": [
+              6,
+              7,
+              1
+            ]
+          }
+        ],
+        "optimize": true
+      }
+    ],
+    "runtime_source_sha256": "fef246283c5f4e90006478bee9e5ba117ebec7e0b4d2e31d180310c264666024"
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "target": "linux-x86_64"
+}

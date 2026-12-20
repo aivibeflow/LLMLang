@@ -133,7 +133,8 @@
       "goal": "Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.",
       "status": "partial",
       "reports": {
-        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md"
       },
       "criteria": [
         {
@@ -147,14 +148,18 @@
         {
           "id": "c2",
           "test": "Compare mode-specific Debug and Release alternatives against the same reference, including debug information and diagnostics. Document missing capabilities and runnable inputs for unavailable modes.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
         },
         {
           "id": "c3",
           "test": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },
@@ -187,11 +192,12 @@
     {
       "id": "provider-selection-races",
       "goal": "Test whether concurrent provider updates can invalidate an implementation choice before binding.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md",
         "r2": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
-        "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md"
+        "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
+        "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md"
       },
       "criteria": [
         {
@@ -206,9 +212,10 @@
         {
           "id": "c2",
           "test": "Interleave selection, contract edits and binding under each policy. Compare against exhaustive resolution on the active revision and record stale, ambiguous or incompatible selections and their diagnostics.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

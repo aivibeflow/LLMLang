@@ -415,7 +415,8 @@
         "r60": "research/language-design/RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md",
         "r61": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md",
         "r62": "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md",
-        "r63": "research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md"
+        "r63": "research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md",
+        "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md"
       },
       "criteria": [
         {
@@ -492,7 +493,9 @@
           "id": "c2",
           "test": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r64"
+          ]
         },
         {
           "id": "c3",
@@ -653,7 +656,8 @@
         "r4": "research/toolchain-and-collaboration/RT-19/RT-19-BOUNDARY-TESTS-2026-11-25.md",
         "r5": "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
         "r6": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
-        "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md"
+        "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md",
+        "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md"
       },
       "criteria": [
         {
@@ -688,7 +692,9 @@
           "id": "c3",
           "test": "Run the same authorized edits and failures through the persistent API and an independent MCP client. Compare source, SPG, dependencies, permissions, Git and filesystem state after restart, including competing workspaces and external edits.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r8"
+          ]
         },
         {
           "id": "c4",

@@ -3,6 +3,7 @@
 - [RT-05 mixed native archive](RT-05/RT-05-MIXED-NATIVE-ARCHIVE.md) compares SQLite storage for recursive addresses, a C provider and actual checked Lean proof bytes.
 
 - [RT-35 provider revision binding](RT-35/RT-35-PROVIDER-REVISION-BINDING.md) compares normal two-client discovery and binding with exhaustive active target rows, and invokes retained and current snapshots.
+- [RT-35 provider target order](RT-35/RT-35-PROVIDER-TARGET-ORDER.md) tests two authoring orders and independently ranks all rows for four discovery targets.
 
 - [RT-05 recursive operation envelope](RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md) checks addressed recursive member selection under independent provider, alias, caller and profile changes.
 

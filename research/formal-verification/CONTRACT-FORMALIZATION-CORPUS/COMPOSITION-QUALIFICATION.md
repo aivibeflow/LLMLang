@@ -38,7 +38,7 @@ The finite adapter covers all binary payloads through length five and every poss
 
 ## Corpus and proof boundary
 
-The [ordinary CF-008 native replay](CF-008-NATIVE-PREFIX.md) compares the same bounded pipe prefix inputs with lowered LLMLang. Native replay of CF-007 remains separate.
+The [ordinary CF-008 native replay](CF-008-NATIVE-PREFIX.md) compares the same bounded pipe prefix inputs with lowered LLMLang. The [ordinary CF-007 native replay](CF-007-NATIVE-COMPOSITION.md) compares both the historical observations and the exact call arguments for the archived finance inputs.
 
 | Requirement slice | Available check | Remaining boundary |
 | --- | --- | --- |

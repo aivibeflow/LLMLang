@@ -2,6 +2,8 @@
 
 **Status:** proposed, non-normative experimental corpus; not independently adjudicated. Tracks [LL-029 / #393](https://github.com/aivibeflow/LLMLang/issues/393) and [RT-33 / #390](https://github.com/aivibeflow/LLMLang/issues/390). Design: [taxonomy and evaluation plan](../RT-33/PROOF-OBLIGATION-BENCHMARK.md).
 
+The [ordinary Toolchain routing replay](TOOLCHAIN-ROUTING.md) matches two exact case routes and tests native source-confirmed witnesses and unsupported admission.
+
 ## Reproduce
 
 From the repository root, Python 3.11+ (standard library only):
