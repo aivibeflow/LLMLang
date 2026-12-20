@@ -1,0 +1,52 @@
+{
+  "fastpath-disabled": {
+    "bss_boundary_qwords": [
+      0,
+      0
+    ],
+    "bss_bytes": 8224,
+    "file_bytes": 67,
+    "final_address": "0xa21000",
+    "gap_bytes": 8157,
+    "initialized_qword": "0x123456789abcdef",
+    "mapped_pages": 5,
+    "module_address": "0xa21000",
+    "refusals": [
+      "gap-nonzero",
+      "load-byte-altered",
+      "bss-nonzero",
+      "page-moved"
+    ],
+    "rounded_tail_bytes": 4032,
+    "span_bytes": 20480,
+    "span_sha256": "b08a70b08c5ba8b850450693aa044d135e2e31cb7ed6bf119911fc6eef00a21c",
+    "staging_address": "0x1621000",
+    "user_marker": "0x524f4f54454c4631",
+    "user_start": "0x400000"
+  },
+  "upstream-default": {
+    "bss_boundary_qwords": [
+      0,
+      0
+    ],
+    "bss_bytes": 8224,
+    "file_bytes": 67,
+    "final_address": "0xa21000",
+    "gap_bytes": 8157,
+    "initialized_qword": "0x123456789abcdef",
+    "mapped_pages": 5,
+    "module_address": "0xa21000",
+    "refusals": [
+      "gap-nonzero",
+      "load-byte-altered",
+      "bss-nonzero",
+      "page-moved"
+    ],
+    "rounded_tail_bytes": 4032,
+    "span_bytes": 20480,
+    "span_sha256": "b08a70b08c5ba8b850450693aa044d135e2e31cb7ed6bf119911fc6eef00a21c",
+    "staging_address": "0x1621000",
+    "user_marker": "0x524f4f54454c4631",
+    "user_start": "0x400000"
+  }
+}

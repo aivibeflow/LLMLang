@@ -1,0 +1,11 @@
+{
+  "projection": {
+    "canonicalBody": "{ return public_value; }"
+  },
+  "pair": {
+    "canonicalBody": "{\n    let left = call(\"PROJECTION\", \"REQUIRED\", public_value, left_marker, read_granted);\n    let right = call(\"PROJECTION\", \"REQUIRED\", public_value, right_marker, read_granted);\n    return 4 * left + right;\n}"
+  },
+  "constant": {
+    "canonicalBody": "{ return 0; }"
+  }
+}

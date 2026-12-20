@@ -1,0 +1,14 @@
+{
+  "reference": {
+    "canonicalBody": "{ return 4 * p + 2; }"
+  },
+  "alternative": {
+    "canonicalBody": "{ if s == 1 { return 4 * p + 1 + 1; } return 4 * p + 0 + 2; }"
+  },
+  "mutation": {
+    "canonicalBody": "{ return 4 * p + 2 + s; }"
+  },
+  "pair": {
+    "canonicalBody": "{ let left = call(\"{{provider}}\", \"{{required}}\", p, x); let right = call(\"{{provider}}\", \"{{required}}\", p, y); return 16 * left + right; }"
+  }
+}

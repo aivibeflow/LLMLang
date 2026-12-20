@@ -3824,6 +3824,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 independent review of cleanup, sequence and rollback observations](research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md)
   - [RT-00 evidence boundaries of three completed Stage 7 criteria](research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md)
   - [Independent ESP32 application image claim audit](research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md)
+  - [Independent static receiver publication and profile audit](research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md)
+  - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3914,6 +3916,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-004 — Segment reversal and its outside frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-004-REVERSAL-FRAME.md)
   - [POB-005 — Ordinary obligations for a fixed three-node rotation](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-005-TREE-ROTATION.md)
   - [POB-020 — Ordinary bounded proof of two SeqCst increments](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-020-SC-COUNTER.md)
+  - [POB-027 — Conditional reassociation through ordinary verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-027-CONDITIONAL-REASSOCIATION.md)
+  - [POB-031 — Conditional completion on exact recurring periods](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-031-PERIODIC-PROGRESS.md)
+  - [POB-032 — Stipulated visibility and hosted release/acquire publication](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-032-PUBLICATION-VISIBILITY.md)
+  - [POB-035 — Real-time order and FIFO replies in six overlapping queue histories](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-035-OVERLAPPING-QUEUE.md)
+  - [POB-011 — Public projection with an explicit no-read premise](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-011-PUBLIC-OUTPUT.md)
+  - [POB-022 — Ordinary verification of paired abstract observations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-022-ABSTRACT-TRACE.md)
+  - [POB-033 — Ordinary proof of finite undo-journal observations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-033-ORDINARY-JOURNAL.md)
+  - [POB-029 — Finite budget and actual owned descriptor cleanup](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-029-OWNED-BUDGET.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4158,6 +4168,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Exact static archive inputs in ordinary C shared-library actions](research/toolchain-and-collaboration/RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md)
   - [RT-11 — Exact action result recovery from a copied cache](research/toolchain-and-collaboration/RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md)
   - [RT-11 — Tool identity in ordinary split-debug deliveries](research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md)
+  - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4252,6 +4263,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
   - [RT-13 source-origin maintenance across Debug, Release and JIT modes](research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md)
   - [RT-13 warm-loop costs under matched Debug, Release and JIT boundaries](research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md)
+  - [RT-13 three LLVM modes on an AArch64 guest](research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
 - **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
@@ -4297,6 +4309,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
   - [RT-38 PC99 Multiboot2 data at the exact kernel entry](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md)
   - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
+  - [PC99 initial task ELF materialization](research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md)
 - **x64-m4-security-properties** (partial) — Check integrity, access-control availability and confidentiality separately for the verified single-core binary.
   - [RT-38 upstream X64 policy-proof scope](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md)
 - **x64-m5-smp-refinement** (partial) — Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.

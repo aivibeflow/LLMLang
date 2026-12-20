@@ -1,0 +1,1033 @@
+{
+  "native_rows_across_both_modes": 768,
+  "ordinary_witnesses": {
+    "ignore": {
+      "actual": [
+        1,
+        0,
+        1
+      ],
+      "carrier": [
+        3,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "required": [
+        1,
+        1,
+        0
+      ]
+    },
+    "locate": null,
+    "stall": {
+      "actual": [
+        0,
+        0,
+        1
+      ],
+      "carrier": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "required": [
+        1,
+        0,
+        1
+      ]
+    },
+    "step": null
+  },
+  "shared_modes": {
+    "admitted_periods": 11,
+    "carrier_periods": 24,
+    "carrier_states_per_variant": 96,
+    "completed_admitted": {
+      "ignore": 0,
+      "stall": 7,
+      "step": 11
+    },
+    "logical_periods": 14,
+    "logical_state_count": 68,
+    "periods": [
+      {
+        "admitted": false,
+        "direct_first_service": 0,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": false,
+        "direct_first_service": 0,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0,
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 2,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0,
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "first_service": 2,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1,
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1,
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": false,
+        "direct_first_service": 0,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0,
+          0,
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 3,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0,
+          0,
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ]
+          ],
+          "first_service": 3,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 2,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0,
+          1,
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "first_service": 2,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 2,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          0,
+          1,
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "step": {
+          "cycle": [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "first_service": 2,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1,
+          0,
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1,
+          0,
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1,
+          1,
+          0
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "admitted": true,
+        "direct_first_service": 1,
+        "ignore": {
+          "cycle": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "first_service": 0,
+          "pending_on_cycle": 1,
+          "prefix": []
+        },
+        "period": [
+          1,
+          1,
+          1
+        ],
+        "stall": {
+          "cycle": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "step": {
+          "cycle": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "first_service": 1,
+          "pending_on_cycle": 0,
+          "prefix": [
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    ],
+    "transition_mismatches": {
+      "ignore": {
+        "handled": 24,
+        "pending": 24,
+        "phase": 0
+      },
+      "stall": {
+        "handled": 0,
+        "pending": 0,
+        "phase": 80
+      },
+      "step": {
+        "handled": 0,
+        "pending": 0,
+        "phase": 0
+      }
+    }
+  }
+}

@@ -148,7 +148,8 @@
         "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
         "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
         "r3": "research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md",
-        "r4": "research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md"
+        "r4": "research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md"
       },
       "criteria": [
         {
@@ -174,7 +175,8 @@
           "evidence": [
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -444,7 +446,8 @@
         "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md",
         "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md",
         "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md",
-        "r4": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md"
+        "r4": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
+        "r5": "research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md"
       },
       "criteria": [
         {
@@ -471,7 +474,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

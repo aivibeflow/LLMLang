@@ -1,0 +1,21 @@
+{
+  "id": "POB-022-ABSTRACT-TRACE-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does ordinary verification preserve the exact finite POB-022 pair property across two independent calls to the same pinned synthetic observation provider?",
+  "scope": "Eight ordered triples (public bit p, first inert label x, second inert label y), all in {0,1}. A trace is only the explicit returned abstract pair (p, steps). No measurements of instructions, timing, system effects, memory behavior, real data or targets.",
+  "encoding": "Each provider returns 4*p+steps (steps 2 or 3). The caller returns 16*left+right after two calls to the same provider and required contract, on (p,x) and (p,y). The full postcondition is result=34+68*p, which requires both observations equal (p,2).",
+  "method": [
+    "Reference and padded alternative use exact provider guarantees and the full caller claim. The extra-step control uses a truthful provider guarantee with the same full caller claim, and repeats the identical caller source under a reduced claim allowing either modeled step count while preserving both public values.",
+    "A missing-premise control retains the exact reference provider and caller postcondition but pins a weaker required provider contract allowing either modeled step count. Preserve evidence distinguishing an abstract modular counterexample or unsupported result from an actual source counterexample. Look for two exact submitted calls even if stored call pairs share an identity.",
+    "Read exact implementation, signature, provider/required/caller/public identities and resolved source. Compare ordinary conformance, call refinement, public refinement and required gate outcomes. Audit captured Boogie argument bindings, possible call outcomes and pair goal independently against all eight synthetic oracle tuples.",
+    "At O0 and O3 execute eight finite tuples each for the accepted reference, padded alternative and public-value-only mutant. Compare observed outputs to the same synthetic oracle and record the independent unchecked build scope."
+  ],
+  "falsifiers": [
+    "A changed or deduplicated call occurrence, swapped or duplicated labels, wrong exact required contract or mismatch between emitted goal and independent encoding.",
+    "Missing admission for either valid full profile, or acceptance of the exact extra-step mutant under the full claim.",
+    "Claiming the reduced claim establishes O1, a broader required outcome is a source-confirmed defect, or the scalar observation is an empirical timing or general non-interference result."
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "cells": {
+    "embedded_v1_O0": {
+      "copy_controls": {
+        "copy_bound": [],
+        "read_after_assignment": []
+      },
+      "copy_policy": "copyable",
+      "native_compiler_flags": [],
+      "states": [
+        [
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "embedded_v1_O3": {
+      "copy_controls": {
+        "copy_bound": [],
+        "read_after_assignment": []
+      },
+      "copy_policy": "copyable",
+      "native_compiler_flags": [
+        "opt-level=3"
+      ],
+      "states": [
+        [
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "embedded_v2_O0": {
+      "copy_controls": {
+        "copy_bound": [],
+        "read_after_assignment": []
+      },
+      "copy_policy": "copyable",
+      "native_compiler_flags": [],
+      "states": [
+        [
+          0,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "embedded_v2_O3": {
+      "copy_controls": {
+        "copy_bound": [],
+        "read_after_assignment": []
+      },
+      "copy_policy": "copyable",
+      "native_compiler_flags": [
+        "opt-level=3"
+      ],
+      "states": [
+        [
+          0,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "flat_v1_O0": {
+      "copy_controls": {
+        "copy_bound": [
+          "E0277"
+        ],
+        "read_after_assignment": [
+          "E0382"
+        ]
+      },
+      "copy_policy": "forbidden",
+      "native_compiler_flags": [],
+      "states": [
+        [
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "flat_v1_O3": {
+      "copy_controls": {
+        "copy_bound": [
+          "E0277"
+        ],
+        "read_after_assignment": [
+          "E0382"
+        ]
+      },
+      "copy_policy": "forbidden",
+      "native_compiler_flags": [
+        "opt-level=3"
+      ],
+      "states": [
+        [
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "flat_v2_O0": {
+      "copy_controls": {
+        "copy_bound": [
+          "E0277"
+        ],
+        "read_after_assignment": [
+          "E0382"
+        ]
+      },
+      "copy_policy": "forbidden",
+      "native_compiler_flags": [],
+      "states": [
+        [
+          0,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "flat_v2_O3": {
+      "copy_controls": {
+        "copy_bound": [
+          "E0277"
+        ],
+        "read_after_assignment": [
+          "E0382"
+        ]
+      },
+      "copy_policy": "forbidden",
+      "native_compiler_flags": [
+        "opt-level=3"
+      ],
+      "states": [
+        [
+          0,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  "counts_per_seed": {
+    "copy_controls_passed": 8,
+    "copy_controls_refused": 8,
+    "executed_state_transitions": 48,
+    "matched_native_builds": 8
+  }
+}

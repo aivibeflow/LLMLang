@@ -1,0 +1,70 @@
+{
+  "native_elf_agreement": {
+    "alternative": {
+      "O0": false,
+      "O3": true
+    },
+    "mutation": {},
+    "public_only": {
+      "O0": false,
+      "O3": true
+    },
+    "reference": {
+      "O0": false,
+      "O3": true
+    },
+    "weak_pin": {}
+  },
+  "profiles": {
+    "alternative": {
+      "abstract_failed_claim": 0,
+      "abstract_traces": 8,
+      "actual_failed_pob_observations": 0,
+      "actual_unequal_pairs": 0,
+      "gate": "published",
+      "native_calls": 16,
+      "ordinary": "VERIFIED",
+      "source_cases": 8
+    },
+    "mutation": {
+      "abstract_failed_claim": 6,
+      "abstract_traces": 8,
+      "actual_failed_pob_observations": 6,
+      "actual_unequal_pairs": 4,
+      "gate": "VerificationFailed",
+      "native_calls": 0,
+      "ordinary": "REJECTED",
+      "source_cases": 8
+    },
+    "public_only": {
+      "abstract_failed_claim": 0,
+      "abstract_traces": 8,
+      "actual_failed_pob_observations": 6,
+      "actual_unequal_pairs": 4,
+      "gate": "published",
+      "native_calls": 16,
+      "ordinary": "VERIFIED",
+      "source_cases": 8
+    },
+    "reference": {
+      "abstract_failed_claim": 0,
+      "abstract_traces": 8,
+      "actual_failed_pob_observations": 0,
+      "actual_unequal_pairs": 0,
+      "gate": "published",
+      "native_calls": 16,
+      "ordinary": "VERIFIED",
+      "source_cases": 8
+    },
+    "weak_pin": {
+      "abstract_failed_claim": 24,
+      "abstract_traces": 32,
+      "actual_failed_pob_observations": 0,
+      "actual_unequal_pairs": 0,
+      "gate": "VerificationFailed",
+      "native_calls": 0,
+      "ordinary": "UNKNOWN",
+      "source_cases": 8
+    }
+  }
+}
