@@ -60,8 +60,8 @@ def static(root, protocol):
 def sample(root, executable, protocol):
     sys.path.insert(0,str(root/HELPER.rsplit("/",1)[0]))
     from mcp_e2e import server, shutdown_suite_daemons
-    try:
-        with TemporaryDirectory(prefix="rt35-selection-interface-") as directory:
+    with TemporaryDirectory(prefix="rt35-selection-interface-") as directory:
+        try:
             with server(executable,Path(directory)) as c:
                 listing=c.request("tools/list")
                 with_name={t["name"]:t for t in listing["tools"]}
@@ -81,8 +81,8 @@ def sample(root, executable, protocol):
                 return {"pre_revision":b["revision"],"post_revision":a["revision"],
                         "empty_discovery":result,"spg_unchanged":True,
                         "workspace_unchanged":True,"tool_definitions":listing["tools"]}
-    finally:
-        shutdown_suite_daemons()
+        finally:
+            shutdown_suite_daemons()
 
 def inspect(observed, source):
     tools={x["name"]:x for x in observed["tool_definitions"]}
