@@ -25,7 +25,7 @@ from unified_first_block_e2e import (
     COMMAND_ROWS, COMPILER, PLAIN, PROJECTOR, command_build_links, compiler_function,
     open_workspace, package_tables, source,
 )
-from unified_size_spelling_e2e import apply, digest
+from unified_size_spelling_e2e import apply, digest, public_function
 from unified_stdlib_byte_sequence_e2e import clean_git_package
 from unified_stdlib_vector_e2e import run_native_witness
 
@@ -54,6 +54,45 @@ def restore(client, archives):
         package = client.call("import_package", {"path": str(path)})
         assert {key: package[key] for key in expected} == expected
     return package
+
+
+def changed_stdlib_context(client, work, syscalls, original):
+    """Publish a changed dependency context while retaining the stdlib VersionHash."""
+    staged = apply(client, open_workspace(client, "syscalls"), "scoped-context-provider",
+                   [PLAIN, *public_function("syscalls", "context_probe", "() -> I32", "{ return 1i32; }")])
+    verify(client, staged)
+    provider = publish(client, staged)
+    assert provider["version_hash"] != syscalls["version_hash"]
+    assert provider["imports"] == syscalls["imports"]
+    workspace = open_workspace(client, "stdlib")
+    staged = apply(client, workspace, "scoped-context-repin", [{
+        "op": "put_import", "library": "syscalls", "type": "native_package", "version": provider["version_hash"],
+    }])
+    verify(client, staged)
+    stdlib = publish(client, staged)
+    assert stdlib["version_hash"] == original["version_hash"], (original["version_hash"], stdlib["version_hash"])
+    assert stdlib["imports"] == {**original["imports"], "syscalls:native_package": provider["version_hash"]}
+    return [(clean_git_package(work / package["package_name"], package),
+             {key: package[key] for key in ("version_hash", "imports")})
+            for package in (provider, stdlib)]
+
+
+def check_changed_context(client, active, receipts, links):
+    """Refuse stale build receipts for the same compiler and stdlib versions."""
+    restored = restore(client, active)
+    for level, receipt in receipts.items():
+        error = client.call("build_package", {
+            "target": "linux-x86_64", "package_name": COMPILER, "optimize": bool(level),
+            "expected_version_hash": restored["version_hash"], "expected_build_inputs": receipt,
+        }, succeeds=False)
+        assert error["code"] == "MissingDependency", error
+
+    rebuilt = build(client, restored, 0)
+    expected_stdlib = active[-2][1]
+    selected_stdlib, = (item for item in rebuilt["resolved_dependencies"] if item["library"] == "stdlib")
+    assert {key: selected_stdlib[key] for key in expected_stdlib} == expected_stdlib, selected_stdlib
+    assert command_build_links(rebuilt, restored) == links
+    assert rebuilt["build_inputs"]["generated_source_sha256"] == receipts[0]["generated_source_sha256"]
 
 
 def compact_literal(full, projector, launcher):
@@ -165,6 +204,7 @@ def exercise(server, work, directory, catalog):
     bounded = compact_literal(full, *symbols[:2])
     projector = selected["projector"]
     archives = package_archive(work, catalog, prior_receipts["0"], previous)
+    with_syscalls = "syscalls:native_package" in archives[-2][1]["imports"]
     rustc, wrapper, captured = record_compiler_source(work)
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}):
         with session(server, work / "author", shutdown_timeout=60) as client:
@@ -174,6 +214,8 @@ def exercise(server, work, directory, catalog):
             publication, row = author(client, projector, links, full, bounded)
             receipts = {level: build(client, publication, level)["build_inputs"] for level in (0, 3)}
             archive = clean_git_package(work / "updated-compiler", publication)
+            if with_syscalls:
+                different_context = changed_stdlib_context(client, work / "changed-context", archives[-3][1], archives[-2][1])
         active = [*archives[:-1], (archive, {key: publication[key] for key in ("version_hash", "imports")})]
         for backend in ("file", "sqlite"):
             cold = work / f"cold-{backend}"
@@ -190,6 +232,11 @@ def exercise(server, work, directory, catalog):
                     compact = execute(cold, built, level, projector, links, full, bounded)
                     relink(cold, native_source, compact, level, symbols, links, projector["providedContractHash"].encode(), rustc)
                     print(f"{backend} O{level}: restored and relinked {len(compact)} compact bytes", flush=True)
+            if with_syscalls:
+                changed = [*active[:-3], *different_context, active[-1]]
+                with session(server, cold / "changed-catalog", backend, shutdown_timeout=60) as client:
+                    check_changed_context(client, changed, receipts, links)
+                    print(f"{backend}: refused stale receipts at the same VersionHash", flush=True)
     print(json.dumps({"body_hash": row["bodyHash"], "implementation_hash": row["implHash"],
                       "version_hash": publication["version_hash"], "bounded_bytes": len(bounded),
                       "bounded_sha256": hashlib.sha256(bounded).hexdigest()}, sort_keys=True), flush=True)

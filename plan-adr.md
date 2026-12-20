@@ -537,6 +537,13 @@ compact literal during authoring, then truncation, link order and
 portable scope during execution. The complete unified Stage 2
 bootstrap still requires the current validator, renderer and launcher.
 
+The Linux-backed replay also publishes a second `syscalls` version and
+restamps the existing `stdlib` import. The `stdlib` and compiler
+VersionHashes, selected contract links and generated Rust at O0 remain
+equal. Cold File and SQLite reject both original O0 and O3 build
+receipts with `MissingDependency` and build successfully with the new
+transitive selection.
+
 Save the translation unit and receipts with the full-output test's
 `--capture-dir` option, then replay the candidate with the same Rust
 toolchain.

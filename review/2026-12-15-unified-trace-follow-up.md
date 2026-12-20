@@ -158,9 +158,13 @@ Both local and linked graph validation call the shared SPG semantic
 record check. The archived libc pthread comparison now exercises these
 two graph paths and standalone record storage for each archive body.
 The reviewed full and compact dispatch paths authenticate the selected
-Rust output after native selection. A feature-specific cold test for
-changed transitive context at the same VersionHash and the final U142
-audit remain open. [Graph validation](../draft/src/library/graph.rs)
+Rust output after native selection. The compact dispatcher follow-up
+changes only the selected `syscalls` version behind the existing
+`stdlib` import. Both cold stores reject the previous O0 and O3 receipts
+and the fresh O0 build preserves the compiler and `stdlib` VersionHashes,
+resolved contract links and generated Rust. The final U142 audit remains
+open. [Cold context replay](../draft/build/server/tests/bootstrap_scoped_bounded_dispatch_e2e.py)
+· [Graph validation](../draft/src/library/graph.rs)
 · [Archive controls](../draft/src/server/libc_pthread_archive_comparison.rs)
 · [Dispatcher check](../draft/src/server/bootstrap_scoped_command_projector.rs)
 
