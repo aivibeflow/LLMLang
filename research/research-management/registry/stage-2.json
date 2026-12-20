@@ -1035,7 +1035,9 @@
       "reports": {
         "r1": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
         "r2": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md",
-        "r3": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md"
+        "r3": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md",
+        "r4": "research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md",
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md"
       },
       "criteria": [
         {
@@ -1051,21 +1053,25 @@
           "test": "Connect soundness proofs to exact source, build profiles and binaries through independent compiler correspondence or artifact checks.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r4"
           ]
         },
         {
           "id": "c3",
           "test": "Review each profile for mandatory coverage and evidence parity before promotion. Preserve uncovered routes and required gates.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r4"
+          ]
         },
         {
           "id": "c4",
           "test": "Reproduce clean builds and rollback from an independently justified seed and audit the complete trusted dependency chain.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r5"
           ]
         }
       ]

@@ -1,5 +1,11 @@
 # Formal verification and evidence
 
+- [Clean LRAT seed replay](RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md) checks clean rebuilds and rollback, independently exported proof roots, and the archived transitive Lean release inputs.
+
+- [Boolean checker artifact qualification](RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md) compares exact ordinary shipped certificates with pinned native checker slices and an independent finite proof.
+
+- [POB-006 symbolic cleanup replay](PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md) checks the one-acquisition ordinary profile and the finite source projection while the close effect remains assumed.
+
 - [Required VCG migration evidence review](RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md) compares all eight required managed groups and locates a live scalar Boogie dependency despite retained conditional evidence.
 
 - [Shared-function integer comparison](RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md) separates satisfiable projections from the inconsistent combined query and checks exact typed witnesses and resource exhaustion.

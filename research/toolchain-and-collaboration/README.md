@@ -1,5 +1,9 @@
 # Toolchain, build, storage and collaboration
 
+- [Joint durable-store and Git benchmark](RT-19/RT-19-TRACKED-JOINT-SYNC.md) compares 64 matched local histories and isolates the recovery advantage of an exact durable receipt after an allowed branch move.
+
+- [Matched tracked-store restart comparison](RT-19/RT-19-TRACKED-STORE-RESTART-COST.md) measures JSON and SQLite on the exact two-front restart workload with local credential rotation and an independent current-only replay.
+
 - [Ordinary caller revision commit replay](RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md) checks stale and substituted caller refusal, exact provider obligations and successful separate publication with Git observations.
 
 - [Bazel action-cache consumer replay](RT-11/RT-11-ACTION-BAZEL-CONSUMER.md) checks clean artifacts, changed input and tool identities, and access revocation through an actual loopback action cache.

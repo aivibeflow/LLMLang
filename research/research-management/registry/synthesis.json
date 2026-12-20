@@ -101,7 +101,8 @@
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md",
         "r2": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
-        "r3": "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md"
+        "r3": "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md",
+        "r4": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md"
       },
       "criteria": [
         {
@@ -118,7 +119,8 @@
           "test": "Pin workloads and weights before scoring. Compare integrated implementations with independent checks and show how missing observations or changed weights affect any ranking.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
@@ -129,7 +131,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
-        "r2": "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md"
+        "r2": "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md",
+        "r3": "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md"
       },
       "criteria": [
         {
@@ -145,7 +148,8 @@
           "test": "Revisit each affected question after integrated comparison. Publish supported trade-offs, conditions that reverse the recommendation and unresolved ties with the smallest distinguishing test.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]

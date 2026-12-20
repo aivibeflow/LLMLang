@@ -3934,6 +3934,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
   - [POB-040 — Count and cost obligations on the executed finite scanner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md)
   - [Proof Obligation Benchmark — revalidation of eight residual obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md)
+  - [POB-006 symbolic cleanup at the ordinary admission boundary](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4173,6 +4174,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
   - [RT-33 — Clean rollback to the retained affine proof package](research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md)
+  - [RT-33 qualification of shipped Boolean checker artifacts](research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md)
+  - [RT-33 — Clean bounded LRAT package builds and exact-seed rollback](research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md)
 - **call-dependency-coverage** (completed) — Determine which call dependencies the Toolchain can recover from source and graph records.
   - [RT-06 — Exact call dependencies across recursion and native imports](research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)
@@ -4362,6 +4365,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.
   - [RT-38 exact PC99 profile and evidence composition audit](research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md)
   - [RT-38 detached replay of the combined PC99 manifest](research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md)
+  - [RT-38 passive and single-stop observation of combined PC99 startup](research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
@@ -4475,6 +4479,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Public development calibration for the T03 helper starters](research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md)
   - [T01 native development calibration and disjoint organizer preparation](research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md)
   - [T02 sealed native preflight and an omitted starter binding](research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md)
+  - [T03 sealed native preflight for exact private helper calls](research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4511,6 +4516,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-19 — Recover an authorized edit after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md)
   - [RT-19 tracked package synchronization cost](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md)
   - [Git-tracked package import across a persistent Toolchain restart](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md)
+  - [Matched JSON and SQLite timings for tracked package restart](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md)
+  - [Joint benchmark of durable workspaces and tracked Git recovery](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
@@ -4561,9 +4568,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Costs of fixed-order routes on one typed resource workload](research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md)
+  - [Timing preferences and missing evidence for six matched backend paths](research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md)
 - **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)
+  - [Recommendation reversals at native evidence boundaries](research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md)
 - **feature-audit-snapshot** (completed) — Reconcile the published feature audit with its evidence, interactions and unresolved questions.
   - [Research plan reconciliation and remaining evidence](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md)
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)

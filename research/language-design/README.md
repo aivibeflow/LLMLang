@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [T03 sealed native preflight](RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md) checks ten held cases, exact helper bindings and a call-operand refusal while retaining only public commitments.
+
 - [T02 sealed native preflight](RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md) independently exercises ten temporarily held, development-disjoint cases and catches an ordinary stale public quote binding.
 
 - [T01 native split calibration](RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md) exercises public and separately held cases and records only public observations and opaque commitments.

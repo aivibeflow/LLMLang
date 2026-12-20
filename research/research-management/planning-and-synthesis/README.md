@@ -1,5 +1,9 @@
 # Planning and synthesis
 
+- [Native evidence recommendation reversals](NATIVE-BOUNDARY-REVERSALS.md) recomputes scope-changing observations for seven native API, artifact, publication and verification questions.
+
+- [Matched backend decision comparison](MATCHED-BACKEND-DECISION-COMPARISON.md) compares short launches and warm observations across six backends with paired weights and separate treatment of missing warm terms.
+
 - [Owned provider specification space](OWNED-PROVIDER-SPECIFICATION-SPACE.md) classifies 3,360 finite ownership and effect combinations and records uncovered normalized decision families.
 
 - [Matched backend vector scope review](MATCHED-BACKEND-VECTOR-JOINS.md) distinguishes finite output agreement from warm measurement, loader and callback-origin compatibility across 144 exact pairs.

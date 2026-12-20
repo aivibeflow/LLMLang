@@ -1,0 +1,27 @@
+{
+  "study": "synthesis-recommendations",
+  "criterion": "c2",
+  "experiment": "NATIVE-BOUNDARY-REVERSALS-01",
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "question": "Which limited recommendations about native effects, artifacts, Git and verification remain supported when the required observation or authority is made stronger on the newest independently exercised profiles?",
+  "questions": ["LL-014", "LL-016", "LL-020", "LL-021", "LL-023", "LL-024", "LL-028"],
+  "sources": [
+    "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+    "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/raw-observation.json",
+    "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/evidence.json",
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCE-SLICES-01/ledger.json",
+    "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/summary.json",
+    "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/summary.json",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/audit.json",
+    "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/audit.json",
+    "research/formal-verification/RT-33/VCG-MIGRATION-EVIDENCE-REVIEW-01/coverage.json",
+    "research/formal-verification/RT-07/ALETHE-MIXED-STATE-PREMISES-01/audit.json"
+  ],
+  "tests": [
+    "Recover every question's earlier wording and every exact input Git blob. Confirm workload and evidence identities on each compared pair before composing a recommendation. Reject incompatible route, target, approval or authority matches.",
+    "Use the original positioned descriptor and occurrence measurements as two independent value-versus-effect controls. Recheck whether requiring current checked proof, decoded exact publication state or whole artifact identity excludes a case accepted by a weaker observation requirement.",
+    "For each of the seven questions make the reversible condition explicit, distinguish actual decision from candidate recommendation, and report the smallest outstanding measurement. Do not create a cost ranking from incomparable endpoints or frozen tools."
+  ],
+  "falsifiers": "A count or role reconstructed differently, a restriction strengthening weaker evidence without an independent observation, a cross-fixture scope leak, an unjustified deployed authority claim, or an omitted unresolved discriminator.",
+  "limits": "One seven-question synthesis tranche on pinned existing native and research boundaries. No global ranking, new production requirements, external load testing or all-question closure."
+}

@@ -599,7 +599,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md",
-        "r2": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
+        "r2": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md",
+        "r3": "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md"
       },
       "criteria": [
         {
@@ -614,14 +615,17 @@
           "id": "c2",
           "test": "Compose the SMP and virtualization or DMA results for the exact combined configuration. Check any claimed startup path, fast path, processor extension or timing behavior.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         },
         {
           "id": "c3",
           "test": "Replay the full manifest from a clean checkout and publish the coverage matrix, exclusions, remaining assumptions and trusted computing base.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]

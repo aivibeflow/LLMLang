@@ -124,7 +124,7 @@ flowchart LR
 
 The M7 combined-profile claim requires explicit composition of SMP and virtualization/DMA, not the conjunction of independently verified configurations. Any claim about fast path, startup, side channels, devices or additional processor features is scoped separately. A feasibility report may falsify a hypothesis; it does not satisfy a missing proof gate.
 
-The [PC99 combined manifest replay](PC99-COMBINED-MANIFEST-01/REPORT.md) records exact rebuilt image identities, the observed VMXON and zero-remapping-unit path, and different boot progress when observation density changes.
+The [PC99 combined manifest replay](PC99-COMBINED-MANIFEST-01/REPORT.md) records exact rebuilt image identities, the observed VMXON and zero-remapping-unit path, and different boot progress when observation density changes. The [paired APIC observer comparison](PC99-APIC-OBSERVER-01/REPORT.md) distinguishes passive accepted SIPI from an active VMXON single-step difference on the exact same ISO.
 
 ## 5. Required benchmark cohort SEL4-X64 (planned)
 
