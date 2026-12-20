@@ -683,6 +683,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
                     return Err(invalid("functions: archived framing collection is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_record::KIND {
+                    return Err(invalid("functions: archived framing record is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_read_exact::KIND {
                     return Err(invalid("functions: archived read_exact is available only for comparison"));
                 }

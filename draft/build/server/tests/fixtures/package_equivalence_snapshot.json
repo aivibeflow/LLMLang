@@ -4232,13 +4232,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 20, column 17: expected an unguarded byte-range Boolean match"
-      },
+      "body_hash": "d7d6efe085eeb9c0023ce54b41d25e677b421396b21195c2a30e81ed0a480831",
       "impl_hash": "df1b3235ebfd7b06f50b28867d93dc3ac142669007a2ad3b43e78aa7f9987465",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "98cadb15fe332ae026b7393e1350fb817b5b4902e9803c0d5a25fe4950e63e4d",
