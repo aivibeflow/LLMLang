@@ -317,7 +317,9 @@
         "r20": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPORT.md",
         "r21": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md",
         "r22": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPRODUCE.md",
-        "r23": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md"
+        "r23": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md",
+        "r24": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/RESULT.md",
+        "r25": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -367,7 +369,9 @@
             "r20",
             "r21",
             "r22",
-            "r23"
+            "r23",
+            "r24",
+            "r25"
           ]
         }
       ]

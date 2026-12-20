@@ -1,0 +1,38 @@
+{
+  "ckernel_receipt_commit": "82405ce0a703e526ac0d9991fe66fcb8e545c733",
+  "finished_theories": [
+    "CLib.BitFieldProofsLib",
+    "CSpec.KernelInc_C",
+    "CSpec.KernelState_C",
+    "CSpec.Substitute",
+    "CSpec.shared_types_defs",
+    "CSpec.shared_types_proofs",
+    "CSpec.structures_defs",
+    "CSpec.structures_proofs"
+  ],
+  "missing_source_entry_diagnostic_count": 0,
+  "process": {
+    "elapsed_seconds": 7784.02,
+    "exit_code": 0,
+    "label": "CSpec",
+    "log_sha256": "59bef1b5468ade1187bc1301d54439b8f211c9c6c78ce12ad4d58ca925eca714"
+  },
+  "protocol_commit": "c95c7046cab6dda2d4b927a540ce5d0419ff31b7",
+  "session": "CSpec",
+  "session_artifacts": {
+    "database_sha256": "a592bd3f834431a6131d3a69dde421bc26b5795370d3236a6c680c854e5e9416",
+    "db_return_code": 0,
+    "heap_bytes": 191114918,
+    "heap_sha256": "ee2742e136f42cae18a6cf8d35c29d5eecb0ba72666ec474f93961d3ee056da1"
+  },
+  "verbatim_selected_markers": [
+    "CSpec: theory CSpec.Substitute",
+    "CSpec: theory CSpec.Substitute 100% (2596.791s cumulated time)",
+    "CSpec: theory CSpec.KernelInc_C",
+    "CSpec: theory CSpec.KernelInc_C 100% (1.195s cumulated time)",
+    "Skipping theories \"Substitute\" (undefined SORRY_MODIFIES_PROOFS)",
+    "Skipping theories \"KernelInc_C\" (undefined SORRY_BITFIELD_PROOFS)",
+    "Timing CSpec (1 threads, 3603.462s elapsed time, 3607.428s cpu time, 204.363s GC time, factor 1.00)",
+    "Finished CSpec (1:01:48 elapsed time, 1:01:51 cpu time, factor 1.00)"
+  ]
+}
