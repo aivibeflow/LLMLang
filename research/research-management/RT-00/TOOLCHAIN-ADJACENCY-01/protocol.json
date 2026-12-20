@@ -1,0 +1,13 @@
+{
+  "study": "corpus-reconciliation",
+  "criteria": ["c4", "c5"],
+  "experiment": "RT-00-TOOLCHAIN-ADJACENCY-01",
+  "baseline": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+  "question": "Which residual same-topic Toolchain adjacency cues are provenance, refinement, complement, navigation or synthesis, and do any imply an unsupported transfer of authority or executable evidence?",
+  "cohort": "Select every original adjacency-only ordinal remaining after SCENARIO-ADJACENCY-01 for which both paths directly share a parent research/toolchain-and-collaboration/RT-* directory.",
+  "tests": [
+    "Recover all eligible original ordinals and verify both original endpoints, source block identities and exact current endpoint bytes. A missing eligible row, an already adjudicated ordinal or an unbound source invalidates the roster.",
+    "Read both exact current reports and original cue text. Record a scoped relation, a source marker on each endpoint and a concrete observation that would change the result. When they differ, check the historical and current claim scopes separately.",
+    "Independently derive two illustrative controls from the selected reports' referenced data or executable fixtures. Any failed replay or changed claim scope stays visible; no result generalizes beyond its sources."
+  ]
+}
