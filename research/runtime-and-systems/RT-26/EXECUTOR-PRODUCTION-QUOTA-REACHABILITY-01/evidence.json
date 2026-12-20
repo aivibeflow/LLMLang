@@ -1,0 +1,1108 @@
+{
+  "main": {
+    "builtin_signature": [
+      {
+        "line": 1357,
+        "path": "draft/src/server/builtin.rs",
+        "text": "\"task_submit_movable_child_i64\" => ("
+      },
+      {
+        "line": 1358,
+        "path": "draft/src/server/builtin.rs",
+        "text": "\"task_submit_movable_child_i64\", &[\"scope\", \"task\"],"
+      },
+      {
+        "line": 1359,
+        "path": "draft/src/server/builtin.rs",
+        "text": "\"(scope: MovableScopeRef, task: ComputationI64) -> Option<MovableChildI64>\","
+      }
+    ],
+    "cancel_ack": [
+      {
+        "line": 1559,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let Some(enqueued) = queue.state.lock().unwrap().request_cancel(target.task) else {"
+      },
+      {
+        "line": 1560,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "return false;"
+      },
+      {
+        "line": 1566,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "true"
+      }
+    ],
+    "commit": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "dynamic_scope": [
+      {
+        "line": 5359,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "drive_movable(admission_queue, admitted_tasks, worker, None, false, |_, _| {});"
+      },
+      {
+        "line": 5362,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let source = spawn(Worker::Source).ok()?;"
+      },
+      {
+        "line": 5363,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let destination = spawn(Worker::Destination).ok()?;"
+      }
+    ],
+    "managed_provider": [
+      {
+        "line": 29,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 305,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 306,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedReadBinding {"
+      },
+      {
+        "line": 312,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 347,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 348,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedDelegatedRead<P> {"
+      },
+      {
+        "line": 353,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 372,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "let job = QueuedRead::new(&self.ledger, &binding.grant.scope, invocation, maximum)?;"
+      },
+      {
+        "line": 376,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "crate::managed_executor::task_offload_i64(move || {"
+      }
+    ],
+    "non_test_connector_hits_in_scanned_source": [],
+    "offload_context": [
+      {
+        "line": 1998,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let blocking = context.blocking.as_ref()?;"
+      },
+      {
+        "line": 2008,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let invocation = queue.state.lock().unwrap().start_blocking(task)?;"
+      },
+      {
+        "line": 2022,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt) {"
+      }
+    ],
+    "ordinary_admission": [
+      {
+        "line": 5270,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "fn submit_movable("
+      },
+      {
+        "line": 5271,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "scope: &MovableScope<'_>,"
+      },
+      {
+        "line": 5272,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "computation: impl Future<Output = i64> + Send + 'static,"
+      },
+      {
+        "line": 5273,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "receipt: Option<mpsc::SyncSender<Option<i64>>>,"
+      },
+      {
+        "line": 5277,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "if !state.admission_open || state.dispatch_aborted {"
+      },
+      {
+        "line": 5278,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "return None;"
+      },
+      {
+        "line": 5286,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "state.admit();"
+      }
+    ],
+    "ordinary_child": [
+      {
+        "line": 5302,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "pub fn task_submit_movable_child_i64<'scope>("
+      },
+      {
+        "line": 5303,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "scope: &'scope MovableScope<'_>,"
+      },
+      {
+        "line": 5304,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "computation: impl Future<Output = i64> + Send + 'static,"
+      },
+      {
+        "line": 5307,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let task = submit_movable(scope, computation, Some(send))?;"
+      },
+      {
+        "line": 5311,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "_scope: std::marker::PhantomData,"
+      }
+    ],
+    "pins": {
+      "draft/build/server/tests/stdlib_io_fixtures.py": {
+        "bytes": 7576,
+        "sha256": "17ed5799facebd94b664b7f4e767e5ff9e4c85a17efd6a8ee10d6f2863314d58"
+      },
+      "draft/packages/stdlib/bindings.json": {
+        "bytes": 14195,
+        "sha256": "2ec5651035c22cdb88bbcb04b62ee1ff95a83914fbde66d083e1f4652d10fd80"
+      },
+      "draft/packages/stdlib/functions.json": {
+        "bytes": 58323,
+        "sha256": "b3f1c63516cd326f1994e94337b7143b7bc69aa7133390274efc1e35e4f71639"
+      },
+      "draft/packages/stdlib/interfaces.json": {
+        "bytes": 8422,
+        "sha256": "bb2ccebc2b4bef13035d1a7062b70bf091d5ec7040b5dd0660f771b780f85a34"
+      },
+      "draft/src/server/builtin.rs": {
+        "bytes": 78860,
+        "sha256": "eaa1a293ce11368c89a8a81bccd8a63343dffcdd64c98f1930f3d32ee033d00a"
+      },
+      "draft/src/server/lib.rs": {
+        "bytes": 202692,
+        "sha256": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead"
+      },
+      "draft/src/server/live_lease.rs": {
+        "bytes": 12199,
+        "sha256": "050aa50023ff2763c353d8eb770d57b72d74c15567d81ef3e566dd6076073d2e"
+      },
+      "draft/src/server/mediated_read.rs": {
+        "bytes": 16241,
+        "sha256": "1139b1b81a0de22470ede9752e743ebec014dcc589de0b8ce7b152db604e6209"
+      },
+      "draft/src/server/native.rs": {
+        "bytes": 232451,
+        "sha256": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579"
+      },
+      "draft/src/server/native_local_tasks.rs": {
+        "bytes": 382130,
+        "sha256": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac"
+      },
+      "draft/src/server/read_quota.rs": {
+        "bytes": 17721,
+        "sha256": "9b8e54533a6a7bfae9bc1ea7a574e99ae7c6d74d925fa5e982448f02f93eba8d"
+      }
+    },
+    "public_linux_x86_64_reads": {
+      "stdlib.io.read": {
+        "body_sha256": "49dfbe15e5c7e80957db03efdd9feb0543c55cfe02b1f17646b16337e253a59a",
+        "implHash": "b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc",
+        "interfaceHash": "b7086ac3119dc35bc68058bb320cb9d9039d49b3079e874286fc287b1e3bf6d2",
+        "source_callee": "syscalls::read",
+        "versionHash": "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
+      },
+      "stdlib.io.read_exact": {
+        "body_sha256": "5d491f5e4f6c0bfc131ac5116253e656c6d082ffb18c98c327264370cb6b1b7c",
+        "implHash": "f6b04326d0dd27a4d97620f5e6db2e840b4063a1eea3e97f685f10afb3a10496",
+        "interfaceHash": "a660e23284ed6b20e3d444ba52ef57dcbcbcca65084a515256a5fd6f41f67047",
+        "source_callee": "stdlib::io::read",
+        "versionHash": "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
+      }
+    },
+    "reference_inventory": [
+      {
+        "line": 25,
+        "path": ".github/workflows/llmlang-server-build.yml",
+        "text": "run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test read_quota --test mediated_read"
+      },
+      {
+        "line": 1,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::{read, Error, ReadCompletion, ReadProgressError, ReadWaiter, SyncReadProfile};"
+      },
+      {
+        "line": 2,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use read_quota::{Denial, Ledger, ReadObservation, ReadState, ReadTotals, Scope, Usage};"
+      },
+      {
+        "line": 99,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "assert_eq!(issuer.issue(&active).err(), Some(Error::Quota(read_quota::Error::ClosedScope)));"
+      },
+      {
+        "line": 172,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "Some(Error::Quota(read_quota::Error::ClosedScope)),"
+      },
+      {
+        "line": 350,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::ManagedReadBinding;"
+      },
+      {
+        "line": 373,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let binding = RefCell::new(None::<ManagedReadBinding>);"
+      },
+      {
+        "line": 379,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "*binding.borrow_mut() = Some(ManagedReadBinding::bind(current, issuer).unwrap());"
+      },
+      {
+        "line": 453,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::{ManagedDelegatedRead, ManagedReadBinding, PartialReadError};"
+      },
+      {
+        "line": 464,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let (root, profile) = ManagedDelegatedRead::new(5, move |maximum| {"
+      },
+      {
+        "line": 498,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "ManagedReadBinding::bind(task_completion(&owner).unwrap(), cancelled_scope).unwrap();"
+      },
+      {
+        "line": 505,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "ManagedReadBinding::bind(task_completion(&peer).unwrap(), sibling_scope).unwrap();"
+      },
+      {
+        "line": 510,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let (_foreign_issuer, foreign_provider) = ManagedDelegatedRead::new(5, |_| {"
+      },
+      {
+        "line": 523,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "Err(Error::Quota(read_quota::Error::PartitionNotOwned)),"
+      },
+      {
+        "line": 567,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::{ManagedDelegatedRead, ManagedReadBinding, PartialReadError};"
+      },
+      {
+        "line": 594,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let (root, profile) = ManagedDelegatedRead::new(5, move |maximum| {"
+      },
+      {
+        "line": 630,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let binding = ManagedReadBinding::bind(owner.clone(), first).unwrap();"
+      },
+      {
+        "line": 654,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let binding = ManagedReadBinding::bind(current, peer).unwrap();"
+      },
+      {
+        "line": 1,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "#[path = \"../../../src/server/mediated_read.rs\"]"
+      },
+      {
+        "line": 2,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "mod mediated_read;"
+      },
+      {
+        "line": 3,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "#[path = \"../../../src/server/read_quota.rs\"]"
+      },
+      {
+        "line": 4,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "mod read_quota;"
+      },
+      {
+        "line": 6,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "use mediated_read::{"
+      },
+      {
+        "line": 10,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "use read_quota::{Denial, Ledger, ReadState, Scope, Usage};"
+      },
+      {
+        "line": 217,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "assert_eq!(expected.own, read_quota::ReadTotals { bytes: 1, operations: 2 });"
+      },
+      {
+        "line": 1,
+        "path": "draft/build/server/tests/read_quota.rs",
+        "text": "#[path = \"../../../src/server/read_quota.rs\"]"
+      },
+      {
+        "line": 2,
+        "path": "draft/build/server/tests/read_quota.rs",
+        "text": "mod read_quota;"
+      },
+      {
+        "line": 4,
+        "path": "draft/build/server/tests/read_quota.rs",
+        "text": "use read_quota::{"
+      },
+      {
+        "line": 132,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "for name in (\"read_quota\", \"mediated_read\", \"live_lease\")"
+      },
+      {
+        "line": 152,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "os.environ[\"LLMLANG_REAL_RUSTC\"], \"--edition=2021\", \"--test\", \"--cfg\", \"llmlang_managed_read_fixture\","
+      },
+      {
+        "line": 365,
+        "path": "draft/src/server/live_lease.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 4,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "use super::read_quota::{"
+      },
+      {
+        "line": 20,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "Quota(read_quota::Error),"
+      },
+      {
+        "line": 29,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 148,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "Err(read_quota::Error::ProviderViolation),"
+      },
+      {
+        "line": 228,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) fn delivery_observer(&self) -> read_quota::ReadDeliveryObserver {"
+      },
+      {
+        "line": 233,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) fn observe_deliveries(&self) -> read_quota::ReadObservation {"
+      },
+      {
+        "line": 238,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) fn usage(&self) -> read_quota::Usage {"
+      },
+      {
+        "line": 285,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "Error::Quota(read_quota::Error::ForeignScope) => Error::ScopeMismatch,"
+      },
+      {
+        "line": 305,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 306,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedReadBinding {"
+      },
+      {
+        "line": 312,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 313,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "impl ManagedReadBinding {"
+      },
+      {
+        "line": 347,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 348,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedDelegatedRead<P> {"
+      },
+      {
+        "line": 353,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 354,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "impl<P: Fn(usize) -> ReadResult + Send + Sync + 'static> ManagedDelegatedRead<P> {"
+      },
+      {
+        "line": 364,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "binding: &ManagedReadBinding,"
+      },
+      {
+        "line": 368,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "ManagedReadBinding::check_task(&binding.task)?;"
+      },
+      {
+        "line": 739,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "#[cfg(llmlang_managed_read_fixture)]"
+      },
+      {
+        "line": 6,
+        "path": "draft/src/server/read_quota.rs",
+        "text": "//! This module is exercised by the server's read_quota test target."
+      }
+    ],
+    "result_receiver": [
+      {
+        "line": 5325,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": ") -> Result<Option<Option<i64>>, TaskAlreadyJoined> {"
+      },
+      {
+        "line": 5326,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "if !task_completion_is_ready(&child.completion) {"
+      },
+      {
+        "line": 5329,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "match child.receipt.try_recv() {"
+      },
+      {
+        "line": 5331,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "Err(mpsc::TryRecvError::Disconnected) => Err(TaskAlreadyJoined),"
+      }
+    ],
+    "test_gated_component_hooks": [
+      {
+        "line": 365,
+        "path": "draft/src/server/live_lease.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 739,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "#[cfg(llmlang_managed_read_fixture)]"
+      }
+    ],
+    "test_harness": [
+      {
+        "line": 132,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "for name in (\"read_quota\", \"mediated_read\", \"live_lease\")"
+      },
+      {
+        "line": 136,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "f\"include!({json.dumps(str(server / 'native_local_tasks.rs'))});\\n\""
+      },
+      {
+        "line": 152,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "os.environ[\"LLMLANG_REAL_RUSTC\"], \"--edition=2021\", \"--test\", \"--cfg\", \"llmlang_managed_read_fixture\","
+      }
+    ]
+  },
+  "research": {
+    "builtin_signature": [
+      {
+        "line": 1357,
+        "path": "draft/src/server/builtin.rs",
+        "text": "\"task_submit_movable_child_i64\" => ("
+      },
+      {
+        "line": 1358,
+        "path": "draft/src/server/builtin.rs",
+        "text": "\"task_submit_movable_child_i64\", &[\"scope\", \"task\"],"
+      },
+      {
+        "line": 1359,
+        "path": "draft/src/server/builtin.rs",
+        "text": "\"(scope: MovableScopeRef, task: ComputationI64) -> Option<MovableChildI64>\","
+      }
+    ],
+    "cancel_ack": [
+      {
+        "line": 1559,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let Some(enqueued) = queue.state.lock().unwrap().request_cancel(target.task) else {"
+      },
+      {
+        "line": 1560,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "return false;"
+      },
+      {
+        "line": 1566,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "true"
+      }
+    ],
+    "commit": "b617cd30bd2c407cb17679585d8855d7b9f540eb",
+    "dynamic_scope": [
+      {
+        "line": 5359,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "drive_movable(admission_queue, admitted_tasks, worker, None, false, |_, _| {});"
+      },
+      {
+        "line": 5362,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let source = spawn(Worker::Source).ok()?;"
+      },
+      {
+        "line": 5363,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let destination = spawn(Worker::Destination).ok()?;"
+      }
+    ],
+    "managed_provider": [
+      {
+        "line": 29,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 305,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 306,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedReadBinding {"
+      },
+      {
+        "line": 312,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 347,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 348,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedDelegatedRead<P> {"
+      },
+      {
+        "line": 353,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 372,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "let job = QueuedRead::new(&self.ledger, &binding.grant.scope, invocation, maximum)?;"
+      },
+      {
+        "line": 376,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "crate::managed_executor::task_offload_i64(move || {"
+      }
+    ],
+    "non_test_connector_hits_in_scanned_source": [],
+    "offload_context": [
+      {
+        "line": 1998,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let blocking = context.blocking.as_ref()?;"
+      },
+      {
+        "line": 2008,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let invocation = queue.state.lock().unwrap().start_blocking(task)?;"
+      },
+      {
+        "line": 2022,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt) {"
+      }
+    ],
+    "ordinary_admission": [
+      {
+        "line": 5270,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "fn submit_movable("
+      },
+      {
+        "line": 5271,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "scope: &MovableScope<'_>,"
+      },
+      {
+        "line": 5272,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "computation: impl Future<Output = i64> + Send + 'static,"
+      },
+      {
+        "line": 5273,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "receipt: Option<mpsc::SyncSender<Option<i64>>>,"
+      },
+      {
+        "line": 5277,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "if !state.admission_open || state.dispatch_aborted {"
+      },
+      {
+        "line": 5278,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "return None;"
+      },
+      {
+        "line": 5286,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "state.admit();"
+      }
+    ],
+    "ordinary_child": [
+      {
+        "line": 5302,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "pub fn task_submit_movable_child_i64<'scope>("
+      },
+      {
+        "line": 5303,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "scope: &'scope MovableScope<'_>,"
+      },
+      {
+        "line": 5304,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "computation: impl Future<Output = i64> + Send + 'static,"
+      },
+      {
+        "line": 5307,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "let task = submit_movable(scope, computation, Some(send))?;"
+      },
+      {
+        "line": 5311,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "_scope: std::marker::PhantomData,"
+      }
+    ],
+    "pins": {
+      "draft/build/server/tests/stdlib_io_fixtures.py": {
+        "bytes": 7576,
+        "sha256": "17ed5799facebd94b664b7f4e767e5ff9e4c85a17efd6a8ee10d6f2863314d58"
+      },
+      "draft/packages/stdlib/bindings.json": {
+        "bytes": 14195,
+        "sha256": "2ec5651035c22cdb88bbcb04b62ee1ff95a83914fbde66d083e1f4652d10fd80"
+      },
+      "draft/packages/stdlib/functions.json": {
+        "bytes": 58323,
+        "sha256": "b3f1c63516cd326f1994e94337b7143b7bc69aa7133390274efc1e35e4f71639"
+      },
+      "draft/packages/stdlib/interfaces.json": {
+        "bytes": 8422,
+        "sha256": "bb2ccebc2b4bef13035d1a7062b70bf091d5ec7040b5dd0660f771b780f85a34"
+      },
+      "draft/src/server/builtin.rs": {
+        "bytes": 78860,
+        "sha256": "eaa1a293ce11368c89a8a81bccd8a63343dffcdd64c98f1930f3d32ee033d00a"
+      },
+      "draft/src/server/lib.rs": {
+        "bytes": 202692,
+        "sha256": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead"
+      },
+      "draft/src/server/live_lease.rs": {
+        "bytes": 12199,
+        "sha256": "050aa50023ff2763c353d8eb770d57b72d74c15567d81ef3e566dd6076073d2e"
+      },
+      "draft/src/server/mediated_read.rs": {
+        "bytes": 16241,
+        "sha256": "1139b1b81a0de22470ede9752e743ebec014dcc589de0b8ce7b152db604e6209"
+      },
+      "draft/src/server/native.rs": {
+        "bytes": 232451,
+        "sha256": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579"
+      },
+      "draft/src/server/native_local_tasks.rs": {
+        "bytes": 382130,
+        "sha256": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac"
+      },
+      "draft/src/server/read_quota.rs": {
+        "bytes": 17721,
+        "sha256": "9b8e54533a6a7bfae9bc1ea7a574e99ae7c6d74d925fa5e982448f02f93eba8d"
+      }
+    },
+    "public_linux_x86_64_reads": {
+      "stdlib.io.read": {
+        "body_sha256": "49dfbe15e5c7e80957db03efdd9feb0543c55cfe02b1f17646b16337e253a59a",
+        "implHash": "b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc",
+        "interfaceHash": "b7086ac3119dc35bc68058bb320cb9d9039d49b3079e874286fc287b1e3bf6d2",
+        "source_callee": "syscalls::read",
+        "versionHash": "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
+      },
+      "stdlib.io.read_exact": {
+        "body_sha256": "5d491f5e4f6c0bfc131ac5116253e656c6d082ffb18c98c327264370cb6b1b7c",
+        "implHash": "f6b04326d0dd27a4d97620f5e6db2e840b4063a1eea3e97f685f10afb3a10496",
+        "interfaceHash": "a660e23284ed6b20e3d444ba52ef57dcbcbcca65084a515256a5fd6f41f67047",
+        "source_callee": "stdlib::io::read",
+        "versionHash": "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
+      }
+    },
+    "reference_inventory": [
+      {
+        "line": 25,
+        "path": ".github/workflows/llmlang-server-build.yml",
+        "text": "run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test read_quota --test mediated_read"
+      },
+      {
+        "line": 1,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::{read, Error, ReadCompletion, ReadProgressError, ReadWaiter, SyncReadProfile};"
+      },
+      {
+        "line": 2,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use read_quota::{Denial, Ledger, ReadObservation, ReadState, ReadTotals, Scope, Usage};"
+      },
+      {
+        "line": 99,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "assert_eq!(issuer.issue(&active).err(), Some(Error::Quota(read_quota::Error::ClosedScope)));"
+      },
+      {
+        "line": 172,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "Some(Error::Quota(read_quota::Error::ClosedScope)),"
+      },
+      {
+        "line": 350,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::ManagedReadBinding;"
+      },
+      {
+        "line": 373,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let binding = RefCell::new(None::<ManagedReadBinding>);"
+      },
+      {
+        "line": 379,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "*binding.borrow_mut() = Some(ManagedReadBinding::bind(current, issuer).unwrap());"
+      },
+      {
+        "line": 453,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::{ManagedDelegatedRead, ManagedReadBinding, PartialReadError};"
+      },
+      {
+        "line": 464,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let (root, profile) = ManagedDelegatedRead::new(5, move |maximum| {"
+      },
+      {
+        "line": 498,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "ManagedReadBinding::bind(task_completion(&owner).unwrap(), cancelled_scope).unwrap();"
+      },
+      {
+        "line": 505,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "ManagedReadBinding::bind(task_completion(&peer).unwrap(), sibling_scope).unwrap();"
+      },
+      {
+        "line": 510,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let (_foreign_issuer, foreign_provider) = ManagedDelegatedRead::new(5, |_| {"
+      },
+      {
+        "line": 523,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "Err(Error::Quota(read_quota::Error::PartitionNotOwned)),"
+      },
+      {
+        "line": 567,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "use mediated_read::{ManagedDelegatedRead, ManagedReadBinding, PartialReadError};"
+      },
+      {
+        "line": 594,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let (root, profile) = ManagedDelegatedRead::new(5, move |maximum| {"
+      },
+      {
+        "line": 630,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let binding = ManagedReadBinding::bind(owner.clone(), first).unwrap();"
+      },
+      {
+        "line": 654,
+        "path": "draft/build/server/tests/fixtures/mediated_sync_read.rs",
+        "text": "let binding = ManagedReadBinding::bind(current, peer).unwrap();"
+      },
+      {
+        "line": 1,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "#[path = \"../../../src/server/mediated_read.rs\"]"
+      },
+      {
+        "line": 2,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "mod mediated_read;"
+      },
+      {
+        "line": 3,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "#[path = \"../../../src/server/read_quota.rs\"]"
+      },
+      {
+        "line": 4,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "mod read_quota;"
+      },
+      {
+        "line": 6,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "use mediated_read::{"
+      },
+      {
+        "line": 10,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "use read_quota::{Denial, Ledger, ReadState, Scope, Usage};"
+      },
+      {
+        "line": 217,
+        "path": "draft/build/server/tests/mediated_read.rs",
+        "text": "assert_eq!(expected.own, read_quota::ReadTotals { bytes: 1, operations: 2 });"
+      },
+      {
+        "line": 1,
+        "path": "draft/build/server/tests/read_quota.rs",
+        "text": "#[path = \"../../../src/server/read_quota.rs\"]"
+      },
+      {
+        "line": 2,
+        "path": "draft/build/server/tests/read_quota.rs",
+        "text": "mod read_quota;"
+      },
+      {
+        "line": 4,
+        "path": "draft/build/server/tests/read_quota.rs",
+        "text": "use read_quota::{"
+      },
+      {
+        "line": 132,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "for name in (\"read_quota\", \"mediated_read\", \"live_lease\")"
+      },
+      {
+        "line": 152,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "os.environ[\"LLMLANG_REAL_RUSTC\"], \"--edition=2021\", \"--test\", \"--cfg\", \"llmlang_managed_read_fixture\","
+      },
+      {
+        "line": 365,
+        "path": "draft/src/server/live_lease.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 4,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "use super::read_quota::{"
+      },
+      {
+        "line": 20,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "Quota(read_quota::Error),"
+      },
+      {
+        "line": 29,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 148,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "Err(read_quota::Error::ProviderViolation),"
+      },
+      {
+        "line": 228,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) fn delivery_observer(&self) -> read_quota::ReadDeliveryObserver {"
+      },
+      {
+        "line": 233,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) fn observe_deliveries(&self) -> read_quota::ReadObservation {"
+      },
+      {
+        "line": 238,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) fn usage(&self) -> read_quota::Usage {"
+      },
+      {
+        "line": 285,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "Error::Quota(read_quota::Error::ForeignScope) => Error::ScopeMismatch,"
+      },
+      {
+        "line": 305,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 306,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedReadBinding {"
+      },
+      {
+        "line": 312,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 313,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "impl ManagedReadBinding {"
+      },
+      {
+        "line": 347,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 348,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "pub(super) struct ManagedDelegatedRead<P> {"
+      },
+      {
+        "line": 353,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 354,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "impl<P: Fn(usize) -> ReadResult + Send + Sync + 'static> ManagedDelegatedRead<P> {"
+      },
+      {
+        "line": 364,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "binding: &ManagedReadBinding,"
+      },
+      {
+        "line": 368,
+        "path": "draft/src/server/mediated_read.rs",
+        "text": "ManagedReadBinding::check_task(&binding.task)?;"
+      },
+      {
+        "line": 739,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "#[cfg(llmlang_managed_read_fixture)]"
+      },
+      {
+        "line": 6,
+        "path": "draft/src/server/read_quota.rs",
+        "text": "//! This module is exercised by the server's read_quota test target."
+      }
+    ],
+    "result_receiver": [
+      {
+        "line": 5325,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": ") -> Result<Option<Option<i64>>, TaskAlreadyJoined> {"
+      },
+      {
+        "line": 5326,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "if !task_completion_is_ready(&child.completion) {"
+      },
+      {
+        "line": 5329,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "match child.receipt.try_recv() {"
+      },
+      {
+        "line": 5331,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "Err(mpsc::TryRecvError::Disconnected) => Err(TaskAlreadyJoined),"
+      }
+    ],
+    "test_gated_component_hooks": [
+      {
+        "line": 365,
+        "path": "draft/src/server/live_lease.rs",
+        "text": "#[cfg(all(test, llmlang_managed_read_fixture))]"
+      },
+      {
+        "line": 739,
+        "path": "draft/src/server/native_local_tasks.rs",
+        "text": "#[cfg(llmlang_managed_read_fixture)]"
+      }
+    ],
+    "test_harness": [
+      {
+        "line": 132,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "for name in (\"read_quota\", \"mediated_read\", \"live_lease\")"
+      },
+      {
+        "line": 136,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "f\"include!({json.dumps(str(server / 'native_local_tasks.rs'))});\\n\""
+      },
+      {
+        "line": 152,
+        "path": "draft/build/server/tests/stdlib_io_fixtures.py",
+        "text": "os.environ[\"LLMLANG_REAL_RUSTC\"], \"--edition=2021\", \"--test\", \"--cfg\", \"llmlang_managed_read_fixture\","
+      }
+    ]
+  }
+}
