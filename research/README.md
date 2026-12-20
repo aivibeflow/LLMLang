@@ -68,6 +68,10 @@ The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SC
 
 The [TCP cancelled offload replay](runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) records transport arrival and worker consumption after a native executor cancellation acknowledgment.
 
+The [RT-13 remaining adjacency audit](research-management/RT-00/RT-00-RT13-ADJACENCY.md) checks twelve exact historical relations, three independent numerical populations and pending scope.
+
+The [PC99 boot control-register study](runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) observes CR0.WP and separate SMAP and SMEP branch choices in two exact stock PC99 images.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

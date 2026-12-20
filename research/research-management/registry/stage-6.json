@@ -362,7 +362,8 @@
         "r13": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
         "r14": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md",
         "r15": "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md",
-        "r16": "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md"
+        "r16": "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md",
+        "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -407,7 +408,8 @@
             "r13",
             "r14",
             "r15",
-            "r16"
+            "r16",
+            "r17"
           ]
         },
         {
@@ -416,7 +418,8 @@
           "status": "open",
           "evidence": [
             "r9",
-            "r10"
+            "r10",
+            "r17"
           ]
         }
       ]

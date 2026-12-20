@@ -3803,6 +3803,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 language-design evidence in the residual adjacency queue](research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md)
   - [RT-00 execution and assurance scope in the bilingual concept](research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md)
   - [RT-00 cumulative corpus discrepancy ledger](research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md)
+  - [RT-00 residual RT-13 evidence relationships](research/research-management/RT-00/RT-00-RT13-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -4388,6 +4389,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 FS base preservation through a stock PC99 timer interrupt](research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md)
   - [RT-38 exact PC99 instruction census and boot FPU control](research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md)
   - [RT-38 stock PC99 descriptor loads and the installed IDT](research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md)
+  - [RT-38 PC99 boot control-register feature projection](research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)

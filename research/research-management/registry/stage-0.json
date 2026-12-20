@@ -50,7 +50,8 @@
         "r42": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md",
         "r43": "research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md",
         "r44": "research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md",
-        "r45": "research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md"
+        "r45": "research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md",
+        "r46": "research/research-management/RT-00/RT-00-RT13-ADJACENCY.md"
       },
       "criteria": [
         {
@@ -114,7 +115,8 @@
             "r42",
             "r43",
             "r44",
-            "r45"
+            "r45",
+            "r46"
           ]
         }
       ]
