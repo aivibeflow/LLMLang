@@ -83,14 +83,26 @@ python3 -B "$study/audit.py" "$out/result-37.json" "$out/result-91.json"
 
 The audit reported `stable_equal: true`, identical case verdicts, and the 484/3,402 domain checks. Alter either seed or mutate both seed records by deleting `stable.routes.order.actual.T3`, replacing the first order record's `raw_hex`, or changing `stable.registration`; the audit must refuse each altered pair. Timing variation does not invalidate replay parity.
 
+## Prospectively registered review controls
+
+Two limitations identified in review were addressed by separate controls after the original six-slot replay. They do not change the original protocol or input/results and add no observations to the paired profile or cost totals.
+
+- **Output capability.** The [prospective addendum](SOURCE-BLIND-REGISTERED-01/narrative-protocol.json) was frozen at [6dee0e73f3115569dae2465143cdeee6856813d6](https://github.com/aivibeflow/LLMLang/commit/6dee0e73f3115569dae2465143cdeee6856813d6). In the same pinned environment the wrapper generated a nonempty continuation and reached exactly 16 tokens. Removing the stock executable's prompt echo and final newline gives the same output bytes. The [receipt](SOURCE-BLIND-REGISTERED-01/narrative-result.json) records raw token pieces and separate elapsed times (352 ms for the wrapper, 480 ms for the stock cross-check). This qualifies token generation, not contract reconstruction. The earlier six-slot run did not include this control.
+- **Isolated ingress.** The [separate protocol](SOURCE-BLIND-REGISTERED-01/contamination-protocol.json) was frozen at [3d723ea9a08bc45845dd0fcf5dff7ee95685a81c](https://github.com/aivibeflow/LLMLang/commit/3d723ea9a08bc45845dd0fcf5dff7ee95685a81c). For each of six prompts the canary was inserted in the preamble without changing the JSON suffix. All six contaminated prompts passed the gate without the blocklist and were rejected with it; an independent strict JSON decode of each suffix recovered the exact original object. Valid JSON carrying the wrong label, with no canary, was rejected with or without a blocklist. The [receipt](SOURCE-BLIND-REGISTERED-01/contamination-result.json) records these separate dispositions. No altered prompt was sent to the model.
+
+```sh
+python3 -B "$study/narrative.py" "$out/producer"
+python3 -B "$study/contamination.py" "$out/evaluator/legacy-check.py"
+```
+
 ```research-verdict
 {
   "study": "source-blind-reconstruction",
   "criterion": "c2",
   "protocol": {"commit": "b475713008c2a55962fc8545cd1d9cc43f14dbf9", "path": "research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/protocol.json"},
-  "observations": ["research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/evidence.json", "research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/audit-result.json"],
+  "observations": ["research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/evidence.json", "research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/audit-result.json", "research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/narrative-result.json", "research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/contamination-result.json"],
   "independent_check": "research/language-design/RT-02/SOURCE-BLIND-REGISTERED-01/audit.py",
-  "controls": "All six known faithful continuations including the delimiter fit; contamination, wrong-label, changed draft, unreadable draft, and missing-provenance controls are distinguishable.",
+  "controls": "All six known faithful continuations including the delimiter fit. Separate prospective controls verify stock-equivalent neutral generation at 16 tokens and distinguish valid-JSON contamination refusal from a structural wrong-label refusal. Changed-draft, unreadable-draft and missing-provenance controls also remain separate.",
   "paired_analysis": "Two repeats of six paired slots have identical stable results: 0 of 6 readable drafts, six fallbacks, two source-agreements and four source disagreements. No inference beyond these six slots.",
   "cost": "All six failed producer calls in each repeat are included: 33.427 and 29.650 seconds elapsed, no API cost; zero-success cost ratio is undefined.",
   "outcome": "For both pinned corpora the actual model, deterministic render and checked hybrid were evaluated with budget fit, preserved raw observations and independently recomputed typed and source dispositions.",
